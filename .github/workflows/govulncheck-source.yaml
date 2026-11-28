@@ -15,6 +15,12 @@ on:
       ref:
         description: Source ref to check out (default is the revision, else the version, recorded in the binary)
         required: false
+      module:
+        description: Module path, for binaries without build info (Bazel builds), e.g. kubevirt.io/containerized-data-importer
+        required: false
+      package:
+        description: Package the binary is built from, relative to the module root, for binaries without build info, e.g. ./cmd/cdi-operator
+        required: false
       omit-tags:
         description: Build tags to leave out of the scan, comma separated, for cgo features whose C headers the runner lacks
         required: false
@@ -41,6 +47,8 @@ jobs:
       BINARY: ${{ inputs.binary }}
       REF: ${{ inputs.ref }}
       OMIT_TAGS: ${{ inputs.omit-tags }}
+      IN_MODULE: ${{ inputs.module }}
+      IN_PACKAGE: ${{ inputs.package }}
     steps:
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -67,8 +75,11 @@ jobs:
         run: |
           set -euo pipefail
           setting() { awk -v k="$1=" '$1 == "build" && index($2, k) == 1 {print substr($2, length(k) + 1); exit}' work/buildinfo.txt; }
-          read -r module version < <(awk '$1 == "mod" {print $2, $3; exit}' work/buildinfo.txt)
-          pkg=$(awk '$1 == "path" {print $2; exit}' work/buildinfo.txt)
+          # no build info (Bazel builds): the module and package come from the inputs
+          read -r module version < <(awk '$1 == "mod" {print $2, $3; exit}' work/buildinfo.txt) || true
+          module=${IN_MODULE:-${module:-}} version=${version:-}
+          pkg=${IN_PACKAGE:-$(awk '$1 == "path" {print $2; exit}' work/buildinfo.txt)}
+          [ -n "$module" ] && [ -n "$pkg" ] || { echo "::error::no module or package in the binary, set the module and package inputs"; exit 1; }
           goversion=$(awk 'NR == 1 {print substr($2, 3)}' work/buildinfo.txt)
           goos=$(setting GOOS) goarch=$(setting GOARCH) cgo=$(setting CGO_ENABLED) tags=$(setting -tags)
           # the binary's revision, else the image's OCI revision label (images built without .git), else the module version
