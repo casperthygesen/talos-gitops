@@ -114,6 +114,8 @@ spec:
               protocol: TCP
             - port: "9187"
               protocol: TCP
+            - port: "9234"
+              protocol: TCP
             - port: "9402"
               protocol: TCP
             - port: "9500"
