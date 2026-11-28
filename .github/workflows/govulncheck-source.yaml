@@ -18,6 +18,9 @@ on:
       module:
         description: Module path, for binaries without build info (Bazel builds), e.g. kubevirt.io/containerized-data-importer
         required: false
+      repository:
+        description: Git repository of the module when the module path is a vanity path, e.g. github.com/kubevirt/containerized-data-importer
+        required: false
       package:
         description: Package the binary is built from, relative to the module root, for binaries without build info, e.g. ./cmd/cdi-operator
         required: false
@@ -49,6 +52,7 @@ jobs:
       OMIT_TAGS: ${{ inputs.omit-tags }}
       IN_MODULE: ${{ inputs.module }}
       IN_PACKAGE: ${{ inputs.package }}
+      IN_REPOSITORY: ${{ inputs.repository }}
     steps:
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -97,7 +101,7 @@ jobs:
         run: |
           set -euo pipefail
           # the module path may end in /v2; the repository is the first three segments
-          repo=$(echo "$MODULE" | cut -d/ -f1-3)
+          repo=${IN_REPOSITORY:-$(echo "$MODULE" | cut -d/ -f1-3)}
           git clone --quiet --filter=blob:none "https://$repo" src
           git -C src checkout --quiet "$SRC_REF"
           git -C src log -1 --format='source at %H'
