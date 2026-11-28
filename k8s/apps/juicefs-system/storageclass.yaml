@@ -5,10 +5,14 @@ apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
   name: juicefs
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled # parameters are immutable: Flux recreates the class (bound PVs are unaffected)
 provisioner: csi.juicefs.com
 parameters:
   csi.storage.k8s.io/provisioner-secret-name: juicefs-volume
   csi.storage.k8s.io/provisioner-secret-namespace: juicefs-system
+  csi.storage.k8s.io/controller-expand-secret-name: juicefs-volume
+  csi.storage.k8s.io/controller-expand-secret-namespace: juicefs-system
   csi.storage.k8s.io/node-publish-secret-name: juicefs-volume
   csi.storage.k8s.io/node-publish-secret-namespace: juicefs-system
 allowVolumeExpansion: true
