@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28T07:45:32Z",
+  "updated_at": "2026-11-28T18:08:56Z",
   "packages": [
     {
       "id": "pkg:apk/alpine/brotli-libs",
@@ -682,8 +682,32 @@
       "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
+      "id": "pkg:deb/ubuntu/bsdutils",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/dash",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/gpgv",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/jq",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libblkid1",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
       "id": "pkg:deb/ubuntu/libgssapi-krb5-2",
       "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libjq1",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libk5crypto3",
@@ -696,6 +720,58 @@
     {
       "id": "pkg:deb/ubuntu/libkrb5support0",
       "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libmount1",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libsmartcols1",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libsystemd0",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libudev1",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libuuid1",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/login",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/login.defs",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/mount",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/passwd",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/perl-base",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/rust-coreutils",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/tar",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/util-linux",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:golang/github.com/coredns/coredns",

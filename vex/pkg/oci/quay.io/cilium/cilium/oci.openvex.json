@@ -3,9 +3,105 @@
   "@id": "https://github.com/cthtrifork/talos-gitops/vex/pkg/oci/quay.io/cilium/cilium",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-11-28T07:45:32Z",
-  "version": 2,
+  "timestamp": "2026-11-28T18:08:56Z",
+  "version": 3,
   "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2024-56433"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/login.defs"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/passwd"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/login.defs"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/passwd"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/login.defs"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/passwd"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "shadow: useradd default /etc/subuid range. useradd is shipped but nothing in this pod creates users (no useradd/newuidmap call in the agent source, init scripts or inline commands). Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-102474"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/dash"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/dash"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/dash"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "dash printf builtin overflow on \\u/\\U escapes. dash runs only as sh for /init-container.sh, which uses [ ] tests and cilium-dbg and never calls printf or echo %b; every other script and command runs under bash. Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-105712"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/gpgv"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/gpgv"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/gpgv"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "gpgtar overwrite via symlink during extraction. The gpgv package ships only gpgv signature verification; gpgtar is not in the image (image-files ls finds no gpgtar), and gpgv is not run. Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
     {
       "vulnerability": {
         "name": "CVE-2026-107364"
@@ -943,6 +1039,341 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-121876"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/libsystemd0"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libudev1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/libsystemd0"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libudev1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libsystemd0"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libudev1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "systemd-gpt-auto-generator auto-mounting injected GPT partitions in confidential VM guests. The flaw is in the generator, which is not in the image (image-files ls finds no gpt-auto generator), and libsystemd0/libudev1 are linked by no running binary (image-files needed). Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-18477"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/tar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/tar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/tar"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "tar: TOCTOU in incremental dumpdir restore. No program in this pod runs tar (Go agent uses archive/tar in-process; scripts only cp/mv/find). Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-18508"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/tar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/tar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/tar"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "tar: --one-top-level hardlink escape when extracting an archive. No program in this pod runs tar. Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-35370"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/rust-coreutils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/rust-coreutils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/rust-coreutils"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "rust-coreutils: the id utility prints wrong groups. Nothing in this pod runs id (not in the agent source, init scripts or inline commands); cp, mv and rm resolve to the GNU gnucp/gnumv/gnurm binaries. Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-35371"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/rust-coreutils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/rust-coreutils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/rust-coreutils"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "rust-coreutils: the id utility pretty-print uses the wrong GID. Nothing in this pod runs id (not in the agent source, init scripts or inline commands). Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-40228"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/libsystemd0"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libudev1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/libsystemd0"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libudev1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libsystemd0"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libudev1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "systemd-journald sends ANSI escapes to terminals with ForwardToWall=yes. journald is not in the image (image-files ls finds none) and libsystemd0/libudev1 are linked by no running binary. Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-41256"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/jq"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libjq1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/jq"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libjq1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/jq"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libjq1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "jq: -f filter files truncated at an embedded NUL. jq is shipped but no program in this pod runs jq or links libjq (agent source has no jq exec; init scripts and inline commands do not call it). Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-43895"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/jq"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libjq1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/jq"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libjq1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/jq"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libjq1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "jq: NUL bytes in import paths. jq is shipped but never run by the agent source, init scripts or inline commands, and no running binary links libjq1. Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-48962"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/perl-base"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/perl-base"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/perl-base"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base: IO::Compress File::GlobMapper eval of an attacker-controlled output glob. No program that runs in this pod is perl or a perl script (agent, init scripts install-plugin.sh, cni-uninstall.sh, init-container.sh, inline bash commands, ip/iptables/tc are C or static Go), so Perl never loads the module. Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-49839"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/jq"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libjq1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/jq"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libjq1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/jq"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libjq1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "jq: --rawfile heap out-of-bounds write on an oversized file. jq is shipped but never run by the agent source, init scripts or inline commands, and no running binary links libjq1. Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-71199"
       },
       "products": [
@@ -1050,6 +1481,311 @@
       ],
       "status": "not_affected",
       "impact_statement": "Kerberos/GSSAPI is not used in any image; the krb5 libraries are only transitive dependencies"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-76642"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/bsdutils"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libblkid1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libmount1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libsmartcols1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libuuid1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/login"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/mount"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/util-linux"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/bsdutils"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libblkid1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libmount1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libsmartcols1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libuuid1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/login"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/mount"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/util-linux"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/bsdutils"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libblkid1"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libmount1"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libsmartcols1"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libuuid1"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/login"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/mount"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/util-linux"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "mount: post-mount hooks run after a failed helper when X-mount.idmap/owner is used. The only mount call is the mount-bpf-fs init container, 'mount -t bpf bpf /sys/fs/bpf', with no X-mount.* option, and /etc/fstab is the unconfigured stub. Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78408"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/bsdutils"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libblkid1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libmount1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libsmartcols1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libuuid1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/login"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/mount"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/util-linux"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/bsdutils"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libblkid1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libmount1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libsmartcols1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libuuid1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/login"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/mount"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/util-linux"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/bsdutils"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libblkid1"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libmount1"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libsmartcols1"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libuuid1"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/login"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/mount"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/util-linux"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "nsenter --join-cgroup leaves a root cgroup.procs fd open. The only nsenter use is the apply-sysctl-overwrites init container, 'nsenter --mount=/hostproc/1/ns/mnt', with no --join-cgroup; the mount-cgroup init container (which uses --cgroup=) is not deployed here. Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78410"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/bsdutils"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libblkid1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libmount1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libsmartcols1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libuuid1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/login"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/mount"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/util-linux"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/bsdutils"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libblkid1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libmount1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libsmartcols1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libuuid1"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/login"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/mount"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/util-linux"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/bsdutils"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libblkid1"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libmount1"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libsmartcols1"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libuuid1"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/login"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/mount"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/util-linux"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "mount: restricted bind mounts from fstab not pinned before the privileged mount. The only mount call is 'mount -t bpf bpf /sys/fs/bpf' (no bind, no fstab entry; /etc/fstab is the unconfigured stub). Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-9538"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/perl-base"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/perl-base"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/perl-base"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base: Archive::Tar memory exhaustion from a crafted tar header. Perl is never started in this pod, no program that runs is perl or a perl script. Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
     }
   ]
 }
