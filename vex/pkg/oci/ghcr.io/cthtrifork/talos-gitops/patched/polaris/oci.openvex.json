@@ -1,6 +1,6 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://github.com/cthtrifork/talos-gitops/vex/pkg/oci/quay.io/fairwinds/polaris",
+  "@id": "https://github.com/cthtrifork/talos-gitops/vex/pkg/oci/ghcr.io/cthtrifork/talos-gitops/patched/polaris",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
   "timestamp": "2026-11-28T07:45:32Z",
@@ -12,7 +12,7 @@
       },
       "products": [
         {
-          "@id": "pkg:oci/polaris?repository_url=quay.io%2Ffairwinds%2Fpolaris",
+          "@id": "pkg:oci/polaris?repository_url=ghcr.io%2Fcthtrifork%2Ftalos-gitops%2Fpatched%2Fpolaris",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/zlib"
@@ -20,7 +20,7 @@
           ]
         },
         {
-          "@id": "pkg:oci/polaris?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Ffairwinds%2Fpolaris",
+          "@id": "pkg:oci/polaris?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcthtrifork%2Ftalos-gitops%2Fpatched%2Fpolaris",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/zlib"
@@ -40,7 +40,7 @@
       },
       "products": [
         {
-          "@id": "pkg:oci/polaris?repository_url=quay.io%2Ffairwinds%2Fpolaris",
+          "@id": "pkg:oci/polaris?repository_url=ghcr.io%2Fcthtrifork%2Ftalos-gitops%2Fpatched%2Fpolaris",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib"
@@ -48,7 +48,7 @@
           ]
         },
         {
-          "@id": "pkg:oci/polaris?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Ffairwinds%2Fpolaris",
+          "@id": "pkg:oci/polaris?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcthtrifork%2Ftalos-gitops%2Fpatched%2Fpolaris",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib"
