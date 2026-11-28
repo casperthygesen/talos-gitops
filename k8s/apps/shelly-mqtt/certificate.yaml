@@ -35,6 +35,7 @@ spec:
     - mosquitto.shelly-mqtt.svc
   ipAddresses:
     - 192.168.1.241
+    - 127.0.0.1 # the exporter sidecar in the Mosquitto pod
   issuerRef:
     name: shelly-mqtt-ca
     kind: Issuer
@@ -48,6 +49,24 @@ metadata:
 spec:
   secretName: mqtt-client-exporter
   commonName: mqtt2prometheus
+  usages:
+    - client auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: shelly-mqtt-ca
+    kind: Issuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mqtt-client-mosquitto-exporter
+  namespace: shelly-mqtt
+spec:
+  secretName: mqtt-client-mosquitto-exporter
+  commonName: mosquitto-exporter
   usages:
     - client auth
   privateKey:

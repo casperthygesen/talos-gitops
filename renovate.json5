@@ -271,7 +271,8 @@
         "ghcr.io/cthtrifork/talos-gitops/github-actions-runner",
         "ghcr.io/cthtrifork/talos-gitops/claude-runner",
         "ghcr.io/cthtrifork/talos-gitops/tools",
-        "ghcr.io/cthtrifork/talos-gitops/fileserver"
+        "ghcr.io/cthtrifork/talos-gitops/fileserver",
+        "ghcr.io/cthtrifork/talos-gitops/mosquitto-exporter"
       ],
       "ignoreUnstable": false
     },
