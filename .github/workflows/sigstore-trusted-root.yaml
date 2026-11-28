@@ -1,0 +1,41 @@
+name: Check Sigstore trusted root
+
+# Fails when the committed root differs from the live public-good root; the artifact holds the new one.
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/sigstore-trusted-root.yaml
+      - k8s/infra/image-policies/trusted_root.json
+
+permissions:
+  contents: read
+
+env:
+  ROOT_FILE: k8s/infra/image-policies/trusted_root.json
+
+jobs:
+  check:
+    name: Compare trusted root
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Fetch the live root
+        run: |
+          cosign initialize
+          jq -S . ~/.sigstore/root/tuf-repo-cdn.sigstore.dev/targets/trusted_root.json > "${RUNNER_TEMP}/trusted_root.json"
+      - name: Upload the live root
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: trusted_root
+          path: ${{ runner.temp }}/trusted_root.json
+      - name: Compare
+        run: jq -S . "${ROOT_FILE}" | diff -u - "${RUNNER_TEMP}/trusted_root.json"
