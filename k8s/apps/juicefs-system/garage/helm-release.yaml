@@ -101,7 +101,7 @@ spec:
       layout:
         enabled: true
         zone: dc1
-        capacity: 30Gi
+        capacity: 60Gi
       podSecurityContext:
         seccompProfile:
           type: RuntimeDefault

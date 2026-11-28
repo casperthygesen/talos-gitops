@@ -38,8 +38,8 @@ spec:
       # renovate: datasource=docker depName=ghcr.io/falcondev-oss/github-actions-cache-server versioning=docker
       tag: 10.0.2@sha256:177adabc4586adab0ab65cbb889bd87483bd3c6b4cb5209e4c52990405a865fd
     config:
-      # 80 GiB of the 100Gi volume, LRU eviction
-      cacheMaxSizeBytes: 17179869184 # 16 GiB: peak use was 5.7 GiB, and the JuiceFS backend holds 30 Gi
+      # LRU eviction; below the 32Gi volume so SQLite and uploads in flight fit
+      cacheMaxSizeBytes: 25769803776 # 24 GiB: the old 16 GiB cap filled the volume
       cacheCleanupOlderThanDays: 30
     db:
       driver: postgres
