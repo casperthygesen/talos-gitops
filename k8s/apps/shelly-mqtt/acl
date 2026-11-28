@@ -7,3 +7,4 @@ topic read shelly/#
 
 user mosquitto-exporter
 topic read $SYS/#
+topic read shelly/+/status/#
