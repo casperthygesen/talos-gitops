@@ -1,0 +1,43 @@
+name: Build and release the mosquitto-exporter image
+
+# Caller of build-release-image.yaml. Wraps no tool, so the version is 0.0.0.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - images/mosquitto-exporter/**
+      - .github/workflows/build-mosquitto-exporter.yaml
+      - .github/workflows/build-release-image.yaml
+      - .github/actions/trivy-scan/**
+      - .github/actions/install-trivy/**
+  pull_request:
+    branches:
+      - main
+    paths:
+      - images/mosquitto-exporter/**
+      - .github/workflows/build-mosquitto-exporter.yaml
+      - .github/workflows/build-release-image.yaml
+      - .github/actions/trivy-scan/**
+      - .github/actions/install-trivy/**
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    permissions:
+      contents: write # create the release and its tag
+      id-token: write # sign the image and its provenance attestation (OIDC)
+      packages: write # push the image to ghcr.io
+      attestations: write # store the provenance attestation
+      pull-requests: write # the scan comment on pull requests
+    uses: ./.github/workflows/build-release-image.yaml
+    with:
+      name: mosquitto-exporter
+      tag-prefix: mosquitto-exporter
