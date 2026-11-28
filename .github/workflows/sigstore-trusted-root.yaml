@@ -1,6 +1,6 @@
 name: Check Sigstore trusted root
 
-# Fails when the committed root differs from the live public-good root; the artifact holds the new one.
+# Fails when the root pinned in the image policy differs from the live public-good root; the artifact holds the new one.
 on:
   schedule:
     - cron: "23 4 * * 1"
@@ -8,13 +8,13 @@ on:
   pull_request:
     paths:
       - .github/workflows/sigstore-trusted-root.yaml
-      - k8s/infra/image-policies/trusted_root.json
+      - k8s/infra/image-policies/imagevalidatingpolicy-cthtrifork-images.yaml
 
 permissions:
   contents: read
 
 env:
-  ROOT_FILE: k8s/infra/image-policies/trusted_root.json
+  POLICY: k8s/infra/image-policies/imagevalidatingpolicy-cthtrifork-images.yaml
 
 jobs:
   check:
@@ -38,4 +38,4 @@ jobs:
           name: trusted_root
           path: ${{ runner.temp }}/trusted_root.json
       - name: Compare
-        run: jq -S . "${ROOT_FILE}" | diff -u - "${RUNNER_TEMP}/trusted_root.json"
+        run: yq '.spec.attestors[0].cosign.trustedRoot.value' "${POLICY}" | jq -S . | diff -u - "${RUNNER_TEMP}/trusted_root.json"

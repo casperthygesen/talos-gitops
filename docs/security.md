@@ -109,7 +109,7 @@ Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`.
 | `require-namespace-psa-enforce` | Native VAP | Blocks | Every Namespace sets a PSA enforce level. Exempt: system namespaces, `flux-system` |
 | `require-image-digest` | Native VAP | Blocks | Every container, init and ephemeral image has `@sha256:`. Exempt in `kube-system`: Talos and Omni generated pods |
 
-`cthtrifork-images` needs `ghcr.io`, Rekor and the Sigstore TUF host at admission, so it blocks our images while any is unreachable. `k8s/infra/image-policies/trusted_root.json` is the Sigstore root for offline verification, checked weekly by `sigstore-trusted-root.yaml`; not used yet (#1073).
+`cthtrifork-images` pins the Sigstore root in the policy, so it needs no TUF host, but still `ghcr.io` and Rekor at admission (#1073). `sigstore-trusted-root.yaml` checks the pinned root weekly; when it fails, refresh the policy from the artifact.
 
 Kyverno policies run at admission only; running pods are not re-evaluated. Files: `k8s/infra/{image-policies,policy-system,post/kyverno-policies}/`. The elevate page adds blocking VAPs that bound its grants (`k8s/apps/claude-system/elevate/`), and the jobs page one that bounds the Jobs it creates (`jobs/`).
 

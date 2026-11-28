@@ -36,8 +36,7 @@ spec:
         # registry of the images in the ImageValidatingPolicy (token, manifests, signature bundles)
         - matchName: ghcr.io
         - matchName: pkg-containers.githubusercontent.com
-        # Sigstore trust root (TUF) and transparency log
-        - matchName: tuf-repo-cdn.sigstore.dev
+        # Sigstore transparency log; the trust root is pinned in the policy
         - matchName: rekor.sigstore.dev
       toPorts:
         - ports:
