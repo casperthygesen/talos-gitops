@@ -1,5 +1,5 @@
-# One static Go binary on scratch. The exporter reads Mosquitto's $SYS topics over mutual TLS (no OS, no CA bundle: the
-# broker CA comes from MQTT_CA).
+# One static Go binary on scratch. The exporter reads Mosquitto's $SYS topics and the Shelly status topics over mutual TLS
+# (no OS, no CA bundle: the broker CA comes from MQTT_CA).
 ARG GO_IMAGE=mirror.gcr.io/library/golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
 FROM ${GO_IMAGE} AS build
 WORKDIR /src

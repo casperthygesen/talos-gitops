@@ -1,10 +1,12 @@
 // mosquitto-exporter: a Prometheus exporter for the Mosquitto $SYS topics, derived from
-// github.com/rommelandrea/mosquitto-exporter. Configured by environment variables only.
+// github.com/rommelandrea/mosquitto-exporter, and for the Shelly sensor readings on shelly/+/status/#.
+// Configured by environment variables only.
 package main
 
 import (
 	"crypto/tls"
 	"crypto/x509"
+	"encoding/json"
 	"log"
 	"net/http"
 	"os"
@@ -34,12 +36,28 @@ var counters = map[string]bool{
 	"$SYS/broker/clients/total":             true,
 }
 
+// Shelly status JSON fields that become gauges, labelled by sensor (shelly/<sensor>/status/...) and topic.
+var fields = map[string]*prometheus.Desc{
+	"tC": prometheus.NewDesc("shelly_temperature_celsius", "Temperature", []string{"sensor", "topic"}, nil),
+	"rh": prometheus.NewDesc("shelly_humidity_percent", "Relative humidity", []string{"sensor", "topic"}, nil),
+}
+
 var unsafe = regexp.MustCompile(`[^a-zA-Z0-9_]`)
 
-// collector holds the last value of every $SYS topic seen.
+type readingKey struct{ topic, field string }
+
+type reading struct {
+	sensor string
+	value  float64
+	at     time.Time
+}
+
+// collector holds the last value of every $SYS topic seen and the last Shelly readings.
 type collector struct {
-	mu     sync.Mutex
-	values map[string]float64
+	mu       sync.Mutex
+	values   map[string]float64
+	readings map[readingKey]reading
+	ttl      time.Duration
 }
 
 func (c *collector) Describe(chan<- *prometheus.Desc) {}
@@ -54,6 +72,35 @@ func (c *collector) Collect(ch chan<- prometheus.Metric) {
 		}
 		name := unsafe.ReplaceAllString(strings.TrimPrefix(topic, "$SYS/"), "_")
 		ch <- prometheus.MustNewConstMetric(prometheus.NewDesc(name, topic, nil, nil), kind, v)
+	}
+	now := time.Now()
+	for k, r := range c.readings {
+		if now.Sub(r.at) > c.ttl { // a silent sensor drops out of /metrics
+			delete(c.readings, k)
+			continue
+		}
+		// the sample carries the message time, so the series ends 5 minutes after the last message
+		ch <- prometheus.NewMetricWithTimestamp(r.at, prometheus.MustNewConstMetric(fields[k.field], prometheus.GaugeValue, r.value, r.sensor, k.topic))
+	}
+}
+
+// updateReading stores the tC and rh fields of a shelly/<sensor>/status/<component> message.
+func (c *collector) updateReading(topic string, payload []byte) {
+	parts := strings.Split(topic, "/")
+	if len(parts) < 4 {
+		return
+	}
+	var msg map[string]any
+	if json.Unmarshal(payload, &msg) != nil {
+		return
+	}
+	now := time.Now()
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for field := range fields {
+		if v, ok := msg[field].(float64); ok {
+			c.readings[readingKey{topic, field}] = reading{sensor: parts[1], value: v, at: now}
+		}
 	}
 }
 
@@ -77,7 +124,11 @@ func env(key, def string) string {
 func main() {
 	endpoint := env("BROKER_ENDPOINT", "ssl://127.0.0.1:8883")
 	bind := env("BIND_ADDRESS", ":9234")
-	c := &collector{values: map[string]float64{}}
+	ttl, err := time.ParseDuration(env("READINGS_TTL", "15m"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	c := &collector{values: map[string]float64{}, readings: map[readingKey]reading{}, ttl: ttl}
 
 	opts := mqtt.NewClientOptions().AddBroker(endpoint).SetCleanSession(true).SetAutoReconnect(true)
 	if cert, key := os.Getenv("MQTT_CERT"), os.Getenv("MQTT_KEY"); cert != "" && key != "" {
@@ -98,9 +149,11 @@ func main() {
 	}
 	// Subscribing on every (re)connect keeps the exporter working across broker restarts.
 	opts.OnConnect = func(cl mqtt.Client) {
-		t := cl.Subscribe("$SYS/#", 0, func(_ mqtt.Client, m mqtt.Message) { c.update(m.Topic(), m.Payload()) })
-		if t.Wait() && t.Error() != nil {
-			log.Printf("subscribe: %v", t.Error())
+		for filter, handle := range map[string]func(string, []byte){"$SYS/#": c.update, "shelly/+/status/#": c.updateReading} {
+			t := cl.Subscribe(filter, 0, func(_ mqtt.Client, m mqtt.Message) { handle(m.Topic(), m.Payload()) })
+			if t.Wait() && t.Error() != nil {
+				log.Printf("subscribe %s: %v", filter, t.Error())
+			}
 		}
 	}
 	opts.OnConnectionLost = func(_ mqtt.Client, err error) { log.Printf("connection lost: %v", err) }
@@ -115,7 +168,15 @@ func main() {
 	}
 
 	reg := prometheus.NewRegistry()
-	reg.MustRegister(c)
+	reg.MustRegister(c, prometheus.NewGaugeFunc(prometheus.GaugeOpts{
+		Name: "mosquitto_exporter_connected",
+		Help: "1 when the exporter is connected to the broker",
+	}, func() float64 {
+		if cl.IsConnectionOpen() {
+			return 1
+		}
+		return 0
+	}))
 	http.Handle("/metrics", promhttp.HandlerFor(reg, promhttp.HandlerOpts{}))
 	log.Fatal(http.ListenAndServe(bind, nil))
 }
