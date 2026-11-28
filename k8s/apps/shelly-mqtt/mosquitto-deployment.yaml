@@ -92,6 +92,11 @@ spec:
             tcpSocket:
               port: metrics
             periodSeconds: 20
+          livenessProbe:
+            tcpSocket:
+              port: metrics
+            initialDelaySeconds: 15
+            periodSeconds: 30
           resources:
             limits:
               memory: 32Mi
