@@ -69,6 +69,12 @@ The pods run in the namespace you are in (`kubectl -n default get pod pull-test`
 also counts zot's own sync activity. To see who reads a repository, count the requests for it in zot's log (`HTTP API` lines carry
 `path` and `clientIP`) or use `zot_http_repo_latency_seconds_count{repo=...}`.
 
+## Alerts
+
+`k8s/infra/kube-prometheus-stack/prometheusrule-registry.yaml` fires `ZotDown` and `SpegelDown` when a scrape fails, and `ZotMetricsMissing` /
+`SpegelMetricsMissing` when no target exists. Pulls still succeed through the upstream registry when a layer is gone, so these only
+cover a mirror that is down. A node whose `hosts.toml` lost Spegel or zot is not detected: use "Checking each node" below.
+
 ## Checking each node
 
 Patch 11 is applied per node. The init log of a new Spegel pod shows what its node had when the pod started:
