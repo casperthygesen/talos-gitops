@@ -40,3 +40,16 @@ spec:
           annotations:
             summary: Spegel ({{ $labels.pod }}) advertises no images
             description: Peers cannot fetch images from that node and it finds none on theirs. kubectl -n registry-system logs {{ $labels.pod }} shows the router and containerd errors.
+        - alert: ZotServerErrors
+          # zot answers scrapes (ScrapeTargetDown stays quiet) but fails requests, for example when its Garage storage is unreachable.
+          # A 5xx rate under 1 request per 10m is ignored so a lone failed pull does not page.
+          expr: >-
+            sum(rate(zot_http_requests_total{namespace="registry-system", code=~"5.."}[10m]))
+            / sum(rate(zot_http_requests_total{namespace="registry-system"}[10m])) > 0.1
+            and sum(rate(zot_http_requests_total{namespace="registry-system", code=~"5.."}[10m])) > 1 / 600
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: More than 10% of zot requests fail with 5xx ({{ $value | humanizePercentage }})
+            description: kubectl -n registry-system logs zot-0 shows the failing requests; check Garage (registry-system/garage) and the upstream sync errors.
