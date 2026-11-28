@@ -272,6 +272,8 @@ spec:
                 path: urlshare/SKILL.md
               - key: dependency-track.md
                 path: dependency-track/SKILL.md
+              - key: flux-schema.md
+                path: flux-schema/SKILL.md
               - key: govulncheck.md
                 path: govulncheck/SKILL.md
               - key: svg-to-png.md
