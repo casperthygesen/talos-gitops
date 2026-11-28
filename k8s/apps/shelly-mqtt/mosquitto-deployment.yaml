@@ -71,6 +71,42 @@ spec:
             - name: certs
               mountPath: /certs
               readOnly: true
+        - name: exporter
+          image: IMAGE_PLACEHOLDER
+          env:
+            - name: BROKER_ENDPOINT
+              value: ssl://127.0.0.1:8883 # the server certificate carries 127.0.0.1
+            - name: MQTT_CA
+              value: /certs/ca.crt
+            - name: MQTT_CERT
+              value: /certs/tls.crt
+            - name: MQTT_KEY
+              value: /certs/tls.key
+            - name: GOMEMLIMIT
+              value: 25MiB
+          ports:
+            - name: metrics
+              containerPort: 9234
+          readinessProbe:
+            tcpSocket:
+              port: metrics
+            periodSeconds: 20
+          resources:
+            limits:
+              memory: 32Mi
+            requests:
+              memory: 32Mi
+              cpu: 5m
+          securityContext:
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: exporter-certs
+              mountPath: /certs
+              readOnly: true
       volumes:
         - name: config
           configMap:
@@ -79,3 +115,13 @@ spec:
         - name: certs
           secret:
             secretName: mosquitto-server
+        - name: exporter-certs
+          secret:
+            secretName: mqtt-client-mosquitto-exporter
+            items: # the CA comes with the client certificate
+              - key: ca.crt
+                path: ca.crt
+              - key: tls.crt
+                path: tls.crt
+              - key: tls.key
+                path: tls.key

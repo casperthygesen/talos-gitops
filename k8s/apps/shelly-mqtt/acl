@@ -4,3 +4,6 @@ topic readwrite shelly/pill-1/#
 
 user mqtt2prometheus
 topic read shelly/#
+
+user mosquitto-exporter
+topic read $SYS/#

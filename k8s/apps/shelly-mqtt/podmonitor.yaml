@@ -14,3 +14,18 @@ spec:
   podMetricsEndpoints:
     - port: metrics
       path: /metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: mosquitto
+  namespace: shelly-mqtt
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: mosquitto
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
