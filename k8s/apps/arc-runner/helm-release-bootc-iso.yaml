@@ -61,7 +61,7 @@ spec:
         containers:
           - name: runner
             # renovate: datasource=docker depName=ghcr.io/cthtrifork/talos-gitops/github-actions-runner versioning=semver
-            image: ghcr.io/cthtrifork/talos-gitops/github-actions-runner:2.338.2-20261128.77@sha256:60a227f92bf300495f1a3a9d00119d2296c92690bb2ec761480487c8df14a223
+            image: ghcr.io/cthtrifork/talos-gitops/github-actions-runner:2.338.2-20261128.86@sha256:6b398aec7e9dcf5822e4aaa2ee74911e7159c4242692075b0f04f9922756a584
             imagePullPolicy: IfNotPresent
             # Podman rejects an XDG_RUNTIME_DIR not owned by its user, and a fresh emptyDir is root-owned.
             command:
