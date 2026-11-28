@@ -119,6 +119,7 @@ spec:
         - matchName: pypi.org
         - matchName: files.pythonhosted.org
         - matchName: nodejs.org
+        - matchName: storage.googleapis.com
       toPorts:
         - ports:
             - port: "443"
