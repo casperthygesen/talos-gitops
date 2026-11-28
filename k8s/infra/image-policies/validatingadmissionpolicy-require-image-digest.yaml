@@ -28,7 +28,7 @@ spec:
     - name: exempt
       expression: >-
         ['registry.k8s.io/kube-apiserver', 'registry.k8s.io/kube-controller-manager', 'registry.k8s.io/kube-scheduler',
-        'registry.k8s.io/coredns/coredns', 'ghcr.io/siderolabs/kube-service-exposer']
+        'ghcr.io/siderolabs/kube-service-exposer']
   validations:
     - expression: >-
         object.metadata.namespace == 'kube-system' && variables.images.all(i, i.contains('@sha256:') || i.split(':')[0] in variables.exempt) ||

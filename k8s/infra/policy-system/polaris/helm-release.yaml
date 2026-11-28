@@ -700,7 +700,6 @@ spec:
             - kube-apiserver
             - kube-controller-manager
             - kube-scheduler
-            - coredns
             - omni-kube-service-exposer
           rules:
             - imageDigest
@@ -943,9 +942,8 @@ spec:
             - trust-manager
           rules:
             - livenessProbeMissing
-        # coredns (Talos, no seccomp profile set) and the MetalLB speaker (raw sockets)
+        # the MetalLB speaker (raw sockets)
         - controllerNames:
-            - coredns
             - metallb-speaker
           rules:
             - runAsRootAllowed
