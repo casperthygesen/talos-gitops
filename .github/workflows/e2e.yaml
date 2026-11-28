@@ -68,7 +68,7 @@ jobs:
           echo "count=$(curl -fsS --max-time 20 "${ACTIONS_RESULTS_URL}metrics" | awk '/^cache_(requests|uploads)_total/ {n += $NF} END {print n + 0}')" >> "${GITHUB_OUTPUT}"
       - name: Install tools
         timeout-minutes: 5
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           install_args: "yq github:fluxcd/flux-schema kustomize helm aqua:controlplaneio-fluxcd/flux-operator aqua:cilium/cilium-cli kind kubectl"
       - name: Verify the in-cluster cache was used
