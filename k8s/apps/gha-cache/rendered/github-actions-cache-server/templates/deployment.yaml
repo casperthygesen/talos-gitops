@@ -49,7 +49,7 @@ spec:
         - name: CACHE_CLEANUP_OLDER_THAN_DAYS
           value: "30"
         - name: CACHE_MAX_SIZE_BYTES
-          value: "1.7179869184e+10"
+          value: "2.5769803776e+10"
         - name: CACHE_FILESYSTEM_MAX_USAGE_PERCENT
           value: "90"
         - name: ORPHANED_STORAGE_GRACE_PERIOD_HOURS
@@ -59,9 +59,9 @@ spec:
         - name: STORAGE_FILESYSTEM_PATH
           value: /data/cache
         - name: DB_DRIVER
-          value: sqlite
-        - name: DB_SQLITE_PATH
-          value: /data/cache-server.db
+          value: postgres
+        - name: DB_POSTGRES_URL
+          value: postgres://gha_cache@gha-cache-db-rw:5432/gha_cache?sslmode=verify-full&sslrootcert=/db-tls/ca.crt&sslcert=/db-tls/tls.crt&sslkey=/db-tls/tls.key
         image: ghcr.io/falcondev-oss/github-actions-cache-server:10.0.2@sha256:177adabc4586adab0ab65cbb889bd87483bd3c6b4cb5209e4c52990405a865fd
         imagePullPolicy: IfNotPresent
         livenessProbe:
@@ -94,6 +94,9 @@ spec:
         volumeMounts:
         - mountPath: /data
           name: data
+        - mountPath: /db-tls
+          name: db-tls
+          readOnly: true
         - mountPath: /tmp
           name: tmp
       securityContext:
@@ -105,6 +108,10 @@ spec:
       - name: data
         persistentVolumeClaim:
           claimName: gha-cache-data-jfs
+      - name: db-tls
+        secret:
+          defaultMode: 288
+          secretName: gha-cache-db-client
       - emptyDir:
           sizeLimit: 1Gi
         name: tmp
