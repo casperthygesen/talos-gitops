@@ -15,3 +15,12 @@ images:
       # renovate: datasource=docker depName=mirror.gcr.io/valkey/valkey versioning=docker
       list:
         - "9.2.1"
+  - name: valkey
+    image: quay.io/fairwinds/polaris:10.1.8
+    platforms:
+      - linux/amd64
+    tags:
+      strategy: list
+      # renovate: datasource=docker depName=quay.io/fairwinds/polaris versioning=docker
+      list:
+        - "10.1.8"
