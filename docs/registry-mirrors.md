@@ -71,9 +71,10 @@ also counts zot's own sync activity. To see who reads a repository, count the re
 
 ## Alerts
 
-`k8s/infra/kube-prometheus-stack/prometheusrule-registry.yaml` fires `ZotDown` and `SpegelDown` when a scrape fails, and `ZotMetricsMissing` /
-`SpegelMetricsMissing` when no target exists. Pulls still succeed through the upstream registry when a layer is gone, so these only
-cover a mirror that is down. A node whose `hosts.toml` lost Spegel or zot is not detected: use "Checking each node" below.
+A zot or Spegel target that fails its scrape or a pod that is not ready is caught by the generic `ScrapeTargetDown` and workload alerts.
+`k8s/infra/kube-prometheus-stack/prometheusrule-registry.yaml` adds `ZotMetricsMissing` and `SpegelMetricsMissing`, for a target that no longer
+exists. Pulls still succeed through the upstream registry when a layer is gone, and a node whose `hosts.toml` lost Spegel or zot is not
+detected: use "Checking each node" below.
 
 ## Checking each node
 

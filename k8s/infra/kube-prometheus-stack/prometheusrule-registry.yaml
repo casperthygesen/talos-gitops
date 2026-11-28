@@ -1,5 +1,6 @@
-# Node pulls fall back to the upstream registry when Spegel or zot is gone, so a broken mirror chain is silent: these rules make it visible.
-# What they cannot see: a node whose containerd hosts.toml lost Spegel or zot (docs/registry-mirrors.md, "Checking each node").
+# A scrape that fails is already ScrapeTargetDown (prometheusrule-cilium.yaml) and unready pods are covered by the workload alerts.
+# What neither sees is a target that no longer exists (broken ServiceMonitor), which up == 0 cannot show: absent() does.
+# Also not seen: a node whose containerd hosts.toml lost Spegel or zot (docs/registry-mirrors.md, "Checking each node").
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
@@ -12,15 +13,6 @@ spec:
   groups:
     - name: registry-mirrors
       rules:
-        - alert: ZotDown
-          # up is 0 when a scrape fails: the pod is down, or its https endpoint or certificate is broken
-          expr: up{namespace="registry-system", pod=~"zot-.*"} == 0
-          for: 5m
-          labels:
-            severity: warning
-          annotations:
-            summary: zot ({{ $labels.pod }}) cannot be scraped
-            description: Nodes fall back to the upstream registries and Flux cannot fetch new chart versions. kubectl -n registry-system describe pod {{ $labels.pod }}, then its log.
         - alert: ZotMetricsMissing
           # the series vanishes when the ServiceMonitor, its selector or the pod is gone
           expr: absent(up{namespace="registry-system", pod=~"zot-.*"})
@@ -30,14 +22,6 @@ spec:
           annotations:
             summary: No zot target is being scraped
             description: kubectl -n registry-system get pod,servicemonitor. zot-metrics selects the Service labels app.kubernetes.io/instance and name zot.
-        - alert: SpegelDown
-          expr: up{namespace="registry-system", pod=~"spegel-.*"} == 0
-          for: 10m
-          labels:
-            severity: warning
-          annotations:
-            summary: Spegel ({{ $labels.pod }}) cannot be scraped
-            description: Pulls on that node skip the peer cache. kubectl -n registry-system describe pod {{ $labels.pod }}; its init container log (-c configuration) shows whether the hosts.toml files were rewritten.
         - alert: SpegelMetricsMissing
           expr: absent(up{namespace="registry-system", pod=~"spegel-.*"})
           for: 15m
