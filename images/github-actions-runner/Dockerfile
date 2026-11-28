@@ -68,6 +68,12 @@ COPY Brewfile Brewfile
 RUN eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)" && brew bundle \
   && brew cleanup --prune=all && rm -rf "$(brew --cache)"
 
+# Preload the repository's mise tools (root mise.toml, named build context "repo"): jdx/mise-action finds them installed
+COPY --from=repo mise.toml /etc/mise/config.toml
+RUN eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)" && mise install && mise cache clear
+# shims put the preloaded tools on PATH for steps that do not run mise-action
+ENV PATH="/home/runner/.local/share/mise/shims:${PATH}"
+
 ENV HOME=/home/runner
 
 # Remove Haskell, android and dotnet
