@@ -627,7 +627,6 @@ data:
         - kube-apiserver
         - kube-controller-manager
         - kube-scheduler
-        - coredns
         - omni-kube-service-exposer
         rules:
         - imageDigest
@@ -809,6 +808,7 @@ data:
         - arc-files-bootc
         - arc-e2e-talos-gitops
         - arc-scan-talos-gitops
+        - arc-light-talos-gitops
         namespace: arc-runners-system
         rules:
         - notReadOnlyRootFilesystem
@@ -840,7 +840,6 @@ data:
         rules:
         - livenessProbeMissing
       - controllerNames:
-        - coredns
         - metallb-speaker
         rules:
         - runAsRootAllowed
