@@ -41,11 +41,11 @@ spec:
       # LRU eviction; below the 32Gi volume so SQLite and uploads in flight fit
       cacheMaxSizeBytes: 25769803776 # 24 GiB: the old 16 GiB cap filled the volume
       cacheCleanupOlderThanDays: 30
-    db:
-      driver: postgres
-      postgres:
-        # sqlx reads the certificate paths from the URL; the mount is below
-        url: postgres://gha_cache@gha-cache-db-rw:5432/gha_cache?sslmode=verify-full&sslrootcert=/db-tls/ca.crt&sslcert=/db-tls/tls.crt&sslkey=/db-tls/tls.key
+      db:
+        driver: postgres
+        postgres:
+          # sqlx reads the certificate paths from the URL; the mount is below
+          url: postgres://gha_cache@gha-cache-db-rw:5432/gha_cache?sslmode=verify-full&sslrootcert=/db-tls/ca.crt&sslcert=/db-tls/tls.crt&sslkey=/db-tls/tls.key
     # Own claim (pvc.yaml); an LVM volume cannot move between nodes
     persistentVolumeClaim:
       enabled: false
