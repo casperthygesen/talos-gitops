@@ -1,5 +1,5 @@
 ---
-# Cache files of the cache server, on JuiceFS: its pod can start on any node. The metadata is in PostgreSQL (postgres-cluster.yaml). Peak use was 5.7 GiB; the cap is in helm-release.yaml.
+# Cache files of the cache server, on JuiceFS: its pod can start on any node. The metadata is in PostgreSQL (postgres-cluster.yaml). Use reached 16 GiB in 2 days; the cap (24 GiB) is in helm-release.yaml.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -11,4 +11,4 @@ spec:
   storageClassName: juicefs
   resources:
     requests:
-      storage: 16Gi
+      storage: 32Gi

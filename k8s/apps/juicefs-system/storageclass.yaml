@@ -11,5 +11,6 @@ parameters:
   csi.storage.k8s.io/provisioner-secret-namespace: juicefs-system
   csi.storage.k8s.io/node-publish-secret-name: juicefs-volume
   csi.storage.k8s.io/node-publish-secret-namespace: juicefs-system
+allowVolumeExpansion: true
 reclaimPolicy: Delete
 volumeBindingMode: Immediate
