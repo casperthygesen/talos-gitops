@@ -48,43 +48,9 @@ spec:
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
-            app: mqtt2prometheus
-      toPorts:
-        - ports:
-            - port: "8883"
-              protocol: TCP
-    - fromEndpoints:
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
             k8s:app.kubernetes.io/name: prometheus
       toPorts:
         - ports:
             - port: "9234"
-              protocol: TCP
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: mqtt2prometheus
-  namespace: shelly-mqtt
-spec:
-  endpointSelector:
-    matchLabels:
-      app: mqtt2prometheus
-  ingress:
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
-            k8s:app.kubernetes.io/name: prometheus
-      toPorts:
-        - ports:
-            - port: "9641"
-              protocol: TCP
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            app: mosquitto
-      toPorts:
-        - ports:
-            - port: "8883"
               protocol: TCP
