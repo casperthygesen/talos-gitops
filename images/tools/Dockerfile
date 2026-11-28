@@ -26,7 +26,7 @@ FROM mirror.gcr.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786
 RUN apk add --no-cache bash git curl jq ca-certificates coreutils zip
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# kubectl and yq versions come from mise.toml; keep kubectl within one minor version of the cluster
+# kubectl and yq versions come from mise.toml; keep kubectl within one minor version of the cluster. The image tag is date-based (0.0.0-YYYYMMDD.run).
 COPY --from=mise /out-kubectl /usr/local/bin/kubectl
 COPY --from=mise /out-yq /usr/local/bin/yq
 

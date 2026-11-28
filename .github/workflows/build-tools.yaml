@@ -45,6 +45,5 @@ jobs:
     with:
       name: tools
       tag-prefix: tools
-      version-arg: mise:kubectl
       build-contexts: |
         repo=.
