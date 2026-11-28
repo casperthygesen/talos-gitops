@@ -148,8 +148,8 @@ jobs:
           install_args: "yq kustomize"
       - name: Install Polaris
         run: |
-          # releases are tagged 10.1.8 or v10.2.6
-          version="$(yq e '.spec.values.image.tag' k8s/infra/policy-system/polaris/helm-release.yaml | cut -d@ -f1)"
+          # releases are tagged 10.1.8 or v10.2.6; the patched image tag adds a -patched suffix
+          version="$(yq e '.spec.values.image.tag' k8s/infra/policy-system/polaris/helm-release.yaml | cut -d@ -f1 | sed "s/-patched$//")"
           for tag in "$version" "v$version"; do
             base="https://github.com/FairwindsOps/polaris/releases/download/${tag}"
             curl -fsSL -o polaris.tar.gz "${base}/polaris_linux_amd64.tar.gz" && curl -fsSL -o checksums.txt "${base}/checksums.txt" && break
