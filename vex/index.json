@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28T18:08:56Z",
+  "updated_at": "2026-11-28T21:18:17Z",
   "packages": [
     {
       "id": "pkg:apk/alpine/brotli-libs",
@@ -908,14 +908,6 @@
     {
       "id": "pkg:oci/controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fmetallb%2Fcontroller",
       "location": "pkg/oci/quay.io/metallb/controller/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/coredns?repository_url=registry.k8s.io%2Fcoredns%2Fcoredns",
-      "location": "pkg/oci/registry.k8s.io/coredns/coredns/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/coredns?repository_url=zot.registry-system.svc.cluster.local:5000%2Fk8s-cache%2Fcoredns%2Fcoredns",
-      "location": "pkg/oci/registry.k8s.io/coredns/coredns/oci.openvex.json"
     },
     {
       "id": "pkg:oci/frontend?repository_url=mirror.gcr.io%2Fdependencytrack%2Ffrontend",
