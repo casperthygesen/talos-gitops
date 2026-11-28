@@ -16,7 +16,7 @@ images:
       list:
         - "9.2.1"
   - name: polaris
-    image: quay.io/fairwinds/polaris:10.1.8
+    image: quay.io/fairwinds/polaris
     platforms:
       - linux/amd64
     tags:
