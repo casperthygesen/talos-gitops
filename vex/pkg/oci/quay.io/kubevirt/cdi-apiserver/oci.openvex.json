@@ -3,9 +3,386 @@
   "@id": "https://github.com/cthtrifork/talos-gitops/vex/pkg/oci/quay.io/kubevirt/cdi-apiserver",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-11-28T07:45:32Z",
-  "version": 2,
+  "timestamp": "2026-11-28T21:18:17Z",
+  "version": 3,
   "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2025-61728"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Flaw: archive/zip uses a super-linear file name indexing algorithm that is invoked the first time a file in an archive is opened. This can lead to a denial of service when consuming a ma… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are not in the packages this binary builds. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-27139"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Flaw: On Unix platforms, when listing the contents of a directory using File.ReadDir or File.Readdir the returned FileInfo could reference a file outside of the Root in which the File wa… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are linked but no call path from main reaches them. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-27142"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Flaw: Actions which insert URLs into the content attribute of HTML meta tags are not escaped. This can allow XSS if the meta tag also has an http-equiv attribute with the value \"refresh\"… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are not in the packages this binary builds. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32282"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Flaw: On Linux, if the target of Root.Chmod is replaced with a symlink while the chmod operation is in progress, Chmod can operate on the target of the symlink, even when the target lies… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are linked but no call path from main reaches them. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32288"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Flaw: tar.Reader can allocate an unbounded amount of memory when reading a maliciously-crafted archive containing a large number of sparse regions encoded in the \"old GNU sparse map\" for… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are not in the packages this binary builds. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32289"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Flaw: Context was not properly tracked across template branches for JS template literals, leading to possibly incorrect escaping of content when branches were used. Additionally template… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are not in the packages this binary builds. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33811"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Flaw: When using LookupCNAME with the cgo DNS resolver, a very long CNAME response can trigger a double-free of C memory and a crash.… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are linked but no call path from main reaches them. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39820"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Flaw: Well-crafted inputs reaching ParseAddress, ParseAddressList, and ParseDate were able to trigger excessive CPU exhaustion and memory allocations.… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are not in the packages this binary builds. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39822"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Flaw: On Unix systems, opening a file in an os.Root improperly follows symlinks to locations outside of the Root when the final path component of the a path is a symbolic link and the pa… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are linked but no call path from main reaches them. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39823"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Flaw: CVE-2026-27142 fixed a vulnerability in which URLs were not correctly escaped inside of a <meta> tag's <content> attribute. If the URL content were to insert ASCII whitespaces arou… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are not in the packages this binary builds. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39825"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Flaw: ReverseProxy can forward queries containing parameters not visible to Rewrite functions. When used with a Rewrite function, or a Director function which parses query parameters, Re… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are not in the packages this binary builds. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39826"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Flaw: If a trusted template author were to write a <script> tag containing an empty 'type' attribute or a 'type' attribute with an ASCII whitespace, the execution of the template would i… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are not in the packages this binary builds. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42499"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Flaw: Pathological inputs could cause DoS through consumePhrase when parsing an email address according to RFC 5322.… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are not in the packages this binary builds. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
     {
       "vulnerability": {
         "name": "CVE-2026-56857"
@@ -33,6 +410,151 @@
       ],
       "status": "not_affected",
       "impact_statement": "Windows-only (os.Root junction); all images are Linux"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56858"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Flaw: Previously, pathological inputs could close an unescaped '/' early, allowing for attack-controlled data to inject arbitrary content, potentially leading to XSS.… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are not in the packages this binary builds. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56859"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Flaw: Previously, DecodeElement would reset the depth counter causing it to never fire; this could lead to stack exhaustion.… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are linked but no call path from main reaches them. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78667"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Flaw: When parsing a Range header containing a large number of small ranges, FileServer(FS), ServeContent, and ServeFile(FS) can consume an excessive amount of CPU.… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are linked but no call path from main reaches them. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94448"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Flaw: When a JavaScript template literal contains consecutive expressions, the context tracking state was not properly reset upon entering a new expression. We now ensure that template-l… Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are not in the packages this binary builds. The binary has no build info, so the source is the release tag, not a recorded revision."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97030"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Flaw: A trusted template author may have previously written a valid template wherein the use of the 'yield' keyword would not be correctly escaped. We now ensure that valid keyword uses … Checked: govulncheck v1.10.0 source mode, kubevirt.io/containerized-data-importer at tag v1.66.1 (c8129be0728afa1a2c49b69b1c0847a42730a732), package ./cmd/cdi-apiserver, Go 1.24.9, run https://github.com/cthtrifork/talos-gitops/actions/runs/46179747884. The vulnerable symbols are not in the packages this binary builds. The binary has no build info, so the source is the release tag, not a recorded revision."
     }
   ]
 }
