@@ -168,7 +168,15 @@ func main() {
 	}
 
 	reg := prometheus.NewRegistry()
-	reg.MustRegister(c)
+	reg.MustRegister(c, prometheus.NewGaugeFunc(prometheus.GaugeOpts{
+		Name: "mosquitto_exporter_connected",
+		Help: "1 when the exporter is connected to the broker",
+	}, func() float64 {
+		if cl.IsConnectionOpen() {
+			return 1
+		}
+		return 0
+	}))
 	http.Handle("/metrics", promhttp.HandlerFor(reg, promhttp.HandlerOpts{}))
 	log.Fatal(http.ListenAndServe(bind, nil))
 }
