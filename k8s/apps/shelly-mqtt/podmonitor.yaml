@@ -3,21 +3,6 @@
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
-  name: mqtt2prometheus
-  namespace: shelly-mqtt
-  labels:
-    release: kube-prometheus-stack
-spec:
-  selector:
-    matchLabels:
-      app: mqtt2prometheus
-  podMetricsEndpoints:
-    - port: metrics
-      path: /metrics
----
-apiVersion: monitoring.coreos.com/v1
-kind: PodMonitor
-metadata:
   name: mosquitto
   namespace: shelly-mqtt
   labels:

@@ -6,7 +6,6 @@ resources:
   - certificate.yaml
   - issuer.yaml
   - mosquitto-deployment.yaml
-  - exporter-deployment.yaml
   - service.yaml
   - networkpolicy.yaml
   - podmonitor.yaml
@@ -17,10 +16,6 @@ configMapGenerator:
     files:
       - mosquitto.conf
       - acl
-  - name: mqtt2prometheus-config
-    namespace: shelly-mqtt
-    files:
-      - config.yaml=exporter-config.yaml
 
 generatorOptions:
   disableNameSuffixHash: true # the Deployments reload through Reloader
