@@ -72,7 +72,8 @@ spec:
               mountPath: /certs
               readOnly: true
         - name: exporter
-          image: IMAGE_PLACEHOLDER
+          # renovate: datasource=docker depName=ghcr.io/cthtrifork/talos-gitops/mosquitto-exporter versioning=semver
+          image: ghcr.io/cthtrifork/talos-gitops/mosquitto-exporter:0.0.0-20261128.2@sha256:b3b2b2b93282443dec016dce3d29c4ff76f6b2fa97f3f95f1634a4570cfc4456
           env:
             - name: BROKER_ENDPOINT
               value: ssl://127.0.0.1:8883 # the server certificate carries 127.0.0.1
