@@ -143,5 +143,6 @@ configMapGenerator:
       - ci-k8s-reference.md=claude-md/skills/ci-k8s-reference/SKILL.md
       - urlshare.md=claude-md/skills/urlshare/SKILL.md
       - dependency-track.md=claude-md/skills/dependency-track/SKILL.md
+      - flux-schema.md=claude-md/skills/flux-schema/SKILL.md
       - govulncheck.md=claude-md/skills/govulncheck/SKILL.md
       - svg-to-png.md=claude-md/skills/svg-to-png/SKILL.md
