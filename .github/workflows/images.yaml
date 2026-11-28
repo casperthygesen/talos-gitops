@@ -249,7 +249,7 @@ jobs:
       - name: Check that the Trivy versions agree
         # the vex-cache Dockerfile pins its own Trivy image
         run: |
-          version=$(grep -oP 'TRIVY_VERSION: v\K[0-9.]+' .github/workflows/update-trivy-db.yaml)
+          version=$(grep -oP 'aquasecurity/trivy" = "\K[0-9.]+' mise.toml)
           grep -q "trivy:${version}@" images/vex-cache/Dockerfile
       - name: Check vex/index.json
         # the script stamps updated_at, which is ignored here
@@ -372,7 +372,9 @@ jobs:
 
       - name: Install cosign
         if: ${{ env.PUBLISH == 'true' }}
-        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          install_args: "cosign"
 
       - name: Sign image with cosign (keyless)
         if: ${{ env.PUBLISH == 'true' }}

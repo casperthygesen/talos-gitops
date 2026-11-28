@@ -16,7 +16,6 @@ permissions:
   contents: read
 
 env:
-  TRIVY_VERSION: v0.76.2 # renovate: datasource=github-releases depName=aquasecurity/trivy
   TRIVY_SKIP_VERSION_CHECK: true
   TRIVY_DISABLE_TELEMETRY: true
 
@@ -26,7 +25,7 @@ jobs:
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'arc-light-talos-gitops' || 'ubuntu-latest' }}
     timeout-minutes: 15
     outputs:
-      version: ${{ env.TRIVY_VERSION }}
+      version: ${{ steps.trivy.outputs.version }}
     env:
       # through the cluster zot on the private runner (not for fork PRs); empty keeps the defaults
       TRIVY_DB_REPOSITORY: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'zot.registry-system.svc.cluster.local:5000/ghcr-cache/aquasecurity/trivy-db' || '' }}
@@ -41,17 +40,21 @@ jobs:
         with:
           path: ${{ github.workspace }}/.cache/trivy
           key: cache-trivy-${{ steps.date.outputs.date }}
-      - name: Checkout the install action
-        if: steps.cache.outputs.cache-hit != 'true'
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: .github/actions/install-trivy
+          sparse-checkout: mise.toml
+          sparse-checkout-cone-mode: false
           persist-credentials: false
+      - name: Trivy version
+        id: trivy
+        # pinned in mise.toml; the scan jobs take it from this output
+        run: echo "version=v$(grep -oP 'aquasecurity/trivy" = "\K[0-9.]+' mise.toml)" >> "${GITHUB_OUTPUT}"
       - name: Install Trivy
         if: steps.cache.outputs.cache-hit != 'true'
-        uses: ./.github/actions/install-trivy
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
-          version: ${{ env.TRIVY_VERSION }}
+          install_args: "aqua:aquasecurity/trivy"
       - name: Download databases
         if: steps.cache.outputs.cache-hit != 'true'
         run: |

@@ -145,19 +145,7 @@ jobs:
       - name: Install tools
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
-          install_args: "yq kustomize"
-      - name: Install Polaris
-        run: |
-          # releases are tagged 10.1.8 or v10.2.6; the patched image tag adds a -patched suffix
-          version="$(yq e '.spec.values.image.tag' k8s/infra/policy-system/polaris/helm-release.yaml | cut -d@ -f1 | sed "s/-patched$//")"
-          for tag in "$version" "v$version"; do
-            base="https://github.com/FairwindsOps/polaris/releases/download/${tag}"
-            curl -fsSL -o polaris.tar.gz "${base}/polaris_linux_amd64.tar.gz" && curl -fsSL -o checksums.txt "${base}/checksums.txt" && break
-          done
-          grep ' polaris_linux_amd64.tar.gz$' checksums.txt | sed 's/ polaris_linux_amd64.tar.gz$/ polaris.tar.gz/' | sha256sum -c -
-          tar -xzf polaris.tar.gz polaris
-          sudo install polaris /usr/local/bin/polaris
-          polaris version
+          install_args: "yq kustomize aqua:FairwindsOps/polaris"
       - name: Polaris audit
         # the score is 100, so any new finding fails; fix it or exempt it in polaris/helm-release.yaml
         run: |

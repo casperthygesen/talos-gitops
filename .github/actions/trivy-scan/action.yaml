@@ -39,9 +39,10 @@ runs:
         password: ${{ github.token }}
     - name: Install Trivy
       if: inputs.skip-setup != 'true'
-      uses: ./.github/actions/install-trivy
+      # the version comes from mise.toml, the same pin as inputs.version (update-trivy-db.yaml reads it from there)
+      uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
       with:
-        version: ${{ inputs.version }}
+        install_args: "aqua:aquasecurity/trivy"
     # an empty TRIVY_VEX is ignored
     - name: Scan
       id: scan

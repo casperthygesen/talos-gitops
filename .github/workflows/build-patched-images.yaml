@@ -30,7 +30,6 @@ permissions:
 env:
   PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }} # sign and attest only on main
   PUSH: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-  COPA_VERSION: v0.15.0 # renovate: datasource=github-releases depName=project-copacetic/copacetic
 
 jobs:
   plan:
@@ -107,15 +106,9 @@ jobs:
           buildkitd-config: ${{ runner.environment == 'self-hosted' && '.github/buildkitd-zot.toml' || '' }}
 
       - name: Install Copa
-        run: |
-          version="${COPA_VERSION#v}"
-          file="copa_${version}_linux_amd64.tar.gz"
-          base="https://github.com/project-copacetic/copacetic/releases/download/${COPA_VERSION}"
-          curl -fsSL -o "${RUNNER_TEMP}/${file}" "${base}/${file}"
-          curl -fsSL -o "${RUNNER_TEMP}/checksums.txt" "${base}/copacetic_checksums.txt"
-          (cd "${RUNNER_TEMP}" && grep " ${file}\$" checksums.txt | sha256sum --check -)
-          sudo tar -xzf "${RUNNER_TEMP}/${file}" -C /usr/local/bin copa
-          copa --version
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          install_args: "github:project-copacetic/copacetic"
 
       - name: Log in to GitHub Container Registry
         if: ${{ env.PUSH == 'true' }}
@@ -157,7 +150,9 @@ jobs:
 
       - name: Install cosign
         if: ${{ env.PUBLISH == 'true' }}
-        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          install_args: "cosign"
 
       - name: Sign image with cosign (keyless)
         if: ${{ env.PUBLISH == 'true' }}

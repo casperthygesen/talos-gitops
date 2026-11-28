@@ -10,7 +10,7 @@ on:
       - .github/workflows/build-mosquitto-exporter.yaml
       - .github/workflows/build-release-image.yaml
       - .github/actions/trivy-scan/**
-      - .github/actions/install-trivy/**
+      - mise.toml
   pull_request:
     branches:
       - main
@@ -19,7 +19,7 @@ on:
       - .github/workflows/build-mosquitto-exporter.yaml
       - .github/workflows/build-release-image.yaml
       - .github/actions/trivy-scan/**
-      - .github/actions/install-trivy/**
+      - mise.toml
   workflow_dispatch:
 
 concurrency:
