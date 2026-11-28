@@ -30,3 +30,13 @@ spec:
           annotations:
             summary: No Spegel target is being scraped
             description: kubectl -n registry-system get ds,servicemonitor spegel.
+        - alert: SpegelNotAdvertising
+          # the pod answers scrapes (ScrapeTargetDown stays quiet) but publishes no image digests to its peers: it does not read containerd's
+          # content store or has no peers. A node with no images at all would also read 0, which does not happen on a running node.
+          expr: spegel_advertised_keys{namespace="registry-system"} == 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Spegel ({{ $labels.pod }}) advertises no images
+            description: Peers cannot fetch images from that node and it finds none on theirs. kubectl -n registry-system logs {{ $labels.pod }} shows the router and containerd errors.
