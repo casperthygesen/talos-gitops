@@ -117,6 +117,20 @@ spec:
                     esac
                   done < properties.jsonl
 
+                  # VulnCheck KEV token: extension configs refer to a Dependency-Track secret by name, so upsert it from the SOPS Secret first
+                  if [ -n "${VULNCHECK_API_TOKEN:-}" ]; then
+                    jq -nc --arg v "$VULNCHECK_API_TOKEN" '{name: "VULNCHECK_API_TOKEN", value: $v, description: "VulnCheck KEV API token (managed by dependency-track-config)"}' > secret.json
+                    code=$(api POST /api/v2/secrets -H "$json" -d @secret.json -o /dev/null -w '%{http_code}')
+                    if [ "$code" = 409 ]; then
+                      jq -c '{value}' secret.json > secret-patch.json
+                      code=$(api PATCH /api/v2/secrets/VULNCHECK_API_TOKEN -H "$json" -d @secret-patch.json -o /dev/null -w '%{http_code}')
+                    fi
+                    case "$code" in 201|204) echo "secret VULNCHECK_API_TOKEN: synced" ;; *) echo "secret VULNCHECK_API_TOKEN failed ($code)" >&2; failed=$((failed+1)) ;; esac
+                    rm -f secret.json secret-patch.json
+                  else
+                    echo "Secret dependency-track-vulncheck is missing: the vulncheck extension will fail until it exists" >&2
+                  fi
+
                   jq -c '.[]' /config/extensions.json > extensions.jsonl
                   while read -r e; do
                     point=$(echo "$e" | jq -r .point); name=$(echo "$e" | jq -r .name)
@@ -137,6 +151,12 @@ spec:
                   value: /work
                 - name: DT_URL
                   value: http://dependency-track-api-server.dependency-track-system.svc.cluster.local:8080
+                - name: VULNCHECK_API_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: dependency-track-vulncheck
+                      key: api-token
+                      optional: true
               volumeMounts:
                 - name: work
                   mountPath: /work

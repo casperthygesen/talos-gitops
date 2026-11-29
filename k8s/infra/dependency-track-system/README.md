@@ -68,7 +68,7 @@ them; `dependency-track/config-cronjob.yaml` (a CronJob every hour, and Reloader
 
 1. **KEV data sources**: CISA KEV and ENISA KEV are enabled. Dependency-Track then flags findings whose CVE (or alias) is
    known exploited, with the required action and a known-ransomware flag. It needs egress to `www.cisa.gov` and
-   `raw.githubusercontent.com`. VulnCheck KEV needs a token and is not configured.
+   `raw.githubusercontent.com`. VulnCheck KEV is enabled too: its token is the SOPS Secret `dependency-track-vulncheck` (`vulncheck-token.enc.yaml`, key `api-token`), which the config Job copies into the Dependency-Track secret store as `VULNCHECK_API_TOKEN` (extension configs refer to secrets by name) and needs egress to `api.vulncheck.com`.
 2. **Trivy vulnerability analyzer**: enabled with API URL `http://trivy-service.trivy-system.svc.cluster.local:4954`.
    It reuses the trivy server that trivy-operator runs, so the zot-mirrored database is used and the analyzer needs no
    internet access. The server has no token set. It scans libraries and OS packages (`scanOs`), so Debian and Alpine findings show up too.
@@ -97,6 +97,7 @@ put the current admin password in the `secret-store` Secret.
 | `dependency-track-admin` | `username`, `password` | `external-secret-admin.yaml` (generated in `secret-store`) | `config-cronjob.yaml` |
 | `dependency-track-api-key` | `api-key` (team `sbom-uploader`) | `config-cronjob.yaml` | `sbom-hook` |
 | `dependency-track-vex-api-key` | `api-key` (team `vex-exporter`) | `config-cronjob.yaml` | `vex-export-cronjob.yaml` |
+| `dependency-track-vulncheck` | `api-token` | `vulncheck-token.enc.yaml` (SOPS) | `config-cronjob.yaml` |
 | `dependency-track-vex-github` | `token` | `external-secret-vex-github.yaml` (minted from `dependency-track-vex-github-app`) | `vex-export-cronjob.yaml` |
 
 Teams keep their permissions (`sbom-uploader`: `BOM_UPLOAD`, `PROJECT_CREATION_UPLOAD`; `vex-exporter`: `VIEW_PORTFOLIO`,

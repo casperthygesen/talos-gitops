@@ -112,6 +112,7 @@ spec:
     - toFQDNs:
         - matchName: www.cisa.gov
         - matchName: raw.githubusercontent.com
+        - matchName: api.vulncheck.com
         - matchName: api.github.com
         - matchName: github.com
         - matchName: services.nvd.nist.gov
