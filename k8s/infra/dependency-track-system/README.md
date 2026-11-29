@@ -68,7 +68,7 @@ them; `dependency-track/config-cronjob.yaml` (a CronJob every hour, and Reloader
 
 1. **KEV data sources**: CISA KEV and ENISA KEV are enabled. Dependency-Track then flags findings whose CVE (or alias) is
    known exploited, with the required action and a known-ransomware flag. It needs egress to `www.cisa.gov` and
-   `raw.githubusercontent.com`. VulnCheck KEV is enabled too: its token is the SOPS Secret `dependency-track-vulncheck` (`vulncheck-token.enc.yaml`, key `api-token`), which the config Job copies into the Dependency-Track secret store as `VULNCHECK_API_TOKEN` (extension configs refer to secrets by name) and needs egress to `api.vulncheck.com`.
+   `raw.githubusercontent.com`. VulnCheck KEV is enabled too: its token is the SOPS Secret `dependency-track-vulncheck` (`vulncheck-token.enc.yaml`, key `api-token`), which the config Job copies into the Dependency-Track secret store as `VULNCHECK_API_TOKEN` (extension configs refer to secrets by name) and needs egress to `api.vulncheck.com` and `serve.vulncheck.com` (the backup download is redirected there).
 2. **Trivy vulnerability analyzer**: enabled with API URL `http://trivy-service.trivy-system.svc.cluster.local:4954`.
    It reuses the trivy server that trivy-operator runs, so the zot-mirrored database is used and the analyzer needs no
    internet access. The server has no token set. It scans libraries and OS packages (`scanOs`), so Debian and Alpine findings show up too.
