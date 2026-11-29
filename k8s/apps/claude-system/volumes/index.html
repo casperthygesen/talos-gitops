@@ -108,16 +108,17 @@
   .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin-top: 6px; font-size: var(--fs-sm); }
   .meta .kv { color: var(--ink-2); overflow-wrap: anywhere; }
   .meta .kv .lbl { color: var(--muted); margin-right: 5px; }
-  td small { display: block; color: var(--muted); font-size: var(--fs-sm); }
+  td small { display: block; white-space: nowrap; color: var(--muted); font-size: var(--fs-sm); }
   .usedcell small { grid-column: 2; margin-top: 2px; }
-  .usedcell { display: grid; grid-template-columns: 3em 8rem; gap: 0 10px; align-items: center; }
-  .usedcell .st { text-align: right; }
+  .usedcell { display: grid; grid-template-columns: 3em 10rem; gap: 0 10px; align-items: center; }
+  .usedcell .st { text-align: left; }
   .usedcell.plain .st { color: var(--ink); }
   td.written { white-space: normal; }
-  td.written .usedcell { grid-template-columns: 3em 10rem; }
+  table.classes td { vertical-align: top; }
+  td.written .usedcell { grid-template-columns: 3em 11rem; align-items: center; }
   .classbar .meter i.u { background: var(--calm); }
   .classbar .meter i.a { background: var(--bar-neutral); }
-  .classbar .legend { display: grid; gap: 1px; margin-top: 4px; color: var(--muted); font-size: var(--fs-sm); }
+  .classbar .legend { grid-column: 1 / -1; display: grid; gap: 2px; margin-top: 8px; color: var(--ink-2); font-size: var(--fs-sm); }
   .classbar .legend span { display: flex; align-items: center; gap: 6px; }
   .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; flex: none; }
   .sw.u { background: var(--calm); } .sw.a { background: var(--bar-neutral); } .sw.f { background: var(--grid); border: 1px solid var(--axis); box-sizing: border-box; }
@@ -169,7 +170,6 @@
     table.classes td.req:empty { display: none; }
     table.classes td.req::before { content: "capacity "; color: var(--muted); font-size: var(--fs-sm); }
     table.classes td.written .usedcell { grid-template-columns: 3em minmax(0, 1fr); }
-    table.classes td.written .usedcell .st { text-align: left; }
   }
 </style>
 </head>
@@ -312,7 +312,7 @@ const ClassPanel = (rows, groups) => {
   };
   return html`<section class="panel">
     <div class="panel-head"><h2>By storage class</h2></div>
-    <div class="scroll"><table class="classes">
+    <div><table class="classes">
       <thead><tr><th class="l">Class</th><th>Capacity</th><th class="used">Allocated</th></tr></thead>
       <tbody>${list.map((c) => html`<tr>
         <td class="l"><strong>${c.cls}</strong><span class="meta"><span class="kv"><span class="lbl">Volumes</span>${c.n}</span></span></td>
@@ -320,7 +320,7 @@ const ClassPanel = (rows, groups) => {
         <td class="used written">${cell(c)}</td>
       </tr>`)}</tbody>
     </table></div>
-    <p class="sub">The bar is the whole volume group of the class, summed over the nodes. Used is what the volumes that report usage have written; allocated is the rest of what the volumes reserve (empty, or not reporting). Volumes are not thin provisioned, so each takes its full size from its node's group. A volume lives on one node: one full node shows under Node capacity even when the sum has room.</p>
+    <p class="sub">The bar is the class's whole volume group, summed over the nodes. Allocated is what the volumes reserve beyond what they have written (empty, or not reporting). A volume lives on one node, so one full node shows under Node capacity even when the sum has room.</p>
   </section>`;
 };
 
