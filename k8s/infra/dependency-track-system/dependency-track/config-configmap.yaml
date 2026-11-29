@@ -73,7 +73,7 @@ data:
         "name": "enisa",
         "config": {
           "enabled": true,
-          "feedUrl": "https://raw.githubusercontent.com/enisaeu/CNW/main/advisories/eukev/eukev.json"
+          "feedUrl": "https://raw.githubusercontent.com/enisaeu/CNW/refs/heads/main/eukev/eukev.json"
         }
       }
     ]
