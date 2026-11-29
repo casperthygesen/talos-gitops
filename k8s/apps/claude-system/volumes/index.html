@@ -20,7 +20,7 @@
     --accent: #c4623f;
     --bar-neutral: #b9b7ae;
     /* State colours, the same slots as the cockpit: calm below 75%, warn from 75%, bad from 85%. */
-    --calm: #2a78d6; --warn: #8a5a00; --bad: #b3261e;
+    --calm: #2a78d6; --calm-ink: #1f66bd; --warn: #8a5a00; --bad: #b3261e;
     --ok: #1a7f4b;
     --warn-bg: #fff4d6; --warn-ink: #5b4300;
     --font: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -34,7 +34,7 @@
       --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781;
       --grid: #2c2c2a; --axis: #383835; --ring: rgba(255, 255, 255, 0.10);
       --env-rc: #3987e5; --bar-neutral: #4a4945;
-      --calm: #3987e5; --warn: #f2d98a; --bad: #ff8a80; --ok: #3cc58a;
+      --calm: #3987e5; --calm-ink: #3987e5; --warn: #f2d98a; --bad: #ff8a80; --ok: #3cc58a;
       --warn-bg: #3a2f10; --warn-ink: #f2d98a;
     }
   }
@@ -43,7 +43,7 @@
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781;
     --grid: #2c2c2a; --axis: #383835; --ring: rgba(255, 255, 255, 0.10);
     --env-rc: #3987e5; --bar-neutral: #4a4945;
-    --calm: #3987e5; --warn: #f2d98a; --bad: #ff8a80; --ok: #3cc58a;
+    --calm: #3987e5; --calm-ink: #3987e5; --warn: #f2d98a; --bad: #ff8a80; --ok: #3cc58a;
     --warn-bg: #3a2f10; --warn-ink: #f2d98a;
   }
 
@@ -73,20 +73,12 @@
   .panel { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px; min-width: 0; }
   .panel-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 12px; }
-  .tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+  .tile { background: var(--surface); border: 1px solid var(--ring); border-left: 4px solid var(--surface); border-radius: 12px; padding: 14px 16px 14px 13px; min-width: 0; }
   .tile .k { color: var(--ink-2); font-size: var(--fs-sm); }
   .tile .v { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.02em; margin: 2px 0; font-variant-numeric: tabular-nums; }
   .tile .s { color: var(--muted); font-size: var(--fs-sm); }
   .tile[data-st="warn"] { border-left: 4px solid var(--warn); } .tile[data-st="warn"] .v { color: var(--warn); }
   .tile[data-st="bad"] { border-left: 4px solid var(--bad); } .tile[data-st="bad"] .v { color: var(--bad); }
-  .scroll {
-    background-color: var(--surface);
-    background-image: linear-gradient(to right, var(--surface) 30%, transparent), linear-gradient(to left, var(--surface) 30%, transparent), linear-gradient(to right, var(--axis), transparent), linear-gradient(to left, var(--axis), transparent);
-    background-position: 0 0, 100% 0, 0 0, 100% 0;
-    background-size: 32px 100%, 32px 100%, 12px 100%, 12px 100%;
-    background-repeat: no-repeat;
-    background-attachment: local, local, scroll, scroll;
-  }
   .scroll { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
   th, td { padding: 10px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid); vertical-align: middle; }
@@ -98,7 +90,7 @@
   table > tbody:first-child > tr:first-child > td { padding-top: 0; }
   td.l, th.l, th.used, td.used { text-align: left; }
   th.used, td.used { width: 1%; }
-  th.trend, td.trend { width: 1%; }
+  th.trend, td.trend { width: 1%; min-width: 174px; }
   .spark { display: block; color: var(--c); margin-left: auto; }
   .spark .grid { stroke: var(--grid); stroke-width: 1; }
   th.trend .axis { display: flex; justify-content: space-between; width: 150px; padding-left: 38px; margin-left: auto; box-sizing: border-box; }
@@ -125,8 +117,9 @@
   .meter { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; display: flex; }
   .meter i { display: block; height: 100%; min-width: 3px; background: var(--c); }
   .classbar .meter i { min-width: 0; }
-  .st { font-weight: 650; color: var(--c); }
-  [data-st="ok"] { --c: var(--calm); } [data-st="warn"] { --c: var(--warn); } [data-st="bad"] { --c: var(--bad); } [data-st="good"] { --c: var(--ok); }
+  .st { font-weight: 650; color: var(--c-ink, var(--c)); }
+  /* the text colour of the calm blue is a little darker than its bar colour: the bar blue is 4.4:1 on white as text */
+  [data-st="ok"] { --c: var(--calm); --c-ink: var(--calm-ink); } [data-st="warn"] { --c: var(--warn); --c-ink: var(--warn); } [data-st="bad"] { --c: var(--bad); --c-ink: var(--bad); } [data-st="good"] { --c: var(--ok); --c-ink: var(--ok); }
   .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; color: var(--c); border: 1px solid var(--c); }
   .muted { color: var(--muted); }
   .empty { color: var(--muted); padding: 12px 0; }
@@ -137,6 +130,23 @@
   ul.rows li:last-child { padding-bottom: 0; }
   ul.rows .l { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
   .num { font-variant-numeric: tabular-nums; }
+  .role { border: 1px solid var(--grid); border-radius: 10px; padding: 12px; }
+  .role.nested { border: 0; padding: 0; border-radius: 0; }
+  .blockline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--grid); }
+  .rolesplit { border: 0; border-top: 1px solid var(--grid); margin: 12px 0; }
+  .roletitle { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .roleabout { margin: 1px 0 10px; }
+  .rolebody { display: grid; grid-template-columns: minmax(0, 30rem) auto; justify-content: start; gap: 0 24px; align-items: end; }
+  .rolebody .spark { margin-left: 0; }
+  @media (max-width: 40rem) { .rolebody { grid-template-columns: 1fr auto; justify-content: stretch; gap: 0 14px; } }
+  .roleused { display: grid; grid-template-columns: 3em minmax(0, 1fr); gap: 4px 10px; align-items: center; }
+  .roleused .sub { grid-column: 2; }
+  .rolediff { margin-top: 8px; }
+  .hdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+  [data-st="none"] { --c: var(--muted); }
+  .chainlink { height: 14px; border-left: 2px solid var(--axis); margin-left: 24px; }
+  ul.rows.uses li { padding: 8px 0; }
+  .usekey { display: block; }
   h3 { font-size: var(--fs-sm); font-weight: 650; text-transform: uppercase; letter-spacing: .04em; margin: 20px 0 8px; }
   h3:first-of-type { margin-top: 0; }
   .cols { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
@@ -145,7 +155,7 @@
   @media (max-width: 40rem) {
     /* Phone: each volume is a card. Name and facts on top, then the usage bar and the days until full. */
     table.vols, table.vols tbody { display: block; }
-    table.vols thead { display: none; }
+    table.vols thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     table.vols tbody tr { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
     table.vols tbody tr:first-child { padding-top: 0; }
     table.vols tbody tr:last-child { padding-bottom: 0; border-bottom: 0; }
@@ -156,12 +166,12 @@
     table.vols td.used { grid-column: 1; grid-row: 2; }
     table.vols td.trend { grid-column: 2 / 4; grid-row: 2; }
     table.vols td.fill { text-align: right; }
-    table.vols td.none { display: none; }
+    table.vols td.none, table.vols td:empty { display: none; }
     table.vols td.fill::before { content: "Full in "; color: var(--muted); font-size: var(--fs-sm); }
     .usedcell { grid-template-columns: 3em 6rem; }
     /* the class table is a card per class too: name, count and requested size, then the written bar */
     table.classes, table.classes tbody { display: block; }
-    table.classes thead { display: none; }
+    table.classes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     table.classes tbody tr { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 8px 16px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
     table.classes tbody tr:first-child { padding-top: 0; }
     table.classes tbody tr:last-child { padding-bottom: 0; border-bottom: 0; }
@@ -346,40 +356,97 @@ const nodeRows = (d) => {
 
 const NodePanel = (rows) => html`<section class="panel" id="nodes">
   <div class="panel-head"><h2>Node capacity</h2></div>
-  ${rows ? html`<div class="scroll"><table class="vols"><tbody>${rows.map((r) => html`<tr>
+  ${rows ? html`<div class="scroll"><table class="vols"><thead><tr><th class="l">Volume group</th><th class="used">Allocated</th><th class="trend"></th><th class="fill"></th></tr></thead><tbody>${rows.map((r) => html`<tr>
     <td class="name"><strong>${r.name}</strong><span class="meta"><span class="kv"><span class="lbl">Node</span>${r.node}</span></span></td>
     <td class="used">${UsedCell(r.pct, `${sizeText(r.free)} free of ${sizeText(r.total)}`)}</td>
+    <td class="trend"></td><td class="fill"></td>
   </tr>`)}</tbody></table></div>` : html`<div class="empty">No volume group metrics from Prometheus.</div>`}
   <p class="sub">Allocated space, not data written.</p>
 </section>`;
 
-// JuiceFS: its health is a distributed system (Garage quorum, PostgreSQL metadata), which a volume list cannot show.
-// The same expressions as the JuiceFS* alerts. null means the metric does not exist (not scraped, or renamed).
+// JuiceFS as a stack: what uses it, the filesystem, and the two things it stands on (the file index in PostgreSQL and the data in Garage,
+// with Garage's own index). Each backing role is one box: the replicas are three identical volumes on three nodes, so the box shows the
+// fullest one, its trend, and its health. The same expressions as the JuiceFS* alerts. null means the metric does not exist.
+const JFS_ROLES = [
+  { key: "index", name: "File metadata", what: "PostgreSQL", match: /^juicefs-meta-\d+$/ },
+  { key: "data", name: "File blocks", what: "Garage", match: /^data-garage-\d+$/ },
+  { key: "blocks", name: "Block locations", what: "Garage metadata", match: /^meta-garage-\d+$/ },
+];
+// What the volumes on JuiceFS are for; an unknown one shows its own name
+const JFS_USES = { "cross-run-cache-jfs": "Runner cross-run cache", "dnf-cache-jfs": "Runner dnf cache", "gha-cache-data-jfs": "GitHub Actions cache" };
+
+const roleStats = (vols) => {
+  const fullest = vols.slice().sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1))[0];
+  const pcts = vols.map((v) => v.pct).filter((p) => p !== null);
+  const fills = vols.map((v) => v.fill).filter((f) => f !== null);
+  return { vols, fullest, fill: fills.length ? Math.min(...fills) : null, differs: pcts.length > 1 && Math.max(...pcts) - Math.min(...pcts) > 10, pcts };
+};
+
+// Garage's own metadata (which node holds which block): one line under the file blocks, not a section of its own. Full in only when it is filling.
+const BlockLine = (role, stats) => {
+  const f = stats.fullest;
+  return html`<div class="blockline"><span class="sub">${role.name}</span>${f.pct === null ? html`<span class="sub">No usage reported</span>`
+    : html`<span class="sub"><span class="st" data-st=${stateOf(f.pct)}>${Math.round(f.pct)}%</span> · ${sizeText(f.used)} of ${sizeText(f.size ?? f.cap)}${stats.fill !== null && stats.fill < FILLING_DAYS * 86400 ? html` · full in <span class="st" data-st="bad">${daysText(stats.fill)}</span>` : nothing}${stats.differs ? html` · <span class="st" data-st="warn">replicas differ</span>` : nothing}</span>`}</div>`;
+};
+
+// One backing role. `health` is the dot and text at the right of the title.
+const RoleBox = (role, stats, health, nested = false) => {
+  const f = stats.fullest;
+  const body = f.pct === null
+    ? html`<div class="sub">No usage reported</div>`
+    : html`<div class="rolebody">
+        <div class="roleused"><span class="st" data-st=${stateOf(f.pct)}>${Math.round(f.pct)}%</span>${Meter(f.pct)}
+          <span class="sub">${sizeText(f.used)} of ${sizeText(f.size ?? f.cap)}</span>
+          ${stats.fill === null ? nothing : html`<span class="sub">Full in <span class="st" data-st=${stats.fill < FILLING_DAYS * 86400 ? "bad" : "ok"}>${daysText(stats.fill)}</span></span>`}</div>
+        ${Spark(f.trend, f.pct, f.end)}
+      </div>
+      ${stats.differs ? html`<div class="sub rolediff"><span class="st" data-st="warn">Replicas differ</span> ${stats.pcts.map((p) => Math.round(p) + "%").join(", ")}</div>` : nothing}`;
+  return html`<div class=${nested ? "role nested" : "role"}>
+    <div class="roletitle"><strong>${role.name}</strong>${health ? html`<span class="sub"><span class="hdot" data-st=${health.st}></span>${health.text}</span>` : nothing}</div>
+    <div class="sub roleabout">${role.what}${stats.vols.length > 1 ? ` · fullest of ${stats.vols.length} copies` : ""}</div>
+    ${body}
+  </div>`;
+};
+
 const JuiceFsPanel = (jfs, jfsErr, rows) => {
-  const checks = [];
-  if (jfs) {
-    const n = jfs.garage_nodes ?? null;
-    checks.push(["Garage nodes healthy", n === null ? null : `${jfs.garage_min_healthy === 0 ? "a node is unhealthy; " : ""}${n} of 3 reporting`, n === null ? "none" : n < 3 || jfs.garage_min_healthy === 0 ? "bad" : "good"]);
-    const q = jfs.garage_available ?? null;
-    checks.push(["Garage quorum", q === null ? null : q === 1 ? "available" : "lost, writes stop", q === null ? "none" : q === 1 ? "good" : "bad"]);
-    const m = jfs.meta_up ?? null;
-    checks.push(["PostgreSQL instances up", m === null ? null : `${m} of 3`, m === null ? "none" : m < 3 ? "bad" : "good"]);
-    const l = jfs.meta_lag ?? null;
-    checks.push(["PostgreSQL replication lag", l === null ? null : l < 1 ? "under 1 s" : Math.round(l) + " s", l === null ? "none" : l > 30 ? "bad" : "good"]);
-  }
-  const problems = checks.filter((c) => c[2] === "bad").length;
-  const unknown = checks.some((c) => c[2] === "none");
-  const inNs = rows.filter((r) => r.ns === JFS_NS).sort((a, b) => a.name.localeCompare(b.name));
+  const none = (st) => st === "none";
+  const n = jfs?.garage_nodes ?? null, q = jfs?.garage_available ?? null, m = jfs?.meta_up ?? null, l = jfs?.meta_lag ?? null;
+  const garage = !jfs ? null : n === null && q === null ? { st: "none", text: "no metric" }
+    : (n !== null && n < 3) || jfs.garage_min_healthy === 0 || q === 0 ? { st: "bad", text: q === 0 ? "quorum lost, writes stop" : `${n} of 3 nodes, one unhealthy` }
+    : { st: "good", text: `${n ?? "?"} of 3 nodes · quorum ${q === 1 ? "available" : "unknown"}` };
+  const pg = !jfs ? null : m === null && l === null ? { st: "none", text: "no metric" }
+    : (m !== null && m < 3) || l > 30 ? { st: "bad", text: m !== null && m < 3 ? `${m} of 3 up` : `lag ${Math.round(l)} s` }
+    : { st: "good", text: `${m ?? "?"} of 3 up · lag ${l === null ? "unknown" : l < 1 ? "under 1 s" : Math.round(l) + " s"}` };
+  const checks = [garage, pg].filter(Boolean);
+  const problems = checks.filter((c) => c.st === "bad").length;
+  const unknown = !jfs || checks.some((c) => none(c.st)) || (garage?.text.includes("unknown")) || (pg?.text.includes("unknown"));
+
+  const inNs = rows.filter((r) => r.ns === JFS_NS);
+  const roles = JFS_ROLES.map((role) => ({ role, stats: inNs.filter((r) => role.match.test(r.name)) })).filter((x) => x.stats.length).map((x) => ({ ...x, stats: roleStats(x.stats) }));
+  const known = new Set(roles.flatMap((x) => x.stats.vols.map((v) => v.key)));
+  const other = inNs.filter((r) => !known.has(r.key));
+  const health = { index: pg, data: garage, blocks: null };
   const consumers = rows.filter((r) => r.cls === JFS_CLASS).sort((a, b) => a.key.localeCompare(b.key));
+  const worst = roles.filter((x) => x.stats.fullest.pct !== null).sort((a, b) => b.stats.fullest.pct - a.stats.fullest.pct)[0];
+  const fullState = worst ? stateOf(worst.stats.fullest.pct) : "ok";
+  const pill = problems ? ["bad", problems + " failing"]
+    : fullState !== "ok" ? [fullState, `${worst.role.name} ${Math.round(worst.stats.fullest.pct)}% full`]
+    : jfsErr ? ["warn", "stale"] : unknown ? ["warn", "unknown"] : ["good", "healthy"];
+  const link = html`<div class="chainlink"></div>`;
   return html`<section class="panel" id="juicefs">
-    <div class="panel-head"><h2>JuiceFS</h2>${jfs ? html`<span class="pill" data-st=${problems ? "bad" : unknown || jfsErr ? "warn" : "good"}>${problems ? problems + " failing" : jfsErr ? "stale" : unknown ? "unknown" : "healthy"}</span>` : nothing}</div>
+    <div class="panel-head"><h2>JuiceFS</h2><span class="pill" data-st=${pill[0]}>${pill[1]}</span></div>
     ${jfsErr ? html`<div class="empty">${jfs ? "Could not refresh the JuiceFS checks, so these are the last ones received" : "No answer from Prometheus for the JuiceFS checks"}: ${jfsErr}</div>` : nothing}
-    ${jfs ? html`<h3>Health</h3><ul class="rows">${checks.map(([name, text, st]) => html`<li><span class="l">${name}</span><span class="st num" data-st=${st === "none" ? "ok" : st}>${text ?? html`<span class="muted">no metric</span>`}</span></li>`)}</ul>` : nothing}
-    <h3>Backing volumes</h3>
-    ${inNs.length ? html`<div class="scroll"><table class="vols">${VolumeHead}<tbody>${VolumeRows(inNs)}</tbody></table></div>` : html`<div class="empty">No volumes in ${JFS_NS}.</div>`}
-    <h3>Volumes on JuiceFS</h3>
-    ${consumers.length ? html`<ul class="rows">${consumers.map((r) => html`<li><span class="l"><strong>${r.key}</strong></span><span class="num">${r.size ? "asks " + sizeText(r.size) : ""}${r.used !== null ? html`<br><span class="muted">${sizeText(r.used)} reported</span>` : nothing}</span></li>`)}</ul>` : html`<div class="empty">No volumes use the ${JFS_CLASS} class.</div>`}
-    <p class="sub">Volumes on JuiceFS share one filesystem, so usage is not shown per volume.</p>
+    ${consumers.length ? html`<div class="role"><div class="roletitle"><strong>Used by</strong></div>
+      <ul class="rows uses">${consumers.map((r) => html`<li><span class="l">${JFS_USES[r.name] ?? r.name}<span class="sub usekey">${r.key}</span></span><span class="num muted">${r.size ? sizeText(r.size) : ""}</span></li>`)}</ul></div>${link}` : nothing}
+    ${roles.length ? html`<div class="role"><div class="roletitle"><strong>Stored in</strong></div>
+      ${(() => {
+        const blocks = roles.find((x) => x.role.key === "blocks");
+        const sections = [...roles.filter((x) => x.role.key !== "blocks").map((x) => ({ role: x.role, stats: x.stats, health: health[x.role.key] })), ...(other.length ? [{ role: { name: "Other volumes", what: JFS_NS }, stats: roleStats(other), health: null }] : [])];
+        const attach = sections.findIndex((x) => x.role.key === "data");
+        return sections.map((x, i) => html`${i ? html`<hr class="rolesplit">` : html`<div style="height: 10px"></div>`}${RoleBox(x.role, x.stats, x.health, true)}${blocks && i === (attach >= 0 ? attach : sections.length - 1) ? BlockLine(blocks.role, blocks.stats) : nothing}`);
+      })()}
+    </div>`
+      : html`<div class="empty">No volumes in ${JFS_NS}.</div>`}
   </section>`;
 };
 
