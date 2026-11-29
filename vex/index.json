@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28T22:23:32Z",
+  "updated_at": "2026-11-29T05:43:32Z",
   "packages": [
     {
       "id": "pkg:apk/alpine/brotli-libs",
@@ -964,14 +964,6 @@
     {
       "id": "pkg:oci/juicefs-csi-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fjuicedata%2Fjuicefs-csi-driver",
       "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/k8s?repository_url=mirror.gcr.io%2Falpine%2Fk8s",
-      "location": "pkg/oci/mirror.gcr.io/alpine/k8s/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/k8s?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Falpine%2Fk8s",
-      "location": "pkg/oci/mirror.gcr.io/alpine/k8s/oci.openvex.json"
     },
     {
       "id": "pkg:oci/kube-apiserver?repository_url=registry.k8s.io%2Fkube-apiserver",

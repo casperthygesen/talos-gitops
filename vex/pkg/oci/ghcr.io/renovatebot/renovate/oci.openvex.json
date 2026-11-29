@@ -3,8 +3,8 @@
   "@id": "https://github.com/cthtrifork/talos-gitops/vex/pkg/oci/ghcr.io/renovatebot/renovate",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-11-28T07:45:32Z",
-  "version": 2,
+  "timestamp": "2026-11-29T05:43:32Z",
+  "version": 3,
   "statements": [
     {
       "vulnerability": {
@@ -885,34 +885,6 @@
       ],
       "status": "not_affected",
       "impact_statement": "Kerberos/GSSAPI is not used in any image; the krb5 libraries are only transitive dependencies"
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-56857"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/renovate?repository_url=ghcr.io%2Frenovatebot%2Frenovate",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/renovate?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Frenovatebot%2Frenovate",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:golang/stdlib"
-        }
-      ],
-      "status": "not_affected",
-      "impact_statement": "Windows-only (os.Root junction); all images are Linux"
     },
     {
       "vulnerability": {
