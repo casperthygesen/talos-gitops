@@ -54,9 +54,9 @@ spec:
             description: "{{ $value }} physical volume(s) of the group are not found: a disk is gone or unplugged (the USB disks on talos-11a-esj and talos-vt2-qp8 are the likely ones). Volumes on it fail without redundancy."
     - name: pvc-usage
       rules:
-        # Block volumes (VM disks) have no kubelet_volume_stats
+        # Block volumes (VM disks) have no kubelet_volume_stats. JuiceFS volumes are left out: they report the shared filesystem, not their own size (the Volumes page leaves them out too)
         - alert: PersistentVolumeAlmostFull
-          expr: 100 * kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes > 85
+          expr: 100 * kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes > 85 unless on (namespace, persistentvolumeclaim) kube_persistentvolumeclaim_info{storageclass="juicefs"}
           for: 15m
           labels:
             severity: warning
@@ -64,7 +64,7 @@ spec:
             summary: The volume {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is {{ $value | printf "%.0f" }}% full
             description: "A PVC is a logical volume of exactly its requested size: when it is full the workload cannot write. Expand it online by raising the request (the classes allow it)."
         - alert: PersistentVolumeCriticallyFull
-          expr: 100 * kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes > 95
+          expr: 100 * kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes > 95 unless on (namespace, persistentvolumeclaim) kube_persistentvolumeclaim_info{storageclass="juicefs"}
           for: 5m
           labels:
             severity: critical

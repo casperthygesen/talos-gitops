@@ -39,7 +39,7 @@ flowchart TB
 - The GitHub Actions cache server (`k8s/apps/gha-cache/`) keeps its cache files on a JuiceFS volume and its metadata in a three-instance PostgreSQL (`gha-cache-db`, one node lost or rebooted keeps it running, client certificate, no password; SQLite on JuiceFS failed with `database is locked` and `disk I/O error` under parallel builds), so its pod can start on any node and the runners are not tied to one either (they spread over the nodes). Losing the volume or the database only costs a cold cache; cache files without a database row are deleted as orphans after 24 hours.
 - Each node caches the blocks it reads in `/var/jfsCache`, capped at 5 Gi (the default is 100 GiB and 90% of the disk), so it shows up in the cockpit's `/var` row. The cache is safe to lose; the write cache stays off.
 - The cockpit's Volumes panel links to the Volumes page (`k8s/apps/claude-system/volumes/`): every volume with usage and days until full, and a JuiceFS panel with the Garage and PostgreSQL health.
-- Monitoring: the pods carry `prometheus-scrape: "true"`; `prometheusrule.yaml` alerts on a missing Garage node, lost quorum, a missing PostgreSQL instance and replication lag. `PersistentVolumeAlmostFull` covers the volumes.
+- Monitoring: the pods carry `prometheus-scrape: "true"`; `prometheusrule.yaml` alerts on a missing Garage node, lost quorum, a missing PostgreSQL instance and replication lag. `PersistentVolumeAlmostFull` and `PersistentVolumeCriticallyFull` skip the `juicefs` volumes (the kubelet reports the shared filesystem for them, not the PVC size); watch the quota with `juicefs quota get` and Garage in `data-garage-*`.
 
 ### Reclaiming space (`gc-cronjob.yaml`)
 
