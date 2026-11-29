@@ -13,6 +13,8 @@ on:
       - "scripts/ci/render-manifests.sh"
       - "Makefile"
 
+permissions: {} # the job sets its own
+
 concurrency:
   group: render-manifests-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
@@ -22,6 +24,7 @@ jobs:
     # a fork's token is read-only
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: arc-light-talos-gitops # the job already skips fork PRs
+    timeout-minutes: 30 # three 5-minute render attempts plus the setup
     env:
       REGISTRY: ghcr.io
       # Renovate PRs and manual runs get the render commit; any other PR must already contain its rendered manifests
