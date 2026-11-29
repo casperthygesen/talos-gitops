@@ -1,7 +1,6 @@
 # Weekly reclaim of JuiceFS data blocks in Garage that no file references (compaction leftovers, aborted uploads, deleted
-# volumes) and of trash. Trash-days is 0 (juicefs-volume), so this mostly removes leaked objects. juicefs gc skips objects
+# volumes) and of trash. The job also sets trash-days to 0 on the volume (idempotent), so trash does not count toward the quota. juicefs gc skips objects
 # written in the last hour, so a block that is uploaded but not yet committed survives; the quiet hour keeps the rest safe.
-# Starts suspended: read the dry-run log of one manual run (change the schedule in a PR, or an ops elevation), then un-suspend.
 # The pod has no app.kubernetes.io/name label, so the juicefs-csi-jobs policy gives it Garage (3900) and PostgreSQL (5432).
 ---
 apiVersion: batch/v1
@@ -10,10 +9,9 @@ metadata:
   name: juicefs-gc
   namespace: juicefs-system
   annotations:
-    claude-jobs/description: Weekly juicefs gc; a dry run that logs the leaked object count and size, then gc --delete to remove leaked objects and expired trash.
+    claude-jobs/description: Weekly juicefs gc; gc --delete to remove leaked objects, expired trash and delayed deleted slices.
 spec:
   schedule: "0 4 * * 0"
-  suspend: true
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3
@@ -44,9 +42,7 @@ spec:
                   cp /pg-src/tls.crt /pg-src/tls.key /pg-src/ca.crt /work/pg/
                   chmod 600 /work/pg/*
                   META=$(printf '%s' "$METAURL" | sed 's#/etc/juicefs-pg#/work/pg#g')
-                  echo "== dry run: leaked objects, nothing is changed"
-                  juicefs gc "$META"
-                  echo "== gc --delete"
+                  juicefs config "$META" --trash-days 0 --yes
                   juicefs gc "$META" --delete
               env:
                 - name: HOME

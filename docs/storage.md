@@ -43,9 +43,8 @@ flowchart TB
 
 ### Reclaiming space (`gc-cronjob.yaml`)
 
-- Garage can hold blocks no file references (compaction, aborted uploads, deleted volumes). The CronJob `juicefs-gc` (Sundays 04:00) runs `juicefs gc` as a dry run that logs the leaked count and size, then `juicefs gc --delete`. Objects written in the last hour are skipped, so an in-flight upload survives. It does not scale workloads: the quiet hour is the protection.
-- The volume has `trash-days=0` (`format-options` in the `juicefs-volume` ExternalSecret), so deleted files stop counting toward the quota at once.
-- It is suspended in Git. For the first run read the dry-run log of one manual run (change `schedule` in a PR, or an `ops` elevation), then set `suspend: false`. `gha-cache` can be scaled down for that run (`replicas: 0` PR, revert after).
+- Garage can hold blocks no file references (compaction, aborted uploads, deleted volumes). The CronJob `juicefs-gc` (Sundays 04:00) sets `trash-days` to 0 and runs `juicefs gc --delete`; its log shows the leaked count and size. Objects written in the last hour are skipped, so an in-flight upload survives. It does not scale workloads: the quiet hour is the protection.
+- The volume has `trash-days=0` (`format-options` in the `juicefs-volume` ExternalSecret, and the job's `juicefs config`), so deleted files stop counting toward the quota at once.
 - Alerts: `JuiceFSGCFailed`, and `JuiceFSGCNotRunning` after 8 days without a success. Check the effect in `data-garage-*` usage and in `gha-cache-data-jfs` against its quota.
 
 ### Growing a JuiceFS volume
