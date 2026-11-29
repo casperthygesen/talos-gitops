@@ -6,5 +6,7 @@ metadata:
   labels:
     claude-elevate/ops: "true"
     claude-elevate/storage: "true"
+    # the Run jobs page may start juicefs-gc
+    claude-jobs/run: "true"
     # the CSI driver and its FUSE mount pods are privileged
     pod-security.kubernetes.io/enforce: privileged
