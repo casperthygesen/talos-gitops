@@ -41,6 +41,12 @@ flowchart TB
 - The cockpit's Volumes panel links to the Volumes page (`k8s/apps/claude-system/volumes/`): every volume with usage and days until full, and a JuiceFS panel with the Garage and PostgreSQL health.
 - Monitoring: the pods carry `prometheus-scrape: "true"`; `prometheusrule.yaml` alerts on a missing Garage node, lost quorum, a missing PostgreSQL instance and replication lag. `PersistentVolumeAlmostFull` covers the volumes.
 
+### Reclaiming space (`gc-cronjob.yaml`)
+
+- Garage can hold blocks no file references (compaction, aborted uploads, deleted volumes). The CronJob `juicefs-gc` (Sundays 04:00) sets `trash-days` to 0 and runs `juicefs gc --delete`; its log shows the leaked count and size. Objects written in the last hour are skipped, so an in-flight upload survives. It does not scale workloads: the quiet hour is the protection.
+- The volume has `trash-days=0` (`format-options` in the `juicefs-volume` ExternalSecret, and the job's `juicefs config`), so deleted files stop counting toward the quota at once.
+- Alerts: `JuiceFSGCFailed`, and `JuiceFSGCNotRunning` after 8 days without a success. Check the effect in `data-garage-*` usage and in `gha-cache-data-jfs` against its quota.
+
 ### Growing a JuiceFS volume
 
 Everything is a change in Git, nothing is run by hand.

@@ -1,0 +1,81 @@
+# Weekly reclaim of JuiceFS data blocks in Garage that no file references (compaction leftovers, aborted uploads, deleted
+# volumes) and of trash. The job also sets trash-days to 0 on the volume (idempotent), so trash does not count toward the quota. juicefs gc skips objects
+# written in the last hour, so a block that is uploaded but not yet committed survives; the quiet hour keeps the rest safe.
+# The pod has no app.kubernetes.io/name label, so the juicefs-csi-jobs policy gives it Garage (3900) and PostgreSQL (5432).
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: juicefs-gc
+  namespace: juicefs-system
+  annotations:
+    claude-jobs/description: Weekly juicefs gc; gc --delete to remove leaked objects, expired trash and delayed deleted slices.
+spec:
+  schedule: "0 4 * * 0"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 7200
+      ttlSecondsAfterFinished: 604800
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: gc
+              image: mirror.gcr.io/juicedata/mount:ce-v1.4.2@sha256:4177c77bc873898127debf45786515b78c79bee18fed378d276fb221baa85640
+              command:
+                - sh
+                - -euc
+                - |
+                  # lib/pq refuses a key that others can read, and a Secret volume is root-owned: use a private copy
+                  mkdir -p /work/pg
+                  cp /pg-src/tls.crt /pg-src/tls.key /pg-src/ca.crt /work/pg/
+                  chmod 600 /work/pg/*
+                  META=$(printf '%s' "$METAURL" | sed 's#/etc/juicefs-pg#/work/pg#g')
+                  juicefs config "$META" --trash-days 0 --yes
+                  juicefs gc "$META" --delete
+              env:
+                - name: HOME
+                  value: /work
+                - name: AWS_REGION
+                  value: garage
+                - name: METAURL
+                  valueFrom:
+                    secretKeyRef:
+                      name: juicefs-volume
+                      key: metaurl
+              volumeMounts:
+                - name: meta-client
+                  mountPath: /pg-src
+                  readOnly: true
+                - name: work
+                  mountPath: /work
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  memory: 1Gi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+          volumes:
+            - name: meta-client
+              secret:
+                secretName: juicefs-meta-client
+            - name: work
+              emptyDir:
+                sizeLimit: 256Mi
