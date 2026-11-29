@@ -3,7 +3,7 @@
 # reach the final image, which therefore carries no mise.
 FROM mirror.gcr.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS mise
 # renovate: datasource=github-releases depName=jdx/mise
-ARG MISE_VERSION=2026.11.14
+ARG MISE_VERSION=2026.11.15
 RUN apk add --no-cache bash curl ca-certificates
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # mise itself, checksum verified against the release's SHASUMS256.txt
