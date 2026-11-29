@@ -139,6 +139,7 @@
   .num { font-variant-numeric: tabular-nums; }
   .role { border: 1px solid var(--grid); border-radius: 10px; padding: 12px; }
   .role.nested { border: 0; padding: 0; border-radius: 0; }
+  .blockline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--grid); }
   .rolesplit { border: 0; border-top: 1px solid var(--grid); margin: 12px 0; }
   .roletitle { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .roleabout { margin: 1px 0 10px; }
@@ -374,9 +375,9 @@ const NodePanel = (rows) => html`<section class="panel" id="nodes">
 // with Garage's own index). Each backing role is one box: the replicas are three identical volumes on three nodes, so the box shows the
 // fullest one, its trend, and its health. The same expressions as the JuiceFS* alerts. null means the metric does not exist.
 const JFS_ROLES = [
-  { key: "index", name: "File index", what: "PostgreSQL", match: /^juicefs-meta-\d+$/ },
-  { key: "data", name: "Data", what: "Garage", match: /^data-garage-\d+$/ },
-  { key: "blocks", name: "Data index", what: "Garage metadata", match: /^meta-garage-\d+$/ },
+  { key: "index", name: "File metadata", what: "PostgreSQL", match: /^juicefs-meta-\d+$/ },
+  { key: "data", name: "File blocks", what: "Garage", match: /^data-garage-\d+$/ },
+  { key: "blocks", name: "Block locations", what: "Garage metadata", match: /^meta-garage-\d+$/ },
 ];
 // What the volumes on JuiceFS are for; an unknown one shows its own name
 const JFS_USES = { "cross-run-cache-jfs": "Runner cross-run cache", "dnf-cache-jfs": "Runner dnf cache", "gha-cache-data-jfs": "GitHub Actions cache" };
@@ -386,6 +387,13 @@ const roleStats = (vols) => {
   const pcts = vols.map((v) => v.pct).filter((p) => p !== null);
   const fills = vols.map((v) => v.fill).filter((f) => f !== null);
   return { vols, fullest, fill: fills.length ? Math.min(...fills) : null, differs: pcts.length > 1 && Math.max(...pcts) - Math.min(...pcts) > 10, pcts };
+};
+
+// Garage's own metadata (which node holds which block): one line under the file blocks, not a section of its own. Full in only when it is filling.
+const BlockLine = (role, stats) => {
+  const f = stats.fullest;
+  return html`<div class="blockline"><span class="sub">${role.name}</span>${f.pct === null ? html`<span class="sub">No usage reported</span>`
+    : html`<span class="sub"><span class="st" data-st=${stateOf(f.pct)}>${Math.round(f.pct)}%</span> · ${sizeText(f.used)} of ${sizeText(f.size ?? f.cap)}${stats.fill !== null && stats.fill < FILLING_DAYS * 86400 ? html` · full in <span class="st" data-st="bad">${daysText(stats.fill)}</span>` : nothing}${stats.differs ? html` · <span class="st" data-st="warn">replicas differ</span>` : nothing}</span>`}</div>`;
 };
 
 // One backing role. `health` is the dot and text at the right of the title.
@@ -438,8 +446,12 @@ const JuiceFsPanel = (jfs, jfsErr, rows) => {
     ${consumers.length ? html`<div class="role"><div class="roletitle"><strong>Used by</strong></div>
       <ul class="rows uses">${consumers.map((r) => html`<li><span class="l">${JFS_USES[r.name] ?? r.name}<span class="sub usekey">${r.key}</span></span><span class="num muted">${r.size ? sizeText(r.size) : ""}</span></li>`)}</ul></div>${link}` : nothing}
     ${roles.length ? html`<div class="role"><div class="roletitle"><strong>Stored in</strong></div>
-      ${[...roles.map((x) => ({ role: x.role, stats: x.stats, health: health[x.role.key] })), ...(other.length ? [{ role: { name: "Other volumes", what: JFS_NS }, stats: roleStats(other), health: null }] : [])]
-        .map((x, i) => html`${i ? html`<hr class="rolesplit">` : html`<div style="height: 10px"></div>`}${RoleBox(x.role, x.stats, x.health, true)}`)}
+      ${(() => {
+        const blocks = roles.find((x) => x.role.key === "blocks");
+        const sections = [...roles.filter((x) => x.role.key !== "blocks").map((x) => ({ role: x.role, stats: x.stats, health: health[x.role.key] })), ...(other.length ? [{ role: { name: "Other volumes", what: JFS_NS }, stats: roleStats(other), health: null }] : [])];
+        const attach = sections.findIndex((x) => x.role.key === "data");
+        return sections.map((x, i) => html`${i ? html`<hr class="rolesplit">` : html`<div style="height: 10px"></div>`}${RoleBox(x.role, x.stats, x.health, true)}${blocks && i === (attach >= 0 ? attach : sections.length - 1) ? BlockLine(blocks.role, blocks.stats) : nothing}`);
+      })()}
     </div>`
       : html`<div class="empty">No volumes in ${JFS_NS}.</div>`}
   </section>`;
