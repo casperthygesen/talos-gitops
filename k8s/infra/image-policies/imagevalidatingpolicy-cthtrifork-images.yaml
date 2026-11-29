@@ -54,8 +54,26 @@ spec:
               subject: https://github.com/cthtrifork/harper-pad/.github/workflows/release.yml@refs/heads/main
         ctlog:
           url: https://rekor.sigstore.dev
+  attestations:
+    - name: slsaProvenance
+      intoto:
+        type: https://slsa.dev/provenance/v1
   validations:
     - expression: >-
         (images.containers + images.initContainers).map(image,
         verifyImageSignatures(image, [image.startsWith('ghcr.io/cthtrifork/harper-pad-') ? attestors.harperpad : attestors.github])).all(e, e > 0)
       message: image is not signed by its build workflow (cthtrifork/talos-gitops build-*.yaml, cthtrifork/harper-pad release.yml)
+    # actions/attest publishes SLSA v1 build provenance next to the signature. harper-pad images are not attested, so
+    # only our own images are checked.
+    - expression: >-
+        (images.containers + images.initContainers).filter(image, image.startsWith('ghcr.io/cthtrifork/talos-gitops/'))
+        .map(image, verifyAttestationSignatures(image, attestations.slsaProvenance, [attestors.github])).all(e, e > 0)
+      message: image has no SLSA provenance attestation signed by its build workflow
+    - expression: >-
+        (images.containers + images.initContainers).filter(image, image.startsWith('ghcr.io/cthtrifork/talos-gitops/'))
+        .map(image, extractPayload(image, attestations.slsaProvenance).predicate).all(p,
+        p.buildDefinition.buildType == 'https://actions.github.io/buildtypes/workflow/v1' &&
+        p.buildDefinition.externalParameters.workflow.repository == 'https://github.com/cthtrifork/talos-gitops' &&
+        p.buildDefinition.externalParameters.workflow.path.matches('^\\.github/workflows/build-[a-z-]+\\.yaml$') &&
+        p.buildDefinition.externalParameters.workflow.ref == 'refs/heads/main')
+      message: the provenance must describe a build-*.yaml workflow run on main in cthtrifork/talos-gitops
