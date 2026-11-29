@@ -118,7 +118,8 @@ spec:
                   done < properties.jsonl
 
                   # VulnCheck KEV token: extension configs refer to a Dependency-Track secret by name, so upsert it from the SOPS Secret first
-                  if [ -n "${VULNCHECK_API_TOKEN:-}" ]; then
+                  # no braces and no default here: Flux's postBuild substitution would expand "${VAR:-}" to an empty string; printenv also copes with the variable being unset (optional Secret)
+                  if [ -n "$(printenv VULNCHECK_API_TOKEN)" ]; then
                     jq -nc --arg v "$VULNCHECK_API_TOKEN" '{name: "VULNCHECK_API_TOKEN", value: $v, description: "VulnCheck KEV API token (managed by dependency-track-config)"}' > secret.json
                     code=$(api POST /api/v2/secrets -H "$json" -d @secret.json -o /dev/null -w '%{http_code}')
                     if [ "$code" = 409 ]; then
