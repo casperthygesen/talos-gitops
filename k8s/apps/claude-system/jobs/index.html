@@ -11,7 +11,7 @@
   :root {
     color-scheme: light dark;
     --page: #f4f4f1; --card: #ffffff; --ink: #141413; --ink-2: #4a4843; --line: #e3e2da; --chip: #f4f4f1;
-    --accent: #1f63b5; --on-accent: #ffffff; --ok: #146c3e; --ok-bg: #dff3e8; --warn: #8a5a00; --warn-bg: #fff4d6;
+    --accent: #1f63b5; --on-accent: #ffffff; --ok: #146c3e; --ok-bg: #dff3e8; --warn: #8a5a00; --warn-bg: #fff4d6; --bad: #a3231a; --bad-bg: #fde4e1;
     --font: system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
     --fs-sm: 12px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 28px;
@@ -19,7 +19,7 @@
   @media (prefers-color-scheme: dark) {
     :root {
       --page: #0d0d0d; --card: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --line: #2c2c2a; --chip: #232321;
-      --accent: #3987e5; --ok: #3cc58a; --ok-bg: #12301f; --warn: #f2d98a; --warn-bg: #3a2f10;
+      --accent: #3987e5; --ok: #3cc58a; --ok-bg: #12301f; --warn: #f2d98a; --warn-bg: #3a2f10; --bad: #ff9b8f; --bad-bg: #4a1a16;
     }
   }
   * { box-sizing: border-box; }
@@ -56,7 +56,8 @@
   .msg:empty { display: none; }
   .msg.ok { color: var(--ok); background: var(--ok-bg); }
   .msg.warn { color: var(--warn); background: var(--warn-bg); }
-  .badge.run { background: var(--ok-bg); color: var(--ok); }
+  .badge.run, .badge.succeeded { background: var(--ok-bg); color: var(--ok); }
+  .badge.failed { background: var(--bad-bg); color: var(--bad); }
   .badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; background: var(--warn-bg); color: var(--warn); }
   button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); cursor: pointer; grid-row: 1; grid-column: 2; align-self: start; min-width: 8.5em; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   button.secondary { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
@@ -207,7 +208,10 @@
       var sc = li.querySelector(".sched"), words = cronWords(j.schedule), zone = j.time_zone || "UTC";
       sc.textContent = words === j.schedule ? j.schedule + " (" + zone + ")" : words + " (" + zone + ")";
       if (words !== j.schedule) { var raw = el("small", j.schedule); sc.appendChild(raw); }
-      li.querySelector(".last").textContent = lastText(j);
+      var last = li.querySelector(".last");
+      last.textContent = lastText(j);
+      // the outcome of the newest finished Job, so a red run is visible without kubectl
+      if (j.last_result) last.appendChild(el("span", j.last_result, "badge " + j.last_result));
       li.querySelector(".badge.run").hidden = !j.running;
     });
   }
