@@ -98,6 +98,8 @@
   table > tbody:first-child > tr:first-child > td { padding-top: 0; }
   td.l, th.l, th.used, td.used { text-align: left; }
   th.used, td.used { width: 1%; }
+  th.trend, td.trend { width: 1%; }
+  .spark { display: block; color: var(--c); margin-left: auto; }
   th.fill, td.fill { width: 1%; min-width: 5rem; }
   td.name { white-space: normal; min-width: 12rem; overflow-wrap: anywhere; text-align: left; }
   .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin-top: 6px; font-size: var(--fs-sm); }
@@ -130,11 +132,12 @@
     /* Phone: each volume is a card. Name and facts on top, then the usage bar and the days until full. */
     table.vols, table.vols tbody { display: block; }
     table.vols thead { display: none; }
-    table.vols tbody tr { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
+    table.vols tbody tr { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
     table.vols tbody tr:first-child { padding-top: 0; }
     table.vols tbody tr:last-child { padding-bottom: 0; border-bottom: 0; }
     table.vols td { padding: 0; border: 0; width: auto; min-width: 0; }
     table.vols td.name { grid-column: 1 / -1; }
+    .spark { width: 64px; height: auto; }
     table.vols td.fill { text-align: right; }
     table.vols td.none { display: none; }
     table.vols td.fill::before { content: "Full in "; color: var(--muted); font-size: var(--fs-sm); }
@@ -181,7 +184,7 @@ const byKey = (rows) => new Map((rows || []).map((r) => [key(r), r]));
 // One row per PVC from the flat series of /api/v1/volumes. Usage exists only for mounted filesystem volumes.
 const volumeRows = (d) => {
   const used = byKey(d.used), cap = byKey(d.capacity), ino = byKey(d.inodes), req = byKey(d.requested);
-  const node = byKey(d.nodes), fill = byKey(d.fill_seconds);
+  const node = byKey(d.nodes), fill = byKey(d.fill_seconds), trend = byKey(d.trend);
   const phase = new Map((d.phases || []).map((r) => [key(r), r.phase]));
   return (d.claims || []).map((c) => {
     const k = key(c);
@@ -191,7 +194,7 @@ const volumeRows = (d) => {
       node: node.get(k)?.node ?? "", phase: phase.get(k) ?? "Unknown",
       used: u, cap: cp, size: req.get(k)?.v ?? cp,
       pct: u !== null && cp > 0 ? (100 * u) / cp : null,
-      inodes: ino.get(k)?.v ?? null, fill: fill.get(k)?.v ?? null,
+      inodes: ino.get(k)?.v ?? null, fill: fill.get(k)?.v ?? null, trend: trend.get(k)?.values ?? null,
     };
   });
 };
@@ -200,11 +203,23 @@ const volumeRows = (d) => {
 
 const Meter = (pct) => html`<div class="meter" role="img" aria-label=${Math.round(pct) + " percent"} data-st=${stateOf(pct)}><i style="width: ${Math.min(100, pct)}%"></i></div>`;
 const UsedCell = (pct, detail) => (pct === null ? html`<span class="muted">–</span>` : html`<span class="usedcell" data-st=${stateOf(pct)}><span class="st">${Math.round(pct)}%</span>${Meter(pct)}${detail ? html`<small>${detail}</small>` : nothing}</span>`);
+// A trend line of the last 7 days: usage in percent, one point an hour, scaled to its own range (at least 10 points tall, so noise stays flat).
+// A single static SVG, coloured by the volume's state now; the dot is now.
+const SPARK_W = 84, SPARK_H = 28;
+const Spark = (values, pct) => {
+  if (!values || values.length < 2) return html`<span class="muted">–</span>`;
+  const lo = Math.min(...values), hi = Math.max(...values, lo + 10);
+  const pts = values.map((v, i) => [(i / (values.length - 1)) * (SPARK_W - 6) + 3, SPARK_H - 3 - ((v - lo) / (hi - lo)) * (SPARK_H - 6)]);
+  const [x, y] = pts[pts.length - 1];
+  const label = `7 days: ${Math.round(values[0])}% to ${Math.round(values[values.length - 1])}%`;
+  return html`<svg class="spark" data-st=${stateOf(pct)} viewBox="0 0 ${SPARK_W} ${SPARK_H}" width=${SPARK_W} height=${SPARK_H} role="img" aria-label=${label}><title>${label}</title><polyline points=${pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx=${x.toFixed(1)} cy=${y.toFixed(1)} r="2.5" fill="currentColor"/></svg>`;
+};
 const fullIn = (r) => (r.fill === null ? html`<span class="muted">–</span>` : html`<span class="st" data-st=${r.fill < FILLING_DAYS * 86400 ? "bad" : "ok"}>${daysText(r.fill)}</span>`);
 // One row layout for every volume list, so the columns line up between panels
 const VolumeRows = (list) => list.map((r) => html`<tr>
   <td class="name"><strong>${r.key}</strong>${Meta(r, true)}</td>
   <td class="used">${UsedCell(r.pct, r.used !== null ? `${sizeText(r.used)} of ${sizeText(r.size ?? r.cap)}` : "")}</td>
+  <td class="trend">${Spark(r.trend, r.pct)}</td>
   <td class=${r.fill === null ? "fill none" : "fill"}>${fullIn(r)}</td>
 </tr>`);
 // The facts under a volume name, each with its own label, like the Trivy page's image rows
@@ -217,8 +232,8 @@ const VolumeTable = (rows) => {
   return html`<section class="panel" id="volumes">
     <div class="panel-head"><h2>Volumes</h2><span class="sub">${shown.length} mounted, fullest first</span></div>
     <div class="scroll"><table class="vols">
-      <thead><tr><th class="l">Volume</th><th class="used">Used</th><th class="fill">Full in</th></tr></thead>
-      <tbody>${shown.length ? VolumeRows(shown) : html`<tr><td colspan="3" class="l muted">No volumes report usage.</td></tr>`}</tbody>
+      <thead><tr><th class="l">Volume</th><th class="used">Used</th><th class="trend">7 days</th><th class="fill">Full in</th></tr></thead>
+      <tbody>${shown.length ? VolumeRows(shown) : html`<tr><td colspan="4" class="l muted">No volumes report usage.</td></tr>`}</tbody>
     </table></div>
     <p class="sub">Full in: time until the volume is full at its growth over the last 12 hours; only shown for growing volumes that fill within 90 days. To grow a volume, raise its size in Git (<code>docs/storage.md</code>).</p>
   </section>`;
