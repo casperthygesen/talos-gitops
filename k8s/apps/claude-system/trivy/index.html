@@ -354,10 +354,10 @@ const PriorityPanel = (p, err) => html`<section class="panel">
   ${p ? html`
     <div class="counts"><div><span class="k">KEV findings (open)</span><span class="n" style="color: var(--sev-critical)">${p.kev_total}</span></div><div><span class="k">High EPSS, not KEV</span><span class="n">${p.epss_total}</span></div></div>
     <div class="scroll"><table class="grafana">
-      <thead><tr><th class="l">Vulnerability</th><th class="l">KEV</th><th>EPSS</th><th>CVSS</th><th class="l">Component</th></tr></thead>
+      <thead><tr><th class="l">Vulnerability</th><th class="l" title="Listed by CISA, ENISA or VulnCheck as exploited in the wild">Known exploited</th><th>EPSS</th><th>CVSS</th><th class="l">Component</th></tr></thead>
       <tbody>${p.findings.length ? p.findings.map((r) => html`<tr>
         <td class="l"><span class="cvecell"><a class="cve" href=${idLink(r.id)} rel="noopener noreferrer" target="_blank">${r.id}</a>${CopyChip(r.id)}</span>${SevPill(RANK[r.severity] === undefined ? "unknown" : r.severity)}</td>
-        <td class="l">${r.kev ? html`<strong style="color: var(--sev-critical)">KEV</strong>` : html`<span class="muted">–</span>`}</td>
+        <td class="l">${r.kev ? html`<strong style="color: var(--sev-critical)">Yes</strong>` : html`<span class="muted">–</span>`}</td>
         <td>${pct(r.epss)}</td><td>${r.cvss ? r.cvss.toFixed(1) : "–"}</td>
         <td class="l t">${r.project ? html`<a class="ext" href=${DTRACK_PROJECT + r.project} rel="noopener noreferrer" target="_blank">${r.component} ↗</a>` : r.component}</td>
       </tr>`) : html`<tr><td colspan="5" class="l muted">No open KEV findings and none with EPSS of 10% or more.</td></tr>`}</tbody>
