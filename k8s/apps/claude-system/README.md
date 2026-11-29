@@ -206,6 +206,7 @@ From `claude-rc`: `curl -s http://claude-usage.claude-system.svc/api/v1/summary`
 | `GET /` | the page (`trivy/index.html`: findings per image, critical and high vulnerabilities) |
 | `GET /api/v1/images` | `trivy_image_vulnerabilities` per namespace, image digest and severity, plus the scan age per image |
 | `GET /api/v1/vulnerabilities` | critical and high `trivy_vulnerability_id` with title, score and the number of images they are found in |
+| `GET /api/v1/priority` | open Dependency-Track findings (the `claude-triage` key) ranked KEV first, then EPSS, then CVSS, top 25. Findings marked not affected, false positive or resolved in Dependency-Track are dropped, and so are CVEs that `trivy_vulnerability_id` no longer lists anywhere, because Trivy applies the VEX files and the ignore list and Dependency-Track does not read them (CVE level, so a CVE still live in another image stays). |
 | `GET /healthz` | `ok` |
 
 Scan age is `time() - kube_customresource_vulnerabilityreport_created` (kube-state-metrics custom resource state, `k8s/infra/kube-prometheus-stack/`), joined to the trivy series on namespace and report name: the operator recreates the report on every rescan.

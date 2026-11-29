@@ -362,7 +362,7 @@ const PriorityPanel = (p, err) => html`<section class="panel">
         <td class="l t">${r.project ? html`<a class="ext" href=${DTRACK_PROJECT + r.project} rel="noopener noreferrer" target="_blank">${r.component} ↗</a>` : r.component}</td>
       </tr>`) : html`<tr><td colspan="5" class="l muted">No open KEV findings and none with EPSS of 10% or more.</td></tr>`}</tbody>
     </table></div>
-    <div class="sub" style="margin-top:8px">KEV: listed by CISA, ENISA or VulnCheck. EPSS: modelled chance of exploitation in 30 days. The table shows the top 25. Findings marked not affected, false positive or resolved are left out.${p.truncated ? " Only the first 100 KEV findings and the first 100 with EPSS of 10% or more are considered." : ""}</div>` : err ? nothing : html`<p class="sub">Loading…</p>`}
+    <div class="sub" style="margin-top:8px">KEV: listed by CISA, ENISA or VulnCheck. EPSS: modelled chance of exploitation in 30 days. The table shows the top 25. Left out: findings marked not affected, false positive or resolved in Dependency-Track, and CVEs Trivy no longer reports anywhere (VEX, ignore list)${p.hidden_by_trivy ? " (" + p.hidden_by_trivy + " hidden)" : ""}.${p.truncated ? " Only the first 100 KEV findings and the first 100 with EPSS of 10% or more are considered." : ""}</div>` : err ? nothing : html`<p class="sub">Loading…</p>`}
 </section>`;
 
 async function get(path) {

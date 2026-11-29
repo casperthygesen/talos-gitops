@@ -64,7 +64,7 @@ description: Query and assess vulnerability findings in Dependency-Track with th
 
 ## Priority list: KEV first, then EPSS, then CVSS
 
-Dependency-Track 5.1+ marks a finding `vulnerability.isKev` when any enabled KEV source (CISA, ENISA, VulnCheck) lists the CVE. Its `epssScore` (0 to 1) and `cvssV4Score` / `cvssV3BaseScore` / `cvssV2BaseScore` sit in the same object. The server cannot sort by KEV, so fetch the two candidate sets (all KEV findings, and findings with `epssFrom=0.1`) and sort in `jq`. Findings that are suppressed or already `NOT_AFFECTED`, `FALSE_POSITIVE` or `RESOLVED` are left out. Do it in a scratch directory:
+Dependency-Track 5.1+ marks a finding `vulnerability.isKev` when any enabled KEV source (CISA, ENISA, VulnCheck) lists the CVE. Its `epssScore` (0 to 1) and `cvssV4Score` / `cvssV3BaseScore` / `cvssV2BaseScore` sit in the same object. The server cannot sort by KEV, so fetch the two candidate sets (all KEV findings, and findings with `epssFrom=0.1`) and sort in `jq`. Findings that are suppressed or already `NOT_AFFECTED`, `FALSE_POSITIVE` or `RESOLVED` are left out. Dependency-Track does not read the VEX files in `vex/` or `trivyignore.yaml`, so it can still list a CVE that Trivy hides; cross-check a top entry with `kubectl get vulnerabilityreports -A` (or the Trivy page, which already does this) before calling it open. Do it in a scratch directory:
 
 ```sh
 H="X-Api-Key: $DT_API_KEY"
