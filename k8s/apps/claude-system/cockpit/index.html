@@ -235,6 +235,8 @@ const OPEN = {
   "p-trivy-vulnerabilities": ["Open Trivy vulnerabilities", "claudetrivy"],
   "p-elevate-claude": ["Open Elevate Claude", "claudeelevate"],
   "p-scheduled-jobs": ["Open Run jobs", "claudejobs"],
+  "p-volumes": ["Open Volumes", "claudevolumes"],
+  "p-node-disks": ["Open Volumes", "claudevolumes", "#nodes"], // the page's Node capacity panel
 };
 
 // ---- Plain helpers: formatting, status levels and the data behind the panels ----
@@ -297,7 +299,7 @@ function openLink(id, d) {
     return { label: gh[1] + more, href: ghSearch(gh[0], d) };
   }
   const o = OPEN[id];
-  return o && { label: o[0], href: OMNI.replace("%s", o[1]) };
+  return o && { label: o[0], href: OMNI.replace("%s", o[1]) + (o[2] ?? "") };
 }
 function fluxTotals(d) {
   const parts = [d.flux_ks, d.flux_hr].filter(Boolean);

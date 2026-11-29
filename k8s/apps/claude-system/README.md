@@ -19,6 +19,7 @@ claude.ai/code. No admin settings or environment key are needed. Docs: <https://
 | `claude-md/skills/<name>/SKILL.md` | Task-specific runbooks split out of `CLAUDE.md`, generated into the `claude-skills` ConfigMap and mounted at `/etc/claude-skills` (items map each key to `<name>/SKILL.md`); copied into `~/.claude/skills/` at pod start |
 | `usage/` | Usage page and JSON API out: `deployment.yaml`, `service.yaml`, and `podmonitor.yaml` for the Redpanda Connect; `redpanda-connect.yaml` (PromQL behind each endpoint), `index.html` (the page) |
 | `trivy/` | Trivy vulnerabilities page and JSON API out: `deployment.yaml`, `service.yaml`, `podmonitor.yaml`; `redpanda-connect.yaml` (PromQL behind each endpoint), `index.html` (the page) |
+| `volumes/` | Volumes page and JSON API out (all PVCs, per storage class, JuiceFS health): `deployment.yaml`, `service.yaml`, `podmonitor.yaml`; `redpanda-connect.yaml`, `index.html` |
 | `vm-upgrade/` | "Update VMs" buttons (claude-vm and homeserver): `deployment.yaml`, `service.yaml`, and `podmonitor.yaml`; `redpanda-connect.yaml` (a flag per VM, two listeners), `index.html` (the page) |
 | `cockpit/` | The cockpit status page (below): `deployment.yaml`, `service.yaml`, `podmonitor.yaml` and `rbac.yaml`; `redpanda-connect.yaml` (one read-only status call, a branch per source), `index.html` (the page) |
 | `urlshare/` | Approval-gated URL sharing: `deployment.yaml`, `service.yaml`, and `podmonitor.yaml`; `redpanda-connect.yaml` (requests, fetch, TTL, clear cache), `index.html` (the approval page) |
@@ -210,6 +211,22 @@ From `claude-rc`: `curl -s http://claude-usage.claude-system.svc/api/v1/summary`
 Scan age is `time() - kube_customresource_vulnerabilityreport_created` (kube-state-metrics custom resource state, `k8s/infra/kube-prometheus-stack/`), joined to the trivy series on namespace and report name: the operator recreates the report on every rescan.
 Every query takes the `max` or `count` per image digest, because the operator can run twice during a rollout and exports one series per container. A failed query answers `502`.
 From `claude-rc`: `curl -s http://claude-trivy.claude-system.svc/api/v1/images`.
+
+### Volumes page and API
+
+`volumes/` is the same pattern as `trivy/` (`Service/claude-volumes`, port 50090, prefix `claudevolumes`, LAN only, read-only). The cockpit's Volumes panel links to it ("Open Volumes").
+
+| Request | Answer |
+|---|---|
+| `GET /` | the page (`volumes/index.html`): summary, the mounted volumes fullest first with days until full, node capacity (LVM volume groups), per storage class, volumes that report no usage, JuiceFS |
+| `GET /api/v1/volumes` | flat `kubelet_volume_stats_*` and `kube_persistentvolumeclaim_*` series per PVC, the node it is mounted on, the seconds until full, and `lvm_vg_*` per node and volume group (the Node capacity panel: allocated space, not data written) |
+| `GET /api/v1/juicefs` | Garage nodes and quorum, PostgreSQL instances and replication lag in `juicefs-system`: the expressions of the `JuiceFS*` alerts |
+| `GET /healthz` | `ok` |
+
+- Seconds until full is `(capacity - used) / deriv(used[12h])` for growing volumes only, and only when it is under 90 days. Runner scratch volumes grow in bursts: read it as a hint.
+- Volumes of storage class `juicefs` share one filesystem, so they are left out of the percentages, the table and the cockpit panel's ranking, and listed in the JuiceFS panel instead.
+- A metric that does not exist gives an empty list or `null` (the page then says "no metric"), not an error. A failed Prometheus answers `502`.
+From `claude-rc`: `curl -s http://claude-volumes.claude-system.svc/api/v1/volumes`.
 
 ## Update VMs buttons
 
