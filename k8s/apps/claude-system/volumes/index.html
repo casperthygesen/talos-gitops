@@ -68,14 +68,6 @@
   .stamp:empty { display: none; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
   .group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .seg { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--ring); border-radius: 8px; padding: 2px; }
-  .seg button { all: unset; cursor: pointer; padding: 5px 12px; border-radius: 6px; color: var(--ink-2); font-size: var(--fs-md); white-space: nowrap; flex: none; }
-  .seg button[aria-pressed="true"] { background: var(--page); color: var(--ink); font-weight: 600; }
-  .seg button:focus-visible { outline: 2px solid var(--env-rc); outline-offset: 1px; }
-  select, input[type="search"] {
-    font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 6px 10px; min-height: 34px; max-width: 100%;
-  }
-  select:focus-visible, input:focus-visible { outline: 2px solid var(--env-rc); outline-offset: 1px; }
 
   .panel { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px; min-width: 0; }
   .panel-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
@@ -86,9 +78,7 @@
   .tile .s { color: var(--muted); font-size: var(--fs-sm); }
   .tile[data-st="warn"] { border-left: 4px solid var(--warn); } .tile[data-st="warn"] .v { color: var(--warn); }
   .tile[data-st="bad"] { border-left: 4px solid var(--bad); } .tile[data-st="bad"] .v { color: var(--bad); }
-  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .tools input { flex: 1 1 14rem; }
-  .scroll, .seg {
+  .scroll {
     background-color: var(--surface);
     background-image: linear-gradient(to right, var(--surface) 30%, transparent), linear-gradient(to left, var(--surface) 30%, transparent), linear-gradient(to right, var(--axis), transparent), linear-gradient(to left, var(--axis), transparent);
     background-position: 0 0, 100% 0, 0 0, 100% 0;
@@ -103,8 +93,6 @@
   td.l, th.l { text-align: left; }
   td.name { white-space: normal; min-width: 14rem; overflow-wrap: anywhere; text-align: left; }
   td small { display: block; color: var(--muted); font-size: var(--fs-sm); }
-  th button { all: unset; cursor: pointer; }
-  th button:focus-visible { outline: 2px solid var(--env-rc); }
   .usedcell { display: grid; grid-template-columns: 3.2em 7rem; gap: 8px; align-items: center; justify-content: end; }
   .meter { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; }
   .meter i { display: block; height: 100%; min-width: 3px; background: var(--c); }
@@ -124,15 +112,11 @@
   h3:first-of-type { margin-top: 0; }
   .cols { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
   @media (min-width: 60rem) { .cols { grid-template-columns: 1fr 1fr; } }
-  @media (pointer: coarse) { .seg button { display: inline-flex; align-items: center; min-height: 40px; } }
-  .p { display: none; }
   td.wrap { white-space: normal; }
   @media (max-width: 40rem) {
     th, td { padding: 6px 5px; }
     .usedcell { grid-template-columns: 2.8em 3.5rem; gap: 6px; }
     td.name { min-width: 7rem; }
-    .x { display: none; }
-    .p { display: inline; }
   }
 </style>
 </head>
@@ -196,45 +180,18 @@ const Meter = (pct) => html`<div class="meter" role="img" aria-label=${Math.roun
 const UsedCell = (pct) => (pct === null ? html`<span class="muted">–</span>` : html`<span class="usedcell" data-st=${stateOf(pct)}><span class="st">${Math.round(pct)}%</span>${Meter(pct)}</span>`);
 const Tile = (k, v, s, st) => html`<div class="tile" data-st=${st ?? nothing}><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
 
-const COLS = [
-  ["name", "Volume", "l"], ["cls", "Class", "l x"], ["node", "Node", "l x"],
-  ["pct", "Used", ""], ["size", "Size", "x"], ["inodes", "Inodes", "x"], ["fill", "Full in", ""],
-];
-// Text and "full in" sort ascending (soonest first); the other numbers descending (fullest first). Missing values sort last either way.
-const ASC = new Set(["name", "cls", "node", "fill"]);
-const cmp = (k) => (a, b) => {
-  const x = k === "name" ? a.key : a[k], y = k === "name" ? b.key : b[k];
-  const none = (v) => v === null || v === "";
-  if (none(x) || none(y)) return none(x) - none(y);
-  return (typeof x === "string" ? x.localeCompare(y) : x - y) * (ASC.has(k) ? 1 : -1);
-};
-
-const VolumeTable = (rows, ui, set) => {
-  const classes = [...new Set(rows.map((r) => r.cls))].sort();
-  const spaces = [...new Set(rows.map((r) => r.ns))].sort();
-  const q = ui.q.trim().toLowerCase();
-  const shown = rows
-    .filter((r) => (!ui.cls || r.cls === ui.cls) && (!ui.ns || r.ns === ui.ns) && (!q || r.key.toLowerCase().includes(q) || r.node.toLowerCase().includes(q)))
-    .sort((a, b) => cmp(ui.sort)(a, b) || a.key.localeCompare(b.key));
-  const head = ([k, name, cls]) => html`<th class=${cls || nothing} aria-sort=${ui.sort === k ? (ASC.has(k) ? "ascending" : "descending") : "none"}><button @click=${() => set({ sort: k })}>${name}${ui.sort === k ? (ASC.has(k) ? " ↑" : " ↓") : ""}</button></th>`;
+// Fullest first, then by name. Volumes that report no usage are listed in their own panel.
+const VolumeTable = (rows) => {
+  const shown = rows.filter((r) => r.pct !== null).sort((a, b) => b.pct - a.pct || a.key.localeCompare(b.key));
   return html`<section class="panel" id="volumes">
-    <div class="panel-head"><h2>All volumes</h2><span class="sub">${shown.length} of ${rows.length}, fullest first by default</span></div>
-    <div class="tools">
-      <input type="search" placeholder="Filter by name or node" aria-label="Filter by name or node" .value=${ui.q} @input=${(e) => set({ q: e.target.value })}>
-      <select aria-label="Storage class" @change=${(e) => set({ cls: e.target.value })}><option value="">All classes</option>${classes.map((c) => html`<option value=${c} ?selected=${ui.cls === c}>${c}</option>`)}</select>
-      <select aria-label="Namespace" @change=${(e) => set({ ns: e.target.value })}><option value="">All namespaces</option>${spaces.map((c) => html`<option value=${c} ?selected=${ui.ns === c}>${c}</option>`)}</select>
-    </div>
+    <div class="panel-head"><h2>Volumes</h2><span class="sub">${shown.length} mounted, fullest first</span></div>
     <div class="scroll"><table>
-      <thead><tr>${COLS.map(head)}</tr></thead>
+      <thead><tr><th class="l">Volume</th><th>Used</th><th>Full in</th></tr></thead>
       <tbody>${shown.length ? shown.map((r) => html`<tr>
-        <td class="name"><strong>${r.name}</strong><small>${r.ns}<span class="p"> · ${r.cls}${r.node ? " · " + r.node : ""}</span></small></td>
-        <td class="l x">${r.cls}</td>
-        <td class="l x">${r.node || html`<span class="muted">–</span>`}</td>
-        <td>${UsedCell(r.pct)}${r.used !== null ? html`<small>${sizeText(r.used)}</small>` : nothing}</td>
-        <td class="x">${r.size ? sizeText(r.size) : "–"}</td>
-        <td class="x">${r.inodes === null ? html`<span class="muted">–</span>` : html`<span class="st" data-st=${stateOf(r.inodes)}>${Math.round(r.inodes)}%</span>`}</td>
+        <td class="name"><strong>${r.name}</strong><small>${r.ns} · ${r.cls}${r.node ? " · " + r.node : ""}</small></td>
+        <td>${UsedCell(r.pct)}<small>${sizeText(r.used)} of ${sizeText(r.size ?? r.cap)}</small></td>
         <td>${r.fill === null ? html`<span class="muted">–</span>` : html`<span class="st" data-st=${r.fill < FILLING_DAYS * 86400 ? "bad" : "ok"}>${daysText(r.fill)}</span>`}</td>
-      </tr>`) : html`<tr><td colspan="7" class="l muted">No volumes match.</td></tr>`}</tbody>
+      </tr>`) : html`<tr><td colspan="3" class="l muted">No volumes report usage.</td></tr>`}</tbody>
     </table></div>
     <p class="sub">Full in: time until the volume is full at its growth over the last 12 hours; only shown for growing volumes that fill within 90 days. To grow a volume, raise its size in Git (<code>docs/storage.md</code>).</p>
   </section>`;
@@ -310,9 +267,8 @@ async function get(path) {
 }
 
 class VolumesApp extends LitElement {
-  static properties = { data: { state: true }, jfs: { state: true }, jfsErr: { state: true }, error: { state: true }, fetchedAt: { state: true }, ui: { state: true } };
-  constructor() { super(); this.data = null; this.jfs = null; this.jfsErr = null; this.error = null; this.fetchedAt = null; this.ui = { sort: "pct", q: "", cls: "", ns: "" }; }
-  set = (patch) => { this.ui = { ...this.ui, ...patch }; };
+  static properties = { data: { state: true }, jfs: { state: true }, jfsErr: { state: true }, error: { state: true }, fetchedAt: { state: true } };
+  constructor() { super(); this.data = null; this.jfs = null; this.jfsErr = null; this.error = null; this.fetchedAt = null; }
   createRenderRoot() { return this; }
   // A failed load keeps the last data and shows the error. The JuiceFS answer has its own failure state: the rest of the page still shows.
   connectedCallback() {
@@ -350,7 +306,7 @@ class VolumesApp extends LitElement {
         ${Tile(`Full within ${FILLING_DAYS} d`, filling, "at the current growth", filling ? "bad" : null)}
         ${Tile("Not bound", notBound, "Pending or Lost", notBound ? "warn" : null)}
       </div>
-      ${VolumeTable(own, this.ui, this.set)}
+      ${VolumeTable(own)}
       <div class="cols">${ClassPanel(data)}${UnreportedPanel(data)}</div>
       ${JuiceFsPanel(this.jfs, this.jfsErr, data)}
       <p class="sub">Volume groups per node (allocated space) are in the cockpit's Node disks panel.</p>

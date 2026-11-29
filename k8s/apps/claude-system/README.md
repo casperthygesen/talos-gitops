@@ -218,7 +218,7 @@ From `claude-rc`: `curl -s http://claude-trivy.claude-system.svc/api/v1/images`.
 
 | Request | Answer |
 |---|---|
-| `GET /` | the page (`volumes/index.html`): summary, every volume (filter, sort, days until full), per storage class, volumes that report no usage, JuiceFS |
+| `GET /` | the page (`volumes/index.html`): summary, the mounted volumes fullest first with days until full, per storage class, volumes that report no usage, JuiceFS |
 | `GET /api/v1/volumes` | flat `kubelet_volume_stats_*` and `kube_persistentvolumeclaim_*` series per PVC, the node it is mounted on, and the seconds until full |
 | `GET /api/v1/juicefs` | Garage nodes and quorum, PostgreSQL instances and replication lag in `juicefs-system`: the expressions of the `JuiceFS*` alerts |
 | `GET /healthz` | `ok` |
