@@ -34,7 +34,7 @@ pipeline:
                 meta content_type = "text/plain"
                 root = "ok"
 
-        # One series per PVC and metric: size, usage, inodes, class, phase, node, and the seconds until full
+        # One series per PVC and metric: size, usage, inodes, class, phase, node, and the seconds until full; plus the LVM volume groups per node
         - check: '@http_server_request_path == "/api/v1/volumes"'
           processors:
             - resource: volumes
@@ -142,6 +142,24 @@ processor_resources:
                 - resource: prom_get
               result_map: |
                 root.fill_seconds = this.data.result.map_each(r -> {"namespace": r.metric.namespace, "name": r.metric.persistentvolumeclaim, "v": r.value.index(1).number()}).catch([])
+
+            vg_free:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "lvm_vg_free_size_bytes * on (pod) group_left (node) kube_pod_info{namespace=\"openebs-system\"}".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.vg_free = this.data.result.map_each(r -> {"node": r.metric.node.or("unknown"), "name": r.metric.name.or(""), "v": r.value.index(1).number()}).catch([])
+
+            vg_total:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "lvm_vg_total_size_bytes * on (pod) group_left (node) kube_pod_info{namespace=\"openebs-system\"}".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.vg_total = this.data.result.map_each(r -> {"node": r.metric.node.or("unknown"), "name": r.metric.name.or(""), "v": r.value.index(1).number()}).catch([])
 
   - label: juicefs
     processors:

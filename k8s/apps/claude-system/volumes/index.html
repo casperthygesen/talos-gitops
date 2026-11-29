@@ -257,6 +257,25 @@ const UnreportedPanel = (rows) => {
   </section>`;
 };
 
+// Per node and LVM volume group: space allocated to PVCs (total minus free), not data written. Volumes live on one node, so this says whether one can grow there.
+const nodeRows = (d) => {
+  if (!d.vg_total?.length || !d.vg_free) return null;
+  const free = new Map(d.vg_free.map((x) => [x.node + "/" + x.name, x.v]));
+  return d.vg_total
+    .filter((x) => x.v > 0 && free.has(x.node + "/" + x.name))
+    .map((x) => { const f = free.get(x.node + "/" + x.name); return { node: x.node, name: x.name, free: f, total: x.v, pct: 100 * (1 - f / x.v) }; })
+    .sort((a, b) => b.pct - a.pct || a.node.localeCompare(b.node) || a.name.localeCompare(b.name));
+};
+
+const NodePanel = (rows) => html`<section class="panel" id="nodes">
+  <div class="panel-head"><h2>Node capacity</h2><span class="sub">fullest first</span></div>
+  ${rows ? html`<div class="scroll"><table class="vols"><tbody>${rows.map((r) => html`<tr>
+    <td class="name"><strong>${r.name}</strong><span class="meta"><span class="kv"><span class="lbl">Node</span>${r.node}</span></span></td>
+    <td class="used">${UsedCell(r.pct, `${sizeText(r.free)} free of ${sizeText(r.total)}`)}</td>
+  </tr>`)}</tbody></table></div>` : html`<div class="empty">No volume group metrics from Prometheus.</div>`}
+  <p class="sub">Allocated space (the sum of the PVC sizes), not data written. A volume can only grow while its node's volume group has room; <code>/var</code> and the other node disks are in the cockpit's Node disks panel.</p>
+</section>`;
+
 // JuiceFS: its health is a distributed system (Garage quorum, PostgreSQL metadata), which a volume list cannot show.
 // The same expressions as the JuiceFS* alerts. null means the metric does not exist (not scraped, or renamed).
 const JuiceFsPanel = (jfs, jfsErr, rows) => {
@@ -293,15 +312,15 @@ async function get(path) {
 }
 
 class VolumesApp extends LitElement {
-  static properties = { data: { state: true }, jfs: { state: true }, jfsErr: { state: true }, error: { state: true }, fetchedAt: { state: true } };
-  constructor() { super(); this.data = null; this.jfs = null; this.jfsErr = null; this.error = null; this.fetchedAt = null; }
+  static properties = { data: { state: true }, nodes: { state: true }, jfs: { state: true }, jfsErr: { state: true }, error: { state: true }, fetchedAt: { state: true } };
+  constructor() { super(); this.data = null; this.nodes = null; this.jfs = null; this.jfsErr = null; this.error = null; this.fetchedAt = null; }
   createRenderRoot() { return this; }
   // A failed load keeps the last data and shows the error. The JuiceFS answer has its own failure state: the rest of the page still shows.
   connectedCallback() {
     super.connectedCallback();
     const load = async () => {
       const [v, j] = await Promise.allSettled([get("api/v1/volumes"), get("api/v1/juicefs")]);
-      if (v.status === "fulfilled") { this.data = volumeRows(v.value); this.error = null; this.fetchedAt = new Date(); } else this.error = v.reason.message;
+      if (v.status === "fulfilled") { this.data = volumeRows(v.value); this.nodes = nodeRows(v.value); this.error = null; this.fetchedAt = new Date(); } else this.error = v.reason.message;
       if (j.status === "fulfilled") { this.jfs = j.value; this.jfsErr = null; } else this.jfsErr = j.reason.message;
     };
     load();
@@ -333,9 +352,9 @@ class VolumesApp extends LitElement {
         ${notBound ? Tile("Not bound", notBound, "Pending or Lost", "warn") : nothing}
       </div>
       ${VolumeTable(own)}
+      ${NodePanel(this.nodes)}
       <div class="cols">${ClassPanel(data)}${UnreportedPanel(data)}</div>
       ${JuiceFsPanel(this.jfs, this.jfsErr, data)}
-      <p class="sub">Volume groups per node (allocated space) are in the cockpit's Node disks panel.</p>
     </main>`;
   }
 }
