@@ -233,7 +233,7 @@ const volumeRows = (d) => {
 const Meter = (pct, st) => html`<div class="meter" role="img" aria-label=${Math.round(pct) + " percent"} data-st=${st ?? stateOf(pct)}><i style="width: ${Math.min(100, pct)}%"></i></div>`;
 const UsedCell = (pct, detail) => (pct === null ? html`<span class="muted">–</span>` : html`<span class="usedcell" data-st=${stateOf(pct)}><span class="st">${Math.round(pct)}%</span>${Meter(pct)}${detail ? html`<small>${detail}</small>` : nothing}</span>`);
 // A trend line of the last 7 days: usage in percent, one [time, percent] point an hour, on a fixed 0 to 100 axis (gridlines and labels at
-// 0, 50 and 100) like the cockpit's trend charts, so volumes compare at a glance. The line breaks where samples are missing (the volume was
+// 0, 50 and 100; the 50 is only a line) like the cockpit's trend charts, so volumes compare at a glance. The line breaks where samples are missing (the volume was
 // not mounted) and a lone sample is a dot. A single static SVG, coloured by the volume's state now; the dot at the end is now.
 const SPARK_W = 150, SPARK_H = 52, SPARK_X = 38, SPARK_TOP = 8, SPARK_BOTTOM = 44, WINDOW = 7 * 86400, STEP = 3600;
 const sparkY = (v) => SPARK_BOTTOM - (Math.min(100, Math.max(0, v)) / 100) * (SPARK_BOTTOM - SPARK_TOP);
@@ -245,7 +245,7 @@ const Spark = (points, pct, end) => {
   const path = pts.map(([t, v], i) => `${i && pts[i][0] - pts[i - 1][0] <= STEP * 1.5 ? "L" : "M"}${sparkX(t).toFixed(1)} ${sparkY(v).toFixed(1)}`).join(" ");
   const [lt, lv] = pts[pts.length - 1];
   const label = `7 days: ${Math.round(pts[0][1])}% to ${Math.round(lv)}%`;
-  return html`<svg class="spark" data-st=${stateOf(pct)} viewBox="0 0 ${SPARK_W} ${SPARK_H}" width=${SPARK_W} height=${SPARK_H} role="img" aria-label=${label}><title>${label}</title>${[0, 50, 100].map((t) => svg`<line x1=${SPARK_X} x2=${SPARK_W - 4} y1=${sparkY(t)} y2=${sparkY(t)} class="grid"/><text x=${SPARK_X - 5} y=${sparkY(t)} class="tick">${t}%</text>`)}<path d=${path} fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(([t, v], i) => (lone(i) ? svg`<circle cx=${sparkX(t).toFixed(1)} cy=${sparkY(v).toFixed(1)} r="1.5" fill="currentColor"/>` : nothing))}${end - lt <= STEP * 1.5 ? svg`<circle cx=${sparkX(lt).toFixed(1)} cy=${sparkY(lv).toFixed(1)} r="2.5" fill="currentColor"/>` : nothing}</svg>`;
+  return html`<svg class="spark" data-st=${stateOf(pct)} viewBox="0 0 ${SPARK_W} ${SPARK_H}" width=${SPARK_W} height=${SPARK_H} role="img" aria-label=${label}><title>${label}</title>${[0, 50, 100].map((t) => svg`<line x1=${SPARK_X} x2=${SPARK_W - 4} y1=${sparkY(t)} y2=${sparkY(t)} class="grid"/>${t === 50 ? nothing : svg`<text x=${SPARK_X - 5} y=${sparkY(t)} class="tick">${t}%</text>`}`)}<path d=${path} fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(([t, v], i) => (lone(i) ? svg`<circle cx=${sparkX(t).toFixed(1)} cy=${sparkY(v).toFixed(1)} r="1.5" fill="currentColor"/>` : nothing))}${end - lt <= STEP * 1.5 ? svg`<circle cx=${sparkX(lt).toFixed(1)} cy=${sparkY(lv).toFixed(1)} r="2.5" fill="currentColor"/>` : nothing}</svg>`;
 };
 // The bar for a storage class is its volume group's whole capacity: used (written), allocated (the rest of what the volumes reserve,
 // empty or not reporting) and unallocated (free in the group). Always the plain colours: the average of a class says nothing about its
