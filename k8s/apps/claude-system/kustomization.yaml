@@ -27,6 +27,9 @@ resources:
   - trivy/deployment.yaml
   - trivy/service.yaml
   - trivy/podmonitor.yaml
+  - volumes/deployment.yaml
+  - volumes/service.yaml
+  - volumes/podmonitor.yaml
   - vm-upgrade/deployment.yaml
   - vm-upgrade/externalsecret.yaml
   - vm-upgrade/service.yaml
@@ -72,6 +75,14 @@ configMapGenerator:
     files:
       - trivy/redpanda-connect.yaml
       - trivy/index.html
+  - name: claude-volumes-connect-config
+    namespace: claude-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - volumes/redpanda-connect.yaml
+      - volumes/index.html
   - name: claude-vm-upgrade-connect-config
     namespace: claude-system
     options:

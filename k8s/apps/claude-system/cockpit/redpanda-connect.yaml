@@ -218,10 +218,10 @@ processor_resources:
                   "since": a.activeAt.or("")
                 }).sort_by(a -> a.name)
 
-            # kubelet_volume_stats_* exists only for mounted filesystem volumes
+            # kubelet_volume_stats_* exists only for mounted filesystem volumes. JuiceFS volumes share one filesystem and report its numbers, so they are left out here and shown on the Volumes page.
             pvcs:
               request_map: |
-                meta path = "/api/v1/query?query=" + "topk(5, 100 * kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes)".escape_url_query()
+                meta path = "/api/v1/query?query=" + "topk(5, 100 * kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes unless on (namespace, persistentvolumeclaim) kube_persistentvolumeclaim_info{storageclass=\"juicefs\"})".escape_url_query()
                 root = ""
               processors:
                 - resource: prom_get
@@ -233,7 +233,7 @@ processor_resources:
 
             pvc_sizes:
               request_map: |
-                meta path = "/api/v1/query?query=" + "kubelet_volume_stats_capacity_bytes and on (namespace, persistentvolumeclaim) topk(5, 100 * kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes)".escape_url_query()
+                meta path = "/api/v1/query?query=" + "kubelet_volume_stats_capacity_bytes and on (namespace, persistentvolumeclaim) topk(5, 100 * kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes unless on (namespace, persistentvolumeclaim) kube_persistentvolumeclaim_info{storageclass=\"juicefs\"})".escape_url_query()
                 root = ""
               processors:
                 - resource: prom_get
@@ -245,7 +245,7 @@ processor_resources:
 
             pvc_count:
               request_map: |
-                meta path = "/api/v1/query?query=" + "count(kubelet_volume_stats_capacity_bytes)".escape_url_query()
+                meta path = "/api/v1/query?query=" + "count(kubelet_volume_stats_capacity_bytes unless on (namespace, persistentvolumeclaim) kube_persistentvolumeclaim_info{storageclass=\"juicefs\"})".escape_url_query()
                 root = ""
               processors:
                 - resource: prom_get
@@ -253,7 +253,7 @@ processor_resources:
 
             pvc_total:
               request_map: |
-                meta path = "/api/v1/query?query=" + "count(kube_persistentvolumeclaim_info)".escape_url_query()
+                meta path = "/api/v1/query?query=" + "count(kube_persistentvolumeclaim_info{storageclass!=\"juicefs\"})".escape_url_query()
                 root = ""
               processors:
                 - resource: prom_get

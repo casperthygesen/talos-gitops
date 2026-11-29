@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volumes</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23c4623f'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='12' cy='7' rx='6' ry='2.5'/%3E%3Cpath d='M6 7v10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7'/%3E%3Cpath d='M6 12c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f4f4f1;
+    --surface: #ffffff;
+    --ink: #141413;
+    --ink-2: #4a4843;
+    --muted: #6b6963;
+    --grid: #e3e2da;
+    --axis: #c3c2b7;
+    --ring: rgba(11, 11, 11, 0.10);
+    --env-rc: #2a78d6;
+    --accent: #c4623f;
+    --bar-neutral: #b9b7ae;
+    /* State colours, the same slots as the cockpit: calm below 75%, warn from 75%, bad from 85%. */
+    --calm: #2a78d6; --warn: #8a5a00; --bad: #b3261e;
+    --ok: #1a7f4b;
+    --warn-bg: #fff4d6; --warn-ink: #5b4300;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    /* Shared with the cockpit: the type scale is small (labels, metadata), medium (body), large (titles), extra large (page title, headline numbers). */
+    --fs-sm: 12px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 28px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781;
+      --grid: #2c2c2a; --axis: #383835; --ring: rgba(255, 255, 255, 0.10);
+      --env-rc: #3987e5; --bar-neutral: #4a4945;
+      --calm: #3987e5; --warn: #f2d98a; --bad: #ff8a80; --ok: #3cc58a;
+      --warn-bg: #3a2f10; --warn-ink: #f2d98a;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255, 255, 255, 0.10);
+    --env-rc: #3987e5; --bar-neutral: #4a4945;
+    --calm: #3987e5; --warn: #f2d98a; --bad: #ff8a80; --ok: #3cc58a;
+    --warn-bg: #3a2f10; --warn-ink: #f2d98a;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink); font: var(--fs-md)/1.45 var(--font);
+    padding-block: 20px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main { max-width: 68rem; margin: 0 auto; display: grid; gap: 16px; }
+  h1 { font-size: var(--fs-xl); margin: 0; letter-spacing: -0.01em; }
+  h2 { font-size: var(--fs-md); margin: 0; font-weight: 650; }
+  .sub { color: var(--muted); font-size: var(--fs-sm); }
+  .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 2px; color: var(--env-rc); text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  .back:focus-visible { outline: 2px solid var(--env-rc); outline-offset: 2px; border-radius: 3px; }
+  code, .src { font-family: var(--mono); font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+
+  .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .stamp { color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stamp:empty { display: none; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+  .group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .seg { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--ring); border-radius: 8px; padding: 2px; }
+  .seg button { all: unset; cursor: pointer; padding: 5px 12px; border-radius: 6px; color: var(--ink-2); font-size: var(--fs-md); white-space: nowrap; flex: none; }
+  .seg button[aria-pressed="true"] { background: var(--page); color: var(--ink); font-weight: 600; }
+  .seg button:focus-visible { outline: 2px solid var(--env-rc); outline-offset: 1px; }
+  select, input[type="search"] {
+    font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 6px 10px; min-height: 34px; max-width: 100%;
+  }
+  select:focus-visible, input:focus-visible { outline: 2px solid var(--env-rc); outline-offset: 1px; }
+
+  .panel { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px; min-width: 0; }
+  .panel-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 12px; }
+  .tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+  .tile .k { color: var(--ink-2); font-size: var(--fs-sm); }
+  .tile .v { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.02em; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .tile .s { color: var(--muted); font-size: var(--fs-sm); }
+  .tile[data-st="warn"] { border-left: 4px solid var(--warn); } .tile[data-st="warn"] .v { color: var(--warn); }
+  .tile[data-st="bad"] { border-left: 4px solid var(--bad); } .tile[data-st="bad"] .v { color: var(--bad); }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tools input { flex: 1 1 14rem; }
+  .scroll, .seg {
+    background-color: var(--surface);
+    background-image: linear-gradient(to right, var(--surface) 30%, transparent), linear-gradient(to left, var(--surface) 30%, transparent), linear-gradient(to right, var(--axis), transparent), linear-gradient(to left, var(--axis), transparent);
+    background-position: 0 0, 100% 0, 0 0, 100% 0;
+    background-size: 32px 100%, 32px 100%, 12px 100%, 12px 100%;
+    background-repeat: no-repeat;
+    background-attachment: local, local, scroll, scroll;
+  }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 500; font-size: var(--fs-sm); }
+  td.l, th.l { text-align: left; }
+  td.name { white-space: normal; min-width: 14rem; overflow-wrap: anywhere; text-align: left; }
+  td small { display: block; color: var(--muted); font-size: var(--fs-sm); }
+  th button { all: unset; cursor: pointer; }
+  th button:focus-visible { outline: 2px solid var(--env-rc); }
+  .usedcell { display: grid; grid-template-columns: 3.2em 7rem; gap: 8px; align-items: center; justify-content: end; }
+  .meter { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; }
+  .meter i { display: block; height: 100%; min-width: 3px; background: var(--c); }
+  .st { font-weight: 650; color: var(--c); }
+  [data-st="ok"] { --c: var(--calm); } [data-st="warn"] { --c: var(--warn); } [data-st="bad"] { --c: var(--bad); } [data-st="good"] { --c: var(--ok); }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; color: var(--c); border: 1px solid var(--c); }
+  .muted { color: var(--muted); }
+  .empty { color: var(--muted); padding: 12px 0; }
+  #error { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: var(--fs-md); }
+  ul.rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  ul.rows li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--grid); }
+  ul.rows li:first-child { border-top: 0; padding-top: 0; }
+  ul.rows li:last-child { padding-bottom: 0; }
+  ul.rows .l { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
+  .num { font-variant-numeric: tabular-nums; }
+  h3 { font-size: var(--fs-sm); font-weight: 650; text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 4px; }
+  h3:first-of-type { margin-top: 0; }
+  .cols { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+  @media (min-width: 60rem) { .cols { grid-template-columns: 1fr 1fr; } }
+  @media (pointer: coarse) { .seg button { display: inline-flex; align-items: center; min-height: 40px; } }
+  .p { display: none; }
+  td.wrap { white-space: normal; }
+  @media (max-width: 40rem) {
+    th, td { padding: 6px 5px; }
+    .usedcell { grid-template-columns: 2.8em 3.5rem; gap: 6px; }
+    td.name { min-width: 7rem; }
+    .x { display: none; }
+    .p { display: inline; }
+  }
+</style>
+</head>
+<body>
+<volumes-app></volumes-app>
+<!-- Lit comes from jsDelivr as plain ES modules, every package pinned to an exact version. Bump the versions here. -->
+<script type="importmap">
+{
+  "imports": {
+    "lit": "https://cdn.jsdelivr.net/npm/lit@3.3.3/index.js",
+    "lit-element/": "https://cdn.jsdelivr.net/npm/lit-element@4.2.2/",
+    "lit-html": "https://cdn.jsdelivr.net/npm/lit-html@3.3.3/lit-html.js",
+    "lit-html/": "https://cdn.jsdelivr.net/npm/lit-html@3.3.3/",
+    "@lit/reactive-element": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.1.2/reactive-element.js",
+    "@lit/reactive-element/": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.1.2/"
+  }
+}
+</script>
+<script type="module">
+import { LitElement, html, nothing } from "lit";
+
+const REFRESH_MS = 60000;
+const COCKPIT = "https://claudecockpit-portableinfo.workload.eu-central-1.omni.siderolabs.io/#p-volumes";
+const WARN = 75, BAD = 85;       // the cockpit's thresholds
+const FILLING_DAYS = 7;          // "filling" means full within this many days at the growth of the last 12 hours
+const JFS_CLASS = "juicefs", JFS_NS = "juicefs-system";
+const GIB = 2 ** 30;
+
+// ---- Helpers ----
+
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const stateOf = (pct) => (pct >= BAD ? "bad" : pct >= WARN ? "warn" : "ok");
+const sizeText = (b) => (b >= 1024 * GIB ? (b / (1024 * GIB)).toFixed(1) + " TiB" : b >= GIB ? (b / GIB >= 10 ? Math.round(b / GIB) : (b / GIB).toFixed(1)) + " GiB" : Math.round(b / 2 ** 20) + " MiB");
+const daysText = (s) => (s === null ? "" : s < 86400 ? "under 1 d" : Math.round(s / 86400) + " d");
+const key = (r) => r.namespace + "/" + r.name;
+const byKey = (rows) => new Map((rows || []).map((r) => [key(r), r]));
+
+// ---- Data shaping ----
+
+// One row per PVC from the flat series of /api/v1/volumes. Usage exists only for mounted filesystem volumes.
+const volumeRows = (d) => {
+  const used = byKey(d.used), cap = byKey(d.capacity), ino = byKey(d.inodes), req = byKey(d.requested);
+  const node = byKey(d.nodes), fill = byKey(d.fill_seconds);
+  const phase = new Map((d.phases || []).map((r) => [key(r), r.phase]));
+  return (d.claims || []).map((c) => {
+    const k = key(c);
+    const u = used.get(k)?.v ?? null, cp = cap.get(k)?.v ?? null;
+    return {
+      key: k, ns: c.namespace, name: c.name, cls: c.class || "(none)",
+      node: node.get(k)?.node ?? "", phase: phase.get(k) ?? "Unknown",
+      used: u, cap: cp, size: req.get(k)?.v ?? cp,
+      pct: u !== null && cp > 0 ? (100 * u) / cp : null,
+      inodes: ino.get(k)?.v ?? null, fill: fill.get(k)?.v ?? null,
+    };
+  });
+};
+
+// ---- Building blocks ----
+
+const Meter = (pct) => html`<div class="meter" role="img" aria-label=${Math.round(pct) + " percent"} data-st=${stateOf(pct)}><i style="width: ${Math.min(100, pct)}%"></i></div>`;
+const UsedCell = (pct) => (pct === null ? html`<span class="muted">–</span>` : html`<span class="usedcell" data-st=${stateOf(pct)}><span class="st">${Math.round(pct)}%</span>${Meter(pct)}</span>`);
+const Tile = (k, v, s, st) => html`<div class="tile" data-st=${st ?? nothing}><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+
+const COLS = [
+  ["name", "Volume", "l"], ["cls", "Class", "l x"], ["node", "Node", "l x"],
+  ["pct", "Used", ""], ["size", "Size", "x"], ["inodes", "Inodes", "x"], ["fill", "Full in", ""],
+];
+// Text and "full in" sort ascending (soonest first); the other numbers descending (fullest first). Missing values sort last either way.
+const ASC = new Set(["name", "cls", "node", "fill"]);
+const cmp = (k) => (a, b) => {
+  const x = k === "name" ? a.key : a[k], y = k === "name" ? b.key : b[k];
+  const none = (v) => v === null || v === "";
+  if (none(x) || none(y)) return none(x) - none(y);
+  return (typeof x === "string" ? x.localeCompare(y) : x - y) * (ASC.has(k) ? 1 : -1);
+};
+
+const VolumeTable = (rows, ui, set) => {
+  const classes = [...new Set(rows.map((r) => r.cls))].sort();
+  const spaces = [...new Set(rows.map((r) => r.ns))].sort();
+  const q = ui.q.trim().toLowerCase();
+  const shown = rows
+    .filter((r) => (!ui.cls || r.cls === ui.cls) && (!ui.ns || r.ns === ui.ns) && (!q || r.key.toLowerCase().includes(q) || r.node.toLowerCase().includes(q)))
+    .sort((a, b) => cmp(ui.sort)(a, b) || a.key.localeCompare(b.key));
+  const head = ([k, name, cls]) => html`<th class=${cls || nothing} aria-sort=${ui.sort === k ? (ASC.has(k) ? "ascending" : "descending") : "none"}><button @click=${() => set({ sort: k })}>${name}${ui.sort === k ? (ASC.has(k) ? " ↑" : " ↓") : ""}</button></th>`;
+  return html`<section class="panel" id="volumes">
+    <div class="panel-head"><h2>All volumes</h2><span class="sub">${shown.length} of ${rows.length}, fullest first by default</span></div>
+    <div class="tools">
+      <input type="search" placeholder="Filter by name or node" aria-label="Filter by name or node" .value=${ui.q} @input=${(e) => set({ q: e.target.value })}>
+      <select aria-label="Storage class" @change=${(e) => set({ cls: e.target.value })}><option value="">All classes</option>${classes.map((c) => html`<option value=${c} ?selected=${ui.cls === c}>${c}</option>`)}</select>
+      <select aria-label="Namespace" @change=${(e) => set({ ns: e.target.value })}><option value="">All namespaces</option>${spaces.map((c) => html`<option value=${c} ?selected=${ui.ns === c}>${c}</option>`)}</select>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr>${COLS.map(head)}</tr></thead>
+      <tbody>${shown.length ? shown.map((r) => html`<tr>
+        <td class="name"><strong>${r.name}</strong><small>${r.ns}<span class="p"> · ${r.cls}${r.node ? " · " + r.node : ""}</span></small></td>
+        <td class="l x">${r.cls}</td>
+        <td class="l x">${r.node || html`<span class="muted">–</span>`}</td>
+        <td>${UsedCell(r.pct)}${r.used !== null ? html`<small>${sizeText(r.used)}</small>` : nothing}</td>
+        <td class="x">${r.size ? sizeText(r.size) : "–"}</td>
+        <td class="x">${r.inodes === null ? html`<span class="muted">–</span>` : html`<span class="st" data-st=${stateOf(r.inodes)}>${Math.round(r.inodes)}%</span>`}</td>
+        <td>${r.fill === null ? html`<span class="muted">–</span>` : html`<span class="st" data-st=${r.fill < FILLING_DAYS * 86400 ? "bad" : "ok"}>${daysText(r.fill)}</span>`}</td>
+      </tr>`) : html`<tr><td colspan="7" class="l muted">No volumes match.</td></tr>`}</tbody>
+    </table></div>
+    <p class="sub">Full in: time until the volume is full at its growth over the last 12 hours; only shown for growing volumes that fill within 90 days. To grow a volume, raise its size in Git (<code>docs/storage.md</code>).</p>
+  </section>`;
+};
+
+// Per storage class: how many volumes, what was requested, what is written.
+const ClassPanel = (rows) => {
+  const by = new Map();
+  for (const r of rows) {
+    const c = by.get(r.cls) ?? { cls: r.cls, n: 0, req: 0, used: 0, usedOf: 0 };
+    c.n++; c.req += r.size ?? 0;
+    if (r.used !== null) { c.used += r.used; c.usedOf += r.size ?? 0; }
+    by.set(r.cls, c);
+  }
+  const list = [...by.values()].sort((a, b) => b.req - a.req);
+  return html`<section class="panel">
+    <div class="panel-head"><h2>By storage class</h2></div>
+    <div class="scroll"><table>
+      <thead><tr><th class="l">Class</th><th>Volumes</th><th>Requested</th><th>Written</th></tr></thead>
+      <tbody>${list.map((c) => html`<tr>
+        <td class="l"><strong>${c.cls}</strong></td><td>${c.n}</td><td>${sizeText(c.req)}</td>
+        <td class="wrap">${c.usedOf > 0 ? html`${sizeText(c.used)} <span class="muted">of ${sizeText(c.usedOf)} · ${Math.round((100 * c.used) / c.usedOf)}%</span>` : html`<span class="muted">–</span>`}</td>
+      </tr>`)}</tbody>
+    </table></div>
+    <p class="sub">Requested is the sum of the PVC sizes; written counts only mounted volumes that report usage. A large gap is space that is reserved in the volume group but empty. JuiceFS volumes report the whole filesystem, so read them in the JuiceFS panel.</p>
+  </section>`;
+};
+
+// Volumes with no usage numbers, with the reason
+const UnreportedPanel = (rows) => {
+  const list = rows.filter((r) => r.used === null).sort((a, b) => a.key.localeCompare(b.key));
+  const why = (r) => (r.phase !== "Bound" ? r.phase : "not mounted now, or a block-mode volume");
+  return html`<section class="panel">
+    <div class="panel-head"><h2>Not reporting usage</h2><span class="sub">${list.length} of ${rows.length}</span></div>
+    ${list.length ? html`<ul class="rows">${list.map((r) => html`<li><span class="l"><strong>${r.name}</strong><br><span class="muted">${r.ns} · ${r.cls}</span></span><span data-st=${r.phase !== "Bound" ? "warn" : "ok"} class=${r.phase !== "Bound" ? "st" : "muted"}>${why(r)}</span></li>`)}</ul>` : html`<div class="empty">Every volume reports usage.</div>`}
+    <p class="sub">The kubelet reports usage only for filesystem volumes that a running pod has mounted.</p>
+  </section>`;
+};
+
+// JuiceFS: its health is a distributed system (Garage quorum, PostgreSQL metadata), which a volume list cannot show.
+// The same expressions as the JuiceFS* alerts. null means the metric does not exist (not scraped, or renamed).
+const JuiceFsPanel = (jfs, jfsErr, rows) => {
+  const checks = [];
+  if (jfs) {
+    const n = jfs.garage_nodes ?? null;
+    checks.push(["Garage nodes healthy", n === null ? null : `${jfs.garage_min_healthy === 0 ? "a node is unhealthy; " : ""}${n} of 3 reporting`, n === null ? "none" : n < 3 || jfs.garage_min_healthy === 0 ? "bad" : "good"]);
+    const q = jfs.garage_available ?? null;
+    checks.push(["Garage quorum", q === null ? null : q === 1 ? "available" : "lost, writes stop", q === null ? "none" : q === 1 ? "good" : "bad"]);
+    const m = jfs.meta_up ?? null;
+    checks.push(["PostgreSQL instances up", m === null ? null : `${m} of 3`, m === null ? "none" : m < 3 ? "bad" : "good"]);
+    const l = jfs.meta_lag ?? null;
+    checks.push(["PostgreSQL replication lag", l === null ? null : l < 1 ? "under 1 s" : Math.round(l) + " s", l === null ? "none" : l > 30 ? "bad" : "good"]);
+  }
+  const problems = checks.filter((c) => c[2] === "bad").length;
+  const inNs = rows.filter((r) => r.ns === JFS_NS).sort((a, b) => a.name.localeCompare(b.name));
+  const consumers = rows.filter((r) => r.cls === JFS_CLASS).sort((a, b) => a.key.localeCompare(b.key));
+  return html`<section class="panel" id="juicefs">
+    <div class="panel-head"><h2>JuiceFS</h2>${jfs ? html`<span class="pill" data-st=${problems ? "bad" : "good"}>${problems ? problems + " failing" : "healthy"}</span>` : nothing}</div>
+    ${jfsErr && !jfs ? html`<div class="empty">No answer from Prometheus for the JuiceFS checks: ${jfsErr}</div>` : nothing}
+    ${jfs ? html`<h3>Health</h3><ul class="rows">${checks.map(([name, text, st]) => html`<li><span class="l">${name}</span><span class="st num" data-st=${st === "none" ? "ok" : st}>${text ?? html`<span class="muted">no metric</span>`}</span></li>`)}</ul>` : nothing}
+    <h3>Backing volumes <span class="muted" style="text-transform: none; letter-spacing: 0">(Garage data and PostgreSQL metadata, local volumes)</span></h3>
+    ${inNs.length ? html`<div class="scroll"><table><tbody>${inNs.map((r) => html`<tr><td class="name"><strong>${r.name}</strong><small>${r.cls}${r.node ? " · " + r.node : ""}</small></td><td>${UsedCell(r.pct)}</td><td>${r.size ? sizeText(r.size) : "–"}</td></tr>`)}</tbody></table></div>` : html`<div class="empty">No volumes in ${JFS_NS}.</div>`}
+    <h3>Volumes on JuiceFS <span class="muted" style="text-transform: none; letter-spacing: 0">(class ${JFS_CLASS})</span></h3>
+    ${consumers.length ? html`<ul class="rows">${consumers.map((r) => html`<li><span class="l"><strong>${r.name}</strong><br><span class="muted">${r.ns}</span></span><span class="num">${r.size ? "asks " + sizeText(r.size) : ""}${r.used !== null ? html`<br><span class="muted">${sizeText(r.used)} reported</span>` : nothing}</span></li>`)}</ul>` : html`<div class="empty">No volumes use the ${JFS_CLASS} class.</div>`}
+    <p class="sub">These share one filesystem, so a volume's reported usage is not its own and is left out of the percentages and the table above. Each node also caches blocks in <code>/var/jfsCache</code> (capped at 5 Gi). It counts under the cockpit's Node disks. Alerts: <code>JuiceFS*</code>.</p>
+  </section>`;
+};
+
+async function get(path) {
+  const r = await fetch(path, { headers: { accept: "application/json" } });
+  if (!r.ok) throw new Error(path + " answered " + r.status);
+  return r.json();
+}
+
+class VolumesApp extends LitElement {
+  static properties = { data: { state: true }, jfs: { state: true }, jfsErr: { state: true }, error: { state: true }, fetchedAt: { state: true }, ui: { state: true } };
+  constructor() { super(); this.data = null; this.jfs = null; this.jfsErr = null; this.error = null; this.fetchedAt = null; this.ui = { sort: "pct", q: "", cls: "", ns: "" }; }
+  set = (patch) => { this.ui = { ...this.ui, ...patch }; };
+  createRenderRoot() { return this; }
+  // A failed load keeps the last data and shows the error. The JuiceFS answer has its own failure state: the rest of the page still shows.
+  connectedCallback() {
+    super.connectedCallback();
+    const load = async () => {
+      const [v, j] = await Promise.allSettled([get("api/v1/volumes"), get("api/v1/juicefs")]);
+      if (v.status === "fulfilled") { this.data = volumeRows(v.value); this.error = null; this.fetchedAt = new Date(); } else this.error = v.reason.message;
+      if (j.status === "fulfilled") { this.jfs = j.value; this.jfsErr = null; } else this.jfsErr = j.reason.message;
+    };
+    load();
+    this._t = setInterval(load, REFRESH_MS);
+  }
+  disconnectedCallback() { clearInterval(this._t); super.disconnectedCallback(); }
+  render() {
+    const { data, error } = this;
+    const err = html`<p id="error" role="alert" ?hidden=${!error}>${error ? `Could not load volume data: ${error}.${data ? " Showing the last data received." : ""}` : nothing}</p>`;
+    const top = (stamp) => html`<div class="topline"><a class="back" href=${COCKPIT}>← Cockpit</a><span id="updated" class="stamp" role="status">${stamp}</span></div>`;
+    if (!data) return html`<main>${top("")}<header><h1>Volumes</h1><div class="sub">${error ? "" : "Loading…"}</div></header>${err}</main>`;
+    const stamp = this.fetchedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    // JuiceFS volumes share one filesystem and report its numbers: they stay out of the percentages and the main table
+    const own = data.filter((r) => r.cls !== JFS_CLASS);
+    const mounted = own.filter((r) => r.pct !== null);
+    const over = (t) => mounted.filter((r) => r.pct >= t).length;
+    const notBound = data.filter((r) => r.phase !== "Bound").length;
+    const filling = own.filter((r) => r.fill !== null && r.fill < FILLING_DAYS * 86400).length;
+    const jfsCount = data.length - own.length;
+    return html`<main>
+      ${top("Updated " + stamp)}
+      <header><h1>Volumes</h1><div class="sub">${data.length} PVCs, ${jfsCount} on JuiceFS · from Prometheus</div></header>
+      ${err}
+      <div class="tiles">
+        ${Tile("Mounted volumes", mounted.length, `of ${own.length} not on JuiceFS`)}
+        ${Tile(`Over ${BAD}% full`, over(BAD), "act now", over(BAD) ? "bad" : null)}
+        ${Tile(`Over ${WARN}% full`, over(WARN), "watch", over(WARN) ? "warn" : null)}
+        ${Tile(`Full within ${FILLING_DAYS} d`, filling, "at the current growth", filling ? "bad" : null)}
+        ${Tile("Not bound", notBound, "Pending or Lost", notBound ? "warn" : null)}
+      </div>
+      ${VolumeTable(own, this.ui, this.set)}
+      <div class="cols">${ClassPanel(data)}${UnreportedPanel(data)}</div>
+      ${JuiceFsPanel(this.jfs, this.jfsErr, data)}
+      <p class="sub">Volume groups per node (allocated space) are in the cockpit's Node disks panel.</p>
+    </main>`;
+  }
+}
+customElements.define("volumes-app", VolumesApp);
+</script>
+</body>
+</html>

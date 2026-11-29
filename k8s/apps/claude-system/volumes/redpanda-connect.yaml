@@ -1,0 +1,194 @@
+---
+# Holds no data: every request becomes PromQL against Prometheus. No query parameters.
+# Each endpoint returns flat rows; the page joins and sorts them. A metric that is missing gives an empty list or null, never an error.
+# ${PROM_URL:default} is Redpanda Connect's own interpolation, not a Flux variable.
+http:
+  enabled: true
+  address: 0.0.0.0:4195
+  debug_endpoints: false
+
+input:
+  http_server:
+    address: 0.0.0.0:8080
+    path: /
+    allowed_verbs:
+      - GET
+    sync_response:
+      status: '${! @status.or("200") }'
+      headers:
+        Content-Type: '${! @content_type.or("application/json") }'
+        Cache-Control: no-store
+
+pipeline:
+  processors:
+    - switch:
+        - check: '@http_server_request_path == "/" || @http_server_request_path == "/index.html"'
+          processors:
+            - mapping: |
+                meta content_type = "text/html; charset=utf-8"
+                root = file("/etc/connect/index.html")
+
+        - check: '@http_server_request_path == "/healthz"'
+          processors:
+            - mapping: |
+                meta content_type = "text/plain"
+                root = "ok"
+
+        # One series per PVC and metric: size, usage, inodes, class, phase, node, and the seconds until full
+        - check: '@http_server_request_path == "/api/v1/volumes"'
+          processors:
+            - resource: volumes
+
+        # JuiceFS health: the same expressions as the JuiceFS* alerts (k8s/apps/juicefs-system/prometheusrule.yaml)
+        - check: '@http_server_request_path == "/api/v1/juicefs"'
+          processors:
+            - resource: juicefs
+
+        - processors:
+            - mapping: |
+                meta status = "404"
+                root = {"error": "not found"}
+
+    - catch:
+        - mapping: |
+            meta status = "502"
+            meta content_type = "application/json"
+            root = {"error": "prometheus unavailable"}
+
+output:
+  sync_response: {}
+
+processor_resources:
+  - label: prom_get
+    http:
+      url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}${! @path }'
+      verb: GET
+      timeout: 10s
+
+  # a failed branch is left out of the answer and named in meta.workflow.failed; the page treats a missing field as "no data"
+  - label: volumes
+    processors:
+      - mapping: 'root = {"generated": now().ts_format("2006-01-02T15:04:05Z", "UTC")}'
+      - workflow:
+          branches:
+            used:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "kubelet_volume_stats_used_bytes".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.used = this.data.result.map_each(r -> {"namespace": r.metric.namespace, "name": r.metric.persistentvolumeclaim, "v": r.value.index(1).number()}).catch([])
+
+            capacity:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "kubelet_volume_stats_capacity_bytes".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.capacity = this.data.result.map_each(r -> {"namespace": r.metric.namespace, "name": r.metric.persistentvolumeclaim, "v": r.value.index(1).number()}).catch([])
+
+            inodes:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "100 * kubelet_volume_stats_inodes_used / kubelet_volume_stats_inodes".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.inodes = this.data.result.map_each(r -> {"namespace": r.metric.namespace, "name": r.metric.persistentvolumeclaim, "v": r.value.index(1).number()}).catch([])
+
+            requested:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "kube_persistentvolumeclaim_resource_requests_storage_bytes".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.requested = this.data.result.map_each(r -> {"namespace": r.metric.namespace, "name": r.metric.persistentvolumeclaim, "v": r.value.index(1).number()}).catch([])
+
+            claims:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "kube_persistentvolumeclaim_info".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.claims = this.data.result.map_each(r -> {"namespace": r.metric.namespace, "name": r.metric.persistentvolumeclaim, "class": r.metric.storageclass.or(""), "volume": r.metric.volumename.or("")}).catch([])
+
+            phases:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "kube_persistentvolumeclaim_status_phase == 1".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.phases = this.data.result.map_each(r -> {"namespace": r.metric.namespace, "name": r.metric.persistentvolumeclaim, "phase": r.metric.phase}).catch([])
+
+            nodes:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "max by (namespace, persistentvolumeclaim, node) (kube_pod_spec_volumes_persistentvolumeclaims_info * on (namespace, pod) group_left (node) (kube_pod_info and on (namespace, pod) (kube_pod_status_phase{phase=\"Running\"} == 1)))".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.nodes = this.data.result.map_each(r -> {"namespace": r.metric.namespace, "name": r.metric.persistentvolumeclaim, "node": r.metric.node}).catch([])
+
+            fill_seconds:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "((kubelet_volume_stats_capacity_bytes - kubelet_volume_stats_used_bytes) / (deriv(kubelet_volume_stats_used_bytes[12h]) > 0)) < 90 * 86400".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.fill_seconds = this.data.result.map_each(r -> {"namespace": r.metric.namespace, "name": r.metric.persistentvolumeclaim, "v": r.value.index(1).number()}).catch([])
+
+  - label: juicefs
+    processors:
+      - mapping: 'root = {"generated": now().ts_format("2006-01-02T15:04:05Z", "UTC")}'
+      - workflow:
+          branches:
+            garage_nodes:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "count(cluster_healthy{namespace=\"juicefs-system\"})".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.garage_nodes = this.data.result.index(0).value.index(1).number().catch(null)
+
+            garage_min_healthy:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "min(cluster_healthy{namespace=\"juicefs-system\"})".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.garage_min_healthy = this.data.result.index(0).value.index(1).number().catch(null)
+
+            garage_available:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "min(cluster_available{namespace=\"juicefs-system\"})".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.garage_available = this.data.result.index(0).value.index(1).number().catch(null)
+
+            meta_up:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "count(cnpg_collector_up{namespace=\"juicefs-system\"} == 1)".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.meta_up = this.data.result.index(0).value.index(1).number().catch(null)
+
+            meta_lag:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "max(cnpg_pg_replication_lag{namespace=\"juicefs-system\"})".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.meta_lag = this.data.result.index(0).value.index(1).number().catch(null)

@@ -91,6 +91,8 @@ spec:
             k8s:app: claude-usage
         - matchLabels:
             k8s:app: claude-trivy
+        - matchLabels:
+            k8s:app: claude-volumes
       toPorts:
         - ports:
             - port: "8080"
@@ -240,6 +242,48 @@ spec:
   endpointSelector:
     matchLabels:
       app: claude-trivy
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app: claude-rc
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
+            k8s:app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: claude-volumes
+  namespace: claude-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: claude-volumes
   ingress:
     - fromEntities:
         - host
