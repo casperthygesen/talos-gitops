@@ -109,6 +109,7 @@
   .usedcell small { grid-column: 2; margin-top: 2px; }
   .usedcell { display: grid; grid-template-columns: 3em 8rem; gap: 0 10px; align-items: center; }
   .usedcell .st { text-align: right; }
+  .usedcell.plain .st { color: var(--ink); }
   .meter { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; }
   .meter i { display: block; height: 100%; min-width: 3px; background: var(--c); }
   .st { font-weight: 650; color: var(--c); }
@@ -142,6 +143,16 @@
     table.vols td.none { display: none; }
     table.vols td.fill::before { content: "Full in "; color: var(--muted); font-size: var(--fs-sm); }
     .usedcell { grid-template-columns: 3em 6rem; }
+    /* the class table is a card per class too: name, count and requested size, then the written bar */
+    table.classes, table.classes tbody { display: block; }
+    table.classes thead { display: none; }
+    table.classes tbody tr { display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 8px 16px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
+    table.classes tbody tr:first-child { padding-top: 0; }
+    table.classes tbody tr:last-child { padding-bottom: 0; border-bottom: 0; }
+    table.classes td { padding: 0; border: 0; width: auto; }
+    table.classes td.written { grid-column: 1 / -1; }
+    table.classes td:nth-child(2)::after { content: " volumes"; color: var(--muted); font-size: var(--fs-sm); }
+    table.classes td:nth-child(3)::before { content: "requested "; color: var(--muted); font-size: var(--fs-sm); }
   }
 </style>
 </head>
@@ -201,7 +212,7 @@ const volumeRows = (d) => {
 
 // ---- Building blocks ----
 
-const Meter = (pct) => html`<div class="meter" role="img" aria-label=${Math.round(pct) + " percent"} data-st=${stateOf(pct)}><i style="width: ${Math.min(100, pct)}%"></i></div>`;
+const Meter = (pct, st) => html`<div class="meter" role="img" aria-label=${Math.round(pct) + " percent"} data-st=${st ?? stateOf(pct)}><i style="width: ${Math.min(100, pct)}%"></i></div>`;
 const UsedCell = (pct, detail) => (pct === null ? html`<span class="muted">–</span>` : html`<span class="usedcell" data-st=${stateOf(pct)}><span class="st">${Math.round(pct)}%</span>${Meter(pct)}${detail ? html`<small>${detail}</small>` : nothing}</span>`);
 // A trend line of the last 7 days: usage in percent, one point an hour, scaled to its own range (at least 10 points tall, so noise stays flat).
 // A single static SVG, coloured by the volume's state now; the dot is now.
@@ -214,6 +225,8 @@ const Spark = (values, pct) => {
   const label = `7 days: ${Math.round(values[0])}% to ${Math.round(values[values.length - 1])}%`;
   return html`<svg class="spark" data-st=${stateOf(pct)} viewBox="0 0 ${SPARK_W} ${SPARK_H}" width=${SPARK_W} height=${SPARK_H} role="img" aria-label=${label}><title>${label}</title><polyline points=${pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx=${x.toFixed(1)} cy=${y.toFixed(1)} r="2.5" fill="currentColor"/></svg>`;
 };
+// The same bar for an aggregate, but always the plain colour: the average of a class says nothing about its fullest volume, so no warning colours.
+const PlainUsed = (pct, detail) => html`<span class="usedcell plain" data-st="ok"><span class="st">${Math.round(pct)}%</span>${Meter(pct, "ok")}<small>${detail}</small></span>`;
 const fullIn = (r) => (r.fill === null ? html`<span class="muted">–</span>` : html`<span class="st" data-st=${r.fill < FILLING_DAYS * 86400 ? "bad" : "ok"}>${daysText(r.fill)}</span>`);
 // One row layout for every volume list, so the columns line up between panels
 const VolumeRows = (list) => list.map((r) => html`<tr>
@@ -252,11 +265,11 @@ const ClassPanel = (rows) => {
   const list = [...by.values()].sort((a, b) => b.req - a.req);
   return html`<section class="panel">
     <div class="panel-head"><h2>By storage class</h2></div>
-    <div class="scroll"><table>
-      <thead><tr><th class="l">Class</th><th>Volumes</th><th>Requested</th><th>Written</th></tr></thead>
+    <div class="scroll"><table class="classes">
+      <thead><tr><th class="l">Class</th><th>Volumes</th><th>Requested</th><th class="used">Written</th></tr></thead>
       <tbody>${list.map((c) => html`<tr>
         <td class="l"><strong>${c.cls}</strong></td><td>${c.n}</td><td>${sizeText(c.req)}</td>
-        <td class="wrap">${c.usedOf > 0 ? html`${sizeText(c.used)} <span class="muted">of ${sizeText(c.usedOf)} · ${Math.round((100 * c.used) / c.usedOf)}%</span>` : html`<span class="muted">–</span>`}</td>
+        <td class="used written">${c.usedOf > 0 ? PlainUsed((100 * c.used) / c.usedOf, `${sizeText(c.used)} of ${sizeText(c.usedOf)}`) : html`<span class="muted">–</span>`}</td>
       </tr>`)}</tbody>
     </table></div>
     <p class="sub">Requested is the sum of the PVC sizes; written counts only mounted volumes that report usage. A large gap is space that is reserved in the volume group but empty. JuiceFS volumes report the whole filesystem, so read them in the JuiceFS panel.</p>
