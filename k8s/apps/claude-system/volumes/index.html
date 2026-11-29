@@ -115,8 +115,9 @@
   .usedcell.plain .st { color: var(--ink); }
   td.written { white-space: normal; }
   td.written .usedcell { grid-template-columns: 3em 10rem; }
-  .meter { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; }
+  .meter { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; display: flex; }
   .meter i { display: block; height: 100%; min-width: 3px; background: var(--c); }
+  .meter i.unknown { background: repeating-linear-gradient(135deg, var(--axis) 0 2px, transparent 2px 5px); min-width: 0; }
   .st { font-weight: 650; color: var(--c); }
   [data-st="ok"] { --c: var(--calm); } [data-st="warn"] { --c: var(--warn); } [data-st="bad"] { --c: var(--bad); } [data-st="good"] { --c: var(--ok); }
   .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; color: var(--c); border: 1px solid var(--c); }
@@ -239,8 +240,14 @@ const Spark = (points, pct, end) => {
   const label = `7 days: ${Math.round(pts[0][1])}% to ${Math.round(lv)}%`;
   return html`<svg class="spark" data-st=${stateOf(pct)} viewBox="0 0 ${SPARK_W} ${SPARK_H}" width=${SPARK_W} height=${SPARK_H} role="img" aria-label=${label}><title>${label}</title>${[0, 50, 100].map((t) => svg`<line x1=${SPARK_X} x2=${SPARK_W - 4} y1=${sparkY(t)} y2=${sparkY(t)} class="grid"/><text x=${SPARK_X - 5} y=${sparkY(t)} class="tick">${t}%</text>`)}<path d=${path} fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(([t, v], i) => (lone(i) ? svg`<circle cx=${sparkX(t).toFixed(1)} cy=${sparkY(v).toFixed(1)} r="1.5" fill="currentColor"/>` : nothing))}${end - lt <= STEP * 1.5 ? svg`<circle cx=${sparkX(lt).toFixed(1)} cy=${sparkY(lv).toFixed(1)} r="2.5" fill="currentColor"/>` : nothing}</svg>`;
 };
-// The same bar for an aggregate, but always the plain colour: the average of a class says nothing about its fullest volume, so no warning colours.
-const PlainUsed = (pct, detail) => html`<span class="usedcell plain" data-st="ok"><span class="st">${Math.round(pct)}%</span>${Meter(pct, "ok")}<small>${[].concat(detail).map((line) => html`${line}<br>`)}</small></span>`;
+// The bar for a storage class spans everything requested: written (solid), allocated but empty on volumes that report usage (the track) and
+// the size of the volumes that report nothing (hatched: unknown, so the percentage is a lower bound). Always the plain colour: the
+// average of a class says nothing about its fullest volume, so no warning colours.
+const ClassBar = (written, unknown, requested) => {
+  const w = (100 * written) / requested, u = (100 * unknown) / requested;
+  const label = `${Math.round(w)} percent written${u >= 0.5 ? `, ${Math.round(u)} percent not reporting` : ""}`;
+  return html`<span class="usedcell plain" data-st="ok"><span class="st">${Math.round(w)}%</span><div class="meter" role="img" aria-label=${label} data-st="ok"><i style="width: ${w}%"></i><i class="unknown" style="width: ${u}%"></i></div><small>${sizeText(written)} written of ${sizeText(requested)}${unknown > 0 ? html`<br>${sizeText(unknown)} not reporting` : nothing}</small></span>`;
+};
 const fullIn = (r) => (r.fill === null ? html`<span class="muted">–</span>` : html`<span class="st" data-st=${r.fill < FILLING_DAYS * 86400 ? "bad" : "ok"}>${daysText(r.fill)}</span>`);
 // One row layout for every volume list, so the columns line up between panels
 const VolumeHead = html`<thead><tr><th class="l">Volume</th><th class="used">Used</th><th class="trend"><span class="axis"><span>7d ago</span><span>Now</span></span></th><th class="fill">Full in</th></tr></thead>`;
@@ -271,10 +278,10 @@ const VolumeTable = (rows) => {
 const ClassPanel = (rows) => {
   const by = new Map();
   for (const r of rows) {
-    const c = by.get(r.cls) ?? { cls: r.cls, n: 0, req: 0, used: 0, usedOf: 0, mounted: 0 };
+    const c = by.get(r.cls) ?? { cls: r.cls, n: 0, req: 0, used: 0, usedOf: 0 };
     c.n++; c.req += r.size ?? 0;
     // JuiceFS volumes report the shared filesystem, not their own usage: they count in volumes and requested only
-    if (r.used !== null && r.cls !== JFS_CLASS) { c.used += r.used; c.usedOf += r.size ?? 0; c.mounted++; }
+    if (r.used !== null && r.cls !== JFS_CLASS) { c.used += r.used; c.usedOf += r.size ?? 0; }
     by.set(r.cls, c);
   }
   const list = [...by.values()].sort((a, b) => b.req - a.req);
@@ -285,10 +292,10 @@ const ClassPanel = (rows) => {
       <tbody>${list.map((c) => html`<tr>
         <td class="l"><strong>${c.cls}</strong><span class="meta"><span class="kv"><span class="lbl">Volumes</span>${c.n}</span></span></td>
         <td class="req">${sizeText(c.req)}</td>
-        <td class="used written">${c.cls === JFS_CLASS ? html`<span class="muted sub">One shared filesystem, see JuiceFS</span>` : c.usedOf > 0 ? PlainUsed((100 * c.used) / c.usedOf, [`${sizeText(c.used)} written of ${sizeText(c.usedOf)}`, `${c.mounted} of ${c.n} volumes report usage`]) : html`<span class="muted sub">No usage reported</span>`}</td>
+        <td class="used written">${c.cls === JFS_CLASS ? html`<span class="muted sub">One shared filesystem, see JuiceFS</span>` : c.usedOf > 0 ? ClassBar(c.used, c.req - c.usedOf, c.req) : html`<span class="muted sub">No usage reported</span>`}</td>
       </tr>`)}</tbody>
     </table></div>
-    <p class="sub">Requested is the sum of the sizes of every volume in the class. Written covers only the volumes that report usage (mounted filesystem volumes), so its total is smaller; the rest are listed under Not reporting usage. Volumes are not thin provisioned: each takes its full size from its node's volume group.</p>
+    <p class="sub">The bar is everything requested in the class. Hatched is the size of the volumes that report no usage (listed under Not reporting usage), so the percentage is a lower bound. Volumes are not thin provisioned: each takes its full size from its node's volume group.</p>
   </section>`;
 };
 
