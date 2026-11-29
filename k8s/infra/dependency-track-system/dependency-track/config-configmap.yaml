@@ -73,7 +73,16 @@ data:
         "name": "enisa",
         "config": {
           "enabled": true,
-          "feedUrl": "https://raw.githubusercontent.com/enisaeu/CNW/main/advisories/eukev/eukev.json"
+          "feedUrl": "https://raw.githubusercontent.com/enisaeu/CNW/refs/heads/main/eukev/eukev.json"
+        }
+      },
+      {
+        "point": "kev-data-source",
+        "name": "vulncheck",
+        "config": {
+          "enabled": true,
+          "apiUrl": "https://api.vulncheck.com",
+          "apiToken": "VULNCHECK_API_TOKEN"
         }
       }
     ]

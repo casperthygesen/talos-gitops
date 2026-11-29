@@ -6,6 +6,7 @@ resources:
   - external-secret-admin.yaml
   - vex-github-githubaccesstoken.yaml
   - external-secret-vex-github.yaml
+  - vulncheck-token.enc.yaml
   - config-configmap.yaml
   - rbac.yaml
   - config-cronjob.yaml
