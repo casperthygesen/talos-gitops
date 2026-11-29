@@ -278,12 +278,12 @@ const Tile = (k, v, s, st) => html`<div class="tile" data-st=${st ?? nothing}><d
 const VolumeTable = (rows) => {
   const shown = rows.filter((r) => r.pct !== null).sort((a, b) => b.pct - a.pct || a.key.localeCompare(b.key));
   return html`<section class="panel" id="volumes">
-    <div class="panel-head"><h2>Volumes</h2><span class="sub">${shown.length} mounted, fullest first</span></div>
+    <div class="panel-head"><h2>Volumes</h2><span class="sub">${shown.length} mounted</span></div>
     <div class="scroll"><table class="vols">
       ${VolumeHead}
       <tbody>${shown.length ? VolumeRows(shown) : html`<tr><td colspan="4" class="l muted">No volumes report usage.</td></tr>`}</tbody>
     </table></div>
-    <p class="sub">Trend: the last 7 days, oldest on the left, on a 0 to 100% axis; a gap means the volume was not mounted. Full in: time until the volume is full at its growth over the last 12 hours; only shown for growing volumes that fill within 90 days. To grow a volume, raise its size in Git (<code>docs/storage.md</code>).</p>
+    <p class="sub">Full in is projected from the last 12 hours of growth.</p>
   </section>`;
 };
 
@@ -304,7 +304,7 @@ const ClassPanel = (rows, groups) => {
   for (const g of groups || []) { const x = vg.get(g.name) ?? { total: 0, free: 0 }; x.total += g.total; x.free += g.free; vg.set(g.name, x); }
   const list = [...by.values()].sort((a, b) => b.req - a.req);
   const cell = (c) => {
-    if (c.cls === JFS_CLASS) return html`<span class="muted sub">One shared filesystem (${sizeText(c.req)} requested), see JuiceFS</span>`;
+    if (c.cls === JFS_CLASS) return html`<span class="muted sub">Shared filesystem, see JuiceFS</span>`;
     const g = vg.get(CLASS_VG[c.cls]);
     if (!g) return html`<span class="muted sub">No volume group metrics for this class</span>`;
     const used = Math.min(c.used, g.total - g.free);
@@ -320,7 +320,7 @@ const ClassPanel = (rows, groups) => {
         <td class="used written">${cell(c)}</td>
       </tr>`)}</tbody>
     </table></div>
-    <p class="sub">The bar is the class's whole volume group, summed over the nodes. Allocated is what the volumes reserve beyond what they have written (empty, or not reporting). A volume lives on one node, so one full node shows under Node capacity even when the sum has room.</p>
+    <p class="sub">Allocated is what the volumes reserve beyond what they have written.</p>
   </section>`;
 };
 
@@ -330,7 +330,7 @@ const UnreportedPanel = (rows) => {
   return html`<section class="panel">
     <div class="panel-head"><h2>Not reporting usage</h2><span class="sub">${list.length} of ${rows.length}</span></div>
     ${list.length ? html`<ul class="rows">${list.map((r) => html`<li><span class="l"><strong>${r.key}</strong>${Meta(r)}</span>${r.phase !== "Bound" ? html`<span class="st" data-st="warn">${r.phase}</span>` : nothing}</li>`)}</ul>` : html`<div class="empty">Every volume reports usage.</div>`}
-    <p class="sub">The kubelet reports usage only for filesystem volumes that a running pod has mounted. The rest are not mounted now, or are block-mode disks.</p>
+    <p class="sub">Usage is reported only for volumes a running pod has mounted.</p>
   </section>`;
 };
 
@@ -345,12 +345,12 @@ const nodeRows = (d) => {
 };
 
 const NodePanel = (rows) => html`<section class="panel" id="nodes">
-  <div class="panel-head"><h2>Node capacity</h2><span class="sub">fullest first</span></div>
+  <div class="panel-head"><h2>Node capacity</h2></div>
   ${rows ? html`<div class="scroll"><table class="vols"><tbody>${rows.map((r) => html`<tr>
     <td class="name"><strong>${r.name}</strong><span class="meta"><span class="kv"><span class="lbl">Node</span>${r.node}</span></span></td>
     <td class="used">${UsedCell(r.pct, `${sizeText(r.free)} free of ${sizeText(r.total)}`)}</td>
   </tr>`)}</tbody></table></div>` : html`<div class="empty">No volume group metrics from Prometheus.</div>`}
-  <p class="sub">Allocated space (the sum of the PVC sizes), not data written. A volume can only grow while its node's volume group has room; <code>/var</code> and the other node disks are in the cockpit's Node disks panel.</p>
+  <p class="sub">Allocated space, not data written.</p>
 </section>`;
 
 // JuiceFS: its health is a distributed system (Garage quorum, PostgreSQL metadata), which a volume list cannot show.
@@ -375,11 +375,11 @@ const JuiceFsPanel = (jfs, jfsErr, rows) => {
     <div class="panel-head"><h2>JuiceFS</h2>${jfs ? html`<span class="pill" data-st=${problems ? "bad" : unknown || jfsErr ? "warn" : "good"}>${problems ? problems + " failing" : jfsErr ? "stale" : unknown ? "unknown" : "healthy"}</span>` : nothing}</div>
     ${jfsErr ? html`<div class="empty">${jfs ? "Could not refresh the JuiceFS checks, so these are the last ones received" : "No answer from Prometheus for the JuiceFS checks"}: ${jfsErr}</div>` : nothing}
     ${jfs ? html`<h3>Health</h3><ul class="rows">${checks.map(([name, text, st]) => html`<li><span class="l">${name}</span><span class="st num" data-st=${st === "none" ? "ok" : st}>${text ?? html`<span class="muted">no metric</span>`}</span></li>`)}</ul>` : nothing}
-    <h3>Backing volumes <span class="muted" style="text-transform: none; letter-spacing: 0">(Garage data and PostgreSQL metadata, local volumes)</span></h3>
+    <h3>Backing volumes</h3>
     ${inNs.length ? html`<div class="scroll"><table class="vols">${VolumeHead}<tbody>${VolumeRows(inNs)}</tbody></table></div>` : html`<div class="empty">No volumes in ${JFS_NS}.</div>`}
-    <h3>Volumes on JuiceFS <span class="muted" style="text-transform: none; letter-spacing: 0">(class ${JFS_CLASS})</span></h3>
+    <h3>Volumes on JuiceFS</h3>
     ${consumers.length ? html`<ul class="rows">${consumers.map((r) => html`<li><span class="l"><strong>${r.key}</strong></span><span class="num">${r.size ? "asks " + sizeText(r.size) : ""}${r.used !== null ? html`<br><span class="muted">${sizeText(r.used)} reported</span>` : nothing}</span></li>`)}</ul>` : html`<div class="empty">No volumes use the ${JFS_CLASS} class.</div>`}
-    <p class="sub">These share one filesystem, so a volume's reported usage is not its own and is left out of the percentages and the table above. Each node also caches blocks in <code>/var/jfsCache</code> (capped at 5 Gi). It counts under the cockpit's Node disks. Alerts: <code>JuiceFS*</code>.</p>
+    <p class="sub">Volumes on JuiceFS share one filesystem, so usage is not shown per volume.</p>
   </section>`;
 };
 
