@@ -139,14 +139,14 @@
   .num { font-variant-numeric: tabular-nums; }
   .role { border: 1px solid var(--grid); border-radius: 10px; padding: 12px; }
   .role.nested { border: 0; padding: 0; border-radius: 0; }
-  .role.garage { padding: 12px; }
   .rolesplit { border: 0; border-top: 1px solid var(--grid); margin: 12px 0; }
   .roletitle { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .roleabout { margin: 1px 0 10px; }
   .rolebody { display: grid; grid-template-columns: minmax(0, 30rem) auto; justify-content: start; gap: 0 24px; align-items: end; }
   .rolebody .spark { margin-left: 0; }
   @media (max-width: 40rem) { .rolebody { grid-template-columns: 1fr auto; justify-content: stretch; gap: 0 14px; } }
-  .roleline { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+  .roleline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; margin-bottom: 6px; }
+  .roleline .sub { white-space: nowrap; }
   .rolefull { margin-top: 8px; }
   .rolediff { margin-top: 8px; }
   .hdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; }
@@ -431,17 +431,16 @@ const JuiceFsPanel = (jfs, jfsErr, rows) => {
   const pill = problems ? ["bad", problems + " failing"]
     : fullState !== "ok" ? [fullState, `${worst.role.name} ${Math.round(worst.stats.fullest.pct)}% full`]
     : jfsErr ? ["warn", "stale"] : unknown ? ["warn", "unknown"] : ["good", "healthy"];
-  const data = roles.find((x) => x.role.key === "data"), blocks = roles.find((x) => x.role.key === "blocks");
   const link = html`<div class="chainlink"></div>`;
   return html`<section class="panel" id="juicefs">
     <div class="panel-head"><h2>JuiceFS</h2><span class="pill" data-st=${pill[0]}>${pill[1]}</span></div>
     ${jfsErr ? html`<div class="empty">${jfs ? "Could not refresh the JuiceFS checks, so these are the last ones received" : "No answer from Prometheus for the JuiceFS checks"}: ${jfsErr}</div>` : nothing}
     ${consumers.length ? html`<div class="role"><div class="roletitle"><strong>Used by</strong></div>
       <ul class="rows uses">${consumers.map((r) => html`<li><span class="l">${JFS_USES[r.name] ?? r.name}<span class="sub usekey">${r.key}</span></span><span class="num muted">${r.size ? sizeText(r.size) : ""}</span></li>`)}</ul></div>${link}` : nothing}
-    ${roles.length ? html`
-      ${roles.filter((x) => x.role.key === "index").map((x) => html`${RoleBox(x.role, x.stats, health.index)}${link}`)}
-      ${data ? html`<div class="role garage">${RoleBox(data.role, data.stats, health.data, true)}${blocks ? html`<hr class="rolesplit">${RoleBox(blocks.role, blocks.stats, null, true)}` : nothing}</div>` : blocks ? RoleBox(blocks.role, blocks.stats, null) : nothing}
-      ${other.length ? html`${link}${RoleBox({ name: "Other volumes", what: JFS_NS }, roleStats(other), null)}` : nothing}`
+    ${roles.length ? html`<div class="role"><div class="roletitle"><strong>Stored in</strong></div>
+      ${[...roles.map((x) => ({ role: x.role, stats: x.stats, health: health[x.role.key] })), ...(other.length ? [{ role: { name: "Other volumes", what: JFS_NS }, stats: roleStats(other), health: null }] : [])]
+        .map((x, i) => html`${i ? html`<hr class="rolesplit">` : html`<div style="height: 10px"></div>`}${RoleBox(x.role, x.stats, x.health, true)}`)}
+    </div>`
       : html`<div class="empty">No volumes in ${JFS_NS}.</div>`}
   </section>`;
 };
