@@ -11,6 +11,9 @@ on:
   schedule:
     - cron: "0 11,4 * * *"
 
+permissions:
+  contents: read # the jobs that write set their own
+
 env:
   SYNC_FROM_DATE: "2026-06-01"
 
