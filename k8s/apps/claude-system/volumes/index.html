@@ -92,6 +92,9 @@
   th { color: var(--muted); font-weight: 500; font-size: var(--fs-sm); }
   td.l, th.l { text-align: left; }
   td.name { white-space: normal; min-width: 14rem; overflow-wrap: anywhere; text-align: left; }
+  .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin-top: 6px; font-size: var(--fs-sm); }
+  .meta .kv { color: var(--ink-2); overflow-wrap: anywhere; }
+  .meta .kv .lbl { color: var(--muted); margin-right: 5px; }
   td small { display: block; color: var(--muted); font-size: var(--fs-sm); }
   .usedcell { display: grid; grid-template-columns: 3.2em 7rem; gap: 8px; align-items: center; justify-content: end; }
   .meter { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; }
@@ -178,6 +181,8 @@ const volumeRows = (d) => {
 
 const Meter = (pct) => html`<div class="meter" role="img" aria-label=${Math.round(pct) + " percent"} data-st=${stateOf(pct)}><i style="width: ${Math.min(100, pct)}%"></i></div>`;
 const UsedCell = (pct) => (pct === null ? html`<span class="muted">–</span>` : html`<span class="usedcell" data-st=${stateOf(pct)}><span class="st">${Math.round(pct)}%</span>${Meter(pct)}</span>`);
+// The facts under a volume name, each with its own label, like the Trivy page's image rows
+const Meta = (r, node = false, noNs = false) => html`<span class="meta">${noNs ? nothing : html`<span class="kv"><span class="lbl">Namespace</span>${r.ns}</span>`}${r.cls ? html`<span class="kv"><span class="lbl">Class</span>${r.cls}</span>` : nothing}${node && r.node ? html`<span class="kv"><span class="lbl">Node</span>${r.node}</span>` : nothing}</span>`;
 const Tile = (k, v, s, st) => html`<div class="tile" data-st=${st ?? nothing}><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
 
 // Fullest first, then by name. Volumes that report no usage are listed in their own panel.
@@ -188,7 +193,7 @@ const VolumeTable = (rows) => {
     <div class="scroll"><table>
       <thead><tr><th class="l">Volume</th><th>Used</th><th>Full in</th></tr></thead>
       <tbody>${shown.length ? shown.map((r) => html`<tr>
-        <td class="name"><strong>${r.name}</strong><small>${r.ns} · ${r.cls}${r.node ? " · " + r.node : ""}</small></td>
+        <td class="name"><strong>${r.name}</strong>${Meta(r, true)}</td>
         <td>${UsedCell(r.pct)}<small>${sizeText(r.used)} of ${sizeText(r.size ?? r.cap)}</small></td>
         <td>${r.fill === null ? html`<span class="muted">–</span>` : html`<span class="st" data-st=${r.fill < FILLING_DAYS * 86400 ? "bad" : "ok"}>${daysText(r.fill)}</span>`}</td>
       </tr>`) : html`<tr><td colspan="3" class="l muted">No volumes report usage.</td></tr>`}</tbody>
@@ -225,7 +230,7 @@ const UnreportedPanel = (rows) => {
   const list = rows.filter((r) => r.used === null).sort((a, b) => (a.phase === "Bound") - (b.phase === "Bound") || a.key.localeCompare(b.key));
   return html`<section class="panel">
     <div class="panel-head"><h2>Not reporting usage</h2><span class="sub">${list.length} of ${rows.length}</span></div>
-    ${list.length ? html`<ul class="rows">${list.map((r) => html`<li><span class="l"><strong>${r.name}</strong><br><span class="muted">${r.ns} · ${r.cls}</span></span>${r.phase !== "Bound" ? html`<span class="st" data-st="warn">${r.phase}</span>` : nothing}</li>`)}</ul>` : html`<div class="empty">Every volume reports usage.</div>`}
+    ${list.length ? html`<ul class="rows">${list.map((r) => html`<li><span class="l"><strong>${r.name}</strong>${Meta(r)}</span>${r.phase !== "Bound" ? html`<span class="st" data-st="warn">${r.phase}</span>` : nothing}</li>`)}</ul>` : html`<div class="empty">Every volume reports usage.</div>`}
     <p class="sub">The kubelet reports usage only for filesystem volumes that a running pod has mounted. The rest are not mounted now, or are block-mode disks.</p>
   </section>`;
 };
@@ -252,9 +257,9 @@ const JuiceFsPanel = (jfs, jfsErr, rows) => {
     ${jfsErr && !jfs ? html`<div class="empty">No answer from Prometheus for the JuiceFS checks: ${jfsErr}</div>` : nothing}
     ${jfs ? html`<h3>Health</h3><ul class="rows">${checks.map(([name, text, st]) => html`<li><span class="l">${name}</span><span class="st num" data-st=${st === "none" ? "ok" : st}>${text ?? html`<span class="muted">no metric</span>`}</span></li>`)}</ul>` : nothing}
     <h3>Backing volumes <span class="muted" style="text-transform: none; letter-spacing: 0">(Garage data and PostgreSQL metadata, local volumes)</span></h3>
-    ${inNs.length ? html`<div class="scroll"><table><tbody>${inNs.map((r) => html`<tr><td class="name"><strong>${r.name}</strong><small>${r.cls}${r.node ? " · " + r.node : ""}</small></td><td>${UsedCell(r.pct)}</td><td>${r.size ? sizeText(r.size) : "–"}</td></tr>`)}</tbody></table></div>` : html`<div class="empty">No volumes in ${JFS_NS}.</div>`}
+    ${inNs.length ? html`<div class="scroll"><table><tbody>${inNs.map((r) => html`<tr><td class="name"><strong>${r.name}</strong>${Meta(r, true, true)}</td><td>${UsedCell(r.pct)}</td><td>${r.size ? sizeText(r.size) : "–"}</td></tr>`)}</tbody></table></div>` : html`<div class="empty">No volumes in ${JFS_NS}.</div>`}
     <h3>Volumes on JuiceFS <span class="muted" style="text-transform: none; letter-spacing: 0">(class ${JFS_CLASS})</span></h3>
-    ${consumers.length ? html`<ul class="rows">${consumers.map((r) => html`<li><span class="l"><strong>${r.name}</strong><br><span class="muted">${r.ns}</span></span><span class="num">${r.size ? "asks " + sizeText(r.size) : ""}${r.used !== null ? html`<br><span class="muted">${sizeText(r.used)} reported</span>` : nothing}</span></li>`)}</ul>` : html`<div class="empty">No volumes use the ${JFS_CLASS} class.</div>`}
+    ${consumers.length ? html`<ul class="rows">${consumers.map((r) => html`<li><span class="l"><strong>${r.name}</strong>${Meta({ ns: r.ns })}</span><span class="num">${r.size ? "asks " + sizeText(r.size) : ""}${r.used !== null ? html`<br><span class="muted">${sizeText(r.used)} reported</span>` : nothing}</span></li>`)}</ul>` : html`<div class="empty">No volumes use the ${JFS_CLASS} class.</div>`}
     <p class="sub">These share one filesystem, so a volume's reported usage is not its own and is left out of the percentages and the table above. Each node also caches blocks in <code>/var/jfsCache</code> (capped at 5 Gi). It counts under the cockpit's Node disks. Alerts: <code>JuiceFS*</code>.</p>
   </section>`;
 };
