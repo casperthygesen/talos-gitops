@@ -98,6 +98,11 @@
   table > tbody:first-child > tr:first-child > td { padding-top: 0; }
   td.l, th.l, th.used, td.used { text-align: left; }
   th.used, td.used { width: 1%; }
+  th.trend, td.trend { width: 1%; }
+  .spark { display: block; color: var(--c); margin-left: auto; }
+  .spark .grid { stroke: var(--grid); stroke-width: 1; }
+  th.trend .axis { display: flex; justify-content: space-between; width: 150px; padding-left: 38px; margin-left: auto; box-sizing: border-box; }
+  .spark .tick { fill: var(--ink-2); font-size: var(--fs-sm); text-anchor: end; dominant-baseline: central; font-variant-numeric: tabular-nums; }
   th.fill, td.fill { width: 1%; min-width: 5rem; }
   td.name { white-space: normal; min-width: 12rem; overflow-wrap: anywhere; text-align: left; }
   .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin-top: 6px; font-size: var(--fs-sm); }
@@ -107,6 +112,7 @@
   .usedcell small { grid-column: 2; margin-top: 2px; }
   .usedcell { display: grid; grid-template-columns: 3em 8rem; gap: 0 10px; align-items: center; }
   .usedcell .st { text-align: right; }
+  .usedcell.plain .st { color: var(--ink); }
   .meter { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; }
   .meter i { display: block; height: 100%; min-width: 3px; background: var(--c); }
   .st { font-weight: 650; color: var(--c); }
@@ -130,15 +136,29 @@
     /* Phone: each volume is a card. Name and facts on top, then the usage bar and the days until full. */
     table.vols, table.vols tbody { display: block; }
     table.vols thead { display: none; }
-    table.vols tbody tr { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
+    table.vols tbody tr { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
     table.vols tbody tr:first-child { padding-top: 0; }
     table.vols tbody tr:last-child { padding-bottom: 0; border-bottom: 0; }
     table.vols td { padding: 0; border: 0; width: auto; min-width: 0; }
-    table.vols td.name { grid-column: 1 / -1; }
+    /* the trend spans the last two columns, so the name keeps its width next to "Full in" */
+    table.vols td.name { grid-column: 1 / 3; grid-row: 1; }
+    table.vols td.fill { grid-column: 3; grid-row: 1; align-self: start; }
+    table.vols td.used { grid-column: 1; grid-row: 2; }
+    table.vols td.trend { grid-column: 2 / 4; grid-row: 2; }
     table.vols td.fill { text-align: right; }
     table.vols td.none { display: none; }
     table.vols td.fill::before { content: "Full in "; color: var(--muted); font-size: var(--fs-sm); }
     .usedcell { grid-template-columns: 3em 6rem; }
+    /* the class table is a card per class too: name, count and requested size, then the written bar */
+    table.classes, table.classes tbody { display: block; }
+    table.classes thead { display: none; }
+    table.classes tbody tr { display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 8px 16px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
+    table.classes tbody tr:first-child { padding-top: 0; }
+    table.classes tbody tr:last-child { padding-bottom: 0; border-bottom: 0; }
+    table.classes td { padding: 0; border: 0; width: auto; }
+    table.classes td.written { grid-column: 1 / -1; }
+    table.classes td:nth-child(2)::after { content: " volumes"; color: var(--muted); font-size: var(--fs-sm); }
+    table.classes td:nth-child(3)::before { content: "requested "; color: var(--muted); font-size: var(--fs-sm); }
   }
 </style>
 </head>
@@ -158,7 +178,7 @@
 }
 </script>
 <script type="module">
-import { LitElement, html, nothing } from "lit";
+import { LitElement, html, svg, nothing } from "lit";
 
 const REFRESH_MS = 60000;
 const COCKPIT = "https://claudecockpit-portableinfo.workload.eu-central-1.omni.siderolabs.io/#p-volumes";
@@ -181,7 +201,8 @@ const byKey = (rows) => new Map((rows || []).map((r) => [key(r), r]));
 // One row per PVC from the flat series of /api/v1/volumes. Usage exists only for mounted filesystem volumes.
 const volumeRows = (d) => {
   const used = byKey(d.used), cap = byKey(d.capacity), ino = byKey(d.inodes), req = byKey(d.requested);
-  const node = byKey(d.nodes), fill = byKey(d.fill_seconds);
+  const node = byKey(d.nodes), fill = byKey(d.fill_seconds), trend = byKey(d.trend);
+  const end = Date.parse(d.generated) / 1000;
   const phase = new Map((d.phases || []).map((r) => [key(r), r.phase]));
   return (d.claims || []).map((c) => {
     const k = key(c);
@@ -191,24 +212,43 @@ const volumeRows = (d) => {
       node: node.get(k)?.node ?? "", phase: phase.get(k) ?? "Unknown",
       used: u, cap: cp, size: req.get(k)?.v ?? cp,
       pct: u !== null && cp > 0 ? (100 * u) / cp : null,
-      inodes: ino.get(k)?.v ?? null, fill: fill.get(k)?.v ?? null,
+      inodes: ino.get(k)?.v ?? null, fill: fill.get(k)?.v ?? null, trend: trend.get(k)?.values ?? null, end,
     };
   });
 };
 
 // ---- Building blocks ----
 
-const Meter = (pct) => html`<div class="meter" role="img" aria-label=${Math.round(pct) + " percent"} data-st=${stateOf(pct)}><i style="width: ${Math.min(100, pct)}%"></i></div>`;
+const Meter = (pct, st) => html`<div class="meter" role="img" aria-label=${Math.round(pct) + " percent"} data-st=${st ?? stateOf(pct)}><i style="width: ${Math.min(100, pct)}%"></i></div>`;
 const UsedCell = (pct, detail) => (pct === null ? html`<span class="muted">–</span>` : html`<span class="usedcell" data-st=${stateOf(pct)}><span class="st">${Math.round(pct)}%</span>${Meter(pct)}${detail ? html`<small>${detail}</small>` : nothing}</span>`);
+// A trend line of the last 7 days: usage in percent, one [time, percent] point an hour, on a fixed 0 to 100 axis (gridlines and labels at
+// 0, 50 and 100) like the cockpit's trend charts, so volumes compare at a glance. The line breaks where samples are missing (the volume was
+// not mounted) and a lone sample is a dot. A single static SVG, coloured by the volume's state now; the dot at the end is now.
+const SPARK_W = 150, SPARK_H = 52, SPARK_X = 38, SPARK_TOP = 8, SPARK_BOTTOM = 44, WINDOW = 7 * 86400, STEP = 3600;
+const sparkY = (v) => SPARK_BOTTOM - (Math.min(100, Math.max(0, v)) / 100) * (SPARK_BOTTOM - SPARK_TOP);
+const Spark = (points, pct, end) => {
+  const pts = (points || []).filter(([t, v]) => t >= end - WINDOW && t <= end && Number.isFinite(v));
+  if (pts.length < 2) return html`<span class="muted">–</span>`;
+  const sparkX = (t) => SPARK_X + ((t - (end - WINDOW)) / WINDOW) * (SPARK_W - SPARK_X - 4);
+  const lone = (i) => (i === 0 || pts[i][0] - pts[i - 1][0] > STEP * 1.5) && (i === pts.length - 1 || pts[i + 1][0] - pts[i][0] > STEP * 1.5);
+  const path = pts.map(([t, v], i) => `${i && pts[i][0] - pts[i - 1][0] <= STEP * 1.5 ? "L" : "M"}${sparkX(t).toFixed(1)} ${sparkY(v).toFixed(1)}`).join(" ");
+  const [lt, lv] = pts[pts.length - 1];
+  const label = `7 days: ${Math.round(pts[0][1])}% to ${Math.round(lv)}%`;
+  return html`<svg class="spark" data-st=${stateOf(pct)} viewBox="0 0 ${SPARK_W} ${SPARK_H}" width=${SPARK_W} height=${SPARK_H} role="img" aria-label=${label}><title>${label}</title>${[0, 50, 100].map((t) => svg`<line x1=${SPARK_X} x2=${SPARK_W - 4} y1=${sparkY(t)} y2=${sparkY(t)} class="grid"/><text x=${SPARK_X - 5} y=${sparkY(t)} class="tick">${t}%</text>`)}<path d=${path} fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(([t, v], i) => (lone(i) ? svg`<circle cx=${sparkX(t).toFixed(1)} cy=${sparkY(v).toFixed(1)} r="1.5" fill="currentColor"/>` : nothing))}${end - lt <= STEP * 1.5 ? svg`<circle cx=${sparkX(lt).toFixed(1)} cy=${sparkY(lv).toFixed(1)} r="2.5" fill="currentColor"/>` : nothing}</svg>`;
+};
+// The same bar for an aggregate, but always the plain colour: the average of a class says nothing about its fullest volume, so no warning colours.
+const PlainUsed = (pct, detail) => html`<span class="usedcell plain" data-st="ok"><span class="st">${Math.round(pct)}%</span>${Meter(pct, "ok")}<small>${detail}</small></span>`;
 const fullIn = (r) => (r.fill === null ? html`<span class="muted">–</span>` : html`<span class="st" data-st=${r.fill < FILLING_DAYS * 86400 ? "bad" : "ok"}>${daysText(r.fill)}</span>`);
 // One row layout for every volume list, so the columns line up between panels
-const VolumeRows = (list, noNs) => list.map((r) => html`<tr>
-  <td class="name"><strong>${r.name}</strong>${Meta(r, true, noNs)}</td>
+const VolumeHead = html`<thead><tr><th class="l">Volume</th><th class="used">Used</th><th class="trend"><span class="axis"><span>7d ago</span><span>Now</span></span></th><th class="fill">Full in</th></tr></thead>`;
+const VolumeRows = (list) => list.map((r) => html`<tr>
+  <td class="name"><strong>${r.key}</strong>${Meta(r, true)}</td>
   <td class="used">${UsedCell(r.pct, r.used !== null ? `${sizeText(r.used)} of ${sizeText(r.size ?? r.cap)}` : "")}</td>
+  <td class="trend">${Spark(r.trend, r.pct, r.end)}</td>
   <td class=${r.fill === null ? "fill none" : "fill"}>${fullIn(r)}</td>
 </tr>`);
 // The facts under a volume name, each with its own label, like the Trivy page's image rows
-const Meta = (r, node = false, noNs = false) => html`<span class="meta">${noNs ? nothing : html`<span class="kv"><span class="lbl">Namespace</span>${r.ns}</span>`}${r.cls ? html`<span class="kv"><span class="lbl">Class</span>${r.cls}</span>` : nothing}${node && r.node ? html`<span class="kv"><span class="lbl">Node</span>${r.node}</span>` : nothing}</span>`;
+const Meta = (r, node = false) => html`<span class="meta">${r.cls ? html`<span class="kv"><span class="lbl">Class</span>${r.cls}</span>` : nothing}${node && r.node ? html`<span class="kv"><span class="lbl">Node</span>${r.node}</span>` : nothing}</span>`;
 const Tile = (k, v, s, st) => html`<div class="tile" data-st=${st ?? nothing}><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
 
 // Fullest first, then by name. Volumes that report no usage are listed in their own panel.
@@ -217,10 +257,10 @@ const VolumeTable = (rows) => {
   return html`<section class="panel" id="volumes">
     <div class="panel-head"><h2>Volumes</h2><span class="sub">${shown.length} mounted, fullest first</span></div>
     <div class="scroll"><table class="vols">
-      <thead><tr><th class="l">Volume</th><th class="used">Used</th><th class="fill">Full in</th></tr></thead>
-      <tbody>${shown.length ? VolumeRows(shown) : html`<tr><td colspan="3" class="l muted">No volumes report usage.</td></tr>`}</tbody>
+      ${VolumeHead}
+      <tbody>${shown.length ? VolumeRows(shown) : html`<tr><td colspan="4" class="l muted">No volumes report usage.</td></tr>`}</tbody>
     </table></div>
-    <p class="sub">Full in: time until the volume is full at its growth over the last 12 hours; only shown for growing volumes that fill within 90 days. To grow a volume, raise its size in Git (<code>docs/storage.md</code>).</p>
+    <p class="sub">Trend: the last 7 days, oldest on the left, on a 0 to 100% axis; a gap means the volume was not mounted. Full in: time until the volume is full at its growth over the last 12 hours; only shown for growing volumes that fill within 90 days. To grow a volume, raise its size in Git (<code>docs/storage.md</code>).</p>
   </section>`;
 };
 
@@ -237,11 +277,11 @@ const ClassPanel = (rows) => {
   const list = [...by.values()].sort((a, b) => b.req - a.req);
   return html`<section class="panel">
     <div class="panel-head"><h2>By storage class</h2></div>
-    <div class="scroll"><table>
-      <thead><tr><th class="l">Class</th><th>Volumes</th><th>Requested</th><th>Written</th></tr></thead>
+    <div class="scroll"><table class="classes">
+      <thead><tr><th class="l">Class</th><th>Volumes</th><th>Requested</th><th class="used">Written</th></tr></thead>
       <tbody>${list.map((c) => html`<tr>
         <td class="l"><strong>${c.cls}</strong></td><td>${c.n}</td><td>${sizeText(c.req)}</td>
-        <td class="wrap">${c.usedOf > 0 ? html`${sizeText(c.used)} <span class="muted">of ${sizeText(c.usedOf)} · ${Math.round((100 * c.used) / c.usedOf)}%</span>` : html`<span class="muted">–</span>`}</td>
+        <td class="used written">${c.usedOf > 0 ? PlainUsed((100 * c.used) / c.usedOf, `${sizeText(c.used)} of ${sizeText(c.usedOf)}`) : html`<span class="muted">–</span>`}</td>
       </tr>`)}</tbody>
     </table></div>
     <p class="sub">Requested is the sum of the PVC sizes; written counts only mounted volumes that report usage. A large gap is space that is reserved in the volume group but empty. JuiceFS volumes report the whole filesystem, so read them in the JuiceFS panel.</p>
@@ -253,7 +293,7 @@ const UnreportedPanel = (rows) => {
   const list = rows.filter((r) => r.used === null).sort((a, b) => (a.phase === "Bound") - (b.phase === "Bound") || a.key.localeCompare(b.key));
   return html`<section class="panel">
     <div class="panel-head"><h2>Not reporting usage</h2><span class="sub">${list.length} of ${rows.length}</span></div>
-    ${list.length ? html`<ul class="rows">${list.map((r) => html`<li><span class="l"><strong>${r.name}</strong>${Meta(r)}</span>${r.phase !== "Bound" ? html`<span class="st" data-st="warn">${r.phase}</span>` : nothing}</li>`)}</ul>` : html`<div class="empty">Every volume reports usage.</div>`}
+    ${list.length ? html`<ul class="rows">${list.map((r) => html`<li><span class="l"><strong>${r.key}</strong>${Meta(r)}</span>${r.phase !== "Bound" ? html`<span class="st" data-st="warn">${r.phase}</span>` : nothing}</li>`)}</ul>` : html`<div class="empty">Every volume reports usage.</div>`}
     <p class="sub">The kubelet reports usage only for filesystem volumes that a running pod has mounted. The rest are not mounted now, or are block-mode disks.</p>
   </section>`;
 };
@@ -300,9 +340,9 @@ const JuiceFsPanel = (jfs, jfsErr, rows) => {
     ${jfsErr ? html`<div class="empty">${jfs ? "Could not refresh the JuiceFS checks, so these are the last ones received" : "No answer from Prometheus for the JuiceFS checks"}: ${jfsErr}</div>` : nothing}
     ${jfs ? html`<h3>Health</h3><ul class="rows">${checks.map(([name, text, st]) => html`<li><span class="l">${name}</span><span class="st num" data-st=${st === "none" ? "ok" : st}>${text ?? html`<span class="muted">no metric</span>`}</span></li>`)}</ul>` : nothing}
     <h3>Backing volumes <span class="muted" style="text-transform: none; letter-spacing: 0">(Garage data and PostgreSQL metadata, local volumes)</span></h3>
-    ${inNs.length ? html`<div class="scroll"><table class="vols"><tbody>${VolumeRows(inNs, true)}</tbody></table></div>` : html`<div class="empty">No volumes in ${JFS_NS}.</div>`}
+    ${inNs.length ? html`<div class="scroll"><table class="vols">${VolumeHead}<tbody>${VolumeRows(inNs)}</tbody></table></div>` : html`<div class="empty">No volumes in ${JFS_NS}.</div>`}
     <h3>Volumes on JuiceFS <span class="muted" style="text-transform: none; letter-spacing: 0">(class ${JFS_CLASS})</span></h3>
-    ${consumers.length ? html`<ul class="rows">${consumers.map((r) => html`<li><span class="l"><strong>${r.name}</strong>${Meta({ ns: r.ns })}</span><span class="num">${r.size ? "asks " + sizeText(r.size) : ""}${r.used !== null ? html`<br><span class="muted">${sizeText(r.used)} reported</span>` : nothing}</span></li>`)}</ul>` : html`<div class="empty">No volumes use the ${JFS_CLASS} class.</div>`}
+    ${consumers.length ? html`<ul class="rows">${consumers.map((r) => html`<li><span class="l"><strong>${r.key}</strong></span><span class="num">${r.size ? "asks " + sizeText(r.size) : ""}${r.used !== null ? html`<br><span class="muted">${sizeText(r.used)} reported</span>` : nothing}</span></li>`)}</ul>` : html`<div class="empty">No volumes use the ${JFS_CLASS} class.</div>`}
     <p class="sub">These share one filesystem, so a volume's reported usage is not its own and is left out of the percentages and the table above. Each node also caches blocks in <code>/var/jfsCache</code> (capped at 5 Gi). It counts under the cockpit's Node disks. Alerts: <code>JuiceFS*</code>.</p>
   </section>`;
 };

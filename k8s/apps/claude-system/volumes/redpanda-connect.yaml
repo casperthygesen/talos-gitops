@@ -161,6 +161,17 @@ processor_resources:
               result_map: |
                 root.vg_total = this.data.result.map_each(r -> {"node": r.metric.node.or("unknown"), "name": r.metric.name.or(""), "v": r.value.index(1).number()}).catch([])
 
+            # Usage over the last 7 days, one point per hour, for the trend line (JuiceFS volumes report the shared filesystem, so they are left out)
+            trend:
+              request_map: |
+                let end = now().ts_unix()
+                meta path = "/api/v1/query_range?query=" + "100 * kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes unless on (namespace, persistentvolumeclaim) kube_persistentvolumeclaim_info{storageclass=\"juicefs\"}".escape_url_query() + "&start=" + ($end - 7 * 86400).string() + "&end=" + $end.string() + "&step=3600"
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.trend = this.data.result.map_each(r -> {"namespace": r.metric.namespace, "name": r.metric.persistentvolumeclaim, "values": r.values.map_each(v -> [v.index(0).number(), v.index(1).number().round()])}).catch([])
+
   - label: juicefs
     processors:
       - mapping: 'root = {"generated": now().ts_format("2006-01-02T15:04:05Z", "UTC")}'
