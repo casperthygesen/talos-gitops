@@ -20,7 +20,7 @@
     --accent: #c4623f;
     --bar-neutral: #b9b7ae;
     /* State colours, the same slots as the cockpit: calm below 75%, warn from 75%, bad from 85%. */
-    --calm: #2a78d6; --warn: #8a5a00; --bad: #b3261e;
+    --calm: #2a78d6; --calm-ink: #1f66bd; --warn: #8a5a00; --bad: #b3261e;
     --ok: #1a7f4b;
     --warn-bg: #fff4d6; --warn-ink: #5b4300;
     --font: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -34,7 +34,7 @@
       --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781;
       --grid: #2c2c2a; --axis: #383835; --ring: rgba(255, 255, 255, 0.10);
       --env-rc: #3987e5; --bar-neutral: #4a4945;
-      --calm: #3987e5; --warn: #f2d98a; --bad: #ff8a80; --ok: #3cc58a;
+      --calm: #3987e5; --calm-ink: #3987e5; --warn: #f2d98a; --bad: #ff8a80; --ok: #3cc58a;
       --warn-bg: #3a2f10; --warn-ink: #f2d98a;
     }
   }
@@ -43,7 +43,7 @@
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781;
     --grid: #2c2c2a; --axis: #383835; --ring: rgba(255, 255, 255, 0.10);
     --env-rc: #3987e5; --bar-neutral: #4a4945;
-    --calm: #3987e5; --warn: #f2d98a; --bad: #ff8a80; --ok: #3cc58a;
+    --calm: #3987e5; --calm-ink: #3987e5; --warn: #f2d98a; --bad: #ff8a80; --ok: #3cc58a;
     --warn-bg: #3a2f10; --warn-ink: #f2d98a;
   }
 
@@ -117,8 +117,9 @@
   .meter { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; display: flex; }
   .meter i { display: block; height: 100%; min-width: 3px; background: var(--c); }
   .classbar .meter i { min-width: 0; }
-  .st { font-weight: 650; color: var(--c); }
-  [data-st="ok"] { --c: var(--calm); } [data-st="warn"] { --c: var(--warn); } [data-st="bad"] { --c: var(--bad); } [data-st="good"] { --c: var(--ok); }
+  .st { font-weight: 650; color: var(--c-ink, var(--c)); }
+  /* the text colour of the calm blue is a little darker than its bar colour: the bar blue is 4.4:1 on white as text */
+  [data-st="ok"] { --c: var(--calm); --c-ink: var(--calm-ink); } [data-st="warn"] { --c: var(--warn); --c-ink: var(--warn); } [data-st="bad"] { --c: var(--bad); --c-ink: var(--bad); } [data-st="good"] { --c: var(--ok); --c-ink: var(--ok); }
   .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; color: var(--c); border: 1px solid var(--c); }
   .muted { color: var(--muted); }
   .empty { color: var(--muted); padding: 12px 0; }
@@ -154,7 +155,7 @@
   @media (max-width: 40rem) {
     /* Phone: each volume is a card. Name and facts on top, then the usage bar and the days until full. */
     table.vols, table.vols tbody { display: block; }
-    table.vols thead { display: none; }
+    table.vols thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     table.vols tbody tr { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
     table.vols tbody tr:first-child { padding-top: 0; }
     table.vols tbody tr:last-child { padding-bottom: 0; border-bottom: 0; }
@@ -170,7 +171,7 @@
     .usedcell { grid-template-columns: 3em 6rem; }
     /* the class table is a card per class too: name, count and requested size, then the written bar */
     table.classes, table.classes tbody { display: block; }
-    table.classes thead { display: none; }
+    table.classes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     table.classes tbody tr { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 8px 16px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
     table.classes tbody tr:first-child { padding-top: 0; }
     table.classes tbody tr:last-child { padding-bottom: 0; border-bottom: 0; }
@@ -355,7 +356,7 @@ const nodeRows = (d) => {
 
 const NodePanel = (rows) => html`<section class="panel" id="nodes">
   <div class="panel-head"><h2>Node capacity</h2></div>
-  ${rows ? html`<div class="scroll"><table class="vols"><tbody>${rows.map((r) => html`<tr>
+  ${rows ? html`<div class="scroll"><table class="vols"><thead><tr><th class="l">Volume group</th><th class="used">Allocated</th><th class="trend"></th><th class="fill"></th></tr></thead><tbody>${rows.map((r) => html`<tr>
     <td class="name"><strong>${r.name}</strong><span class="meta"><span class="kv"><span class="lbl">Node</span>${r.node}</span></span></td>
     <td class="used">${UsedCell(r.pct, `${sizeText(r.free)} free of ${sizeText(r.total)}`)}</td>
     <td class="trend"></td><td class="fill"></td>
