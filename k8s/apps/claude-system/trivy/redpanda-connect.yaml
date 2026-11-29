@@ -167,6 +167,7 @@ pipeline:
                     root.generated = now().ts_format("2006-01-02T15:04:05Z", "UTC")
                     root.truncated = this.kev.length() >= 100 || this.epss.length() >= 100
                     root.kev_total = $rows.filter(r -> r.kev).length()
+                    root.epss_total = $rows.filter(r -> !r.kev).length()
                     root.findings = $rows.sort_by(r -> -((if r.kev { 1000000 } else { 0 }) + r.epss * 1000 + r.cvss / 100)).slice(0, 25)
             - catch:
                 - mapping: |
