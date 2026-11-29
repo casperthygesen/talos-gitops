@@ -113,6 +113,7 @@ spec:
         - matchName: www.cisa.gov
         - matchName: raw.githubusercontent.com
         - matchName: api.vulncheck.com
+        - matchName: serve.vulncheck.com # the KEV backup download is redirected here
         - matchName: api.github.com
         - matchName: github.com
         - matchName: services.nvd.nist.gov
