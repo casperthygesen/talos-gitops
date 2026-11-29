@@ -391,12 +391,15 @@ processor_resources:
             compute_trend:
               request_map: |
                 let end = this.generated_at
+                let window = @hardware_window
+                let duration = if $window == "7d" { 604800 } else if $window == "1h" { 3600 } else { 86400 }
+                let step = if $window == "7d" { 7200 } else if $window == "1h" { 60 } else { 900 }
                 let query = """
                   label_replace(clamp(max(100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])))), 0, 100), "resource", "cpu", "instance", ".*")
                   or
                   label_replace(clamp(max(100 * (1 - node_memory_MemAvailable_bytes / (node_memory_MemTotal_bytes > 0))), 0, 100), "resource", "memory", "instance", ".*")
                 """
-                meta path = "/api/v1/query_range?query=" + $query.escape_url_query() + "&start=" + ($end - 3600).string() + "&end=" + $end.string() + "&step=60"
+                meta path = "/api/v1/query_range?query=" + $query.escape_url_query() + "&start=" + ($end - $duration).string() + "&end=" + $end.string() + "&step=" + $step.string()
                 root = ""
               processors:
                 - resource: prom_get
