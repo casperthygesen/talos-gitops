@@ -4,6 +4,8 @@ kind: Deployment
 metadata:
   name: claude-trivy
   namespace: claude-system
+  annotations:
+    secret.reloader.stakater.com/reload: dependency-track-claude-api-key
 spec:
   replicas: 1
   selector:
@@ -34,6 +36,14 @@ spec:
               value: 200MiB # about 80% of the limit: Go does not read the cgroup limit
             - name: GOGC
               value: "50"
+            - name: DT_URL
+              value: http://dependency-track-api-server.dependency-track-system.svc:8080
+            - name: DT_API_KEY # read-only use: the priority panel lists findings
+              valueFrom:
+                secretKeyRef:
+                  name: dependency-track-claude-api-key # created by the dependency-track-config CronJob (team claude-triage)
+                  key: api-key
+                  optional: true
           ports:
             - name: http
               containerPort: 8080

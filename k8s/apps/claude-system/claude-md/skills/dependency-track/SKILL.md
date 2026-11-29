@@ -61,3 +61,36 @@ description: Query and assess vulnerability findings in Dependency-Track with th
   2. A finding that is not applicable to this image only (the component is present but the vulnerable code is not used or reachable) is assessed here as `NOT_AFFECTED` (with `analysisJustification`) or `FALSE_POSITIVE`, even when a bump would fix it. It reaches the VEX export PR.
   3. A finding that applies, whether or not a fix exists, is not assessed: it stays open (a fix is a bump).
 - DT has no delete for an analysis: withdraw one with `analysisState` and `analysisResponse` `NOT_SET`. Reading one: `GET /api/v1/analysis?project=&component=&vulnerability=`.
+
+## Priority list: KEV first, then EPSS, then CVSS
+
+Dependency-Track 5.1+ marks a finding `vulnerability.isKev` when any enabled KEV source (CISA, ENISA, VulnCheck) lists the CVE. Its `epssScore` (0 to 1) and `cvssV4Score` / `cvssV3BaseScore` / `cvssV2BaseScore` sit in the same object. The server cannot sort by KEV, so fetch the two candidate sets (all KEV findings, and findings with `epssFrom=0.1`) and sort in `jq`. Findings that are suppressed or already `NOT_AFFECTED`, `FALSE_POSITIVE` or `RESOLVED` are left out. Do it in a scratch directory:
+
+```sh
+H="X-Api-Key: $DT_API_KEY"
+cat > rank.jq <<'EOF'
+def cvss: (.vulnerability.cvssV4Score // .vulnerability.cvssV3BaseScore // .vulnerability.cvssV2BaseScore // 0);
+[ .[]
+  | select((.analysis.state // "NOT_SET") as $s | ["NOT_AFFECTED","FALSE_POSITIVE","RESOLVED"] | index($s) | not)
+  | select(.analysis.isSuppressed != true)
+  | { kev: (.vulnerability.isKev // false), epss: (.vulnerability.epssScore // 0), cvss: cvss,
+      cve: .vulnerability.vulnId, severity: .vulnerability.severity,
+      project: (.component.project // ""), component: ((.component.name // "") + "@" + (.component.version // "")) } ]
+| unique_by([.cve, .project, .component])
+| sort_by([(if .kev then 0 else 1 end), (-.epss), (-.cvss)])
+EOF
+: > all.json
+for q in isKev=true epssFrom=0.1; do
+  n=1
+  while :; do
+    curl -s -H "$H" "$DT_URL/api/v1/finding?$q&showSuppressed=false&pageSize=100&pageNumber=$n" > page.json
+    jq -e 'type == "array"' page.json >/dev/null || { echo "unexpected answer for $q page $n" >&2; break; }
+    jq -c '.[]' page.json >> all.json
+    [ "$(jq length page.json)" -lt 100 ] && break
+    n=$((n+1))
+  done
+done
+jq -s -f rank.jq all.json | jq -r '.[:25][] | [.kev, .epss, .cvss, .cve, .severity, .component, .project] | @tsv'
+```
+
+The sort key is `[kev first, epss descending, cvss descending]`, and `project` is the project uuid (look the name up with `GET /api/v1/project/<uuid>`). v1 findings carry no KEV due date or ransomware flag; those are only in `GET /api/v2/vulns/<source>/<id>/kev-assertions` (`required_action`, `known_ransomware`). Report the top of the list with the reason it ranks there, and assess nothing from it without the rules above.

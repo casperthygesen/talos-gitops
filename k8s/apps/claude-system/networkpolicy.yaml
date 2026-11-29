@@ -274,6 +274,15 @@ spec:
         - ports:
             - port: "9090"
               protocol: TCP
+    # Dependency-Track API (the priority panel lists findings)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: dependency-track-system
+            k8s:app.kubernetes.io/name: dependency-track-api-server
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy

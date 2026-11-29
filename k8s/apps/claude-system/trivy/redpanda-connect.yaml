@@ -1,5 +1,5 @@
 ---
-# Holds no data: every request becomes PromQL against Prometheus. No query parameters.
+# Holds no data: every request becomes PromQL against Prometheus, except /api/v1/priority, which reads Dependency-Track with the claude-triage key. No query parameters.
 # trivy-operator can run twice during a rollout, so every query takes max or count per image digest first.
 # ${PROM_URL:default} is Redpanda Connect's own interpolation, not a Flux variable.
 http:
@@ -127,6 +127,52 @@ pipeline:
                       "severity": x.metric.severity.lowercase(),
                       "count": x.value.index(1).number().round()
                     })
+
+        # Open findings ranked KEV first, then EPSS, then CVSS. Dependency-Track cannot sort by KEV, so the KEV findings and the ones with
+        # EPSS >= 0.1 are fetched (first 100 of each) and ranked here. Key: KEV 1e6, EPSS (0..1) x 1000, CVSS / 100; sort_by is ascending, so the key is negated.
+        - check: '@http_server_request_path == "/api/v1/priority"'
+          processors:
+            - try:
+                - branch:
+                    request_map: 'root = ""'
+                    processors:
+                      - http:
+                          url: '${DT_URL:http://dependency-track-api-server.dependency-track-system.svc:8080}/api/v1/finding?isKev=true&showSuppressed=false&pageSize=100&pageNumber=1'
+                          verb: GET
+                          headers:
+                            X-Api-Key: '${DT_API_KEY:}'
+                          timeout: 15s
+                    result_map: 'root.kev = this'
+                - branch:
+                    request_map: 'root = ""'
+                    processors:
+                      - http:
+                          url: '${DT_URL:http://dependency-track-api-server.dependency-track-system.svc:8080}/api/v1/finding?epssFrom=0.1&showSuppressed=false&pageSize=100&pageNumber=1'
+                          verb: GET
+                          headers:
+                            X-Api-Key: '${DT_API_KEY:}'
+                          timeout: 15s
+                    result_map: 'root.epss = this'
+                - mapping: |
+                    let all = this.kev.concat(this.epss).filter(f -> !["NOT_AFFECTED", "FALSE_POSITIVE", "RESOLVED"].contains(f.analysis.state.or("NOT_SET")) && f.analysis.isSuppressed.or(false) == false)
+                    let rows = $all.map_each(f -> {
+                      "id": f.vulnerability.vulnId,
+                      "kev": f.vulnerability.isKev.or(false),
+                      "epss": f.vulnerability.epssScore.or(0).number(),
+                      "cvss": f.vulnerability.cvssV4Score.or(f.vulnerability.cvssV3BaseScore).or(f.vulnerability.cvssV2BaseScore).or(0).number(),
+                      "severity": f.vulnerability.severity.or("UNASSIGNED").lowercase(),
+                      "component": f.component.name.or("") + "@" + f.component.version.or(""),
+                      "project": f.component.project.or("")
+                    }).unique(r -> r.id + "|" + r.project + "|" + r.component)
+                    root.generated = now().ts_format("2006-01-02T15:04:05Z", "UTC")
+                    root.truncated = this.kev.length() >= 100 || this.epss.length() >= 100
+                    root.kev_total = $rows.filter(r -> r.kev).length()
+                    root.epss_total = $rows.filter(r -> !r.kev).length()
+                    root.findings = $rows.sort_by(r -> -((if r.kev { 1000000 } else { 0 }) + r.epss * 1000 + r.cvss / 100)).slice(0, 25)
+            - catch:
+                - mapping: |
+                    meta status = "502"
+                    root = {"error": "dependency-track unavailable"}
 
         - processors:
             - mapping: |
