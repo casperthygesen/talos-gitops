@@ -43,8 +43,8 @@ spec:
                   chmod 600 /work/pg/*
                   META=$(printf '%s' "$METAURL" | sed 's#/etc/juicefs-pg#/work/pg#g')
                   juicefs config "$META" --trash-days 0 --yes
-                  # 10 threads (the default) exhausted the Postgres connection slots and the deletes were dropped
-                  juicefs gc "$META" --delete --threads 4
+                  # the delete workers open as many connections as they have work (default unlimited) and exhausted max_connections (100); the pool cap makes them wait
+                  juicefs gc "$META&max_open_conns=40" --delete
               env:
                 - name: HOME
                   value: /work
