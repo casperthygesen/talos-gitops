@@ -581,8 +581,8 @@ function Trend({ title, data, labels, end, duration, step, unit, window }) {
 const WindowToggle = (d, pendingWindow, setWindow) => {
   const win = d.hardware_window || hardwareWindow();
   return html`<div class="window-pick">
-    <span class="hardware-note" role="status">${pendingWindow ? `Loading ${pendingWindow} · showing ${win}` : "Temperature history"}</span>
-    <div class="seg" role="group" aria-label="Temperature history window">${HARDWARE_WINDOWS.map((v) => html`<button type="button" aria-pressed=${String((pendingWindow || win) === v)} @click=${() => setWindow(v)}>${v}</button>`)}</div>
+    <span class="hardware-note" role="status">${pendingWindow ? `Loading ${pendingWindow} · showing ${win}` : "History range"}</span>
+    <div class="seg" role="group" aria-label="History range">${HARDWARE_WINDOWS.map((v) => html`<button type="button" aria-pressed=${String((pendingWindow || win) === v)} @click=${() => setWindow(v)}>${v}</button>`)}</div>
   </div>`;
 };
 
@@ -765,12 +765,14 @@ const NodesPanel = (d) => {
 
 const ComputePanel = (d) => {
   const title = "Compute";
+  const win = d.hardware_window || hardwareWindow();
+  const [duration, step] = TEMPERATURE_RANGES[win] || TEMPERATURE_RANGES["24h"];
   if (!d.compute) return Unavailable({ title, source: "Prometheus · node CPU and memory metrics", d });
   const percent = (label, value) => Number.isFinite(value)
     ? html`<td><strong class=${usedState(value, 90)}>${Math.round(value)}%</strong>${Bar({ label: `${label}, ${Math.round(value)} percent`, parts: [{ pct: value, color: usedColor(value, 90) }] })}</td>`
     : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`;
   return Panel({ title, state: "ok", d }, html`
-    ${Trend({ title: "Highest utilization at each sample, across nodes", data: d.compute_trend, labels: [["cpu", "CPU"], ["memory", "Memory"]], end: d.generated_at, duration: 3600, step: 60, unit: "%", window: "1h" })}
+    ${Trend({ title: "Highest utilization at each sample, across nodes", data: d.compute_trend, labels: [["cpu", "CPU"], ["memory", "Memory"]], end: d.generated_at, duration, step, unit: "%", window: win })}
     ${d.compute.length ? html`<table class="hardware-table compute">
       <thead><tr><th scope="col">Node</th><th scope="col">CPU</th><th scope="col">Memory</th></tr></thead>
       <tbody>${d.compute.map((n) => html`<tr><th scope="row">${n.node}</th>${percent("CPU", n.cpu)}${percent("Memory", n.memory)}</tr>`)}</tbody>
