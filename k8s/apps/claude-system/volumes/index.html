@@ -230,7 +230,8 @@ const ClassPanel = (rows) => {
   for (const r of rows) {
     const c = by.get(r.cls) ?? { cls: r.cls, n: 0, req: 0, used: 0, usedOf: 0 };
     c.n++; c.req += r.size ?? 0;
-    if (r.used !== null) { c.used += r.used; c.usedOf += r.size ?? 0; }
+    // JuiceFS volumes report the shared filesystem, not their own usage: they count in volumes and requested only
+    if (r.used !== null && r.cls !== JFS_CLASS) { c.used += r.used; c.usedOf += r.size ?? 0; }
     by.set(r.cls, c);
   }
   const list = [...by.values()].sort((a, b) => b.req - a.req);
@@ -291,11 +292,12 @@ const JuiceFsPanel = (jfs, jfsErr, rows) => {
     checks.push(["PostgreSQL replication lag", l === null ? null : l < 1 ? "under 1 s" : Math.round(l) + " s", l === null ? "none" : l > 30 ? "bad" : "good"]);
   }
   const problems = checks.filter((c) => c[2] === "bad").length;
+  const unknown = checks.some((c) => c[2] === "none");
   const inNs = rows.filter((r) => r.ns === JFS_NS).sort((a, b) => a.name.localeCompare(b.name));
   const consumers = rows.filter((r) => r.cls === JFS_CLASS).sort((a, b) => a.key.localeCompare(b.key));
   return html`<section class="panel" id="juicefs">
-    <div class="panel-head"><h2>JuiceFS</h2>${jfs ? html`<span class="pill" data-st=${problems ? "bad" : "good"}>${problems ? problems + " failing" : "healthy"}</span>` : nothing}</div>
-    ${jfsErr && !jfs ? html`<div class="empty">No answer from Prometheus for the JuiceFS checks: ${jfsErr}</div>` : nothing}
+    <div class="panel-head"><h2>JuiceFS</h2>${jfs ? html`<span class="pill" data-st=${problems ? "bad" : unknown || jfsErr ? "warn" : "good"}>${problems ? problems + " failing" : jfsErr ? "stale" : unknown ? "unknown" : "healthy"}</span>` : nothing}</div>
+    ${jfsErr ? html`<div class="empty">${jfs ? "Could not refresh the JuiceFS checks, so these are the last ones received" : "No answer from Prometheus for the JuiceFS checks"}: ${jfsErr}</div>` : nothing}
     ${jfs ? html`<h3>Health</h3><ul class="rows">${checks.map(([name, text, st]) => html`<li><span class="l">${name}</span><span class="st num" data-st=${st === "none" ? "ok" : st}>${text ?? html`<span class="muted">no metric</span>`}</span></li>`)}</ul>` : nothing}
     <h3>Backing volumes <span class="muted" style="text-transform: none; letter-spacing: 0">(Garage data and PostgreSQL metadata, local volumes)</span></h3>
     ${inNs.length ? html`<div class="scroll"><table class="vols"><tbody>${VolumeRows(inNs, true)}</tbody></table></div>` : html`<div class="empty">No volumes in ${JFS_NS}.</div>`}
