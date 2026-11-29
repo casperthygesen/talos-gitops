@@ -129,7 +129,7 @@ processor_resources:
           processors:
             - resource: get
           result_map: 'meta jobs = this.items'
-      # status.active leaves out manual Jobs, so count the unfinished Jobs the CronJob owns
+      # status.active leaves out manual Jobs, so count the unfinished Jobs the CronJob owns; last_result is the outcome of the newest finished Job it owns (the history limits keep a few)
       - mapping: |
           root.csrf = @token.hash("sha256").encode("hex")
           root.cronjobs = @cronjobs.filter(c -> @namespaces.filter(n -> n.metadata.name == c.metadata.namespace && n.metadata.labels.or({}).get("claude-jobs/run") == "true").length() > 0).map_each(c -> {
@@ -140,6 +140,7 @@ processor_resources:
             "suspended": c.spec.suspend.or(false),
             "last_run": c.status.lastScheduleTime.or(""),
             "running": @jobs.filter(j -> j.metadata.ownerReferences.or([]).filter(o -> o.uid == c.metadata.uid).length() > 0 && j.status.conditions.or([]).filter(x -> (x.type == "Complete" || x.type == "Failed") && x.status == "True").length() == 0).length(),
+            "last_result": @jobs.filter(j -> j.metadata.ownerReferences.or([]).filter(o -> o.uid == c.metadata.uid).length() > 0 && j.status.conditions.or([]).filter(x -> (x.type == "Complete" || x.type == "Failed") && x.status == "True").length() > 0).sort_by(j -> j.metadata.creationTimestamp).map_each(j -> if j.status.conditions.or([]).filter(x -> x.type == "Failed" && x.status == "True").length() > 0 { "failed" } else { "succeeded" }).index(-1).catch(""),
             "description": c.metadata.annotations.or({}).get("claude-jobs/description").or("")
           })
 
