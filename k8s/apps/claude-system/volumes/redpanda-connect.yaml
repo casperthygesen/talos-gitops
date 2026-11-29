@@ -170,7 +170,7 @@ processor_resources:
               processors:
                 - resource: prom_get
               result_map: |
-                root.trend = this.data.result.map_each(r -> {"namespace": r.metric.namespace, "name": r.metric.persistentvolumeclaim, "values": r.values.map_each(v -> v.index(1).number().round())}).catch([])
+                root.trend = this.data.result.map_each(r -> {"namespace": r.metric.namespace, "name": r.metric.persistentvolumeclaim, "values": r.values.map_each(v -> [v.index(0).number(), v.index(1).number().round()])}).catch([])
 
   - label: juicefs
     processors:
