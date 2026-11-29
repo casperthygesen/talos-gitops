@@ -153,8 +153,21 @@ pipeline:
                             X-Api-Key: '${DT_API_KEY:}'
                           timeout: 15s
                     result_map: 'root.epss = this'
+                # What Trivy still reports (after VEX, the ignore list and vendor not_affected): Dependency-Track does not read the VEX files, so a CVE
+                # that Trivy no longer lists anywhere is dropped below. CVE level on purpose: the match errs towards showing a finding.
+                - branch:
+                    request_map: |
+                      meta promql = "group by (vuln_id) (trivy_vulnerability_id)"
+                      root = ""
+                    processors:
+                      - http:
+                          url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}/api/v1/query?query=${! @promql.escape_url_query() }'
+                          verb: GET
+                          timeout: 10s
+                    result_map: 'root.trivy = this.data.result'
                 - mapping: |
                     let all = this.kev.concat(this.epss).filter(f -> !["NOT_AFFECTED", "FALSE_POSITIVE", "RESOLVED"].contains(f.analysis.state.or("NOT_SET")) && f.analysis.isSuppressed.or(false) == false)
+                    let live = this.trivy.map_each(x -> x.metric.vuln_id)
                     let rows = $all.map_each(f -> {
                       "id": f.vulnerability.vulnId,
                       "kev": f.vulnerability.isKev.or(false),
@@ -164,11 +177,13 @@ pipeline:
                       "component": f.component.name.or("") + "@" + f.component.version.or(""),
                       "project": f.component.project.or("")
                     }).unique(r -> r.id + "|" + r.project + "|" + r.component)
+                    let shown = $rows.filter(r -> $live.contains(r.id))
+                    root.hidden_by_trivy = $rows.length() - $shown.length()
                     root.generated = now().ts_format("2006-01-02T15:04:05Z", "UTC")
                     root.truncated = this.kev.length() >= 100 || this.epss.length() >= 100
-                    root.kev_total = $rows.filter(r -> r.kev).length()
-                    root.epss_total = $rows.filter(r -> !r.kev).length()
-                    root.findings = $rows.sort_by(r -> -((if r.kev { 1000000 } else { 0 }) + r.epss * 1000 + r.cvss / 100)).slice(0, 25)
+                    root.kev_total = $shown.filter(r -> r.kev).length()
+                    root.epss_total = $shown.filter(r -> !r.kev).length()
+                    root.findings = $shown.sort_by(r -> -((if r.kev { 1000000 } else { 0 }) + r.epss * 1000 + r.cvss / 100)).slice(0, 25)
             - catch:
                 - mapping: |
                     meta status = "502"
