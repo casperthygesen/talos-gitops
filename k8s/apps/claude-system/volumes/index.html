@@ -220,14 +220,13 @@ const ClassPanel = (rows) => {
   </section>`;
 };
 
-// Volumes with no usage numbers, with the reason
+// Volumes with no usage numbers. A claim that is not Bound says so; the others are simply not mounted or are block-mode disks.
 const UnreportedPanel = (rows) => {
-  const list = rows.filter((r) => r.used === null).sort((a, b) => a.key.localeCompare(b.key));
-  const why = (r) => (r.phase !== "Bound" ? r.phase : "not mounted now, or a block-mode volume");
+  const list = rows.filter((r) => r.used === null).sort((a, b) => (a.phase === "Bound") - (b.phase === "Bound") || a.key.localeCompare(b.key));
   return html`<section class="panel">
     <div class="panel-head"><h2>Not reporting usage</h2><span class="sub">${list.length} of ${rows.length}</span></div>
-    ${list.length ? html`<ul class="rows">${list.map((r) => html`<li><span class="l"><strong>${r.name}</strong><br><span class="muted">${r.ns} · ${r.cls}</span></span><span data-st=${r.phase !== "Bound" ? "warn" : "ok"} class=${r.phase !== "Bound" ? "st" : "muted"}>${why(r)}</span></li>`)}</ul>` : html`<div class="empty">Every volume reports usage.</div>`}
-    <p class="sub">The kubelet reports usage only for filesystem volumes that a running pod has mounted.</p>
+    ${list.length ? html`<ul class="rows">${list.map((r) => html`<li><span class="l"><strong>${r.name}</strong><br><span class="muted">${r.ns} · ${r.cls}</span></span>${r.phase !== "Bound" ? html`<span class="st" data-st="warn">${r.phase}</span>` : nothing}</li>`)}</ul>` : html`<div class="empty">Every volume reports usage.</div>`}
+    <p class="sub">The kubelet reports usage only for filesystem volumes that a running pod has mounted. The rest are not mounted now, or are block-mode disks.</p>
   </section>`;
 };
 
@@ -301,10 +300,10 @@ class VolumesApp extends LitElement {
       ${err}
       <div class="tiles">
         ${Tile("Mounted volumes", mounted.length, `of ${own.length} not on JuiceFS`)}
-        ${Tile(`Over ${BAD}% full`, over(BAD), "act now", over(BAD) ? "bad" : null)}
-        ${Tile(`Over ${WARN}% full`, over(WARN), "watch", over(WARN) ? "warn" : null)}
+        ${Tile(`Over ${BAD}% full`, over(BAD), `of ${mounted.length} mounted`, over(BAD) ? "bad" : null)}
+        ${Tile(`Over ${WARN}% full`, over(WARN), `of ${mounted.length} mounted`, over(WARN) ? "warn" : null)}
         ${Tile(`Full within ${FILLING_DAYS} d`, filling, "at the current growth", filling ? "bad" : null)}
-        ${Tile("Not bound", notBound, "Pending or Lost", notBound ? "warn" : null)}
+        ${notBound ? Tile("Not bound", notBound, "Pending or Lost", "warn") : nothing}
       </div>
       ${VolumeTable(own)}
       <div class="cols">${ClassPanel(data)}${UnreportedPanel(data)}</div>
