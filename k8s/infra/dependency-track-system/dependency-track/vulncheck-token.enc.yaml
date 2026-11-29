@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: dependency-track-vulncheck
+  namespace: dependency-track-system
+stringData:
+  api-token: ENC[AES256_GCM,data:QZABOb24/38Qwr4jAg5iggnhowsOknwJxWDUiBRw9qyicF4uDXaCeXxln6JPNBZnOrcUcmi0TKguaWTKFSQG2s86Ix0Zf2NnnNU=,iv:Ym8MyZi7/kEaYDcv8wIe2p+/QrmdvxB2+Z2+e7J0ypM=,tag:O6H3S0qkVl1OzLdP3makmQ==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBLQ1FpTnREd2tvbnFRZmti
+        QjgyWEgwS015NjRjNmNabDFrSG1RdWxVa0Y4CmxZU1NQVHNIN2RCVHdTSGxKYk1S
+        Um8wTW45U3EwNlB4R0hGcmJKSDREMWMKLS0tIEtFc1F6eUg5RVRENkJlRnNnVS84
+        QVljaG9UclJINTFNSFB1MzJ0d05JRDAKbAhIdD7bdG9b1XejJsBxrSv+ZIVKoDS/
+        cgP4/rMXOdhgg/yJHdSaXqIUCET0pSY75M0CiJxEzQYDxZz/DDfZ+g==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1qth3nzg27zdmlzpjl2gedzmt0e5nly84q82knja3fcq365kw6u9qeecy6j
+  encrypted_regex: ^(data|stringData)$
+  lastmodified: "2026-11-29T19:49:03Z"
+  mac: ENC[AES256_GCM,data:NO0+vD0Jji4h3v5BhI4T0h7un0/PthW8kIzu97jXyHpORnSeC2XuyaFfLcXgEXz7XneOPTH9Ex7mlUa9Sw+yWQ6Oe2cn2Blck0v+3uqufeLWSl9/AmzsF6s+OafE53CbfqOULpGioDj9Wy/bBMGcI/yUxz8J1sGoD9Cj57fCEfI=,iv:3PsnxMai46QzwD0PU1DF3EiT0Y2ayT891c1fRBVJrdk=,tag:S2L0McM2hoaDdG9reJAWqw==,type:str]
+  version: 3.13.3
