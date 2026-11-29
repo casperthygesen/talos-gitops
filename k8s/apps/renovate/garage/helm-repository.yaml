@@ -9,5 +9,5 @@ spec:
   interval: 12h
   url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/datahub-local/garage/garage
   ref:
-    tag: "1.0.0"
-    digest: sha256:b306499f6b9562843ecb85a07781ba7d1e5099a0c683ba138b4a7fba3ae04c67
+    tag: "1.1.0"
+    digest: sha256:b7e9a71da92cb6ec8366d284c4d7e46dd066b85b0693a748b0df323aa2b735c7
