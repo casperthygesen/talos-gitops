@@ -168,13 +168,19 @@ processor_resources:
     processors:
       - mapping: |
           meta drops_window = if @drops == "15m" { "15m" } else { "1h" }
+          # Not counted: zot answering a client pod that is already gone (arc and trivy pods end while zot still sends to them). The endpoint and its
+          # connection tracking are deleted first, so the packets to that IP are denied; a bare pod IP without a workload is all that is left of them.
+          # `unless on (...)` drops those series, so zot egress to a named workload or to anything outside the pod CIDR still counts.
+          meta drops_dead = "reason=\"POLICY_DENIED\",source_workload=\"zot\",traffic_direction=\"egress\",destination_workload=\"\",destination_ip=~\"10[.]244[.].+\""
+          meta drops_unless = " unless on (source_workload, traffic_direction, destination_ip) "
           meta hardware_window = if ["1h", "24h", "7d"].contains(@hardware) { @hardware } else { "24h" }
           root = {"generated_at": now().ts_unix(), "drops_window": @drops_window, "hardware_window": @hardware_window}
       - workflow:
           branches:
             drops_total:
               request_map: |
-                meta path = "/api/v1/query?query=" + ("sum(increase(hubble_drop_total{reason=\"POLICY_DENIED\"}[" + @drops_window + "]))").escape_url_query()
+                let w = @drops_window
+                meta path = "/api/v1/query?query=" + ("sum(increase(hubble_drop_total{reason=\"POLICY_DENIED\"}[" + $w + "])" + @drops_unless + "increase(hubble_drop_total{" + @drops_dead + "}[" + $w + "]))").escape_url_query()
                 root = ""
               processors:
                 - resource: prom_get
@@ -185,7 +191,8 @@ processor_resources:
                 let end = now().ts_unix()
                 let short = @drops_window == "15m"
                 let step = if $short { 60 } else { 300 }
-                meta path = "/api/v1/query_range?query=" + ("sum(increase(hubble_drop_total{reason=\"POLICY_DENIED\"}[" + $step.string() + "s]))").escape_url_query() + "&start=" + ($end - (if $short { 900 } else { 3600 })).string() + "&end=" + $end.string() + "&step=" + $step.string()
+                let w = $step.string() + "s"
+                meta path = "/api/v1/query_range?query=" + ("sum(increase(hubble_drop_total{reason=\"POLICY_DENIED\"}[" + $w + "])" + @drops_unless + "increase(hubble_drop_total{" + @drops_dead + "}[" + $w + "]))").escape_url_query() + "&start=" + ($end - (if $short { 900 } else { 3600 })).string() + "&end=" + $end.string() + "&step=" + $step.string()
                 root = ""
               processors:
                 - resource: prom_get
@@ -200,11 +207,12 @@ processor_resources:
                 let src_pod = "source_namespace, source_workload"
                 let dst_named = "destination, destination_namespace, destination_workload"
                 let dst_ip = "destination_ip, destination_namespace, destination_workload"
+                let dead = "increase(hubble_drop_total{" + @drops_dead + "}[" + $w + "])"
                 let terms = [
-                  "sum by (" + $src_pod + ", " + $dst_named + ") (increase(hubble_drop_total{" + $sel + ",source_namespace!=\"\",destination!=\"\"}[" + $w + "]))",
-                  "sum by (" + $src_pod + ", " + $dst_ip + ") (increase(hubble_drop_total{" + $sel + ",source_namespace!=\"\",destination=\"\"}[" + $w + "]))",
-                  "sum by (source_ip, " + $dst_named + ") (increase(hubble_drop_total{" + $sel + ",source_namespace=\"\",destination!=\"\"}[" + $w + "]))",
-                  "sum by (source_ip, " + $dst_ip + ") (increase(hubble_drop_total{" + $sel + ",source_namespace=\"\",destination=\"\"}[" + $w + "]))"
+                  "sum by (" + $src_pod + ", " + $dst_named + ") (increase(hubble_drop_total{" + $sel + ",source_namespace!=\"\",destination!=\"\"}[" + $w + "])" + @drops_unless + $dead + ")",
+                  "sum by (" + $src_pod + ", " + $dst_ip + ") (increase(hubble_drop_total{" + $sel + ",source_namespace!=\"\",destination=\"\"}[" + $w + "])" + @drops_unless + $dead + ")",
+                  "sum by (source_ip, " + $dst_named + ") (increase(hubble_drop_total{" + $sel + ",source_namespace=\"\",destination!=\"\"}[" + $w + "])" + @drops_unless + $dead + ")",
+                  "sum by (source_ip, " + $dst_ip + ") (increase(hubble_drop_total{" + $sel + ",source_namespace=\"\",destination=\"\"}[" + $w + "])" + @drops_unless + $dead + ")"
                 ]
                 meta path = "/api/v1/query?query=" + ("topk(3, (" + $terms.join(" or ") + ") > 0)").escape_url_query()
                 root = ""

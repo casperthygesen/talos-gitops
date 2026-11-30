@@ -13,10 +13,13 @@ spec:
       rules:
         - alert: CiliumPolicyDenied
           # The ~25 per 10m of claude-rc to unlisted hosts is below the threshold; a missing allow rule is not.
+          # Not counted: zot answering a client pod that is already gone (arc and trivy pods end while zot still sends to them); see the cockpit's drops_dead.
           expr: >-
             sum by (source_namespace, source_workload, source_ip, destination_namespace, destination_workload,
             destination_ip, traffic_direction)
-            (increase(hubble_drop_total{reason="POLICY_DENIED"}[15m])) > 20
+            (increase(hubble_drop_total{reason="POLICY_DENIED"}[15m])
+            unless on (source_workload, traffic_direction, destination_ip)
+            increase(hubble_drop_total{reason="POLICY_DENIED",source_workload="zot",traffic_direction="egress",destination_workload="",destination_ip=~"10[.]244[.].+"}[15m])) > 20
           for: 10m
           labels:
             severity: warning

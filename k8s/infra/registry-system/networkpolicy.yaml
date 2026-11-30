@@ -52,8 +52,9 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
-    # The nodes ping the zot pod on the other node. Echo, plus destination-unreachable for path MTU errors.
-    # Best guess at the type: check hubble_drop_total{protocol="ICMPv4"} afterwards.
+    # The nodes send ICMP to the zot pods (the type is not confirmed; Hubble's drop metric has no ICMP type). Fragmentation-needed is already
+    # allowed by Cilium's allow-icmp-frag-needed, so this is something else: echo, or another destination-unreachable code.
+    # Check hubble_drop_total{protocol="ICMPv4"} after a change.
     - fromEntities:
         - host
         - remote-node
