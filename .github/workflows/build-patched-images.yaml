@@ -220,7 +220,7 @@ jobs:
           header: patched-images ${{ matrix.image.name }} ${{ matrix.image.tag }}
       - name: Fail if a scan failed
         # findings never fail the job; a scan that could not run does (usually transient: re-run)
-        if: steps.scan-source.outcome == 'failure' || steps.scan-patched.outcome == 'failure'
+        if: steps.scan-source.outputs.outcome == 'failure' || steps.scan-patched.outputs.outcome == 'failure'
         run: |
           echo "::error::A Trivy scan failed (see the scan step above); re-run the job"
           exit 1

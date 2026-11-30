@@ -24,6 +24,7 @@
   "prConcurrentLimit": 10,
   "recreateWhen": "always",
   "pinDigests": true,
+  "postUpdateOptions": ["gomodTidy"],
   "semanticCommits": "enabled",
   "semanticCommitType": "deps",
   "semanticCommitScope": null,
@@ -330,6 +331,14 @@
       "matchPackageNames": ["lit", "lit-html", "lit-element", "@lit/reactive-element"],
       "groupName": "lit",
       "groupSlug": "lit"
+    },
+    {
+      "description": "Renovate skips // indirect modules in go.mod by default. golang.org/x/* in the images/ modules is only reached that way, and a Trivy finding there is fixed by bumping the go.mod line, not by rebuilding the image.",
+      "matchManagers": ["gomod"],
+      "matchDepTypes": ["indirect"],
+      "enabled": true,
+      "groupName": "go indirect dependencies",
+      "groupSlug": "go-indirect"
     },
     {
       "description": "Renovate itself (the renovate_version pin and the renovatebot/github-action) moves in one pull request and automerges for every update type, majors included. Last, so it wins over the rules above.",
