@@ -547,6 +547,15 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
+    # the request index and the stored pages: the urlshare bucket in the shared Garage (its policy allows this pod)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: garage-system
+            app.kubernetes.io/name: garage
+      toPorts:
+        - ports:
+            - port: "3900"
+              protocol: TCP
     - toCIDRSet:
         - cidr: 0.0.0.0/0
           except:

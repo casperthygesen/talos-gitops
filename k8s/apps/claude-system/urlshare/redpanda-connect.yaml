@@ -1,5 +1,5 @@
 ---
-# State is on the claude-urlshare-cache PVC (/data), so it survives a restart. The file cache has no expiry: the 24h TTL is the `expires_at`
+# State is in the urlshare bucket of the shared Garage (garage-system), so it survives a restart and is not tied to a node. The cache has no expiry: the 24h TTL is the `expires_at`
 # of each request, and load_entry deletes the stored page of every expired one. "Clear cache" deletes them all.
 # Reachable destinations are enforced by the CiliumNetworkPolicy: Connect cannot check the address.
 # The 2 MiB limit is checked after the download; the memory limit and 10s timeout bound larger pages.
@@ -23,8 +23,14 @@ pipeline:
 
 cache_resources:
   - label: state
-    file:
-      directory: /data
+    aws_s3:
+      bucket: urlshare
+      endpoint: http://garage.garage-system.svc.cluster.local:3900
+      region: garage
+      force_path_style_urls: true
+      credentials:
+        id: ${S3_ACCESS_KEY_ID}
+        secret: ${S3_SECRET_ACCESS_KEY}
 
 input:
   broker:
