@@ -52,9 +52,7 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
-    # The nodes send ICMP to the zot pods (the type is not confirmed; Hubble's drop metric has no ICMP type). Fragmentation-needed is already
-    # allowed by Cilium's allow-icmp-frag-needed, so this is something else: echo, or another destination-unreachable code.
-    # Check hubble_drop_total{protocol="ICMPv4"} after a change.
+    # ICMP from the nodes; the type is unconfirmed (Hubble's drop metric has none). Frag-needed is allowed by Cilium anyway.
     - fromEntities:
         - host
         - remote-node
