@@ -39,38 +39,38 @@
   ],
   "docker-compose": {
     "managerFilePatterns": [
-      "/(^|/)(?:docker-)?compose[^/]*\\.ya?ml$/"
+      "**/{docker-,}compose*.{yaml,yml}"
     ]
   },
   "flux": {
     "managerFilePatterns": [
-      "/(.+)\\.y(a?)ml/"
+      "**/*.{yaml,yml}"
     ]
   },
   "github-actions": {
     "managerFilePatterns": [
-      "/(^|/)(workflow-templates|\\.(?:github|gitea|forgejo)/(?:workflows|actions))/.+\\.ya?ml$/",
-      "/(^|/)action\\.ya?ml$/"
+      "**/{workflow-templates,.github/workflows,.github/actions,.gitea/workflows,.gitea/actions,.forgejo/workflows,.forgejo/actions}/**/*.{yaml,yml}",
+      "**/action.{yaml,yml}"
     ]
   },
   "kubernetes": {
     "managerFilePatterns": [
-      "/(.+)\\.y(a?)ml/"
+      "**/*.{yaml,yml}"
     ]
   },
   "helm-values": {
     "managerFilePatterns": [
-      "/(.+)\\.y(a?)ml/"
+      "**/*.{yaml,yml}"
     ]
   },
   "helmfile": {
     "managerFilePatterns": [
-      "/(.+)\\.y(a?)ml/"
+      "**/*.{yaml,yml}"
     ]
   },
   "helmv3": {
     "managerFilePatterns": [
-      "/(.+)\\.y(a?)ml/"
+      "**/*.{yaml,yml}"
     ]
   },
   "packageRules": [
@@ -148,8 +148,8 @@
         "minor"
       ],
       "matchPackageNames": [
-        "/toolkit.fluxcd.io/",
-        "/fluxcd/"
+        "**/fluxcd/**",
+        "**/*.fluxcd.io/**"
       ]
     },
     {
@@ -372,7 +372,7 @@
       "customType": "regex",
       "description": "Source image tags that Copa patches (images/patched/copa.yaml); the patched copies are not tracked here",
       "managerFilePatterns": [
-        "/^images/patched/copa\\.yaml$/"
+        "images/patched/copa.yaml"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) versioning=(?<versioning>\\S+)\\s+list:\\s+- \"(?<currentValue>[^\"]+)\""
@@ -382,7 +382,7 @@
       "customType": "regex",
       "description": "Image references in env values (the images the KubeVirt and CDI operators start), pinned by tag and digest",
       "managerFilePatterns": [
-        "/^k8s/infra/kubevirt/kustomization\\.yaml$/"
+        "k8s/infra/kubevirt/kustomization.yaml"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+value: (?<depName2>[^\\s:@]+):(?<currentValue>[-a-zA-Z0-9.]+)@(?<currentDigest>sha256:[a-f0-9]+)"
@@ -393,7 +393,7 @@
       "customType": "regex",
       "description": "npm packages the cockpit, usage and jobs pages load from jsDelivr, in their import map or an import (cdn.jsdelivr.net/npm/<package>@<version>/...)",
       "managerFilePatterns": [
-        "/^k8s/apps/claude-system/(cockpit|usage|jobs)/index\\.html$/"
+        "k8s/apps/claude-system/{cockpit,usage,jobs}/index.html"
       ],
       "matchStrings": [
         "https://cdn\\.jsdelivr\\.net/npm/(?<depName>(?:@[^/@\"'\\s]+/)?[^/@\"'\\s]+)@(?<currentValue>[^/\"'\\s]+)/"
@@ -404,7 +404,7 @@
       "customType": "regex",
       "description": "Catch image references with renovate comment",
       "managerFilePatterns": [
-        "/.*\\.ya?ml$/"
+        "**/*.{yaml,yml}"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?<indentation>\\s+)image:\\s+\"?(?<depName2>[^\\s:@\\\"]+)(?::(?<currentValue>[-a-zA-Z0-9.]+))?(?:@(?<currentDigest>sha256:[a-zA-Z0-9]+))?\"?"
@@ -415,7 +415,7 @@
       "customType": "regex",
       "description": "Catch imageName references (CloudNativePG cluster chart) with renovate comment",
       "managerFilePatterns": [
-        "/.*\\.ya?ml$/"
+        "**/*.{yaml,yml}"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?<indentation>\\s+)imageName:\\s+\"?(?<depName2>[^\\s:@\\\"]+)(?::(?<currentValue>[-a-zA-Z0-9.]+))?(?:@(?<currentDigest>sha256:[a-zA-Z0-9]+))?\"?"
@@ -426,7 +426,7 @@
       "customType": "regex",
       "description": "Catch image tags with renovate comment",
       "managerFilePatterns": [
-        "/.*\\.ya?ml$/"
+        "**/*.{yaml,yml}"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?<indentation>\\s+)tag:\\s+\"?(?<currentValue>[-a-zA-Z0-9.]+)?(?:@(?<currentDigest>sha256:[a-zA-Z0-9]+))?\"?"
@@ -437,7 +437,7 @@
       "customType": "regex",
       "description": "Catch version values with renovate comment (Prometheus spec.version, which must not carry a digest)",
       "managerFilePatterns": [
-        "/.*\\.ya?ml$/"
+        "**/*.{yaml,yml}"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?<indentation>\\s+)version:\\s+\"?(?<currentValue>v?[0-9][-a-zA-Z0-9.]*)\"?"
@@ -448,7 +448,7 @@
       "customType": "regex",
       "description": "Pinned upstream release versions in versions.env files",
       "managerFilePatterns": [
-        "/(^|/)versions\\.env$/"
+        "**/versions.env"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[A-Z_]+=(?<currentValue>\\S+)"
@@ -459,7 +459,7 @@
       "customType": "regex",
       "description": "Tool versions in the images/ Dockerfiles: an ARG under a renovate comment (the dockerfile manager only reads FROM lines). The ARGs are bare versions and the download URLs add the v, so a v prefix on the release tag is dropped.",
       "managerFilePatterns": [
-        "/^images/[^/]+/Dockerfile$/"
+        "images/*/Dockerfile"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: extractVersion=(?<extractVersion>\\S+))?\\nARG [A-Z_]+=(?<currentValue>\\S+)"
@@ -470,7 +470,7 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/^.github/.*\\.yaml$/"
+        ".github/**/*.yaml"
       ],
       "matchStrings": [
         "[^\\s\"\\']+:\\s\"?(?<currentValue>.[^\"'\\s]*)\"?\\s+# renovate:\\s*datasource=(?<datasource>[^\\s]+)\\s+depName=(?<depName>[^\\s]+)"
@@ -481,7 +481,7 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/^.github/.*\\.yaml$/"
+        ".github/**/*.yaml"
       ],
       "matchStrings": [
         "[A-Z_]+:\\s\"?(?<currentDigest>[a-f0-9]{40})\"?\\s+# renovate:\\s*depName=(?<depName>\\S+)\\s+branch=(?<currentValue>\\S+)"
