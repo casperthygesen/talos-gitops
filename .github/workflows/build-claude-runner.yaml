@@ -10,6 +10,7 @@ on:
       - .github/workflows/build-claude-runner.yaml
       - .github/workflows/build-release-image.yaml
       - .github/actions/trivy-scan/**
+      - .github/actions/setup-buildx/**
   pull_request:
     branches:
       - main
@@ -18,6 +19,7 @@ on:
       - .github/workflows/build-claude-runner.yaml
       - .github/workflows/build-release-image.yaml
       - .github/actions/trivy-scan/**
+      - .github/actions/setup-buildx/**
   schedule:
     - cron: "41 3 * * 0"
   workflow_dispatch:
