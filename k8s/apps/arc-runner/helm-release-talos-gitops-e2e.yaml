@@ -50,7 +50,7 @@ spec:
         initContainers:
           - name: init-dind-externals
             # renovate: datasource=docker depName=ghcr.io/cthtrifork/talos-gitops/github-actions-runner versioning=semver
-            image: ghcr.io/cthtrifork/talos-gitops/github-actions-runner:2.338.2-20261130.111@sha256:a3ea88ceede0ac6ba6195bd5234a44cb7d44f3d0be93cf75cb61e43046640aa1
+            image: ghcr.io/cthtrifork/talos-gitops/github-actions-runner:2.338.2-20261130.118@sha256:26d72da51d9c93a186f8be5baa2d2806fb916903d0d21bd3c010bb9829a1ff06
             imagePullPolicy: IfNotPresent
             command:
               - "cp"
@@ -116,7 +116,7 @@ spec:
         containers:
           - name: runner
             # renovate: datasource=docker depName=ghcr.io/cthtrifork/talos-gitops/github-actions-runner versioning=semver
-            image: ghcr.io/cthtrifork/talos-gitops/github-actions-runner:2.338.2-20261130.111@sha256:a3ea88ceede0ac6ba6195bd5234a44cb7d44f3d0be93cf75cb61e43046640aa1
+            image: ghcr.io/cthtrifork/talos-gitops/github-actions-runner:2.338.2-20261130.118@sha256:26d72da51d9c93a186f8be5baa2d2806fb916903d0d21bd3c010bb9829a1ff06
             imagePullPolicy: IfNotPresent
             # patches the runner to keep ACTIONS_RESULTS_URL; fails the pod when it cannot
             command:
