@@ -57,30 +57,43 @@ runs:
         path: ${{ github.workspace }}/.cache/trivy
         key: ${{ inputs.db-cache-key }}
         fail-on-cache-miss: true
-    # an empty TRIVY_VEX is ignored
+    # trivy itself, not trivy-action: that action echoes every ignore file into the log and hides the error, which is one FATAL line
+    # inside a step that is marked successful (continue-on-error). Here the error becomes an annotation and a summary entry.
+    # An empty TRIVY_VEX is ignored.
     - name: Scan
       id: scan
       continue-on-error: true
-      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-      with:
-        version: ${{ inputs.version }}
-        skip-setup-trivy: true
-        cache: false
-        scan-type: image
-        image-ref: ${{ inputs.image }}
-        format: json
-        output: ${{ inputs.output }}
-        scanners: vuln
-        severity: ${{ inputs.severity }}
-        trivyignores: ${{ inputs.trivyignores }}
-        ignore-policy: ${{ inputs.ignore-policy }}
-        ignore-unfixed: false
-        hide-progress: true
-        trivy-config: ${{ runner.environment == 'self-hosted' && '.github/trivy-zot.yaml' || '' }}
+      shell: bash
       env:
+        IMAGE: ${{ inputs.image }}
+        TRIVY_CACHE_DIR: ${{ github.workspace }}/.cache/trivy
+        TRIVY_FORMAT: json
+        TRIVY_OUTPUT: ${{ inputs.output }}
+        TRIVY_SCANNERS: vuln
+        TRIVY_SEVERITY: ${{ inputs.severity }}
+        TRIVY_IGNOREFILE: ${{ inputs.trivyignores }}
+        TRIVY_IGNORE_POLICY: ${{ inputs.ignore-policy }}
+        TRIVY_IGNORE_UNFIXED: "false"
+        TRIVY_NO_PROGRESS: "true"
+        TRIVY_CONFIG: ${{ runner.environment == 'self-hosted' && '.github/trivy-zot.yaml' || '' }}
         TRIVY_VEX: ${{ inputs.vex }}
         TRIVY_SHOW_SUPPRESSED: ${{ inputs.vex != '' }}
         TRIVY_IMAGE_SRC: ${{ runner.environment == 'self-hosted' && 'remote' || 'docker,containerd,podman,remote' }}
+      run: |
+        # empty values would override trivy's defaults
+        for v in TRIVY_SEVERITY TRIVY_IGNOREFILE TRIVY_IGNORE_POLICY TRIVY_CONFIG TRIVY_VEX; do
+          [ -n "${!v}" ] || unset "${v}"
+        done
+        log="$(mktemp)"
+        echo "Scanning ${IMAGE}"
+        if trivy image "${IMAGE}" 2>&1 | tee "${log}"; then
+          exit 0
+        fi
+        # the last FATAL line, without its timestamp, level and prefix
+        reason="$(grep -E '(FATAL|ERROR)' "${log}" | tail -n 1 | sed -E 's/^.*(FATAL|ERROR)[[:space:]]+(Fatal error[[:space:]]+)?//' | cut -c1-1000)"
+        echo "::error title=Trivy scan failed::${IMAGE}: ${reason:-see the log above}"
+        { echo "### ❌ Trivy scan failed"; echo; echo "\`${IMAGE}\`"; echo; echo '```'; echo "${reason:-see the job log}"; echo '```'; } >> "${GITHUB_STEP_SUMMARY}"
+        exit 1
     # the JSON report is not readable in the log: print a one-line summary and the findings as a table, folded away
     - name: Log the findings
       if: always() && steps.scan.outcome != 'skipped'
