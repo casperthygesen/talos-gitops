@@ -348,6 +348,17 @@
   "customManagers": [
     {
       "customType": "regex",
+      "description": "The BuildKit image the buildx driver pulls through zot: the digest is pinned (zot serves the cached copy), the tag only names the stream",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/.+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "(?<depName>moby/buildkit):(?<currentValue>buildx-stable-\\d+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
       "description": "Source image tags that Copa patches (images/patched/copa.yaml); the patched copies are not tracked here",
       "managerFilePatterns": [
         "/^images/patched/copa\\.yaml$/"

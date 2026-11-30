@@ -101,7 +101,7 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
           # the BuildKit image through zot on the private runner (Docker Hub is not reachable)
-          driver-opts: ${{ runner.environment == 'self-hosted' && 'image=zot.registry-system.svc.cluster.local:5000/docker-hub-cache/moby/buildkit:buildx-stable-1' || '' }}
+          driver-opts: ${{ runner.environment == 'self-hosted' && 'image=zot.registry-system.svc.cluster.local:5000/docker-hub-cache/moby/buildkit:buildx-stable-1@sha256:baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c' || '' }}
           # base images through the zot caches
           buildkitd-config: ${{ runner.environment == 'self-hosted' && '.github/buildkitd-zot.toml' || '' }}
 
