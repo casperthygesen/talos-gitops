@@ -1,4 +1,4 @@
-# PR comment from the Trivy reports of the new and the old image; {} stands in for a missing report (a real one has SchemaVersion).
+# PR comment from the Trivy reports of the new and the old image; {} stands in for a missing old report (a failed scan fails the job before this runs).
 # jq -r --arg new_ref <ref> --arg old_ref <ref|""> --arg run_url <url> [--arg old_size <bytes> --arg new_size <bytes>] --slurpfile o old.json -f scan-comment.jq new.json
 def sev_rank: {CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3}[.] // 4;
 def icon: {CRITICAL: "🟥", HIGH: "🟧", MEDIUM: "🟨", LOW: "🟦"}[.] // "⬜";
@@ -27,7 +27,6 @@ def arrow(o; n): if n > o then "⬆️" elif n < o then "⬇️" else "➖" end;
 | [$old[] | select(key as $k | $newkeys | index($k) | not)] as $fixed
 | "### `\(if $old_ref != "" then $old_ref else "new image" end)` → `\($new_ref)`",
   "",
-  (if (has("SchemaVersion") | not) then "❌ The scan of the new image failed, so there is nothing to compare. The reason (often a registry rate limit) is in the [job log](\($run_url)); re-run the job." else
     ("| Severity | Old | New | Fixable | |", "|---|---:|---:|---:|---|"),
     (("CRITICAL", "HIGH") as $s
      | "| \($s | icon) \($s) | \(if $hasold then count($old; $s) else "–" end) | \(count($new; $s)) | \(fixable($new; $s)) | \(if $hasold then arrow(count($old; $s); count($new; $s)) else "" end) |"),
@@ -36,4 +35,3 @@ def arrow(o; n): if n > o then "⬆️" elif n < o then "⬇️" else "➖" end;
     (if $hasold and ($added | length) > 0 then "**🆕 New: \($added | length)**", "", table($added; 10), "" else empty end),
     (if $hasold and ($fixed | length) > 0 then "<details><summary>✅ Fixed: \($fixed | length)</summary>", "", table($fixed; 10), "", "</details>", "" else empty end),
     (if ($new | length) == 0 then "No CRITICAL or HIGH vulnerabilities. 🎉", "" else empty end)
-  end)
