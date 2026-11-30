@@ -309,6 +309,12 @@ jobs:
         with:
           name: govulncheck-${{ inputs.name }}
           path: govulncheck
+      - name: Fail if a scan failed
+        # findings never fail the job; a scan that could not run does, before any comment is written, the old image's included (usually transient: re-run)
+        if: steps.new.outputs.outcome == 'failure' || steps.old.outputs.outcome == 'failure'
+        run: |
+          echo "::error::A Trivy scan failed (see the scan steps above); re-run the job"
+          exit 1
       - name: Write the comment
         env:
           NEW_REF: ${{ env.IMAGE }}@${{ needs.build.outputs.digest }}
@@ -343,9 +349,3 @@ jobs:
           comment: out/comment.md
           report: out/*.trivy.json
           header: scan-images ${{ inputs.name }}
-      - name: Fail if a scan failed
-        # findings never fail the job; a scan that could not run does, the old image's included (usually transient: re-run)
-        if: steps.new.outputs.outcome == 'failure' || steps.old.outputs.outcome == 'failure'
-        run: |
-          echo "::error::A Trivy scan failed (see the scan steps above); re-run the job"
-          exit 1
