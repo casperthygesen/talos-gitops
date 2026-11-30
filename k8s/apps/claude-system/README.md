@@ -23,7 +23,7 @@ claude.ai/code. No admin settings or environment key are needed. Docs: <https://
 | `vm-upgrade/` | "Update VMs" buttons (claude-vm and homeserver): `deployment.yaml`, `service.yaml`, and `podmonitor.yaml`; `redpanda-connect.yaml` (a flag per VM, two listeners), `index.html` (the page) |
 | `cockpit/` | The cockpit status page (below): `deployment.yaml`, `service.yaml`, `podmonitor.yaml` and `rbac.yaml`; `redpanda-connect.yaml` (one read-only status call, a branch per source), `index.html` (the page) |
 | `urlshare/` | Approval-gated URL sharing: `deployment.yaml`, `service.yaml`, and `podmonitor.yaml`; `redpanda-connect.yaml` (requests, fetch, TTL, clear cache), `index.html` (the approval page) |
-| `pvc.yaml` | `claude-home-lvm` (10Gi) holds the login (`/home/claude`); delete it to sign out. `claude-workspace-lvm` (50Gi) is `/workspace`. `claude-urlshare-cache` (1Gi, `lvm-bulk`) holds the `claude-urlshare` request index and stored pages |
+| `pvc.yaml` | `claude-home-lvm` (10Gi) holds the login (`/home/claude`); delete it to sign out. `claude-workspace-lvm` (50Gi) is `/workspace`. `claude-urlshare-cache-jfs` (1Gi, JuiceFS, ReadWriteMany) holds the `claude-urlshare` request index and stored pages |
 | `../../../images/claude-runner/` | Image: Anthropic publishes none, so this wraps the `claude` binary (checksum verified) plus `kubectl`, `gh`, `crane`, `talosctl`, `omnictl`, the Flux MCP server and a git credential helper |
 
 ## 1. Build the image
@@ -371,7 +371,7 @@ flowchart LR
     subgraph POD["Pod claude-urlshare (Redpanda Connect)"]
         API[":8081 api<br/>only records a request"]
         UI[":8080 page"]
-        MEM[("PVC claude-urlshare-cache, 24 h TTL<br/>index + body per id")]
+        MEM[("PVC claude-urlshare-cache-jfs, 24 h TTL<br/>index + body per id")]
         FETCH["fetch once<br/>10 s, html or text, 2 MiB"]
     end
     API -->|"new URL: pending, not fetched"| MEM
@@ -391,7 +391,7 @@ A request is `pending` until you decide, then `approved`, `failed` (approve agai
 | `:8080` page | Omni service exposer, `Service/claude-urlshare` (port 50096, behind Omni login) | `GET /` the page, `GET /api/v1/requests`, `POST /api/v1/requests/<id>/approve\|reject`, `POST /api/v1/cache/clear` (deletes every stored page and the request list; both POSTs need `X-Requested-With: urlshare-approval`) |
 
 - **Flow:** an unknown URL becomes `pending` and is not fetched. Approving fetches it (10 s timeout, redirects followed) and stores the HTML or plain
-  text. Requests, decisions and pages live 24 h on the 1Gi `lvm-bulk` `claude-urlshare-cache` PVC (`pvc.yaml`, at most 100 requests), so they survive a restart.
+  text. Requests, decisions and pages live 24 h on the 1Gi JuiceFS (ReadWriteMany) `claude-urlshare-cache-jfs` PVC (`pvc.yaml`, at most 100 requests), so they survive a restart.
   The file cache has no expiry of its own: the app deletes the page of each expired request, and a page whose request is no longer in the list
   (a crash between the two writes) is not cleaned up. Delete the PVC to wipe everything.
 - **Where it can fetch from** is decided by `CiliumNetworkPolicy/claude-urlshare`, not by the app (Redpanda Connect cannot inspect the address it

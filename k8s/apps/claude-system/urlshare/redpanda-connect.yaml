@@ -1,5 +1,5 @@
 ---
-# State is on the claude-urlshare-cache PVC (/data), so it survives a restart. The file cache has no expiry: the 24h TTL is the `expires_at`
+# State is on the claude-urlshare-cache-jfs PVC (/data), so it survives a restart. The file cache has no expiry: the 24h TTL is the `expires_at`
 # of each request, and load_entry deletes the stored page of every expired one. "Clear cache" deletes them all.
 # Reachable destinations are enforced by the CiliumNetworkPolicy: Connect cannot check the address.
 # The 2 MiB limit is checked after the download; the memory limit and 10s timeout bound larger pages.

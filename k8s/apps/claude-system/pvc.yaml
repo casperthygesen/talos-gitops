@@ -1,6 +1,6 @@
 # claude-home-lvm holds the Claude login (~/.claude) for the claude-rc Deployment. Delete it to sign out.
 # claude-workspace-lvm is /workspace (clones, scratch). The -lvm suffix stays because a PVC cannot be renamed.
-# claude-urlshare-cache holds the claude-urlshare request index and stored pages (the "Clear cache" button empties it).
+# claude-urlshare-cache-jfs holds the claude-urlshare request index and stored pages (the "Clear cache" button empties it). JuiceFS, ReadWriteMany; replaces the RWO lvm-bulk claude-urlshare-cache (data dropped).
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -31,12 +31,12 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: claude-urlshare-cache
+  name: claude-urlshare-cache-jfs
   namespace: claude-system
 spec:
   accessModes:
-    - ReadWriteOnce
-  storageClassName: lvm-bulk
+    - ReadWriteMany
+  storageClassName: juicefs
   resources:
     requests:
       storage: 1Gi

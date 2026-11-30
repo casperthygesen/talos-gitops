@@ -8,7 +8,7 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate # the PVC is ReadWriteOnce
+    type: Recreate # one writer at a time on the file cache, even though the PVC is ReadWriteMany
   selector:
     matchLabels:
       app: claude-urlshare
@@ -79,7 +79,7 @@ spec:
           emptyDir: {}
         - name: cache
           persistentVolumeClaim:
-            claimName: claude-urlshare-cache
+            claimName: claude-urlshare-cache-jfs
         - name: config
           configMap:
             name: claude-urlshare-connect-config
