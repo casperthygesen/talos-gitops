@@ -2,6 +2,8 @@
 # that is missing and never resizes one, and its volumeClaimTemplates are immutable: so the sizes live here. To grow a
 # volume, edit the size below (the storage class expands it online) and raise layout.capacity in helm-release.yaml.
 # prune disabled: removing a claim from Git must not delete the data.
+# The data claims carry a temporary Flux force annotation for the hard switch to lvm-fast: they are deleted and recreated empty
+# (all three at once), so the buckets are lost. Remove the annotation in a follow-up, or the next immutable-field change wipes them again.
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -13,6 +15,7 @@ metadata:
     app.kubernetes.io/instance: garage
     app.kubernetes.io/component: garage
   annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled # TEMPORARY: recreates the claim on the lvm-bulk -> lvm-fast switch; remove after it has rolled out
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   accessModes:
@@ -33,6 +36,7 @@ metadata:
     app.kubernetes.io/instance: garage
     app.kubernetes.io/component: garage
   annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled # TEMPORARY: recreates the claim on the lvm-bulk -> lvm-fast switch; remove after it has rolled out
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   accessModes:
@@ -53,6 +57,7 @@ metadata:
     app.kubernetes.io/instance: garage
     app.kubernetes.io/component: garage
   annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled # TEMPORARY: recreates the claim on the lvm-bulk -> lvm-fast switch; remove after it has rolled out
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   accessModes:
