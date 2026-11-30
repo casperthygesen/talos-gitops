@@ -10,6 +10,9 @@ inputs:
   version:
     description: Trivy version
     required: true
+  db-cache-key:
+    description: The cache-key output of update-trivy-db.yaml, the database entry to restore (not needed with skip-setup)
+    default: ""
   skip-setup:
     description: Trivy and its database are already set up by an earlier scan in the job
     default: "false"
@@ -43,6 +46,17 @@ runs:
       uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
       with:
         install_args: "aqua:aquasecurity/trivy"
+        # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+        cache: ${{ runner.environment != 'self-hosted' }}
+    # restore only: trivy-action would save an entry of its own from every job when the key is not today's. The key is the one
+    # update-trivy-db.yaml found or saved; a miss fails the step, a scan without a database could not run.
+    - name: Restore the Trivy database
+      if: inputs.skip-setup != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ github.workspace }}/.cache/trivy
+        key: ${{ inputs.db-cache-key }}
+        fail-on-cache-miss: true
     # an empty TRIVY_VEX is ignored
     - name: Scan
       id: scan
@@ -51,7 +65,7 @@ runs:
       with:
         version: ${{ inputs.version }}
         skip-setup-trivy: true
-        cache: ${{ inputs.skip-setup != 'true' }}
+        cache: false
         scan-type: image
         image-ref: ${{ inputs.image }}
         format: json
