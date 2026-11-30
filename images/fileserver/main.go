@@ -1,6 +1,6 @@
-// fileserver: a small file server in three modes, one container each in the same pod (see README.md).
+// fileserver: a small file server on an S3 bucket in three modes, one container each in the same pod (see README.md).
 //
-//	--mode=public  GET /<name> from the public directory, read-only mount
+//	--mode=public  GET /<name> from the public/ prefix of the bucket, read-only
 //	--mode=admin   admin page and JSON API, reached through the Omni service exposer
 //	--mode=upload  PUT /v1/files/<name> for CI, authenticated with a bearer token from a mounted Secret
 //
@@ -48,29 +48,33 @@ func main() {
 	mode := flag.String("mode", "", "public, admin or upload")
 	flag.Parse()
 
-	dataDir := env("DATA_DIR", "/data")
 	maxBytes := envInt("MAX_FILE_BYTES", 8<<30)
-	minFree := envInt("MIN_FREE_BYTES", 256<<20)
+	cfg := s3Config{
+		Endpoint:  os.Getenv("S3_ENDPOINT"),
+		Region:    env("S3_REGION", "garage"),
+		Bucket:    os.Getenv("S3_BUCKET"),
+		AccessKey: os.Getenv("S3_ACCESS_KEY_ID"),
+		SecretKey: os.Getenv("S3_SECRET_ACCESS_KEY"),
+	}
 	healthAddr := env("HEALTH_ADDR", ":9102")
 
 	var handler http.Handler
 	var addr string
 	switch *mode {
 	case "public":
-		// the public container mounts only public/, read-only
-		root, err := os.OpenRoot(env("PUBLIC_DIR", dataDir+"/public"))
+		s, err := NewStore(cfg)
 		fatal(err)
-		handler, addr = publicHandler(root), env("LISTEN_ADDR", ":8080")
+		handler, addr = publicHandler(s), env("LISTEN_ADDR", ":8080")
 	case "admin":
-		s, err := NewStore(dataDir, uint64(minFree))
+		s, err := NewStore(cfg)
 		fatal(err)
 		a := tokenAuth()
 		m.addCollector(storeCollector(s))
 		m.addCollector(tokenCollector(a))
-		cfg := adminConfig{PublicURL: strings.TrimRight(os.Getenv("PUBLIC_URL"), "/"), UploadURL: strings.TrimRight(os.Getenv("UPLOAD_URL"), "/")}
-		handler, addr = adminHandler(s, a, maxBytes, cfg), env("LISTEN_ADDR", ":8081")
+		acfg := adminConfig{PublicURL: strings.TrimRight(os.Getenv("PUBLIC_URL"), "/"), UploadURL: strings.TrimRight(os.Getenv("UPLOAD_URL"), "/"), QuotaBytes: envInt("QUOTA_BYTES", 0)}
+		handler, addr = adminHandler(s, a, maxBytes, acfg), env("LISTEN_ADDR", ":8081")
 	case "upload":
-		s, err := NewStore(dataDir, uint64(minFree))
+		s, err := NewStore(cfg)
 		fatal(err)
 		a := tokenAuth()
 		m.addCollector(storeCollector(s))

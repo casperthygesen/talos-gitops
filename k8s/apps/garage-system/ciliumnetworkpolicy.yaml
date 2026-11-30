@@ -41,6 +41,15 @@ spec:
         - ports:
             - port: "3900"
               protocol: TCP
+    # fileserver: every file, under public/ and private/
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: fileserver-system
+            app: fileserver
+      toPorts:
+        - ports:
+            - port: "3900"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:
