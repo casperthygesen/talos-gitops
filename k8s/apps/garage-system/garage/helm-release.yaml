@@ -9,9 +9,9 @@ metadata:
   # Retry trigger: Flux acts once per new value. requestedAt reconciles now, resetAt clears the failure count, forceAt forces
   # a Helm upgrade even if the release looks unchanged. Set all three to the current UTC time to retry a stuck release.
   annotations:
-    reconcile.fluxcd.io/requestedAt: "2026-11-30T21:49:00Z"
-    reconcile.fluxcd.io/resetAt: "2026-11-30T21:49:00Z"
-    reconcile.fluxcd.io/forceAt: "2026-11-30T21:49:00Z"
+    reconcile.fluxcd.io/requestedAt: "2026-11-30T21:57:53Z"
+    reconcile.fluxcd.io/resetAt: "2026-11-30T21:57:53Z"
+    reconcile.fluxcd.io/forceAt: "2026-11-30T21:57:53Z"
 spec:
   interval: 30m
   releaseName: garage
@@ -20,12 +20,20 @@ spec:
   chartRef:
     kind: OCIRepository
     name: garage
+  # -1 retries forever: a release that fails while a pod waits for a node or a volume keeps retrying instead of sticking in
+  # failed once the retries are used up. The claims are in pvc.yaml, so an uninstall keeps the data.
   install:
+    # take over a half-installed release left by an earlier failed attempt
+    replace: true
     remediation:
-      retries: 3
+      retries: -1
   upgrade:
+    # recreate resources whose fields are immutable (the StatefulSet's volumeClaimTemplates changed from lvm-bulk to lvm-fast)
+    force: true
+    cleanupOnFail: true
     remediation:
-      retries: 3
+      retries: -1
+      remediateLastFailure: true
   # https://github.com/datahub-local/garage-helm/blob/main/charts/garage/values.yaml
   values:
     deployment:

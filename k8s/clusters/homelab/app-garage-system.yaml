@@ -11,6 +11,8 @@ spec:
   interval: 30m
   retryInterval: 2m
   prune: true
+  # recreate objects whose immutable fields changed (the lvm-bulk -> lvm-fast switch), instead of failing the whole apply
+  force: true
   decryption:
     provider: sops
     secretRef:
