@@ -73,7 +73,7 @@ spec:
               readOnly: true
         - name: exporter
           # renovate: datasource=docker depName=ghcr.io/cthtrifork/talos-gitops/mosquitto-exporter versioning=semver
-          image: ghcr.io/cthtrifork/talos-gitops/mosquitto-exporter:0.0.0-20261129.10@sha256:ea33a485aeea4f38989d756f3c62a6542e3f5951317ab926b6f18c8a996604d0
+          image: ghcr.io/cthtrifork/talos-gitops/mosquitto-exporter:0.0.0-20261130.12@sha256:f79d6e0f9603fc1887ff6efd7beb6a72b86dc0e129dffc936cf4e487a0e6f10e
           env:
             - name: BROKER_ENDPOINT
               value: ssl://127.0.0.1:8883 # the server certificate carries 127.0.0.1
