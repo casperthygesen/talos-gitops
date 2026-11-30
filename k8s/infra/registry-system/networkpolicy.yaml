@@ -52,16 +52,6 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
-    # ICMP from the nodes; the type is unconfirmed (Hubble's drop metric has none). Frag-needed is allowed by Cilium anyway.
-    - fromEntities:
-        - host
-        - remote-node
-      icmps:
-        - fields:
-            - type: EchoRequest
-              family: IPv4
-            - type: DestinationUnreachable
-              family: IPv4
     - fromEndpoints:
         - matchLabels:
             # use zot as cache when pulling images and charts
