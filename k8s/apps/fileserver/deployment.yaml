@@ -37,7 +37,7 @@ spec:
       containers:
         - name: admin
           # renovate: datasource=docker depName=ghcr.io/cthtrifork/talos-gitops/fileserver versioning=semver
-          image: ghcr.io/cthtrifork/talos-gitops/fileserver:0.0.0-20261130.97@sha256:8d8b41f9fbfe0a714b362354da1379382d420139d89c7609a32d976f0f33c267
+          image: ghcr.io/cthtrifork/talos-gitops/fileserver:0.0.0-20261130.100@sha256:a050a34741315e94526038f22bce8e70505b6642c01212152d3aeb63fb930ce4
           args:
             - "--mode=admin"
           env:
@@ -89,7 +89,7 @@ spec:
 
         - name: upload
           # renovate: datasource=docker depName=ghcr.io/cthtrifork/talos-gitops/fileserver versioning=semver
-          image: ghcr.io/cthtrifork/talos-gitops/fileserver:0.0.0-20261130.97@sha256:8d8b41f9fbfe0a714b362354da1379382d420139d89c7609a32d976f0f33c267
+          image: ghcr.io/cthtrifork/talos-gitops/fileserver:0.0.0-20261130.100@sha256:a050a34741315e94526038f22bce8e70505b6642c01212152d3aeb63fb930ce4
           args:
             - "--mode=upload"
           env:
