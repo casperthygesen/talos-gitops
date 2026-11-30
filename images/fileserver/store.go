@@ -7,16 +7,19 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"hash"
 	"io"
 	"io/fs"
-	"log/slog"
 	"net/http"
+	"net/url"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/minio/minio-go/v7"
 )
 
 // Visibility is the key prefix (public/ or private/) a file lives under. There is no other metadata.
@@ -66,37 +69,96 @@ type Entry struct {
 	Modified   time.Time  `json:"modified"`
 }
 
-// Tunables, package variables so tests can use tiny sizes.
+// partSize is the multipart part size of uploads. minio-go buffers exactly one part in memory (it uploads parts one after the
+// other from a single buffer), so this is the peak memory of an upload. The S3 minimum is 5 MiB; a package var so tests can use that.
+var partSize = uint64(16 << 20)
+
+// copyPartSize is the part size minio-go uses for server-side copies above maxSingleCopy (UploadPartCopy); package vars for tests.
 var (
-	partSize      = 16 << 20       // upload part buffered in memory; never more than one per upload (S3 minimum is 5 MiB except the last part)
-	copyThreshold = int64(5 << 30) // CopyObject limit; larger objects are copied with UploadPartCopy
-	copyPartSize  = int64(256 << 20)
+	copyPartSize  = uint64(1 << 30)
+	maxSingleCopy = int64(5 << 30)
 )
 
 // Store keeps files in an S3 bucket as public/<name> and private/<name>.
 type Store struct {
-	c  *s3Client
-	mu sync.Mutex // serialises the clash check and the write or move, not the data transfer
+	c      *minio.Client
+	bucket string
+	mu     sync.Mutex // serialises the clash checks and the move, not the data transfer
 }
 
 // NewStore only validates the configuration; it does not talk to the bucket, so a briefly unreachable S3 does not stop the start.
 func NewStore(cfg s3Config) (*Store, error) {
-	c, err := newS3Client(cfg)
+	c, err := newMinio(cfg)
 	if err != nil {
 		return nil, err
 	}
-	return &Store{c: c}, nil
+	return &Store{c: c, bucket: cfg.Bucket}, nil
 }
 
 func objKey(v Visibility, name string) string { return string(v) + "/" + name }
 
+func isNoSuchKey(err error) bool {
+	r := minio.ToErrorResponse(err)
+	return r.StatusCode == http.StatusNotFound || r.Code == minio.NoSuchKey
+}
+
+// stat returns the size of the object, or ok=false when it does not exist.
+func (s *Store) stat(v Visibility, name string) (size int64, ok bool, err error) {
+	ctx, cancel := context.WithTimeout(context.Background(), shortTimeout)
+	defer cancel()
+	info, err := s.c.StatObject(ctx, s.bucket, objKey(v, name), minio.StatObjectOptions{})
+	if err != nil {
+		if isNoSuchKey(err) {
+			return 0, false, nil
+		}
+		return 0, false, err
+	}
+	return info.Size, true, nil
+}
+
 func (s *Store) exists(v Visibility, name string) (bool, error) {
-	_, ok, err := s.c.head(objKey(v, name))
+	_, ok, err := s.stat(v, name)
 	return ok, err
 }
 
-// Put streams r to S3 and returns the stored size. Bodies up to one part are a single PutObject; larger ones are a multipart
-// upload that becomes visible only at CompleteMultipartUpload, and is aborted on any error. wantSum is an optional hex SHA-256 of the body.
+const (
+	shortTimeout = 2 * time.Minute
+	copyTimeout  = 30 * time.Minute
+)
+
+// checkedReader hashes the body, enforces the size limit and, at the end of the body, runs verify. A reader error makes minio-go
+// abort the multipart upload; returning an error instead of io.EOF is what stops it from completing, so a rejected body never
+// becomes visible.
+type checkedReader struct {
+	r      io.Reader
+	h      hash.Hash
+	max    int64
+	n      int64
+	want   []byte
+	verify func() error // called once, at EOF, before the upload is completed
+}
+
+func (c *checkedReader) Read(p []byte) (int, error) {
+	n, err := c.r.Read(p)
+	c.n += int64(n)
+	c.h.Write(p[:n])
+	if c.n > c.max {
+		return n, ErrTooLarge
+	}
+	if errors.Is(err, io.EOF) {
+		if c.want != nil && !bytes.Equal(c.h.Sum(nil), c.want) {
+			return n, ErrChecksum
+		}
+		if verr := c.verify(); verr != nil {
+			return n, verr
+		}
+	}
+	return n, err
+}
+
+// Put streams r to S3 with a multipart upload of partSize parts (one buffered at a time) and returns the stored size. The object
+// appears only when the SDK completes the upload at the end of the body; any error, a too large body or a checksum mismatch makes
+// it abort the upload instead. wantSum is an optional hex SHA-256 of the body.
 func (s *Store) Put(name string, vis Visibility, r io.Reader, max, sizeHint int64, wantSum string) (int64, error) {
 	if !validName(name) || !vis.valid() {
 		return 0, ErrBadName
@@ -116,117 +178,85 @@ func (s *Store) Put(name string, vis Visibility, r io.Reader, max, sizeHint int6
 	} else if clash {
 		return 0, ErrClash
 	}
-
-	key := objKey(vis, name)
-	lr := io.LimitReader(r, max+1)
-	h := sha256.New()
-	buf := make([]byte, partSize)
-	var (
-		total    int64
-		uploadID string
-		parts    []s3Part
-		n        int
-	)
-	abort := func() {
-		if uploadID != "" {
-			if err := s.c.abort(key, uploadID); err != nil {
-				slog.Warn("abort multipart upload failed", "key", key, "err", err)
-			}
+	cr := &checkedReader{r: r, h: sha256.New(), max: max, want: want}
+	// the last look at the other visibility, just before the SDK completes the upload
+	cr.verify = func() error {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if clash, err := s.exists(vis.other(), name); err != nil {
+			return err
+		} else if clash {
+			return ErrClash
 		}
+		return nil
 	}
-	for {
-		var err error
-		n, err = io.ReadFull(lr, buf)
-		last := errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF)
-		if err != nil && !last {
-			abort()
-			return 0, err
-		}
-		total += int64(n)
-		h.Write(buf[:n])
-		if total > max {
-			abort()
-			return 0, ErrTooLarge
-		}
-		if last && uploadID == "" {
-			break // fits in one part
-		}
-		if n > 0 {
-			if uploadID == "" {
-				if uploadID, err = s.c.createMultipart(key); err != nil {
-					return 0, err
-				}
-			}
-			etag, err := s.c.uploadPart(key, uploadID, len(parts)+1, buf[:n])
-			if err != nil {
-				abort()
-				return 0, err
-			}
-			parts = append(parts, s3Part{PartNumber: len(parts) + 1, ETag: etag})
-		}
-		if last {
-			break
-		}
-	}
-	sum := h.Sum(nil)
-	if want != nil && !bytes.Equal(sum, want) {
-		abort()
-		return 0, ErrChecksum
-	}
-
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if clash, err := s.exists(vis.other(), name); err != nil || clash {
-		abort()
-		if err != nil {
-			return 0, err
-		}
-		return 0, ErrClash
-	}
-	if uploadID == "" {
-		if err := s.c.put(key, buf[:n], hex.EncodeToString(sum)); err != nil {
-			return 0, err
-		}
-		return total, nil
-	}
-	if err := s.c.complete(key, uploadID, parts); err != nil {
-		abort()
+	// Size -1: the SDK streams from a single partSize buffer. No ctx timeout: the upload is bounded by the client's connection.
+	// DisableContentSha256: parts are sent as UNSIGNED-PAYLOAD (not aws-chunked), the body is checked by our own SHA-256.
+	_, err := s.c.PutObject(context.Background(), s.bucket, objKey(vis, name), cr, -1, minio.PutObjectOptions{
+		PartSize:             partSize,
+		NumThreads:           1,
+		DisableContentSha256: true,
+		ContentType:          "application/octet-stream",
+	})
+	if err != nil {
+		// our own sentinel errors come back as they are; anything else is an S3 or network error
 		return 0, err
 	}
-	return total, nil
+	return cr.n, nil
 }
 
-// Open starts a GET (or HEAD) of the object with the client's Range and conditional headers. The caller closes the body.
-// The response status is 200, 206, 304 or 416; a missing object is ErrNotFound.
+// Open starts a GET (or HEAD) of the object with the client's Range and conditional headers, through a presigned URL so that
+// the status (200, 206, 304, 416) and the headers are S3's own. The caller closes the body. A missing object is ErrNotFound.
 func (s *Store) Open(ctx context.Context, method string, vis Visibility, name string, in http.Header) (*http.Response, error) {
 	if !validName(name) || !vis.valid() {
 		return nil, ErrNotFound
 	}
-	h := http.Header{}
-	for _, k := range []string{"Range", "If-Range", "If-Match", "If-None-Match", "If-Modified-Since", "If-Unmodified-Since"} {
-		if v := in.Get(k); v != "" {
-			h.Set(k, v)
-		}
+	var u *url.URL
+	var err error
+	if method == http.MethodHead {
+		u, err = s.c.PresignedHeadObject(ctx, s.bucket, objKey(vis, name), time.Minute, nil)
+	} else {
+		method = http.MethodGet
+		u, err = s.c.PresignedGetObject(ctx, s.bucket, objKey(vis, name), time.Minute, nil)
 	}
-	resp, err := s.c.get(ctx, method, objKey(vis, name), h)
 	if err != nil {
-		if isS3NotFound(err) {
-			return nil, ErrNotFound
-		}
 		return nil, err
 	}
-	return resp, nil
+	req, err := http.NewRequestWithContext(ctx, method, u.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+	for _, k := range []string{"Range", "If-Range", "If-Match", "If-None-Match", "If-Modified-Since", "If-Unmodified-Since"} {
+		if v := in.Get(k); v != "" {
+			req.Header.Set(k, v)
+		}
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	switch resp.StatusCode {
+	case http.StatusOK, http.StatusPartialContent, http.StatusNotModified, http.StatusRequestedRangeNotSatisfiable, http.StatusPreconditionFailed:
+		return resp, nil
+	case http.StatusNotFound:
+		resp.Body.Close()
+		return nil, ErrNotFound
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<10))
+	return nil, fmt.Errorf("s3: status %d: %s", resp.StatusCode, b)
 }
 
 func (s *Store) List() ([]Entry, error) {
 	var out []Entry
+	ctx, cancel := context.WithTimeout(context.Background(), shortTimeout)
+	defer cancel()
 	for _, v := range []Visibility{Public, Private} {
 		prefix := string(v) + "/"
-		objs, err := s.c.list(prefix)
-		if err != nil {
-			return nil, err
-		}
-		for _, o := range objs {
+		for o := range s.c.ListObjects(ctx, s.bucket, minio.ListObjectsOptions{Prefix: prefix, Recursive: true}) {
+			if o.Err != nil {
+				return nil, o.Err
+			}
 			name := strings.TrimPrefix(o.Key, prefix)
 			if !validName(name) {
 				continue
@@ -254,7 +284,10 @@ func (s *Store) Delete(name string) error {
 		if !ok {
 			continue
 		}
-		if err := s.c.delete(objKey(v, name)); err != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), shortTimeout)
+		err = s.c.RemoveObject(ctx, s.bucket, objKey(v, name), minio.RemoveObjectOptions{})
+		cancel()
+		if err != nil {
 			return err
 		}
 		found = true
@@ -265,7 +298,8 @@ func (s *Store) Delete(name string) error {
 	return nil
 }
 
-// Move changes a file's visibility with a server-side copy, then deletes the source.
+// Move changes a file's visibility with a server-side copy, then deletes the source. CopyObject handles up to 5 GiB; minio-go's
+// CopyObject does not split, so larger objects go through ComposeObject, which copies in copyPartSize ranges (UploadPartCopy).
 func (s *Store) Move(name string, to Visibility) error {
 	if !validName(name) || !to.valid() {
 		return ErrBadName
@@ -277,44 +311,27 @@ func (s *Store) Move(name string, to Visibility) error {
 	} else if ok {
 		return nil
 	}
-	src, dst := objKey(to.other(), name), objKey(to, name)
-	size, ok, err := s.c.head(src)
+	size, ok, err := s.stat(to.other(), name)
 	if err != nil {
 		return err
 	}
 	if !ok {
 		return ErrNotFound
 	}
-	if err := s.copyObject(src, dst, size); err != nil {
-		return fmt.Errorf("move: %w", err)
+	ctx, cancel := context.WithTimeout(context.Background(), copyTimeout)
+	defer cancel()
+	src := minio.CopySrcOptions{Bucket: s.bucket, Object: objKey(to.other(), name)}
+	dst := minio.CopyDestOptions{Bucket: s.bucket, Object: objKey(to, name), PartSize: copyPartSize}
+	if size <= maxSingleCopy {
+		_, err = s.c.CopyObject(ctx, dst, src)
+	} else {
+		_, err = s.c.ComposeObject(ctx, dst, src) // multipart server-side copy
 	}
-	if err := s.c.delete(src); err != nil {
-		return fmt.Errorf("move: %w", err)
-	}
-	return nil
-}
-
-func (s *Store) copyObject(src, dst string, size int64) error {
-	if size <= copyThreshold {
-		return s.c.copy(src, dst)
-	}
-	id, err := s.c.createMultipart(dst)
 	if err != nil {
-		return err
+		return fmt.Errorf("move: %w", err)
 	}
-	var parts []s3Part
-	for off := int64(0); off < size; off += copyPartSize {
-		last := min(off+copyPartSize, size) - 1
-		etag, err := s.c.uploadPartCopy(dst, id, len(parts)+1, src, off, last)
-		if err != nil {
-			_ = s.c.abort(dst, id)
-			return err
-		}
-		parts = append(parts, s3Part{PartNumber: len(parts) + 1, ETag: etag})
-	}
-	if err := s.c.complete(dst, id, parts); err != nil {
-		_ = s.c.abort(dst, id)
-		return err
+	if err := s.c.RemoveObject(ctx, s.bucket, src.Object, minio.RemoveObjectOptions{}); err != nil {
+		return fmt.Errorf("move: %w", err)
 	}
 	return nil
 }

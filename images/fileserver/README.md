@@ -1,7 +1,7 @@
 # fileserver
 
-An admin page and a CI upload API in one static Go binary with no third-party dependencies. Files live in an S3 bucket (the shared
-Garage, path-style, SigV4 signed by a small client in `s3.go`). State is the key prefix a file is under, so there is no database. The pod (`k8s/apps/fileserver`) runs the `admin` and `upload` modes as two containers, plus an `r2-sync`
+An admin page and a CI upload API in one static Go binary. Files live in an S3 bucket (the shared
+Garage, path-style) accessed with [minio-go](https://github.com/minio/minio-go), the only direct dependency (`go.mod`). State is the key prefix a file is under, so there is no database. The pod (`k8s/apps/fileserver`) runs the `admin` and `upload` modes as two containers, plus an `r2-sync`
 container that copies `public/` to Cloudflare R2, which serves the downloads.
 
 | Mode | Port | Mounts | What it does |
@@ -45,9 +45,9 @@ flowchart TB
 - **Names** are one plain name: `fs.ValidPath`, at most 255 bytes, no `/` or `\`, no control characters, not starting with `.`.
   The object key is `public/<name>` or `private/<name>`, so a name cannot reach another prefix.
 - **Visibility is the key prefix.** A name lives under only one of `public/` and `private/` (409 otherwise). Uploading the same name with
-  the same visibility replaces the file. Uploads default to private. A visibility change is a server-side copy, then a delete.
-- **Writes are atomic**: the body is streamed to S3 as a multipart upload (16 MiB parts, one buffered in memory at a time), or one
-  `PutObject` when it fits in a part. Only `CompleteMultipartUpload` makes the object visible; any error, too large a body or a
+  the same visibility replaces the file. Uploads default to private. A visibility change is a server-side copy, then a delete (a multipart copy above 5 GiB).
+- **Writes are atomic**: the body is streamed to S3 as a multipart upload (16 MiB parts, one buffered in memory at a time, so about
+  16 MiB per upload). Only `CompleteMultipartUpload` makes the object visible; any error, too large a body or a
   checksum mismatch aborts the upload. An optional `X-Content-SHA256` header is checked before completing (422 on a mismatch).
 - **Limits**: `MAX_FILE_BYTES` per file (413). There is no free-space check: the bucket quota is the limit, and a full bucket is a 500.
 - **Downloads** are proxied from S3 with `Range` and `If-*` support (200, 206, 304, 416).

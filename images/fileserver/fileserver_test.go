@@ -13,6 +13,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	neturl "net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -22,6 +23,8 @@ import (
 	"testing"
 	"time"
 )
+
+const unsignedPayload = "UNSIGNED-PAYLOAD"
 
 const (
 	testBucket = "files"
@@ -50,7 +53,7 @@ type fakeS3 struct {
 	nextID  int
 	maxKeys int // page size of ListObjectsV2, small to exercise the continuation token
 	// counters
-	partCopies, parts, puts, copies, aborts, completes int
+	parts, puts, copies, partCopies, aborts, completes int
 }
 
 func newFakeS3(t *testing.T) *fakeS3 {
@@ -91,77 +94,32 @@ func (f *fakeS3) data(key string) (string, bool) {
 	return string(o.data), true
 }
 
-// verify recomputes the SigV4 signature from the request as received.
+// verify checks that the request is SigV4 signed with our access key, and that a signed payload hash matches the body.
+// The signature itself is minio-go's business and is not recomputed.
 func (f *fakeS3) verify(r *http.Request, body []byte) error {
+	if q := r.URL.Query(); q.Get("X-Amz-Algorithm") == "AWS4-HMAC-SHA256" && q.Get("X-Amz-Signature") != "" { // presigned URL (downloads)
+		if !strings.HasPrefix(q.Get("X-Amz-Credential"), testAK+"/") || !strings.Contains(q.Get("X-Amz-Credential"), "/"+testRegion+"/s3/aws4_request") {
+			return fmt.Errorf("bad presigned credential %q", q.Get("X-Amz-Credential"))
+		}
+		if r.Method != "GET" && r.Method != "HEAD" {
+			return errors.New("presigned URL used for a write")
+		}
+		return nil
+	}
 	auth := r.Header.Get("Authorization")
-	rest, ok := strings.CutPrefix(auth, "AWS4-HMAC-SHA256 ")
-	if !ok {
-		return errors.New("no SigV4 Authorization header")
-	}
-	fields := map[string]string{}
-	for _, p := range strings.Split(rest, ", ") {
-		k, v, _ := strings.Cut(p, "=")
-		fields[k] = v
-	}
-	cred := strings.Split(fields["Credential"], "/")
-	if len(cred) != 5 || cred[0] != testAK || cred[2] != testRegion || cred[3] != "s3" || cred[4] != "aws4_request" {
-		return fmt.Errorf("bad credential %q", fields["Credential"])
-	}
-	amzDate := r.Header.Get("x-amz-date")
-	if !strings.HasPrefix(amzDate, cred[1]) {
-		return errors.New("date mismatch")
+	if !strings.HasPrefix(auth, "AWS4-HMAC-SHA256 ") || !strings.Contains(auth, "Credential="+testAK+"/") ||
+		!strings.Contains(auth, "/"+testRegion+"/s3/aws4_request") || !strings.Contains(auth, "Signature=") {
+		return fmt.Errorf("no valid SigV4 Authorization header: %q", auth)
 	}
 	payload := r.Header.Get("x-amz-content-sha256")
+	if payload == "" || strings.HasPrefix(payload, "STREAMING-") {
+		return fmt.Errorf("unexpected x-amz-content-sha256 %q (aws-chunked is not supported by the fake)", payload)
+	}
 	if payload != unsignedPayload {
-		s := sha256.Sum256(body)
-		if payload != hex.EncodeToString(s[:]) {
+		sum := sha256.Sum256(body)
+		if payload != hex.EncodeToString(sum[:]) {
 			return errors.New("x-amz-content-sha256 does not match the body")
 		}
-	}
-	signed := strings.Split(fields["SignedHeaders"], ";")
-	var ch strings.Builder
-	for _, h := range signed {
-		v := r.Header.Get(h)
-		if h == "host" {
-			v = r.Host
-		}
-		if v == "" {
-			return fmt.Errorf("signed header %q missing", h)
-		}
-		ch.WriteString(h + ":" + strings.TrimSpace(v) + "\n")
-	}
-	for _, h := range []string{"host", "x-amz-date", "x-amz-content-sha256"} {
-		found := false
-		for _, s := range signed {
-			found = found || s == h
-		}
-		if !found {
-			return fmt.Errorf("%s is not signed", h)
-		}
-	}
-	for k := range r.Header {
-		if lk := strings.ToLower(k); strings.HasPrefix(lk, "x-amz-") {
-			found := false
-			for _, s := range signed {
-				found = found || s == lk
-			}
-			if !found {
-				return fmt.Errorf("%s is not signed", lk)
-			}
-		}
-	}
-	escPath, rawQ, _ := strings.Cut(r.RequestURI, "?")
-	q, _ := parseQuery(rawQ)
-	canonical := strings.Join([]string{r.Method, escPath, canonicalQuery(q), ch.String(), fields["SignedHeaders"], payload}, "\n")
-	scope := strings.Join(cred[1:], "/")
-	cs := sha256.Sum256([]byte(canonical))
-	toSign := "AWS4-HMAC-SHA256\n" + amzDate + "\n" + scope + "\n" + hex.EncodeToString(cs[:])
-	k := hmacSHA256([]byte("AWS4"+testSK), cred[1])
-	k = hmacSHA256(k, cred[2])
-	k = hmacSHA256(k, cred[3])
-	k = hmacSHA256(k, cred[4])
-	if want := hex.EncodeToString(hmacSHA256(k, toSign)); want != fields["Signature"] {
-		return fmt.Errorf("signature mismatch\ncanonical request:\n%s", canonical)
 	}
 	return nil
 }
@@ -178,6 +136,12 @@ func (f *fakeS3) fail(w http.ResponseWriter, status int, code, msg string) {
 	w.Header().Set("Content-Type", "application/xml")
 	w.WriteHeader(status)
 	fmt.Fprintf(w, "<Error><Code>%s</Code><Message>%s</Message></Error>", code, msg)
+}
+
+func esc(s string) string {
+	var b strings.Builder
+	_ = xml.EscapeText(&b, []byte(s))
+	return b.String()
 }
 
 func etag(b []byte) string { s := md5.Sum(b); return `"` + hex.EncodeToString(s[:]) + `"` }
@@ -207,7 +171,7 @@ func (f *fakeS3) serve(w http.ResponseWriter, r *http.Request) {
 		f.nextID++
 		id := fmt.Sprintf("up%d", f.nextID)
 		f.uploads[id] = &fakeUpload{key: key, parts: map[int][]byte{}}
-		fmt.Fprintf(w, "<InitiateMultipartUploadResult><Bucket>%s</Bucket><Key>%s</Key><UploadId>%s</UploadId></InitiateMultipartUploadResult>", bucket, key, id)
+		fmt.Fprintf(w, "<InitiateMultipartUploadResult><Bucket>%s</Bucket><Key>%s</Key><UploadId>%s</UploadId></InitiateMultipartUploadResult>", bucket, esc(key), id)
 	case r.Method == "PUT" && uid != "":
 		u := f.uploads[uid]
 		n, _ := strconv.Atoi(q.Get("partNumber"))
@@ -215,13 +179,12 @@ func (f *fakeS3) serve(w http.ResponseWriter, r *http.Request) {
 			f.fail(w, 404, "NoSuchUpload", "no such upload")
 			return
 		}
-		if src := r.Header.Get("x-amz-copy-source"); src != "" {
+		if src := r.Header.Get("x-amz-copy-source"); src != "" { // UploadPartCopy
 			o := f.copySrc(w, src)
 			if o == nil {
 				return
 			}
-			rng := strings.TrimPrefix(r.Header.Get("x-amz-copy-source-range"), "bytes=")
-			a, b, _ := strings.Cut(rng, "-")
+			a, b, _ := strings.Cut(strings.TrimPrefix(r.Header.Get("x-amz-copy-source-range"), "bytes="), "-")
 			first, _ := strconv.Atoi(a)
 			last, _ := strconv.Atoi(b)
 			if last >= len(o.data) || first > last {
@@ -230,7 +193,7 @@ func (f *fakeS3) serve(w http.ResponseWriter, r *http.Request) {
 			}
 			u.parts[n] = append([]byte(nil), o.data[first:last+1]...)
 			f.partCopies++
-			fmt.Fprintf(w, "<CopyPartResult><ETag>%s</ETag></CopyPartResult>", etag(u.parts[n]))
+			fmt.Fprintf(w, "<CopyPartResult><ETag>%s</ETag><LastModified>%s</LastModified></CopyPartResult>", etag(u.parts[n]), time.Now().UTC().Format("2006-01-02T15:04:05.000Z"))
 			return
 		}
 		u.parts[n] = body
@@ -255,7 +218,7 @@ func (f *fakeS3) serve(w http.ResponseWriter, r *http.Request) {
 		var all []byte
 		for i, pt := range req.Parts {
 			d, ok := u.parts[pt.PartNumber]
-			if !ok || pt.PartNumber != i+1 || pt.ETag != etag(d) {
+			if !ok || pt.PartNumber != i+1 || strings.Trim(pt.ETag, `"`) != strings.Trim(etag(d), `"`) {
 				f.fail(w, 400, "InvalidPart", "bad part")
 				return
 			}
@@ -264,7 +227,7 @@ func (f *fakeS3) serve(w http.ResponseWriter, r *http.Request) {
 		f.objs[key] = &fakeObj{data: all, mod: time.Now()}
 		delete(f.uploads, uid)
 		f.completes++
-		fmt.Fprint(w, "<CompleteMultipartUploadResult><Key>"+key+"</Key></CompleteMultipartUploadResult>")
+		fmt.Fprintf(w, "<CompleteMultipartUploadResult><Location>http://x/%s/%s</Location><Bucket>%s</Bucket><Key>%s</Key><ETag>%s</ETag></CompleteMultipartUploadResult>", bucket, esc(key), bucket, esc(key), etag(all))
 	case r.Method == "DELETE" && uid != "":
 		if f.uploads[uid] == nil {
 			f.fail(w, 404, "NoSuchUpload", "no such upload")
@@ -280,7 +243,7 @@ func (f *fakeS3) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		f.objs[key] = &fakeObj{data: append([]byte(nil), o.data...), mod: time.Now()}
 		f.copies++
-		fmt.Fprintf(w, "<CopyObjectResult><ETag>%s</ETag></CopyObjectResult>", etag(o.data))
+		fmt.Fprintf(w, "<CopyObjectResult><ETag>%s</ETag><LastModified>%s</LastModified></CopyObjectResult>", etag(o.data), time.Now().UTC().Format("2006-01-02T15:04:05.000Z"))
 	case r.Method == "PUT":
 		f.objs[key] = &fakeObj{data: body, mod: time.Now()}
 		f.puts++
@@ -307,7 +270,7 @@ func (f *fakeS3) serve(w http.ResponseWriter, r *http.Request) {
 
 // copySrc resolves an x-amz-copy-source header ("/bucket/key", escaped).
 func (f *fakeS3) copySrc(w http.ResponseWriter, src string) *fakeObj {
-	p, err := urlPathUnescape(src)
+	p, err := urlPathUnescape("/" + strings.TrimPrefix(src, "/"))
 	k := strings.TrimPrefix(p, "/"+testBucket+"/")
 	if err != nil || k == p || f.objs[k] == nil {
 		f.fail(w, 404, "NoSuchKey", "no such source")
@@ -339,8 +302,14 @@ func (f *fakeS3) list(w http.ResponseWriter, q map[string][]string) {
 	if trunc {
 		ks = ks[:f.maxKeys]
 	}
+	enc := func(k string) string { // encoding-type=url: minio-go always asks for it
+		if get("encoding-type") == "url" {
+			return neturl.QueryEscape(k)
+		}
+		return k
+	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "<ListBucketResult><Name>%s</Name><IsTruncated>%v</IsTruncated>", testBucket, trunc)
+	fmt.Fprintf(&b, "<ListBucketResult><Name>%s</Name><IsTruncated>%v</IsTruncated><EncodingType>%s</EncodingType>", testBucket, trunc, get("encoding-type"))
 	if trunc {
 		b.WriteString("<NextContinuationToken>")
 		_ = xml.EscapeText(&b, []byte(ks[len(ks)-1]))
@@ -348,7 +317,7 @@ func (f *fakeS3) list(w http.ResponseWriter, q map[string][]string) {
 	}
 	for _, k := range ks {
 		b.WriteString("<Contents><Key>")
-		_ = xml.EscapeText(&b, []byte(k))
+		_ = xml.EscapeText(&b, []byte(enc(k)))
 		fmt.Fprintf(&b, "</Key><Size>%d</Size><LastModified>%s</LastModified></Contents>", len(f.objs[k].data), f.objs[k].mod.UTC().Format("2006-01-02T15:04:05.000Z"))
 	}
 	b.WriteString("</ListBucketResult>")
@@ -379,11 +348,12 @@ func newStore(t *testing.T) *Store {
 	return s
 }
 
-// withSizes sets small part sizes for one test.
-func withSizes(t *testing.T, part int, thr, cpart int64) {
-	op, ot, oc := partSize, copyThreshold, copyPartSize
-	partSize, copyThreshold, copyPartSize = part, thr, cpart
-	t.Cleanup(func() { partSize, copyThreshold, copyPartSize = op, ot, oc })
+// withMinPart sets the smallest part size minio-go accepts (5 MiB) for one test.
+func withMinPart(t *testing.T) uint64 {
+	old := partSize
+	partSize = 5 << 20
+	t.Cleanup(func() { partSize = old })
+	return partSize
 }
 
 func put(t *testing.T, s *Store, name string, v Visibility, body string) error {
@@ -485,7 +455,6 @@ func TestPutOverwriteAndClash(t *testing.T) {
 }
 
 func TestPutTooLargeLeavesNothing(t *testing.T) {
-	withSizes(t, 4, 5<<30, 1<<20) // so the 10 byte body goes multipart
 	s, f := newStoreFake(t)
 	_ = put(t, s, "keep", Public, "good")
 	_, err := s.Put("keep", Public, strings.NewReader("0123456789"), 5, 0, "")
@@ -507,26 +476,25 @@ func TestPutTooLargeLeavesNothing(t *testing.T) {
 }
 
 func TestPutMultipart(t *testing.T) {
-	withSizes(t, 4, 5<<30, 1<<20)
+	ps := int(withMinPart(t))
 	s, f := newStoreFake(t)
-	for _, body := range []string{"", "abc", "abcd", "abcdefgh", "abcdefghij", "0123456789abcdefghijklmnopqrstuvwxyz"} {
-		n, err := s.Put("big", Private, strings.NewReader(body), 1<<20, 0, "")
+	gen := func(n int) string { return strings.Repeat("0123456789abcdef", n/16+1)[:n] }
+	for _, c := range []struct{ size, parts int }{{0, 1}, {3, 1}, {ps, 1}, {ps + 1, 2}, {2*ps + 7, 3}} {
+		body := gen(c.size)
+		before := f.parts
+		n, err := s.Put("big", Private, strings.NewReader(body), 1<<30, 0, "")
 		if err != nil || n != int64(len(body)) {
-			t.Fatalf("%q: %d %v", body, n, err)
+			t.Fatalf("size %d: %d %v", c.size, n, err)
 		}
 		if got, _ := f.data("private/big"); got != body {
-			t.Fatalf("stored %q, want %q", got, body)
+			t.Fatalf("size %d: stored %d bytes, want %d", c.size, len(got), len(body))
+		}
+		if f.parts-before != c.parts {
+			t.Fatalf("size %d: %d parts, want %d", c.size, f.parts-before, c.parts)
 		}
 	}
-	if f.parts == 0 || f.completes == 0 || f.pending() != 0 {
-		t.Fatalf("parts %d completes %d pending %d", f.parts, f.completes, f.pending())
-	}
-	// an unfinished multipart upload is invisible
-	f.mu.Lock()
-	n := len(f.objs)
-	f.mu.Unlock()
-	if n != 1 {
-		t.Fatalf("objects %d", n)
+	if f.pending() != 0 || len(f.keys()) != 1 {
+		t.Fatalf("pending %d keys %v", f.pending(), f.keys())
 	}
 }
 
@@ -545,11 +513,13 @@ func (r *errReader) Read(p []byte) (int, error) {
 }
 
 func TestPutReadErrorAborts(t *testing.T) {
-	withSizes(t, 4, 5<<30, 1<<20)
 	s, f := newStoreFake(t)
 	boom := errors.New("client went away")
 	if _, err := s.Put("x", Private, &errReader{data: "0123456789", err: boom}, 1<<20, 0, ""); !errors.Is(err, boom) {
 		t.Fatalf("got %v", err)
+	}
+	if f.aborts == 0 {
+		t.Fatal("the upload was not aborted")
 	}
 	if f.pending() != 0 || len(f.keys()) != 0 {
 		t.Fatalf("pending %d keys %v", f.pending(), f.keys())
@@ -611,21 +581,27 @@ func TestListSkipsInvalidKeys(t *testing.T) {
 }
 
 func TestMoveMultipartCopy(t *testing.T) {
-	withSizes(t, 1<<20, 10, 4) // above 10 bytes: UploadPartCopy in 4 byte ranges
+	// objects above maxSingleCopy are copied with UploadPartCopy ranges (minimum part size 5 MiB)
+	oldMax, oldPart := maxSingleCopy, copyPartSize
+	maxSingleCopy, copyPartSize = 1<<20, 5<<20
+	t.Cleanup(func() { maxSingleCopy, copyPartSize = oldMax, oldPart })
+	withMinPart(t)
 	s, f := newStoreFake(t)
-	const body = "0123456789abcdefghij" // 20 bytes: 5 ranges
-	_ = put(t, s, "big", Private, body)
+	body := strings.Repeat("0123456789abcdef", 10<<16) // 10 MiB: two 5 MiB ranges
+	if _, err := s.Put("big", Private, strings.NewReader(body), 1<<30, 0, ""); err != nil {
+		t.Fatal(err)
+	}
 	_ = put(t, s, "small", Private, "tiny")
 	if err := s.Move("big", Public); err != nil {
 		t.Fatal(err)
 	}
 	if got, _ := f.data("public/big"); got != body {
-		t.Fatalf("got %q", got)
+		t.Fatalf("copied %d bytes, want %d", len(got), len(body))
 	}
 	if _, ok := f.data("private/big"); ok {
 		t.Fatal("source still exists")
 	}
-	if f.partCopies != 5 || f.copies != 0 || f.pending() != 0 {
+	if f.partCopies != 2 || f.copies != 0 || f.pending() != 0 {
 		t.Fatalf("partCopies %d copies %d pending %d", f.partCopies, f.copies, f.pending())
 	}
 	if err := s.Move("small", Public); err != nil || f.copies != 1 {
@@ -863,7 +839,6 @@ func TestAdminShowsToken(t *testing.T) {
 }
 
 func TestPutChecksum(t *testing.T) {
-	withSizes(t, 4, 5<<30, 1<<20)
 	s, f := newStoreFake(t)
 	sum := sha256.Sum256([]byte("payload"))
 	good := hex.EncodeToString(sum[:])
@@ -871,7 +846,7 @@ func TestPutChecksum(t *testing.T) {
 		_, err := s.Put("img", Private, strings.NewReader(body), 1<<20, 0, want)
 		return err
 	}
-	if err := put("payload", strings.ToUpper(good)); err != nil { // case-insensitive, multipart (4 byte parts)
+	if err := put("payload", strings.ToUpper(good)); err != nil { // case-insensitive
 		t.Fatalf("matching sum: %v", err)
 	}
 	if err := put("truncated", good); !errors.Is(err, ErrChecksum) {
@@ -886,11 +861,17 @@ func TestPutChecksum(t *testing.T) {
 	if got, _ := read(t, s, Private, "img"); got != "payload" {
 		t.Fatalf("a refused upload replaced the good file: %q", got)
 	}
-	// single-part path: nothing is written at all
-	partSize = 1 << 10
-	puts := f.puts
-	if err := put("short", good); !errors.Is(err, ErrChecksum) || f.puts != puts {
-		t.Fatalf("single part mismatch: %v puts %d->%d", err, puts, f.puts)
+	// a mismatch after a first full part: the whole upload is aborted, the earlier part is not kept
+	ps := int(withMinPart(t))
+	before := f.aborts
+	if _, err := s.Put("img", Private, strings.NewReader(strings.Repeat("x", ps+10)), 1<<30, 0, good); !errors.Is(err, ErrChecksum) {
+		t.Fatalf("want ErrChecksum, got %v", err)
+	}
+	if f.aborts != before+1 || f.pending() != 0 {
+		t.Fatalf("aborts %d->%d pending %d", before, f.aborts, f.pending())
+	}
+	if got, _ := read(t, s, Private, "img"); got != "payload" {
+		t.Fatalf("a refused upload replaced the good file: %q", got)
 	}
 }
 
@@ -977,18 +958,21 @@ func TestAdminInfo(t *testing.T) {
 	}
 }
 
-func TestSigningUsesUnsignedPayloadForParts(t *testing.T) {
-	// the fake verifies every signature (an error fails the test); this pins the payload hashes the client sends
-	withSizes(t, 4, 5<<30, 1<<20)
+func TestPartsAreUnsignedPayload(t *testing.T) {
+	// the fake refuses requests without a SigV4 Authorization header and aws-chunked bodies; this pins UNSIGNED-PAYLOAD for parts
+	ps := int(withMinPart(t))
 	f := newFakeS3(t)
+	var mu sync.Mutex
 	var seen []string
 	inner := f.srv.Config.Handler
 	f.srv.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
 		seen = append(seen, r.Method+" "+r.URL.RawQuery+" "+r.Header.Get("x-amz-content-sha256"))
+		mu.Unlock()
 		inner.ServeHTTP(w, r)
 	})
 	s, _ := NewStore(f.cfg())
-	if _, err := s.Put("n", Private, strings.NewReader("0123456789"), 100, 0, ""); err != nil {
+	if _, err := s.Put("n", Private, strings.NewReader(strings.Repeat("y", ps+1)), 1<<30, 0, ""); err != nil {
 		t.Fatal(err)
 	}
 	var parts int
@@ -1000,7 +984,7 @@ func TestSigningUsesUnsignedPayloadForParts(t *testing.T) {
 			}
 		}
 	}
-	if parts != 3 {
+	if parts != 2 {
 		t.Fatalf("parts %d, requests %v", parts, seen)
 	}
 }
