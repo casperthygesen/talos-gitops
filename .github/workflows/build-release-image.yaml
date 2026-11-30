@@ -319,7 +319,8 @@ jobs:
           NEW_REF: ${{ env.IMAGE }}@${{ needs.build.outputs.digest }}
           OLD_SIZE: ${{ steps.size.outputs.old }}
           NEW_SIZE: ${{ steps.size.outputs.new }}
-          OLD_REF: ${{ env.IMAGE }}:latest
+          # empty on the first release: nothing to compare with
+          OLD_REF: ${{ steps.released.outputs.digest != '' && format('{0}:latest', env.IMAGE) || '' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           # a failed scan has no report: an empty object stands in
@@ -348,7 +349,7 @@ jobs:
           report: out/*.trivy.json
           header: scan-images ${{ inputs.name }}
       - name: Fail if a scan failed
-        # findings never fail the job; a scan that could not run does, so does a missing comparison (usually transient: re-run)
+        # findings never fail the job; a scan that could not run does, the old image's included (usually transient: re-run)
         if: steps.new.outputs.outcome == 'failure' || steps.old.outputs.outcome == 'failure'
         run: |
           echo "::error::A Trivy scan failed (see the scan steps above); re-run the job"
