@@ -6,10 +6,10 @@ metadata:
   name: renovate
   namespace: renovate-system
   labels:
-    helm.sh/chart: valkey-resources-0.6.0
+    helm.sh/chart: valkey-resources-0.7.0
     app.kubernetes.io/name: valkey-resources
     app.kubernetes.io/instance: valkey-resources
-    app.kubernetes.io/version: "v0.9.0"
+    app.kubernetes.io/version: "v0.10.0"
     app.kubernetes.io/managed-by: Helm
   annotations:
     polaris.fairwinds.com/cpuRequestsMissing-exempt: "true"

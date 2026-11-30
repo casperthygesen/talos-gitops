@@ -8,5 +8,5 @@ spec:
   interval: 12h
   url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/valkey-io/valkey-helm/valkey-resources
   ref:
-    tag: "0.6.0"
-    digest: sha256:321249fbfcad83aafee1cea0039dbf8790f961a6a372d386c608b063e76aa15b
+    tag: "0.7.0"
+    digest: sha256:b858495bf969336675bdda02e150da41cbf5e1c71b0eafe168645df2fdf556bf
