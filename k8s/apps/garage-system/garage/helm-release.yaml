@@ -14,12 +14,13 @@ spec:
   chartRef:
     kind: OCIRepository
     name: garage
+  # -1 retries forever: a failed install is uninstalled and retried with the current values instead of sticking in failed
   install:
     remediation:
-      retries: 3
+      retries: -1
   upgrade:
     remediation:
-      retries: 3
+      retries: -1
   # https://github.com/datahub-local/garage-helm/blob/main/charts/garage/values.yaml
   values:
     deployment:
