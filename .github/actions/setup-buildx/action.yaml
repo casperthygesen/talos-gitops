@@ -3,12 +3,23 @@ description: Sets up Buildx. On the private runner the BuildKit image and the ba
 runs:
   using: composite
   steps:
+    - name: BuildKit image
+      id: buildkit
+      shell: bash
+      # The one place the BuildKit version lives, tracked by Renovate's "renovate comment" manager (monthly, see renovate.json5).
+      # Pinned by release tag and digest, so zot serves its cached copy without asking upstream whether a moving tag changed
+      # (that check timed out).
+      env:
+        # renovate: datasource=docker depName=moby/buildkit
+        image: moby/buildkit:v0.35.1@sha256:baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c
+      run: |
+        # on the private runner Docker Hub is not reachable: the image comes through zot
+        if [[ "${RUNNER_ENVIRONMENT}" == self-hosted ]]; then
+          echo "driver-opts=image=zot.registry-system.svc.cluster.local:5000/docker-hub-cache/${image}" >> "$GITHUB_OUTPUT"
+        fi
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       with:
-        # The BuildKit image through zot on the private runner (Docker Hub is not reachable). Pinned by release tag and digest, so
-        # zot serves its cached copy without asking upstream whether a moving tag changed (that check timed out). The one place
-        # the version lives; Renovate bumps it monthly.
-        driver-opts: ${{ runner.environment == 'self-hosted' && 'image=zot.registry-system.svc.cluster.local:5000/docker-hub-cache/moby/buildkit:v0.35.1@sha256:baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c' || '' }}
+        driver-opts: ${{ steps.buildkit.outputs.driver-opts }}
         # base images through the zot caches
         buildkitd-config: ${{ runner.environment == 'self-hosted' && '.github/buildkitd-zot.toml' || '' }}
