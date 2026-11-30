@@ -35,6 +35,13 @@ flowchart LR
   (`.github/workflows/update-trivy-db.yaml`) and the trivy-operator find them already local. Retries for that sync are the
   entry's `maxRetries`/`retryDelay`. Both replicas poll on their own, so the known race above can lose a tag; the on-demand entry
   then fetches it again at the next pull.
+- **`http.writeTimeout` is `30m`, not zot's default `60s`.** It is an absolute deadline for writing a whole response, and Go's HTTP/2
+  server answers it by resetting the stream, which a client sees as `stream error: stream ID n; INTERNAL_ERROR; received from peer`
+  (zot logs `failed to copy data into http response: i/o timeout`). A large layer (the runner image has layers of 300-470 MB) or an
+  on-demand manifest request that waits for a whole-image sync easily outlasts 60s for a client that reads slowly or pulls many
+  layers at once, as Trivy does on the ARC runners, even when the blob is already in Garage. 30m is the value zot's streaming-sync
+  example uses; the cost is that a stalled client can hold its connection that long (`idleTimeout` is fixed at 120s and only covers
+  idle connections). `readTimeout` (also `60s`, the whole request including an upload body) is left alone: no failed push was seen.
 - **The zot volume** is `20Gi` and only holds the root directory and the sync staging area. `volumeClaimTemplates` are immutable, so
   changing `pvc.storage` fails the Helm upgrade (`docs/helmrelease-conventions.md`): delete the StatefulSet's claims and recreate the release.
 - **Valkey keys** start with the hash tag `{zot}` (`keyprefix` in `zot.json`). Do not remove the braces (see `valkeycluster.yaml`).
