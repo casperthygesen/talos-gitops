@@ -81,3 +81,21 @@ runs:
         TRIVY_VEX: ${{ inputs.vex }}
         TRIVY_SHOW_SUPPRESSED: ${{ inputs.vex != '' }}
         TRIVY_IMAGE_SRC: ${{ runner.environment == 'self-hosted' && 'remote' || 'docker,containerd,podman,remote' }}
+    # the JSON report is not readable in the log: print a one-line summary and the findings as a table, folded away
+    - name: Log the findings
+      if: always() && steps.scan.outcome != 'skipped'
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+        REPORT: ${{ inputs.output }}
+        SEVERITY: ${{ inputs.severity }}
+      run: |
+        if [ ! -s "${REPORT}" ]; then
+          echo "::warning::No Trivy report for ${IMAGE}; see the scan step above"
+          exit 0
+        fi
+        jq -r --arg image "${IMAGE}" '[.Results[]?.Vulnerabilities[]?] as $v
+          | "\($image): \($v | length) findings (" + (["CRITICAL","HIGH","MEDIUM","LOW"] | map(. as $s | "\($v | map(select(.Severity == $s)) | length) \($s)") | join(", ")) + ")"' "${REPORT}"
+        echo "::group::Trivy findings for ${IMAGE}"
+        trivy convert --format table --severity "${SEVERITY:-UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL}" "${REPORT}"
+        echo "::endgroup::"
