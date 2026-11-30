@@ -29,6 +29,7 @@ resources:
   - app-arc-runner.yaml
   - app-claude-system.yaml
   - app-fileserver.yaml
+  #- app-garage-system.yaml
   - app-gha-cache.yaml
   - app-harper-pad.yaml
   - app-juicefs-system.yaml
