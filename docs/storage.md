@@ -75,3 +75,9 @@ The `homeserver-gui` build keeps a layer cache in zot (`buildcache/homeserver-gu
 ## Which to use
 
 Default to `lvm-fast`; `lvm-bulk` for large, cold data. Use JuiceFS only where several pods on different nodes must write the same files, and not for databases or container image storage.
+
+## Garage for apps (`k8s/apps/garage-system/`)
+
+- A shared S3 for app caches: three Garage nodes, `replication_factor` 3, `lvm-fast` metadata and `lvm-bulk` data (20Gi per node, sizes in `garage/pvc.yaml`). One bucket and one key per app (`renovate`, `urlshare`); an app copies its key Secret to its own namespace with an ExternalSecret reading the same store entry (`<app>-s3-key`).
+- It is separate from the Garage in `juicefs-system` on purpose: the RWX layer must not share an outage or an upgrade with the apps. Unlike a volume, a bucket is not tied to a node, so an app using it can run anywhere.
+- S3 (3900) is allowed only from the pods that own a bucket (`garage` policy in `ciliumnetworkpolicy.yaml`): add an ingress rule when an app joins.
