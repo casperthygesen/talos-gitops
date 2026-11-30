@@ -29,6 +29,12 @@ flowchart LR
   each other's `index.json` and lose a tag. In the cache repositories that is a later cache miss. A direct push to `pr/**` or
   `buildcache/**` has to be rerun. The ARC runners fall back to the origin registry if zot is unavailable.
 - **`downloadDir`**: the sync extension needs a local staging directory with S3 storage. It is on the zot volume.
+- **The Trivy databases are polled, not only pulled on demand.** On-demand sync makes the first client wait while zot fetches the
+  whole artifact, and the client can give up first. `ghcr-cache/aquasecurity/trivy-db` (tag `2`) and `trivy-java-db` (tag `1`) are
+  therefore also synced every hour (the entry with `pollInterval` in `zot.json`), so the CI Trivy DB jobs
+  (`.github/workflows/update-trivy-db.yaml`) and the trivy-operator find them already local. Retries for that sync are the
+  entry's `maxRetries`/`retryDelay`. Both replicas poll on their own, so the known race above can lose a tag; the on-demand entry
+  then fetches it again at the next pull.
 - **The zot volume** is `20Gi` and only holds the root directory and the sync staging area. `volumeClaimTemplates` are immutable, so
   changing `pvc.storage` fails the Helm upgrade (`docs/helmrelease-conventions.md`): delete the StatefulSet's claims and recreate the release.
 - **Valkey keys** start with the hash tag `{zot}` (`keyprefix` in `zot.json`). Do not remove the braces (see `valkeycluster.yaml`).

@@ -193,13 +193,26 @@ processor_resources:
 
             drops_top:
               request_map: |
-                meta path = "/api/v1/query?query=" + ("topk(3, (sum by (source_workload, destination, destination_namespace, destination_workload) (increase(hubble_drop_total{reason=\"POLICY_DENIED\",destination!=\"\"}[" + @drops_window + "])) or sum by (source_workload, destination_ip, destination_namespace, destination_workload) (increase(hubble_drop_total{reason=\"POLICY_DENIED\",destination=\"\"}[" + @drops_window + "]))) > 0)").escape_url_query()
+                # Peers named by a DNS name group on it (a CDN pool is one row), the rest on destination_ip. Sources group on the workload and namespace;
+                # only the ones without a namespace (nodes, world) group on source_ip, so an ephemeral runner pod is one row, not one per pod IP.
+                let w = @drops_window
+                let sel = "reason=\"POLICY_DENIED\""
+                let src_pod = "source_namespace, source_workload"
+                let dst_named = "destination, destination_namespace, destination_workload"
+                let dst_ip = "destination_ip, destination_namespace, destination_workload"
+                let terms = [
+                  "sum by (" + $src_pod + ", " + $dst_named + ") (increase(hubble_drop_total{" + $sel + ",source_namespace!=\"\",destination!=\"\"}[" + $w + "]))",
+                  "sum by (" + $src_pod + ", " + $dst_ip + ") (increase(hubble_drop_total{" + $sel + ",source_namespace!=\"\",destination=\"\"}[" + $w + "]))",
+                  "sum by (source_ip, " + $dst_named + ") (increase(hubble_drop_total{" + $sel + ",source_namespace=\"\",destination!=\"\"}[" + $w + "]))",
+                  "sum by (source_ip, " + $dst_ip + ") (increase(hubble_drop_total{" + $sel + ",source_namespace=\"\",destination=\"\"}[" + $w + "]))"
+                ]
+                meta path = "/api/v1/query?query=" + ("topk(3, (" + $terms.join(" or ") + ") > 0)").escape_url_query()
                 root = ""
               processors:
                 - resource: prom_get
               result_map: |
                 root.drops_top = this.data.result.map_each(r -> {
-                  "source": r.metric.source_workload.or("unknown"),
+                  "source": if r.metric.source_workload.or("") != "" { r.metric.source_workload } else if r.metric.source_namespace.or("") != "" { r.metric.source_namespace } else { r.metric.source_ip.or("unknown") },
                   "destination": if r.metric.destination_workload.or("") != "" { r.metric.destination_namespace.or("-") + "/" + r.metric.destination_workload } else { r.metric.destination.or(r.metric.destination_ip.or("unknown")) },
                   "count": r.value.index(1).number().round()
                 })
