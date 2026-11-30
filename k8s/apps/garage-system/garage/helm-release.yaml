@@ -118,6 +118,7 @@ spec:
       buckets:
         - name: renovate
         - name: urlshare
+        - name: fileserver
       keys:
         renovate:
           secretName: renovate-s3-key
@@ -131,6 +132,12 @@ spec:
           secretKey: secret-access-key
           buckets:
             - urlshare
+        fileserver:
+          secretName: fileserver-s3-key
+          keyId: access-key-id
+          secretKey: secret-access-key
+          buckets:
+            - fileserver
       # static musl busybox, copied into the Garage image (no libc)
       toolsImage:
         repository: mirror.gcr.io/library/busybox

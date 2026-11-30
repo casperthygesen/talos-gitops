@@ -1,14 +1,14 @@
 # fileserver
 
-An admin page and a CI upload API in one static Go binary with no dependencies. State is the directory a file is
-in, so there is no database. The pod (`k8s/apps/fileserver`) runs the `admin` and `upload` modes as two containers, plus an `r2-sync`
+An admin page and a CI upload API in one static Go binary. Files live in an S3 bucket (the shared
+Garage, path-style) accessed with [minio-go](https://github.com/minio/minio-go), the only direct dependency (`go.mod`). State is the key prefix a file is under, so there is no database. The pod (`k8s/apps/fileserver`) runs the `admin` and `upload` modes as two containers, plus an `r2-sync`
 container that copies `public/` to Cloudflare R2, which serves the downloads.
 
 | Mode | Port | Mounts | What it does |
 |---|---|---|---|
-| `--mode=public` | 8080 | `public/` read-only | `GET /<name>`, no listing. Not deployed: R2 serves the downloads |
-| `--mode=admin` | 8081 | everything | List, upload, download, delete, move between public and private, show the upload token. No login: only Omni reaches it |
-| `--mode=upload` | 8082 | everything | `PUT /v1/files/<name>?visibility=public\|private` with the bearer token. Cluster-internal |
+| `--mode=public` | 8080 | `public/` prefix only | `GET /<name>`, no listing. Not deployed: R2 serves the downloads |
+| `--mode=admin` | 8081 | whole bucket | List, upload, download, delete, move between public and private, show the upload token. No login: only Omni reaches it |
+| `--mode=upload` | 8082 | whole bucket | `PUT /v1/files/<name>?visibility=public\|private` with the bearer token. Cluster-internal |
 
 ```mermaid
 flowchart TB
@@ -18,16 +18,15 @@ flowchart TB
     ES["External Secrets<br/>new token every 30 days"]
     RL["Reloader"]
     subgraph POD["Pod fileserver (fileserver-system)"]
-        SYNC["r2-sync<br/>public/ read-only"]
+        SYNC["r2-sync<br/>reads public/"]
         ADM["admin :8081<br/>shows the token"]
         UPL["upload :8082<br/>checks the token"]
     end
     S1[("Secret fileserver-system/<br/>fileserver-upload-token")]
     S2[("Secret arc-runners-system/<br/>fileserver-upload-token")]
-    subgraph PVC["PVC"]
+    subgraph BKT["Garage bucket"]
         D1["public/"]
         D2["private/"]
-        D3[".tmp/"]
     end
     SYNC -->|"rclone sync every minute"| R2
     OMNI -->|":8081"| ADM
@@ -38,18 +37,20 @@ flowchart TB
     RL -.->|"restarts the pod when its Secret changes"| POD
     SYNC --> D1
     ADM --> D1 & D2
-    UPL --> D1 & D2 & D3
+    UPL --> D1 & D2
 ```
 
 ## Rules
 
 - **Names** are one plain name: `fs.ValidPath`, at most 255 bytes, no `/` or `\`, no control characters, not starting with `.`.
-  Every access goes through `os.Root`, so a name cannot leave its directory.
-- **Visibility is the directory.** A name lives in only one of `public/` and `private/` (409 otherwise). Uploading the same name with
-  the same visibility replaces the file. Uploads default to private.
-- **Writes are atomic**: streamed to `.tmp/`, `fsync`ed every 64 MiB, renamed into place. An optional `X-Content-SHA256` header is
-  checked before the rename (422 on a mismatch).
-- **Limits**: `MAX_FILE_BYTES` per file (413), `MIN_FREE_BYTES` must stay free (507).
+  The object key is `public/<name>` or `private/<name>`, so a name cannot reach another prefix.
+- **Visibility is the key prefix.** A name lives under only one of `public/` and `private/` (409 otherwise). Uploading the same name with
+  the same visibility replaces the file. Uploads default to private. A visibility change is a server-side copy, then a delete (a multipart copy above 5 GiB).
+- **Writes are atomic**: the body is streamed to S3 as a multipart upload (16 MiB parts, one buffered in memory at a time, so about
+  16 MiB per upload). Only `CompleteMultipartUpload` makes the object visible; any error, too large a body or a
+  checksum mismatch aborts the upload. An optional `X-Content-SHA256` header is checked before completing (422 on a mismatch).
+- **Limits**: `MAX_FILE_BYTES` per file (413). There is no free-space check: the bucket quota is the limit, and a full bucket is a 500.
+- **Downloads** are proxied from S3 with `Range` and `If-*` support (200, 206, 304, 416).
 - **Downloads are never pages**: `application/octet-stream`, `attachment`, `nosniff`, `CSP: sandbox`.
 
 ## Upload token
@@ -59,19 +60,21 @@ reads the mounted files. Only the upload API accepts the token, and the admin pa
 
 ## Metrics
 
-`/metrics` and `/healthz` are on `HEALTH_ADDR`, which Omni does not route to: requests, uploads by result, files, free disk
-and the last token rotation.
+`/metrics` and `/healthz` are on `HEALTH_ADDR`, which Omni does not route to: requests, uploads by result, files and bytes per visibility
+(a bucket listing per scrape) and the last token rotation.
 
 ## Configuration
 
 | Variable | Default | Modes |
 |---|---|---|
-| `DATA_DIR` | `/data` | admin, upload |
-| `PUBLIC_DIR` | `$DATA_DIR/public` | public |
+| `S3_ENDPOINT` | required, e.g. `http://garage.garage-system.svc.cluster.local:3900` | all |
+| `S3_REGION` | `garage` | all |
+| `S3_BUCKET` | required | all |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | required | all |
+| `QUOTA_BYTES` | 0: unknown, the admin page shows only the used bytes | admin |
 | `LISTEN_ADDR` | `:8080`, `:8081`, `:8082` | all |
 | `HEALTH_ADDR` | `:9102` | all |
 | `MAX_FILE_BYTES` | 8 GiB | admin, upload |
-| `MIN_FREE_BYTES` | 256 MiB | admin, upload |
 | `TOKEN_DIR` | `/var/run/fileserver-token` | admin, upload |
 | `PUBLIC_URL` | none: "Copy link" for public files | admin |
 | `UPLOAD_URL` | none: "Copy curl" for the token | admin |

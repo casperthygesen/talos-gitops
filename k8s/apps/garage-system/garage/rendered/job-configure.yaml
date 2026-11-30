@@ -108,6 +108,16 @@ spec:
                 secretKeyRef:
                   name: garage-secrets
                   key: adminToken
+            - name: KEY_ID_FILESERVER
+              valueFrom:
+                secretKeyRef:
+                  name: fileserver-s3-key
+                  key: access-key-id
+            - name: SECRET_KEY_FILESERVER
+              valueFrom:
+                secretKeyRef:
+                  name: fileserver-s3-key
+                  key: secret-access-key
             - name: KEY_ID_RENOVATE
               valueFrom:
                 secretKeyRef:

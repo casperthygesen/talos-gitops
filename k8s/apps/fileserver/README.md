@@ -11,13 +11,13 @@ Downloads: `https://shared-files.portableinfo.cloud/<name>`, the R2 bucket `home
 
 ## Downloads from R2
 
-The `r2-sync` container copies `public/` to a Cloudflare R2 bucket every minute (`rclone sync`, so a file deleted or moved to
+The `r2-sync` container copies `public/` of the Garage bucket `fileserver` to a Cloudflare R2 bucket every minute (`rclone sync`, so a file deleted or moved to
 private here is removed from the bucket too). Cloudflare serves the bucket on `shared-files.portableinfo.cloud`, so downloads never reach
-the pod or the node disk. It stays idle until the Secret `fileserver-r2` exists.
+the pod or Garage. It stays idle until the Secret `fileserver-r2` exists.
 
 1. Cloudflare > R2: create a bucket, an API token with Object Read & Write on that bucket only, and note the account's S3 endpoint.
 2. Put `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT` (`https://<account-id>.r2.cloudflarestorage.com`) and
-   `R2_BUCKET` in `fileserver-r2.enc.yaml` (SOPS). Reloader restarts the pod. The pod is the source of truth: a file deleted or made private here disappears from the bucket
+   `R2_BUCKET` in `fileserver-r2.enc.yaml` (SOPS). Reloader restarts the pod. The Garage bucket is the source of truth, one way: a file deleted or made private here disappears from R2
    within a minute or two. A sync that would delete more than 50 files fails (`--max-delete 50`) and is retried; raise it for a bulk clean-up.
 3. Check `kubectl -n fileserver-system logs deploy/fileserver -c r2-sync` until the first sync has finished.
 4. Cloudflare: bucket > Settings > Custom domains > `shared-files.portableinfo.cloud`, a WAF rate-limiting rule and a Transform Rule for
