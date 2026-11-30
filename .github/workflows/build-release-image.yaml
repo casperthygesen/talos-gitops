@@ -268,18 +268,14 @@ jobs:
         env:
           DIGEST: ${{ needs.build.outputs.digest }}
           OLD: ${{ steps.released.outputs.ref }}
-      - name: Install govulncheck
-        # informational: never fails the job
-        continue-on-error: true
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
-        with:
-          install_args: "go:golang.org/x/vuln/cmd/govulncheck go"
-          cache: ${{ runner.environment != 'self-hosted' }}
       - name: govulncheck of the new image
         id: govuln
+        # informational: never fails the job. Runs in a Go container, nothing is installed on the runner.
         continue-on-error: true
         env:
           DIGEST: ${{ needs.build.outputs.digest }}
+          GO_IMAGE: mirror.gcr.io/library/golang:1.27-alpine
+          GOVULNCHECK_VERSION: v1.10.0 # renovate: datasource=go depName=golang.org/x/vuln
         run: scripts/ci/govulncheck-comment.sh "${IMAGE}@${DIGEST}" out/govulncheck.md
       - name: Write the comment
         env:
