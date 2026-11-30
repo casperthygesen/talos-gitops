@@ -113,6 +113,19 @@
       }
     },
     {
+      "description": "OCIRepository charts: title with the resolved registry name (ghcr.io/...), not the literal ${ZOT_MIRROR_*:=...} depName, which semantic commits would lowercase.",
+      "matchManagers": [
+        "flux"
+      ],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchDepNames": [
+        "${ZOT_MIRROR_*}/**"
+      ],
+      "commitMessageTopic": "{{{packageName}}} docker tag"
+    },
+    {
       "description": "Automerge patch and digest updates everywhere; more specific rules below can override",
       "automerge": true,
       "automergeType": "pr",
