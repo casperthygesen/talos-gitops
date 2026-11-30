@@ -7,7 +7,6 @@ on:
       - main
     paths:
       - images/tools/**
-      - mise.toml
       - .github/workflows/build-tools.yaml
       - .github/workflows/build-release-image.yaml
       - .github/actions/trivy-scan/**
@@ -16,7 +15,6 @@ on:
       - main
     paths:
       - images/tools/**
-      - mise.toml
       - .github/workflows/build-tools.yaml
       - .github/workflows/build-release-image.yaml
       - .github/actions/trivy-scan/**
@@ -32,42 +30,7 @@ permissions:
   contents: read
 
 jobs:
-  # mise.toml pins every CI tool, but this image only carries kubectl and yq. A change to the file alone rebuilds the image
-  # only when one of those two lines moved; any other changed path, the weekly schedule and a manual run always build.
-  changes:
-    runs-on: ubuntu-latest
-    outputs:
-      build: ${{ steps.gate.outputs.build }}
-    steps:
-      - name: Check out
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Decide whether the image needs a build
-        id: gate
-        env:
-          EVENT: ${{ github.event_name }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PUSH_BEFORE: ${{ github.event.before }}
-        run: |
-          base="$PR_BASE"
-          [ "$EVENT" = push ] && base="$PUSH_BEFORE"
-          # schedule, dispatch, a new branch or a base that is not in the clone: build
-          if [ -z "$base" ] || [ "${base#0000000}" != "$base" ] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
-            echo "build=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          others=$(git diff --name-only "$base" HEAD | grep -vx 'mise.toml' || true)
-          pins() { git show "$1:mise.toml" 2>/dev/null | grep -E '^(kubectl|yq) *=' || true; }
-          if [ -n "$others" ] || [ "$(pins "$base")" != "$(pins HEAD)" ]; then
-            echo "build=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "build=false" >> "$GITHUB_OUTPUT"
-            echo "mise.toml changed, but not the kubectl or yq pin: no tools image build." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
   build:
-    needs: changes
-    if: ${{ needs.changes.outputs.build == 'true' }}
     permissions:
       contents: write # create the release and its tag
       id-token: write # sign the image and its provenance attestation (OIDC)
@@ -78,5 +41,3 @@ jobs:
     with:
       name: tools
       tag-prefix: tools
-      build-contexts: |
-        repo=.
