@@ -6,6 +6,12 @@ kind: HelmRelease
 metadata:
   name: garage
   namespace: garage-system
+  # Retry trigger: Flux acts once per new value. requestedAt reconciles now, resetAt clears the failure count, forceAt forces
+  # a Helm upgrade even if the release looks unchanged. Set all three to the current UTC time to retry a stuck release.
+  annotations:
+    reconcile.fluxcd.io/requestedAt: "2026-11-30T21:49:00Z"
+    reconcile.fluxcd.io/resetAt: "2026-11-30T21:49:00Z"
+    reconcile.fluxcd.io/forceAt: "2026-11-30T21:49:00Z"
 spec:
   interval: 30m
   releaseName: garage
