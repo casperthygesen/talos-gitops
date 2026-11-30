@@ -47,7 +47,7 @@ spec:
       initContainers:
         - name: private-tmp
           # renovate: datasource=docker depName=ghcr.io/cthtrifork/talos-gitops/claude-runner versioning=semver
-          image: ghcr.io/cthtrifork/talos-gitops/claude-runner:2.1.332-20261130.166@sha256:4cd48aea10c7284ff0c931f46d593f9946d1e7ac2b95476994781efbdc3a441f
+          image: ghcr.io/cthtrifork/talos-gitops/claude-runner:2.1.332-20261130.168@sha256:b2e30a258dc9e2b3059c1482c5178caf6f850c8adefc50098e0db8de60323aec
           command:
             - "/bin/bash"
             - "-c"
@@ -70,7 +70,7 @@ spec:
       containers:
         - name: claude
           # renovate: datasource=docker depName=ghcr.io/cthtrifork/talos-gitops/claude-runner versioning=semver
-          image: ghcr.io/cthtrifork/talos-gitops/claude-runner:2.1.332-20261130.166@sha256:4cd48aea10c7284ff0c931f46d593f9946d1e7ac2b95476994781efbdc3a441f
+          image: ghcr.io/cthtrifork/talos-gitops/claude-runner:2.1.332-20261130.168@sha256:b2e30a258dc9e2b3059c1482c5178caf6f850c8adefc50098e0db8de60323aec
           command:
             - "/bin/bash"
             - "-c"
