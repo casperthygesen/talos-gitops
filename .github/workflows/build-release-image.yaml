@@ -32,6 +32,9 @@ env:
   # a pull request from this repository pushes its pr-<n> tag, so the scan job can pull it
   PUSH: ${{ (github.event_name != 'pull_request' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) }}
   IMAGE: ghcr.io/${{ github.repository }}/${{ inputs.name }}
+  # govulncheck for the scan comment (same pins as govulncheck-source.yaml)
+  GO_VERSION: "1.27.4" # renovate: datasource=golang-version depName=go
+  GOVULNCHECK_VERSION: v1.10.0 # renovate: datasource=go depName=golang.org/x/vuln
 
 jobs:
   build:
@@ -268,6 +271,22 @@ jobs:
         env:
           DIGEST: ${{ needs.build.outputs.digest }}
           OLD: ${{ steps.released.outputs.ref }}
+      - name: Set up Go
+        # govulncheck is informational: this step, the next and the comment section never fail the job
+        continue-on-error: true
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - name: govulncheck of the new image
+        id: govuln
+        continue-on-error: true
+        env:
+          GOTOOLCHAIN: local
+          DIGEST: ${{ needs.build.outputs.digest }}
+        run: |
+          GOBIN="${RUNNER_TEMP}/bin" go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
+          PATH="${RUNNER_TEMP}/bin:${PATH}" scripts/ci/govulncheck-comment.sh "${IMAGE}@${DIGEST}" out/govulncheck.md
       - name: Write the comment
         env:
           NEW_REF: ${{ env.IMAGE }}@${{ needs.build.outputs.digest }}
@@ -291,6 +310,10 @@ jobs:
                 echo "</details>"; echo; } >> out/comment.md
             fi
             mv out/new.json "out/${{ inputs.name }}.trivy.json"
+          fi
+          # empty for an image that is not a Go binary, and when govulncheck could not run
+          if [ -s out/govulncheck.md ]; then
+            cat out/govulncheck.md >> out/comment.md
           fi
       - name: Report
         uses: ./.github/actions/scan-report
