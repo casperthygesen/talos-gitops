@@ -1,0 +1,13 @@
+---
+# Dockerfile lint (validate.yaml). Warnings and errors fail the check.
+failure-threshold: warning
+ignored:
+  # Alpine/apt package versions move with the base image; the base image digest is the pin and Renovate bumps it.
+  - DL3008
+  - DL3018
+  # a `cd` inside a RUN that unpacks or builds in a throwaway directory is clearer than a WORKDIR per step.
+  - DL3003
+  # consecutive RUNs are kept apart where they have different cache lifetimes.
+  - DL3059
+  # the runner base image's user is named, not numeric.
+  - DL3066

@@ -1,0 +1,5 @@
+# The two tools the tools image carries. Kept apart from the root mise.toml (the CI tools) so that a bump there does not
+# rebuild this image. Keep kubectl within one minor version of the cluster; Renovate's mise manager keeps both current.
+[tools]
+yq = "4.54.3"
+kubectl = "1.37.3"

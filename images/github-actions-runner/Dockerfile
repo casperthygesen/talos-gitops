@@ -41,6 +41,8 @@ RUN mkdir -p /var/lib/shared && \
   chmod -R a+rx /var/lib/shared
 
 # 65536 IDs: rootless podman unpacks images with files owned by high IDs (65532, 10001)
+# the pipe only feeds tee, a failed echo cannot go unnoticed
+# hadolint ignore=DL4006
 RUN echo runner:100000:65536 | tee /etc/subuid; \
   echo runner:100000:65536 | tee /etc/subgid;
 
@@ -64,11 +66,15 @@ RUN /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/instal
   && echo >> /home/runner/.bashrc \
   && echo "eval '$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)'" >> /home/runner/.bashrc
 
+# the base image's working directory is the runner's home
+# hadolint ignore=DL3045
 COPY Brewfile Brewfile
 RUN eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)" && brew bundle \
   && brew cleanup --prune=all && rm -rf "$(brew --cache)"
 
 # Preload the repository's mise tools (root mise.toml, named build context "repo"): jdx/mise-action finds them installed
+# "repo" is a named build context, passed by the workflow
+# hadolint ignore=DL3022
 COPY --from=repo mise.toml /etc/mise/config.toml
 RUN eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)" && mise install && mise cache clear
 # shims put the preloaded tools on PATH for steps that do not run mise-action

@@ -14,6 +14,8 @@ COPY k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml k8s/infra/tri
 # trivy creates 0700 directories and the scan jobs run as 65534, hence the chmod
 # the 168h update_interval (24h upstream) only matters if skip-vex-repo-update is ignored
 # GITHUB_TOKEN (a build secret, never in a layer) lifts the unauthenticated GitHub API rate limit that Trivy hits when it downloads the hub
+# the pipes read files COPYed above, and the build is /bin/sh (ash) without pipefail
+# hadolint ignore=DL4006
 RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN set -eu; \
     mkdir -p /srv/homelab/.well-known; \
     tar -C /src -czf /srv/homelab.tar.gz vex; \

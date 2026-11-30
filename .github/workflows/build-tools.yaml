@@ -7,19 +7,19 @@ on:
       - main
     paths:
       - images/tools/**
-      - mise.toml
       - .github/workflows/build-tools.yaml
       - .github/workflows/build-release-image.yaml
       - .github/actions/trivy-scan/**
+      - .github/actions/setup-buildx/**
   pull_request:
     branches:
       - main
     paths:
       - images/tools/**
-      - mise.toml
       - .github/workflows/build-tools.yaml
       - .github/workflows/build-release-image.yaml
       - .github/actions/trivy-scan/**
+      - .github/actions/setup-buildx/**
   schedule:
     - cron: "17 4 * * 0"
   workflow_dispatch:
@@ -43,5 +43,3 @@ jobs:
     with:
       name: tools
       tag-prefix: tools
-      build-contexts: |
-        repo=.

@@ -40,6 +40,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       digest: ${{ steps.build-push.outputs.digest }}
+      govulncheck: ${{ steps.govuln-upload.outcome == 'success' }}
     permissions:
       contents: write # create the release and its tag
       id-token: write # sign the image and its provenance attestation (OIDC)
@@ -53,12 +54,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-        with:
-          # the BuildKit image through zot on the private runner (Docker Hub is not reachable)
-          driver-opts: ${{ runner.environment == 'self-hosted' && 'image=zot.registry-system.svc.cluster.local:5000/docker-hub-cache/moby/buildkit:buildx-stable-1' || '' }}
-          # base images through the zot caches
-          buildkitd-config: ${{ runner.environment == 'self-hosted' && '.github/buildkitd-zot.toml' || '' }}
+        uses: ./.github/actions/setup-buildx
 
       - name: Tool version
         id: tool
@@ -138,6 +134,43 @@ jobs:
           provenance: ${{ env.PUBLISH == 'true' && 'mode=max' || 'false' }}
           build-args: |
             VERSION=${{ steps.meta.outputs.version }}
+
+      - name: Check for a govulncheck stage
+        id: govuln-stage
+        env:
+          NAME: ${{ inputs.name }}
+        run: |
+          if grep -q '^FROM .* AS govulncheck-report$' "images/${NAME}/Dockerfile"; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: govulncheck report
+        # source-mode findings of the Go module, from the Dockerfile's govulncheck-report stage (not in the image). Informational:
+        # the stage and the next step never fail the job. The run id busts the scan layer, the vulnerability database changes daily.
+        if: steps.govuln-stage.outputs.present == 'true'
+        id: govuln-report
+        continue-on-error: true
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ./images/${{ inputs.name }}
+          file: ./images/${{ inputs.name }}/Dockerfile
+          build-contexts: ${{ inputs.build-contexts }}
+          platforms: linux/amd64
+          target: govulncheck-report
+          outputs: type=local,dest=govulncheck
+          cache-from: ${{ steps.cache.outputs.from }}
+          build-args: |
+            VULN_DATE=${{ github.run_id }}
+
+      - name: Upload the govulncheck report
+        if: steps.govuln-report.outcome == 'success'
+        id: govuln-upload
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: govulncheck-${{ inputs.name }}
+          path: govulncheck/govulncheck.json
+          retention-days: 1
 
       - name: Install cosign
         if: ${{ env.PUBLISH == 'true' }}
@@ -268,12 +301,21 @@ jobs:
         env:
           DIGEST: ${{ needs.build.outputs.digest }}
           OLD: ${{ steps.released.outputs.ref }}
+      - name: Download the govulncheck report
+        # an image with a govulncheck-report stage (Go images); informational, never fails the job
+        if: needs.build.outputs.govulncheck == 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: govulncheck-${{ inputs.name }}
+          path: govulncheck
       - name: Write the comment
         env:
           NEW_REF: ${{ env.IMAGE }}@${{ needs.build.outputs.digest }}
           OLD_SIZE: ${{ steps.size.outputs.old }}
           NEW_SIZE: ${{ steps.size.outputs.new }}
-          OLD_REF: ${{ env.IMAGE }}:latest
+          # empty on the first release: nothing to compare with
+          OLD_REF: ${{ steps.released.outputs.digest != '' && format('{0}:latest', env.IMAGE) || '' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           # a failed scan has no report: an empty object stands in
@@ -292,6 +334,9 @@ jobs:
             fi
             mv out/new.json "out/${{ inputs.name }}.trivy.json"
           fi
+          if [ -s govulncheck/govulncheck.json ]; then
+            jq -rs -f scripts/ci/govulncheck-comment.jq govulncheck/govulncheck.json >> out/comment.md
+          fi
       - name: Report
         uses: ./.github/actions/scan-report
         with:
@@ -299,7 +344,7 @@ jobs:
           report: out/*.trivy.json
           header: scan-images ${{ inputs.name }}
       - name: Fail if a scan failed
-        # findings never fail the job; a scan that could not run does, so does a missing comparison (usually transient: re-run)
+        # findings never fail the job; a scan that could not run does, the old image's included (usually transient: re-run)
         if: steps.new.outputs.outcome == 'failure' || steps.old.outputs.outcome == 'failure'
         run: |
           echo "::error::A Trivy scan failed (see the scan steps above); re-run the job"

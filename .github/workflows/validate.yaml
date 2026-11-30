@@ -44,6 +44,7 @@ jobs:
             bootstrap.yaml
             .github/**
             .yamllint.yaml
+            .hadolint.yaml
             mise.toml
       - name: Manifest files
         id: k8s
@@ -84,7 +85,7 @@ jobs:
       - name: Install tools
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
-          install_args: "yq pipx:yamllint actionlint"
+          install_args: "yq pipx:yamllint actionlint aqua:hadolint/hadolint"
       - name: yamllint
         run: yamllint --strict -c .yamllint.yaml k8s scripts bootstrap.yaml images .github/dependabot.yml
       - name: Manifest filenames
@@ -93,6 +94,8 @@ jobs:
           python3 scripts/ci/check_manifest_filenames.py
       - name: No YAML anchors
         run: python3 scripts/ci/check-no-yaml-anchors.py
+      - name: hadolint
+        run: hadolint images/*/Dockerfile
       - name: shellcheck
         run: shellcheck scripts/*.sh scripts/ci/*.sh
       - name: actionlint
