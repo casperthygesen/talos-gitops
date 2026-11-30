@@ -8,7 +8,7 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate # one writer at a time on the file cache, even though the PVC is ReadWriteMany
+    type: Recreate # one writer at a time on the file cache
   selector:
     matchLabels:
       app: claude-urlshare
@@ -78,8 +78,15 @@ spec:
         - name: tmp
           emptyDir: {}
         - name: cache
-          persistentVolumeClaim:
-            claimName: claude-urlshare-cache-jfs
+          ephemeral: # generic ephemeral volume: created and deleted with the pod, so a rollout empties the cache
+            volumeClaimTemplate:
+              spec:
+                accessModes:
+                  - ReadWriteMany
+                storageClassName: juicefs
+                resources:
+                  requests:
+                    storage: 1Gi
         - name: config
           configMap:
             name: claude-urlshare-connect-config
