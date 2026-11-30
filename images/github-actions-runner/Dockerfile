@@ -10,6 +10,17 @@ USER root
 COPY --chmod=0755 use-cache-server /usr/local/bin/use-cache-server
 RUN chown runner /home/runner/bin/Runner.Worker.dll
 
+# The runner's bundled Node trees (externals/node20, externals/node24) each ship an npm whose bundled dependencies
+# (tar, minimatch, brace-expansion, ...) Trivy reports. Replace it with a current npm 11 in each tree (11 supports
+# Node 20.17+; npm 12 needs Node 22+, so it stays below 12 while node20 is shipped). Renovate bumps the version.
+# renovate: datasource=npm depName=npm
+ARG NPM_VERSION=11.21.3
+RUN for n in node20 node24; do \
+  d=/home/runner/externals/$n; \
+  "$d/bin/node" "$d/lib/node_modules/npm/bin/npm-cli.js" install --global --prefix "$d" --no-audit --no-fund "npm@${NPM_VERSION}" || exit 1; \
+  done \
+  && rm -rf /root/.npm
+
 ENV NONINTERACTIVE=1
 ENV HOMEBREW_NO_ANALYTICS=1
 ENV PATH="/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:${PATH}"
