@@ -46,15 +46,6 @@ spec:
           trust.portableinfo.cloud/public: "true"
       spec:
         # No runner is tied to a node (the cache server is not either): spread over the nodes when there is room
-        affinity:
-          nodeAffinity:
-            requiredDuringSchedulingIgnoredDuringExecution:
-              nodeSelectorTerms:
-                - matchExpressions:
-                    - key: kubernetes.io/hostname
-                      operator: NotIn
-                      values:
-                        - talos-tba-msi
         topologySpreadConstraints:
           - maxSkew: 1
             topologyKey: kubernetes.io/hostname
