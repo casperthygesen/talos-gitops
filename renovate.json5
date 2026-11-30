@@ -113,20 +113,17 @@
       }
     },
     {
-      "description": "OCIRepository charts: drop the registry prefix from titles (valkey-io/valkey-helm/valkey-operator), not the literal ${ZOT_MIRROR_*:=...} default, which semantic commits would lowercase.",
+      "description": "OCIRepository charts: title with the resolved registry name (ghcr.io/...), not the literal ${ZOT_MIRROR_*:=...} depName, which semantic commits would lowercase.",
       "matchManagers": [
         "flux"
       ],
       "matchDatasources": [
         "docker"
       ],
-      "matchDepTypes": [
-        "OCIRepository"
-      ],
       "matchDepNames": [
         "${ZOT_MIRROR_*}/**"
       ],
-      "commitMessageTopic": "{{{replace '^\\$\\{ZOT_MIRROR_[A-Z0-9_]+:=[^}]+\\}/' '' depName}}} docker tag"
+      "commitMessageTopic": "{{{packageName}}} docker tag"
     },
     {
       "description": "Automerge patch and digest updates everywhere; more specific rules below can override",
