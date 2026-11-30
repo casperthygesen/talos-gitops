@@ -75,6 +75,12 @@
   },
   "packageRules": [
     {
+      "description": "The runner ships Node 20 and 24; npm 12 needs Node 22+, so the npm in images/github-actions-runner stays on 11.",
+      "matchPackageNames": ["npm"],
+      "matchFileNames": ["images/github-actions-runner/Dockerfile"],
+      "allowedVersions": "<12"
+    },
+    {
       "description": "BuildKit releases patches often and the image only builds our images: one update a month, all three workflows in one pull request.",
       "matchPackageNames": ["moby/buildkit"],
       "schedule": ["* * 1 * *"],
