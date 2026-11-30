@@ -17,3 +17,20 @@ spec:
     - toEntities:
         - host
         - remote-node
+---
+# A pod that talks to an IP whose pod has ended gets ICMP TimeExceeded back from that IP's node (the packets loop until the TTL runs out).
+# Seen with cilium-dbg monitor as remote-node -> pod, for zot, garage, valkey and others after a node reboot, so it applies to every pod.
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: allow-icmp-time-exceeded
+spec:
+  endpointSelector: {}
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+      icmps:
+        - fields:
+            - type: TimeExceeded
+              family: IPv4
