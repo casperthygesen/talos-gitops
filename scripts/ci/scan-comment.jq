@@ -28,7 +28,6 @@ def arrow(o; n): if n > o then "⬆️" elif n < o then "⬇️" else "➖" end;
 | "### `\(if $old_ref != "" then $old_ref else "new image" end)` → `\($new_ref)`",
   "",
   (if (has("SchemaVersion") | not) then "❌ The scan of the new image failed, so there is nothing to compare. The reason (often a registry rate limit) is in the [job log](\($run_url)); re-run the job." else
-    (if $old_ref != "" and ($hasold | not) then "ℹ️ The scan of the old image failed, so there is no comparison.", "" else empty end),
     ("| Severity | Old | New | Fixable | |", "|---|---:|---:|---:|---|"),
     (("CRITICAL", "HIGH") as $s
      | "| \($s | icon) \($s) | \(if $hasold then count($old; $s) else "–" end) | \(count($new; $s)) | \(fixable($new; $s)) | \(if $hasold then arrow(count($old; $s); count($new; $s)) else "" end) |"),
