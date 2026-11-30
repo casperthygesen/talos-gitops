@@ -52,6 +52,18 @@ spec:
           annotations:
             summary: The volume group {{ $labels.name }} on {{ $labels.instance }} is missing a disk
             description: "{{ $value }} physical volume(s) of the group are not found: a disk is gone or unplugged (the USB disks on talos-11a-esj and talos-vt2-qp8 are the likely ones). Volumes on it fail without redundancy."
+        # a group whose only disk is gone is not reported at all, so lvm_vg_missing_pv_count never fires; compare with the last day per node (pod to node via kube_pod_info)
+        - alert: LVMVolumeGroupGone
+          expr: |
+            max by (node, name) (max_over_time((lvm_vg_total_size_bytes * on (namespace, pod) group_left (node) kube_pod_info{namespace="openebs-system"})[1d:5m]))
+            unless
+            max by (node, name) (lvm_vg_total_size_bytes * on (namespace, pod) group_left (node) kube_pod_info{namespace="openebs-system"})
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: The volume group {{ $labels.name }} on {{ $labels.node }} is gone
+            description: "The group was reported in the last day and is not now: its disk is not detected (unplugged, unpowered or dead; check talosctl get disks) or the plugin does not run there. PVCs on it cannot mount. Resolves by itself after a day without the group."
     - name: pvc-usage
       rules:
         # Block volumes (VM disks) have no kubelet_volume_stats. JuiceFS volumes are left out: they report the shared filesystem, not their own size (the Volumes page leaves them out too)
