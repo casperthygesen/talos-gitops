@@ -45,7 +45,6 @@ spec:
           # Internal + public CAs (jobs reach the allowlisted internet).
           trust.portableinfo.cloud/public: "true"
       spec:
-        # lvm-bulk is not on talos-tba-msi
         affinity:
           nodeAffinity:
             requiredDuringSchedulingIgnoredDuringExecution:
@@ -105,7 +104,7 @@ spec:
                 spec:
                   accessModes:
                     - ReadWriteOnce
-                  storageClassName: lvm-bulk
+                  storageClassName: lvm-fast
                   resources:
                     requests:
                       storage: 8Gi
@@ -115,7 +114,7 @@ spec:
                 spec:
                   accessModes:
                     - ReadWriteOnce
-                  storageClassName: lvm-bulk
+                  storageClassName: lvm-fast
                   resources:
                     requests:
                       storage: 4Gi
