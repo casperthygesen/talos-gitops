@@ -5,7 +5,7 @@ kind: ClusterRole
 metadata:
   name: valkey-operator-manager
   labels:
-    helm.sh/chart: valkey-operator-0.9.0
+    helm.sh/chart: valkey-operator-0.10.1
     app.kubernetes.io/name: valkey-operator
     app.kubernetes.io/instance: valkey-operator
     app.kubernetes.io/version: "v0.9.0"
@@ -36,6 +36,13 @@ rules:
       - get
       - list
       - watch
+  - apiGroups:
+      - ""
+    resources:
+      - pods/status
+    verbs:
+      - get
+      - patch
   - apiGroups:
       - ""
     resources:

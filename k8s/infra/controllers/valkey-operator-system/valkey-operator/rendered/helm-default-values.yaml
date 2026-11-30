@@ -33,9 +33,16 @@ serviceAccount:
   # Whether to automount the service account token
   automount: true
 rbac:
-  # Create the operator ClusterRole/ClusterRoleBinding and the aggregated
+  # Create the operator manager ClusterRole and its binding (a ClusterRoleBinding,
+  # or RoleBindings when namespaced is true) and the aggregated
   # admin/editor/viewer ClusterRoles for the Valkey CRDs
   create: true
+  # Scope the manager permissions to the namespaces in manager.watchNamespaces.
+  # When true, binds the manager ClusterRole with a RoleBinding in each watched
+  # namespace instead of a ClusterRoleBinding. Requires at least one namespace
+  # in manager.watchNamespaces; each must exist before install.
+  # Leader-election RBAC stays in the release namespace.
+  namespaced: false
 manager:
   # Leader election prevents multiple operator instances from conflicting
   leaderElection:
@@ -43,6 +50,8 @@ manager:
   # Restrict the operator's informer cache to these namespaces.
   # Each entry maps to a --watch-namespace flag passed to the operator binary.
   # Leave empty (default) to watch all namespaces cluster-wide.
+  # This limits what the operator watches; set rbac.namespaced to also limit
+  # its permissions to these namespaces.
   # When set, include every namespace containing managed resources.
   # Omitting a namespace where managed resources live will cause reconcile errors.
   # Example:
