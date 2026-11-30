@@ -124,9 +124,10 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
-    # Garage repository cache over S3
+    # Garage repository cache over S3 (the shared Garage in garage-system, which allows these pods in its own policy)
     - toEndpoints:
         - matchLabels:
+            k8s:io.kubernetes.pod.namespace: garage-system
             app.kubernetes.io/name: garage
       toPorts:
         - ports:
@@ -173,49 +174,4 @@ spec:
             - port: "6379"
               protocol: TCP
             - port: "16379"
-              protocol: TCP
----
-# Garage: S3 only from job pods; RPC (3901) and admin (3903) only between Garage pods, including the configure Job.
-# Peers are found through the API server.
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: garage
-  namespace: renovate-system
-spec:
-  endpointSelector:
-    matchLabels:
-      app.kubernetes.io/name: garage
-  ingress:
-    - fromEndpoints:
-        - matchLabels:
-            renovate-job: "true"
-      toPorts:
-        - ports:
-            - port: "3900"
-              protocol: TCP
-    - fromEndpoints:
-        - matchLabels:
-            app.kubernetes.io/name: garage
-      toPorts:
-        - ports:
-            - port: "3900"
-              protocol: TCP
-            - port: "3901"
-              protocol: TCP
-            - port: "3903"
-              protocol: TCP
-  egress:
-    - toEntities:
-        - kube-apiserver
-    - toEndpoints:
-        - matchLabels:
-            app.kubernetes.io/name: garage
-      toPorts:
-        - ports:
-            - port: "3900"
-              protocol: TCP
-            - port: "3901"
-              protocol: TCP
-            - port: "3903"
               protocol: TCP

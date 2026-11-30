@@ -1,7 +1,7 @@
 ---
 # The object store behind zot: 3 nodes, every object on all three (replicationFactor 3), so a read and a write need two
 # of them and one node can be down (the point of the scale-out). Every node holds a full copy: zot held 97 GiB on
-# 2026-11-26 (zot_repo_storage_bytes), so 120Gi per node is the usable size. Separate from Renovate's Garage (k8s/apps/renovate/garage/).
+# 2026-11-26 (zot_repo_storage_bytes), so 120Gi per node is the usable size. Separate from the shared app Garage (k8s/apps/garage-system/).
 # The chart's configure job only assigns garage-0, so it is off (clusterConfig) and layout-job.yaml does the layout.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease

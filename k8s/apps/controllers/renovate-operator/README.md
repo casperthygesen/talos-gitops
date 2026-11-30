@@ -1,14 +1,14 @@
 # Renovate in the cluster
 
 [renovate-operator](https://github.com/mogenius/renovate-operator) runs Renovate for the `cthtrifork` repositories from
-the namespace `renovate-system`, with a shared Valkey cache and a Garage S3 bucket for Renovate's repository cache.
+the namespace `renovate-system`, with a shared Valkey cache and a bucket on the shared Garage for Renovate's repository cache.
 The GitHub Actions workflow (`.github/workflows/renovate.yaml`) runs daily as a fallback.
 
 | Part | Where |
 |---|---|
 | Namespace, Renovate operator and CRDs, Valkey cluster, network policies and ExternalSecrets | here (`app-controllers`, so the CRDs exist first) |
 | Valkey operator and CRDs (namespace `valkey-operator-system`, watching `renovate-system` and `registry-system`) | `k8s/infra/controllers/valkey-operator-system/` (infra tier, `gitops-infra-controllers`; it also runs the zot cache in `registry-system`) |
-| Garage (one node, `lvm-fast` meta and `lvm-bulk` data) | `k8s/apps/renovate/garage/` |
+| Garage (bucket `renovate` on the shared three-node Garage) | `k8s/apps/garage-system/` |
 | The `RenovateJob` | `k8s/apps/renovate/renovatejob.yaml` |
 
 `k8s/apps/renovate/` has its own Flux Kustomization, `renovate` (`k8s/clusters/homelab/renovate.yaml`, after `app-controllers`), so
@@ -26,8 +26,7 @@ Only one Secret is created by hand, in SOPS (`k8s/apps/renovate/github-app-crede
 | `PEM` | the App's private key |
 
 External Secrets creates the rest once and never overwrites it (generated in the cluster store, `k8s/infra/secret-store/`, copied by
-`external-secrets.yaml`): `garage-s3-key` (`access-key-id`, `secret-access-key`, used by Garage and the operator) and
-`garage-secrets` (`rpcSecret`, `adminToken`).
+`external-secrets.yaml`): `renovate-s3-key` (`access-key-id`, `secret-access-key`, the key of the `renovate` bucket in the shared Garage, used by the operator and the job pods).
 External Secrets generates `renovate-valkey-credentials` for the `renovate` Valkey ACL user. The Renovate controller
 validates the Valkey server certificate against the cluster CA. Jobs use a local package lookup cache and the shared
 repository cache in Garage. Private packages on ghcr.io need a token in `hostRules` in the `RenovateJob` global config.

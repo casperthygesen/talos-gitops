@@ -53,11 +53,11 @@ spec:
     # Repository cache in Garage
     s3:
       bucket: renovate
-      endpoint: http://garage.renovate-system.svc.cluster.local:3900
+      endpoint: http://garage.garage-system.svc.cluster.local:3900
       region: garage
       forcePathStyle: true
       cachePrefix: renovate-cache
-      existingSecret: garage-s3-key
+      existingSecret: renovate-s3-key
     config:
       defaultJobActiveDeadlineSeconds: 1500
       globalParallelismLimit: 2
