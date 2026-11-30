@@ -72,6 +72,8 @@ jobs:
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           install_args: "github:bitnami/charts-syncer"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
 
       - name: Sync ${{ matrix.config-file }} with GHCR
         run: charts-syncer sync --dry-run=$DRY_RUN --config ./scripts/ci/helm/${{ matrix.config-file }} --from-date ${{ env.SYNC_FROM_DATE }} #--latest-version-only

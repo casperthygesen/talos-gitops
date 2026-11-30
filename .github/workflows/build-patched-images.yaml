@@ -109,6 +109,8 @@ jobs:
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           install_args: "github:project-copacetic/copacetic"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
 
       - name: Log in to GitHub Container Registry
         if: ${{ env.PUSH == 'true' }}
@@ -153,6 +155,7 @@ jobs:
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           install_args: "cosign"
+          cache: ${{ runner.environment != 'self-hosted' }}
 
       - name: Sign image with cosign (keyless)
         if: ${{ env.PUBLISH == 'true' }}
@@ -179,6 +182,7 @@ jobs:
           image: ${{ env.SOURCE }}:${{ env.TAG }}
           output: source.json
           version: ${{ needs.trivy-db.outputs.version }}
+          db-cache-key: ${{ needs.trivy-db.outputs.cache-key }}
           severity: CRITICAL,HIGH
           trivyignores: k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
           ignore-policy: k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego

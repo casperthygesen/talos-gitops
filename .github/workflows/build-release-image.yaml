@@ -144,6 +144,7 @@ jobs:
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           install_args: "cosign"
+          cache: ${{ runner.environment != 'self-hosted' }}
 
       - name: Sign image with cosign (keyless)
         if: ${{ env.PUBLISH == 'true' }}
@@ -235,6 +236,7 @@ jobs:
           image: ${{ env.IMAGE }}@${{ needs.build.outputs.digest }}
           output: out/new.json
           version: ${{ needs.trivy-db.outputs.version }}
+          db-cache-key: ${{ needs.trivy-db.outputs.cache-key }}
           severity: CRITICAL,HIGH
           trivyignores: k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
           ignore-policy: k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego

@@ -49,8 +49,6 @@ spec:
     # Own claim (pvc.yaml); an LVM volume cannot move between nodes
     persistentVolumeClaim:
       enabled: false
-    # Same node as the runners (their podAffinity follows this pod): cross-node cache uploads stalled
-
     podLabels:
       prometheus-scrape: "true"
     podAnnotations:

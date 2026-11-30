@@ -105,6 +105,8 @@ jobs:
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           install_args: "yq helm kustomize flux2"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: false
 
       - name: Pull the charts through zot
         # the same ZOT_MIRROR_* as the cluster, so the OCIRepository urls resolve to the zot caches
