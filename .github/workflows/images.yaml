@@ -122,7 +122,7 @@ jobs:
           jq -s -c '
             add // []
             | group_by([.oldref, .ref])
-            | map({oldref: .[0].oldref, ref: .[0].ref, files: map(.file)})
+            | map({oldref: .[0].oldref, ref: .[0].ref, repo: (.[0].ref | sub("@.*$"; "") | sub(":[^/]*$"; "")), files: map(.file)})
             | to_entries
             | map(.value + {id: .key})
           ' tuples.json > images.json
@@ -218,7 +218,8 @@ jobs:
         with:
           comment: out/comment.md
           report: out/*.trivy.json
-          header: scan-images ${{ matrix.image.oldref }} ${{ matrix.image.ref }}
+          # the repository only: the tag and digest change with every bump, which would add a comment per push
+          header: scan-images ${{ matrix.image.repo }}
       - name: Fail if a scan failed
         # findings never fail the job; a scan that could not run does (usually transient: re-run)
         if: steps.new.outputs.outcome == 'failure' || steps.old.outputs.outcome == 'failure'

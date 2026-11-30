@@ -53,7 +53,7 @@ jobs:
           config=images/patched/copa.yaml
           images="$(yq -o=json '.images' "${config}" | jq -c '
             if any(.[]; .tags.strategy != "list") then error("only tags.strategy list is supported")
-            else [.[] | {name, source: .image, tag: .tags.list[]}] end')"
+            else [.[] | {name, source: .image} + (.tags.list | to_entries[] | {tag: .value, slot: .key})] end')"
           echo "images=${images}" >> "${GITHUB_OUTPUT}"
           echo "count=$(jq length <<< "${images}")" >> "${GITHUB_OUTPUT}"
           echo "registry=$(yq '.target.registry' "${config}")" >> "${GITHUB_OUTPUT}"
@@ -217,7 +217,8 @@ jobs:
         with:
           comment: comment.md
           report: patched-*.trivy.json
-          header: patched-images ${{ matrix.image.name }} ${{ matrix.image.tag }}
+          # the slot, not the tag: the tag changes with every bump, which would add a comment per push
+          header: patched-images ${{ matrix.image.name }} ${{ matrix.image.slot }}
       - name: Fail if a scan failed
         # findings never fail the job; a scan that could not run does (usually transient: re-run)
         if: steps.scan-source.outputs.outcome == 'failure' || steps.scan-patched.outputs.outcome == 'failure'
