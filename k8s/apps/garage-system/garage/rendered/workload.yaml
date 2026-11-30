@@ -101,14 +101,6 @@ spec:
           configMap:
             name: garage-config
       affinity:
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-              - matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: NotIn
-                    values:
-                      - talos-tba-msi
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             - labelSelector:
@@ -129,7 +121,7 @@ spec:
         name: data
       spec:
         accessModes: ["ReadWriteOnce"]
-        storageClassName: "lvm-bulk"
+        storageClassName: "lvm-fast"
         resources:
           requests:
             storage: "10Gi"

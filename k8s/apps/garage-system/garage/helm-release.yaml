@@ -25,15 +25,6 @@ spec:
     deployment:
       replicaCount: 3
     affinity:
-      nodeAffinity:
-        requiredDuringSchedulingIgnoredDuringExecution:
-          nodeSelectorTerms:
-            - matchExpressions:
-                - key: kubernetes.io/hostname
-                  operator: NotIn
-                  values:
-                    # no vg-bulk on this node, so the data PVC could never be provisioned
-                    - talos-tba-msi
       podAntiAffinity:
         requiredDuringSchedulingIgnoredDuringExecution:
           - topologyKey: kubernetes.io/hostname
@@ -95,7 +86,7 @@ spec:
         storageClass: lvm-fast
         size: 1Gi
       data:
-        storageClass: lvm-bulk
+        storageClass: lvm-fast
         size: 10Gi
     clusterConfig:
       enabled: true
