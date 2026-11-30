@@ -11,6 +11,7 @@ on:
       - .github/workflows/build-github-actions-runner.yaml
       - .github/workflows/build-release-image.yaml
       - .github/actions/trivy-scan/**
+      - .github/actions/setup-buildx/**
   pull_request:
     branches:
       - main
@@ -20,6 +21,7 @@ on:
       - .github/workflows/build-github-actions-runner.yaml
       - .github/workflows/build-release-image.yaml
       - .github/actions/trivy-scan/**
+      - .github/actions/setup-buildx/**
   schedule:
     - cron: "23 3 * * 0"
   workflow_dispatch:

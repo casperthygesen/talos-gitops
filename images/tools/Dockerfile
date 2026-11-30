@@ -1,6 +1,6 @@
-# Build stage: mise installs kubectl and yq at the versions pinned in the repo's root mise.toml (named build context
-# "repo"), so the image, the CI workflows and `mise install` locally all use one version source. Only the two binaries
-# reach the final image, which therefore carries no mise.
+# Build stage: mise installs kubectl and yq at the versions pinned in images/tools/mise.toml, so a bump of any other CI
+# tool in the root mise.toml does not touch this image. Only the two binaries reach the final image, which therefore
+# carries no mise.
 FROM mirror.gcr.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS mise
 # renovate: datasource=github-releases depName=jdx/mise
 ARG MISE_VERSION=2026.11.15
@@ -12,7 +12,7 @@ RUN base="https://github.com/jdx/mise/releases/download/v${MISE_VERSION}" \
  && curl -fsSL "${base}/mise-v${MISE_VERSION}-linux-x64-musl" -o mise \
  && echo "$(curl -fsSL "${base}/SHASUMS256.txt" | awk -v f="./mise-v${MISE_VERSION}-linux-x64-musl" '$2==f{print $1}')  mise" | sha256sum -c - \
  && install -m 0755 mise /usr/local/bin/mise
-COPY --from=repo mise.toml /etc/mise/config.toml
+COPY mise.toml /etc/mise/config.toml
 ENV MISE_DATA_DIR=/opt/mise
 RUN mise install kubectl yq \
  && install -m 0755 "$(mise which kubectl)" /out-kubectl \
@@ -26,7 +26,7 @@ FROM mirror.gcr.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786
 RUN apk add --no-cache bash git curl jq ca-certificates coreutils zip
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# kubectl and yq versions come from mise.toml; keep kubectl within one minor version of the cluster. The image tag is date-based (0.0.0-YYYYMMDD.run).
+# kubectl and yq versions come from images/tools/mise.toml; keep kubectl within one minor version of the cluster. The image tag is date-based (0.0.0-YYYYMMDD.run).
 COPY --from=mise /out-kubectl /usr/local/bin/kubectl
 COPY --from=mise /out-yq /usr/local/bin/yq
 

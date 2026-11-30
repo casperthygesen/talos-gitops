@@ -10,12 +10,14 @@ on:
     paths:
       - images/patched/**
       - .github/workflows/build-patched-images.yaml
+      - .github/actions/setup-buildx/**
   push:
     branches:
       - main
     paths:
       - images/patched/**
       - .github/workflows/build-patched-images.yaml
+      - .github/actions/setup-buildx/**
   schedule:
     - cron: "41 4 * * 1" # new OS fixes land without an upstream release
   workflow_dispatch:
@@ -98,12 +100,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-        with:
-          # the BuildKit image through zot on the private runner (Docker Hub is not reachable)
-          driver-opts: ${{ runner.environment == 'self-hosted' && 'image=zot.registry-system.svc.cluster.local:5000/docker-hub-cache/moby/buildkit:buildx-stable-1' || '' }}
-          # base images through the zot caches
-          buildkitd-config: ${{ runner.environment == 'self-hosted' && '.github/buildkitd-zot.toml' || '' }}
+        uses: ./.github/actions/setup-buildx
 
       - name: Install Copa
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0

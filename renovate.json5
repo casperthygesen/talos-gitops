@@ -74,6 +74,13 @@
   },
   "packageRules": [
     {
+      "description": "BuildKit releases patches often and the image only builds our images: one update a month, all three workflows in one pull request.",
+      "matchPackageNames": ["moby/buildkit"],
+      "schedule": ["* * 1 * *"],
+      "groupName": "buildkit",
+      "groupSlug": "buildkit"
+    },
+    {
       "description": "The tags in images/patched/copa.yaml are listed for Copa to pull, not pinned",
       "matchFileNames": ["images/patched/copa.yaml"],
       "pinDigests": false
