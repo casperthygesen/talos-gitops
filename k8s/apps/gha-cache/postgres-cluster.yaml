@@ -20,7 +20,7 @@ spec:
     podAntiAffinityType: required
     topologyKey: kubernetes.io/hostname
   storage:
-    size: 1Gi
+    size: 5Gi
     storageClass: lvm-fast
   resources:
     requests:
