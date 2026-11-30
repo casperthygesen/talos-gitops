@@ -71,6 +71,8 @@ spec:
         - matchName: helm.cilium.io
 
         - matchName: charts.fairwinds.com
+        # mise's aqua backend fetches the cosign public key that verifies polaris >= 10.2.0 (validate.yaml polaris job)
+        - matchName: artifacts.fairwinds.com
         - matchName: kubernetes-sigs.github.io
         - matchName: juicedata.github.io
         - matchName: charts.redpanda.com
