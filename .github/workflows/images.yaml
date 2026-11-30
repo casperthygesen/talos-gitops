@@ -130,22 +130,17 @@ jobs:
           echo "images=$(cat images.json)" >> "${GITHUB_OUTPUT}"
           echo "count=$(jq length images.json)" >> "${GITHUB_OUTPUT}"
 
-  # a scan job is skipped together with its database job
-  trivy-db-k8s:
-    name: Trivy database (k8s)
+  # one database job for both scan jobs: two of them looked up and downloaded the same databases through zot at the same time
+  trivy-db:
+    name: Trivy database
     needs: changes
-    if: needs.changes.outputs.k8s_count != '0'
-    uses: ./.github/workflows/update-trivy-db.yaml
-
-  trivy-db-vex:
-    name: Trivy database (VEX)
-    needs: changes
-    if: needs.changes.outputs.vex_count != '0'
+    if: needs.changes.outputs.k8s_count != '0' || needs.changes.outputs.vex_count != '0'
     uses: ./.github/workflows/update-trivy-db.yaml
 
   scan-k8s:
     name: Scan ${{ matrix.image.ref }}
-    needs: [changes, trivy-db-k8s]
+    needs: [changes, trivy-db]
+    if: needs.changes.outputs.k8s_count != '0'
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'arc-light-talos-gitops' || 'ubuntu-latest' }}
     timeout-minutes: 20
     strategy:
@@ -175,7 +170,8 @@ jobs:
         with:
           image: ${{ matrix.image.ref }}
           output: out/new.json
-          version: ${{ needs.trivy-db-k8s.outputs.version }}
+          version: ${{ needs.trivy-db.outputs.version }}
+          db-cache-key: ${{ needs.trivy-db.outputs.cache-key }}
           severity: CRITICAL,HIGH
           trivyignores: k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
           ignore-policy: k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego
@@ -186,7 +182,7 @@ jobs:
         with:
           image: ${{ matrix.image.oldref }}
           output: out/old.json
-          version: ${{ needs.trivy-db-k8s.outputs.version }}
+          version: ${{ needs.trivy-db.outputs.version }}
           skip-setup: true
           severity: CRITICAL,HIGH
           trivyignores: k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
@@ -257,7 +253,8 @@ jobs:
 
   scan-vex:
     name: Scan ${{ matrix.image.ref }} (VEX)
-    needs: [lint, changes, trivy-db-vex]
+    needs: [lint, changes, trivy-db]
+    if: needs.changes.outputs.vex_count != '0'
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'arc-light-talos-gitops' || 'ubuntu-latest' }}
     timeout-minutes: 20
     strategy:
@@ -284,7 +281,8 @@ jobs:
         with:
           image: ${{ matrix.image.ref }}
           output: vex-${{ strategy.job-index }}.trivy.json
-          version: ${{ needs.trivy-db-vex.outputs.version }}
+          version: ${{ needs.trivy-db.outputs.version }}
+          db-cache-key: ${{ needs.trivy-db.outputs.cache-key }}
           vex: ${{ matrix.image.doc }}
       - name: Write the comment
         env:
@@ -375,6 +373,8 @@ jobs:
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           install_args: "cosign"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
 
       - name: Sign image with cosign (keyless)
         if: ${{ env.PUBLISH == 'true' }}
@@ -398,7 +398,7 @@ jobs:
   complete:
     # the one check to require in branch protection
     name: Images complete
-    needs: [changes, trivy-db-k8s, scan-k8s, trivy-db-vex, lint, scan-vex, build-and-publish]
+    needs: [changes, trivy-db, scan-k8s, lint, scan-vex, build-and-publish]
     if: always()
     runs-on: ubuntu-slim
     timeout-minutes: 5

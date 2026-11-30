@@ -6,7 +6,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: zot
     app.kubernetes.io/version: v2.1.23
-    helm.sh/chart: zot-0.1.135
+    helm.sh/chart: zot-0.1.136
   name: zot
   namespace: registry-system
 spec:

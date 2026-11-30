@@ -1,16 +1,26 @@
 name: Update Trivy database cache
 
-# Fills the cache that trivy-action restores (cache-trivy-<date>); images.yaml calls it so a PR never scans without a
-# database. Pins the Trivy version for its callers.
+# Owns the Trivy database cache (cache-trivy-<UTC date>) that the scan jobs restore, and pins the Trivy version for its callers.
+# Two kinds of run:
+# - Producers (the schedule, a manual run) make sure today's entry exists and download the databases through zot if it does not.
+# - Consumers (every workflow that calls this one on a pull request, a push, ...) take the newest entry that exists, even
+#   yesterday's, and only download when there is none at all. A PR never waits on zot for a database that is a few hours old.
+# The key rolls over at 00:00 UTC, and GitHub delays scheduled runs by hours, so the schedule alone cannot keep today's entry
+# warm: taking the newest entry is what makes the cache almost always hot. The lookup downloads nothing.
+# The callers restore the entry named by the `cache-key` output (.github/actions/trivy-scan).
 on:
   schedule:
-    - cron: "17 3 * * *"
+    # twice a day for the delays: the second run is a cheap lookup when the first one did the work
+    - cron: "7 0,12 * * *"
   workflow_dispatch:
   workflow_call:
     outputs:
       version:
         description: The Trivy version to scan with
         value: ${{ jobs.update.outputs.version }}
+      cache-key:
+        description: The key of the database cache entry to restore
+        value: ${{ jobs.update.outputs.cache-key }}
 
 permissions:
   contents: read
@@ -26,20 +36,46 @@ jobs:
     timeout-minutes: 15
     outputs:
       version: ${{ steps.trivy.outputs.version }}
+      cache-key: ${{ steps.plan.outputs.key }}
     env:
-      # through the cluster zot on the private runner (not for fork PRs); empty keeps the defaults
+      # through the cluster zot on the private runner (not for fork PRs), which keeps both databases synced (k8s/infra/registry-system/zot/zot.json); empty keeps the defaults
       TRIVY_DB_REPOSITORY: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'zot.registry-system.svc.cluster.local:5000/ghcr-cache/aquasecurity/trivy-db' || '' }}
       TRIVY_JAVA_DB_REPOSITORY: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'zot.registry-system.svc.cluster.local:5000/ghcr-cache/aquasecurity/trivy-java-db' || '' }}
     steps:
       - name: Date
         id: date
         run: echo "date=$(date -u +%F)" >> "${GITHUB_OUTPUT}"
-      - name: Cache databases
+      # lookup only: nothing is downloaded, and nothing would survive the checkout below anyway
+      - name: Look up the databases in the cache
         id: cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ github.workspace }}/.cache/trivy
           key: cache-trivy-${{ steps.date.outputs.date }}
+          restore-keys: cache-trivy-
+          lookup-only: true
+      - name: Decide whether to download
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          TODAY: cache-trivy-${{ steps.date.outputs.date }}
+          EXACT: ${{ steps.cache.outputs.cache-hit }}
+          MATCHED: ${{ steps.cache.outputs.cache-matched-key }}
+        run: |
+          case "${EVENT}" in
+            schedule | workflow_dispatch) producer=true ;;
+            *) producer=false ;;
+          esac
+          if [[ "${producer}" == true ]]; then
+            [[ "${EXACT}" == true ]] && download=false || download=true
+            key="${TODAY}"
+          else
+            [[ -n "${MATCHED}" ]] && download=false || download=true
+            key="${MATCHED:-${TODAY}}"
+          fi
+          echo "download=${download}" >> "${GITHUB_OUTPUT}"
+          echo "key=${key}" >> "${GITHUB_OUTPUT}"
+          echo "producer=${producer} today-hit=${EXACT:-false} newest=${MATCHED:-none} -> download=${download} key=${key}"
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,12 +87,20 @@ jobs:
         # pinned in mise.toml; the scan jobs take it from this output
         run: echo "version=v$(grep -oP 'aquasecurity/trivy" = "\K[0-9.]+' mise.toml)" >> "${GITHUB_OUTPUT}"
       - name: Install Trivy
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: steps.plan.outputs.download == 'true'
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           install_args: "aqua:aquasecurity/trivy"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
       - name: Download databases
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: steps.plan.outputs.download == 'true'
         run: |
           trivy image --cache-dir .cache/trivy --download-db-only
           trivy image --cache-dir .cache/trivy --download-java-db-only
+      - name: Save databases
+        if: steps.plan.outputs.download == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ github.workspace }}/.cache/trivy
+          key: ${{ steps.plan.outputs.key }}
