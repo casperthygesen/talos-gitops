@@ -174,7 +174,7 @@ processor_resources:
           branches:
             drops_total:
               request_map: |
-                meta path = "/api/v1/query?query=" + ("sum(increase(hubble_drop_total{reason=\"POLICY_DENIED\"}[" + @drops_window + "]))").escape_url_query()
+                meta path = "/api/v1/query?query=" + ("sum(increase(cilium:hubble_drop_policy_denied:total[" + @drops_window + "]))").escape_url_query()
                 root = ""
               processors:
                 - resource: prom_get
@@ -185,7 +185,7 @@ processor_resources:
                 let end = now().ts_unix()
                 let short = @drops_window == "15m"
                 let step = if $short { 60 } else { 300 }
-                meta path = "/api/v1/query_range?query=" + ("sum(increase(hubble_drop_total{reason=\"POLICY_DENIED\"}[" + $step.string() + "s]))").escape_url_query() + "&start=" + ($end - (if $short { 900 } else { 3600 })).string() + "&end=" + $end.string() + "&step=" + $step.string()
+                meta path = "/api/v1/query_range?query=" + ("sum(increase(cilium:hubble_drop_policy_denied:total[" + $step.string() + "s]))").escape_url_query() + "&start=" + ($end - (if $short { 900 } else { 3600 })).string() + "&end=" + $end.string() + "&step=" + $step.string()
                 root = ""
               processors:
                 - resource: prom_get
@@ -193,18 +193,18 @@ processor_resources:
 
             drops_top:
               request_map: |
-                # Peers named by a DNS name group on it (a CDN pool is one row), the rest on destination_ip. Sources group on the workload and namespace;
-                # only the ones without a namespace (nodes, world) group on source_ip, so an ephemeral runner pod is one row, not one per pod IP.
+                # Named peers group on their DNS name (a CDN pool is one row), the rest on destination_ip. Sources group on workload and namespace;
+                # only those without a namespace (nodes, world) group on source_ip, so a short-lived runner pod is one row, not one per pod IP.
                 let w = @drops_window
-                let sel = "reason=\"POLICY_DENIED\""
+                let m = "increase(cilium:hubble_drop_policy_denied:total"
                 let src_pod = "source_namespace, source_workload"
                 let dst_named = "destination, destination_namespace, destination_workload"
                 let dst_ip = "destination_ip, destination_namespace, destination_workload"
                 let terms = [
-                  "sum by (" + $src_pod + ", " + $dst_named + ") (increase(hubble_drop_total{" + $sel + ",source_namespace!=\"\",destination!=\"\"}[" + $w + "]))",
-                  "sum by (" + $src_pod + ", " + $dst_ip + ") (increase(hubble_drop_total{" + $sel + ",source_namespace!=\"\",destination=\"\"}[" + $w + "]))",
-                  "sum by (source_ip, " + $dst_named + ") (increase(hubble_drop_total{" + $sel + ",source_namespace=\"\",destination!=\"\"}[" + $w + "]))",
-                  "sum by (source_ip, " + $dst_ip + ") (increase(hubble_drop_total{" + $sel + ",source_namespace=\"\",destination=\"\"}[" + $w + "]))"
+                  "sum by (" + $src_pod + ", " + $dst_named + ") (" + $m + "{source_namespace!=\"\",destination!=\"\"}[" + $w + "]))",
+                  "sum by (" + $src_pod + ", " + $dst_ip + ") (" + $m + "{source_namespace!=\"\",destination=\"\"}[" + $w + "]))",
+                  "sum by (source_ip, " + $dst_named + ") (" + $m + "{source_namespace=\"\",destination!=\"\"}[" + $w + "]))",
+                  "sum by (source_ip, " + $dst_ip + ") (" + $m + "{source_namespace=\"\",destination=\"\"}[" + $w + "]))"
                 ]
                 meta path = "/api/v1/query?query=" + ("topk(3, (" + $terms.join(" or ") + ") > 0)").escape_url_query()
                 root = ""

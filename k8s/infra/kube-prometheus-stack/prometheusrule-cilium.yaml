@@ -9,6 +9,15 @@ metadata:
     release: kube-prometheus-stack
 spec:
   groups:
+    - name: cilium-recordings
+      rules:
+        # POLICY_DENIED drops without zot's replies to client pods that already ended (arc and trivy pods): their endpoint is gone, so zot's packets
+        # to that bare pod IP are denied. The cockpit and CiliumPolicyDenied use this series; hubble_drop_total keeps everything.
+        - record: cilium:hubble_drop_policy_denied:total
+          expr: >-
+            hubble_drop_total{reason="POLICY_DENIED"}
+            unless on (source_workload, traffic_direction, destination_ip)
+            hubble_drop_total{reason="POLICY_DENIED",source_workload="zot",traffic_direction="egress",destination_workload="",destination_ip=~"10[.]244[.].+"}
     - name: cilium-network-policy
       rules:
         - alert: CiliumPolicyDenied
@@ -16,7 +25,7 @@ spec:
           expr: >-
             sum by (source_namespace, source_workload, source_ip, destination_namespace, destination_workload,
             destination_ip, traffic_direction)
-            (increase(hubble_drop_total{reason="POLICY_DENIED"}[15m])) > 20
+            (increase(cilium:hubble_drop_policy_denied:total[15m])) > 20
           for: 10m
           labels:
             severity: warning

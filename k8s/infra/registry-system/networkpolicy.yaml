@@ -52,17 +52,6 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
-    # The nodes ping the zot pod on the other node. Echo, plus destination-unreachable for path MTU errors.
-    # Best guess at the type: check hubble_drop_total{protocol="ICMPv4"} afterwards.
-    - fromEntities:
-        - host
-        - remote-node
-      icmps:
-        - fields:
-            - type: EchoRequest
-              family: IPv4
-            - type: DestinationUnreachable
-              family: IPv4
     - fromEndpoints:
         - matchLabels:
             # use zot as cache when pulling images and charts
