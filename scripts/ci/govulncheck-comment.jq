@@ -1,7 +1,5 @@
-# Markdown section from `govulncheck -mode=binary -format json` (a stream of objects; read it with jq -s). Informational only.
-# jq -rs -f govulncheck-comment.jq govulncheck.json
-# A finding's first trace frame says how deep the vulnerability is in the binary: a function (the vulnerable symbol is linked in),
-# only a package (imported, symbol not linked) or only a module (in the build list, code not linked).
+# Markdown section from `govulncheck -mode=binary -format json`: jq -rs -f govulncheck-comment.jq govulncheck.json
+# The first trace frame of a finding tells how deep it is in the binary: a function, only a package, or only a module.
 def rank: {symbol: 0, package: 1, module: 2}[.];
 def icon: {symbol: "🟥", package: "🟨", module: "⬜"}[.];
 def lbl: {symbol: "symbol linked", package: "package linked, symbol not", module: "module only, code not linked"}[.];
@@ -36,7 +34,7 @@ def level: if .trace[0].function != null then "symbol" elif .trace[0].package !=
     (if ($rows | length) > 25 then "", "…and \($rows | length - 25) more." else empty end)
   end),
   "",
-  "<sub>Informational, not a gate. Binary mode shows a symbol is in the binary, not that it is called; the govulncheck source scan workflow (manual dispatch) gives call traces. Database \($cfg.db_last_modified // "unknown").</sub>",
+  "<sub>Informational. A linked symbol is in the binary, not necessarily called; the govulncheck source scan workflow gives call traces. Database \($cfg.db_last_modified // "unknown").</sub>",
   "",
   "</details>",
   ""

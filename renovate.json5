@@ -326,7 +326,7 @@
       "groupSlug": "lit"
     },
     {
-      "description": "Renovate skips // indirect modules in go.mod unless told otherwise. The images/ Go modules pull golang.org/x/* in through paho and client_golang, and a Trivy finding there (fixed in a newer x/net) is fixed by bumping that line, not by rebuilding the image. One pull request for all of them; patch and minor automerge like any other patch (the image build and scan are the check).",
+      "description": "Renovate skips // indirect modules in go.mod by default. golang.org/x/* in the images/ modules is only reached that way, and a Trivy finding there is fixed by bumping the go.mod line, not by rebuilding the image.",
       "matchManagers": ["gomod"],
       "matchDepTypes": ["indirect"],
       "enabled": true,

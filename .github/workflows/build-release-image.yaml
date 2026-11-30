@@ -269,7 +269,7 @@ jobs:
           DIGEST: ${{ needs.build.outputs.digest }}
           OLD: ${{ steps.released.outputs.ref }}
       - name: Install govulncheck
-        # govulncheck is informational: this step, the next and the comment section never fail the job
+        # informational: never fails the job
         continue-on-error: true
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
@@ -305,7 +305,7 @@ jobs:
             fi
             mv out/new.json "out/${{ inputs.name }}.trivy.json"
           fi
-          # empty for an image that is not a Go binary, and when govulncheck could not run
+          # empty for non-Go images or when govulncheck could not run
           if [ -s out/govulncheck.md ]; then
             cat out/govulncheck.md >> out/comment.md
           fi
