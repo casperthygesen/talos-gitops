@@ -14,12 +14,15 @@ spec:
   chartRef:
     kind: OCIRepository
     name: garage
+  # -1 retries forever: a release that fails while a pod waits for a node or a volume (as on talos-tba-msi, which has no vg-bulk)
+  # keeps retrying instead of sticking in failed once the retries are used up. The claims are in pvc.yaml, so a rollback keeps the data.
   install:
     remediation:
-      retries: 3
+      retries: -1
   upgrade:
     remediation:
-      retries: 3
+      retries: -1
+      remediateLastFailure: true
   # https://github.com/datahub-local/garage-helm/blob/main/charts/garage/values.yaml
   values:
     deployment:
