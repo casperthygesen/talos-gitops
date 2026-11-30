@@ -95,7 +95,7 @@ spec:
         storageClass: lvm-fast
         size: 1Gi
       data:
-        storageClass: lvm-bulk
+        storageClass: lvm-fast
         size: 10Gi
     clusterConfig:
       enabled: true
