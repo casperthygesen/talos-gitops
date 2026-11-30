@@ -74,6 +74,13 @@
   },
   "packageRules": [
     {
+      "description": "BuildKit releases patches often and the image only builds our images: one update a month, all three workflows in one pull request.",
+      "matchPackageNames": ["moby/buildkit"],
+      "schedule": ["* * 1 * *"],
+      "groupName": "buildkit",
+      "groupSlug": "buildkit"
+    },
+    {
       "description": "The tags in images/patched/copa.yaml are listed for Copa to pull, not pinned",
       "matchFileNames": ["images/patched/copa.yaml"],
       "pinDigests": false
@@ -348,12 +355,12 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "The BuildKit image the buildx driver pulls through zot: the digest is pinned (zot serves the cached copy), the tag only names the stream",
+      "description": "The BuildKit image the buildx driver pulls through zot: pinned by release tag and digest so zot serves the cached copy",
       "managerFilePatterns": [
         "/^\\.github/workflows/.+\\.ya?ml$/"
       ],
       "matchStrings": [
-        "(?<depName>moby/buildkit):(?<currentValue>buildx-stable-\\d+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+        "(?<depName>moby/buildkit):(?<currentValue>v\\d+\\.\\d+\\.\\d+)@(?<currentDigest>sha256:[a-f0-9]{64})"
       ],
       "datasourceTemplate": "docker"
     },
