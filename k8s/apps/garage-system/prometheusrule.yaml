@@ -1,0 +1,29 @@
+# There is no Alertmanager: alerts are read from Prometheus. Volume fullness is covered by PersistentVolumeAlmostFull/CriticallyFull.
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: garage-system-alerts
+  namespace: kube-prometheus-stack-system
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: garage-system
+      rules:
+        - alert: GarageSystemDegraded
+          expr: count(cluster_healthy{namespace="garage-system"}) < 3 or min(cluster_healthy{namespace="garage-system"}) == 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: A Garage node in garage-system is missing or disconnected
+            description: "Fewer than 3 Garage pods report, or one reports a disconnected node. Data stays available with 2 of 3 nodes; a second loss stops writes. kubectl -n garage-system get pods -l app.kubernetes.io/name=garage."
+        - alert: GarageSystemUnavailable
+          expr: min(cluster_available{namespace="garage-system"}) == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Garage in garage-system has lost its quorum
+            description: Renovate's repository cache and the urlshare cache cannot be read or written until two of the three Garage nodes are back.
