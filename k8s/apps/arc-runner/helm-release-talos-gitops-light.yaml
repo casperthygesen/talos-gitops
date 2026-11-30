@@ -45,16 +45,6 @@ spec:
           # Internal + public CAs (jobs reach the allowlisted internet).
           trust.portableinfo.cloud/public: "true"
       spec:
-        # lvm-bulk is not on talos-tba-msi
-        affinity:
-          nodeAffinity:
-            requiredDuringSchedulingIgnoredDuringExecution:
-              nodeSelectorTerms:
-                - matchExpressions:
-                    - key: kubernetes.io/hostname
-                      operator: NotIn
-                      values:
-                        - talos-tba-msi
         topologySpreadConstraints:
           - maxSkew: 1
             topologyKey: kubernetes.io/hostname
@@ -105,7 +95,7 @@ spec:
                 spec:
                   accessModes:
                     - ReadWriteOnce
-                  storageClassName: lvm-bulk
+                  storageClassName: lvm-fast
                   resources:
                     requests:
                       storage: 8Gi
@@ -115,7 +105,7 @@ spec:
                 spec:
                   accessModes:
                     - ReadWriteOnce
-                  storageClassName: lvm-bulk
+                  storageClassName: lvm-fast
                   resources:
                     requests:
                       storage: 4Gi

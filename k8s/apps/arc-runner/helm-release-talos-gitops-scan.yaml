@@ -46,16 +46,6 @@ spec:
           trust.portableinfo.cloud/public: "true"
       spec:
         # No runner is tied to a node (the cache server is not either): spread over the nodes when there is room
-        # tmp and var-tmp are on lvm-bulk, which talos-tba-msi does not have
-        affinity:
-          nodeAffinity:
-            requiredDuringSchedulingIgnoredDuringExecution:
-              nodeSelectorTerms:
-                - matchExpressions:
-                    - key: kubernetes.io/hostname
-                      operator: NotIn
-                      values:
-                        - talos-tba-msi
         topologySpreadConstraints:
           - maxSkew: 1
             topologyKey: kubernetes.io/hostname
@@ -273,7 +263,7 @@ spec:
                 spec:
                   accessModes:
                     - ReadWriteOnce
-                  storageClassName: lvm-bulk
+                  storageClassName: lvm-fast
                   resources:
                     requests:
                       storage: 6Gi
@@ -293,7 +283,7 @@ spec:
                 spec:
                   accessModes:
                     - ReadWriteOnce
-                  storageClassName: lvm-bulk
+                  storageClassName: lvm-fast
                   resources:
                     requests:
                       storage: 4Gi
