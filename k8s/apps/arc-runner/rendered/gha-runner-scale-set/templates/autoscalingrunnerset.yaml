@@ -16,7 +16,7 @@ metadata:
     actions.github.com/scale-set-name: arc-ubuntu-podman
     actions.github.com/scale-set-namespace: arc-runners-system
   annotations:
-    actions.github.com/values-hash: dd68540882d1bc4a60a8982ef57fc216601f548c090919050dcd6ffd3e072e1
+    actions.github.com/values-hash: 6656f7f8c4a9281d39467e2201bf85485503aadea974eb636066709e2a48f35
     actions.github.com/cleanup-manager-role-binding: arc-ubuntu-podman-gha-rs-manager
     actions.github.com/cleanup-manager-role-name: arc-ubuntu-podman-gha-rs-manager
     actions.github.com/cleanup-no-permission-service-account-name: arc-ubuntu-podman-gha-rs-no-permission
@@ -186,7 +186,7 @@ spec:
             - /bin/bash
             - -c
             - install -d -m 700 "$XDG_RUNTIME_DIR" && exec /usr/local/bin/use-cache-server /home/runner/run.sh
-          image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261130.118@sha256:26d72da51d9c93a186f8be5baa2d2806fb916903d0d21bd3c010bb9829a1ff06
+          image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261201.125@sha256:f93b74173c4625d0b84e8a352de967e44b6d6f9409b6d37bfbe78425fabb5b68
           imagePullPolicy: IfNotPresent
           resources:
             limits:
