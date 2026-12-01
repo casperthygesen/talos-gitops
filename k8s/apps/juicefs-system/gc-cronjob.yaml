@@ -76,7 +76,7 @@ spec:
           volumes:
             - name: meta-client
               secret:
-                secretName: juicefs-meta-client
+                secretName: juicefs-meta-db-client
             - name: work
               emptyDir:
                 sizeLimit: 256Mi

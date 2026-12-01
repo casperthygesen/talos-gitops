@@ -6,12 +6,12 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: juicefs-meta-ca
+  name: juicefs-meta-db-ca
   namespace: juicefs-system
 spec:
   isCA: true
-  commonName: juicefs-meta-ca
-  secretName: juicefs-meta-ca
+  commonName: juicefs-meta-db-ca
+  secretName: juicefs-meta-db-ca
   privateKey:
     algorithm: ECDSA
     size: 256
@@ -22,24 +22,24 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: juicefs-meta-server
+  name: juicefs-meta-db-server
   namespace: juicefs-system
 spec:
-  secretName: juicefs-meta-server
+  secretName: juicefs-meta-db-server
   usages:
     - server auth
   dnsNames:
-    - juicefs-meta-rw
-    - juicefs-meta-rw.juicefs-system
-    - juicefs-meta-rw.juicefs-system.svc
-    - juicefs-meta-r
-    - juicefs-meta-r.juicefs-system
-    - juicefs-meta-r.juicefs-system.svc
-    - juicefs-meta-ro
-    - juicefs-meta-ro.juicefs-system
-    - juicefs-meta-ro.juicefs-system.svc
+    - juicefs-meta-db-rw
+    - juicefs-meta-db-rw.juicefs-system
+    - juicefs-meta-db-rw.juicefs-system.svc
+    - juicefs-meta-db-r
+    - juicefs-meta-db-r.juicefs-system
+    - juicefs-meta-db-r.juicefs-system.svc
+    - juicefs-meta-db-ro
+    - juicefs-meta-db-ro.juicefs-system
+    - juicefs-meta-db-ro.juicefs-system.svc
   issuerRef:
-    name: juicefs-meta-ca
+    name: juicefs-meta-db-ca
     kind: Issuer
     group: cert-manager.io
 ---
@@ -47,25 +47,25 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: juicefs-meta-replication
+  name: juicefs-meta-db-replication
   namespace: juicefs-system
 spec:
-  secretName: juicefs-meta-replication
+  secretName: juicefs-meta-db-replication
   commonName: streaming_replica
   usages:
     - client auth
   issuerRef:
-    name: juicefs-meta-ca
+    name: juicefs-meta-db-ca
     kind: Issuer
     group: cert-manager.io
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: juicefs-meta-client
+  name: juicefs-meta-db-client
   namespace: juicefs-system
 spec:
-  secretName: juicefs-meta-client
+  secretName: juicefs-meta-db-client
   commonName: juicefs
   usages:
     - client auth
@@ -73,6 +73,6 @@ spec:
     algorithm: ECDSA
     size: 256
   issuerRef:
-    name: juicefs-meta-ca
+    name: juicefs-meta-db-ca
     kind: Issuer
     group: cert-manager.io
