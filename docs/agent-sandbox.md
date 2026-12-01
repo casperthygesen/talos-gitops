@@ -1,8 +1,8 @@
 # Agent sandbox
 
 Claude can work on this repository unattended in a microVM, with [agent-sandbox](https://github.com/casperthygesen/agent-sandbox).
-This repository's part is `.agent-sandbox/` (the GitHub App to mint the token from, the allowed hosts, notes for Claude). Two
-optional files go in `~/.local/share/agent-sandbox/files/talos-gitops/` on your machine; the agent can read whatever is there.
+This repository's part is `.agent-sandbox/` (the GitHub App to mint the token from, the allowed hosts, notes for Claude). An
+optional kubeconfig goes in `~/.local/share/agent-sandbox/files/talos-gitops/` on your machine; the agent can read it.
 
 ## Read-only kubectl
 
@@ -24,15 +24,8 @@ kubectl --kubeconfig ~/.local/share/agent-sandbox/files/talos-gitops/kubeconfig 
 
 The token is static and cannot be revoked before it expires, so keep the TTL short.
 
-## Commit signing
+## Signed commits
 
-Use a dedicated GitHub account for Claude, so a leaked key only signs as that account:
-
-```bash
-d=~/.local/share/agent-sandbox/files/talos-gitops
-ssh-keygen -t ed25519 -N '' -C claude -f $d/signing-key
-echo 'Claude Bot <bot@example.com>' > $d/git-identity    # that account's verified email
-```
-
-Add `signing-key.pub` to the account under *Settings, SSH and GPG keys* as a **signing** key, then delete `signing-key.pub` from the
-directory. Commits then show *Verified*. The branch rules here do not require signed commits; this is for attribution.
+Nothing to supply: Claude publishes with `push-signed`, which recreates its commits through the GitHub API with the same App token
+that is minted from `claude-github-app.enc.yaml`, so GitHub signs them as the App's bot (*Verified*). The `main-protection` ruleset
+does not require signed commits; add a "Require signed commits" rule for other branches if you want plain `git push` refused.
