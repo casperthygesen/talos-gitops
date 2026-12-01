@@ -7,6 +7,17 @@ on:
   push:
     branches:
       - main
+    # same files as the vex_changed step
+    paths:
+      - vex/**
+      - images/vex-cache/**
+      - scripts/ci/vex-*
+      - scripts/ci/scan-*
+      - scripts/vex-index.sh
+      - .github/workflows/images.yaml
+      - .github/workflows/update-trivy-db.yaml
+      - k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
+      - k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego
   workflow_dispatch:
 
 concurrency:

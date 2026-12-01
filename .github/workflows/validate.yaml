@@ -6,6 +6,18 @@ on:
   push:
     branches: ["*"]
     tags-ignore: ["*"]
+    # union of the files the changes job looks at
+    paths:
+      - renovate.json5
+      - k8s/**
+      - scripts/**
+      - images/**
+      - bootstrap.yaml
+      - .github/**
+      - .yamllint.yaml
+      - .hadolint.yaml
+      - .fluxschema.yml
+      - mise.toml
 
 permissions:
   contents: read
