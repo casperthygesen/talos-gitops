@@ -86,7 +86,7 @@ spec:
       containers:
         - name: admin
 
-          image: ghcr.io/casperthygesen/harper-pad-admin:v4.4.0@sha256:5cd998d5795bd5a01837459d619872317cbaad039c6dc7bfb947ae1c2e11714f
+          image: ghcr.io/casperthygesen/harper-pad-admin:v4.4.1@sha256:5a298f62c7352d69b689009ccdb40c0f73a7847e3f10c49f6f655661d399b1fe
           env:
             - name: LISTEN_ADDR
               value: 127.0.0.1:9001
