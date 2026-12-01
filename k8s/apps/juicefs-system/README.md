@@ -9,7 +9,7 @@ Backends for a JuiceFS filesystem that gives the ARC runners ReadWriteMany cache
 | CSI driver | JuiceFS CSI driver 0.34.0 in mount pod mode, StorageClass `juicefs` (ReadWriteMany) | `csi/`, `storageclass.yaml`; chart mirrored by `scripts/ci/helm/load-juicefs-charts.yaml` |
 
 - A separate Garage from Renovate's: `replication_factor` is fixed when a cluster is created.
-- Garage stays off `talos-tba-msi`, which has no `vg-bulk`.
+- Garage may run on `talos-tba-msi` (no `vg-bulk`) only with a claim on `lvm-fast`: the data claims in `garage/pvc.yaml` pin a pod to the node of its volume.
 - The sizes come from the peak use of the shared caches over 3 days (4.0 GiB, about 1.4k files). Overview, failure behaviour and how to grow a volume: `docs/storage.md`.
 - No backups: the filesystem only holds CI caches.
 - The S3 key, RPC secret and admin token are generated in `k8s/infra/secret-store/`.
