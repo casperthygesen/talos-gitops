@@ -48,7 +48,7 @@ spec:
       extraVolumes:
         - name: meta-client
           secret:
-            secretName: juicefs-meta-client
+            secretName: juicefs-meta-db-client
       extraVolumeMounts:
         - name: meta-client
           mountPath: /etc/juicefs-pg
@@ -63,7 +63,7 @@ spec:
       extraVolumes:
         - name: meta-client
           secret:
-            secretName: juicefs-meta-client
+            secretName: juicefs-meta-db-client
       extraVolumeMounts:
         - name: meta-client
           mountPath: /etc/juicefs-pg

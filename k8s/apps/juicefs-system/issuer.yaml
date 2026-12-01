@@ -3,8 +3,8 @@
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
-  name: juicefs-meta-ca
+  name: juicefs-meta-db-ca
   namespace: juicefs-system
 spec:
   ca:
-    secretName: juicefs-meta-ca
+    secretName: juicefs-meta-db-ca

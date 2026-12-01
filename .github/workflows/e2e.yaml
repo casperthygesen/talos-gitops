@@ -5,8 +5,8 @@ on:
   pull_request:
     # closed only cancels the in-flight run (concurrency group); the job is skipped
     types: [opened, synchronize, reopened, closed]
-  push:
-    branches: [ main ]
+  #push:
+  #  branches: [ main ]
 
 permissions:
   contents: read
@@ -68,7 +68,7 @@ jobs:
           echo "count=$(curl -fsS --max-time 20 "${ACTIONS_RESULTS_URL}metrics" | awk '/^cache_(requests|uploads)_total/ {n += $NF} END {print n + 0}')" >> "${GITHUB_OUTPUT}"
       - name: Install tools
         timeout-minutes: 5
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           install_args: "yq github:fluxcd/flux-schema kustomize helm aqua:controlplaneio-fluxcd/flux-operator aqua:cilium/cilium-cli kind kubectl"
       - name: Verify the in-cluster cache was used

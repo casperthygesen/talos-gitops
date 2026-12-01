@@ -1,7 +1,7 @@
 # Pre-warmed Trivy VEX cache, mounted read-only by the trivy-operator scan jobs (trivy-operator/helm-release.yaml).
 # The build context is the repository root: vex/ is baked in too.
 # homelab-built-at (epoch seconds) and the hashes of the ignore file and policy are read by the vex-cache-refresh CronJob (k8s/infra/trivy-system/vex-cache-refresh).
-FROM ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb AS trivy
+FROM ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 AS trivy
 
 # python: the trivy image has no httpd
 FROM mirror.gcr.io/library/python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd AS build

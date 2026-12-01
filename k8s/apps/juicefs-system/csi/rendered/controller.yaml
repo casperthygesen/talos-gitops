@@ -171,4 +171,4 @@ spec:
         name: juicefs-config
       - name: meta-client
         secret:
-          secretName: juicefs-meta-client
+          secretName: juicefs-meta-db-client

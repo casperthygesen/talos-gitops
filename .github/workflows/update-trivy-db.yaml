@@ -14,6 +14,12 @@ on:
     - cron: "7 0,12 * * *"
   workflow_dispatch:
   workflow_call:
+    inputs:
+      hosted_runners:
+        description: "Run on a GitHub-hosted runner and the public Trivy databases instead of the private runner and the cluster zot"
+        required: false
+        default: false
+        type: boolean
     outputs:
       version:
         description: The Trivy version to scan with
@@ -32,15 +38,15 @@ env:
 jobs:
   update:
     name: Update Trivy database
-    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'arc-light-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && !inputs.hosted_runners && 'arc-light-talos-gitops' || 'ubuntu-latest' }}
     timeout-minutes: 15
     outputs:
       version: ${{ steps.trivy.outputs.version }}
       cache-key: ${{ steps.plan.outputs.key }}
     env:
       # through the cluster zot on the private runner (not for fork PRs), which keeps both databases synced (k8s/infra/registry-system/zot/zot.json); empty keeps the defaults
-      TRIVY_DB_REPOSITORY: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'zot.registry-system.svc.cluster.local:5000/ghcr-cache/aquasecurity/trivy-db' || '' }}
-      TRIVY_JAVA_DB_REPOSITORY: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'zot.registry-system.svc.cluster.local:5000/ghcr-cache/aquasecurity/trivy-java-db' || '' }}
+      TRIVY_DB_REPOSITORY: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && !inputs.hosted_runners && 'zot.registry-system.svc.cluster.local:5000/ghcr-cache/aquasecurity/trivy-db' || '' }}
+      TRIVY_JAVA_DB_REPOSITORY: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && !inputs.hosted_runners && 'zot.registry-system.svc.cluster.local:5000/ghcr-cache/aquasecurity/trivy-java-db' || '' }}
     steps:
       - name: Date
         id: date
@@ -88,7 +94,7 @@ jobs:
         run: echo "version=v$(grep -oP 'aquasecurity/trivy" = "\K[0-9.]+' mise.toml)" >> "${GITHUB_OUTPUT}"
       - name: Install Trivy
         if: steps.plan.outputs.download == 'true'
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           install_args: "aqua:aquasecurity/trivy"
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry

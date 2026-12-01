@@ -6,7 +6,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 2m0s
-  url: https://github.com/cthtrifork/talos-gitops
+  url: https://github.com/casperthygesen/talos-gitops
   ref:
     branch: main
 ---

@@ -7,6 +7,17 @@ on:
   push:
     branches:
       - main
+    # same files as the vex_changed step
+    paths:
+      - vex/**
+      - images/vex-cache/**
+      - scripts/ci/vex-*
+      - scripts/ci/scan-*
+      - scripts/vex-index.sh
+      - .github/workflows/images.yaml
+      - .github/workflows/update-trivy-db.yaml
+      - k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
+      - k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego
   workflow_dispatch:
 
 concurrency:
@@ -156,7 +167,7 @@ jobs:
       TRIVY_IGNORE_STATUS: not_affected,will_not_fix
     permissions:
       contents: read
-      packages: read # pull ghcr.io/cthtrifork/* images
+      packages: read # pull ghcr.io/casperthygesen/* images
       pull-requests: write # the PR comment
     steps:
       - name: Checkout
@@ -269,7 +280,7 @@ jobs:
       TRIVY_DISABLE_TELEMETRY: true
     permissions:
       contents: read
-      packages: read # pull ghcr.io/cthtrifork/* images
+      packages: read # pull ghcr.io/casperthygesen/* images
       pull-requests: write # the PR comment
     steps:
       - name: Checkout
@@ -366,7 +377,7 @@ jobs:
 
       - name: Install cosign
         if: ${{ env.PUBLISH == 'true' }}
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           install_args: "cosign"
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry

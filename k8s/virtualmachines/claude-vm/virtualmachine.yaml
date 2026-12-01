@@ -1,4 +1,4 @@
-# claude-vm-bootc as a KubeVirt VM (https://github.com/cthtrifork/homeserver-bootc, docs/claude-vm).
+# claude-vm-bootc as a KubeVirt VM (https://github.com/casperthygesen/homeserver-bootc, docs/claude-vm).
 # The disk is imported once; after that the VM updates itself with `bootc upgrade`, so changing the DataVolume source
 # does not touch the running disk. Claude login and signing key are set up by hand over SSH on first boot.
 ---
@@ -90,7 +90,7 @@ spec:
           registry:
             # Default pull method on purpose: "node" would start a pod with this tag-only image, which the
             # require-image-digest policy denies.
-            url: docker://ghcr.io/cthtrifork/homeserver-bootc/claude-vm-containerdisk:latest
+            url: docker://ghcr.io/casperthygesen/homeserver-bootc/claude-vm-containerdisk:latest
             secretRef: ghcr-pull-cdi # the package is public today; this keeps the import working if it goes private
         storage:
           accessModes:

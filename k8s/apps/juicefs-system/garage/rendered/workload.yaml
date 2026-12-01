@@ -116,12 +116,12 @@ spec:
         storageClassName: "lvm-fast"
         resources:
           requests:
-            storage: "1Gi"
+            storage: "5Gi"
     - metadata:
         name: data
       spec:
         accessModes: ["ReadWriteOnce"]
-        storageClassName: "lvm-bulk"
+        storageClassName: "lvm-fast"
         resources:
           requests:
             storage: "10Gi"
