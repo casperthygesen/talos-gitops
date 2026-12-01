@@ -13,7 +13,7 @@ flowchart TB
     sf --> apps["Databases, Prometheus, zot, runner scratch ..."]
     sb --> apps
     subgraph jfs["juicefs-system"]
-        meta["juicefs-meta<br/>CNPG x3, 1 sync standby"]
+        meta["juicefs-meta-db<br/>CNPG x3, 1 sync standby"]
         garage["Garage x3<br/>replication_factor 3"]
     end
     sf --> meta

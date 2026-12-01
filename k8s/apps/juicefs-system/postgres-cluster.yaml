@@ -5,7 +5,7 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: juicefs-meta
+  name: juicefs-meta-db
   namespace: juicefs-system
 spec:
   imageCatalogRef:
@@ -37,10 +37,10 @@ spec:
         login: true
         disablePassword: true
   certificates:
-    serverTLSSecret: juicefs-meta-server
-    serverCASecret: juicefs-meta-ca
-    clientCASecret: juicefs-meta-ca
-    replicationTLSSecret: juicefs-meta-replication
+    serverTLSSecret: juicefs-meta-db-server
+    serverCASecret: juicefs-meta-db-ca
+    clientCASecret: juicefs-meta-db-ca
+    replicationTLSSecret: juicefs-meta-db-replication
   postgresql:
     pg_hba:
       # Before CNPG's default "host all all all scram-sha-256" rule; cert auth matches CN against the role name.

@@ -33,15 +33,15 @@ spec:
           labels:
             severity: warning
           annotations:
-            summary: A juicefs-meta PostgreSQL instance is down
-            description: "Fewer than 3 instances of the CNPG cluster juicefs-meta are up. kubectl -n juicefs-system get cluster,pods -l cnpg.io/cluster=juicefs-meta."
+            summary: A juicefs-meta-db PostgreSQL instance is down
+            description: "Fewer than 3 instances of the CNPG cluster juicefs-meta-db are up. kubectl -n juicefs-system get cluster,pods -l cnpg.io/cluster=juicefs-meta-db."
         - alert: JuiceFSMetaReplicationLag
           expr: max(cnpg_pg_replication_lag{namespace="juicefs-system"}) > 30
           for: 10m
           labels:
             severity: warning
           annotations:
-            summary: A juicefs-meta replica is {{ $value | humanizeDuration }} behind
+            summary: A juicefs-meta-db replica is {{ $value | humanizeDuration }} behind
             description: A lagging replica delays a failover and, with the synchronous standby, can slow metadata writes.
         - alert: JuiceFSGCFailed
           expr: kube_job_status_failed{namespace="juicefs-system",job_name=~"juicefs-gc-.*"} > 0
