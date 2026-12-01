@@ -16,7 +16,7 @@ metadata:
     "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
     "argocd.argoproj.io/hook": Sync
     "argocd.argoproj.io/hook-delete-policy": BeforeHookCreation,HookSucceeded
-  namespace: renovate-system
+  namespace: garage-system
 spec:
   template:
     metadata:
@@ -85,7 +85,12 @@ spec:
         - name: configure
           image: "mirror.gcr.io/library/busybox:1.38@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4"
           imagePullPolicy: IfNotPresent
-          resources: {}
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 20m
+              memory: 64Mi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -103,15 +108,35 @@ spec:
                 secretKeyRef:
                   name: garage-secrets
                   key: adminToken
+            - name: KEY_ID_FILESERVER
+              valueFrom:
+                secretKeyRef:
+                  name: fileserver-s3-key
+                  key: access-key-id
+            - name: SECRET_KEY_FILESERVER
+              valueFrom:
+                secretKeyRef:
+                  name: fileserver-s3-key
+                  key: secret-access-key
             - name: KEY_ID_RENOVATE
               valueFrom:
                 secretKeyRef:
-                  name: garage-s3-key
+                  name: renovate-s3-key
                   key: access-key-id
             - name: SECRET_KEY_RENOVATE
               valueFrom:
                 secretKeyRef:
-                  name: garage-s3-key
+                  name: renovate-s3-key
+                  key: secret-access-key
+            - name: KEY_ID_URLSHARE
+              valueFrom:
+                secretKeyRef:
+                  name: urlshare-s3-key
+                  key: access-key-id
+            - name: SECRET_KEY_URLSHARE
+              valueFrom:
+                secretKeyRef:
+                  name: urlshare-s3-key
                   key: secret-access-key
           command: ["/bin/sh", "/scripts/configure.sh"]
           volumeMounts:

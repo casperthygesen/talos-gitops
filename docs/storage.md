@@ -25,7 +25,7 @@ flowchart TB
 
 ## OpenEBS LVM (`k8s/infra/openebs-system/`)
 
-- The volume group is the tier: `vg-fast` is NVMe, `vg-bulk` slower disks. Talos builds them from free disk regions (`patches/14-lvm-2jc.yaml` to `17-lvm-11a.yaml`). `talos-tba-msi` has no `vg-bulk`.
+- The volume group is the tier: `vg-fast` is NVMe, `vg-bulk` slower disks. Talos builds them from free disk regions (`patches/14-lvm-2jc.yaml` to `17-lvm-11a.yaml`). `talos-tba-msi` has no `vg-bulk`, so a Garage claim there must use `lvm-fast`.
 - A volume lives on one node and has no redundancy and no thin provisioning. `WaitForFirstConsumer` lets the pod's node pick where it is created, and a pod cannot move to another node without its data. Check free space per group with `lvm_vg_free_size_bytes`; `openebs-system/prometheusrule.yaml` alerts below 20% (warning) and 10% (critical).
 - Volumes expand (`allowVolumeExpansion`), never shrink.
 
@@ -75,3 +75,9 @@ The `homeserver-gui` build keeps a layer cache in zot (`buildcache/homeserver-gu
 ## Which to use
 
 Default to `lvm-fast`; `lvm-bulk` for large, cold data. Use JuiceFS only where several pods on different nodes must write the same files, and not for databases or container image storage.
+
+## Garage for apps (`k8s/apps/garage-system/`)
+
+- A shared S3 for app caches: three Garage nodes, `replication_factor` 3, `lvm-fast` metadata and `lvm-bulk` data (20Gi per node, sizes in `garage/pvc.yaml`). One bucket and one key per app (`renovate`, `urlshare`); an app copies its key Secret to its own namespace with an ExternalSecret reading the same store entry (`<app>-s3-key`).
+- It is separate from the Garage in `juicefs-system` on purpose: the RWX layer must not share an outage or an upgrade with the apps. Unlike a volume, a bucket is not tied to a node, so an app using it can run anywhere.
+- S3 (3900) is allowed only from the pods that own a bucket (`garage` policy in `ciliumnetworkpolicy.yaml`): add an ingress rule when an app joins.

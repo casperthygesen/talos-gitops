@@ -10,6 +10,13 @@ USER root
 COPY --chmod=0755 use-cache-server /usr/local/bin/use-cache-server
 RUN chown runner /home/runner/bin/Runner.Worker.dll
 
+# The runner's bundled Node trees (externals/node20, externals/node24) each ship a full npm with its own dependencies
+# (tar, minimatch, brace-expansion, ...) that Trivy reports. The runner only executes the `node` binary; nothing calls
+# this npm, so remove it with its launchers.
+RUN rm -rf /home/runner/externals/node20/lib/node_modules /home/runner/externals/node24/lib/node_modules \
+  /home/runner/externals/node20/bin/npm /home/runner/externals/node20/bin/npx /home/runner/externals/node20/bin/corepack \
+  /home/runner/externals/node24/bin/npm /home/runner/externals/node24/bin/npx /home/runner/externals/node24/bin/corepack
+
 ENV NONINTERACTIVE=1
 ENV HOMEBREW_NO_ANALYTICS=1
 ENV PATH="/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:${PATH}"

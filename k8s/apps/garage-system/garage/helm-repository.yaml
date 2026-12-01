@@ -4,7 +4,7 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   name: garage
-  namespace: renovate-system
+  namespace: garage-system
 spec:
   interval: 12h
   url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/datahub-local/garage/garage

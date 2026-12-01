@@ -10,7 +10,7 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate # one ReadWriteOnce volume: never two pods at once
+    type: RollingUpdate # state is in the shared Garage, not on a volume: a new pod can start before the old one stops
   selector:
     matchLabels:
       app: fileserver
@@ -37,12 +37,26 @@ spec:
       containers:
         - name: admin
           # renovate: datasource=docker depName=ghcr.io/cthtrifork/talos-gitops/fileserver versioning=semver
-          image: ghcr.io/cthtrifork/talos-gitops/fileserver:0.0.0-20261130.83@sha256:a485aa6439da97fdaf84f0309b8088bd6edfed3c6293fb399f358e4273bb3b42
+          image: ghcr.io/cthtrifork/talos-gitops/fileserver:0.0.0-20261130.102@sha256:f772f1f73c60d340706478d67f76d4fc3d527c347ec4bda9c3dc14c4d5124381
           args:
             - "--mode=admin"
           env:
-            - name: DATA_DIR
-              value: /data
+            - name: S3_ENDPOINT
+              value: http://garage.garage-system.svc.cluster.local:3900
+            - name: S3_REGION
+              value: garage
+            - name: S3_BUCKET
+              value: fileserver
+            - name: S3_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: fileserver-s3-key
+                  key: access-key-id
+            - name: S3_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: fileserver-s3-key
+                  key: secret-access-key
             - name: LISTEN_ADDR
               value: ":8081"
             - name: HEALTH_ADDR
@@ -81,20 +95,32 @@ spec:
             limits:
               memory: 384Mi
           volumeMounts:
-            - name: data
-              mountPath: /data
             - name: token
               mountPath: /var/run/fileserver-token
               readOnly: true
 
         - name: upload
           # renovate: datasource=docker depName=ghcr.io/cthtrifork/talos-gitops/fileserver versioning=semver
-          image: ghcr.io/cthtrifork/talos-gitops/fileserver:0.0.0-20261130.83@sha256:a485aa6439da97fdaf84f0309b8088bd6edfed3c6293fb399f358e4273bb3b42
+          image: ghcr.io/cthtrifork/talos-gitops/fileserver:0.0.0-20261130.102@sha256:f772f1f73c60d340706478d67f76d4fc3d527c347ec4bda9c3dc14c4d5124381
           args:
             - "--mode=upload"
           env:
-            - name: DATA_DIR
-              value: /data
+            - name: S3_ENDPOINT
+              value: http://garage.garage-system.svc.cluster.local:3900
+            - name: S3_REGION
+              value: garage
+            - name: S3_BUCKET
+              value: fileserver
+            - name: S3_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: fileserver-s3-key
+                  key: access-key-id
+            - name: S3_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: fileserver-s3-key
+                  key: secret-access-key
             - name: LISTEN_ADDR
               value: ":8082"
             - name: HEALTH_ADDR
@@ -129,14 +155,12 @@ spec:
             limits:
               memory: 384Mi
           volumeMounts:
-            - name: data
-              mountPath: /data
             - name: token
               mountPath: /var/run/fileserver-token
               readOnly: true
 
-        # Copies public/ to the R2 bucket every minute (idle until Secret fileserver-r2 exists). The pod is the source of
-        # truth: deletions propagate, but --max-delete 50 stops a bad mount from emptying the bucket.
+        # Copies public/ of the Garage bucket to the R2 bucket every minute (idle until Secret fileserver-r2 exists). Garage is the
+        # source of truth: deletions propagate, but --max-delete 50 stops an empty or unreachable source from emptying the bucket.
         - name: r2-sync
           # renovate: datasource=docker depName=docker.io/rclone/rclone versioning=docker
           image: mirror.gcr.io/rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
@@ -148,11 +172,25 @@ spec:
               export RCLONE_CONFIG_R2_TYPE=s3 RCLONE_CONFIG_R2_PROVIDER=Cloudflare
               export RCLONE_CONFIG_R2_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
               export RCLONE_CONFIG_R2_ENDPOINT="$R2_ENDPOINT" RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true
+              export RCLONE_CONFIG_GARAGE_TYPE=s3 RCLONE_CONFIG_GARAGE_PROVIDER=Other RCLONE_CONFIG_GARAGE_REGION=garage
+              export RCLONE_CONFIG_GARAGE_ENDPOINT=http://garage.garage-system.svc.cluster.local:3900 RCLONE_CONFIG_GARAGE_NO_CHECK_BUCKET=true
+              export RCLONE_CONFIG_GARAGE_ACCESS_KEY_ID="$S3_ACCESS_KEY_ID" RCLONE_CONFIG_GARAGE_SECRET_ACCESS_KEY="$S3_SECRET_ACCESS_KEY"
               while true; do
                 date +%s > /state/alive
-                rclone sync /data/public "R2:$R2_BUCKET" --max-delete 50 --transfers 2 --checksum --stats-one-line -v || echo "sync failed"
+                rclone sync garage:fileserver/public "R2:$R2_BUCKET" --max-delete 50 --transfers 2 --checksum --stats-one-line -v || echo "sync failed"
                 sleep 60
               done
+          env:
+            - name: S3_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: fileserver-s3-key
+                  key: access-key-id
+            - name: S3_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: fileserver-s3-key
+                  key: secret-access-key
           envFrom:
             - secretRef:
                 name: fileserver-r2
@@ -185,10 +223,6 @@ spec:
             limits:
               memory: 256Mi
           volumeMounts:
-            - name: data
-              mountPath: /data/public
-              subPath: public
-              readOnly: true
             - name: state
               mountPath: /state
 
@@ -196,9 +230,6 @@ spec:
         - name: state
           emptyDir:
             sizeLimit: 1Mi
-        - name: data
-          persistentVolumeClaim:
-            claimName: fileserver-data
         # TOKEN_DIR is unset: the default path is used, and the name trips Polaris' sensitiveContainerEnvVar.
         # optional: uploads are refused until the first sync.
         - name: token

@@ -122,7 +122,7 @@ jobs:
           jq -s -c '
             add // []
             | group_by([.oldref, .ref])
-            | map({oldref: .[0].oldref, ref: .[0].ref, files: map(.file)})
+            | map({oldref: .[0].oldref, ref: .[0].ref, repo: (.[0].ref | sub("@.*$"; "") | sub(":[^/]*$"; "")), files: map(.file)})
             | to_entries
             | map(.value + {id: .key})
           ' tuples.json > images.json
@@ -187,6 +187,12 @@ jobs:
           severity: CRITICAL,HIGH
           trivyignores: k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
           ignore-policy: k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego
+      - name: Fail if a scan failed
+        # findings never fail the job; a scan that could not run does, before any comment is written (usually transient: re-run)
+        if: steps.new.outputs.outcome == 'failure' || steps.old.outputs.outcome == 'failure'
+        run: |
+          echo "::error::A Trivy scan failed (see the scan step above); re-run the job"
+          exit 1
       - name: Write the comment
         # image references come from the PR: env only
         env:
@@ -218,13 +224,8 @@ jobs:
         with:
           comment: out/comment.md
           report: out/*.trivy.json
-          header: scan-images ${{ matrix.image.oldref }} ${{ matrix.image.ref }}
-      - name: Fail if a scan failed
-        # findings never fail the job; a scan that could not run does (usually transient: re-run)
-        if: steps.new.outputs.outcome == 'failure' || steps.old.outputs.outcome == 'failure'
-        run: |
-          echo "::error::A Trivy scan failed (see the scan step above); re-run the job"
-          exit 1
+          # the repository only: the tag and digest change with every bump, which would add a comment per push
+          header: scan-images ${{ matrix.image.repo }}
 
   lint:
     name: Lint VEX documents

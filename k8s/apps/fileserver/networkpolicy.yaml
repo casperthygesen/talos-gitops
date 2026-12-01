@@ -55,6 +55,15 @@ spec:
             - port: "8082"
               protocol: TCP
   egress:
+    # every file, in the fileserver bucket of the shared Garage (its policy allows these pods)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: garage-system
+            app.kubernetes.io/name: garage
+      toPorts:
+        - ports:
+            - port: "3900"
+              protocol: TCP
     # r2-sync: <account-id>.r2.cloudflarestorage.com. The DNS rule lets Cilium learn the addresses.
     - toEndpoints:
         - matchLabels:

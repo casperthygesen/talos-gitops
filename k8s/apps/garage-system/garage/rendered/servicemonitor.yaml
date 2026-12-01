@@ -4,7 +4,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: garage
-  namespace: renovate-system
+  namespace: garage-system
   labels:
     app.kubernetes.io/name: garage
     app.kubernetes.io/instance: garage
@@ -29,4 +29,4 @@ spec:
       app.kubernetes.io/component: garage
   namespaceSelector:
     matchNames:
-      - renovate-system
+      - garage-system

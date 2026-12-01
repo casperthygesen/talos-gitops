@@ -11,20 +11,20 @@ metadata:
     app.kubernetes.io/version: "v2.6.0"
     app.kubernetes.io/managed-by: Helm
     prometheus-scrape: "true"
-  namespace: renovate-system
+  namespace: garage-system
 spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: garage
       app.kubernetes.io/instance: garage
       app.kubernetes.io/component: garage
-  replicas: 1
+  replicas: 3
   serviceName: garage-headless
   podManagementPolicy: OrderedReady
   template:
     metadata:
       annotations:
-        checksum/config: a8d9136bbdb2c8062b750b9ba1f955db2c11e36cb0a7e7482de9f940df206a4b
+        checksum/config: 41610d448174b3f6f86faf2a59496f9035afdd69886b20ac2c3f64f805b3703c
       labels:
         app.kubernetes.io/name: garage
         app.kubernetes.io/instance: garage
@@ -100,6 +100,14 @@ spec:
         - name: configmap
           configMap:
             name: garage-config
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app.kubernetes.io/instance: garage
+                  app.kubernetes.io/name: garage
+              topologyKey: kubernetes.io/hostname
   volumeClaimTemplates:
     - metadata:
         name: meta
@@ -108,12 +116,12 @@ spec:
         storageClassName: "lvm-fast"
         resources:
           requests:
-            storage: "2Gi"
+            storage: "1Gi"
     - metadata:
         name: data
       spec:
         accessModes: ["ReadWriteOnce"]
-        storageClassName: "lvm-bulk"
+        storageClassName: "lvm-fast"
         resources:
           requests:
-            storage: "20Gi"
+            storage: "10Gi"

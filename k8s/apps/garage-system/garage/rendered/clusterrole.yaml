@@ -3,7 +3,7 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: manage-crds-renovate-system-garage
+  name: manage-crds-garage-system-garage
   labels:
     app.kubernetes.io/name: garage
     app.kubernetes.io/instance: garage
@@ -11,7 +11,7 @@ metadata:
     app.kubernetes.io/version: "v2.6.0"
     app.kubernetes.io/managed-by: Helm
     prometheus-scrape: "true"
-  namespace: renovate-system
+  namespace: garage-system
 rules:
   - apiGroups: ["apiextensions.k8s.io"]
     resources: ["customresourcedefinitions"]
@@ -24,7 +24,7 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: allow-crds-for-renovate-system-garage
+  name: allow-crds-for-garage-system-garage
   labels:
     app.kubernetes.io/name: garage
     app.kubernetes.io/instance: garage
@@ -32,12 +32,12 @@ metadata:
     app.kubernetes.io/version: "v2.6.0"
     app.kubernetes.io/managed-by: Helm
     prometheus-scrape: "true"
-  namespace: renovate-system
+  namespace: garage-system
 subjects:
   - kind: ServiceAccount
     name: garage
-    namespace: renovate-system
+    namespace: garage-system
 roleRef:
   kind: ClusterRole
-  name: manage-crds-renovate-system-garage
+  name: manage-crds-garage-system-garage
   apiGroup: rbac.authorization.k8s.io

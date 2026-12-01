@@ -26,15 +26,6 @@ spec:
           annotations:
             summary: The fileserver has no upload token, so every upload is refused
             description: "The ExternalSecret fileserver-upload-token has not created the Secret: kubectl -n fileserver-system describe externalsecret fileserver-upload-token"
-        - alert: FileserverDiskLow
-          # an 8 GiB file plus a temporary copy
-          expr: max(fileserver_disk_free_bytes) < 9 * 1024 * 1024 * 1024
-          for: 15m
-          labels:
-            severity: warning
-          annotations:
-            summary: The fileserver volume has less than 9 GiB free
-            description: A large upload will be refused with 507. Delete old files in the admin page.
         - alert: FileserverDown
           expr: kube_deployment_status_replicas_available{namespace="fileserver-system", deployment="fileserver"} < 1
           for: 10m

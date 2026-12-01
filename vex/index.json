@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30T05:43:34Z",
+  "updated_at": "2026-12-01T05:43:38Z",
   "packages": [
     {
       "id": "pkg:apk/alpine/brotli-libs",
@@ -479,7 +479,7 @@
     },
     {
       "id": "pkg:deb/debian/libsystemd-shared",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libsystemd0",
@@ -539,7 +539,7 @@
     },
     {
       "id": "pkg:deb/debian/login.defs",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/valkey/valkey/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/lrzsz",
@@ -587,7 +587,7 @@
     },
     {
       "id": "pkg:deb/debian/passwd",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/valkey/valkey/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/perl",
@@ -631,7 +631,7 @@
     },
     {
       "id": "pkg:deb/debian/systemd",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/systemd-sysv",
@@ -1054,14 +1054,6 @@
       "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
     },
     {
-      "id": "pkg:oci/mqtt2prometheus?repository_url=ghcr.io%2Fhikhvar%2Fmqtt2prometheus",
-      "location": "pkg/oci/ghcr.io/hikhvar/mqtt2prometheus/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/mqtt2prometheus?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fhikhvar%2Fmqtt2prometheus",
-      "location": "pkg/oci/ghcr.io/hikhvar/mqtt2prometheus/oci.openvex.json"
-    },
-    {
       "id": "pkg:oci/nginx-unprivileged?repository_url=mirror.gcr.io%2Fnginxinc%2Fnginx-unprivileged",
       "location": "pkg/oci/mirror.gcr.io/nginxinc/nginx-unprivileged/oci.openvex.json"
     },
@@ -1082,16 +1074,8 @@
       "location": "pkg/oci/ghcr.io/cthtrifork/talos-gitops/patched/polaris/oci.openvex.json"
     },
     {
-      "id": "pkg:oci/polaris?repository_url=quay.io%2Ffairwinds%2Fpolaris",
-      "location": "pkg/oci/quay.io/fairwinds/polaris/oci.openvex.json"
-    },
-    {
       "id": "pkg:oci/polaris?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcthtrifork%2Ftalos-gitops%2Fpatched%2Fpolaris",
       "location": "pkg/oci/ghcr.io/cthtrifork/talos-gitops/patched/polaris/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/polaris?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Ffairwinds%2Fpolaris",
-      "location": "pkg/oci/quay.io/fairwinds/polaris/oci.openvex.json"
     },
     {
       "id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",

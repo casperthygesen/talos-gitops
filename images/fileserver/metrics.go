@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"runtime"
 	"sort"
@@ -46,7 +47,7 @@ func (w *statusWriter) Write(b []byte) (int, error) {
 	return w.ResponseWriter.Write(b)
 }
 
-// ReadFrom keeps the sendfile path of io.Copy for downloads.
+// ReadFrom keeps io.Copy of downloads on the fast path and records the status.
 func (w *statusWriter) ReadFrom(r io.Reader) (int64, error) {
 	if w.code == 0 {
 		w.code = http.StatusOK
@@ -93,8 +94,6 @@ func uploadResult(err error) string {
 		return "clash"
 	case errors.Is(err, ErrTooLarge):
 		return "too_large"
-	case errors.Is(err, ErrNoSpace):
-		return "no_space"
 	case errors.Is(err, ErrChecksum):
 		return "checksum"
 	case errors.Is(err, ErrBadName), errors.Is(err, ErrBadSum):
@@ -143,7 +142,7 @@ func (m *metrics) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		results = append(results, k)
 	}
 	sort.Strings(results)
-	head(&b, "fileserver_uploads_total", "counter", "Upload attempts by result (ok, clash, too_large, no_space, checksum, bad_request, error).")
+	head(&b, "fileserver_uploads_total", "counter", "Upload attempts by result (ok, clash, too_large, checksum, bad_request, error).")
 	for _, k := range results {
 		fmt.Fprintf(&b, "fileserver_uploads_total{result=%q} %d\n", k, m.uploads[k])
 	}
@@ -171,7 +170,7 @@ func (m *metrics) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	_, _ = io.WriteString(w, b.String())
 }
 
-// storeCollector reports files and free space at scrape time.
+// storeCollector reports files and bytes per visibility at scrape time (one listing per scrape).
 func storeCollector(s *Store) func(io.Writer) {
 	return func(w io.Writer) {
 		count := map[Visibility]int{}
@@ -181,18 +180,16 @@ func storeCollector(s *Store) func(io.Writer) {
 				count[e.Visibility]++
 				size[e.Visibility] += e.Size
 			}
+		} else {
+			slog.Warn("metrics: listing failed", "err", err)
 		}
 		head(w, "fileserver_files", "gauge", "Stored files by visibility.")
-		head(w, "fileserver_files_bytes", "gauge", "Bytes stored by visibility.")
 		for _, v := range []Visibility{Public, Private} {
 			fmt.Fprintf(w, "fileserver_files{visibility=%q} %d\n", v, count[v])
 		}
+		head(w, "fileserver_bytes", "gauge", "Bytes stored by visibility.")
 		for _, v := range []Visibility{Public, Private} {
-			fmt.Fprintf(w, "fileserver_files_bytes{visibility=%q} %d\n", v, size[v])
-		}
-		if free, err := s.freeBytes(); err == nil {
-			head(w, "fileserver_disk_free_bytes", "gauge", "Free bytes on the volume.")
-			fmt.Fprintf(w, "fileserver_disk_free_bytes %d\n", free)
+			fmt.Fprintf(w, "fileserver_bytes{visibility=%q} %d\n", v, size[v])
 		}
 	}
 }

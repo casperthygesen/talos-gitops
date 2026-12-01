@@ -8,7 +8,6 @@ import (
 	"log/slog"
 	"mime"
 	"net/http"
-	"os"
 )
 
 //go:embed web/index.html
@@ -23,10 +22,26 @@ func downloadHeaders(w http.ResponseWriter, name string) {
 	h.Set("Content-Security-Policy", "sandbox; default-src 'none'")
 }
 
-func serveFile(w http.ResponseWriter, r *http.Request, f *os.File, name string, fi os.FileInfo) {
-	defer f.Close()
+// serveObject proxies an S3 answer (200, 206, 304 or 416) to the client. The S3 headers that matter for ranges and caching are
+// copied; the status is the one S3 chose, so Range and If-* behave as they do at the origin.
+func serveObject(w http.ResponseWriter, r *http.Request, name string, resp *http.Response) {
+	defer resp.Body.Close()
 	downloadHeaders(w, name)
-	http.ServeContent(w, r, name, fi.ModTime(), f)
+	for _, k := range []string{"Content-Length", "Content-Range", "Accept-Ranges", "ETag", "Last-Modified"} {
+		if v := resp.Header.Get(k); v != "" {
+			w.Header().Set(k, v)
+		}
+	}
+	body := resp.StatusCode == http.StatusOK || resp.StatusCode == http.StatusPartialContent
+	if !body {
+		w.Header().Del("Content-Length") // the body of a 304 or 416 is not forwarded
+	}
+	w.WriteHeader(resp.StatusCode)
+	if body && r.Method != http.MethodHead {
+		if _, err := io.Copy(w, resp.Body); err != nil {
+			slog.Warn("download interrupted", "name", name, "err", err)
+		}
+	}
 }
 
 func writeJSON(w http.ResponseWriter, code int, v any) {
@@ -48,8 +63,6 @@ func httpError(w http.ResponseWriter, err error) {
 		code = http.StatusConflict
 	case errors.Is(err, ErrTooLarge):
 		code = http.StatusRequestEntityTooLarge
-	case errors.Is(err, ErrNoSpace):
-		code = http.StatusInsufficientStorage
 	}
 	var mbe *http.MaxBytesError
 	if errors.As(err, &mbe) {
@@ -63,22 +76,22 @@ func httpError(w http.ResponseWriter, err error) {
 	http.Error(w, err.Error(), code)
 }
 
-// publicHandler serves GET and HEAD of /<name> from the public directory only.
-func publicHandler(root *os.Root) http.Handler {
+// publicHandler serves GET and HEAD of /<name> from the public/ prefix only.
+func publicHandler(s *Store) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{name}", func(w http.ResponseWriter, r *http.Request) {
 		name := r.PathValue("name")
-		if !validName(name) {
+		resp, err := s.Open(r.Context(), r.Method, Public, name, r.Header)
+		if errors.Is(err, ErrNotFound) {
 			http.NotFound(w, r)
 			return
 		}
-		f, fi, err := openRegular(root, name)
 		if err != nil {
-			http.NotFound(w, r)
+			httpError(w, err)
 			return
 		}
 		w.Header().Set("Cache-Control", "public, max-age=300")
-		serveFile(w, r, f, name, fi)
+		serveObject(w, r, name, resp)
 	})
 	return mux
 }
@@ -118,8 +131,9 @@ func uploadHandler(s *Store, a *TokenAuth, max int64) http.Handler {
 
 // adminConfig: the URLs the admin page shows (links to copy).
 type adminConfig struct {
-	PublicURL string
-	UploadURL string
+	PublicURL  string
+	UploadURL  string
+	QuotaBytes int64 // shown as the capacity; 0 = unknown
 }
 
 // adminHandler has no login of its own (Omni is the gate). State-changing calls need X-Requested-With so other origins cannot trigger them.
@@ -142,10 +156,17 @@ func adminHandler(s *Store, a *TokenAuth, max int64, cfg adminConfig) http.Handl
 		_, _ = w.Write(b)
 	})
 	mux.HandleFunc("GET /api/info", func(w http.ResponseWriter, r *http.Request) {
-		capacity, _ := s.capacityBytes()
-		free, _ := s.freeBytes()
+		list, err := s.List()
+		if err != nil {
+			httpError(w, err)
+			return
+		}
+		var used int64
+		for _, e := range list {
+			used += e.Size
+		}
 		writeJSON(w, http.StatusOK, map[string]any{
-			"capacityBytes": capacity, "freeBytes": free, "maxFileBytes": max,
+			"usedBytes": used, "capacityBytes": cfg.QuotaBytes, "maxFileBytes": max,
 			"publicUrl": cfg.PublicURL, "uploadUrl": cfg.UploadURL,
 		})
 	})
@@ -224,12 +245,16 @@ func adminHandler(s *Store, a *TokenAuth, max int64, cfg adminConfig) http.Handl
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	mux.HandleFunc("GET /download/{vis}/{name}", func(w http.ResponseWriter, r *http.Request) {
-		f, fi, err := s.Open(Visibility(r.PathValue("vis")), r.PathValue("name"))
-		if err != nil {
+		resp, err := s.Open(r.Context(), r.Method, Visibility(r.PathValue("vis")), r.PathValue("name"), r.Header)
+		if errors.Is(err, ErrNotFound) {
 			http.NotFound(w, r)
 			return
 		}
-		serveFile(w, r, f, r.PathValue("name"), fi)
+		if err != nil {
+			httpError(w, err)
+			return
+		}
+		serveObject(w, r, r.PathValue("name"), resp)
 	})
 	return mux
 }

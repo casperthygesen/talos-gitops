@@ -34,6 +34,7 @@ resources:
   - vm-upgrade/externalsecret.yaml
   - vm-upgrade/service.yaml
   - vm-upgrade/podmonitor.yaml
+  - urlshare/externalsecret.yaml
   - urlshare/deployment.yaml
   - urlshare/service.yaml
   - urlshare/podmonitor.yaml

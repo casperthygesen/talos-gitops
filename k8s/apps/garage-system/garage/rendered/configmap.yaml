@@ -4,7 +4,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: garage-config
-  namespace: renovate-system
+  namespace: garage-system
 data:
   garage.toml: |-
 
@@ -15,7 +15,7 @@ data:
 
     block_size = 1048576
 
-    replication_factor = 1
+    replication_factor = 3
     consistency_mode = "consistent"
 
     compression_level = 1
@@ -25,7 +25,7 @@ data:
     bootstrap_peers = []
 
     [kubernetes_discovery]
-    namespace = "renovate-system"
+    namespace = "garage-system"
     service_name = "garage"
     skip_crd = false
 

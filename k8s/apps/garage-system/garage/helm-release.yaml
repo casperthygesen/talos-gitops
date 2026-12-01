@@ -1,26 +1,38 @@
 ---
-# One Garage node holding Renovate's repository cache, no redundancy: losing it only costs a cold run.
+# Three Garage nodes (replication_factor 3), the shared S3 for app caches (renovate, urlshare): one node can be lost without losing data or writes.
+# JuiceFS has its own Garage in juicefs-system on purpose: the RWX layer must not share an outage or an upgrade with the apps.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: garage
-  namespace: renovate-system
+  namespace: garage-system
 spec:
   interval: 30m
   releaseName: garage
+  # three ordered pods with their volumes, then the configure hook (which sleeps 120s)
+  timeout: 10m
   chartRef:
     kind: OCIRepository
     name: garage
+  # -1 retries forever: a failed install is uninstalled and retried with the current values instead of sticking in failed
   install:
     remediation:
-      retries: 3
+      retries: -1
   upgrade:
     remediation:
-      retries: 3
+      retries: -1
   # https://github.com/datahub-local/garage-helm/blob/main/charts/garage/values.yaml
   values:
     deployment:
-      replicaCount: 1
+      replicaCount: 3
+    affinity:
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: garage
+                app.kubernetes.io/instance: garage
     resources:
       requests:
         cpu: 50m
@@ -60,7 +72,7 @@ spec:
       # renovate: datasource=docker depName=dxflrs/garage versioning=docker
       tag: v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
     garage:
-      replicationFactor: "1"
+      replicationFactor: "3"
       s3:
         api:
           region: garage
@@ -68,35 +80,56 @@ spec:
       secret:
         create: false
         name: garage-secrets
+    # Initial sizes only: volumeClaimTemplates are immutable, so never change these. The real sizes are in pvc.yaml.
     persistence:
       enabled: true
       meta:
         storageClass: lvm-fast
-        size: 2Gi
+        size: 1Gi
       data:
-        storageClass: lvm-bulk
-        size: 20Gi
+        storageClass: lvm-fast
+        size: 10Gi
     clusterConfig:
       enabled: true
       layout:
         enabled: true
         zone: dc1
-        capacity: 10Gi
+        capacity: 20Gi
       podSecurityContext:
         seccompProfile:
           type: RuntimeDefault
       securityContext:
         allowPrivilegeEscalation: false
+      resources:
+        requests:
+          cpu: 20m
+          memory: 64Mi
+        limits:
+          memory: 128Mi
+      # one bucket and one key per app; the key Secrets (garage-system) are copied to the app namespaces by their own ExternalSecrets
       buckets:
         - name: renovate
+        - name: urlshare
+        - name: fileserver
       keys:
         renovate:
-          # also read by the operator (s3.existingSecret)
-          secretName: garage-s3-key
+          secretName: renovate-s3-key
           keyId: access-key-id
           secretKey: secret-access-key
           buckets:
             - renovate
+        urlshare:
+          secretName: urlshare-s3-key
+          keyId: access-key-id
+          secretKey: secret-access-key
+          buckets:
+            - urlshare
+        fileserver:
+          secretName: fileserver-s3-key
+          keyId: access-key-id
+          secretKey: secret-access-key
+          buckets:
+            - fileserver
       # static musl busybox, copied into the Garage image (no libc)
       toolsImage:
         repository: mirror.gcr.io/library/busybox

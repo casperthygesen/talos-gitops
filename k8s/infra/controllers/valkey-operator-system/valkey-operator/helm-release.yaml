@@ -22,7 +22,7 @@ spec:
     fullnameOverride: valkey-operator
     image:
       # renovate: datasource=docker depName=ghcr.io/valkey-io/valkey-operator versioning=docker
-      tag: v0.9.0@sha256:e57008d92684c35ed0001b4e979593f5ab951f9560222e753375bd427750081c
+      tag: v0.10.0@sha256:677e1b9e3e4a97291a256128eb69eaf88e059fb747c302e3466cdbb53eb23367
     manager:
       watchNamespaces:
         - renovate-system

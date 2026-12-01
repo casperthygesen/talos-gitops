@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Fileserver</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230e7490'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z'/%3E%3C/g%3E%3C/svg%3E">
-<meta name="description" content="Admin page of the homelab fileserver: disk space, uploads, files and the upload token.">
+<meta name="description" content="Admin page of the homelab fileserver: storage used, uploads, files and the upload token.">
 <style>
   /* public = blue, private = orange, free = pale blue; dark mode has its own steps */
   :root {
@@ -172,9 +172,9 @@
 
   <section class="kpis" aria-label="Overview">
     <div class="card wide" id="k-disk">
-      <div class="label">Disk space</div>
+      <div class="label">Storage</div>
       <div class="value" id="dk-val">&nbsp;</div>
-      <div class="seg" id="dk-seg" role="group" aria-label="Disk usage by public files, private files, other use and free space"></div>
+      <div class="seg" id="dk-seg" role="group" aria-label="Storage used by public and private files, and the remaining quota"></div>
       <div class="legend" id="dk-legend"></div>
       <div class="note" id="dk-note"></div>
     </div>
@@ -193,7 +193,7 @@
   <div class="drop" id="drop">
     <div>
       <p><strong>Drop files here</strong> or <button type="button" id="pick" class="primary"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>Choose files</button></p>
-      <p class="hint" id="limit">One file per request, streamed to disk.</p>
+      <p class="hint" id="limit">One file per request, streamed to storage.</p>
     </div>
     <fieldset class="seggroup" style="border:0;padding:0;margin:0" aria-label="Visibility of new uploads">
       <div class="seggroup">
@@ -315,22 +315,22 @@ function fitLabels() {
 new ResizeObserver(fitLabels).observe($('dk-seg'));
 
 function renderStats() {
-  const { capacityBytes: cap = 0, freeBytes: free = 0 } = state.info;
-  const used = Math.max(0, cap - free), pct = cap ? used / cap * 100 : 0;
+  const { capacityBytes: cap = 0 } = state.info;
   const by = v => state.files.filter(f => f.visibility === v);
   const sum = v => by(v).reduce((a, f) => a + f.size, 0);
-  const pub = sum('public'), priv = sum('private'), other = Math.max(0, used - pub - priv);
+  const pub = sum('public'), priv = sum('private'), other = 0;
+  const used = pub + priv, free = cap ? Math.max(0, cap - used) : 0, pct = cap ? used / cap * 100 : 0;
   const sev = pct >= 92 ? 'crit' : pct >= 80 ? 'warn' : '';
   const freeShare = cap ? free / cap * 100 : 0;
   const freePct = freeShare > 0 && freeShare < 1 ? '<1%' : Math.round(freeShare) + '%';
 
-  $('dk-val').replaceChildren(document.createTextNode(fmtBytes(free) + ' '), el('small', { textContent: 'remaining of ' + fmtBytes(cap) }));
+  $('dk-val').replaceChildren(document.createTextNode(fmtBytes(cap ? free : used) + ' '), el('small', { textContent: cap ? 'remaining of ' + fmtBytes(cap) : 'used' }));
   const seg = $('dk-seg'); seg.replaceChildren();
   const parts = [
     ['pub', 'Public', pub, `${by('public').length} files`],
     ['priv', 'Private', priv, `${by('private').length} files`],
-    ['oth', 'Other use', other, 'filesystem overhead and other data on the volume'],
-    ['free ' + sev, 'Free', free, freePct + ' of the volume'],
+    ['oth', 'Other use', other, 'other data'],
+    ['free ' + sev, 'Free', free, freePct + ' of the quota'],
   ];
   for (const [cls, name, bytes, what] of parts) {
     if (!bytes) continue;
@@ -344,13 +344,13 @@ function renderStats() {
   fitLabels();
   const lg = $('dk-legend'); lg.replaceChildren();
   for (const [cls, name, bytes, what] of parts) {
-    if (cls === 'oth' && !bytes) continue;
+    if ((cls === 'oth' && !bytes) || (cls.startsWith('free') && !cap)) continue;
     lg.append(el('span', {}, el('i', { className: 'sw ' + cls.split(' ')[0] }), document.createTextNode(name === 'Free' ? `${name} ${freePct}` : `${name} ${fmtBytes(bytes)}`)));
   }
-  const status = sev === 'crit' ? ['crit', '\u26A0', 'Almost full. Uploads will be refused.'] : sev === 'warn' ? ['warn', '\u26A0', 'Getting full.'] : ['ok', '\u2713', 'Plenty of room.'];
+  const status = sev === 'crit' ? ['crit', '\u26A0', 'Almost full.'] : sev === 'warn' ? ['warn', '\u26A0', 'Getting full.'] : ['ok', '\u2713', cap ? 'Plenty of room.' : 'No quota set.'];
   const note = $('dk-note'); note.replaceChildren(
     el('span', { className: 'st st-' + status[0], textContent: status[1] + ' ' + status[2] }),
-    document.createTextNode(`${state.files.length} files \u00B7 ${Math.round(pct)}% used`));
+    document.createTextNode(cap ? `${state.files.length} files \u00B7 ${Math.round(pct)}% used` : `${state.files.length} files`));
 
   // token
   const t = state.token, note2 = $('tok-note'); note2.replaceChildren();

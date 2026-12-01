@@ -1,0 +1,97 @@
+# Cilium rather than NetworkPolicy: Garage needs the Kubernetes API (peer discovery), which plain NetworkPolicy cannot allow under
+# Cilium's kube-proxy replacement.
+---
+# S3 (3900) only from the app pods that own a bucket; RPC (3901) and admin (3903) only between Garage pods, including the configure Job.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: garage
+  namespace: garage-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: garage
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: garage
+      toPorts:
+        - ports:
+            - port: "3900"
+              protocol: TCP
+            - port: "3901"
+              protocol: TCP
+            - port: "3903"
+              protocol: TCP
+    # renovate: the job pods read and write the repository cache
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: renovate-system
+            renovate-job: "true"
+      toPorts:
+        - ports:
+            - port: "3900"
+              protocol: TCP
+    # urlshare: the request index and the stored pages
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
+            app: claude-urlshare
+      toPorts:
+        - ports:
+            - port: "3900"
+              protocol: TCP
+    # fileserver: every file, under public/ and private/
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: fileserver-system
+            app: fileserver
+      toPorts:
+        - ports:
+            - port: "3900"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: garage
+      toPorts:
+        - ports:
+            - port: "3900"
+              protocol: TCP
+            - port: "3901"
+              protocol: TCP
+            - port: "3903"
+              protocol: TCP
+---
+# Default deny for the namespace; the policies above and below allow what each pod needs.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: garage-system-default-deny
+  namespace: garage-system
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
+---
+# DNS and the Kubernetes API for every pod: Garage discovers its peers through the API server.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: garage-system-allow-dns-apiserver
+  namespace: garage-system
+spec:
+  endpointSelector: {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEntities:
+        - kube-apiserver
