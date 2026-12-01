@@ -1,5 +1,5 @@
 ---
-# Jobs of cthtrifork/talos-gitops that need neither Docker nor podman (Trivy scans against the registry, linting, rendering, syncing):
+# Jobs of casperthygesen/talos-gitops that need neither Docker nor podman (Trivy scans against the registry, linting, rendering, syncing):
 # the default runner of its workflows. No dind sidecar, no privileges and no image storage, so each runner takes 12 Gi of bulk
 # storage instead of 40 Gi of fast. Builds and container jobs use arc-light-talos-gitops. The workflows run fork PRs on GitHub-hosted runners.
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -31,7 +31,7 @@ spec:
       name: gha-runner-scale-set-controller-gha-rs-controller
       namespace: arc-controller-system
 
-    githubConfigUrl: https://github.com/cthtrifork/talos-gitops
+    githubConfigUrl: https://github.com/casperthygesen/talos-gitops
     runnerScaleSetName: arc-light-talos-gitops
 
     maxRunners: 8

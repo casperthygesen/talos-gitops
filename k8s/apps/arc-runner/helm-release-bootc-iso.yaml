@@ -32,7 +32,7 @@ spec:
       name: gha-runner-scale-set-controller-gha-rs-controller
       namespace: arc-controller-system
 
-    githubConfigUrl: https://github.com/cthtrifork/github-runner-bootc
+    githubConfigUrl: https://github.com/casperthygesen/github-runner-bootc
     runnerScaleSetName: arc-iso-bootc
     scaleSetLabels:
       - arc-iso-bootc

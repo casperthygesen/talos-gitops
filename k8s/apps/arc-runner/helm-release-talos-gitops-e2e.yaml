@@ -1,5 +1,5 @@
 ---
-# Talos-in-Docker e2e for cthtrifork/talos-gitops (public repo): the workflow must only run here for pushes, manual
+# Talos-in-Docker e2e for casperthygesen/talos-gitops (public repo): the workflow must only run here for pushes, manual
 # runs and PRs from the repo's own branches, never forks. Needs the runner GitHub App installed on talos-gitops.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -25,7 +25,7 @@ spec:
       name: gha-runner-scale-set-controller-gha-rs-controller
       namespace: arc-controller-system
 
-    githubConfigUrl: https://github.com/cthtrifork/talos-gitops
+    githubConfigUrl: https://github.com/casperthygesen/talos-gitops
     runnerScaleSetName: arc-e2e-talos-gitops
 
     maxRunners: 3 # a Talos-in-Docker cluster with Cilium and Flux takes about 4 GiB

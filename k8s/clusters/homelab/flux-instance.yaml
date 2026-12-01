@@ -84,7 +84,7 @@ spec:
                       optional: true
   sync:
     kind: GitRepository
-    url: "https://github.com/cthtrifork/talos-gitops"
+    url: "https://github.com/casperthygesen/talos-gitops"
     ref: "refs/heads/main"
     path: "k8s/clusters/homelab"
     interval: 1h # fallback poll; the webhook receiver (k8s/infra/flux-system) triggers a fetch on push

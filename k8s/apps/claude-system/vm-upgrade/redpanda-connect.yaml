@@ -143,19 +143,19 @@ processor_resources:
                 - check: '@registry_auth != ""'
                   processors:
                     - http:
-                        url: 'https://ghcr.io/token?service=ghcr.io&scope=repository:cthtrifork/homeserver-bootc/${! @image }:pull'
+                        url: 'https://ghcr.io/token?service=ghcr.io&scope=repository:casperthygesen/homeserver-bootc/${! @image }:pull'
                         verb: GET
                         headers:
                           Authorization: 'Basic ${! @registry_auth }'
                         timeout: 10s
                 - processors:
                     - http:
-                        url: 'https://ghcr.io/token?service=ghcr.io&scope=repository:cthtrifork/homeserver-bootc/${! @image }:pull'
+                        url: 'https://ghcr.io/token?service=ghcr.io&scope=repository:casperthygesen/homeserver-bootc/${! @image }:pull'
                         verb: GET
                         timeout: 10s
           result_map: 'meta registry_token = this.token'
       - http:
-          url: 'https://ghcr.io/v2/cthtrifork/homeserver-bootc/${! @image }/manifests/latest'
+          url: 'https://ghcr.io/v2/casperthygesen/homeserver-bootc/${! @image }/manifests/latest'
           verb: GET
           headers:
             Authorization: 'Bearer ${! @registry_token }'

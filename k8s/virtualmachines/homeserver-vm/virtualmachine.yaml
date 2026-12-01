@@ -1,4 +1,4 @@
-# homeserver-bootc as a KubeVirt VM (https://github.com/cthtrifork/homeserver-bootc).
+# homeserver-bootc as a KubeVirt VM (https://github.com/casperthygesen/homeserver-bootc).
 # The disk is imported once; after that the VM updates itself with `bootc upgrade`, so changing the DataVolume source
 # does not touch the running disk.
 ---

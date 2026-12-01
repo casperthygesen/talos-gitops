@@ -32,7 +32,7 @@ spec:
       name: gha-runner-scale-set-controller-gha-rs-controller
       namespace: arc-controller-system
 
-    githubConfigUrl: https://github.com/cthtrifork/homeserver-bootc
+    githubConfigUrl: https://github.com/casperthygesen/homeserver-bootc
     runnerScaleSetName: arc-ubuntu-podman
     # arc-ubuntu matches both scale sets; arc-ubuntu-podman selects this one
     scaleSetLabels:

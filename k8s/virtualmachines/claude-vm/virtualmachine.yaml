@@ -1,4 +1,4 @@
-# claude-vm-bootc as a KubeVirt VM (https://github.com/cthtrifork/homeserver-bootc, docs/claude-vm).
+# claude-vm-bootc as a KubeVirt VM (https://github.com/casperthygesen/homeserver-bootc, docs/claude-vm).
 # The disk is imported once; after that the VM updates itself with `bootc upgrade`, so changing the DataVolume source
 # does not touch the running disk. Claude login and signing key are set up by hand over SSH on first boot.
 ---

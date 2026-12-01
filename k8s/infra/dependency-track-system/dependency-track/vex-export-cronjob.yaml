@@ -46,9 +46,9 @@ spec:
                 - name: DT_URL
                   value: http://dependency-track-api-server.dependency-track-system.svc.cluster.local:8080
                 - name: REPO
-                  value: cthtrifork/talos-gitops
+                  value: casperthygesen/talos-gitops
                 - name: GIT_URL
-                  value: https://github.com/cthtrifork/talos-gitops.git
+                  value: https://github.com/casperthygesen/talos-gitops.git
                 - name: GITHUB_API
                   value: https://api.github.com
                 - name: BRANCH

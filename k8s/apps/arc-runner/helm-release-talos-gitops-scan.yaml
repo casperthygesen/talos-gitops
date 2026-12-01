@@ -1,5 +1,5 @@
 ---
-# Builds and container jobs (Docker, podman) of cthtrifork/talos-gitops (public repo): the default runner of its workflows.
+# Builds and container jobs (Docker, podman) of casperthygesen/talos-gitops (public repo): the default runner of its workflows.
 # Docker (dind sidecar) and rootless podman; podman pulls go through the zot caches (ConfigMap podman-registries). Needs the
 # runner GitHub App installed on talos-gitops. The workflows run fork PRs on GitHub-hosted runners (runs-on checks the head repository).
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -31,7 +31,7 @@ spec:
       name: gha-runner-scale-set-controller-gha-rs-controller
       namespace: arc-controller-system
 
-    githubConfigUrl: https://github.com/cthtrifork/talos-gitops
+    githubConfigUrl: https://github.com/casperthygesen/talos-gitops
     runnerScaleSetName: arc-scan-talos-gitops
 
     maxRunners: 4 # builds in parallel; each runner needs 40Gi lvm-fast, the other jobs use arc-light-talos-gitops

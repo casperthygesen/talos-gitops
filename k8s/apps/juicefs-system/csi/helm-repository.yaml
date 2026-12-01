@@ -9,7 +9,7 @@ metadata:
   namespace: juicefs-system
 spec:
   interval: 12h
-  url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/cthtrifork/talos-gitops/charts/juicefs-csi-driver
+  url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/casperthygesen/talos-gitops/charts/juicefs-csi-driver
   ref:
     tag: 0.34.0
     digest: sha256:6cfb89cfb4e76863270372e09c62763d5e8d4f9e557fb9146bed36edffdecfc1

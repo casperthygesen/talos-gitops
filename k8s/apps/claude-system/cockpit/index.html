@@ -285,7 +285,7 @@ function cronWords(expr) {
 // The same filter the cockpit uses, as a GitHub search, so the "Open" link opens the whole list.
 function ghSearch(group, d) {
   const app = "author:app/" + d.github.renovate_app; // the Renovate GitHub App, from RENOVATE_APP on the pod
-  let q = "is:open archived:false user:cthtrifork";
+  let q = "is:open archived:false user:casperthygesen";
   if (group === "issues") q += ' is:issue NOT "Dependency Dashboard" in:title';
   else q += " is:pr -is:draft" + (group === "renovate" ? " " + app : " -" + app);
   return "https://github.com/search?type=issues&s=updated&o=desc&q=" + encodeURIComponent(q);
@@ -817,7 +817,7 @@ const RenovateRunsPanel = (d) => {
       ].filter(Boolean);
       const lastRun = Date.parse(x.last_transition);
       // The Dependency Dashboard issue of the repo, found by search because the issue number is not in the data.
-      const repo = "https://github.com/cthtrifork/" + encodeURIComponent(x.project);
+      const repo = "https://github.com/casperthygesen/" + encodeURIComponent(x.project);
       return html`<li>
         <span class="l"><a href=${repo} rel="noopener noreferrer" target="_blank">${x.project}</a><br />${Muted(bits.join(" · ") || "no changes")}</span>
         <span class="run-st">${Pill(isFailed(x) ? "bad" : x.status === "completed" ? "ok" : "warn", x.status)}${lastRun > 0 ? html`<span class="muted num">${ago(secondsSince(lastRun))} ago</span>` : nothing}</span>

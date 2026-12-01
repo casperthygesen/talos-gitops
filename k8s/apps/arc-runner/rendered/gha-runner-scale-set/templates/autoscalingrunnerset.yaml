@@ -21,7 +21,7 @@ metadata:
     actions.github.com/cleanup-manager-role-name: arc-ubuntu-podman-gha-rs-manager
     actions.github.com/cleanup-no-permission-service-account-name: arc-ubuntu-podman-gha-rs-no-permission
 spec:
-  githubConfigUrl: https://github.com/cthtrifork/homeserver-bootc
+  githubConfigUrl: https://github.com/casperthygesen/homeserver-bootc
   githubConfigSecret: github-auth
   runnerScaleSetName: arc-ubuntu-podman
   runnerScaleSetLabels:
