@@ -3,7 +3,7 @@ module.exports = {
     {
       "hostType": 'docker',
       "matchHost": 'ghcr.io',
-      "username": 'casperthygesen',
+      "username": process.env.RENOVATE_REPO_OWNER,
       "password": process.env.RENOVATE_PAT_TOKEN,
     }
   ]

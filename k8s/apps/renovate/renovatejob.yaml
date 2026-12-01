@@ -34,6 +34,9 @@ spec:
     - casperthygesen/homeserver-bootc
     - casperthygesen/kglance
     - casperthygesen/trivy-dashboard-wail3
+    - casperthygesen/agent-sandbox
+    - casperthygesen/coredns-bootc-demo
+    - casperthygesen/casperthygesen
   githubAppReference:
     secretName: github-app-credentials
     appIdSecretKey: APP_ID
