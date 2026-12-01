@@ -310,13 +310,6 @@
       "ignoreUnstable": false
     },
     {
-      "description": "The tools image moved to mise and no longer wraps a versioned tool, so its tags changed from 1.37.2-<date>.<run> to 0.0.0-<date>.<run>. Order by date and run only, otherwise 0.0.0 reads as a downgrade and no update is offered. extractVersion is reset because the catch-all rule above keeps only x.y.z tags, which drops every 0.0.0-<date>.<run> tag.",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["ghcr.io/casperthygesen/talos-gitops/tools"],
-      "extractVersion": "^(?<version>.+)$",
-      "versioning": "regex:^\\d+\\.\\d+\\.\\d+-(?<major>\\d+)\\.(?<minor>\\d+)$"
-    },
-    {
       "description": "The fileserver image has two tag schemes: the old v0.x.y releases, which sort above everything and would read as an upgrade, and the current 0.0.0-<date>.<run>. Only the current one is offered.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/casperthygesen/talos-gitops/fileserver"],
