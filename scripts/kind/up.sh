@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Create the kind cluster of docs/kind.md and let Flux bring the homelab cluster up in it. The e2e workflow runs this too, with the
 # parts of the ARC runner in scripts/ci/e2e/hooks.sh (E2E_CI=true). Afterwards: scripts/kind/verify.sh.
-#   SYNC_REF   the Git ref Flux syncs (default: the current branch, which must be pushed: Flux reads GitHub)
 #   OVERLAY    k8s/clusters/<overlay> to sync (default kind)
 # See lib.sh for KIND_RUNTIME, KIND_NAME and KIND_KUBECONFIG.
 set -euo pipefail
@@ -28,6 +27,12 @@ api_host() { container inspect -f '{{(index .NetworkSettings.Networks "kind").IP
 
 before_flux() { :; }
 
+# The registry that holds the manifests artifact: a registry:2 container next to the node. The host pushes to localhost:5000; the
+# cluster pulls from registry_addr (an address of a private range, which Flux reads over plain HTTP).
+registry_image() { echo "${REGISTRY_IMAGE:-mirror.gcr.io/library/registry:2}"; }
+registry_run_args() { echo "--network kind -p 5000:5000"; }
+registry_addr() { container inspect -f '{{(index .NetworkSettings.Networks "kind").IPAddress}}' kind-registry; }
+
 if [ "${E2E_CI:-}" = true ]; then
   # shellcheck source=scripts/ci/e2e/hooks.sh
   . scripts/ci/e2e/hooks.sh
@@ -37,25 +42,20 @@ work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 mkdir -p "$(dirname "${KUBECONFIG}")"
 
-SYNC_REF="${SYNC_REF:-refs/heads/$(git symbolic-ref --short HEAD)}"
-export SYNC_REF
-if [ "${E2E_CI:-}" != true ]; then
-  branch="${SYNC_REF#refs/heads/}"
-  remote="$(git ls-remote origin "${SYNC_REF}" 2>/dev/null | awk '{print $1}')"
-  if [ "${remote}" != "$(git rev-parse HEAD)" ]; then
-    echo "warning: Flux syncs ${SYNC_REF} from GitHub, which is at '${remote:-nothing}', not at your HEAD: push ${branch} first" >&2
-  fi
-  if [ -n "$(git status --porcelain -- k8s)" ]; then
-    echo "warning: uncommitted changes under k8s/ are not seen by Flux" >&2
-  fi
-fi
-
 echo "::: kind cluster ${KIND_NAME} (${KIND_RUNTIME})"
 kindctl delete cluster --name "${KIND_NAME}" >/dev/null 2>&1 || true
 prepare_kind_config "${work}/kind.yaml"
 create_cluster "${work}/kind.yaml"
 after_create
 kubectl get nodes
+
+echo "::: manifests artifact (registry:2)"
+container rm -f kind-registry >/dev/null 2>&1 || true
+# shellcheck disable=SC2046 # the arguments are words
+container run -d --name kind-registry $(registry_run_args) "$(registry_image)" >/dev/null
+./scripts/kind/push.sh
+KIND_ARTIFACT_URL="oci://$(registry_addr):5000/manifests"
+export KIND_ARTIFACT_URL
 
 api_host="$(api_host)"
 echo "::: API server of the node: ${api_host}"
@@ -96,11 +96,11 @@ helm install flux-operator "${operator_url}" --version "${operator_version}" \
 kubectl -n flux-system create configmap kind-vars "${KIND_VARS[@]/#/--from-literal=}" --dry-run=client -o yaml | kubectl apply -f -
 before_flux
 
-echo "::: FluxInstance of k8s/clusters/${OVERLAY}, syncing ${SYNC_REF}"
+echo "::: FluxInstance of k8s/clusters/${OVERLAY}, syncing ${KIND_ARTIFACT_URL}:latest"
 kubectl kustomize "k8s/clusters/${OVERLAY}" |
-  yq 'select(.kind == "FluxInstance") | .spec.sync.ref = strenv(SYNC_REF)' |
-  tee "${work}/flux-instance.yaml" | grep -F "ref: "
+  yq 'select(.kind == "FluxInstance") | .spec.sync.kind = "OCIRepository" | .spec.sync.url = strenv(KIND_ARTIFACT_URL) | .spec.sync.ref = "latest" | .spec.sync.interval = "1m"' \
+    >"${work}/flux-instance.yaml"
 kubectl apply -f "${work}/flux-instance.yaml"
 kubectl wait --for=condition=Ready fluxinstance/flux -n flux-system --timeout=5m
 
-echo "::: Flux is up. Next: scripts/kind/verify.sh. kubectl: export KUBECONFIG=${KUBECONFIG}"
+echo "::: Flux is up. Next: scripts/kind/verify.sh (to try a change: scripts/kind/push.sh, then flux reconcile source oci flux-system). kubectl: export KUBECONFIG=${KUBECONFIG}"

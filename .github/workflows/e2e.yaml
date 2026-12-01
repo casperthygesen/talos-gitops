@@ -70,7 +70,7 @@ jobs:
         timeout-minutes: 5
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          install_args: "yq github:fluxcd/flux-schema kustomize helm aqua:controlplaneio-fluxcd/flux-operator aqua:cilium/cilium-cli kind kubectl"
+          install_args: "yq flux2 github:fluxcd/flux-schema kustomize helm aqua:controlplaneio-fluxcd/flux-operator aqua:cilium/cilium-cli kind kubectl"
       - name: Verify the in-cluster cache was used
         timeout-minutes: 1
         env:
@@ -86,7 +86,6 @@ jobs:
         timeout-minutes: 15
         env:
           E2E_CI: "true" # the parts of the ARC runner: scripts/ci/e2e/hooks.sh
-          SYNC_REF: ${{ github.event_name == 'pull_request' && format('refs/heads/{0}', github.head_ref) || github.ref }}
         run: ./scripts/kind/up.sh
       - name: Verify the cluster
         timeout-minutes: 20
