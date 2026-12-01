@@ -88,6 +88,12 @@
       "groupSlug": "buildkit"
     },
     {
+      "description": "mise.toml and the Trivy images (vex-cache Dockerfile, trivy-operator) must agree: the VEX lint fails if only one of them moves. One pull request for all three.",
+      "matchPackageNames": ["aqua:aquasecurity/trivy", "ghcr.io/aquasecurity/trivy"],
+      "groupName": "trivy",
+      "groupSlug": "trivy"
+    },
+    {
       "description": "The tags in images/patched/copa.yaml are listed for Copa to pull, not pinned",
       "matchFileNames": ["images/patched/copa.yaml"],
       "pinDigests": false
