@@ -1,0 +1,20 @@
+---
+# What the ARC runner needs on top of scripts/kind/kind.yaml (scripts/ci/e2e/hooks.sh merges this and envsubsts ${POD_IP}).
+containerdConfigPatches:
+  - |-
+    [plugins."io.containerd.grpc.v1.cri".registry]
+      config_path = "/etc/containerd/certs.d"
+networking:
+  apiServerPort: 6443
+# the node shares the runner pod's network namespace; kind finds no node IP on the host network ("invalid IP"), so the pod's IP is given
+kubeadmConfigPatches:
+  - |
+    kind: ClusterConfiguration
+    controlPlaneEndpoint: "${POD_IP}:6443"
+  - |
+    kind: InitConfiguration
+    localAPIEndpoint:
+      advertiseAddress: "${POD_IP}"
+    nodeRegistration:
+      kubeletExtraArgs:
+        node-ip: "${POD_IP}"

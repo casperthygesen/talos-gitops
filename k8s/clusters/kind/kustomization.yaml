@@ -1,0 +1,259 @@
+---
+# The homelab cluster as it runs in a fresh single-node kind cluster (docs/kind.md; scripts/kind/up.sh, the e2e workflow).
+# Every entry below changes a Flux Kustomization or the FluxInstance of ../homelab; the manifests under k8s/ are shared.
+# What the cluster pulls and runs is the same, except for the lists in this file.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../homelab
+configMapGenerator:
+  - name: cluster-vars
+    namespace: flux-system
+    behavior: replace
+    envs:
+      - cluster-vars.env
+    options:
+      disableNameSuffixHash: true # the Kustomizations refer to it by name
+patches:
+  # up.sh applies the FluxInstance itself (its sync ref is the branch under test), so the flux-system Kustomization must leave it
+  - target:
+      kind: FluxInstance
+    patch: |-
+      apiVersion: fluxcd.controlplane.io/v1
+      kind: FluxInstance
+      metadata:
+        name: flux
+        namespace: flux-system
+        annotations:
+          kustomize.toolkit.fluxcd.io/reconcile: disabled
+      spec:
+        sync:
+          path: k8s/clusters/kind
+
+  # Every Kustomization: no SOPS key (the Secrets that exist only encrypted are dropped), and the kind-vars ConfigMap that
+  # up.sh creates for values known only at run time, such as the API server address. The later patches append to spec.patches.
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+    patch: |-
+      apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: not-used
+      spec:
+        decryption: null
+        postBuild:
+          substituteFrom:
+            - kind: ConfigMap
+              name: cluster-vars
+              optional: true
+            - kind: ConfigMap
+              name: kind-vars
+        patches:
+          - target:
+              kind: Secret
+              name: github-auth
+            patch: |
+              $patch: delete
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: github-auth
+          - target:
+              kind: Secret
+              name: flux-webhook-token
+            patch: |
+              $patch: delete
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: flux-webhook-token
+          - target:
+              kind: Secret
+              name: cloudflared-tunnel-token
+            patch: |
+              $patch: delete
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: cloudflared-tunnel-token
+          - target:
+              kind: Secret
+              name: cloudflare-api-token-secret
+            patch: |
+              $patch: delete
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: cloudflare-api-token-secret
+          - target:
+              kind: Secret
+              name: dependency-track-vex-github-app
+            patch: |
+              $patch: delete
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: dependency-track-vex-github-app
+          - target:
+              kind: Secret
+              name: dependency-track-vulncheck
+            patch: |
+              $patch: delete
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: dependency-track-vulncheck
+
+  # The HelmReleases that Flux runs in kind. Every other one of the infra tier is suspended (the Kustomizations still apply);
+  # bootstrap, controllers, post and post-workloads have no tier label and run all of theirs. Add a name here to run another.
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: ^gitops-infra-(cilium|coredns)$
+    patch: |-
+      apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: not-used
+        labels:
+          kind.homelab/helm: active
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      labelSelector: gitops.homelab/tier=infra,!kind.homelab/helm
+    patch: |-
+      - op: add
+        path: /spec/patches/-
+        value:
+          target:
+            kind: HelmRelease
+          patch: |
+            - op: add
+              path: /spec/suspend
+              value: true
+
+  # No Kyverno and no apps: the apps tier is checked by a server-side dry-run (scripts/kind/verify.sh), these wait for CRDs
+  # that no suspended release creates.
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      labelSelector: gitops.homelab/tier=apps
+    patch: |-
+      apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: not-used
+      spec:
+        suspend: true
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: ^(app-controllers|renovate|gitops-infra-image-policies|gitops-infra-kyverno-policies)$
+    patch: |-
+      apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: not-used
+      spec:
+        suspend: true
+  # image-policies is suspended, so waiting for it would never end
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: ^gitops-infra-kubevirt$
+    patch: |-
+      apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: not-used
+      spec:
+        dependsOn:
+          - name: gitops-infra-bootstrap
+          - name: gitops-infra-controllers
+  # most of what these two wait for is suspended
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: ^gitops-infra-post(-workloads)?$
+    patch: |-
+      apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: not-used
+      spec:
+        wait: false
+
+  # Cilium and CoreDNS: Flux takes them over from the bootstrap install and kubeadm's CoreDNS, as it does on the real cluster
+  # (readme.md, docs/coredns.md). What differs is the network of the kind node. ${KIND_API_HOST} comes from kind-vars.
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: ^gitops-infra-cilium$
+    patch: |-
+      - op: add
+        path: /spec/patches/-
+        value:
+          target:
+            kind: HelmRelease
+            name: cilium
+          patch: |
+            apiVersion: helm.toolkit.fluxcd.io/v2
+            kind: HelmRelease
+            metadata:
+              name: cilium
+              namespace: kube-system
+            spec:
+              values:
+                # the API server is on the node, not on KubePrism
+                k8sServiceHost: "${KIND_API_HOST}"
+                k8sServicePort: 6443
+                # the pod CIDR of scripts/kind/kind.yaml
+                ipv4NativeRoutingCIDR: "10.200.0.0/16"
+                # no allow policies in a fresh cluster
+                policyEnforcementMode: default
+                policyAuditMode: true
+                # the ServiceMonitor CRDs and cert-manager's issuers arrive after Cilium (gitops-infra-post)
+                prometheus:
+                  serviceMonitor:
+                    enabled: false
+                    trustCRDsExist: false
+                operator:
+                  prometheus:
+                    serviceMonitor:
+                      enabled: false
+                hubble:
+                  metrics:
+                    serviceMonitor:
+                      enabled: false
+                  tls:
+                    auto:
+                      method: helm
+                clustermesh:
+                  apiserver:
+                    tls:
+                      auto:
+                        method: helm
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: ^gitops-infra-coredns$
+    patch: |-
+      - op: add
+        path: /spec/patches/-
+        value:
+          target:
+            kind: HelmRelease
+            name: coredns
+          patch: |
+            apiVersion: helm.toolkit.fluxcd.io/v2
+            kind: HelmRelease
+            metadata:
+              name: coredns
+              namespace: kube-system
+            spec:
+              values:
+                replicaCount: 1
+                service:
+                  # the 10th address of the service subnet in scripts/kind/kind.yaml
+                  clusterIP: 10.201.0.10
