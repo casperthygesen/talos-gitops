@@ -23,6 +23,11 @@ on:
         required: false
         default: ""
         type: string
+      hosted_runners:
+        description: "Run on GitHub-hosted runners instead of the private arc-* runners"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -36,7 +41,7 @@ env:
 jobs:
   build:
     name: Build and publish (${{ inputs.name }})
-    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && !inputs.hosted_runners && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
     timeout-minutes: 30
     outputs:
       digest: ${{ steps.build-push.outputs.digest }}
@@ -238,12 +243,14 @@ jobs:
     name: Trivy database
     if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
     uses: ./.github/workflows/update-trivy-db.yaml
+    with:
+      hosted_runners: ${{ inputs.hosted_runners == true }}
 
   # the Renovate bump PR gets this comparison too (images.yaml), but only after the merge
   scan:
     name: Scan ${{ inputs.name }}
     needs: [build, trivy-db]
-    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'arc-light-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && !inputs.hosted_runners && 'arc-light-talos-gitops' || 'ubuntu-latest' }}
     timeout-minutes: 45 # zot's first sync of a large new image takes about 25 minutes
     env:
       TRIVY_SKIP_DB_UPDATE: true
