@@ -36,7 +36,7 @@ jobs:
       TRIVY_DISABLE_TELEMETRY: true
     permissions:
       contents: read
-      packages: read # pull ghcr.io/cthtrifork/* images
+      packages: read # pull ghcr.io/casperthygesen/* images
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

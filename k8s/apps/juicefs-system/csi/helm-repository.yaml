@@ -1,5 +1,5 @@
 ---
-# JuiceFS publishes the chart only to a Helm repository: it is mirrored to ghcr.io/cthtrifork/talos-gitops/charts by
+# JuiceFS publishes the chart only to a Helm repository: it is mirrored to ghcr.io/casperthygesen/talos-gitops/charts by
 # .github/workflows/helm-chart-sync.yaml and pulled through zot.
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/source.toolkit.fluxcd.io/ocirepository_v1.json
 apiVersion: source.toolkit.fluxcd.io/v1

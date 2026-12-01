@@ -19,7 +19,7 @@ Cloudflare owns DNS and TLS. There is no certificate or LAN address for the API.
 
 ## Images
 
-Both Deployments run `ghcr.io/cthtrifork/harper-pad-sync` and `-admin`, and follow the application's contract for ports, probes and
+Both Deployments run `ghcr.io/casperthygesen/harper-pad-sync` and `-admin`, and follow the application's contract for ports, probes and
 env. The sync probes (`/healthz`, `/readyz`) are served on the metrics port `:9102`, which Traefik does not route, so neither is
 public (the kubelet reaches the port directly). The admin has no probes (loopback).
 

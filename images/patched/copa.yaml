@@ -1,10 +1,10 @@
 ---
 # Third-party images patched with Copacetic (.github/workflows/build-patched-images.yaml), pushed to
-# ghcr.io/cthtrifork/talos-gitops/patched/<name>:<tag>-patched. Only `strategy: list` is supported.
+# ghcr.io/casperthygesen/talos-gitops/patched/<name>:<tag>-patched. Only `strategy: list` is supported.
 apiVersion: copa.sh/v1alpha1
 kind: PatchConfig
 target:
-  registry: ghcr.io/cthtrifork/talos-gitops/patched
+  registry: ghcr.io/casperthygesen/talos-gitops/patched
 images:
   - name: valkey
     image: mirror.gcr.io/valkey/valkey

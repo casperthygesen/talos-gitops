@@ -1,6 +1,6 @@
 ---
 # Fairwinds publishes no OCI chart (https://github.com/FairwindsOps/charts/issues/1755): the chart is mirrored to
-# ghcr.io/cthtrifork/talos-gitops/charts by .github/workflows/helm-chart-sync.yaml and pulled through zot.
+# ghcr.io/casperthygesen/talos-gitops/charts by .github/workflows/helm-chart-sync.yaml and pulled through zot.
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/source.toolkit.fluxcd.io/ocirepository_v1.json
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository

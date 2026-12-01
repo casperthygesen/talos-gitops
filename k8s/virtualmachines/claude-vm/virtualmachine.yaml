@@ -90,7 +90,7 @@ spec:
           registry:
             # Default pull method on purpose: "node" would start a pod with this tag-only image, which the
             # require-image-digest policy denies.
-            url: docker://ghcr.io/cthtrifork/homeserver-bootc/claude-vm-containerdisk:latest
+            url: docker://ghcr.io/casperthygesen/homeserver-bootc/claude-vm-containerdisk:latest
             secretRef: ghcr-pull-cdi # the package is public today; this keeps the import working if it goes private
         storage:
           accessModes:

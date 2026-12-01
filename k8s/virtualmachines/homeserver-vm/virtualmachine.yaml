@@ -109,7 +109,7 @@ spec:
       spec:
         source:
           registry:
-            url: docker://ghcr.io/cthtrifork/homeserver-bootc/homeserver-containerdisk:latest
+            url: docker://ghcr.io/casperthygesen/homeserver-bootc/homeserver-containerdisk:latest
             secretRef: ghcr-pull-cdi
         storage:
           accessModes:
