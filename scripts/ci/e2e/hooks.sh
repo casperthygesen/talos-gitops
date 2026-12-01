@@ -47,11 +47,33 @@ extra_kind_vars() {
     echo "::error::${zot_host} does not resolve on the runner"
     exit 1
   }
+  ZOT_IP="${zot_ip}"
   KIND_VARS+=("ZOT_IP=${zot_ip}")
 }
 
 # on the real cluster trust-manager creates this ConfigMap; the FluxInstance mounts it into source-controller
 before_flux() {
+  resolve_zot_in_coredns
   kubectl -n flux-system create configmap portableinfo-ca-bundle --from-file=ca-bundle.crt=/etc/ssl/certs/ca-certificates.crt \
     --dry-run=client -o yaml | kubectl apply -f -
+}
+
+# Flux needs zot before it can pull gitops-infra-bootstrap, and the CoreDNS HelmRelease (which also carries this entry, see
+# k8s/clusters/kind-ci) only reconciles after bootstrap. So kubeadm's CoreDNS gets the entry first; Flux replaces it later.
+resolve_zot_in_coredns() {
+  local zot_host="${ZOT%%:*}"
+  kubectl -n kube-system get configmap coredns -o jsonpath='{.data.Corefile}' |
+    ZOT_IP="${ZOT_IP}" ZOT_HOST="${zot_host}" awk '
+      /^[[:space:]]*kubernetes / && !done {
+        print "    hosts {"; print "        " ENVIRON["ZOT_IP"] " " ENVIRON["ZOT_HOST"]; print "        fallthrough"; print "    }"; done = 1
+      }
+      { print }' >"${work}/Corefile"
+  grep -q "${zot_host}" "${work}/Corefile" || {
+    echo "::error::no kubernetes block in the CoreDNS Corefile"
+    exit 1
+  }
+  kubectl -n kube-system create configmap coredns --from-file=Corefile="${work}/Corefile" --dry-run=client -o yaml |
+    kubectl -n kube-system replace -f -
+  kubectl -n kube-system rollout restart deployment/coredns
+  kubectl -n kube-system rollout status deployment/coredns --timeout=2m
 }
