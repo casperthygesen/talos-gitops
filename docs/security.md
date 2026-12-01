@@ -102,7 +102,7 @@ Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`.
 
 | Policy | Engine | On outage | Checks |
 |---|---|---|---|
-| `cthtrifork-images` | Kyverno | Blocks | Our images (`ghcr.io/cthtrifork/talos-gitops/**`, `harper-pad-*`) carry a keyless cosign signature from `main`, verified against Rekor. No namespace exempt |
+| `casperthygesen-images` | Kyverno | Blocks | Our images (`ghcr.io/casperthygesen/talos-gitops/**`, `harper-pad-*`) carry a keyless cosign signature from `main`, verified against Rekor. No namespace exempt |
 | `deny-world-egress` | Kyverno | Allows | Cilium policies may not allow `world` or `all`. Not applied in the VM namespaces. CIDR rules and Kubernetes NetworkPolicies not checked |
 | `inject-trust-bundle` | Kyverno (mutating) | Allows | Mounts the trust-manager CA bundle into new pods, see below |
 | `require-trust-bundle-reload` | Kyverno | Warns | A workload whose pod template has `public` or `java` must name its bundle for Reloader, see below |
@@ -180,7 +180,7 @@ admitted unchanged.
 - Renovate pins digests and automerges patch and digest updates, except components listed in `renovate.json5`.
 - Pull path: containerd, Spegel, zot, upstream (`docs/registry-mirrors.md`). Container images pin digests, so the mirror cannot change what runs. Pulled by tag instead: the VM disks (`*-containerdisk:latest`, imported by CDI) and the Trivy `vex-cache:latest` volume.
 - Images built here are signed keyless with cosign, attested and scanned with Trivy (`.github/workflows/`).
-- Third-party images listed in `images/patched/copa.yaml` are patched with Copacetic and published under `ghcr.io/cthtrifork/talos-gitops/patched/`, signed like our own images (`docs/releasing.md`).
+- Third-party images listed in `images/patched/copa.yaml` are patched with Copacetic and published under `ghcr.io/casperthygesen/talos-gitops/patched/`, signed like our own images (`docs/releasing.md`).
 
 ### Vulnerability data flow
 

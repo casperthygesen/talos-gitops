@@ -29,7 +29,7 @@ claude.ai/code. No admin settings or environment key are needed. Docs: <https://
 ## 1. Build the image
 
 A merge that changes `images/claude-runner/**`, the weekly rebuild or a manual run of **Build and release the Claude runner image** publishes
-`ghcr.io/cthtrifork/talos-gitops/claude-runner:<Claude Code version>-<date>.<run>` and a release `claude-<that tag>`. Put that tag, pinned by digest,
+`ghcr.io/casperthygesen/talos-gitops/claude-runner:<Claude Code version>-<date>.<run>` and a release `claude-<that tag>`. Put that tag, pinned by digest,
 in `deployment.yaml`. Renovate bumps `CLAUDE_CODE_VERSION` in the Dockerfile; the checksum is read from the release manifest at build time
 (checksum: `https://downloads.claude.ai/claude-code-releases/<version>/manifest.json`, `linux-x64`).
 
@@ -137,7 +137,7 @@ API, but the GitHub token and your claude.ai login are in this pod, so treat the
 ## Usage telemetry
 
 Claude Code exports OpenTelemetry metrics (tokens, cost, sessions, lines of code, commits, pull requests, active time) from
-`claude-rc` and from the Claude VM ([homeserver-bootc](https://github.com/cthtrifork/homeserver-bootc)) straight into the
+`claude-rc` and from the Claude VM ([homeserver-bootc](https://github.com/casperthygesen/homeserver-bootc)) straight into the
 cluster Prometheus, through its OTLP receiver (`enableOTLPReceiver` in `k8s/infra/kube-prometheus-stack/helm-release.yaml`).
 Both send `environment=<name>` as a resource attribute (`claude-k8s-helper`, `claude-vm`), which is promoted to a label.
 
@@ -232,7 +232,7 @@ From `claude-rc`: `curl -s http://claude-volumes.claude-system.svc/api/v1/volume
 ## Update VMs buttons
 
 `vm-upgrade/` holds a Redpanda Connect with one in-memory flag per VM (`claude-vm`, `homeserver`) and two listeners. Each VM polls its flag and
-runs `bootc upgrade --apply` itself (units in [homeserver-bootc](https://github.com/cthtrifork/homeserver-bootc)); the cluster never connects to
+runs `bootc upgrade --apply` itself (units in [homeserver-bootc](https://github.com/casperthygesen/homeserver-bootc)); the cluster never connects to
 a VM and never sends it a command. The page also shows the digest of each VM's latest image in `ghcr.io` (cached 5 minutes, read with the `ghcr-pull`
 read:packages token like the cockpit page, egress to `ghcr.io` only) and marks a VM "Update available" when it runs an older one; without the Secret
 the Latest row says "unknown".

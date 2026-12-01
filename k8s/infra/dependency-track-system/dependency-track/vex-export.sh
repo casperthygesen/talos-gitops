@@ -93,7 +93,7 @@ write_documents() {
 
     jq -s --arg image "$image" --arg now "$(date -u +%FT%TZ)" --slurpfile old "$old" '{
       "@context": "https://openvex.dev/ns/v0.2.0",
-      "@id": "https://github.com/cthtrifork/talos-gitops/vex/pkg/oci/\($image)",
+      "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/\($image)",
       author: "Dependency-Track",
       role: "Automated export from Dependency-Track",
       timestamp: ($old[0].timestamp // $now),
