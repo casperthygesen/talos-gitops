@@ -3,8 +3,8 @@
   "@id": "https://github.com/cthtrifork/talos-gitops/vex/pkg/oci/ghcr.io/cloudnative-pg/postgresql",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-11-28T07:45:31Z",
-  "version": 4,
+  "timestamp": "2026-12-01T05:43:38Z",
+  "version": 5,
   "statements": [
     {
       "vulnerability": {
@@ -34,64 +34,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "Tar 1.15.1 does not properly warn the user when extracting setuid or setgid files, which may allow local users or remote attackers to gain privileges. The package tar 1.35+dfsg-3.1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain tar, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2007-5686"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login.defs"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login.defs"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/login.defs"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "initscripts in rPath Linux 1 sets insecure permissions for the /var/log/btmp file, which allows local users to obtain sensitive information regarding authentication attempts. NOTE: because sshd detects the insecure permissions The package login.defs 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain login.defs, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2007-5686"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/passwd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/passwd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/passwd"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "initscripts in rPath Linux 1 sets insecure permissions for the /var/log/btmp file, which allows local users to obtain sensitive information regarding authentication attempts. NOTE: because sshd detects the insecure permissions The package passwd 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain passwd, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
     },
     {
       "vulnerability": {
@@ -247,35 +189,6 @@
           "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libsystemd-shared"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsystemd-shared"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libsystemd-shared"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "systemd, when updating file permissions, allows local users to change the permissions and SELinux security contexts for arbitrary files via a symlink attack on unspecified files. The package libsystemd-shared 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain libsystemd-shared, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2013-4392"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
               "@id": "pkg:deb/debian/libudev1"
             }
           ]
@@ -295,35 +208,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "systemd, when updating file permissions, allows local users to change the permissions and SELinux security contexts for arbitrary files via a symlink attack on unspecified files. The package libudev1 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain libudev1, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2013-4392"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/systemd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/systemd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/systemd"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "systemd, when updating file permissions, allows local users to change the permissions and SELinux security contexts for arbitrary files via a symlink attack on unspecified files. The package systemd 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain systemd, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
     },
     {
       "vulnerability": {
@@ -792,35 +676,6 @@
           "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libsystemd-shared"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsystemd-shared"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libsystemd-shared"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "An issue was discovered in systemd 253. An attacker can modify a sealed log file such that, in some views, not all existing and sealed log messages are displayed. NOTE: the vendor reportedly sent \"a reply denying that any of the The package libsystemd-shared 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain libsystemd-shared, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2023-31437"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
               "@id": "pkg:deb/debian/libudev1"
             }
           ]
@@ -840,64 +695,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "An issue was discovered in systemd 253. An attacker can modify a sealed log file such that, in some views, not all existing and sealed log messages are displayed. NOTE: the vendor reportedly sent \"a reply denying that any of the The package libudev1 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain libudev1, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2023-31437"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/systemd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/systemd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/systemd"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "An issue was discovered in systemd 253. An attacker can modify a sealed log file such that, in some views, not all existing and sealed log messages are displayed. NOTE: the vendor reportedly sent \"a reply denying that any of the The package systemd 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain systemd, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2023-31438"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsystemd-shared"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsystemd-shared"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libsystemd-shared"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "An issue was discovered in systemd 253. An attacker can truncate a sealed log file and then resume log sealing such that checking the integrity shows no error, despite modifications. NOTE: the vendor reportedly sent \"a reply The package libsystemd-shared 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain libsystemd-shared, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
     },
     {
       "vulnerability": {
@@ -930,64 +727,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2023-31438"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/systemd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/systemd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/systemd"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "An issue was discovered in systemd 253. An attacker can truncate a sealed log file and then resume log sealing such that checking the integrity shows no error, despite modifications. NOTE: the vendor reportedly sent \"a reply The package systemd 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain systemd, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2023-31439"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsystemd-shared"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsystemd-shared"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libsystemd-shared"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "An issue was discovered in systemd 253. An attacker can modify the contents of past events in a sealed log file and then adjust the file such that checking the integrity shows no error, despite modifications. NOTE: the vendor The package libsystemd-shared 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain libsystemd-shared, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2023-31439"
       },
       "products": [
@@ -1014,35 +753,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "An issue was discovered in systemd 253. An attacker can modify the contents of past events in a sealed log file and then adjust the file such that checking the integrity shows no error, despite modifications. NOTE: the vendor The package libudev1 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain libudev1, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2023-31439"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/systemd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/systemd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/systemd"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "An issue was discovered in systemd 253. An attacker can modify the contents of past events in a sealed log file and then adjust the file such that checking the integrity shows no error, despite modifications. NOTE: the vendor The package systemd 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain systemd, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
     },
     {
       "vulnerability": {
@@ -1182,64 +892,6 @@
       ],
       "status": "not_affected",
       "impact_statement": "Kerberos/GSSAPI is not used in any image; the krb5 libraries are only transitive dependencies"
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2024-56433"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login.defs"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login.defs"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/login.defs"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "shadow-utils (aka shadow) 4.4 through 4.17.0 establishes a default /etc/subuid behavior (e.g., uid 100000 through 165535 for the first user account) that can realistically conflict with the uids of users defined on locally The package login.defs 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain login.defs, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2024-56433"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/passwd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/passwd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/passwd"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "shadow-utils (aka shadow) 4.4 through 4.17.0 establishes a default /etc/subuid behavior (e.g., uid 100000 through 165535 for the first user account) that can realistically conflict with the uids of users defined on locally The package passwd 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain passwd, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
     },
     {
       "vulnerability": {
@@ -2107,64 +1759,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-135901"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login.defs"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login.defs"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/login.defs"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "The package login.defs 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain login.defs, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-135901"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/passwd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/passwd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/passwd"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "The package passwd 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain passwd, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-15534"
       },
       "products": [
@@ -2230,35 +1824,6 @@
           "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libsystemd-shared"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsystemd-shared"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libsystemd-shared"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "systemd-homed contains a local privilege escalation bug via arbitrary system group addition to a local, logged in, homed-managed user The package libsystemd-shared 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain libsystemd-shared, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-16742"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
               "@id": "pkg:deb/debian/libudev1"
             }
           ]
@@ -2278,35 +1843,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "systemd-homed contains a local privilege escalation bug via arbitrary system group addition to a local, logged in, homed-managed user The package libudev1 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain libudev1, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-16742"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/systemd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/systemd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/systemd"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "systemd-homed contains a local privilege escalation bug via arbitrary system group addition to a local, logged in, homed-managed user The package systemd 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain systemd, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
     },
     {
       "vulnerability": {
@@ -4224,35 +3760,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-86139"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libxml2"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libxml2"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libxml2"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "xmlURIEscapeStr (uri.c) integer overflow. In the shipped 2.9.14 source it is called only by the HTML serializer (HTMLtree.c) and RelaxNG (relaxng.c). postgres imports neither HTML output nor xmlRelaxNG* (it uses xmlParse, XPath, xmlSaveToBuffer; image-files symbols), so the function is never called. Programs that run in these clusters (CloudNativePG v1.30.2 exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (Perl pg_wrapper), pg_dump/pg_restore, /bin/sh. Image ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie, libs: libxml2 2.12.7+dfsg+really2.9.14-2.1+deb13u3."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-86140"
       },
       "products": [
@@ -4830,64 +4337,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "The package sysvinit-utils 3.14-4 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain sysvinit-utils, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "TEMP-0628843-DBAD28"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login.defs"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login.defs"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/login.defs"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "The package login.defs 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain login.defs, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "TEMP-0628843-DBAD28"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/passwd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/passwd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/passwd"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "The package passwd 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain passwd, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
     },
     {
       "vulnerability": {
