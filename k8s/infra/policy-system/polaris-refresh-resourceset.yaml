@@ -48,7 +48,7 @@ spec:
                 type: RuntimeDefault
             containers:
               - name: refresh
-                image: ghcr.io/cthtrifork/talos-gitops/tools:1.37.2-20261126.3@sha256:8849a678b45ff8affc709870049f6a36af4b8f89b9f0b5010d357ece0647f124
+                image: ghcr.io/casperthygesen/talos-gitops/tools:1.37.2-20261126.3@sha256:8849a678b45ff8affc709870049f6a36af4b8f89b9f0b5010d357ece0647f124
                 command:
                   - bash
                   - -eu

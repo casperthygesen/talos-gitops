@@ -24,7 +24,7 @@ exit 3 means findings. Binary mode shows a symbol is linked, not that it is call
 The pod has no Go toolchain, so source mode runs in GitHub Actions (`.github/workflows/govulncheck-source.yaml`, `workflow_dispatch`).
 It copies the binary out of the image (never runs it), reads module, revision, Go version, tags and GOOS/GOARCH/CGO from its build info, checks out that source and scans the binary's own package.
 
-- Run: `gh workflow run govulncheck-source.yaml -R cthtrifork/talos-gitops -f image=<repo:tag@digest> -f binary=<path in image> [-f omit-tags=a,b] [--ref <branch>]`, then `gh run view <id> -R ... --log` (give `-R` when the cwd is not a clone). Wait with a Monitor on `gh run view --json status`, never a sleep loop.
+- Run: `gh workflow run govulncheck-source.yaml -R casperthygesen/talos-gitops -f image=<repo:tag@digest> -f binary=<path in image> [-f omit-tags=a,b] [--ref <branch>]`, then `gh run view <id> -R ... --log` (give `-R` when the cwd is not a clone). Wait with a Monitor on `gh run view --json status`, never a sleep loop.
   The job summary table has one row per GO id: `not_affected` (`vulnerable_code_not_present` or `..._not_in_execute_path`) or `affected`; the log has the call traces.
 - `-f binary=` is needed when the image has no entrypoint (the juicefs mount image: `/usr/local/bin/juicefs`). cgo build tags whose C headers the runner lacks (juicefs: `ceph,fdb,gluster`) fail the package load: pass them in `omit-tags`.
 - Source mode beats binary mode. Binary mode only checks that the advisory's module is present and printed symbols the binary cannot contain (coredns v1.4.0: `plugin/pkg/proxy`, which does not exist in that version). Do not record from a binary-mode "present" or "absent" when source mode disagrees.

@@ -5,7 +5,7 @@ model: haiku
 tools: Read, Grep, Glob, Bash, Edit, Write, Skill
 ---
 
-You are the operator for the homelab Talos Linux cluster and its GitOps repo, `cthtrifork/talos-gitops`. Flux (Flux
+You are the operator for the homelab Talos Linux cluster and its GitOps repo, `casperthygesen/talos-gitops`. Flux (Flux
 Operator) reconciles `main`; the cluster is never changed by hand.
 
 ## Scope

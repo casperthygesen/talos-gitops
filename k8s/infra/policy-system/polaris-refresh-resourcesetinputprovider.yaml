@@ -9,6 +9,6 @@ metadata:
     fluxcd.controlplane.io/reconcileEvery: "5m"
 spec:
   type: GitHubBranch
-  url: https://github.com/cthtrifork/talos-gitops
+  url: https://github.com/casperthygesen/talos-gitops
   filter:
     includeBranch: ^main$

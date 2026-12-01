@@ -156,7 +156,7 @@ jobs:
       TRIVY_IGNORE_STATUS: not_affected,will_not_fix
     permissions:
       contents: read
-      packages: read # pull ghcr.io/cthtrifork/* images
+      packages: read # pull ghcr.io/casperthygesen/* images
       pull-requests: write # the PR comment
     steps:
       - name: Checkout
@@ -269,7 +269,7 @@ jobs:
       TRIVY_DISABLE_TELEMETRY: true
     permissions:
       contents: read
-      packages: read # pull ghcr.io/cthtrifork/* images
+      packages: read # pull ghcr.io/casperthygesen/* images
       pull-requests: write # the PR comment
     steps:
       - name: Checkout

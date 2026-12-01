@@ -1,7 +1,7 @@
 name: Build patched images
 
 # Patches the third-party images in images/patched/copa.yaml with Copacetic and publishes them to
-# ghcr.io/cthtrifork/talos-gitops/patched/ (docs/releasing.md). A pull request from this repository pushes a test tag
+# ghcr.io/casperthygesen/talos-gitops/patched/ (docs/releasing.md). A pull request from this repository pushes a test tag
 # (<tag>-patched-pr<number>, unsigned) and scans it; a fork has no write token and only runs Copa.
 on:
   pull_request:

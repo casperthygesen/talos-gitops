@@ -1,5 +1,5 @@
 ---
-# Builds and container jobs (Docker, podman) of cthtrifork/talos-gitops (public repo): the default runner of its workflows.
+# Builds and container jobs (Docker, podman) of casperthygesen/talos-gitops (public repo): the default runner of its workflows.
 # Docker (dind sidecar) and rootless podman; podman pulls go through the zot caches (ConfigMap podman-registries). Needs the
 # runner GitHub App installed on talos-gitops. The workflows run fork PRs on GitHub-hosted runners (runs-on checks the head repository).
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -31,7 +31,7 @@ spec:
       name: gha-runner-scale-set-controller-gha-rs-controller
       namespace: arc-controller-system
 
-    githubConfigUrl: https://github.com/cthtrifork/talos-gitops
+    githubConfigUrl: https://github.com/casperthygesen/talos-gitops
     runnerScaleSetName: arc-scan-talos-gitops
 
     maxRunners: 4 # builds in parallel; each runner needs 40Gi lvm-fast, the other jobs use arc-light-talos-gitops
@@ -103,8 +103,8 @@ spec:
               - name: xdg-runtime
                 mountPath: /volumes/xdg-runtime
           - name: init-dind-externals
-            # renovate: datasource=docker depName=ghcr.io/cthtrifork/talos-gitops/github-actions-runner versioning=semver
-            image: ghcr.io/cthtrifork/talos-gitops/github-actions-runner:2.338.2-20261130.118@sha256:26d72da51d9c93a186f8be5baa2d2806fb916903d0d21bd3c010bb9829a1ff06
+            # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
+            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261130.118@sha256:26d72da51d9c93a186f8be5baa2d2806fb916903d0d21bd3c010bb9829a1ff06
             imagePullPolicy: IfNotPresent
             command:
               - "cp"
@@ -168,8 +168,8 @@ spec:
                 mountPath: /var/lib/docker
         containers:
           - name: runner
-            # renovate: datasource=docker depName=ghcr.io/cthtrifork/talos-gitops/github-actions-runner versioning=semver
-            image: ghcr.io/cthtrifork/talos-gitops/github-actions-runner:2.338.2-20261130.118@sha256:26d72da51d9c93a186f8be5baa2d2806fb916903d0d21bd3c010bb9829a1ff06
+            # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
+            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261130.118@sha256:26d72da51d9c93a186f8be5baa2d2806fb916903d0d21bd3c010bb9829a1ff06
             imagePullPolicy: IfNotPresent
             # Podman rejects an XDG_RUNTIME_DIR not owned by its user, and a fresh emptyDir is root-owned.
             command:
