@@ -38,7 +38,9 @@ spec:
   accessModes:
     - ReadWriteOnce
   volumeMode: Filesystem
-  storageClassName: lvm-bulk
+  # TEMPORARY: vg-bulk of this node is dead. The meta volume (lvm-fast) is intact, so the node keeps its Garage id and resyncs
+  # the blocks from the other two copies. Go back to lvm-bulk when the disk is replaced (delete the claim first: the class is immutable).
+  storageClassName: lvm-fast
   resources:
     requests:
       storage: 60Gi
