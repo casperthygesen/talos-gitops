@@ -3,7 +3,7 @@
 `main` is protected by the repository ruleset `main-protection` so that nothing, including the Claude GitHub App
 (`k8s/apps/claude-system`), can merge without a human review.
 
-- `.github/CODEOWNERS` makes `@cthtrifork` the owner of every path.
+- `.github/CODEOWNERS` makes `@casperthygesen` the owner of every path.
 - The ruleset: changes to the default branch need a PR with one approval, that approval must come from a code owner, and it must be
   on the latest push. Branch deletion and force pushes are blocked. The Renovate GitHub App bypasses it so that Renovate can
   automerge (see below).

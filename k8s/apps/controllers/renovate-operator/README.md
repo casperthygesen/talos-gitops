@@ -1,6 +1,6 @@
 # Renovate in the cluster
 
-[renovate-operator](https://github.com/mogenius/renovate-operator) runs Renovate for the `cthtrifork` repositories from
+[renovate-operator](https://github.com/mogenius/renovate-operator) runs Renovate for the `casperthygesen` repositories from
 the namespace `renovate-system`, with a shared Valkey cache and a bucket on the shared Garage for Renovate's repository cache.
 The GitHub Actions workflow (`.github/workflows/renovate.yaml`) runs daily as a fallback.
 
@@ -22,7 +22,7 @@ Only one Secret is created by hand, in SOPS (`k8s/apps/renovate/github-app-crede
 | Key | Value |
 |---|---|
 | `APP_ID` | the GitHub App's id |
-| `INSTALL_ID` | the installation id on the `cthtrifork` repositories |
+| `INSTALL_ID` | the installation id on the `casperthygesen` repositories |
 | `PEM` | the App's private key |
 
 External Secrets creates the rest once and never overwrites it (generated in the cluster store, `k8s/infra/secret-store/`, copied by

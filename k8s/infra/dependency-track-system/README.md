@@ -13,7 +13,7 @@ reaches `dependency-track-api-server` (8080). The VEX exporter also needs HTTPS 
 
 ## Projects: one project per image in a namespace, one version per tag
 
-`sbom-hook` names a project `namespace/repository` (for example `claude-system/cthtrifork/talos-gitops/claude-runner`, from the `SbomReport`)
+`sbom-hook` names a project `namespace/repository` (for example `claude-system/casperthygesen/talos-gitops/claude-runner`, from the `SbomReport`)
 and its version is the image tag (`v3.8.0`; the digest if there is no tag). A tag that moves to a new digest updates its version in place.
 
 A tag seen for the first time starts as a clone of the newest version of the project (`POST /api/v2/projects/{uuid}/clone` with components, findings,

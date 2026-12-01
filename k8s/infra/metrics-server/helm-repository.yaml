@@ -1,6 +1,6 @@
 ---
 # metrics-server publishes no OCI chart (https://github.com/kubernetes-sigs/metrics-server/issues/1527): the chart is mirrored to
-# ghcr.io/cthtrifork/talos-gitops/charts by .github/workflows/helm-chart-sync.yaml and pulled through zot.
+# ghcr.io/casperthygesen/talos-gitops/charts by .github/workflows/helm-chart-sync.yaml and pulled through zot.
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
@@ -8,7 +8,7 @@ metadata:
   namespace: kube-system
 spec:
   interval: 12h
-  url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/cthtrifork/talos-gitops/charts/metrics-server
+  url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/casperthygesen/talos-gitops/charts/metrics-server
   ref:
     tag: 3.14.0
     digest: sha256:a0420647d7181036524f9bfe911368760557290926acb69d821bd77b7564191d

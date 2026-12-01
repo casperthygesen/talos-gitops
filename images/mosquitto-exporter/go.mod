@@ -1,4 +1,4 @@
-module github.com/cthtrifork/talos-gitops/images/mosquitto-exporter
+module github.com/casperthygesen/talos-gitops/images/mosquitto-exporter
 
 go 1.27.3
 
