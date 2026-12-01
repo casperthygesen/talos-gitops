@@ -6,7 +6,7 @@ metadata:
   namespace: arc-runners-system
 data:
   # Mirrors are tried in order and the origin is the fallback. The zot paths are its pull-through caches
-  # (k8s/infra/registry-system), and private images under ghcr.io/cthtrifork fall back to the origin.
+  # (k8s/infra/registry-system), and private images under ghcr.io/casperthygesen fall back to the origin.
   zot-mirror.conf: |
     [[registry]]
     prefix = "ghcr.io"

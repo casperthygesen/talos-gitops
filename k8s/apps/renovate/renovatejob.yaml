@@ -1,4 +1,4 @@
-# Renovate for the cthtrifork repos in discoveryFilters (see ../controllers/renovate-operator/README.md). No credentials
+# Renovate for the casperthygesen repos in discoveryFilters (see ../controllers/renovate-operator/README.md). No credentials
 # in the config: the token comes from the GitHub App.
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/renovate-operator.mogenius.com/renovatejob_v1alpha1.json
@@ -26,14 +26,17 @@ spec:
   provider:
     name: github
   skipForks: true
-  # The repositories are listed one by one, never cthtrifork/*
+  # The repositories are listed one by one, never casperthygesen/*
   discoveryFilters:
-    - cthtrifork/talos-gitops
-    - cthtrifork/github-runner-bootc
-    - cthtrifork/harper-pad
-    - cthtrifork/homeserver-bootc
-    - cthtrifork/kglance
-    - cthtrifork/trivy-dashboard-wail3
+    - casperthygesen/talos-gitops
+    - casperthygesen/github-runner-bootc
+    - casperthygesen/harper-pad
+    - casperthygesen/homeserver-bootc
+    - casperthygesen/kglance
+    - casperthygesen/trivy-dashboard-wail3
+    - casperthygesen/agent-sandbox
+    - casperthygesen/coredns-bootc-demo
+    - casperthygesen/casperthygesen
   githubAppReference:
     secretName: github-app-credentials
     appIdSecretKey: APP_ID

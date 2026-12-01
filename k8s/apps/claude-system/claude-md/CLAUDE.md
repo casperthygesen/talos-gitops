@@ -30,11 +30,11 @@ mounted through a generated ConfigMap: edit it there, not in the pod (pod change
 
 ## How changes are made
 
-- Flux reconciles `github.com/cthtrifork/talos-gitops`. Never `kubectl apply` or patch live objects; propose a PR.
+- Flux reconciles `github.com/casperthygesen/talos-gitops`. Never `kubectl apply` or patch live objects; propose a PR.
 - Layout: `k8s/` (apps and infra, Kustomize), `images/` (CI-built images), `patches/` (Talos patches), `scripts/`, `docs/`.
 - Never push to `main`. Branch `claude/<short-topic>`, commit, push, and open the PR yourself with `gh pr create`,
   without waiting to be asked. Say what changed, why and how it was verified, and put the PR link in the final reply.
-  If `gh` is unavailable, share `https://github.com/cthtrifork/talos-gitops/pull/new/<branch>`.
+  If `gh` is unavailable, share `https://github.com/casperthygesen/talos-gitops/pull/new/<branch>`.
 - Conventional Commits with a scope, e.g. `fix(claude-system): select the claude-rc pod in the egress policy`.
 - Renovate manages versions and pins images by digest. Keep that style; do not bump versions by hand unless asked.
 - Keep manifests minimal and in the style of their neighbours. Validate with `kubectl kustomize <dir>` before the PR.

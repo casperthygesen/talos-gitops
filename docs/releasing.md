@@ -19,7 +19,7 @@ Each image has a small workflow that calls `.github/workflows/build-release-imag
 | `tools`                 | `build-tools.yaml`                 | merge to `images/tools/**`, weekly, manual           |
 | `fileserver`            | `build-fileserver.yaml`            | merge to `images/fileserver/**`, manual              |
 
-A build of `main` pushes `ghcr.io/cthtrifork/talos-gitops/<image>:<tag>` and `latest`, signs it (cosign), attests its
+A build of `main` pushes `ghcr.io/casperthygesen/talos-gitops/<image>:<tag>` and `latest`, signs it (cosign), attests its
 provenance and creates a release. A pull request, or a manual run on another branch, builds the image to check it, pushes only its `pr-<n>` tag (same-repository PRs) and comments a Trivy scan against `latest`.
 The weekly runs pick up new packages.
 
@@ -40,8 +40,8 @@ repository's latest one. Deployments pin the tag plus digest, never `latest`.
 
 `images/patched/copa.yaml` lists upstream images that [Copacetic](https://project-copacetic.github.io/copacetic/) patches
 (OS packages, comprehensive update, `linux/amd64`). `.github/workflows/build-patched-images.yaml` runs on a change to that
-directory, weekly and by hand, and pushes `ghcr.io/cthtrifork/talos-gitops/patched/<name>:<tag>-patched`. A build of `main`
-signs it (cosign) and attests its provenance, so the `cthtrifork-images` policy admits it; the summary shows the fixable
+directory, weekly and by hand, and pushes `ghcr.io/casperthygesen/talos-gitops/patched/<name>:<tag>-patched`. A build of `main`
+signs it (cosign) and attests its provenance, so the `casperthygesen-images` policy admits it; the summary shows the fixable
 HIGH/CRITICAL findings before and after. A pull request from this repository pushes `<tag>-patched-pr<number>` (unsigned,
 so it cannot run in the cluster) and scans it; delete the test tags in GHCR when done. Manifests pin the digest of the
 patched image, and Renovate bumps it. See `images/patched/README.md`.

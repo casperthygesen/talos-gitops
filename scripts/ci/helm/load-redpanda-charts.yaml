@@ -7,7 +7,7 @@ source:
 target:
   repo:
     kind: OCI
-    url: "https://ghcr.io/cthtrifork/talos-gitops/charts"
+    url: "https://ghcr.io/casperthygesen/talos-gitops/charts"
 
 charts:
   - connect

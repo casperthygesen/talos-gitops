@@ -63,17 +63,17 @@ spec:
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: juicefs-meta
+  name: juicefs-meta-db
   namespace: juicefs-system
 spec:
   endpointSelector:
     matchLabels:
-      cnpg.io/cluster: juicefs-meta
+      cnpg.io/cluster: juicefs-meta-db
   ingress:
     # replication and the instance manager between the instances
     - fromEndpoints:
         - matchLabels:
-            cnpg.io/cluster: juicefs-meta
+            cnpg.io/cluster: juicefs-meta-db
     # CNPG operator: status 8000, 5432
     - fromEndpoints:
         - matchLabels:
@@ -111,7 +111,7 @@ spec:
         - kube-apiserver
     - toEndpoints:
         - matchLabels:
-            cnpg.io/cluster: juicefs-meta
+            cnpg.io/cluster: juicefs-meta-db
       toPorts:
         - ports:
             - port: "5432"
@@ -152,7 +152,7 @@ spec:
     - toEntities:
         - kube-apiserver
 ---
-# The CSI driver (controller and node plugin) and the mount pods. The server side is in the garage and juicefs-meta policies.
+# The CSI driver (controller and node plugin) and the mount pods. The server side is in the garage and juicefs-meta-db policies.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -181,7 +181,7 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            cnpg.io/cluster: juicefs-meta
+            cnpg.io/cluster: juicefs-meta-db
       toPorts:
         - ports:
             - port: "5432"
@@ -219,7 +219,7 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            cnpg.io/cluster: juicefs-meta
+            cnpg.io/cluster: juicefs-meta-db
       toPorts:
         - ports:
             - port: "5432"

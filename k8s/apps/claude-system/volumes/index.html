@@ -368,7 +368,7 @@ const NodePanel = (rows) => html`<section class="panel" id="nodes">
 // with Garage's own index). Each backing role is one box: the replicas are three identical volumes on three nodes, so the box shows the
 // fullest one, its trend, and its health. The same expressions as the JuiceFS* alerts. null means the metric does not exist.
 const JFS_ROLES = [
-  { key: "index", name: "File metadata", what: "PostgreSQL", match: /^juicefs-meta-\d+$/ },
+  { key: "index", name: "File metadata", what: "PostgreSQL", match: /^juicefs-meta-db-\d+$/ },
   { key: "data", name: "File blocks", what: "Garage", match: /^data-garage-\d+$/ },
   { key: "blocks", name: "Block locations", what: "Garage metadata", match: /^meta-garage-\d+$/ },
 ];

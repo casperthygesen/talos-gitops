@@ -83,9 +83,9 @@ spec:
       enabled: true
       meta:
         storageClass: lvm-fast
-        size: 1Gi
+        size: 5Gi
       data:
-        storageClass: lvm-bulk
+        storageClass: lvm-fast
         size: 10Gi
     clusterConfig:
       enabled: true

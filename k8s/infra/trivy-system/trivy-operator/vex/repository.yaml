@@ -8,5 +8,5 @@ repositories:
     enabled: true
   # our own statements: vex/ in this repository (see vex/README.md)
   - name: homelab-vexhub
-    url: https://github.com/cthtrifork/talos-gitops
+    url: https://github.com/casperthygesen/talos-gitops
     enabled: true
