@@ -21,6 +21,12 @@ on:
   schedule:
     - cron: "41 4 * * 1" # new OS fixes land without an upstream release
   workflow_dispatch:
+    inputs:
+      hosted_runners:
+        description: "Build on GitHub-hosted runners instead of the private arc-* runners (use while the cluster runners are down)"
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -64,12 +70,14 @@ jobs:
     needs: plan
     if: needs.plan.outputs.count != '0'
     uses: ./.github/workflows/update-trivy-db.yaml
+    with:
+      hosted_runners: ${{ inputs.hosted_runners == true }}
 
   patch:
     name: Patch ${{ matrix.image.name }}:${{ matrix.image.tag }}
     needs: [plan, trivy-db]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.trivy-db.result == 'success' && needs.plan.outputs.count != '0' }}
-    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && !inputs.hosted_runners && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false

@@ -21,6 +21,12 @@ on:
       - .github/actions/trivy-scan/**
       - .github/actions/setup-buildx/**
   workflow_dispatch:
+    inputs:
+      hosted_runners:
+        description: "Build on GitHub-hosted runners instead of the private arc-* runners (use while the cluster runners are down)"
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -39,5 +45,6 @@ jobs:
       pull-requests: write # the scan comment on pull requests
     uses: ./.github/workflows/build-release-image.yaml
     with:
+      hosted_runners: ${{ inputs.hosted_runners == true }}
       name: fileserver
       tag-prefix: fileserver
