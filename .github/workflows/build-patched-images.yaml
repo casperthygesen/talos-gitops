@@ -111,7 +111,7 @@ jobs:
         uses: ./.github/actions/setup-buildx
 
       - name: Install Copa
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           install_args: "github:project-copacetic/copacetic"
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
@@ -157,7 +157,7 @@ jobs:
 
       - name: Install cosign
         if: ${{ env.PUBLISH == 'true' }}
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           install_args: "cosign"
           cache: ${{ runner.environment != 'self-hosted' }}
