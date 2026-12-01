@@ -1,0 +1,49 @@
+---
+# kind as the e2e workflow runs it, on the ARC runner (scripts/ci/e2e/): the same as ../kind, plus the cluster's own zot for the
+# charts. A laptop has no zot, so this part is not in ../kind.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../kind
+configMapGenerator:
+  - name: cluster-vars
+    namespace: flux-system
+    behavior: replace
+    envs:
+      - cluster-vars.env
+    options:
+      disableNameSuffixHash: true # the Kustomizations refer to it by name
+patches:
+  - target:
+      kind: FluxInstance
+    patch: |-
+      apiVersion: fluxcd.controlplane.io/v1
+      kind: FluxInstance
+      metadata:
+        name: flux
+        namespace: flux-system
+      spec:
+        sync:
+          path: k8s/clusters/kind-ci
+  # kind's CoreDNS has no zot Service (the zot release is suspended), so the OCIRepositories get the address that the runner
+  # pod resolves for the real zot. ${ZOT_IP} comes from kind-vars (scripts/ci/e2e/hooks.sh). CoreDNS orders its plugins itself:
+  # hosts answers before kubernetes whatever the order in the Corefile.
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: ^gitops-infra-coredns$
+    patch: |-
+      - op: add
+        path: /spec/patches/-
+        value:
+          target:
+            kind: HelmRelease
+            name: coredns
+          patch: |
+            - op: add
+              path: /spec/values/servers/0/plugins/-
+              value:
+                name: hosts
+                configBlock: |-
+                  ${ZOT_IP} zot.registry-system.svc.cluster.local
+                  fallthrough

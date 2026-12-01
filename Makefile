@@ -3,7 +3,7 @@
 SHELL = /usr/bin/env bash
 
 # Define phony targets to avoid file conflicts
-.PHONY: render-manifests-incremental render-manifests render-manifests-zot zot-up zot-down
+.PHONY: render-manifests-incremental render-manifests render-manifests-zot zot-up zot-down kind-up kind-verify kind-down
 
 PROJECT_ROOT := $(shell git rev-parse --show-toplevel)
 export CONTEXT=$(BUILD_CONTEXT)
@@ -62,3 +62,17 @@ render-manifests-zot: export ZOT_MIRROR_QUAY := localhost:5000/quay-cache
 render-manifests-zot: export ZOT_MIRROR_K8S := localhost:5000/k8s-cache
 render-manifests-zot: zot-up
 	$(MAKE) render-manifests
+
+# A single-node kind cluster that runs the homelab Flux graph (docs/kind.md). The e2e workflow runs the same scripts.
+#   make kind-up       create the cluster and let Flux bring it up; Flux syncs your branch from GitHub, so push it first
+#   make kind-verify   wait for Flux and check the result
+#   make kind-down     delete it
+# KIND_RUNTIME=docker uses Docker instead of rootful podman (sudo).
+kind-up:
+	$(PROJECT_ROOT)/scripts/kind/up.sh
+
+kind-verify:
+	$(PROJECT_ROOT)/scripts/kind/verify.sh
+
+kind-down:
+	$(PROJECT_ROOT)/scripts/kind/down.sh

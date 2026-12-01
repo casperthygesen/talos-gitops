@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Wait for what up.sh started and check it, the same way locally and in the e2e workflow (docs/kind.md).
+# See lib.sh for KIND_KUBECONFIG.
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+# shellcheck source=scripts/kind/lib.sh
+. scripts/kind/lib.sh
+
+wait="${WAIT:-10m}"
+
+echo "::: the flux-system Kustomization applies the cluster directory (the other Kustomizations)"
+kubectl wait --for=condition=Ready kustomization/flux-system -n flux-system --timeout="${wait}"
+kubectl get gitrepository flux-system -n flux-system -o jsonpath='Flux synced {.status.artifact.revision}{"\n"}'
+
+# gitops-virtualmachines needs KubeVirt's CRDs, which no suspended or emulated release creates; the e2e never waited for it
+echo "::: Kustomizations"
+kubectl get kustomization -n flux-system -o yaml |
+  yq '.items[] | select(.spec.suspend != true and .metadata.name != "gitops-virtualmachines") | .metadata.name' |
+  while read -r name; do
+    kubectl wait --for=condition=Ready "kustomization/${name}" -n flux-system --timeout="${wait}"
+  done
+
+echo "::: HelmReleases that are not suspended"
+kubectl get helmrelease -A -o yaml |
+  yq '.items[] | select(.spec.suspend != true) | .metadata.namespace + " " + .metadata.name' |
+  while read -r namespace name; do
+    kubectl wait --for=condition=Ready "helmrelease/${name}" -n "${namespace}" --timeout="${wait}"
+  done
+
+echo "::: Flux took Cilium and CoreDNS over from the bootstrap install and kubeadm"
+helm -n kube-system history cilium
+kubectl -n kube-system get ds cilium -o jsonpath='cilium: managed-by {.metadata.labels.app\.kubernetes\.io/managed-by}{"\n"}'
+kubectl -n kube-system get deploy coredns -o jsonpath='coredns: managed-by {.metadata.labels.app\.kubernetes\.io/managed-by}, {.spec.template.spec.containers[0].image}{"\n"}'
+[ "$(kubectl -n kube-system get deploy coredns -o jsonpath='{.metadata.labels.app\.kubernetes\.io/managed-by}')" = Helm ]
+[ "$(kubectl -n kube-system get ds cilium -o jsonpath='{.metadata.labels.app\.kubernetes\.io/managed-by}')" = Helm ]
+[ "$(helm -n kube-system history cilium -o json | yq 'length')" -ge 2 ]
+
+echo "::: apps: the API server dry-run (the apps tier is suspended: no Kyverno and no SOPS key here)"
+# renovate needs CRDs from app-controllers, which is suspended
+kustomize_build() { if command -v kustomize >/dev/null; then kustomize build "$@"; else kubectl kustomize "$@"; fi; }
+apps="$(mktemp)"
+trap 'rm -f "${apps}"' EXIT
+for app in adguard arc-runner claude-system fileserver gha-cache harper-pad; do
+  kustomize_build "k8s/apps/${app}" --load-restrictor=LoadRestrictionsNone
+  echo "---"
+done >"${apps}"
+yq 'select(.kind == "Namespace")' "${apps}" | kubectl apply -f -
+yq 'select(has("sops") | not)' "${apps}" | kubectl apply --dry-run=server -f -
+
+echo "::: kind cluster verified"

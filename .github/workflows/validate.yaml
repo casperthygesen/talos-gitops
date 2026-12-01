@@ -97,7 +97,7 @@ jobs:
       - name: hadolint
         run: hadolint images/*/Dockerfile
       - name: shellcheck
-        run: shellcheck scripts/*.sh scripts/ci/*.sh
+        run: shellcheck -x -P scripts/kind scripts/*.sh scripts/ci/*.sh scripts/ci/e2e/*.sh scripts/kind/*.sh
       - name: actionlint
         run: actionlint -color -ignore 'SC2086' -ignore 'SC2129' -ignore 'constant expression "false"'
       - name: Secrets are SOPS-encrypted
@@ -131,9 +131,22 @@ jobs:
       - name: Install tools
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          install_args: "yq github:fluxcd/flux-schema"
+          install_args: "yq github:fluxcd/flux-schema kustomize"
       - name: Build Flux Kustomization paths
         run: ./scripts/ci/build-flux-paths.sh k8s/clusters/homelab
+      - name: Build the kind overlays of the cluster
+        # the patches of k8s/clusters/kind(-ci) only fail when Flux applies them; a build catches a selector that matches nothing
+        run: |
+          for overlay in kind kind-ci; do
+            kustomize build "k8s/clusters/${overlay}" > "${RUNNER_TEMP}/${overlay}.yaml"
+          done
+          # Cilium and CoreDNS are the HelmReleases that kind runs: neither may carry the suspend patch of the other infra
+          for name in gitops-infra-cilium gitops-infra-coredns; do
+            if yq "select(.kind == \"Kustomization\" and .metadata.name == \"${name}\") | .spec.patches[].patch" "${RUNNER_TEMP}/kind.yaml" | grep -q 'suspend'; then
+              echo "::error::${name} suspends its HelmRelease in kind"
+              exit 1
+            fi
+          done
 
   polaris:
     needs: changes

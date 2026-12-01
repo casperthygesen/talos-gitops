@@ -40,7 +40,7 @@ jobs:
         with:
           files: |
             k8s/**
-            scripts/kind.yaml
+            scripts/kind/**
             scripts/ci/e2e/**
             mise.toml
             .github/workflows/e2e.yaml
@@ -70,7 +70,7 @@ jobs:
         timeout-minutes: 5
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          install_args: "yq github:fluxcd/flux-schema kustomize helm aqua:controlplaneio-fluxcd/flux-operator aqua:cilium/cilium-cli kind kubectl"
+          install_args: "yq github:fluxcd/flux-schema kustomize helm flux2 kind kubectl"
       - name: Verify the in-cluster cache was used
         timeout-minutes: 1
         env:
@@ -82,159 +82,18 @@ jobs:
       - name: Build Flux Kustomization paths
         timeout-minutes: 3
         run: ./scripts/ci/build-flux-paths.sh k8s/clusters/homelab
-      - name: Pull the kind node image through zot
-        timeout-minutes: 5
-        run: |
-          # a digest reference would not match the loaded image, so kind must use the tag only
-          image="$(yq '.nodes[0].image' scripts/kind.yaml)"
-          repo="${image#mirror.gcr.io/}"
-          repo="${repo%%:*}"
-          skopeo copy "docker://${ZOT}/docker-hub-cache/${repo}@${image#*@}" "docker-daemon:${image%@*}"
-          POD_IP="$(hostname -i | awk '{print $1}')" envsubst "\${POD_IP}" < scripts/kind.yaml |
-            yq ".nodes[0].image = \"${image%@*}\"" > "${RUNNER_TEMP}/kind.yaml"
-      - name: Setup Kubernetes Kind
-        timeout-minutes: 5
-        env:
-          # the node shares the network namespace of the runner pod, where Cilium reaches zot by its service name
-          KIND_EXPERIMENTAL_DOCKER_NETWORK: host
-        run: |
-          # kind fails to export the kubeconfig on the host network (no published API server port) but the cluster is
-          # complete, so --retain it and read the admin kubeconfig from the node
-          kind create cluster --name homelab --config "${RUNNER_TEMP}/kind.yaml" --retain || true
-          docker exec homelab-control-plane test -f /etc/kubernetes/admin.conf
-          mkdir -p ~/.kube
-          docker exec homelab-control-plane cat /etc/kubernetes/admin.conf > ~/.kube/config
-          kubectl get nodes
-      - name: Pull through the cluster zot only
-        timeout-minutes: 2
-        run: ./scripts/ci/e2e/zot-mirror.sh homelab-control-plane /etc/ssl/certs/ca-certificates.crt
-      - name: Install cilium
-        timeout-minutes: 3
-        run: |
-          version="$(yq 'select(.kind == "OCIRepository") | .spec.ref.tag' k8s/infra/cilium/helm-repository.yaml)"
-          yq 'select(.kind == "HelmRelease") | .spec.values' k8s/infra/cilium/helm-release.yaml |
-            sed -E 's/\$\{[A-Za-z_]+:=([^}]*)\}/\1/g' > "${RUNNER_TEMP}/cilium-values.yaml"
-          POD_IP="$(hostname -i | awk '{print $1}')" envsubst "\${POD_IP}" < scripts/ci/e2e/cilium-values.yaml > "${RUNNER_TEMP}/cilium-e2e-values.yaml"
-          helm install cilium "oci://${ZOT}/quay-cache/cilium/charts/cilium" --version "${version}" \
-            --namespace kube-system \
-            --values "${RUNNER_TEMP}/cilium-values.yaml" \
-            --values "${RUNNER_TEMP}/cilium-e2e-values.yaml"
-
-      - name: Wait for cilium to be ready
-        timeout-minutes: 6
-        run: |
-          interactive="${INTERACTIVE:-true}"
-          wait="${WAIT:-5m}"
-          cilium status --wait --interactive="${interactive}" --wait-duration="${wait}" # will exit when ready
-
-      - name: Resolve the cluster zot inside kind
-        timeout-minutes: 3
-        run: |
-          # kind's CoreDNS answers cluster.local itself and has no zot Service (the zot release is suspended), so give
-          # the OCIRepositories the address the runner pod resolves for the real zot
-          zot_host="${ZOT%%:*}"
-          zot_ip="$(getent hosts "${zot_host}" | awk '{print $1; exit}')"
-          [ -n "${zot_ip}" ] || { echo "::error::${zot_host} does not resolve on the runner"; exit 1; }
-          kubectl -n kube-system get configmap coredns -o jsonpath='{.data.Corefile}' |
-            ZOT_IP="${zot_ip}" ZOT_HOST="${zot_host}" awk '
-              /^[[:space:]]*kubernetes / && !done {
-                print "    hosts {"; print "        " ENVIRON["ZOT_IP"] " " ENVIRON["ZOT_HOST"]; print "        fallthrough"; print "    }"; done = 1
-              }
-              { print }' > "${RUNNER_TEMP}/Corefile"
-          grep -q "${zot_host}" "${RUNNER_TEMP}/Corefile" || { echo "::error::no kubernetes block in the CoreDNS Corefile"; exit 1; }
-          kubectl -n kube-system create configmap coredns --from-file=Corefile="${RUNNER_TEMP}/Corefile" \
-            --dry-run=client -o yaml | kubectl -n kube-system replace -f -
-          kubectl -n kube-system rollout restart deployment/coredns
-          kubectl -n kube-system rollout status deployment/coredns --timeout=2m
-
-      - name: Install latest flux-operator
-        timeout-minutes: 3
-        run: |
-          version="$(yq 'select(.kind == "OCIRepository") | .spec.ref.tag' k8s/infra/bootstrap/flux-system/helm-repository.yaml)"
-          helm install flux-operator "oci://ghcr.io/controlplaneio-fluxcd/charts/flux-operator" --version "${version}" \
-            --namespace flux-system \
-            --create-namespace \
-            --wait --timeout 2m
-
-      - name: Trust the private CA in flux-system
-        timeout-minutes: 1
-        run: |
-          # on the real cluster trust-manager creates this ConfigMap; the FluxInstance mounts it into source-controller
-          kubectl -n flux-system create configmap portableinfo-ca-bundle \
-            --from-file=ca-bundle.crt=/etc/ssl/certs/ca-certificates.crt
-
-      - name: Deploy flux instance
-        timeout-minutes: 2
-        run: |
-          sed "s|ref: \"refs/heads/main\"|ref: \"${SYNC_REF}\"|" k8s/clusters/homelab/flux-instance.yaml |
-            tee "${RUNNER_TEMP}/flux-instance.yaml" | grep -F "ref: "
-          kubectl apply -f "${RUNNER_TEMP}/flux-instance.yaml"
-          kubectl annotate fluxinstance flux -n flux-system kustomize.toolkit.fluxcd.io/reconcile=disabled
-        env:
-          SYNC_REF: ${{ github.event_name == 'pull_request' && format('refs/heads/{0}', github.head_ref) || github.ref }}
-      - name: Verify flux instance is ready
-        timeout-minutes: 6
-        run: |
-          kubectl wait --for=condition=Ready fluxinstance flux -n flux-system --timeout=5m
-
-      - name: Setup Flux CLI
-        timeout-minutes: 2
-        uses: fluxcd/flux2/action@23dcfe98fe672acdf44ecd9c60cbac41b57f5de8 # v2.10.1
-        with:
-          token: ${{ github.token }}
-          version: '2.9.5' # renovate: datasource=github-releases depName=fluxcd/flux2
-
-      - name: Wait for successful reconciliation
-        timeout-minutes: 8
-        run: |
-          wait="${WAIT:-5m}"
-          flux reconcile source git flux-system --timeout="${wait}"
-          flux reconcile kustomization flux-system --timeout="${wait}"
-          kubectl wait --for=condition=Ready kustomization flux-system -n flux-system --timeout=5m
-          kubectl get gitrepository flux-system -n flux-system -o jsonpath='Flux synced {.status.artifact.revision}{"\n"}'
-
-      - name: Suspend workload Kustomizations
-        timeout-minutes: 2
-        run: |
-          # gitops-infra-image-policies and gitops-infra-kyverno-policies need the Kyverno CRDs
-          for ks in app-controllers renovate gitops-infra-image-policies gitops-infra-kyverno-policies \
-              $(kubectl get kustomization -n flux-system -l gitops.homelab/tier=apps -o name | cut -d/ -f2); do
-            flux suspend kustomization "${ks}"
-          done
-      - name: Reconcile bootstrap
-        timeout-minutes: 6
-        run: |
-          flux reconcile kustomization gitops-infra-bootstrap --timeout=5m
-
-      - name: Patch infra Kustomizations for kind
-        timeout-minutes: 2
-        run: |
-          for ks in gitops-infra-controllers gitops-infra-kubevirt gitops-infra-post gitops-infra-post-workloads; do
-            kubectl patch kustomization "${ks}" -n flux-system --type merge --patch-file "scripts/ci/e2e/${ks}.yaml"
-          done
-          for ks in $(kubectl get kustomization -n flux-system -l gitops.homelab/tier=infra -o name | cut -d/ -f2); do
-            kubectl patch kustomization "${ks}" -n flux-system --type merge --patch-file scripts/ci/e2e/gitops-infra.yaml
-          done
-      - name: Reconcile infra
+      - name: Create the kind cluster and let Flux bring the cluster up
         timeout-minutes: 15
-        run: |
-          flux reconcile kustomization gitops-infra-controllers --timeout=8m
-          for ks in $(kubectl get kustomization -n flux-system -l gitops.homelab/tier=infra -o name | cut -d/ -f2); do
-            flux reconcile kustomization "${ks}" --timeout=8m
-          done
-          flux reconcile kustomization gitops-infra-post --timeout=8m
-          flux reconcile kustomization gitops-infra-post-workloads --timeout=8m
-
-      - name: Dry-run apps against the API server
-        timeout-minutes: 3
-        run: |
-          # renovate needs CRDs from app-controllers, which is suspended
-          for app in adguard arc-runner claude-system fileserver gha-cache harper-pad; do
-            kustomize build "k8s/apps/${app}" --load-restrictor=LoadRestrictionsNone
-            echo "---"
-          done > "${RUNNER_TEMP}/apps.yaml"
-          yq 'select(.kind == "Namespace")' "${RUNNER_TEMP}/apps.yaml" | kubectl apply -f -
-          yq 'select(has("sops") | not)' "${RUNNER_TEMP}/apps.yaml" | kubectl apply --dry-run=server -f -
+        env:
+          E2E_CI: "true" # the parts of the ARC runner: scripts/ci/e2e/hooks.sh
+          SYNC_REF: ${{ github.event_name == 'pull_request' && format('refs/heads/{0}', github.head_ref) || github.ref }}
+        # the same script as on a laptop (docs/kind.md): kind, Cilium, flux-operator, then the FluxInstance of k8s/clusters/kind-ci
+        run: ./scripts/kind/up.sh
+      - name: Verify the cluster
+        timeout-minutes: 20
+        env:
+          E2E_CI: "true"
+        run: ./scripts/kind/verify.sh
 
       - name: List deployed resources
         timeout-minutes: 2
