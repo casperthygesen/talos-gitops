@@ -7,4 +7,5 @@ cd "$(git rev-parse --show-toplevel)"
 . scripts/kind/lib.sh
 
 kindctl delete cluster --name "${KIND_NAME}"
+container rm -f kind-registry >/dev/null 2>&1 || true
 rm -f "${KUBECONFIG}"
