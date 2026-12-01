@@ -5,8 +5,8 @@ on:
   pull_request:
     # closed only cancels the in-flight run (concurrency group); the job is skipped
     types: [opened, synchronize, reopened, closed]
-  push:
-    branches: [ main ]
+  #push:
+  #  branches: [ main ]
 
 permissions:
   contents: read
