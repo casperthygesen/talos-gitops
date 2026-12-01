@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - main
+    # same files as the changed step
+    paths:
+      - scripts/ci/helm/**
+      - .github/workflows/helm-chart-sync.yaml
   pull_request:
     branches:
       - main
