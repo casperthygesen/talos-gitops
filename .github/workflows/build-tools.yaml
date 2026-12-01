@@ -50,3 +50,4 @@ jobs:
       hosted_runners: ${{ inputs.hosted_runners == true }}
       name: tools
       tag-prefix: tools
+      version-arg: TOOLS_VERSION
