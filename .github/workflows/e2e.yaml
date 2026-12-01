@@ -70,7 +70,7 @@ jobs:
         timeout-minutes: 5
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          install_args: "yq github:fluxcd/flux-schema kustomize helm flux2 kind kubectl"
+          install_args: "yq github:fluxcd/flux-schema kustomize helm aqua:controlplaneio-fluxcd/flux-operator aqua:cilium/cilium-cli kind kubectl"
       - name: Verify the in-cluster cache was used
         timeout-minutes: 1
         env:
@@ -94,6 +94,14 @@ jobs:
         env:
           E2E_CI: "true"
         run: ./scripts/kind/verify.sh
+
+      - name: Setup Flux CLI
+        timeout-minutes: 2
+        if: always()
+        uses: fluxcd/flux2/action@23dcfe98fe672acdf44ecd9c60cbac41b57f5de8 # v2.10.1
+        with:
+          token: ${{ github.token }}
+          version: '2.9.5' # renovate: datasource=github-releases depName=fluxcd/flux2
 
       - name: List deployed resources
         timeout-minutes: 2
