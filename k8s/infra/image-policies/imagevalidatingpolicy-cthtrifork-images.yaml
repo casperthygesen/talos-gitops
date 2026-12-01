@@ -1,6 +1,8 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/imagevalidatingpolicy_v1.json
 # Our images must carry a keyless cosign signature from a workflow in this repo on main. No namespace is exempt.
+# The GitHub user was renamed from cthtrifork to casperthygesen: images and signing identities of both owners are accepted
+# during the move; drop the cthtrifork ones once nothing runs or pulls them.
 apiVersion: policies.kyverno.io/v1
 kind: ImageValidatingPolicy
 metadata:
@@ -21,7 +23,8 @@ spec:
       expression: >-
         (object.spec.containers + (has(object.spec.initContainers) ? object.spec.initContainers : []) +
         (has(object.spec.ephemeralContainers) ? object.spec.ephemeralContainers : []))
-        .exists(c, c.image.startsWith('ghcr.io/cthtrifork/talos-gitops/') || c.image.startsWith('ghcr.io/cthtrifork/harper-pad-'))
+        .exists(c, c.image.startsWith('ghcr.io/cthtrifork/talos-gitops/') || c.image.startsWith('ghcr.io/cthtrifork/harper-pad-') ||
+        c.image.startsWith('ghcr.io/casperthygesen/talos-gitops/') || c.image.startsWith('ghcr.io/casperthygesen/harper-pad-'))
   matchConstraints:
     resourceRules:
       - apiGroups:
@@ -36,6 +39,8 @@ spec:
   matchImageReferences:
     - glob: ghcr.io/cthtrifork/talos-gitops/**
     - glob: ghcr.io/cthtrifork/harper-pad-*
+    - glob: ghcr.io/casperthygesen/talos-gitops/**
+    - glob: ghcr.io/casperthygesen/harper-pad-*
   attestors:
     - name: github
       cosign:
@@ -44,6 +49,8 @@ spec:
             - issuer: https://token.actions.githubusercontent.com
               # the certificate names either the caller or the reusable workflow
               subjectRegExp: ^https://github\.com/cthtrifork/talos-gitops/\.github/workflows/build-[a-z-]+\.yaml@refs/heads/main$
+            - issuer: https://token.actions.githubusercontent.com
+              subjectRegExp: ^https://github\.com/casperthygesen/talos-gitops/\.github/workflows/build-[a-z-]+\.yaml@refs/heads/main$
         ctlog:
           url: https://rekor.sigstore.dev
     - name: harperpad
@@ -52,6 +59,8 @@ spec:
           identities:
             - issuer: https://token.actions.githubusercontent.com
               subject: https://github.com/cthtrifork/harper-pad/.github/workflows/release.yml@refs/heads/main
+            - issuer: https://token.actions.githubusercontent.com
+              subject: https://github.com/casperthygesen/harper-pad/.github/workflows/release.yml@refs/heads/main
         ctlog:
           url: https://rekor.sigstore.dev
   attestations:
@@ -61,19 +70,22 @@ spec:
   validations:
     - expression: >-
         (images.containers + images.initContainers).map(image,
-        verifyImageSignatures(image, [image.startsWith('ghcr.io/cthtrifork/harper-pad-') ? attestors.harperpad : attestors.github])).all(e, e > 0)
-      message: image is not signed by its build workflow (cthtrifork/talos-gitops build-*.yaml, cthtrifork/harper-pad release.yml)
+        verifyImageSignatures(image, [(image.startsWith('ghcr.io/cthtrifork/harper-pad-') || image.startsWith('ghcr.io/casperthygesen/harper-pad-')) ? attestors.harperpad : attestors.github])).all(e, e > 0)
+      message: image is not signed by its build workflow (talos-gitops build-*.yaml, harper-pad release.yml, under cthtrifork or casperthygesen)
     # actions/attest publishes SLSA v1 build provenance next to the signature. harper-pad images are not attested, so
     # only our own images are checked.
     - expression: >-
-        (images.containers + images.initContainers).filter(image, image.startsWith('ghcr.io/cthtrifork/talos-gitops/'))
+        (images.containers + images.initContainers).filter(image, image.startsWith('ghcr.io/cthtrifork/talos-gitops/') ||
+        image.startsWith('ghcr.io/casperthygesen/talos-gitops/'))
         .map(image, verifyAttestationSignatures(image, attestations.slsaProvenance, [attestors.github])).all(e, e > 0)
       message: image has no SLSA provenance attestation signed by its build workflow
     - expression: >-
-        (images.containers + images.initContainers).filter(image, image.startsWith('ghcr.io/cthtrifork/talos-gitops/'))
+        (images.containers + images.initContainers).filter(image, image.startsWith('ghcr.io/cthtrifork/talos-gitops/') ||
+        image.startsWith('ghcr.io/casperthygesen/talos-gitops/'))
         .map(image, extractPayload(image, attestations.slsaProvenance).predicate).all(p,
         p.buildDefinition.buildType == 'https://actions.github.io/buildtypes/workflow/v1' &&
-        p.buildDefinition.externalParameters.workflow.repository == 'https://github.com/cthtrifork/talos-gitops' &&
+        p.buildDefinition.externalParameters.workflow.repository in
+        ['https://github.com/cthtrifork/talos-gitops', 'https://github.com/casperthygesen/talos-gitops'] &&
         p.buildDefinition.externalParameters.workflow.path.matches('^\\.github/workflows/build-[a-z-]+\\.yaml$') &&
         p.buildDefinition.externalParameters.workflow.ref == 'refs/heads/main')
-      message: the provenance must describe a build-*.yaml workflow run on main in cthtrifork/talos-gitops
+      message: the provenance must describe a build-*.yaml workflow run on main in talos-gitops (cthtrifork or casperthygesen)
