@@ -11,7 +11,6 @@ export OVERLAY=kind-ci # read by up.sh, which sources this file
 export KIND_EXPERIMENTAL_DOCKER_NETWORK=host
 export CILIUM_CHART_URL="oci://${ZOT}/quay-cache/cilium/charts/cilium"
 
-# the base cluster plus scripts/ci/e2e/kind-patch.yaml, with the node image pulled through zot
 prepare_kind_config() {
   local image repo
   # a digest reference would not match the loaded image, so kind must use the tag only

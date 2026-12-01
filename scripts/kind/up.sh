@@ -24,7 +24,6 @@ create_cluster() {
 
 after_create() { :; }
 
-# where the pods reach the API server: the node
 api_host() { container inspect -f '{{(index .NetworkSettings.Networks "kind").IPAddress}}' "${KIND_NODE}"; }
 
 before_flux() { :; }

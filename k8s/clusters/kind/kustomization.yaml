@@ -1,7 +1,6 @@
 ---
 # The homelab cluster as it runs in a fresh single-node kind cluster (docs/kind.md; scripts/kind/up.sh, the e2e workflow).
 # Every entry below changes a Flux Kustomization or the FluxInstance of ../homelab; the manifests under k8s/ are shared.
-# What the cluster pulls and runs is the same, except for the lists in this file.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:

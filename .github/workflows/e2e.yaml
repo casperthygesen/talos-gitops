@@ -87,7 +87,6 @@ jobs:
         env:
           E2E_CI: "true" # the parts of the ARC runner: scripts/ci/e2e/hooks.sh
           SYNC_REF: ${{ github.event_name == 'pull_request' && format('refs/heads/{0}', github.head_ref) || github.ref }}
-        # the same script as on a laptop (docs/kind.md): kind, Cilium, flux-operator, then the FluxInstance of k8s/clusters/kind-ci
         run: ./scripts/kind/up.sh
       - name: Verify the cluster
         timeout-minutes: 20
