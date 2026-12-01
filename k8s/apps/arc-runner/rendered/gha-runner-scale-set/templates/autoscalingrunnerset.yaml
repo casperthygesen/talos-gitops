@@ -16,7 +16,7 @@ metadata:
     actions.github.com/scale-set-name: arc-ubuntu-podman
     actions.github.com/scale-set-namespace: arc-runners-system
   annotations:
-    actions.github.com/values-hash: d027727d62740518199191b8c829e44d34e8c5a6b795e5c1ff0c2a1bfaa603c
+    actions.github.com/values-hash: dd68540882d1bc4a60a8982ef57fc216601f548c090919050dcd6ffd3e072e1
     actions.github.com/cleanup-manager-role-binding: arc-ubuntu-podman-gha-rs-manager
     actions.github.com/cleanup-manager-role-name: arc-ubuntu-podman-gha-rs-manager
     actions.github.com/cleanup-no-permission-service-account-name: arc-ubuntu-podman-gha-rs-no-permission
