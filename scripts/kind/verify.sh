@@ -13,10 +13,9 @@ echo "::: the flux-system Kustomization applies the cluster directory (the other
 kubectl wait --for=condition=Ready kustomization/flux-system -n flux-system --timeout="${wait}"
 kubectl get gitrepository flux-system -n flux-system -o jsonpath='Flux synced {.status.artifact.revision}{"\n"}'
 
-# gitops-virtualmachines needs KubeVirt's CRDs, which no suspended or emulated release creates; the e2e never waited for it
 echo "::: Kustomizations"
 kubectl get kustomization -n flux-system -o yaml |
-  yq '.items[] | select(.spec.suspend != true and .metadata.name != "gitops-virtualmachines") | .metadata.name' |
+  yq '.items[] | select(.spec.suspend != true) | .metadata.name' |
   while read -r name; do
     kubectl wait --for=condition=Ready "kustomization/${name}" -n flux-system --timeout="${wait}"
   done
