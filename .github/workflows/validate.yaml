@@ -63,20 +63,17 @@ jobs:
     needs: changes
     if: needs.changes.outputs.renovate == 'true'
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
-    env:
-      RENOVATE_VERSION: "45.4.0" # renovate: datasource=npm depName=renovate
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # the ARC runner image has no npm
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Install Renovate
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          node-version: lts/*
+          install_args: "node npm:renovate"
       - name: Validate renovate config
-        run: npx --yes --package "renovate@${RENOVATE_VERSION}" -- renovate-config-validator --strict renovate.json5
+        run: renovate-config-validator --strict renovate.json5
 
   lint:
     needs: changes

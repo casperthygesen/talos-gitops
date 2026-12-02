@@ -25,7 +25,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
   CHECK_JSONSCHEMA_VERSION: "0.40.0" # renovate: datasource=pypi depName=check-jsonschema
   # no release tag has the schema, so Renovate tracks the commit
   OPENVEX_SCHEMA_SHA: "93139bd2c65390b504e47f82f11c50451289f93a" # renovate: depName=https://github.com/openvex/spec branch=main
@@ -108,7 +107,7 @@ jobs:
           safe_output: false
       - name: Install PyYAML
         if: github.event_name != 'push'
-        run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
+        run: pip install --quiet -r scripts/ci/requirements.txt
       - name: Extract changed images
         if: github.event_name != 'push'
         env:

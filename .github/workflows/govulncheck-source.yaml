@@ -35,9 +35,8 @@ permissions:
   contents: read
 
 env:
-  # Go that builds govulncheck and reads the binary; the scans use the Go version recorded in the binary
-  GO_VERSION: "1.27.4" # renovate: datasource=golang-version depName=go
-  GOVULNCHECK_VERSION: v1.10.0 # renovate: datasource=go depName=golang.org/x/vuln
+  # the Go and govulncheck versions are in mise.toml; the Go that builds govulncheck and reads the binary is not the one the scans use
+  # (the scans use the Go version recorded in the binary)
   # never download another toolchain: a version that cannot be selected fails the scan
   GOTOOLCHAIN: local
 
@@ -54,11 +53,10 @@ jobs:
       IN_PACKAGE: ${{ inputs.package }}
       IN_REPOSITORY: ${{ inputs.repository }}
     steps:
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - name: Install Go and govulncheck
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          go-version: ${{ env.GO_VERSION }}
-          cache: false
+          install_args: "go go:golang.org/x/vuln/cmd/govulncheck"
 
       - name: Copy the binary out of the image
         run: |
@@ -106,9 +104,6 @@ jobs:
           git -C src checkout --quiet "$SRC_REF"
           git -C src log -1 --format='source at %H'
 
-      - name: Build govulncheck
-        run: GOBIN="$GITHUB_WORKSPACE/bin" go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
-
       - name: Set up the Go version of the binary
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -133,7 +128,7 @@ jobs:
           # only the package the binary was built from is an entry point, not every package of the module
           # govulncheck exits 3 when it finds vulnerabilities
           tags=$(tr ',' '\n' <<< "$TAGS" | grep -vxF -f <(tr ',' '\n' <<< "$OMIT_TAGS") | paste -sd, - || true)
-          scan() { "$GITHUB_WORKSPACE/bin/govulncheck" -tags "$tags" "$@" "$PKG" || [ $? -eq 3 ]; }
+          scan() { govulncheck -tags "$tags" "$@" "$PKG" || [ $? -eq 3 ]; }
           scan -format openvex > "$GITHUB_WORKSPACE/openvex.json"
           scan -show traces > "$GITHUB_WORKSPACE/traces.txt"
           # per line: a package of the build, then the packages it imports

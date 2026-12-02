@@ -1,0 +1,2 @@
+# Python libraries the CI scripts import (scripts/ci/*.py). Workflows: pip install -r scripts/ci/requirements.txt. Renovate keeps the pins current.
+pyyaml==6.0.4
