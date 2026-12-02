@@ -8,7 +8,6 @@
 Needs PyYAML (and talosctl for the images).
 """
 import os
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -39,8 +38,14 @@ def manifest_charts() -> set[str]:
     return charts
 
 
+def env_file(path: str) -> dict[str, str]:
+    """KEY=value lines of an env file; blank lines and # comments are skipped."""
+    lines = (line.strip() for line in Path(path).read_text().splitlines())
+    return dict(line.split("=", 1) for line in lines if line and not line.startswith("#"))
+
+
 def talos_images() -> set[str]:
-    version = re.search(r"^KUBERNETES_VERSION=(\S+)", Path("talos.env").read_text(), re.M)[1]
+    version = env_file("talos.env")["KUBERNETES_VERSION"]
     out = subprocess.run(["talosctl", "images", "k8s-bundle", f"--k8s-version={version}"], check=True, capture_output=True, text=True)
     return set(out.stdout.split())
 
@@ -59,9 +64,11 @@ def mirrored(file: str) -> set[str]:
 def key(ref: str) -> str:
     """The form used in mirrored-images.yaml: the tag, or the digest when there is no tag."""
     name, _, digest = ref.partition("@")
-    if "." not in name.split("/")[0] and ":" not in name.split("/")[0]:  # no registry: Docker Hub
+    first, slash, _ = name.partition("/")
+    if not (slash and ("." in first or ":" in first or first == "localhost")):  # no registry: Docker Hub
         name = "docker.io/" + (name if "/" in name else "library/" + name)
-    return name if re.search(r":[^/]+$", name) else f"{name}@{digest}"
+    has_tag = ":" in name.rpartition("/")[2]
+    return name if has_tag else f"{name}@{digest}"
 
 
 def summary(title: str, name: str, needed: int, missing: list[str]) -> None:
