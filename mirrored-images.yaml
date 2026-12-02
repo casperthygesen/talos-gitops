@@ -1,11 +1,11 @@
 ---
-# The third-party images k8s/ and images/ pin by digest, copied to ghcr.io/casperthygesen/mirror/<registry>/<path> by
-# .github/workflows/mirror-images.yaml (skopeo sync, --preserve-digests, so each copy keeps its digest).
+# The images mirrored to ghcr.io/casperthygesen/mirror/<registry>/<path> by .github/workflows/mirror-images.yaml (skopeo sync,
+# --preserve-digests, so each copy keeps its digest). Format: skopeo sync yaml.
 #
-# One tag per line, exactly the tag the manifests pin. The "# renovate:" comment lets Renovate bump the line in the same pull
-# request as the manifest that pins it. Entries without a tag are digest pins (the image is pinned without a tag).
-# `scripts/ci/mirrored-images.py check` fails when a pin is missing here or an entry here is not pinned anywhere; an entry
-# that is wanted without a manifest pin (for example a Talos image) gets a trailing "# extra". `generate` prints this file.
+# One tag per line: the tag the manifests pin, or the tag of a Talos image (`talosctl images k8s-bundle`, KUBERNETES_VERSION in
+# talos.env). A line without a tag is a digest pin. The "# renovate:" comment lets Renovate bump the line in the same pull request as the
+# manifest that pins it; the depName is the one the manifest's own comment uses.
+# `scripts/ci/mirrored-images.py` fails when a manifest or Talos image is missing here.
 ghcr.io:
   images:
     actions/gha-runner-scale-set-controller:
@@ -294,3 +294,8 @@ registry.k8s.io:
     sig-storage/livenessprobe:
       # renovate: datasource=docker depName=registry.k8s.io/sig-storage/livenessprobe
       - "v2.20.1"
+docker.io:
+  images:
+    adguard/adguardhome:
+      # renovate: datasource=docker depName=adguard/adguardhome
+      - "v1.0.0"
