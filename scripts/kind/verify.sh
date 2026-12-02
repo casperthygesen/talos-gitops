@@ -11,7 +11,7 @@ wait="${WAIT:-10m}"
 
 echo "::: the flux-system Kustomization applies the cluster directory (the other Kustomizations)"
 kubectl wait --for=condition=Ready kustomization/flux-system -n flux-system --timeout="${wait}"
-kubectl get gitrepository flux-system -n flux-system -o jsonpath='Flux synced {.status.artifact.revision}{"\n"}'
+kubectl get ocirepository flux-system -n flux-system -o jsonpath='Flux synced {.status.artifact.revision}{"\n"}'
 
 echo "::: Kustomizations"
 kubectl get kustomization -n flux-system -o yaml |
