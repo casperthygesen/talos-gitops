@@ -53,6 +53,20 @@ echo "::: manifests artifact (registry:3.1.2)"
 container rm -f kind-registry >/dev/null 2>&1 || true
 # shellcheck disable=SC2046 # the arguments are words
 container run -d --name kind-registry $(registry_run_args) "$(registry_image)" >/dev/null
+registry_ready=false
+for _ in $(seq 1 30); do
+  if curl -fsS -o /dev/null http://localhost:5000/v2/ 2>/dev/null; then
+    registry_ready=true
+    break
+  fi
+  sleep 1
+done
+if [ "${registry_ready}" != true ]; then
+  echo "::error::the registry does not answer on localhost:5000" >&2
+  container ps -a --filter name=kind-registry >&2 || true
+  container logs kind-registry >&2 || true
+  exit 1
+fi
 ./scripts/kind/push.sh
 KIND_ARTIFACT_URL="oci://$(registry_addr):5000/manifests"
 export KIND_ARTIFACT_URL
