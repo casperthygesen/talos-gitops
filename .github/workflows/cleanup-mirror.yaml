@@ -1,8 +1,11 @@
 name: Clean up the mirror
 
-# Deletes the old versions of ghcr.io/<owner>/mirror/** (scripts/ci/cleanup-mirror.py): everything except the versions the
-# manifests pin, the tags mirrored-images.yaml lists, the 5 newest tags of each package, and what those need (the children of a
-# manifest list, signatures). A manual run only lists what it would delete unless "delete" is ticked; the weekly run deletes.
+# Deletes the old versions of ghcr.io/<owner>/mirror/** and keeps the 5 newest tagged versions of each package and every
+# digest the manifests pin (skip-shas). The action protects the children of a multi-arch image itself. Signature tags
+# (sha256-<digest>.sig) are left out of the selection, so a kept image never loses its signature.
+# A manual run only lists what it would delete unless "delete" is ticked; the weekly run deletes.
+# GHCR_CLEANUP_TOKEN: a classic personal access token with read:packages and delete:packages (the action cannot list the
+# packages of a personal account, or use wildcards, with the workflow token).
 on:
   workflow_dispatch:
     inputs:
@@ -24,34 +27,28 @@ jobs:
   cleanup:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
-      packages: write # delete package versions
-    env:
-      OWNER: ${{ github.repository_owner }}
-      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Install crane
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          install_args: "aqua:google/go-containerregistry"
-
-      - name: Login to ghcr.io
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ github.token }}
-
-      - name: Clean up
-        env:
-          DELETE: ${{ github.event_name == 'schedule' || inputs.delete }}
+      - name: List the pinned digests
+        id: pinned
         run: |
-          flags=()
-          [[ "${DELETE}" == true ]] && flags+=(--delete)
-          ./scripts/ci/cleanup-mirror.py "${flags[@]}"
+          digests="$(./scripts/ci/mirrored-images.py digests | sort -u | paste -sd,)"
+          [[ -n "${digests}" ]] || { echo "::error::no pinned digests found, refusing to delete anything"; exit 1; }
+          echo "digests=${digests}" >> "${GITHUB_OUTPUT}"
+
+      - name: Delete the old versions
+        uses: snok/container-retention-policy@d3bdcf5ce9b05f685154e4a16c39233b245e3d53 # v3.1.0
+        with:
+          account: user
+          token: ${{ secrets.GHCR_CLEANUP_TOKEN }}
+          image-names: "mirror/*"
+          image-tags: "!sha256-*"
+          tag-selection: tagged
+          keep-n-most-recent: 5
+          cut-off: 1d # never touch a copy a running mirror job just wrote
+          skip-shas: ${{ steps.pinned.outputs.digests }}
+          dry-run: ${{ github.event_name != 'schedule' && !inputs.delete }}
