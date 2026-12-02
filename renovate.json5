@@ -400,13 +400,13 @@
     },
     {
       "customType": "regex",
-      "description": "The tags in mirrored-images.yaml and mirrored-helmcharts.yaml, one per line. Renovate matches them to the manifests that pin the same image by depName, so both change in one pull request",
+      "description": "The tags in mirrored-images.yaml and mirrored-helmcharts.yaml, one per line. Renovate matches them to the manifests that pin the same image by depName, so both change in one pull request. The postgresql tags carry the same per-major versioning regex as the CNPG image catalog, so 17 and 18 are not bumped to 19",
       "managerFilePatterns": [
         "mirrored-images.yaml",
         "mirrored-helmcharts.yaml"
       ],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+- \"(?<currentValue>[^\"]+)\""
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?\\s+- \"(?<currentValue>[^\"]+)\""
       ]
     },
     {
