@@ -4,6 +4,7 @@
   mirrored-images.py check       fail if a pinned image or a Talos image is not listed, or a listed one is none of: pinned, a Talos
                                  image, marked "# extra"
   mirrored-images.py refs        print the mirror reference of every listed image
+  mirrored-images.py digests     print every pinned digest
   mirrored-images.py generate    print a mirrored-images.yaml for the current pins and Talos images (to adopt new images)
 
 The Talos images are `talosctl images k8s-bundle --k8s-version=$KUBERNETES_VERSION` (talos.env; the talosctl version is in
@@ -121,6 +122,14 @@ def refs() -> int:
     return 0
 
 
+def digests() -> int:
+    for tags in pinned().values():
+        for found in tags.values():
+            for digest in sorted(found):
+                print(digest)
+    return 0
+
+
 def generate() -> int:
     pins = pinned()
     by_host: dict[str, dict[str, set[str]]] = defaultdict(dict)
@@ -143,7 +152,7 @@ def generate() -> int:
 
 
 if __name__ == "__main__":
-    modes = {"check": check, "refs": refs, "generate": generate}
+    modes = {"check": check, "refs": refs, "digests": digests, "generate": generate}
     if len(sys.argv) != 2 or sys.argv[1] not in modes:
         sys.exit(__doc__)
     sys.exit(modes[sys.argv[1]]())
