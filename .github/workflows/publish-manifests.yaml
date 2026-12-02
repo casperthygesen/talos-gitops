@@ -70,5 +70,7 @@ jobs:
           private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
           password: ${{ secrets.COSIGN_PASSWORD }}
           provenance: "false"
+          # Flux verifies this signature: an unsigned artifact stops the cluster from pulling
+          required: "true"
       - name: Tag the artifact latest
         run: flux tag artifact "${OCI_REPO}:$(git rev-parse --short HEAD)" --tag latest
