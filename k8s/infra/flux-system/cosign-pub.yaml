@@ -1,0 +1,13 @@
+# public: the cosign public key that verifies the manifests artifact; not a secret, so not encrypted
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cosign-pub
+  namespace: flux-system
+type: Opaque
+stringData:
+  cosign.pub: |
+    -----BEGIN PUBLIC KEY-----
+    MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIWPHM4EByr0zPl8bl6rzracXKc/s
+    TeRLEcc6mz3grbQFirgwMb3F/kgh0TjSZ+VCnNFKyku1/tPzv2Pq0KSlFA==
+    -----END PUBLIC KEY-----
