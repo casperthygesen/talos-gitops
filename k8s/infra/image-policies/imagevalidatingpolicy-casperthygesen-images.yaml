@@ -7,9 +7,8 @@ kind: ImageValidatingPolicy
 metadata:
   name: casperthygesen-images
 spec:
-  # temporary: unsigned runner image blocks every runner, so no build can re-sign; back to Deny after
   validationActions:
-    - Audit
+    - Deny
   # fails closed, but matchConditions limit the webhook to pods with our images
   failurePolicy: Fail
   evaluation:
