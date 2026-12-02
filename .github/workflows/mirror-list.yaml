@@ -203,14 +203,14 @@ jobs:
         with:
           comment: out/comment.md
           report: out/*.trivy.json
-          # the repository only: the tag changes with every bump, which would add a comment per push
-          header: scan-mirror ${{ matrix.repo }}
+          # the tag too: a repository can have several tags in one pull request
+          header: scan-mirror ${{ matrix.repo }}:${{ matrix.tag }}
 
   # a pull request only checks that the source can be read
   copy:
     name: ${{ matrix.repo }}:${{ matrix.tag }}
     needs: [pending, scan]
-    if: ${{ !cancelled() && needs.pending.outputs.count != '0' && (needs.scan.result == 'success' || needs.scan.result == 'skipped') }}
+    if: ${{ !cancelled() && needs.pending.outputs.count != '0' && (needs.scan.result == 'success' || (!inputs.scan && needs.scan.result == 'skipped')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
