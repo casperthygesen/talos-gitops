@@ -16,7 +16,7 @@ concurrency:
 jobs:
   title:
     name: Check PR title (Conventional Commits)
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-24.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-slim' }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-slim' }}
     timeout-minutes: 5
     permissions:
       pull-requests: read
@@ -43,7 +43,7 @@ jobs:
   label:
     name: Label PR from title
     if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-24.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-slim' }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-slim' }}
     timeout-minutes: 5
     permissions:
       contents: read # the autolabeler reads .github/release-drafter.yml
