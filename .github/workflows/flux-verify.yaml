@@ -1,0 +1,80 @@
+name: Flux artifact verification
+
+# Source-controller of the cluster's Flux version must accept the cosign signature of the published manifests artifact
+# against cosign.pub, and refuse it against another key. Pulls the artifact that publish-manifests.yaml pushed last.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - cosign.pub
+      - k8s/clusters/homelab/flux-instance.yaml
+      - .github/workflows/flux-verify.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # the version of k8s/clusters/homelab/flux-instance.yaml
+  FLUX_VERSION: v2.9.5 # renovate: datasource=github-releases depName=fluxcd/flux2
+  OCI_URL: oci://ghcr.io/casperthygesen/manifests/talos-gitops
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install tools
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: "flux2 kind kubectl aqua:sigstore/cosign"
+
+      - name: Start source-controller
+        run: |
+          kind create cluster --wait 2m
+          flux install --version "${FLUX_VERSION}" --components source-controller
+          kubectl -n flux-system rollout status deploy/source-controller --timeout=2m
+
+      - name: Create the secrets
+        run: |
+          kubectl -n flux-system create secret generic cosign-pub --from-file=cosign.pub=cosign.pub
+          # another key pair, to prove that verification can fail
+          COSIGN_PASSWORD="" cosign generate-key-pair --output-key-prefix other
+          kubectl -n flux-system create secret generic cosign-other --from-file=cosign.pub=other.pub
+
+      - name: Verify with the key and with another key
+        run: |
+          for name in verified:cosign-pub rejected:cosign-other; do
+            kubectl apply -f - <<EOF
+          apiVersion: source.toolkit.fluxcd.io/v1
+          kind: OCIRepository
+          metadata:
+            name: ${name%%:*}
+            namespace: flux-system
+          spec:
+            interval: 1m
+            url: ${OCI_URL}
+            ref:
+              tag: latest
+            verify:
+              provider: cosign
+              secretRef:
+                name: ${name##*:}
+          EOF
+          done
+          verified() { kubectl -n flux-system get ocirepository "$1" -o jsonpath='{.status.conditions[?(@.type=="SourceVerified")].status}'; }
+          for _ in $(seq 1 24); do
+            [[ "$(verified verified)" == True && "$(verified rejected)" == False ]] && exit 0
+            sleep 5
+          done
+          kubectl -n flux-system get ocirepository -o yaml
+          echo "::error::verified=$(verified verified) rejected=$(verified rejected), expected True and False"
+          exit 1
