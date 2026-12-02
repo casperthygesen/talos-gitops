@@ -7,12 +7,13 @@ Jobs of this repository run on the ARC scale sets in `arc-runners-system` or on 
 
 The repository variable `HOSTED_RUNNERS` selects the pool for every job:
 
-| `HOSTED_RUNNERS` | `ubuntu-latest` jobs | `ubuntu-slim` jobs | `e2e-test` |
+| `HOSTED_RUNNERS` | `ubuntu-latest` jobs | `ubuntu-slim` jobs | `e2e-test` (no shared label) |
 |---|---|---|---|
-| unset or `both` | hosted or `arc-scan-talos-gitops` | hosted or `arc-light-talos-gitops` | hosted (`ubuntu-22.04`) or `arc-e2e-talos-gitops` |
+| unset or `both` | hosted or `arc-scan-talos-gitops` | hosted or `arc-light-talos-gitops` | `arc-e2e-talos-gitops` |
 | `true` | `ubuntu-26.04` (hosted only) | `ubuntu-26.04` | `ubuntu-26.04` |
 | `false` | `arc-scan-talos-gitops` | `arc-light-talos-gitops` | `arc-e2e-talos-gitops` |
 
+- `e2e-test` shares no label: it runs on `arc-e2e-talos-gitops` unless `HOSTED_RUNNERS=true`, and `false` and `both` are the same for it. Its scale set is sized for the kind cluster (a 10 Gi Docker sidecar), which the scan set is not.
 - `ubuntu-26.04` is a hosted-only label that no scale set carries.
 - The in-cluster zot, the cache server and the runner pod network are used only when `runner.environment` is `self-hosted` (Trivy DB update, `render-manifests`, kind e2e); on a hosted runner the jobs take the upstream registries.
 - Reusable workflows that take `hosted_runners` treat it as `HOSTED_RUNNERS=true`.

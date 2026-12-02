@@ -47,9 +47,9 @@ jobs:
 
   e2e-test:
     needs: changes
-    # ubuntu-22.04 is carried by the ARC scale set arc-e2e-talos-gitops (k8s/apps/arc-runner) and by GitHub-hosted runners;
-    # the steps use the in-cluster zot and cache only on the former (runner.environment)
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-e2e-talos-gitops' || 'ubuntu-22.04' }}
+    # the dedicated ARC scale set (k8s/apps/arc-runner), or a GitHub-hosted runner when HOSTED_RUNNERS is true; the steps use the
+    # in-cluster zot and cache only on the former (runner.environment)
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || 'arc-e2e-talos-gitops' }}
     if: needs.changes.outputs.relevant == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 20
     steps:
