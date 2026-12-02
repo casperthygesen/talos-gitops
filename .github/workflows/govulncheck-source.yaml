@@ -35,7 +35,7 @@ permissions:
   contents: read
 
 env:
-  # the Go and govulncheck versions are in mise.toml; the Go that builds govulncheck and reads the binary is not the one the scans use
+  # the Go and govulncheck versions are in .config/mise.toml; the Go that builds govulncheck and reads the binary is not the one the scans use
   # (the scans use the Go version recorded in the binary)
   # never download another toolchain: a version that cannot be selected fails the scan
   GOTOOLCHAIN: local
@@ -53,6 +53,15 @@ jobs:
       IN_PACKAGE: ${{ inputs.package }}
       IN_REPOSITORY: ${{ inputs.repository }}
     steps:
+      # mise reads the versions from the repository's mise files
+      - name: Checkout the mise files
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            mise.toml
+            .config/mise.toml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Install Go and govulncheck
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:

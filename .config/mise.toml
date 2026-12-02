@@ -1,0 +1,8 @@
+# Tools only workflows install (jdx/mise-action install_args). Kept out of the root mise.toml, which the github-actions-runner
+# image preloads whole, so that these do not bloat that image or rebuild it. mise merges this file with the root mise.toml.
+# Renovate's mise manager keeps the versions current.
+[tools]
+node = "26.14.0"
+"npm:renovate" = "45.4.0"
+go = "1.27.4"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.10.0"
