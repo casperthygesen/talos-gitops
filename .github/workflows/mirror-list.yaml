@@ -1,7 +1,9 @@
 name: Mirror a list
 
-# Called by mirror-images.yaml and mirror-helmcharts.yaml. Lists the entries of a skopeo sync list whose tag is not in the mirror yet and
-# copies each in a job of its own. A dry run only lists them. force copies every entry again, which also signs a copy that has no signature.
+# Called by mirror-images.yaml and mirror-helmcharts.yaml. Lists the entries of a skopeo sync list whose tag is not in the mirror yet. Each
+# is scanned with Trivy (images only; the PR comment is the one of the scan workflow) and, when every scan ran, copied and signed in a job of
+# its own. A dry run (pull requests) does the same without writing to the mirror. force takes every entry, also the ones in the mirror, which
+# signs a copy that has no signature.
 on:
   workflow_call:
     inputs:
@@ -18,9 +20,20 @@ on:
         type: boolean
         required: true
       force:
-        description: Copy every entry, also the ones in the mirror
+        description: Take every entry, also the ones in the mirror
         type: boolean
         default: false
+      scan:
+        description: Scan each missing image with Trivy before it is copied (not for Helm charts)
+        type: boolean
+        default: false
+    outputs:
+      missing:
+        description: The entries that are not in the mirror, as JSON [{repo, tag}]
+        value: ${{ jobs.pending.outputs.matrix }}
+      count:
+        description: The number of entries that are not in the mirror
+        value: ${{ jobs.pending.outputs.count }}
     secrets:
       COSIGN_PRIVATE_KEY:
         required: false
@@ -113,7 +126,7 @@ jobs:
             echo "- Destination: \`${DEST}/<registry>/<repository>:<tag>\`"
             echo "- Entries: **${ENTRIES}**, not in the mirror: **$(jq length <<< "${MISSING}")**"
             if [[ "${MISSING}" != '[]' ]]; then
-              if [[ "${DRY_RUN}" == true ]]; then echo "- Dry run: nothing is copied"; else echo "- Each is copied and signed in its own job"; fi
+              if [[ "${DRY_RUN}" == true ]]; then echo "- Dry run: nothing is written to the mirror"; else echo "- Each is copied and signed in its own job"; fi
               echo
               echo "| Repository | Tag |"
               echo "| --- | --- |"
@@ -121,10 +134,83 @@ jobs:
             fi
           } >> "${GITHUB_STEP_SUMMARY}"
 
+  trivy-db:
+    name: Trivy database
+    needs: pending
+    if: ${{ inputs.scan && needs.pending.outputs.count != '0' }}
+    uses: ./.github/workflows/update-trivy-db.yaml
+
+  # an image is accepted when its scan ran; the findings are in the PR comment and never fail the job
+  scan:
+    name: Scan ${{ matrix.repo }}:${{ matrix.tag }}
+    needs: [pending, trivy-db]
+    if: ${{ inputs.scan && needs.pending.outputs.count != '0' }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.pending.outputs.matrix) }}
+    env:
+      TRIVY_SKIP_DB_UPDATE: true
+      TRIVY_SKIP_JAVA_DB_UPDATE: true
+      TRIVY_SKIP_VERSION_CHECK: true
+      TRIVY_DISABLE_TELEMETRY: true
+      # as in the trivy-operator scans
+      TRIVY_IGNORE_STATUS: not_affected,will_not_fix
+      REF: ${{ startsWith(matrix.tag, 'sha256:') && format('{0}@{1}', matrix.repo, matrix.tag) || format('{0}:{1}', matrix.repo, matrix.tag) }}
+    permissions:
+      contents: read
+      packages: read # pull ghcr.io/casperthygesen/* images
+      pull-requests: write # the PR comment
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - run: mkdir out
+      - name: Trivy scan
+        id: trivy
+        uses: ./.github/actions/trivy-scan
+        with:
+          image: ${{ env.REF }}
+          output: out/new.json
+          version: ${{ needs.trivy-db.outputs.version }}
+          db-cache-key: ${{ needs.trivy-db.outputs.cache-key }}
+          severity: CRITICAL,HIGH
+          trivyignores: k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
+          ignore-policy: k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego
+
+      # findings never fail the job; a scan that could not run does, before any comment is written (usually transient: re-run)
+      - name: Fail if the scan failed
+        if: steps.trivy.outputs.outcome == 'failure'
+        run: |
+          echo "::error::The Trivy scan failed (see the scan step above); re-run the job"
+          exit 1
+
+      - name: Write the comment
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          echo '{}' > empty.json
+          jq -r --arg new_ref "${REF}" --arg old_ref "" --arg run_url "${RUN_URL}" --slurpfile o empty.json -f scripts/ci/scan-comment.jq out/new.json > out/comment.md
+          # an unzipped artifact is named after its file
+          mv out/new.json "out/$(tr -c 'A-Za-z0-9._\n-' '_' <<< "${REF%%@*}").trivy.json"
+
+      - name: Report
+        uses: ./.github/actions/scan-report
+        with:
+          comment: out/comment.md
+          report: out/*.trivy.json
+          # the repository only: the tag changes with every bump, which would add a comment per push
+          header: scan-mirror ${{ matrix.repo }}
+
+  # a pull request only checks that the source can be read
   copy:
     name: ${{ matrix.repo }}:${{ matrix.tag }}
-    needs: pending
-    if: ${{ !inputs.dry-run && needs.pending.outputs.count != '0' }}
+    needs: [pending, scan]
+    if: ${{ !cancelled() && needs.pending.outputs.count != '0' && (needs.scan.result == 'success' || needs.scan.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -134,8 +220,17 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJson(needs.pending.outputs.matrix) }}
+    env:
+      REF: ${{ startsWith(matrix.tag, 'sha256:') && format('{0}@{1}', matrix.repo, matrix.tag) || format('{0}:{1}', matrix.repo, matrix.tag) }}
     steps:
+      - name: Dry run
+        if: ${{ inputs.dry-run }}
+        run: |
+          skopeo inspect --raw "docker://${REF}" > /dev/null
+          echo "Dry run: would copy and sign \`${REF}\` to \`${DEST}\`" >> "${GITHUB_STEP_SUMMARY}"
+
       - name: Login to ghcr.io
+        if: ${{ !inputs.dry-run }}
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -145,9 +240,8 @@ jobs:
       # --all: with --preserve-digests a manifest list is only copied whole. skopeo signs the copy as it writes it, and only writes
       # cosign-style signatures to a registry that registries.d enables them for.
       - name: Copy and sign
+        if: ${{ !inputs.dry-run }}
         env:
-          REPO: ${{ matrix.repo }}
-          TAG: ${{ matrix.tag }}
           COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
         run: |
@@ -156,8 +250,7 @@ jobs:
           (umask 077; printf '%s' "${COSIGN_PRIVATE_KEY}" > "${RUNNER_TEMP}/cosign.key"; printf '%s' "${COSIGN_PASSWORD}" > "${RUNNER_TEMP}/cosign.pass")
           mkdir -p "${RUNNER_TEMP}/registries.d"
           printf 'docker:\n  %s:\n    use-sigstore-attachments: true\n' "${DEST}" > "${RUNNER_TEMP}/registries.d/mirror.yaml"
-          if [[ "${TAG}" == sha256:* ]]; then ref="${REPO}@${TAG}"; else ref="${REPO}:${TAG}"; fi
           skopeo --registries.d "${RUNNER_TEMP}/registries.d" copy --all --preserve-digests --retry-times 3 \
             --sign-by-sigstore-private-key "${RUNNER_TEMP}/cosign.key" --sign-passphrase-file "${RUNNER_TEMP}/cosign.pass" \
-            "docker://${ref}" "docker://${DEST}/${ref}"
-          echo "✅ copied and signed \`${ref}\`" >> "${GITHUB_STEP_SUMMARY}"
+            "docker://${REF}" "docker://${DEST}/${REF}"
+          echo "✅ copied and signed \`${REF}\`" >> "${GITHUB_STEP_SUMMARY}"
