@@ -6,62 +6,7 @@ Detail lives in the other docs: machines in `docs/hardware.md`, storage in `docs
 
 ## Overview
 
-```mermaid
-flowchart TB
-    subgraph ext["Outside the cluster"]
-        gh["GitHub<br/>repo, PRs, Actions, ghcr.io"]
-        cf["Cloudflare<br/>tunnel, Access, R2"]
-        omni["Omni<br/>Talos management"]
-        up["Upstream registries"]
-        lan["LAN clients<br/>192.168.1.0/24"]
-    end
-
-    subgraph cluster["Talos cluster, Cilium CNI (kube-proxy replaced), default-deny network policies"]
-        subgraph nodes["3 control-plane nodes + 1 worker<br/>(control planes are untainted, all run workloads)"]
-            n1["talos-11a-esj<br/>rack 0"]
-            n2["talos-vt2-qp8<br/>rack 1"]
-            n3["talos-tba-msi<br/>rack 2"]
-            n4["talos-2jc-qux<br/>rack 3"]
-        end
-
-        subgraph gitops["flux-system"]
-            flux["Flux Operator<br/>source, kustomize, helm,<br/>notification controllers"]
-            hook["webhook-receiver"]
-        end
-
-        subgraph infra["Infra tier (k8s/infra)"]
-            net["Cilium, CoreDNS, MetalLB,<br/>external-dns"]
-            ing["Traefik + cloudflared"]
-            sec["cert-manager, trust-manager,<br/>External Secrets, secret-store"]
-            pol["Kyverno, image policies,<br/>Polaris, Trivy, Dependency-Track"]
-            reg["registry-system<br/>zot, Spegel, Garage, Valkey"]
-            obs["kube-prometheus-stack,<br/>metrics-server, Reloader"]
-            stor["OpenEBS LVM,<br/>CloudNativePG operator"]
-            kv["KubeVirt + CDI"]
-        end
-
-        subgraph apps["App tier (k8s/apps)"]
-            ci["arc-runner + ARC,<br/>gha-cache, renovate, fileserver"]
-            jfs["juicefs-system<br/>JuiceFS, Garage, PostgreSQL"]
-            gar["garage-system<br/>shared S3"]
-            cs["claude-system<br/>cockpit, urlshare, jobs, elevate"]
-            hp["harper-pad"]
-            ag["adguard"]
-            mq["shelly-mqtt"]
-        end
-
-        vms["VirtualMachines (k8s/virtualmachines)<br/>claude-vm, homeserver-vm"]
-    end
-
-    gh -->|"signed manifests artifact"| flux
-    cf ==>|"outbound tunnel"| ing
-    lan -->|"MetalLB L2"| net
-    omni --- nodes
-    flux --> infra
-    flux --> apps
-    flux --> vms
-    reg -->|"cache miss"| up
-```
+![Cluster architecture](architecture.svg)
 
 Three nodes are control plane and one is a worker. The control planes have no taints, so every node schedules workloads. `patches/13-lb-node-labels.yaml` removes the label that keeps MetalLB speakers off control-plane nodes. `topology.homelab/rack` labels (`patches/19-22`) are the topology key for spreading replicas.
 
