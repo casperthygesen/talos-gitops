@@ -1,95 +1,203 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" viewBox="0 0 1400 1000" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1220" viewBox="0 0 1800 1220" font-family="'Segoe UI', Helvetica, Arial, sans-serif">
 <defs>
-<marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 z" fill="#475569"/></marker>
-<marker id="g" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 z" fill="#15803d"/></marker>
+<marker id="ao" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="8" refY="8" orient="auto"><path d="M0 14 L8 0 L16 14 z" fill="#ea580c"/></marker>
+<marker id="at" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0 0 L14 7 L0 14 z" fill="#1fa39f"/></marker>
 </defs>
-<style>.t{font-size:13px;fill:#0f172a}.h{font-size:15px;font-weight:700;fill:#0f172a}.s{font-size:11.5px;fill:#475569}.b{fill:#fff;stroke-width:1.5}</style>
-<text x="700" y="30" text-anchor="middle" font-size="22" font-weight="700">talos-gitops: homelab cluster architecture</text>
-
-<!-- external -->
-<rect x="20" y="50" width="250" height="150" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
-<text x="145" y="74" text-anchor="middle" class="h">Outside the cluster</text>
-<text x="35" y="98" class="t">GitHub (repo, PRs, Actions)</text>
-<text x="35" y="118" class="t">Cloudflare (tunnel, Access, R2)</text>
-<text x="35" y="138" class="t">Omni (Talos mgmt, exposer)</text>
-<text x="35" y="158" class="t">Renovate · upstream registries</text>
-<text x="35" y="178" class="t">LAN 192.168.1.0/24 clients</text>
-
-<!-- GitOps -->
-<rect x="300" y="50" width="500" height="150" rx="12" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2"/>
-<text x="550" y="74" text-anchor="middle" class="h">GitOps control (flux-system, Flux Operator + SOPS/age)</text>
-<rect x="315" y="88" width="140" height="44" rx="8" class="b" stroke="#1d4ed8"/><text x="385" y="108" text-anchor="middle" class="t">FluxInstance</text><text x="385" y="124" text-anchor="middle" class="s">k8s/clusters/homelab</text>
-<rect x="470" y="88" width="150" height="44" rx="8" class="b" stroke="#1d4ed8"/><text x="545" y="108" text-anchor="middle" class="t">Webhook receiver</text><text x="545" y="124" text-anchor="middle" class="s">flux-hook (HMAC)</text>
-<rect x="635" y="88" width="150" height="44" rx="8" class="b" stroke="#1d4ed8"/><text x="710" y="108" text-anchor="middle" class="t">sops-age secret</text><text x="710" y="124" text-anchor="middle" class="s">decrypts *.enc.yaml</text>
-<text x="315" y="156" class="s">Syncs a signed OCI artifact (ghcr.io), not Git. Kustomizations ordered by dependsOn:</text>
-<text x="315" y="176" class="t">bootstrap → controllers → cilium → openebs, flux-system, coredns, policy,</text>
-<text x="315" y="192" class="t">registry, secret-store, kubevirt → post → post-workloads → apps / VMs</text>
-
-<!-- Cluster frame -->
-<rect x="20" y="225" width="1360" height="745" rx="16" fill="#fafafa" stroke="#334155" stroke-width="2.5" stroke-dasharray="8 5"/>
-<text x="40" y="250" class="h" font-size="17">Talos Linux cluster (via Omni) · Cilium CNI (kube-proxy replaced, WireGuard, default-deny policies)</text>
-
-<!-- Nodes -->
-<rect x="40" y="265" width="1320" height="105" rx="10" fill="#fff" stroke="#94a3b8"/>
-<text x="55" y="285" class="h">Nodes: 3 control plane + 1 worker (control planes untainted, all schedule workloads) · label topology.homelab/rack</text>
-<g class="t">
-<rect x="55" y="295" width="300" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="65" y="315">talos-11a-esj · elaphant · rack 0</text><text x="65" y="333" class="s">NUC15 · 8 CPU · 64 GB · NVMe + USB 4 TB</text><text x="65" y="350" class="s">vg-fast + vg-bulk · control plane</text>
-<rect x="370" y="295" width="300" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="380" y="315">talos-vt2-qp8 · hackyourfuture · rack 1</text><text x="380" y="333" class="s">NUC11 · 2 CPU · 32 GB · NVMe + USB 4 TB</text><text x="380" y="350" class="s">vg-fast + vg-bulk · control plane</text>
-<rect x="685" y="295" width="300" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="695" y="315">talos-tba-msi · nosticker · rack 2</text><text x="695" y="333" class="s">M900x · 4 CPU · 16 GB · NVMe + SATA</text><text x="695" y="350" class="s">vg-fast only · control plane</text>
-<rect x="1000" y="295" width="345" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="1010" y="315">talos-2jc-qux · chainguard · rack 3</text><text x="1010" y="333" class="s">M900x · 4 CPU · 32 GB · NVMe + SATA</text><text x="1010" y="350" class="s">vg-fast + vg-bulk · worker</text>
+<rect width="1800" height="1220" fill="#fff"/>
+<text x="40" y="82" font-size="54" font-weight="800" fill="#0f2a4a">Homelab Talos platform – workloads and VMs</text>
+<text x="40" y="128" font-size="24" fill="#5b6b82">Kubernetes workloads and two VMs: claude-vm (agents, egress gateway) and homeserver-vm</text>
+<rect x="1300" y="48" width="40" height="26" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="1320.0" y="66.0" font-size="15" font-weight="500" fill="#0f2a4a" text-anchor="middle"></text>
+<text x="1352" y="67" font-size="17" fill="#475569">Core platform</text>
+<rect x="1300" y="90" width="40" height="26" rx="8" fill="#fcc233" stroke="#fcc233" stroke-width="2"/>
+<text x="1320.0" y="108.0" font-size="15" font-weight="700" fill="#3a2a00" text-anchor="middle"></text>
+<text x="1352" y="109" font-size="17" fill="#475569">Shared services</text>
+<rect x="1560" y="48" width="40" height="26" rx="8" fill="#3b6fe0" stroke="#3b6fe0" stroke-width="2"/>
+<text x="1580.0" y="66.0" font-size="15" font-weight="700" fill="#fff" text-anchor="middle"></text>
+<text x="1612" y="67" font-size="17" fill="#475569">Workloads</text>
+<rect x="1560" y="90" width="40" height="26" rx="8" fill="#fff1e6" stroke="#ea580c" stroke-width="2"/>
+<text x="1580.0" y="108.0" font-size="15" font-weight="700" fill="#7c2d12" text-anchor="middle"></text>
+<text x="1612" y="109" font-size="17" fill="#475569">VM egress gateway</text>
+<rect x="40" y="160" width="1720" height="170" rx="14" fill="#eef1f8"/>
+<text x="70" y="238.0" font-size="17" font-weight="700" fill="#64748b">CLOUD</text>
+<text x="70" y="264.0" font-size="17" font-weight="700" fill="#64748b">AND EXTERNAL</text>
+<rect x="300" y="175" width="450" height="140" rx="14" fill="#fff" stroke="#d5dae5" stroke-width="2"/>
+<circle cx="328" cy="207" r="11" fill="#f97316"/>
+<text x="352" y="214" font-size="23" font-weight="700" fill="#0f2a4a">GitHub</text>
+<text x="728" y="212" font-size="15" font-style="italic" fill="#64748b" text-anchor="end">Source of truth</text>
+<rect x="325.0" y="225" width="194.0" height="38" rx="8" fill="#fff" stroke="#0f2a4a" stroke-width="2"/>
+<text x="422.0" y="249.0" font-size="13" font-weight="500" fill="#0f2a4a" text-anchor="middle">PRs + code owner approval</text>
+<rect x="531.0" y="225" width="194.0" height="38" rx="8" fill="#fff" stroke="#0f2a4a" stroke-width="2"/>
+<text x="628.0" y="249.0" font-size="13" font-weight="500" fill="#0f2a4a" text-anchor="middle">Actions (ARC runners)</text>
+<rect x="325" y="273" width="400" height="34" rx="8" fill="#fcc233" stroke="#fcc233" stroke-width="2"/>
+<text x="525.0" y="295.0" font-size="14" font-weight="700" fill="#3a2a00" text-anchor="middle">publish-manifests → signed OCI artifact</text>
+<rect x="770" y="175" width="450" height="140" rx="14" fill="#fff" stroke="#d5dae5" stroke-width="2"/>
+<circle cx="798" cy="207" r="11" fill="#f97316"/>
+<text x="822" y="214" font-size="23" font-weight="700" fill="#0f2a4a">Cloudflare</text>
+<text x="1198" y="212" font-size="15" font-style="italic" fill="#64748b" text-anchor="end">Edge</text>
+<rect x="795.0" y="225" width="194.0" height="38" rx="8" fill="#fff" stroke="#0f2a4a" stroke-width="2"/>
+<text x="892.0" y="249.0" font-size="14" font-weight="500" fill="#0f2a4a" text-anchor="middle">Access (SSO)</text>
+<rect x="1001.0" y="225" width="194.0" height="38" rx="8" fill="#fff" stroke="#0f2a4a" stroke-width="2"/>
+<text x="1098.0" y="249.0" font-size="14" font-weight="500" fill="#0f2a4a" text-anchor="middle">R2 (public files)</text>
+<rect x="795" y="273" width="400" height="34" rx="8" fill="#fcc233" stroke="#fcc233" stroke-width="2"/>
+<text x="995.0" y="295.0" font-size="14" font-weight="700" fill="#3a2a00" text-anchor="middle">Tunnel → dtrack · harper-sync · flux-hook</text>
+<rect x="1240" y="175" width="500" height="140" rx="14" fill="#fff" stroke="#d5dae5" stroke-width="2"/>
+<circle cx="1268" cy="207" r="11" fill="#2f6fe4"/>
+<text x="1292" y="214" font-size="23" font-weight="700" fill="#0f2a4a">LAN and Internet</text>
+<text x="1718" y="212" font-size="15" font-style="italic" fill="#64748b" text-anchor="end">Clients and upstream</text>
+<rect x="1265.0" y="225" width="219.0" height="38" rx="8" fill="#fff" stroke="#0f2a4a" stroke-width="2"/>
+<text x="1374.5" y="249.0" font-size="13" font-weight="500" fill="#0f2a4a" text-anchor="middle">LAN clients</text>
+<rect x="1496.0" y="225" width="219.0" height="38" rx="8" fill="#fff" stroke="#0f2a4a" stroke-width="2"/>
+<text x="1605.5" y="249.0" font-size="13" font-weight="500" fill="#0f2a4a" text-anchor="middle">Omni (Talos mgmt)</text>
+<rect x="1265" y="273" width="450" height="34" rx="8" fill="#fff" stroke="#0f2a4a" stroke-width="2"/>
+<text x="1490.0" y="295.0" font-size="13" font-weight="500" fill="#0f2a4a" text-anchor="middle">GitHub · Anthropic · registries · package hosts</text>
+<rect x="40" y="345" width="1720" height="52" rx="10" fill="#fde8e8" stroke="#f3c6c6"/>
+<text x="70" y="377" font-size="15" font-weight="700" fill="#d1432f">ROUTER / LAN EDGE</text>
+<rect x="360.0" y="355" width="330" height="32" rx="16" fill="#fff" stroke="#ea580c" stroke-width="2.5"/>
+<text x="525" y="376" font-size="14" font-weight="700" fill="#ea580c" text-anchor="middle">Flux pulls artifact (webhook, 10 min poll)</text>
+<rect x="830.0" y="355" width="330" height="32" rx="16" fill="#fff" stroke="#ea580c" stroke-width="2.5"/>
+<text x="995" y="376" font-size="14" font-weight="700" fill="#ea580c" text-anchor="middle">cloudflared: outbound tunnel only</text>
+<rect x="1300.0" y="355" width="380" height="32" rx="16" fill="#fff" stroke="#2f6fe4" stroke-width="2.5"/>
+<text x="1490" y="376" font-size="14" font-weight="700" fill="#2f6fe4" text-anchor="middle">MetalLB L2 load balancer IPs</text>
+<line x1="525" y1="355" x2="525" y2="318" stroke="#ea580c" stroke-width="3" marker-end="url(#ao)"/>
+<line x1="995" y1="355" x2="995" y2="318" stroke="#ea580c" stroke-width="3" marker-end="url(#ao)"/>
+<rect x="40" y="410" width="1720" height="440" rx="14" fill="#eef1f8"/>
+<text x="70" y="623.0" font-size="17" font-weight="700" fill="#64748b">KUBERNETES</text>
+<text x="70" y="649.0" font-size="17" font-weight="700" fill="#64748b">WORKLOADS</text>
+<rect x="300" y="425" width="470" height="410" rx="14" fill="#fff" stroke="#d5dae5" stroke-width="2"/>
+<circle cx="328" cy="457" r="11" fill="#1fa39f"/>
+<text x="352" y="464" font-size="23" font-weight="700" fill="#0f2a4a">GitOps and platform</text>
+<text x="748" y="462" font-size="15" font-style="italic" fill="#64748b" text-anchor="end">Cilium default-deny</text>
+<rect x="320" y="475" width="430" height="32" rx="8" fill="#1fa39f" stroke="#1fa39f" stroke-width="2"/>
+<text x="535.0" y="496.0" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Flux Operator · sops-age · cosign verify</text>
+<rect x="320.0" y="517" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="425.75" y="537.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">Cilium</text>
+<rect x="538.5" y="517" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="644.25" y="537.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">CoreDNS</text>
+<rect x="320.0" y="554" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="425.75" y="574.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">MetalLB</text>
+<rect x="538.5" y="554" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="644.25" y="574.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">Traefik + cloudflared</text>
+<rect x="320.0" y="591" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="425.75" y="611.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">cert-manager</text>
+<rect x="538.5" y="591" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="644.25" y="611.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">trust-manager</text>
+<rect x="320.0" y="628" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="425.75" y="648.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">External Secrets</text>
+<rect x="538.5" y="628" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="644.25" y="648.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">external-dns</text>
+<rect x="320.0" y="665" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="425.75" y="685.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">Kyverno</text>
+<rect x="538.5" y="665" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="644.25" y="685.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">Reloader</text>
+<rect x="320.0" y="702" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="425.75" y="722.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">metrics-server</text>
+<rect x="538.5" y="702" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="644.25" y="722.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">Prometheus stack</text>
+<rect x="320.0" y="739" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="425.75" y="759.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">CNPG + Valkey operators</text>
+<rect x="538.5" y="739" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="644.25" y="759.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">KubeVirt + CDI</text>
+<rect x="790" y="425" width="470" height="410" rx="14" fill="#fff" stroke="#d5dae5" stroke-width="2"/>
+<circle cx="818" cy="457" r="11" fill="#2f6fe4"/>
+<text x="842" y="464" font-size="23" font-weight="700" fill="#0f2a4a">Claude tooling</text>
+<text x="1238" y="462" font-size="15" font-style="italic" fill="#64748b" text-anchor="end">Remote Control + pages</text>
+<rect x="810" y="475" width="430" height="60" rx="8" fill="#3b6fe0" stroke="#3b6fe0" stroke-width="2"/>
+<text x="1025.0" y="501.0" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">claude-rc (Remote Control pod)</text>
+<text x="1025.0" y="519.0" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">read-only cluster access, Claude Code</text>
+<rect x="810.0" y="547" width="211.0" height="36" rx="8" fill="#3b6fe0" stroke="#3b6fe0" stroke-width="2"/>
+<text x="915.5" y="570.0" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Cockpit</text>
+<rect x="1029.0" y="547" width="211.0" height="36" rx="8" fill="#3b6fe0" stroke="#3b6fe0" stroke-width="2"/>
+<text x="1134.5" y="570.0" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Usage</text>
+<rect x="810.0" y="591" width="211.0" height="36" rx="8" fill="#3b6fe0" stroke="#3b6fe0" stroke-width="2"/>
+<text x="915.5" y="614.0" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Trivy page</text>
+<rect x="1029.0" y="591" width="211.0" height="36" rx="8" fill="#3b6fe0" stroke="#3b6fe0" stroke-width="2"/>
+<text x="1134.5" y="614.0" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Volumes</text>
+<rect x="810.0" y="635" width="211.0" height="36" rx="8" fill="#3b6fe0" stroke="#3b6fe0" stroke-width="2"/>
+<text x="915.5" y="658.0" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Run jobs</text>
+<rect x="1029.0" y="635" width="211.0" height="36" rx="8" fill="#3b6fe0" stroke="#3b6fe0" stroke-width="2"/>
+<text x="1134.5" y="658.0" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Elevate</text>
+<rect x="810.0" y="679" width="211.0" height="36" rx="8" fill="#3b6fe0" stroke="#3b6fe0" stroke-width="2"/>
+<text x="915.5" y="702.0" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">urlshare</text>
+<rect x="810" y="723" width="430" height="36" rx="8" fill="#f3e8ff" stroke="#a855f7" stroke-width="2"/>
+<text x="1025.0" y="746.0" font-size="13" font-weight="700" fill="#4c1d95" text-anchor="middle">Update VMs page</text>
+<rect x="1280" y="425" width="470" height="410" rx="14" fill="#fff" stroke="#d5dae5" stroke-width="2"/>
+<circle cx="1308" cy="457" r="11" fill="#2f6fe4"/>
+<text x="1332" y="464" font-size="23" font-weight="700" fill="#0f2a4a">Applications</text>
+<text x="1728" y="462" font-size="15" font-style="italic" fill="#64748b" text-anchor="end">Workloads + shared services</text>
+<rect x="1300.0" y="475" width="211.5" height="30" rx="8" fill="#3b6fe0" stroke="#3b6fe0" stroke-width="2"/>
+<text x="1405.75" y="495.0" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">arc-runner + ARC</text>
+<rect x="1518.5" y="475" width="211.5" height="30" rx="8" fill="#3b6fe0" stroke="#3b6fe0" stroke-width="2"/>
+<text x="1624.25" y="495.0" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">gha-cache</text>
+<rect x="1300.0" y="512" width="211.5" height="30" rx="8" fill="#3b6fe0" stroke="#3b6fe0" stroke-width="2"/>
+<text x="1405.75" y="532.0" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">Renovate + Valkey</text>
+<rect x="1518.5" y="512" width="211.5" height="30" rx="8" fill="#3b6fe0" stroke="#3b6fe0" stroke-width="2"/>
+<text x="1624.25" y="532.0" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">fileserver</text>
+<rect x="1300.0" y="549" width="211.5" height="30" rx="8" fill="#3b6fe0" stroke="#3b6fe0" stroke-width="2"/>
+<text x="1405.75" y="569.0" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">harper-pad</text>
+<rect x="1518.5" y="549" width="211.5" height="30" rx="8" fill="#3b6fe0" stroke="#3b6fe0" stroke-width="2"/>
+<text x="1624.25" y="569.0" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">AdGuard</text>
+<rect x="1300.0" y="586" width="211.5" height="30" rx="8" fill="#3b6fe0" stroke="#3b6fe0" stroke-width="2"/>
+<text x="1405.75" y="606.0" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">shelly-mqtt</text>
+<text x="1300" y="650" font-size="13" font-style="italic" fill="#64748b">Registry, supply chain and storage services:</text>
+<rect x="1300.0" y="662" width="211.5" height="30" rx="8" fill="#fcc233" stroke="#fcc233" stroke-width="2"/>
+<text x="1405.75" y="682.0" font-size="12" font-weight="700" fill="#3a2a00" text-anchor="middle">zot registry</text>
+<rect x="1518.5" y="662" width="211.5" height="30" rx="8" fill="#fcc233" stroke="#fcc233" stroke-width="2"/>
+<text x="1624.25" y="682.0" font-size="12" font-weight="700" fill="#3a2a00" text-anchor="middle">Spegel (P2P)</text>
+<rect x="1300.0" y="699" width="211.5" height="30" rx="8" fill="#fcc233" stroke="#fcc233" stroke-width="2"/>
+<text x="1405.75" y="719.0" font-size="12" font-weight="700" fill="#3a2a00" text-anchor="middle">Dependency-Track</text>
+<rect x="1518.5" y="699" width="211.5" height="30" rx="8" fill="#fcc233" stroke="#fcc233" stroke-width="2"/>
+<text x="1624.25" y="719.0" font-size="12" font-weight="700" fill="#3a2a00" text-anchor="middle">Trivy operator + VEX</text>
+<rect x="1300.0" y="736" width="211.5" height="30" rx="8" fill="#fcc233" stroke="#fcc233" stroke-width="2"/>
+<text x="1405.75" y="756.0" font-size="12" font-weight="700" fill="#3a2a00" text-anchor="middle">Polaris</text>
+<rect x="1518.5" y="736" width="211.5" height="30" rx="8" fill="#fcc233" stroke="#fcc233" stroke-width="2"/>
+<text x="1624.25" y="756.0" font-size="12" font-weight="700" fill="#3a2a00" text-anchor="middle">Shared S3 (Garage)</text>
+<rect x="1300.0" y="773" width="211.5" height="30" rx="8" fill="#fcc233" stroke="#fcc233" stroke-width="2"/>
+<text x="1405.75" y="793.0" font-size="12" font-weight="700" fill="#3a2a00" text-anchor="middle">JuiceFS (RWX)</text>
+<rect x="1518.5" y="773" width="211.5" height="30" rx="8" fill="#fcc233" stroke="#fcc233" stroke-width="2"/>
+<text x="1624.25" y="793.0" font-size="12" font-weight="700" fill="#3a2a00" text-anchor="middle">Registry Valkey + Garage</text>
+<rect x="890.0" y="864" width="520" height="32" rx="16" fill="#fff" stroke="#a855f7" stroke-width="2.5"/>
+<text x="1150" y="885" font-size="14" font-weight="700" fill="#a855f7" text-anchor="middle">Update VMs page → each VM polls for its upgrade flag</text>
+<g transform="translate(0,140)">
+<rect x="40" y="770" width="1720" height="270" rx="14" fill="#f3eefe"/>
+<text x="70" y="872.0" font-size="17" font-weight="700" fill="#64748b">VIRTUAL</text>
+<text x="70" y="898.0" font-size="17" font-weight="700" fill="#64748b">MACHINES</text>
+<text x="70" y="924.0" font-size="17" font-weight="700" fill="#64748b">(KubeVirt,</text>
+<text x="70" y="950.0" font-size="17" font-weight="700" fill="#64748b">bootc images)</text>
+<rect x="300" y="785" width="720" height="240" rx="14" fill="#fff" stroke="#a855f7" stroke-width="3"/>
+<circle cx="328" cy="817" r="11" fill="#a855f7"/>
+<text x="352" y="824" font-size="25" font-weight="700" fill="#0f2a4a">claude-vm</text>
+<text x="998" y="822" font-size="15" font-style="italic" fill="#64748b" text-anchor="end">SSH · Claude Code agents</text>
+<rect x="322" y="845" width="190" height="130" rx="8" fill="#fff" stroke="#0f2a4a" stroke-width="2"/>
+<text x="417.0" y="888.0" font-size="14" font-weight="500" fill="#0f2a4a" text-anchor="middle">Agent users</text>
+<text x="417.0" y="906.0" font-size="14" font-weight="500" fill="#0f2a4a" text-anchor="middle">claude · rc-personal</text>
+<text x="417.0" y="924.0" font-size="14" font-weight="500" fill="#0f2a4a" text-anchor="middle">+ rootless podman</text>
+<text x="417.0" y="942.0" font-size="14" font-weight="500" fill="#0f2a4a" text-anchor="middle">containers</text>
+<rect x="550" y="840" width="448" height="140" rx="12" fill="#fff1e6" stroke="#ea580c" stroke-width="3"/>
+<text x="774" y="868" font-size="17" font-weight="800" fill="#c2410c" text-anchor="middle">EGRESS GATEWAY (inside the VM)</text>
+<text x="774" y="900" font-size="15" fill="#7c2d12" text-anchor="middle">nftables by UID → dnsmasq → iron-proxy</text>
+<text x="774" y="924" font-size="15" fill="#7c2d12" text-anchor="middle">one allowlist, GitHub token swapped in</text>
+<text x="774" y="948" font-size="15" fill="#7c2d12" text-anchor="middle">everything else: 403 or refused</text>
+<line x1="512" y1="910" x2="548" y2="910" stroke="#ea580c" stroke-width="3" marker-end="url(#at)"/>
+<rect x="550" y="990" width="448" height="28" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="774.0" y="1009.0" font-size="14" font-weight="500" fill="#0f2a4a" text-anchor="middle">Allowlisted hosts only</text>
+<rect x="1040" y="785" width="720" height="240" rx="14" fill="#fff" stroke="#a855f7" stroke-width="3"/>
+<circle cx="1068" cy="817" r="11" fill="#a855f7"/>
+<text x="1092" y="824" font-size="25" font-weight="700" fill="#0f2a4a">homeserver-vm</text>
+<text x="1738" y="822" font-size="15" font-style="italic" fill="#64748b" text-anchor="end">SSH · managed by hand</text>
+<rect x="1062" y="845" width="190" height="130" rx="8" fill="#fff" stroke="#0f2a4a" stroke-width="2"/>
+<text x="1157.0" y="888.0" font-size="14" font-weight="500" fill="#0f2a4a" text-anchor="middle">Homeserver</text>
+<text x="1157.0" y="906.0" font-size="14" font-weight="500" fill="#0f2a4a" text-anchor="middle">services</text>
+<text x="1157.0" y="924.0" font-size="14" font-weight="500" fill="#0f2a4a" text-anchor="middle">sshd · qemu agent</text>
+<text x="1157.0" y="942.0" font-size="14" font-weight="500" fill="#0f2a4a" text-anchor="middle">firewalld</text>
+<rect x="1290" y="840" width="448" height="66" rx="8" fill="#fff" stroke="#0f2a4a" stroke-width="2"/>
+<text x="1514.0" y="869.0" font-size="14" font-weight="500" fill="#0f2a4a" text-anchor="middle">Containers</text>
+<text x="1514.0" y="887.0" font-size="14" font-weight="500" fill="#0f2a4a" text-anchor="middle">docker + podman sockets</text>
+<rect x="1290" y="914" width="448" height="66" rx="8" fill="#e6efff" stroke="#7aa0e8" stroke-width="2"/>
+<text x="1514.0" y="943.0" font-size="14" font-weight="700" fill="#16367a" text-anchor="middle">Managed by the owner over SSH</text>
+<text x="1514.0" y="961.0" font-size="14" font-weight="700" fill="#16367a" text-anchor="middle">updated by hand</text>
+<line x1="1252" y1="910" x2="1288" y2="910" stroke="#1fa39f" stroke-width="3" marker-end="url(#at)"/>
+<rect x="1290" y="990" width="448" height="28" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
+<text x="1514.0" y="1009.0" font-size="14" font-weight="500" fill="#0f2a4a" text-anchor="middle">Internet (direct)</text>
 </g>
-
-<!-- Platform -->
-<rect x="40" y="390" width="650" height="230" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8"/>
-<text x="55" y="412" class="h">Infra platform (k8s/infra)</text>
-<g>
-<rect x="55" y="425" width="195" height="55" rx="8" class="b" stroke="#15803d"/><text x="152" y="445" text-anchor="middle" class="t">Networking</text><text x="152" y="462" text-anchor="middle" class="s">Cilium · CoreDNS · MetalLB</text><text x="152" y="474" text-anchor="middle" class="s">external-dns</text>
-<rect x="262" y="425" width="195" height="55" rx="8" class="b" stroke="#15803d"/><text x="360" y="445" text-anchor="middle" class="t">Ingress</text><text x="360" y="462" text-anchor="middle" class="s">Traefik (ClusterIP) +</text><text x="360" y="474" text-anchor="middle" class="s">cloudflared sidecar</text>
-<rect x="470" y="425" width="205" height="55" rx="8" class="b" stroke="#15803d"/><text x="572" y="445" text-anchor="middle" class="t">Certs &amp; secrets</text><text x="572" y="462" text-anchor="middle" class="s">cert-manager · trust-manager</text><text x="572" y="474" text-anchor="middle" class="s">External Secrets · secret-store</text>
-<rect x="55" y="492" width="195" height="55" rx="8" class="b" stroke="#15803d"/><text x="152" y="512" text-anchor="middle" class="t">Storage</text><text x="152" y="529" text-anchor="middle" class="s">OpenEBS LVM (lvm-fast, lvm-bulk)</text><text x="152" y="541" text-anchor="middle" class="s">CloudNativePG operator</text>
-<rect x="262" y="492" width="195" height="55" rx="8" class="b" stroke="#15803d"/><text x="360" y="512" text-anchor="middle" class="t">Registry (registry-system)</text><text x="360" y="529" text-anchor="middle" class="s">zot .240 · Spegel (P2P)</text><text x="360" y="541" text-anchor="middle" class="s">valkey · garage</text>
-<rect x="470" y="492" width="205" height="55" rx="8" class="b" stroke="#15803d"/><text x="572" y="512" text-anchor="middle" class="t">Policy &amp; security</text><text x="572" y="529" text-anchor="middle" class="s">Kyverno · image-policies (digest)</text><text x="572" y="541" text-anchor="middle" class="s">Polaris · Trivy · Dependency-Track</text>
-<rect x="55" y="559" width="195" height="48" rx="8" class="b" stroke="#15803d"/><text x="152" y="579" text-anchor="middle" class="t">Observability</text><text x="152" y="596" text-anchor="middle" class="s">kube-prometheus-stack .243</text>
-<rect x="262" y="559" width="195" height="48" rx="8" class="b" stroke="#15803d"/><text x="360" y="579" text-anchor="middle" class="t">Virtualization</text><text x="360" y="596" text-anchor="middle" class="s">KubeVirt + CDI</text>
-<rect x="470" y="559" width="205" height="48" rx="8" class="b" stroke="#15803d"/><text x="572" y="579" text-anchor="middle" class="t">Housekeeping</text><text x="572" y="596" text-anchor="middle" class="s">Reloader · metrics-server</text>
-</g>
-
-<!-- Apps -->
-<rect x="710" y="390" width="650" height="230" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="1.8"/>
-<text x="725" y="412" class="h">Applications (k8s/apps)</text>
-<g>
-<rect x="725" y="425" width="200" height="55" rx="8" class="b" stroke="#c2410c"/><text x="825" y="445" text-anchor="middle" class="t">CI: arc-runner + ARC</text><text x="825" y="462" text-anchor="middle" class="s">runners · gha-cache</text><text x="825" y="474" text-anchor="middle" class="s">renovate · fileserver</text>
-<rect x="937" y="425" width="200" height="55" rx="8" class="b" stroke="#c2410c"/><text x="1037" y="445" text-anchor="middle" class="t">juicefs-system</text><text x="1037" y="462" text-anchor="middle" class="s">JuiceFS RWX (CSI, FUSE)</text><text x="1037" y="474" text-anchor="middle" class="s">CNPG meta ×3 + Garage S3 ×3</text>
-<rect x="1149" y="425" width="195" height="55" rx="8" class="b" stroke="#c2410c"/><text x="1246" y="445" text-anchor="middle" class="t">claude-system</text><text x="1246" y="462" text-anchor="middle" class="s">cockpit · volumes · jobs</text><text x="1246" y="474" text-anchor="middle" class="s">urlshare · elevate · usage</text>
-<rect x="725" y="492" width="200" height="55" rx="8" class="b" stroke="#c2410c"/><text x="825" y="512" text-anchor="middle" class="t">harper-pad</text><text x="825" y="529" text-anchor="middle" class="s">sync + admin + CNPG</text><text x="825" y="541" text-anchor="middle" class="s">exposed via Traefik</text>
-<rect x="937" y="492" width="200" height="55" rx="8" class="b" stroke="#c2410c"/><text x="1037" y="512" text-anchor="middle" class="t">adguard</text><text x="1037" y="529" text-anchor="middle" class="s">DNS .253 (53/853/443)</text>
-<rect x="1149" y="492" width="195" height="55" rx="8" class="b" stroke="#c2410c"/><text x="1246" y="512" text-anchor="middle" class="t">shelly-mqtt</text><text x="1246" y="529" text-anchor="middle" class="s">Mosquitto + ACL</text>
-<rect x="725" y="559" width="619" height="48" rx="8" class="b" stroke="#c2410c"/><text x="1034" y="579" text-anchor="middle" class="t">VirtualMachines (KubeVirt): claude-vm (SSH .246) · homeserver-vm (SSH .247)</text><text x="1034" y="596" text-anchor="middle" class="s">egress open to any destination, per-VM network policy</text>
-</g>
-
-<!-- Storage -->
-<rect x="40" y="640" width="1320" height="150" rx="10" fill="#faf5ff" stroke="#7e22ce" stroke-width="1.8"/>
-<text x="55" y="662" class="h">Storage tiers</text>
-<rect x="55" y="675" width="260" height="55" rx="8" class="b" stroke="#7e22ce"/><text x="185" y="695" text-anchor="middle" class="t">vg-fast (NVMe, all 4 nodes)</text><text x="185" y="712" text-anchor="middle" class="s">StorageClass lvm-fast (default)</text>
-<rect x="55" y="738" width="260" height="42" rx="8" class="b" stroke="#7e22ce"/><text x="185" y="756" text-anchor="middle" class="t">vg-bulk (SATA / USB, 3 nodes)</text><text x="185" y="772" text-anchor="middle" class="s">StorageClass lvm-bulk</text>
-<text x="335" y="694" class="s">RWO, node-local, no redundancy:</text><text x="335" y="710" class="s">databases, Prometheus, runner scratch,</text><text x="335" y="726" class="s">garage-system (renovate, urlshare, fileserver</text><text x="335" y="742" class="s">buckets) and registry Garage (zot images)</text>
-<rect x="640" y="675" width="220" height="55" rx="8" class="b" stroke="#7e22ce"/><text x="750" y="695" text-anchor="middle" class="t">JuiceFS metadata</text><text x="750" y="712" text-anchor="middle" class="s">PostgreSQL ×3 on lvm-fast</text>
-<rect x="640" y="738" width="220" height="42" rx="8" class="b" stroke="#7e22ce"/><text x="750" y="756" text-anchor="middle" class="t">JuiceFS Garage ×3</text><text x="750" y="772" text-anchor="middle" class="s">data on lvm-bulk 60 Gi, rf=3</text>
-<rect x="940" y="675" width="400" height="105" rx="8" class="b" stroke="#7e22ce"/><text x="1140" y="698" text-anchor="middle" class="t">StorageClass juicefs (RWX)</text><text x="1140" y="716" text-anchor="middle" class="s">mount pod per node (FUSE), block cache /var/jfsCache 5 Gi</text><text x="1140" y="734" text-anchor="middle" class="s">dnf-cache, cross-run-cache, gha-cache data</text><text x="1140" y="752" text-anchor="middle" class="s">consumed by ARC runners + gha-cache</text>
-<line x1="860" y1="702" x2="938" y2="712" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-<line x1="860" y1="759" x2="938" y2="745" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-
-<!-- Image pull path -->
-<rect x="40" y="805" width="1320" height="150" rx="10" fill="#f0f9ff" stroke="#0369a1" stroke-width="1.8"/>
-<text x="55" y="827" class="h">Traffic paths</text>
-<text x="55" y="852" class="t"><tspan font-weight="700" fill="#15803d">Internet in:</tspan> Cloudflare (Access) ⇢ outbound tunnel from cloudflared sidecar ⇢ Traefik :8000 ⇢ IngressRoutes: dtrack, harper-sync, flux-hook (no inbound ports opened)</text>
-<text x="55" y="876" class="t"><tspan font-weight="700" fill="#15803d">LAN in:</tspan> MetalLB L2 pool 192.168.1.221–254 → zot .240 · MQTT .241 · DT API .242 · Prometheus .243 · urlshare .245 · SSH .246/.247 · AdGuard .253</text>
-<text x="55" y="900" class="t"><tspan font-weight="700" fill="#15803d">Image pulls:</tspan> kubelet → containerd → Spegel (other nodes) → zot .240 (caches) → upstream registries (ghcr, quay, docker.io…)</text>
-<text x="55" y="924" class="t"><tspan font-weight="700" fill="#15803d">GitOps:</tspan> PR merged to main → publish-manifests pushes a cosign-signed OCI artifact → flux-hook webhook (10 min poll) → Flux verifies, SOPS decrypts, applies</text>
-<text x="55" y="944" class="s">Egress is a Cilium allowlist per namespace (toFQDNs); VMs and a few pods are exempt. Secrets: SOPS in Git + generated ones in secret-store via External Secrets.</text>
-
-<!-- arrows -->
-<line x1="270" y1="125" x2="298" y2="125" stroke="#15803d" stroke-width="2.5" marker-end="url(#g)"/>
-<line x1="550" y1="200" x2="550" y2="223" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#a)"/>
-<text x="565" y="217" class="s">reconciles infra, then apps</text>
 </svg>
