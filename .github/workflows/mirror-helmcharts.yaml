@@ -104,10 +104,12 @@ jobs:
     permissions:
       contents: read
       packages: write # push the copies to ghcr.io
+      pull-requests: write # the scan comment
     uses: ./.github/workflows/mirror-list.yaml
     with:
       list: mirrored-helmcharts.yaml
       title: Mirror Helm charts
       dry-run: ${{ github.event_name == 'pull_request' }}
       force: ${{ inputs.force || false }}
+      scan: false
     secrets: inherit
