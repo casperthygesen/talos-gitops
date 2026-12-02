@@ -1,5 +1,5 @@
 name: Sign with the cosign key
-description: Signs an image and attests SLSA v1 provenance with the cosign key pair. Does nothing while the private key is empty.
+description: Signs an image and attests SLSA v1 provenance with the cosign key pair. Does nothing while the private key is empty, unless it is required.
 inputs:
   image:
     description: Image name without tag or digest
@@ -13,6 +13,9 @@ inputs:
   password:
     description: Password of the private key
     default: ""
+  required:
+    description: Fail instead of skipping when the private key is empty
+    default: "false"
   provenance:
     description: Also attest SLSA v1 provenance (the workflow that called this one is recorded as the builder)
     default: "true"
@@ -26,6 +29,7 @@ runs:
         COSIGN_PASSWORD: ${{ inputs.password }}
         SUBJECT: ${{ inputs.image }}@${{ inputs.digest }}
         PROVENANCE: ${{ inputs.provenance }}
+        REQUIRED: ${{ inputs.required }}
         SERVER_URL: ${{ github.server_url }}
         REPO: ${{ github.repository }}
         SHA: ${{ github.sha }}
@@ -37,6 +41,10 @@ runs:
       run: |
         set -euo pipefail
         if [[ -z "${COSIGN_PRIVATE_KEY}" ]]; then
+          if [[ "${REQUIRED}" == "true" ]]; then
+            echo "::error::COSIGN_PRIVATE_KEY is not set"
+            exit 1
+          fi
           echo "::notice::COSIGN_PRIVATE_KEY is not set, the image is not signed with the key"
           exit 0
         fi
