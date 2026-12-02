@@ -50,7 +50,7 @@ jobs:
             check:
               - mirrored-helmcharts.yaml
               - scripts/ci/check-mirror-lists.py
-              - scripts/ci/extract-images.py
+              - scripts/ci/extract_images.py
               - .github/workflows/mirror-helmcharts.yaml
             sync:
               - mirrored-helmcharts.yaml

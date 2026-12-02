@@ -55,7 +55,7 @@ jobs:
               - talos.env
               - mise.toml
               - scripts/ci/check-mirror-lists.py
-              - scripts/ci/extract-images.py
+              - scripts/ci/extract_images.py
               - .github/workflows/mirror-images.yaml
             sync:
               - mirrored-images.yaml
@@ -80,7 +80,7 @@ jobs:
           while IFS= read -r file; do
             [ -f "${file}" ] || continue
             git show "${BASE_SHA}:${file}" > old.yaml 2> /dev/null || : > old.yaml
-            python scripts/ci/extract-images.py old.yaml "${file}"
+            python scripts/ci/extract_images.py old.yaml "${file}"
           done <<< "${CHANGED_FILES}" > tuples.json
           count="$(jq -s 'add // [] | length' tuples.json)"
           echo "${count} changed images"
