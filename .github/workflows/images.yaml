@@ -152,7 +152,7 @@ jobs:
     name: Scan ${{ matrix.image.ref }}
     needs: [changes, trivy-db]
     if: needs.changes.outputs.k8s_count != '0'
-    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'arc-light-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -267,7 +267,7 @@ jobs:
     name: Scan ${{ matrix.image.ref }} (VEX)
     needs: [lint, changes, trivy-db]
     if: needs.changes.outputs.vex_count != '0'
-    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'arc-light-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
