@@ -140,7 +140,7 @@ jobs:
     if: ${{ inputs.scan && needs.pending.outputs.count != '0' }}
     uses: ./.github/workflows/update-trivy-db.yaml
 
-  # an image is accepted when its scan ran; the findings are in the PR comment and never fail the job
+  # an image is accepted when its scan ran and found no CRITICAL vulnerability (after the ignores of the trivy-operator); the PR comment has the findings
   scan:
     name: Scan ${{ matrix.repo }}:${{ matrix.tag }}
     needs: [pending, trivy-db]
@@ -182,7 +182,7 @@ jobs:
           trivyignores: k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
           ignore-policy: k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego
 
-      # findings never fail the job; a scan that could not run does, before any comment is written (usually transient: re-run)
+      # a scan that could not run fails the job before any comment is written (usually transient: re-run)
       - name: Fail if the scan failed
         if: steps.trivy.outputs.outcome == 'failure'
         run: |
@@ -205,6 +205,16 @@ jobs:
           report: out/*.trivy.json
           # the tag too: a repository can have several tags in one pull request
           header: scan-mirror ${{ matrix.repo }}:${{ matrix.tag }}
+
+      # after the report, so the comment shows what failed; the copy of every image waits for all scans
+      - name: Fail on a critical vulnerability
+        run: |
+          critical="$(jq -s '[.[].Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL")] | length' out/*.trivy.json)"
+          echo "${critical} CRITICAL vulnerabilities in ${REF}"
+          if [[ "${critical}" != 0 ]]; then
+            echo "::error::${REF} has ${critical} CRITICAL vulnerabilities (see the PR comment); fix them or accept them in the trivyignore of the trivy-operator"
+            exit 1
+          fi
 
   # a pull request only checks that the source can be read
   copy:
