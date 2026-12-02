@@ -28,6 +28,23 @@ patches:
       spec:
         sync:
           path: k8s/clusters/kind
+  # the artifact of the local registry is not signed
+  - target:
+      kind: FluxInstance
+    patch: |-
+      - op: add
+        path: /spec/kustomize/patches/-
+        value:
+          target:
+            kind: OCIRepository
+            name: flux-system
+          patch: |
+            apiVersion: source.toolkit.fluxcd.io/v1
+            kind: OCIRepository
+            metadata:
+              name: flux-system
+            spec:
+              verify: null
 
   # Every Kustomization: no SOPS key (the Secrets that exist only encrypted are dropped), and the kind-vars ConfigMap that
   # up.sh creates for values known only at run time, such as the API server address. The later patches append to spec.patches.
