@@ -4,7 +4,7 @@ Facts for judging whether a vulnerability is exploitable here (Dependency-Track 
 
 ## Cluster
 
-- Four control-plane nodes run all workloads (`docs/hardware.md`). Talos through Omni. Cilium replaces the CNI and kube-proxy; KubePrism and hostDNS are on.
+- Three control-plane nodes and one worker (`docs/hardware.md`); the control planes have no taints, so all four run workloads. Talos through Omni. Cilium replaces the CNI and kube-proxy; KubePrism and hostDNS are on.
 - `UserNamespacesSupport` is on (`patches/08-feature-gate.yaml`) but no pod sets `hostUsers: false` (Cilium sets `true`): container UIDs are host UIDs.
 - Flux reconciles the signed manifests artifact that `main` publishes (`docs/architecture.md`), with cluster-admin (`cluster.multitenant: false`). `main` needs a PR with a code-owner approval (`docs/branch-protection.md`, *outside the repo*).
 

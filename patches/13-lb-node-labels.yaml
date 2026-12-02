@@ -1,4 +1,4 @@
-# Talos labels control plane nodes with this by default and MetalLB speakers skip them; all nodes here are control plane.
+# Talos labels control plane nodes with this by default and MetalLB speakers skip them; the control-plane nodes here are untainted and run workloads, so MetalLB speakers must run on them.
 machine:
   nodeLabels:
     node.kubernetes.io/exclude-from-external-load-balancers:

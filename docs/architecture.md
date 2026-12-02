@@ -1,6 +1,6 @@
 # Architecture
 
-A four-node Talos Linux homelab cluster, managed with Flux Operator, Cilium and SOPS/age. Talos itself is managed through Omni. Everything else is declared under `k8s/` and applied by Flux.
+A four-node Talos Linux homelab cluster (three control-plane nodes and one worker), managed with Flux Operator, Cilium and SOPS/age. Talos itself is managed through Omni. Everything else is declared under `k8s/` and applied by Flux.
 
 Detail lives in the other docs: machines in `docs/hardware.md`, storage in `docs/storage.md`, image pulls in `docs/registry-mirrors.md`, exposure and policy in `docs/security.md`, runners in `docs/runners.md`.
 
@@ -17,7 +17,7 @@ flowchart TB
     end
 
     subgraph cluster["Talos cluster, Cilium CNI (kube-proxy replaced), default-deny network policies"]
-        subgraph nodes["4 control-plane nodes (all run workloads)"]
+        subgraph nodes["3 control-plane nodes + 1 worker<br/>(control planes are untainted, all run workloads)"]
             n1["talos-11a-esj<br/>rack 0"]
             n2["talos-vt2-qp8<br/>rack 1"]
             n3["talos-tba-msi<br/>rack 2"]
@@ -63,7 +63,7 @@ flowchart TB
     reg -->|"cache miss"| up
 ```
 
-All nodes are control plane; `patches/13-lb-node-labels.yaml` lets MetalLB speakers run on them. `topology.homelab/rack` labels (`patches/19-22`) are the topology key for spreading replicas.
+Three nodes are control plane and one is a worker. The control planes have no taints, so every node schedules workloads. `patches/13-lb-node-labels.yaml` removes the label that keeps MetalLB speakers off control-plane nodes. `topology.homelab/rack` labels (`patches/19-22`) are the topology key for spreading replicas.
 
 ## How a change reaches the cluster
 
