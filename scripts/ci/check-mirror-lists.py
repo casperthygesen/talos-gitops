@@ -3,7 +3,9 @@
 
   check-mirror-lists.py images   the references in the manifests under k8s/ (scripts/ci/extract_images.py) and the output of
                                  `talosctl images k8s-bundle --k8s-version=$KUBERNETES_VERSION` (talos.env), against mirrored-images.yaml
-  check-mirror-lists.py charts   the url and ref.tag of every OCIRepository under k8s/, against mirrored-helmcharts.yaml
+  check-mirror-lists.py charts [dir]
+                                 the url and ref.tag of every OCIRepository under dir (default k8s/, after `flux envsubst` has resolved
+                                 the ${VAR:=default} registries), against mirrored-helmcharts.yaml
 
 Needs PyYAML (and talosctl for the images).
 """
@@ -27,13 +29,15 @@ def manifest_images() -> set[str]:
     return refs
 
 
-def manifest_charts() -> set[str]:
-    """host/path:tag of the chart of every OCIRepository (the ${VAR:=default} registry resolves to its default)."""
+def manifest_charts(root: str) -> set[str]:
+    """host/path:tag of the chart of every OCIRepository under root."""
     charts: set[str] = set()
-    for path in Path("k8s").rglob("*.y*ml"):
+    for path in Path(root).rglob("*.y*ml"):
         for doc in yaml.load_all(path.read_text(), Loader=extract.Loader):
             if isinstance(doc, dict) and doc.get("kind") == "OCIRepository":
-                url = extract.resolve_defaults(doc["spec"]["url"]).removeprefix("oci://")
+                url = doc["spec"]["url"].removeprefix("oci://")
+                if "${" in url:
+                    sys.exit(f"{path}: the url {url} has a Flux variable without a default, run flux envsubst first")
                 charts.add(f"{url}:{doc['spec']['ref']['tag']}")
     return charts
 
@@ -88,10 +92,11 @@ def summary(title: str, name: str, needed: int, missing: list[str]) -> None:
 def main() -> int:
     modes = {
         "images": ("Images are in the mirror list", "mirrored-images.yaml", lambda: manifest_images() | talos_images()),
-        "charts": ("Helm charts are in the mirror list", "mirrored-helmcharts.yaml", manifest_charts),
+        "charts": ("Helm charts are in the mirror list", "mirrored-helmcharts.yaml", lambda: manifest_charts(root)),
     }
-    if len(sys.argv) != 2 or sys.argv[1] not in modes:
+    if len(sys.argv) not in (2, 3) or sys.argv[1] not in modes:
         sys.exit(__doc__)
+    root = sys.argv[2] if len(sys.argv) == 3 else "k8s"
     title, name, collect = modes[sys.argv[1]]
     wanted = {key(r) for r in collect() if not r.startswith(OWN)}
     missing = sorted(wanted - mirrored(name))

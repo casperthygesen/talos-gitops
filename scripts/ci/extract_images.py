@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Prints the container images that one manifest adds or re-tags compared with its old version.
 
-Usage: extract_images.py <old-file> <new-file>
+Usage: extract_images.py <old-file> <new-file> [<name>]
 
-Both files are read as Kubernetes YAML; the old one may be empty (a new file). An image of the new file that
-the old file lacks is reported with `oldref`, the image of the same repository it replaced ("" if none).
-Prints a JSON array of {file, oldref, ref}, [] when no image changed. Needs PyYAML.
+Both files are read as Kubernetes YAML with the Flux variables already resolved (`flux envsubst`); the old one may be empty
+(a new file). An image of the new file that the old file lacks is reported with `oldref`, the image of the same repository it
+replaced ("" if none). Prints a JSON array of {file, oldref, ref}, [] when no image changed; `file` is <name>, by default
+<new-file>. Needs PyYAML.
 """
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -50,14 +50,9 @@ def images_in(content):
     except yaml.YAMLError as e:
         print(f"::warning::cannot parse YAML: {e}", file=sys.stderr)
 
-    refs = [resolve_defaults(r) for r in refs if isinstance(r, str)]
+    refs = [r.strip() for r in refs if isinstance(r, str)]
     # Only registry references: skip bare names such as "traefik" and values with unresolved variables.
     return [r for r in dict.fromkeys(refs) if "/" in r and "${" not in r and " " not in r]
-
-
-def resolve_defaults(ref):
-    """Flux substitution: ${VAR:=default} and ${VAR:-default} become default."""
-    return re.sub(r"\$\{[^:}]+:[=-]([^}]*)\}", r"\1", ref.strip())
 
 
 def repository(ref):
@@ -70,6 +65,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("old")
     parser.add_argument("new")
+    parser.add_argument("name", nargs="?")
     args = parser.parse_args()
 
     old = images_in(Path(args.old).read_text())
@@ -78,7 +74,7 @@ def main():
     print(
         json.dumps(
             [
-                {"file": args.new, "oldref": old_by_repo.get(repository(ref), ""), "ref": ref}
+                {"file": args.name or args.new, "oldref": old_by_repo.get(repository(ref), ""), "ref": ref}
                 for ref in new
                 if ref not in old
             ]
