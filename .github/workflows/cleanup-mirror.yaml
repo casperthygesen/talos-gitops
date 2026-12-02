@@ -1,9 +1,9 @@
 name: Clean up the mirror
 
-# Deletes the old versions of ghcr.io/<owner>/mirror/**: keeps the 5 newest tagged images of each package and every tag listed in
-# mirrored-images.yaml and mirrored-helmcharts.yaml (the ones the manifests pin and Talos pulls). A kept image keeps its platform images and signature; the
-# signatures of a deleted image go with it (delete-orphaned-images).
-# A pull request and a manual run only list what they would delete unless "delete" is ticked; the weekly run deletes.
+# Deletes the tags of ghcr.io/<owner>/mirror/** that are in neither mirror list and are older than 30 days, with the image (its platform images and
+# signature) they point to. Everything the lists name is kept, and so is every signature tag (sha256-<digest>.sig), because the action counts
+# the signatures of a platform image as images of their own. Nothing is deleted yet except by a manual run with "delete" ticked: the weekly
+# run, a pull request and a manual run without it only list what they would delete.
 # GHCR_CLEANUP_TOKEN: a classic personal access token with write:packages and delete:packages (wildcards in `packages` need a PAT).
 on:
   workflow_dispatch:
@@ -39,7 +39,6 @@ jobs:
       - name: List the tags to keep
         id: tags
         env:
-          EVENT: ${{ github.event_name }}
           DELETE: ${{ inputs.delete }}
         run: |
           tags="$(yq -r '.[].images[][] | select(test("^sha256:") | not)' mirrored-images.yaml mirrored-helmcharts.yaml | sort -u | paste -sd,)"
@@ -48,8 +47,9 @@ jobs:
           {
             echo "## Clean up the mirror"
             echo
-            if [[ "${EVENT}" == schedule || "${DELETE}" == true ]]; then echo "- Mode: **delete**"; else echo "- Mode: **dry run** (tick \"delete\" in a manual run to delete)"; fi
-            echo "- Kept in every package: the 5 newest tagged images and the **$(tr ',' '\n' <<< "${tags}" | wc -l)** tags of the mirror lists"
+            if [[ "${DELETE}" == true ]]; then echo "- Mode: **delete**"; else echo "- Mode: **dry run** (tick \"delete\" in a manual run to delete)"; fi
+            echo "- Kept: the **$(tr ',' '\n' <<< "${tags}" | wc -l)** tags of the mirror lists and every signature tag"
+            echo "- Deleted: any other tag older than 30 days"
             echo "- The action's own summary with the deleted images follows."
           } >> "${GITHUB_STEP_SUMMARY}"
 
@@ -60,7 +60,8 @@ jobs:
           owner: ${{ github.repository_owner }}
           packages: "mirror/**"
           expand-packages: true
-          keep-n-tagged: 5
-          exclude-tags: ${{ steps.tags.outputs.tags }}
-          delete-orphaned-images: true
-          dry-run: ${{ github.event_name != 'schedule' && !inputs.delete }}
+          delete-tags: "*"
+          older-than: 30 days
+          exclude-tags: ${{ steps.tags.outputs.tags }},sha256-*
+          delete-untagged: false
+          dry-run: ${{ !inputs.delete }}
