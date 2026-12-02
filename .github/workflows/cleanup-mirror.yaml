@@ -1,10 +1,11 @@
 name: Clean up the mirror
 
-# Deletes the tags of ghcr.io/<owner>/mirror/** that are in neither mirror list and are older than 30 days. The action deletes the image a tag
-# points to with its platform images and signature. Only the stale tags and the packages that hold them are named, because the action's own
-# selection (a wildcard, or "keep the newest N") also picks the platform images and signatures of images in use. Nothing is deleted yet except
-# by a manual run with "delete" ticked: the weekly run, a pull request and a manual run without it only list what they would delete.
-# GHCR_CLEANUP_TOKEN: a classic personal access token with write:packages and delete:packages.
+# Deletes the old versions of ghcr.io/<owner>/mirror/**: every tag that is in neither mirror list, except the 5 newest of them and anything younger than
+# 30 days. The tags of mirrored-images.yaml and mirrored-helmcharts.yaml are never deleted, nor are the signature tags (sha256-<digest>.sig): skopeo
+# signs every platform image, and the action only links the signature of a top-level image to its image. Deleting a tag deletes its image with
+# its platform images, attestations and signature. A pull request, the weekly run and a manual run only list what they would delete, unless
+# "delete" is ticked in a manual run.
+# GHCR_CLEANUP_TOKEN: a classic personal access token with write:packages and delete:packages (wildcards in `packages` need a PAT).
 on:
   workflow_dispatch:
     inputs:
@@ -26,99 +27,40 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
-env:
-  DEST: ghcr.io/${{ github.repository_owner }}/mirror
-
 jobs:
   cleanup:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
-      packages: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Install yq
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          install_args: "yq"
-
-      - name: Login to ghcr.io
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ github.token }}
-
-      - name: List the entries
-        id: entries
-        run: |
-          # shellcheck disable=SC2016 # a yq expression, not shell
-          entries="$(yq -o=json -I=0 '[to_entries[] | .key as $registry | .value.images | to_entries[] | .key as $repo | .value[] | {"repo": ($registry + "/" + $repo), "tag": .}]' mirrored-images.yaml mirrored-helmcharts.yaml | jq -sc 'add')"
-          [[ "$(jq length <<< "${entries}")" != 0 ]] || { echo "::error::no entries in the mirror lists, refusing to delete anything"; exit 1; }
-          echo "entries=${entries}" >> "${GITHUB_OUTPUT}"
-
-      # {"<registry>/<repository>": ["<tag>", ...]}, an empty list for a repository that is not in the mirror
-      - name: List the tags in the mirror
-        env:
-          ENTRIES: ${{ steps.entries.outputs.entries }}
-        run: |
-          # shellcheck disable=SC2016 # jq filters, not shell
-          for repo in $(jq -r 'map(.repo) | unique[]' <<< "${ENTRIES}"); do
-            skopeo list-tags "docker://${DEST}/${repo}" 2> /dev/null | jq -c --arg repo "${repo}" '{($repo): .Tags}' || jq -nc --arg repo "${repo}" '{($repo): []}'
-          done | jq -sc 'add' > tags.json
-
-      # a tag is stale when its repository has it and neither list names it; signature tags (sha256-<digest>.sig) go with their image
-      - name: Find the stale tags
-        id: stale
-        env:
-          ENTRIES: ${{ steps.entries.outputs.entries }}
-        run: |
-          # shellcheck disable=SC2016 # a jq filter, not shell
-          stale="$(jq -c --slurpfile mirror tags.json '
-            group_by(.repo) | map({repo: .[0].repo, wanted: map(.tag)})
-            | map({package: ("mirror/" + .repo), tags: ((($mirror[0][.repo] // []) - .wanted) | map(select(startswith("sha256-") | not)))})
-            | map(select(.tags | length > 0))' <<< "${ENTRIES}")"
-          {
-            echo "stale=${stale}"
-            echo "count=$(jq '[.[].tags[]] | length' <<< "${stale}")"
-            echo "packages=$(jq -r 'map(.package) | join(",")' <<< "${stale}")"
-            echo "tags=$(jq -r '[.[].tags[]] | unique | join(",")' <<< "${stale}")"
-          } >> "${GITHUB_OUTPUT}"
-
-      - name: Summary
+      - name: List the tags to keep
+        id: tags
         env:
           DELETE: ${{ inputs.delete }}
-          STALE: ${{ steps.stale.outputs.stale }}
-          COUNT: ${{ steps.stale.outputs.count }}
         run: |
+          tags="$(yq -r '.[].images[][] | select(test("^sha256:") | not)' mirrored-images.yaml mirrored-helmcharts.yaml | sort -u | paste -sd,)"
+          [[ -n "${tags}" ]] || { echo "::error::no tags found in the mirror lists, refusing to delete anything"; exit 1; }
+          echo "tags=${tags}" >> "${GITHUB_OUTPUT}"
           {
             echo "## Clean up the mirror"
             echo
             if [[ "${DELETE}" == true ]]; then echo "- Mode: **delete**"; else echo "- Mode: **dry run** (tick \"delete\" in a manual run to delete)"; fi
-            echo "- Stale tags (in the mirror, in neither list), deleted when older than 30 days: **${COUNT}**"
-            if [[ "${COUNT}" != 0 ]]; then
-              echo
-              echo "| Package | Tags |"
-              echo "| --- | --- |"
-              jq -r '.[] | "| `\(.package)` | \(.tags | map("`" + . + "`") | join(", ")) |"' <<< "${STALE}"
-              echo
-              echo "The action's own summary follows."
-            fi
+            echo "- Kept: the **$(tr ',' '\n' <<< "${tags}" | wc -l)** tags of the mirror lists, every signature tag, the 5 newest other tags, and anything younger than 30 days"
+            echo "- The action's own summary with the deleted images follows."
           } >> "${GITHUB_STEP_SUMMARY}"
 
-      # without delete-tags the action would delete every untagged image, so it only runs when there is a stale tag
-      - name: Delete the stale tags
-        if: ${{ steps.stale.outputs.count != '0' }}
+      - name: Delete the old versions
         uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         with:
           token: ${{ secrets.GHCR_CLEANUP_TOKEN }}
           owner: ${{ github.repository_owner }}
-          packages: ${{ steps.stale.outputs.packages }}
-          delete-tags: ${{ steps.stale.outputs.tags }}
+          packages: "mirror/**"
+          expand-packages: true
+          keep-n-tagged: 5
           older-than: 30 days
+          exclude-tags: ${{ steps.tags.outputs.tags }},sha256-*
           dry-run: ${{ !inputs.delete }}
