@@ -120,5 +120,5 @@ jobs:
           owner: ${{ github.repository_owner }}
           packages: ${{ steps.stale.outputs.packages }}
           delete-tags: ${{ steps.stale.outputs.tags }}
-          older-than: 1 minutes
+          older-than: 30 days
           dry-run: ${{ !inputs.delete }}
