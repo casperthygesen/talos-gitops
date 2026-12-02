@@ -38,7 +38,7 @@ spec:
       - arc-scan-talos-gitops
       - ubuntu-latest
 
-    maxRunners: 4 # builds in parallel; each runner needs 40Gi lvm-fast, the other jobs use arc-light-talos-gitops
+    maxRunners: 4 # builds in parallel; each runner needs 50Gi lvm-fast, the other jobs use arc-light-talos-gitops
     minRunners: 0
 
     githubConfigSecret: github-auth

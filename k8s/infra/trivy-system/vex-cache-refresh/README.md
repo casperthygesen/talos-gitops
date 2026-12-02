@@ -53,7 +53,7 @@ upstream VEX Hub are not matched by image name, so a Hub-only update does not tr
 
 - `vex-cache-state` (`configmap-state.yaml`): `data.built-at`, `data.ignore-sha256` and `data.policy-sha256` are written by the job. The annotation `kustomize.toolkit.fluxcd.io/ssa: IfNotPresent` makes Flux create it once and never apply it again: without it each Flux reconcile removed `data.built-at`, so the job recorded "first run" and never rescanned.
 - Run it now: the Run jobs page in the cockpit lists it (namespace label `claude-jobs/run`, annotation `claude-jobs/description` in `cronjob.yaml`); a manual run skips the checks and always deletes all reports.
-- `rbac.yaml`: list and delete `vulnerabilityreports` cluster-wide; get and patch only the three ConfigMaps above in `trivy-system`.
+- `rbac.yaml`: list and delete `vulnerabilityreports` cluster-wide; get the ConfigMaps `trivy-ignorefile`, `trivy-ignorepolicy` and `vex-cache-state` in `trivy-system`, and patch only `vex-cache-state`.
 - The first run records the timestamp and deletes nothing.
 - A run started from the Run jobs page always deletes all reports, without the artifact or the guard, and leaves the stored timestamp alone (the next scheduled run may rescan once more).
 
@@ -61,4 +61,4 @@ upstream VEX Hub are not matched by image name, so a Hub-only update does not tr
 
 - `kubectl -n trivy-system get cronjob,jobs`, then `kubectl -n trivy-system logs job/<name>` says why the last run deleted or waited.
 - `kubectl -n trivy-system get configmap vex-cache-state -o jsonpath='{.data.built-at}'` is the last artifact handled.
-- A new artifact by hand: run the `Images` workflow (`workflow_dispatch`); a rebuild also follows a change to `vex/`, `trivyignore.yaml` or `ignore-policy.rego` on `main`.
+- A new artifact by hand: run the `Scan images and build the VEX cache` workflow (`images.yaml`, `workflow_dispatch`); a rebuild also follows a change to `vex/`, `trivyignore.yaml` or `ignore-policy.rego` on `main`.

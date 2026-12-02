@@ -7,7 +7,7 @@ claude.ai/code. No admin settings or environment key are needed. Docs: <https://
 | File | What |
 |---|---|
 | `rbac.yaml` | ServiceAccount `claude`; built-in `view` (no Secrets) plus read-only access to nodes, storage, CRDs and the CRD groups in use (including MetalLB, the ARC runner resources, the trivy-operator reports, External Secrets and the Renovate operator). No write verbs, no `pods/exec` |
-| `clusterrole-elevated.yaml` | The break-glass ClusterRoles `claude-ops`, `claude-debug` and `claude-storage`; nothing binds them by default |
+| `clusterrole-elevated.yaml` | The break-glass ClusterRoles `claude-ops`, `claude-debug`, `claude-storage` and `claude-flux`; nothing binds them by default |
 | `elevate/` | The "Elevate Claude" page (below): a Redpanda Connect pod, its RBAC, limits and admission policies |
 | `jobs/` | The "Run jobs" page (below): a Redpanda Connect pod with its own ServiceAccount, RBAC and admission policy |
 | `prometheusrule.yaml` | The recorded expiry date of the Omni service account key as a Prometheus series, and the warning (30 days) and critical (7 days) alerts on it |
@@ -31,7 +31,7 @@ claude.ai/code. No admin settings or environment key are needed. Docs: <https://
 A merge that changes `images/claude-runner/**`, the weekly rebuild or a manual run of **Build and release the Claude runner image** publishes
 `ghcr.io/casperthygesen/talos-gitops/claude-runner:<Claude Code version>-<date>.<run>` and a release `claude-<that tag>`. Put that tag, pinned by digest,
 in `deployment.yaml`. Renovate bumps `CLAUDE_CODE_VERSION` in the Dockerfile; the checksum is read from the release manifest at build time
-(checksum: `https://downloads.claude.ai/claude-code-releases/<version>/manifest.json`, `linux-x64`).
+(checksum: `https://downloads.claude.ai/claude-code-releases/<version>/manifest.json`, `linux-x64-musl`).
 
 ## 2. GitHub access for git
 
@@ -193,7 +193,7 @@ It is exposed through the Omni service exposer (`omni-kube-service-exposer.sider
 
 A failed Prometheus query answers `502`. Query parameters are clamped numbers or picked from a list, never PromQL text.
 Only series Prometheus holds are shown. Tokens, cost and lines have a `model` label; sessions, commits, pull requests and active
-time do not, so they are per environment only (and so is cost per commit). The page script is plain JavaScript with no external assets; the numbers are `increase()` over
+time do not, so they are per environment only (and so is cost per commit). The page loads Lit from jsDelivr (pinned versions, ES modules), so the browser needs internet access; the numbers are `increase()` over
 the window, so the very first export of a new model or environment is not counted.
 From `claude-rc`: `curl -s http://claude-usage.claude-system.svc/api/v1/summary`.
 
@@ -279,8 +279,8 @@ sequenceDiagram
 
 `<vm>` is `claude-vm` or `homeserver` (the list is `vm_names` in `redpanda-connect.yaml`); anything else is a 404. A third VM needs its name there, two more lines in
 the `/api/v1/status` handler, its pod selector in `CiliumNetworkPolicy/claude-vm-upgrade` (ingress and egress), a label in `index.html`, a token (a `Password`
-generator and `PushSecret` in `k8s/infra/secret-store/`, three `ExternalSecret`s in `vm-upgrade/externalsecret.yaml`, an env var in `deployment.yaml`), and the
-injection rule in the VM's egress policy.
+generator and `PushSecret` in `k8s/infra/secret-store/`, an entry in `vm-upgrade/externalsecret.yaml` plus an `ExternalSecret` in the VM's namespace (`k8s/virtualmachines/<vm>/externalsecret.yaml`), an env var in `deployment.yaml`),
+and in the VM's `virtualmachine.yaml` the virtiofs `upgrade-token` share and the `dnsConfig`.
 
 The flag lives 10 minutes and is cleared by the first claim, so one click is at most one upgrade; a pod restart drops an unclaimed click.
 The poll listener has no way to queue an upgrade, and the page listener has no `claim`.
@@ -329,7 +329,7 @@ Kubernetes API with the pod's own token; the routes and steps are in the pipelin
 | `storage` | `claude-storage` | up to 15 min | delete PersistentVolumeClaims (both storage classes reclaim with `Delete`: a bound claim loses its data), CloudNativePG `Cluster`s and CDI `DataVolume`s (so Flux recreates them) |
 
 - **Opt-in.** A namespace opts in per tier with the label `claude-elevate/<tier>: "true"` in its own manifest (`grep -r claude-elevate/ k8s`). `debug` is only
-  set in `adguard-system` (exec elsewhere could read secrets), and `external-dns-system` has `ops` only, since exec there could read the DNS API token.
+  set in `adguard-system` and `shelly-mqtt` (exec elsewhere could read secrets), and `external-dns-system` has `ops` only, since exec there could read the DNS API token.
   `flux-system` is managed by the flux-operator, so its labels (`ops`, `flux`) come from a patch in the `FluxInstance`.
 - **Expiry.** The token expires on the API server by itself and nothing cleans up afterwards: the ServiceAccount, RoleBinding and kubeconfig key left
   behind hold no valid token, and the next grant replaces them. A revoke deletes the ServiceAccount, which kills its tokens at once.
@@ -409,7 +409,7 @@ A request is `pending` until you decide, then `approved`, `failed` (approve agai
 
 Status page for the cluster, GitHub and the homelab (issue #849), behind the Omni login (`Service/claude-cockpit`, port 50097). A Redpanda Connect pod:
 `GET /api/v1/status` reads every source in parallel, one branch each, so a source that is down only leaves its own panel out. It sends only GETs and keeps
-no state except the usage value pushed by `claude-rc`.
+no state.
 
 Redpanda Connect is reused rather than a new runtime: the other pages here already run it, it queries Prometheus (`usage/`) and calls the Kubernetes API (`elevate/`), and a status page is a few HTTP reads with a small mapping each. Nothing extra to build, scan or keep pinned.
 
@@ -438,7 +438,7 @@ flowchart LR
 | Panel | Source |
 |---|---|
 | Dropped traffic, firing alerts, disk | Prometheus (`cilium:hubble_drop_policy_denied:total`, a recording rule over `hubble_drop_total` in `prometheusrule-cilium.yaml`; `/api/v1/alerts`, `node_filesystem_*`). The Omni key, certificate and ExternalSecret alerts show under alerts |
-| Flux, Renovate runs | Kubernetes API (`claude-cockpit` ClusterRole: get and list on Kustomizations, HelmReleases and RenovateProjects) |
+| Flux, Renovate runs | Kubernetes API (`claude-cockpit` ClusterRole: get and list on Kustomizations, HelmReleases, RenovateProjects and RenovateJobs) |
 | Polaris score | `polaris-dashboard` `/results.json` |
 | Trivy vulnerabilities | Prometheus, from the trivy-operator metrics (`trivy_image_vulnerabilities` for the counts per severity and the worst images, ranked most critical then high like the Trivy page, `trivy_vulnerability_id` for the critical findings with CVSS score and fixed version). The operator exports one series per container, so the queries take the `max` per `image_digest` first and an image run by several pods is counted once. Findings are per package, so one CVE in three packages counts three times. Critical is red, high amber, the rest only counted |
 | Pull requests, issues | GitHub search over all repositories of the owner the App is installed on (private ones included), with the cockpit's own one-hour read-only App token (`githubaccesstoken.yaml`, `externalsecret.yaml`) |
@@ -459,7 +459,7 @@ entry and add it again; iOS caches it.
 ### Claude usage from the pod
 
 `claude remote-control` is a server without a terminal UI, so its sessions never run a `statusLine`. The `usage-poller` container of
-`claude-rc` instead asks `GET https://api.anthropic.com/api/oauth/usage`, the endpoint behind Claude Code's `/usage`, every 5 minutes (`POLL_INTERVAL`)
+`claude-rc` instead asks `GET https://api.anthropic.com/api/oauth/usage`, the endpoint behind Claude Code's `/usage`, every 5 minutes (`generate.interval` in `usage-poller/redpanda-connect.yaml`)
 with the login on `claude-home`, mounted read-only. It is a Redpanda Connect pipeline (`usage-poller/redpanda-connect.yaml`) that exports the windows as gauges
 on `:4195/metrics`, which Prometheus scrapes (`PodMonitor/claude-rc`, the `prometheus-scrape` label opens the port): `claude_plan_used_percent{window}`,
 `claude_plan_resets_at_seconds{window}` with `window` `five_hour` or `seven_day`, and `claude_plan_usage_polled_timestamp_seconds`. The cockpit reads them with
@@ -475,6 +475,6 @@ Check after Flux applied it:
 ```sh
 kubectl -n claude-system get pods -l app=claude-cockpit
 kubectl -n claude-system logs deploy/claude-rc -c usage-poller --tail=3                 # "polled" every 5 minutes
-kubectl -n claude-system port-forward deploy/claude-cockpit 8080:8080                # needs the debug tier
+kubectl -n claude-system port-forward deploy/claude-cockpit 8080:8080                # needs a human kubeconfig: claude-system is not opted in to an elevate tier
 curl -s localhost:8080/api/v1/status | jq 'keys, .meta'                               # meta.workflow.failed names a source that did not answer
 ```

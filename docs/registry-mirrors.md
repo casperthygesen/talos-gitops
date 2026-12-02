@@ -8,7 +8,7 @@ flowchart TB
         kubelet["kubelet<br/>pulls an image"] --> containerd["containerd<br/>hosts.toml: Spegel, then zot"]
         spegel["Spegel<br/>node port 30020"]
     end
-    containerd -->|"1 · asks Spegel first (200 ms)"| spegel
+    containerd -->|"1 · asks Spegel first (20 ms)"| spegel
     spegel -->|"hit"| peers["Spegel on the other nodes"]
     containerd -->|"2 · miss: https, CA pinned"| zot["zot<br/>192.168.1.240:5000<br/>keeps a copy of every image"]
     zot -->|"3 · fetches on a miss,<br/>checks the tag each pull"| upstream["Upstream registries<br/>ghcr.io · quay.io · docker.io · …"]
@@ -91,12 +91,13 @@ Patch 11 is applied per node. The init log of a new Spegel pod shows what its no
 
 `k8s/infra/registry-system/zot/zot.json`:
 
-- One sync entry per registry, each `onDemand` with `tlsVerify`, `maxRetries: 1` and `retryDelay: 5s`, so an unreachable upstream fails in
-  seconds and zot serves its copy. Repositories are the cache name plus the image path (`ghcr-cache/casperthygesen/talos-gitops/vex-cache`).
+- One sync entry per registry, each `onDemand` with `tlsVerify`. The docker-hub, gcr, quay, k8s and google-ar entries use `maxRetries: 1` and
+  `retryDelay: 5s`, so an unreachable upstream fails in seconds and zot serves its copy; the `ghcr.io` entries use `maxRetries: 5` and `disableHTTP2`. Repositories are the cache name plus the image path (`ghcr-cache/casperthygesen/talos-gitops/vex-cache`).
   `docker-hub-cache` serves both `docker.io` and `mirror.gcr.io`; `ghcr-cache` reaches private `casperthygesen` packages with the credentials in
   `creds.json`.
-- No polled sync and no `ghcr-private` mirror: nodes and CI use `ghcr-cache`. A polled sync would copy every tag again after retention removed
-  it. The `ghcr-private/**` retention policy matches no tag, so that prefix expires; delete the policy when no such repository is left.
+- The only polled sync is for the Trivy databases (`trivy-db:2` and `trivy-java-db:1`, every hour); a polled sync of other repositories would copy every
+  tag again after retention removed it. Nodes and CI use `ghcr-cache`. An on-demand `ghcr-private` entry for `casperthygesen/**` remains in `zot.json`
+  next to its retention policy; delete both when no such repository is left.
 - Retention keeps the newest tag of every cache repository and, with `keepUntagged`, the newest and most recently pulled untagged manifest,
   so digest-pinned images stay available without internet. The caches and the catch-all policy also keep anything pulled or pushed within
   720 hours; `pr/**` and `buildcache/**` keep 72.
@@ -124,7 +125,7 @@ unchanged.
   does not exist yet. Comment the variables out in `cluster-vars.env` for the first sync (including `TRUST_INJECT`, the Kyverno trust bundle
   switch), wait until `gitops-infra-registry-system` is Ready, then restore them (this also gets you past a zot that cannot start). The
   controllers' world-egress policy keeps ghcr.io and quay.io for that case. On a running cluster a zot outage only holds back new chart versions, because source-controller keeps the artifacts it fetched.
-- **Mirrored charts:** polaris, metrics-server and Redpanda `connect` have no upstream OCI chart.
+- **Mirrored charts:** polaris, metrics-server, Redpanda `connect` and the JuiceFS CSI driver have no upstream OCI chart.
   `.github/workflows/helm-chart-sync.yaml` (configs in `scripts/ci/helm/`) copies them to `ghcr.io/casperthygesen/talos-gitops/charts`, and they are
   read from there through `ghcr-cache`. A new version appears in Git only after the sync has pushed it.
 - **TLS:** the FluxInstance patch in `k8s/clusters/homelab/flux-instance.yaml` mounts the trust-manager ConfigMap `portableinfo-ca-bundle` into
@@ -137,8 +138,8 @@ unchanged.
   `scripts/zot/compose.yaml` (same cache names, on-demand sync, no TLS, credentials or retention) and leaves it running; `make zot-down`
   stops it, `docker compose -f scripts/zot/compose.yaml down -v` also empties the cache. `RENDER_DIRS="dir1 dir2"` limits the render.
 - **e2e:** kind's CoreDNS gets a `hosts` entry for the zot service name and `portableinfo-ca-bundle` is created from the runner's CA bundle
-  (`/etc/ssl/certs/ca-certificates.crt`, injected into the ARC runner pod; steps
-  "Resolve the cluster zot inside kind" and "Trust the private CA in flux-system" in `.github/workflows/e2e.yaml`).
+  (`/etc/ssl/certs/ca-certificates.crt`, injected into the ARC runner pod; `scripts/ci/e2e/hooks.sh` and `scripts/ci/e2e/zot-mirror.sh`,
+  called from `.github/workflows/e2e.yaml`).
 
 ## Using Spegel alone
 

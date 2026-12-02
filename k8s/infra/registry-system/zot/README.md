@@ -72,7 +72,7 @@ Before the next node, uncordon this one and wait for `kubectl -n registry-system
   node holds all the data, so the usable space is one node's size (120Gi).
 - **Sizing basis** (Prometheus, 2026-11-26): `sum(zot_repo_storage_bytes)` was 97 GiB, up from 12 GiB four days earlier, half of it in
   `buildcache/pr-*` and `pr/homeserver-gui-bootc`. Check it and `garage_local_disk_avail` before changing sizes, and watch
-  `lvm_vg_free_size_bytes` (`vg-fast`) per node: the zot volume (150Gi) and a Garage node (120Gi) can share a node.
+  `lvm_vg_free_size_bytes` (`vg-fast`) per node: the zot volume (20Gi) and a Garage node (120Gi) can share a node.
 - **A node down**: Garage and Valkey keep their quorum. Both zot replicas serve every repository, but each volume is pinned to its node, so
   a replica on the lost node stays down until the node is back and the other one answers. The ARC runners pull through the
   `zot` ClusterIP Service (its endpoints drop the lost pod once it is NotReady) and fall back to the origin registry in between

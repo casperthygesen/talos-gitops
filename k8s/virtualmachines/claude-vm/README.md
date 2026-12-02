@@ -1,6 +1,6 @@
 # claude-vm on KubeVirt
 
-[claude-vm-bootc](https://github.com/casperthygesen/homeserver-bootc) (docs/claude-vm) as a KubeVirt VM: 2 vCPU, 8 GiB, 60Gi `lvm-fast` disk,
+[claude-vm-bootc](https://github.com/casperthygesen/homeserver-bootc) (docs/claude-vm) as a KubeVirt VM: 2 vCPU, 8 GiB, a 60Gi `lvm-fast` root disk and a 50Gi `lvm-fast` workspace disk,
 UEFI, pod network with an SSH LoadBalancer at 192.168.1.246.
 
 ## Bring-up order
@@ -21,6 +21,6 @@ UEFI, pod network with an SSH LoadBalancer at 192.168.1.246.
 - **GitHub App:** the VM acts as the same GitHub App as the claude pod. `externalsecret.yaml` copies `claude-system/claude-github-app` into a cloud-init
   user data Secret (through the `claude-vm-source` store, which can read only that Secret and `ghcr-pull`), and the first boot runs `claude-vm-seed-github-app`.
   The disk image must contain cloud-init. The Claude login and the signing key (`claude-vm-signing-key`) are done by hand over SSH.
-- **Egress:** open to `world` at the pod level, because the VM's own egress gateway enforces the host allowlist. The `claude-vm` namespace is
-  exempt from the `deny-world-egress` Kyverno policy for this (`k8s/infra/image-policies/`); every other namespace is still checked.
+- **Egress:** open to `world` at the pod level, because the VM's own egress gateway enforces the host allowlist. The `claude-vm` and `homeserver-vm`
+  namespaces are exempt from the `deny-world-egress` Kyverno policy (`k8s/infra/image-policies/`); every other namespace is still checked.
 - **Update VMs button:** the VM polls `vm-upgrade.portableinfo.cloud` (the MetalLB address 192.168.1.244); the VM sends its `X-Upgrade-Token`, read from the virtiofs share `upgrade-token` (Secret `vm-upgrade-token`, mounted in the guest), so a rotated token needs no restart.

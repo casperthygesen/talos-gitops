@@ -62,7 +62,7 @@ Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are pu
 Every namespace sets its level (`grep -r pod-security.kubernetes.io k8s`) except `kube-system` and `flux-system`, which get Talos's built-in default (enforce `baseline`, audit and warn `restricted`, `kube-system` exempt), set *outside the repo*. Not `restricted`:
 
 - `baseline`: `policy-system`, `dependency-track-system`, `arc-controller-system`, `cdi`, `adguard-system`, `trivy-system`, `kubevirt-system`, `claude-vm`, `homeserver-vm`.
-- `privileged`: `arc-runners-system`, `metallb-system`, `openebs-system`, `registry-system`, `kubevirt`, `kube-prometheus-stack-system`.
+- `privileged`: `arc-runners-system`, `metallb-system`, `openebs-system`, `registry-system`, `juicefs-system`, `kubevirt`, `kube-prometheus-stack-system`.
 
 Pods created at runtime (CNPG, ARC, Kyverno, CDI, Trivy scan jobs) are not in the repo; their namespace's level applies.
 
@@ -86,7 +86,7 @@ Beyond the Polaris exemptions, Cilium is in `k8s/infra/cilium/rendered/`:
 
 Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`.
 
-- All scale sets except `arc-files-bootc` have a privileged container; `arc-ubuntu-podman`, `arc-iso-bootc` also mount hostPath `/dev` (root on the node).
+- All scale sets except `arc-files-bootc` and `arc-light-talos-gitops` have a privileged container; `arc-ubuntu-podman`, `arc-iso-bootc` also mount hostPath `/dev` (root on the node).
 - `arc-iso-bootc` and `arc-e2e-talos-gitops` serve public repositories.
 - `arc-ubuntu-podman`, `arc-iso-bootc` and `arc-files-bootc` can read `FILESERVER_TOKEN` (fileserver upload); the talos-gitops scale sets cannot.
 - Controls *outside the repo*: owner-only write access, approval for outside collaborators' runs, `environment: file-upload`.
@@ -132,7 +132,7 @@ admitted unchanged.
 - **Where to set:** the pod template (Helm `podAnnotations`), not the Deployment. Use labels where the owner cannot annotate: Renovate job pods
   (`podLabelTemplates`) and CDI importer pods (the `dataVolumeTemplates` carry the label; CDI copies all labels DataVolume to PVC to pod but only a
   fixed list of annotations, and an existing DataVolume is not updated).
-- **Switch:** `TRUST_INJECT` in `k8s/clusters/homelab/cluster-vars.env` (default false). A cluster built from empty leaves it off, with the
+- **Switch:** `TRUST_INJECT` in `k8s/clusters/homelab/cluster-vars.env` (default false; the homelab cluster sets `true`). A cluster built from empty leaves it off, with the
   `ZOT_MIRROR_*` variables, until trust-manager has synced the Bundles; pods created meanwhile pick the bundle up on restart.
 - **Excluded:** `flux-system` (below), `cert-manager-system` (trust-manager's own pod would wait for a ConfigMap only trust-manager recreates) and
   KubeVirt `virt-launcher` pods (an annotation on a VM template would mark every running VM as needing a restart). `kube-system` is mutated.
@@ -166,13 +166,13 @@ admitted unchanged.
 - Flux is cluster-admin. Roles that can `pods/exec` (named in the Polaris exemptions): the Flux cluster-admin bindings, `flux-web-admin`, `flux-web-user` (wildcard read), the `cloudnative-pg` and `kubevirt-operator` operators, the `claude-debug` tier.
 - `claude-rc` ServiceAccount `claude`: built-in `view` (no Secrets) plus read of nodes, PVs, StorageClasses, CRDs, ClusterRoles and bindings. No write verbs, no `pods/exec` (`k8s/apps/claude-system/rbac.yaml`).
 - The `claude-rc` pod also holds: the claude.ai login on a PVC; a one-hour GitHub App installation token (Contents, Pull requests, Workflows read/write on installed repositories); an Omni service account with role Reader (TTL 365 days); the Dependency-Track key of the `claude-triage` team (analysis read/create/update; no BOM upload, no admin); optionally a `read:packages` GHCR token and a read-only Cloudflare API token.
-- Elevate tiers (`ops`, `debug`, `storage`, `flux`; `k8s/apps/claude-system/clusterrole-elevated.yaml`) are bound per opted-in namespace (`claude-elevate/<tier>` label) by `claude-elevator` for a short-lived token. No tier patches workloads except `debug` on `pods/ephemeralcontainers`. `debug` (`pods/exec`, `attach`, `portforward`) is opted in by `adguard-system` only.
+- Elevate tiers (`ops`, `debug`, `storage`, `flux`; `k8s/apps/claude-system/clusterrole-elevated.yaml`) are bound per opted-in namespace (`claude-elevate/<tier>` label) by `claude-elevator` for a short-lived token. No tier patches workloads except `debug` on `pods/ephemeralcontainers`. `debug` (`pods/exec`, `attach`, `portforward`) is opted in by `adguard-system` and `shelly-mqtt` only.
 - `claude-elevator` can create ServiceAccounts, RoleBindings and tokens cluster-wide; the VAPs pin `bind`, `patch`, `delete` and `token` to the tier names. `claude-job-runner` (the jobs page) can create Jobs cluster-wide, only in namespaces labelled `claude-jobs/run` (VAP `claude-job-runner`).
 
 ## Secrets
 
 - Committed secrets are SOPS/age encrypted (`.sops.yaml`), checked in CI. Flux decrypts with `flux-system/sops-age`; the age key is outside Git.
-- Generated secrets never enter Git (Dependency-Track KEK and admin password, fileserver upload token, per-VM poll tokens, Garage keys). They come from External Secrets in `secret-store`, a ClusterSecretStore usable only from `secret-store`, `renovate-system`, `garage-system`, `dependency-track-system`, `fileserver-system`, `arc-runners-system`, `claude-system`, `claude-vm`, `homeserver-vm`; its ServiceAccount reads and writes Secrets in `secret-store` only.
+- Generated secrets never enter Git (Dependency-Track KEK and admin password, fileserver upload token, per-VM poll tokens, Garage keys). They come from External Secrets in `secret-store`, a ClusterSecretStore usable only from `secret-store`, `renovate-system`, `juicefs-system`, `garage-system`, `registry-system`, `dependency-track-system`, `fileserver-system`, `arc-runners-system`, `claude-system`, `claude-vm`, `homeserver-vm`; its ServiceAccount reads and writes Secrets in `secret-store` only.
 - Losing the Dependency-Track KEK makes its encrypted content unreadable.
 - Certificates: internal CA (`portableinfo-root-ca`) for zot, Hubble and the runners' trust bundle; Let's Encrypt DNS-01 through Cloudflare for AdGuard. harper-pad's database uses client certificates.
 
@@ -198,7 +198,7 @@ flowchart TB
 ```
 
 - Trivy scans running workloads with `scanners: [vuln]` (exposed-secret scanning off). `arc-runners-system` and `arc-controller-system` are excluded. No scan of the Talos OS or VM guests.
-- Trivy ignores `will_not_fix` and `not_affected`; its ignore file and Rego policy are empty. Scan jobs are offline and reach only the Trivy server and zot.
+- Trivy ignores `not_affected` and, below HIGH, `will_not_fix`. Its Rego policy (`k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego`) also drops minor findings that the cluster setup mitigates, and `trivyignore.yaml` lists accepted CVEs. HIGH and CRITICAL stay visible except where listed. Scan jobs are offline and reach only the Trivy server and zot.
 - A hidden finding need not come from a Dependency-Track decision (VEX Hub, hand-written statements). Only `Dependency-Track`-authored documents are exported, via a GitHub App PR that `main` review gates. Trivy matches statements by PURL and digest, so a decision on a tag-versioned project is not exported (`vex/README.md`).
 
 ## Using this for a CVE

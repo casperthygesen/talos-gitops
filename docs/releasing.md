@@ -1,6 +1,6 @@
 # Releasing
 
-The images `github-actions-runner`, `claude-runner`, `tools` and `fileserver` in `images/` are built, signed and released
+The images `github-actions-runner`, `claude-runner`, `tools`, `fileserver` and `mosquitto-exporter` in `images/` are built, signed and released
 automatically. There is no draft to publish and no repo-wide version.
 
 ## Write Conventional Commit PR titles
@@ -18,6 +18,7 @@ Each image has a small workflow that calls `.github/workflows/build-release-imag
 | `claude-runner`         | `build-claude-runner.yaml`         | merge to `images/claude-runner/**`, weekly, manual   |
 | `tools`                 | `build-tools.yaml`                 | merge to `images/tools/**`, weekly, manual           |
 | `fileserver`            | `build-fileserver.yaml`            | merge to `images/fileserver/**`, manual              |
+| `mosquitto-exporter`    | `build-mosquitto-exporter.yaml`    | merge to `images/mosquitto-exporter/**`, manual      |
 
 A build of `main` pushes `ghcr.io/casperthygesen/talos-gitops/<image>:<tag>` and `latest`, signs it (cosign), attests its
 provenance and creates a release. A pull request, or a manual run on another branch, builds the image to check it, pushes only its `pr-<n>` tag (same-repository PRs) and comments a Trivy scan against `latest`.
