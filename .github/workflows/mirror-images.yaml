@@ -34,55 +34,46 @@ jobs:
     env:
       PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
     outputs:
-      check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.check.outputs.any_modified == 'true' || (steps.images.outputs.count || '0') != '0' }}
-      sync: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.sync.outputs.any_modified == 'true' }}
+      check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.check_any_modified == 'true' || (steps.images.outputs.count || '0') != '0' }}
+      sync: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.sync_any_modified == 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # the old manifests are read from the base commit
           persist-credentials: false
-      - name: Files the check reads
-        id: check
+      - name: Get changed files
+        id: files
         if: github.event_name != 'workflow_dispatch' && github.event_name != 'schedule'
         uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         with:
-          files: |
-            mirrored-images.yaml
-            talos.env
-            mise.toml
-            scripts/ci/mirrored-images.py
-            scripts/ci/extract-images.py
-            .github/workflows/mirror-images.yaml
-      - name: Files the copies depend on
-        id: sync
-        if: github.event_name != 'workflow_dispatch' && github.event_name != 'schedule'
-        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
-        with:
-          files: |
-            mirrored-images.yaml
-            scripts/ci/mirrored-images.py
-            .github/workflows/mirror-images.yaml
-      - name: Get changed k8s YAML files
-        id: k8s_changed
-        if: github.event_name == 'pull_request'
-        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
-        with:
-          files: |
-            k8s/**/*.{yaml,yml}
-          files_ignore: |
-            k8s/**/policies/tests/**
-          separator: "\n"
+          # the default escaping leaves a backslash on every path but the last, which `[ -f ]` then skips
           safe_output: false
+          separator: "\n"
+          files_yaml: |
+            check:
+              - mirrored-images.yaml
+              - talos.env
+              - mise.toml
+              - scripts/ci/mirrored-images.py
+              - scripts/ci/extract-images.py
+              - .github/workflows/mirror-images.yaml
+            sync:
+              - mirrored-images.yaml
+              - scripts/ci/mirrored-images.py
+              - .github/workflows/mirror-images.yaml
+            k8s:
+              - k8s/**/*.{yaml,yml}
+              - "!k8s/**/policies/tests/**"
       - name: Install PyYAML
-        if: steps.k8s_changed.outputs.any_changed == 'true'
+        if: steps.files.outputs.k8s_any_changed == 'true'
         run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
       - name: Extract changed images
         id: images
-        if: steps.k8s_changed.outputs.any_changed == 'true'
+        if: steps.files.outputs.k8s_any_changed == 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          CHANGED_FILES: ${{ steps.k8s_changed.outputs.all_changed_files }}
+          CHANGED_FILES: ${{ steps.files.outputs.k8s_all_changed_files }}
         run: |
           : > old.yaml
           while IFS= read -r file; do
