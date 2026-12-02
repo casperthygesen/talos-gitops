@@ -24,6 +24,20 @@ spec:
     size: small
   kustomize:
     patches:
+      # source-controller applies an artifact only when its cosign signature verifies against the key in the secret
+      - target:
+          kind: OCIRepository
+          name: flux-system
+        patch: |
+          apiVersion: source.toolkit.fluxcd.io/v1
+          kind: OCIRepository
+          metadata:
+            name: flux-system
+          spec:
+            verify:
+              provider: cosign
+              secretRef:
+                name: cosign-pub
       # opt the namespace in to the ops tier of the Elevate page (the operator creates it, Git cannot label it otherwise)
       - target:
           kind: Namespace
