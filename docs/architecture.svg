@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" viewBox="0 0 1400 1000" font-family="Helvetica, Arial, sans-serif">
+<defs>
+<marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 z" fill="#475569"/></marker>
+<marker id="g" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 z" fill="#15803d"/></marker>
+</defs>
+<style>.t{font-size:13px;fill:#0f172a}.h{font-size:15px;font-weight:700;fill:#0f172a}.s{font-size:11.5px;fill:#475569}.b{fill:#fff;stroke-width:1.5}</style>
+<text x="700" y="30" text-anchor="middle" font-size="22" font-weight="700">talos-gitops: homelab cluster architecture</text>
+
+<!-- external -->
+<rect x="20" y="50" width="250" height="150" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="145" y="74" text-anchor="middle" class="h">Outside the cluster</text>
+<text x="35" y="98" class="t">GitHub (repo, PRs, Actions)</text>
+<text x="35" y="118" class="t">Cloudflare (tunnel, Access, R2)</text>
+<text x="35" y="138" class="t">Omni (Talos mgmt, exposer)</text>
+<text x="35" y="158" class="t">Renovate · upstream registries</text>
+<text x="35" y="178" class="t">LAN 192.168.1.0/24 clients</text>
+
+<!-- GitOps -->
+<rect x="300" y="50" width="500" height="150" rx="12" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="550" y="74" text-anchor="middle" class="h">GitOps control (flux-system, Flux Operator + SOPS/age)</text>
+<rect x="315" y="88" width="140" height="44" rx="8" class="b" stroke="#1d4ed8"/><text x="385" y="108" text-anchor="middle" class="t">FluxInstance</text><text x="385" y="124" text-anchor="middle" class="s">k8s/clusters/homelab</text>
+<rect x="470" y="88" width="150" height="44" rx="8" class="b" stroke="#1d4ed8"/><text x="545" y="108" text-anchor="middle" class="t">Webhook receiver</text><text x="545" y="124" text-anchor="middle" class="s">flux-hook (HMAC)</text>
+<rect x="635" y="88" width="150" height="44" rx="8" class="b" stroke="#1d4ed8"/><text x="710" y="108" text-anchor="middle" class="t">sops-age secret</text><text x="710" y="124" text-anchor="middle" class="s">decrypts *.enc.yaml</text>
+<text x="315" y="156" class="s">Syncs a signed OCI artifact (ghcr.io), not Git. Kustomizations ordered by dependsOn:</text>
+<text x="315" y="176" class="t">bootstrap → controllers → cilium → openebs, flux-system, coredns, policy,</text>
+<text x="315" y="192" class="t">registry, secret-store, kubevirt → post → post-workloads → apps / VMs</text>
+
+<!-- Cluster frame -->
+<rect x="20" y="225" width="1360" height="745" rx="16" fill="#fafafa" stroke="#334155" stroke-width="2.5" stroke-dasharray="8 5"/>
+<text x="40" y="250" class="h" font-size="17">Talos Linux cluster (via Omni) · Cilium CNI (kube-proxy replaced, WireGuard, default-deny policies)</text>
+
+<!-- Nodes -->
+<rect x="40" y="265" width="1320" height="105" rx="10" fill="#fff" stroke="#94a3b8"/>
+<text x="55" y="285" class="h">Nodes: 3 control plane + 1 worker (control planes untainted, all schedule workloads) · label topology.homelab/rack</text>
+<g class="t">
+<rect x="55" y="295" width="300" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="65" y="315">talos-11a-esj · elaphant · rack 0</text><text x="65" y="333" class="s">NUC15 · 8 CPU · 64 GB · NVMe + USB 4 TB</text><text x="65" y="350" class="s">vg-fast + vg-bulk</text>
+<rect x="370" y="295" width="300" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="380" y="315">talos-vt2-qp8 · hackyourfuture · rack 1</text><text x="380" y="333" class="s">NUC11 · 2 CPU · 32 GB · NVMe + USB 4 TB</text><text x="380" y="350" class="s">vg-fast + vg-bulk</text>
+<rect x="685" y="295" width="300" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="695" y="315">talos-tba-msi · nosticker · rack 2</text><text x="695" y="333" class="s">M900x · 4 CPU · 16 GB · NVMe + SATA</text><text x="695" y="350" class="s">vg-fast only</text>
+<rect x="1000" y="295" width="345" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="1010" y="315">talos-2jc-qux · chainguard · rack 3</text><text x="1010" y="333" class="s">M900x · 4 CPU · 32 GB · NVMe + SATA</text><text x="1010" y="350" class="s">vg-fast + vg-bulk</text>
+</g>
+
+<!-- Platform -->
+<rect x="40" y="390" width="650" height="230" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8"/>
+<text x="55" y="412" class="h">Infra platform (k8s/infra)</text>
+<g>
+<rect x="55" y="425" width="195" height="55" rx="8" class="b" stroke="#15803d"/><text x="152" y="445" text-anchor="middle" class="t">Networking</text><text x="152" y="462" text-anchor="middle" class="s">Cilium · CoreDNS · MetalLB</text><text x="152" y="474" text-anchor="middle" class="s">external-dns</text>
+<rect x="262" y="425" width="195" height="55" rx="8" class="b" stroke="#15803d"/><text x="360" y="445" text-anchor="middle" class="t">Ingress</text><text x="360" y="462" text-anchor="middle" class="s">Traefik (ClusterIP) +</text><text x="360" y="474" text-anchor="middle" class="s">cloudflared sidecar</text>
+<rect x="470" y="425" width="205" height="55" rx="8" class="b" stroke="#15803d"/><text x="572" y="445" text-anchor="middle" class="t">Certs &amp; secrets</text><text x="572" y="462" text-anchor="middle" class="s">cert-manager · trust-manager</text><text x="572" y="474" text-anchor="middle" class="s">External Secrets · secret-store</text>
+<rect x="55" y="492" width="195" height="55" rx="8" class="b" stroke="#15803d"/><text x="152" y="512" text-anchor="middle" class="t">Storage</text><text x="152" y="529" text-anchor="middle" class="s">OpenEBS LVM (lvm-fast, lvm-bulk)</text><text x="152" y="541" text-anchor="middle" class="s">CloudNativePG operator</text>
+<rect x="262" y="492" width="195" height="55" rx="8" class="b" stroke="#15803d"/><text x="360" y="512" text-anchor="middle" class="t">Registry (registry-system)</text><text x="360" y="529" text-anchor="middle" class="s">zot .240 · Spegel (P2P)</text><text x="360" y="541" text-anchor="middle" class="s">valkey · garage</text>
+<rect x="470" y="492" width="205" height="55" rx="8" class="b" stroke="#15803d"/><text x="572" y="512" text-anchor="middle" class="t">Policy &amp; security</text><text x="572" y="529" text-anchor="middle" class="s">Kyverno · image-policies (digest)</text><text x="572" y="541" text-anchor="middle" class="s">Polaris · Trivy · Dependency-Track</text>
+<rect x="55" y="559" width="195" height="48" rx="8" class="b" stroke="#15803d"/><text x="152" y="579" text-anchor="middle" class="t">Observability</text><text x="152" y="596" text-anchor="middle" class="s">kube-prometheus-stack .243</text>
+<rect x="262" y="559" width="195" height="48" rx="8" class="b" stroke="#15803d"/><text x="360" y="579" text-anchor="middle" class="t">Virtualization</text><text x="360" y="596" text-anchor="middle" class="s">KubeVirt + CDI</text>
+<rect x="470" y="559" width="205" height="48" rx="8" class="b" stroke="#15803d"/><text x="572" y="579" text-anchor="middle" class="t">Housekeeping</text><text x="572" y="596" text-anchor="middle" class="s">Reloader · metrics-server</text>
+</g>
+
+<!-- Apps -->
+<rect x="710" y="390" width="650" height="230" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="1.8"/>
+<text x="725" y="412" class="h">Applications (k8s/apps)</text>
+<g>
+<rect x="725" y="425" width="200" height="55" rx="8" class="b" stroke="#c2410c"/><text x="825" y="445" text-anchor="middle" class="t">CI: arc-runner + ARC</text><text x="825" y="462" text-anchor="middle" class="s">runners · gha-cache</text><text x="825" y="474" text-anchor="middle" class="s">renovate · fileserver</text>
+<rect x="937" y="425" width="200" height="55" rx="8" class="b" stroke="#c2410c"/><text x="1037" y="445" text-anchor="middle" class="t">juicefs-system</text><text x="1037" y="462" text-anchor="middle" class="s">JuiceFS RWX (CSI, FUSE)</text><text x="1037" y="474" text-anchor="middle" class="s">CNPG meta ×3 + Garage S3 ×3</text>
+<rect x="1149" y="425" width="195" height="55" rx="8" class="b" stroke="#c2410c"/><text x="1246" y="445" text-anchor="middle" class="t">claude-system</text><text x="1246" y="462" text-anchor="middle" class="s">cockpit · volumes · jobs</text><text x="1246" y="474" text-anchor="middle" class="s">urlshare · elevate · usage</text>
+<rect x="725" y="492" width="200" height="55" rx="8" class="b" stroke="#c2410c"/><text x="825" y="512" text-anchor="middle" class="t">harper-pad</text><text x="825" y="529" text-anchor="middle" class="s">sync + admin + CNPG</text><text x="825" y="541" text-anchor="middle" class="s">exposed via Traefik</text>
+<rect x="937" y="492" width="200" height="55" rx="8" class="b" stroke="#c2410c"/><text x="1037" y="512" text-anchor="middle" class="t">adguard</text><text x="1037" y="529" text-anchor="middle" class="s">DNS .253 (53/853/443)</text>
+<rect x="1149" y="492" width="195" height="55" rx="8" class="b" stroke="#c2410c"/><text x="1246" y="512" text-anchor="middle" class="t">shelly-mqtt</text><text x="1246" y="529" text-anchor="middle" class="s">Mosquitto + ACL</text>
+<rect x="725" y="559" width="619" height="48" rx="8" class="b" stroke="#c2410c"/><text x="1034" y="579" text-anchor="middle" class="t">VirtualMachines (KubeVirt): claude-vm (SSH .246) · homeserver-vm (SSH .247)</text><text x="1034" y="596" text-anchor="middle" class="s">egress open to any destination, per-VM network policy</text>
+</g>
+
+<!-- Storage -->
+<rect x="40" y="640" width="1320" height="150" rx="10" fill="#faf5ff" stroke="#7e22ce" stroke-width="1.8"/>
+<text x="55" y="662" class="h">Storage tiers</text>
+<rect x="55" y="675" width="260" height="55" rx="8" class="b" stroke="#7e22ce"/><text x="185" y="695" text-anchor="middle" class="t">vg-fast (NVMe, all 4 nodes)</text><text x="185" y="712" text-anchor="middle" class="s">StorageClass lvm-fast (default)</text>
+<rect x="55" y="738" width="260" height="42" rx="8" class="b" stroke="#7e22ce"/><text x="185" y="756" text-anchor="middle" class="t">vg-bulk (SATA / USB, 3 nodes)</text><text x="185" y="772" text-anchor="middle" class="s">StorageClass lvm-bulk</text>
+<text x="335" y="694" class="s">RWO, node-local, no redundancy:</text><text x="335" y="710" class="s">databases, Prometheus, runner scratch,</text><text x="335" y="726" class="s">garage-system (renovate, urlshare, fileserver</text><text x="335" y="742" class="s">buckets) and registry Garage (zot images)</text>
+<rect x="640" y="675" width="220" height="55" rx="8" class="b" stroke="#7e22ce"/><text x="750" y="695" text-anchor="middle" class="t">JuiceFS metadata</text><text x="750" y="712" text-anchor="middle" class="s">PostgreSQL ×3 on lvm-fast</text>
+<rect x="640" y="738" width="220" height="42" rx="8" class="b" stroke="#7e22ce"/><text x="750" y="756" text-anchor="middle" class="t">JuiceFS Garage ×3</text><text x="750" y="772" text-anchor="middle" class="s">data on lvm-bulk 60 Gi, rf=3</text>
+<rect x="940" y="675" width="400" height="105" rx="8" class="b" stroke="#7e22ce"/><text x="1140" y="698" text-anchor="middle" class="t">StorageClass juicefs (RWX)</text><text x="1140" y="716" text-anchor="middle" class="s">mount pod per node (FUSE), block cache /var/jfsCache 5 Gi</text><text x="1140" y="734" text-anchor="middle" class="s">dnf-cache, cross-run-cache, gha-cache data</text><text x="1140" y="752" text-anchor="middle" class="s">consumed by ARC runners + gha-cache</text>
+<line x1="860" y1="702" x2="938" y2="712" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<line x1="860" y1="759" x2="938" y2="745" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+
+<!-- Image pull path -->
+<rect x="40" y="805" width="1320" height="150" rx="10" fill="#f0f9ff" stroke="#0369a1" stroke-width="1.8"/>
+<text x="55" y="827" class="h">Traffic paths</text>
+<text x="55" y="852" class="t"><tspan font-weight="700" fill="#15803d">Internet in:</tspan> Cloudflare (Access) ⇢ outbound tunnel from cloudflared sidecar ⇢ Traefik :8000 ⇢ IngressRoutes: dtrack, harper-sync, flux-hook (no inbound ports opened)</text>
+<text x="55" y="876" class="t"><tspan font-weight="700" fill="#15803d">LAN in:</tspan> MetalLB L2 pool 192.168.1.221–254 → zot .240 · MQTT .241 · DT API .242 · Prometheus .243 · urlshare .245 · SSH .246/.247 · AdGuard .253</text>
+<text x="55" y="900" class="t"><tspan font-weight="700" fill="#15803d">Image pulls:</tspan> kubelet → containerd → Spegel (other nodes) → zot .240 (caches) → upstream registries (ghcr, quay, docker.io…)</text>
+<text x="55" y="924" class="t"><tspan font-weight="700" fill="#15803d">GitOps:</tspan> PR merged to main → publish-manifests pushes a cosign-signed OCI artifact → flux-hook webhook (10 min poll) → Flux verifies, SOPS decrypts, applies</text>
+<text x="55" y="944" class="s">Egress is a Cilium allowlist per namespace (toFQDNs); VMs and a few pods are exempt. Secrets: SOPS in Git + generated ones in secret-store via External Secrets.</text>
+
+<!-- arrows -->
+<line x1="270" y1="125" x2="298" y2="125" stroke="#15803d" stroke-width="2.5" marker-end="url(#g)"/>
+<line x1="550" y1="200" x2="550" y2="223" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="565" y="217" class="s">reconciles infra, then apps</text>
+</svg>
