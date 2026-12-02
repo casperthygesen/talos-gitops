@@ -26,18 +26,21 @@ env:
   DRY_RUN: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # check: the manifests, the list and the Talos version; sync: what goes into the copies. A schedule or manual run does both.
+  # check: the list, the Talos version and the images the manifests pin; sync: what goes into the copies. A schedule or manual run does both.
+  # A change under k8s/ only matters when it adds or re-tags an image (scripts/ci/extract-images.py, as the scan workflow reads them).
   changes:
     runs-on: ubuntu-slim
-    timeout-minutes: 3
+    timeout-minutes: 5
+    env:
+      PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
     outputs:
-      check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.check.outputs.any_modified == 'true' }}
+      check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.check.outputs.any_modified == 'true' || (steps.images.outputs.count || '0') != '0' }}
       sync: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.sync.outputs.any_modified == 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: 0 # the old manifests are read from the base commit
           persist-credentials: false
       - name: Files the check reads
         id: check
@@ -45,8 +48,6 @@ jobs:
         uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         with:
           files: |
-            k8s/**
-            images/**
             mirrored-images.yaml
             talos.env
             mise.toml
@@ -61,6 +62,36 @@ jobs:
             mirrored-images.yaml
             scripts/ci/mirrored-images.py
             .github/workflows/mirror-images.yaml
+      - name: Get changed k8s YAML files
+        id: k8s_changed
+        if: github.event_name == 'pull_request'
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+        with:
+          files: |
+            k8s/**/*.{yaml,yml}
+          files_ignore: |
+            k8s/**/policies/tests/**
+          separator: "\n"
+          safe_output: false
+      - name: Install PyYAML
+        if: steps.k8s_changed.outputs.any_changed == 'true'
+        run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
+      - name: Extract changed images
+        id: images
+        if: steps.k8s_changed.outputs.any_changed == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CHANGED_FILES: ${{ steps.k8s_changed.outputs.all_changed_files }}
+        run: |
+          : > old.yaml
+          while IFS= read -r file; do
+            [ -f "${file}" ] || continue
+            git show "${BASE_SHA}:${file}" > old.yaml 2> /dev/null || : > old.yaml
+            python scripts/ci/extract-images.py old.yaml "${file}"
+          done <<< "${CHANGED_FILES}" > tuples.json
+          count="$(jq -s 'add // [] | length' tuples.json)"
+          echo "${count} changed images"
+          echo "count=${count}" >> "${GITHUB_OUTPUT}"
 
   check:
     needs: changes
