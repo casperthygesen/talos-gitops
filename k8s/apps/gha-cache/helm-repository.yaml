@@ -9,5 +9,5 @@ spec:
   interval: 12h
   url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/falcondev-oss/charts/github-actions-cache-server
   ref:
-    tag: "2.0.2"
-    digest: "sha256:49e7311215496077f213de29d40aa20121e966a9b91edddcd187ced90010fc34"
+    tag: "2.0.3"
+    digest: "sha256:f9fde854600d838ccceb33ed76481f6c8c84fa5fe2391192dff7767fad9cb2b8"
