@@ -1,7 +1,7 @@
 # Flux webhook (reconcile on push)
 
 ```
-GitHub push webhook -> Cloudflare -> tunnel -> cloudflared + Traefik -> notification-controller (webhook-receiver) -> GitRepository flux-system
+GitHub package webhook -> Cloudflare -> tunnel -> cloudflared + Traefik -> notification-controller (webhook-receiver) -> OCIRepository flux-system
 ```
 
 Without it, Flux polls the repository on the FluxInstance interval (`sync.interval`, 1h; the default is 1m). With it, a push triggers a fetch at once and the
@@ -26,7 +26,7 @@ Kustomizations apply the new revision right away. The poll stays as the fallback
    - Payload URL: `https://flux-hook.portableinfo.cloud` + the path from step 3
    - Content type: `application/json`
    - Secret: the token from step 1
-   - Events: just the `push` event
+   - Events: just the `Package` event (under "Let me select individual events"), sent when the publish-manifests workflow pushes the artifact
 
    GitHub sends a `ping` on creation. A green tick under Recent Deliveries means it works.
 
@@ -36,5 +36,5 @@ If the token changes, the path changes: read it again and update both the secret
 
 ```sh
 kubectl -n flux-system get receiver github-receiver   # READY True
-kubectl -n flux-system get gitrepository flux-system  # the revision follows a push at once
+kubectl -n flux-system get ocirepository flux-system  # the revision follows a published artifact at once
 ```

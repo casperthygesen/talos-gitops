@@ -24,6 +24,6 @@ cannot mount bpffs in a rootless user namespace. The e2e uses Docker.
 - Flux does not read Git here. `up.sh` starts a `registry:3.1.2` container (`kind-registry`), `scripts/kind/push.sh` pushes the `k8s/`
   directory of the working tree to it as an OCI artifact (`flux push artifact`), and the FluxInstance syncs that artifact every
   minute. Only the `main` workflow publishes an artifact to ghcr.io. Needs the `flux` CLI (`mise install`).
-- The Receiver of `k8s/infra/flux-system` targets the `GitRepository`, which the kind cluster does not have, so it stays idle.
+- The Receiver of `k8s/infra/flux-system` is never called (nothing publishes a package to the local registry), so Flux polls every minute.
 - One node, so no HA behaviour and no node drains. The cluster is disposable.
 - A PVC that names `lvm-fast` or `lvm-bulk` stays Pending: OpenEBS is suspended and kind has no such StorageClass.

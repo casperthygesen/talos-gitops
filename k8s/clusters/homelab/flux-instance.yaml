@@ -83,8 +83,10 @@ spec:
                       name: portableinfo-ca-bundle
                       optional: true
   sync:
-    kind: GitRepository
-    url: "https://github.com/casperthygesen/talos-gitops"
-    ref: "refs/heads/main"
+    # The manifests artifact that .github/workflows/publish-manifests.yaml pushes from main (flux push artifact, signed with cosign).
+    # Flux does not read Git: a change reaches the cluster after that workflow has published it.
+    kind: OCIRepository
+    url: "oci://ghcr.io/casperthygesen/manifests/talos-gitops"
+    ref: "latest"
     path: "k8s/clusters/homelab"
-    interval: 1h # fallback poll; the webhook receiver (k8s/infra/flux-system) triggers a fetch on push
+    interval: 10m # fallback poll; the webhook receiver (k8s/infra/flux-system) triggers a pull when the package is published

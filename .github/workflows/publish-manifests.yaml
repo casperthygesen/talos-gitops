@@ -1,7 +1,7 @@
 name: Publish manifests
 
 # The k8s/ directory as an OCI artifact in ghcr.io, only from main. Pull requests and kind clusters use a local registry
-# (docs/kind.md) and never publish. Nothing syncs from this artifact yet: the homelab cluster still reads Git.
+# (docs/kind.md) and never publish. The homelab cluster syncs from it (k8s/clusters/homelab/flux-instance.yaml).
 on:
   push:
     branches: [main]

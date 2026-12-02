@@ -14,6 +14,6 @@ spec:
   dependsOn:
     - name: gitops-infra-kyverno
   sourceRef:
-    kind: GitRepository
+    kind: OCIRepository
     name: flux-system
   path: ../../k8s/infra/image-policies

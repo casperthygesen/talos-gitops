@@ -17,7 +17,7 @@ spec:
     - name: gitops-infra-flux-system
     - name: gitops-infra-dependency-track-system
   sourceRef:
-    kind: GitRepository
+    kind: OCIRepository
     name: flux-system
   path: ../../k8s/infra/post-workloads
   postBuild:

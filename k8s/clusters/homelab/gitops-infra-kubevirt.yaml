@@ -18,7 +18,7 @@ spec:
     - name: gitops-infra-controllers
     - name: gitops-infra-image-policies
   sourceRef:
-    kind: GitRepository
+    kind: OCIRepository
     name: flux-system
   path: ../../k8s/infra/kubevirt
   postBuild:

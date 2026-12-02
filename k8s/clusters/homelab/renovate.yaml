@@ -20,7 +20,7 @@ spec:
   dependsOn:
     - name: app-controllers
   sourceRef:
-    kind: GitRepository
+    kind: OCIRepository
     name: flux-system
   path: ../../k8s/apps/renovate
   postBuild:
