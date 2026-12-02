@@ -25,7 +25,6 @@ jobs:
     permissions:
       contents: read
       packages: write
-      id-token: write # keyless cosign signing
     env:
       OCI_REPO: oci://ghcr.io/${{ github.repository_owner }}/manifests/${{ github.event.repository.name }}
     steps:
@@ -59,7 +58,6 @@ jobs:
             --source="$(git config --get remote.origin.url)" \
             --revision="$(git branch --show-current)@sha1:$(git rev-parse HEAD)" \
             --output=json | jq -r '.repository + "@" + .digest')"
-          cosign sign --yes "${digest_url}"
           echo "image=${digest_url%@*}" >> "${GITHUB_OUTPUT}"
           echo "digest=${digest_url#*@}" >> "${GITHUB_OUTPUT}"
       - name: Sign with the cosign key
