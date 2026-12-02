@@ -2,6 +2,11 @@ name: End-to-end test (kind)
 
 on:
   workflow_dispatch:
+    inputs:
+      hosted_runners:
+        description: Run on a GitHub-hosted runner instead of the dedicated scale set
+        type: boolean
+        default: false
   pull_request:
     # closed only cancels the in-flight run (concurrency group); the job is skipped
     types: [opened, synchronize, reopened, closed]
@@ -49,7 +54,7 @@ jobs:
     needs: changes
     # the dedicated ARC scale set (k8s/apps/arc-runner), or a GitHub-hosted runner when HOSTED_RUNNERS is true; the steps use the
     # in-cluster zot and cache only on the former (runner.environment)
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || 'arc-e2e-talos-gitops' }}
+    runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || 'arc-e2e-talos-gitops' }}
     if: needs.changes.outputs.relevant == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 20
     steps:
@@ -123,7 +128,9 @@ jobs:
         if: failure()
         run: |
           docker ps -a || true
+          kubectl get helmrelease -A || true
+          kubectl -n kube-system describe helmrelease cilium | tail -40 || true
           kubectl -n kube-system logs ds/cilium --all-containers --tail=30 || true
           kubectl -n flux-system logs deploy/flux-operator --tail=40 --previous || true
-          kubectl get events -A --types=Warning --sort-by=.lastTimestamp | tail -50
+          kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp | tail -50
           flux get all --all-namespaces
