@@ -62,7 +62,7 @@ spec:
           value: postgres
         - name: DB_POSTGRES_URL
           value: postgres://gha_cache@gha-cache-db-rw:5432/gha_cache?sslmode=verify-full&sslrootcert=/db-tls/ca.crt&sslcert=/db-tls/tls.crt&sslkey=/db-tls/tls.key
-        image: ghcr.io/falcondev-oss/github-actions-cache-server:10.0.2@sha256:177adabc4586adab0ab65cbb889bd87483bd3c6b4cb5209e4c52990405a865fd
+        image: ghcr.io/falcondev-oss/github-actions-cache-server:10.0.3@sha256:b1707aa64c9c1e4b69b49222eab9088f2fadfb51c57153787efb6b533c734cbb
         imagePullPolicy: IfNotPresent
         livenessProbe:
           httpGet:
