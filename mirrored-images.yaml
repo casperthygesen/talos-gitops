@@ -100,8 +100,6 @@ mirror.gcr.io:
     library/busybox:
       # renovate: datasource=docker depName=mirror.gcr.io/library/busybox
       - "1.38"
-      # renovate: datasource=docker depName=mirror.gcr.io/library/busybox
-      - "1.38-musl"
     library/docker:
       # renovate: datasource=docker depName=mirror.gcr.io/library/docker
       - "29.10.1-dind"
