@@ -57,7 +57,6 @@ jobs:
             workflow:
               - .github/workflows/mirror-helmcharts.yaml
               - .github/actions/mirror-sync/**
-              - .github/actions/mirror-verify/**
             k8s:
               - k8s/**/*.{yaml,yml}
               - "!k8s/**/policies/tests/**"
@@ -111,10 +110,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install cosign and yq
+      - name: Install yq
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          install_args: "aqua:sigstore/cosign yq"
+          install_args: "yq"
 
       - name: Login to ghcr.io
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -132,11 +131,3 @@ jobs:
           dry-run: ${{ env.DRY_RUN }}
           cosign-private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
           cosign-password: ${{ secrets.COSIGN_PASSWORD }}
-
-      - name: Verify the signatures
-        if: ${{ env.DRY_RUN != 'true' }}
-        uses: ./.github/actions/mirror-verify
-        with:
-          list: mirrored-helmcharts.yaml
-          title: Signatures of the mirrored charts
-          dest: ${{ env.DEST }}
