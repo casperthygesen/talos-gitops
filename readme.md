@@ -87,3 +87,4 @@ bash scripts/ci/check-secrets-encrypted.sh
 - Rotate credentials with `sops edit` and update the corresponding external service as needed.
 - To rotate the age key, update `.sops.yaml`, re-encrypt all SOPS files and update `flux-system/sops-age` before removing the old key.
 - Use `kubectl --kubeconfig ./kubeconfig.yaml` and `talosctl --talosconfig ./talosconfig.yaml` for cluster diagnostics.
+
