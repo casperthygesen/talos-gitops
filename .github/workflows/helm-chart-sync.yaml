@@ -46,7 +46,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.relevant == 'true'
     environment: dev
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LIGHT || 'arc-light-talos-gitops' }}
     permissions:
       contents: read
       packages: write

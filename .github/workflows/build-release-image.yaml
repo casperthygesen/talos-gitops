@@ -41,7 +41,7 @@ env:
 jobs:
   build:
     name: Build and publish (${{ inputs.name }})
-    runs-on: ${{ !inputs.hosted_runners && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ${{ !inputs.hosted_runners && (vars.RUNNER_SCAN || 'arc-scan-talos-gitops') || 'ubuntu-latest' }}
     timeout-minutes: 30
     outputs:
       digest: ${{ steps.build-push.outputs.digest }}
@@ -250,7 +250,7 @@ jobs:
   scan:
     name: Scan ${{ inputs.name }}
     needs: [build, trivy-db]
-    runs-on: ubuntu-latest
+    runs-on: ${{ !inputs.hosted_runners && (vars.RUNNER_LIGHT || 'arc-light-talos-gitops') || 'ubuntu-latest' }}
     timeout-minutes: 45 # zot's first sync of a large new image takes about 25 minutes
     env:
       TRIVY_SKIP_DB_UPDATE: true
