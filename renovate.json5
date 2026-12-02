@@ -172,7 +172,6 @@
       ]
     },
     {
-      "description": "Pin GitHub Action digests; the version regex below is for actions only. Without matchManagers this rule applied to every dependency and made Renovate reject tags such as 1.37.2-20261126.3.",
       "matchManagers": ["github-actions"],
       "extends": [
         "helpers:pinGitHubActionDigests"
