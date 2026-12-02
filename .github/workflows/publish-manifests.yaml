@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   publish:
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-24.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
     timeout-minutes: 10
     if: github.ref == 'refs/heads/main'
     permissions:

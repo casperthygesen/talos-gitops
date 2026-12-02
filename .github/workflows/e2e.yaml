@@ -22,7 +22,7 @@ concurrency:
 jobs:
   changes:
     # the PR diff is cumulative: a later push touching nothing relevant still runs the earlier changes
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-24.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
     timeout-minutes: 3
     if: github.event_name != 'pull_request' || github.event.action != 'closed'
     outputs:
@@ -49,7 +49,7 @@ jobs:
     needs: changes
     # ubuntu-22.04 is carried by the ARC scale set arc-e2e-talos-gitops (k8s/apps/arc-runner) and by GitHub-hosted runners;
     # the steps use the in-cluster zot and cache only on the former (runner.environment)
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-24.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-e2e-talos-gitops' || 'ubuntu-22.04' }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-e2e-talos-gitops' || 'ubuntu-22.04' }}
     if: needs.changes.outputs.relevant == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 20
     steps:
