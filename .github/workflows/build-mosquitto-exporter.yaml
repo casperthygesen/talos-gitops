@@ -44,6 +44,7 @@ jobs:
       attestations: write # store the provenance attestation
       pull-requests: write # the scan comment on pull requests
     uses: ./.github/workflows/build-release-image.yaml
+    secrets: inherit
     with:
       hosted_runners: ${{ inputs.hosted_runners == true }}
       name: mosquitto-exporter
