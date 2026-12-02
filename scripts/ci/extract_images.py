@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prints the container images that one manifest adds or re-tags compared with its old version.
 
-Usage: extract-images.py <old-file> <new-file>
+Usage: extract_images.py <old-file> <new-file>
 
 Both files are read as Kubernetes YAML; the old one may be empty (a new file). An image of the new file that
 the old file lacks is reported with `oldref`, the image of the same repository it replaced ("" if none).

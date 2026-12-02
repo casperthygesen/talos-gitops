@@ -124,7 +124,7 @@ jobs:
               continue
             fi
             git show "${BASE_SHA}:${file}" > old.yaml 2> /dev/null || : > old.yaml
-            python scripts/ci/extract-images.py old.yaml "${file}"
+            python scripts/ci/extract_images.py old.yaml "${file}"
           done <<< "${CHANGED_FILES}" > tuples.json
       - name: Build the k8s scan matrix
         id: k8s

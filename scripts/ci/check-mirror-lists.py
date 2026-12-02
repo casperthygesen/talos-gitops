@@ -1,33 +1,25 @@
 #!/usr/bin/env python3
 """Fail if an image or Helm chart that k8s/ uses is not in its mirror list.
 
-  check-mirror-lists.py images   the references in the manifests under k8s/ (scripts/ci/extract-images.py) and the output of
+  check-mirror-lists.py images   the references in the manifests under k8s/ (scripts/ci/extract_images.py) and the output of
                                  `talosctl images k8s-bundle --k8s-version=$KUBERNETES_VERSION` (talos.env), against mirrored-images.yaml
   check-mirror-lists.py charts   the url and ref.tag of every OCIRepository under k8s/, against mirrored-helmcharts.yaml
 
 Needs PyYAML (and talosctl for the images).
 """
-import importlib.util
 import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
+import extract_images as extract
 import yaml
 
 OWN = "ghcr.io/casperthygesen/"
 
 
-def extract_images():
-    spec = importlib.util.spec_from_file_location("extract_images", Path(__file__).with_name("extract-images.py"))
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def manifest_images() -> set[str]:
-    extract = extract_images()
     refs: set[str] = set()
     for path in Path("k8s").rglob("*.y*ml"):
         if path.name == "helm-default-values.yaml":  # a chart's documented defaults, never deployed
@@ -38,7 +30,6 @@ def manifest_images() -> set[str]:
 
 def manifest_charts() -> set[str]:
     """host/path:tag of the chart of every OCIRepository (the ${VAR:=default} registry resolves to its default)."""
-    extract = extract_images()
     charts: set[str] = set()
     for path in Path("k8s").rglob("*.y*ml"):
         for doc in yaml.load_all(path.read_text(), Loader=extract.Loader):
