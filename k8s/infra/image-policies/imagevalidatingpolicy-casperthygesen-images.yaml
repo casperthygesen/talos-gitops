@@ -51,7 +51,10 @@ spec:
       cosign:
         key:
           data: |-
-            REPLACE WITH cosign.pub
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIWPHM4EByr0zPl8bl6rzracXKc/s
+            TeRLEcc6mz3grbQFirgwMb3F/kgh0TjSZ+VCnNFKyku1/tPzv2Pq0KSlFA==
+            -----END PUBLIC KEY-----
         ctlog:
           insecureIgnoreTlog: true
     - name: harperpad
@@ -66,7 +69,10 @@ spec:
       cosign:
         key:
           data: |-
-            REPLACE WITH harper-pad cosign.pub
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIWPHM4EByr0zPl8bl6rzracXKc/s
+            TeRLEcc6mz3grbQFirgwMb3F/kgh0TjSZ+VCnNFKyku1/tPzv2Pq0KSlFA==
+            -----END PUBLIC KEY-----
         ctlog:
           insecureIgnoreTlog: true
   attestations:
