@@ -23,7 +23,7 @@ jobs:
   render-manifests:
     # a fork's token is read-only
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-24.04' || 'arc-light-talos-gitops' }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-24.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
     timeout-minutes: 30 # three 5-minute render attempts plus the setup
     env:
       REGISTRY: ghcr.io
@@ -109,6 +109,7 @@ jobs:
           cache: false
 
       - name: Pull the charts through zot
+        if: runner.environment == 'self-hosted'
         # the same ZOT_MIRROR_* as the cluster, so the OCIRepository urls resolve to the zot caches
         # no match (the variables are commented out for a bootstrap) renders from upstream
         run: grep '^ZOT_MIRROR_' k8s/clusters/homelab/cluster-vars.env >> "${GITHUB_ENV}" || [[ $? -eq 1 ]]
