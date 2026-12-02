@@ -331,7 +331,6 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      id-token: write # for signing with cosign
       packages: write # for pushing and signing the image
     env:
       PUBLISH: ${{ github.event_name != 'pull_request' }}
@@ -383,12 +382,6 @@ jobs:
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
           cache: ${{ runner.environment != 'self-hosted' }}
 
-      - name: Sign image with cosign (keyless)
-        if: ${{ env.PUBLISH == 'true' }}
-        env:
-          DIGEST: ${{ steps.build-push.outputs.digest }}
-        run: cosign sign --yes "${IMAGE}@${DIGEST}"
-
       - name: Sign with the cosign key
         if: ${{ env.PUBLISH == 'true' }}
         uses: ./.github/actions/cosign-key-sign
@@ -397,6 +390,7 @@ jobs:
           digest: ${{ steps.build-push.outputs.digest }}
           private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
           password: ${{ secrets.COSIGN_PASSWORD }}
+          required: "true"
           provenance: "false"
 
       - name: Summarize build

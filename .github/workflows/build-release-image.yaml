@@ -48,9 +48,7 @@ jobs:
       govulncheck: ${{ steps.govuln-upload.outcome == 'success' }}
     permissions:
       contents: write # create the release and its tag
-      id-token: write # sign the image and its provenance attestation (OIDC)
       packages: write # push the image to ghcr.io
-      attestations: write # store the provenance attestation
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -226,20 +224,6 @@ jobs:
           install_args: "aqua:sigstore/cosign"
           cache: ${{ runner.environment != 'self-hosted' }}
 
-      - name: Sign image with cosign (keyless)
-        if: ${{ env.PUBLISH == 'true' }}
-        env:
-          DIGEST: ${{ steps.build-push.outputs.digest }}
-        run: cosign sign --yes "${IMAGE}@${DIGEST}"
-
-      - name: Attest build provenance
-        if: ${{ env.PUBLISH == 'true' }}
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-name: ${{ env.IMAGE }}
-          subject-digest: ${{ steps.build-push.outputs.digest }}
-          push-to-registry: true
-
       - name: Sign and attest with the cosign key
         if: ${{ env.PUBLISH == 'true' }}
         uses: ./.github/actions/cosign-key-sign
@@ -248,6 +232,7 @@ jobs:
           digest: ${{ steps.build-push.outputs.digest }}
           private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
           password: ${{ secrets.COSIGN_PASSWORD }}
+          required: "true"
 
       - name: Summarize build
         if: ${{ always() }}
