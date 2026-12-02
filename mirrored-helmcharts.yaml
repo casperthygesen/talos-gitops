@@ -1,0 +1,89 @@
+---
+# The Helm charts the OCIRepositories in k8s/ read, mirrored to ghcr.io/casperthygesen/mirror/<registry>/<path> by
+# .github/workflows/mirror-images.yaml (skopeo sync, --preserve-digests, so each chart keeps the digest pinned in ref.digest).
+# Format: skopeo sync yaml, one chart version (the ref.tag of the OCIRepository) per line. The "# renovate:" comment lets Renovate bump the
+# line in the same pull request as the OCIRepository. `scripts/ci/mirrored-images.py` fails when an OCIRepository chart is missing here.
+ghcr.io:
+  images:
+    actions/actions-runner-controller-charts/gha-runner-scale-set:
+      # renovate: datasource=docker depName=ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set
+      - "0.15.1"
+    actions/actions-runner-controller-charts/gha-runner-scale-set-controller:
+      # renovate: datasource=docker depName=ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller
+      - "0.15.1"
+    aquasecurity/helm-charts/trivy-operator:
+      # renovate: datasource=docker depName=ghcr.io/aquasecurity/helm-charts/trivy-operator
+      - "0.32.1"
+    cloudnative-pg/charts/cloudnative-pg:
+      # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/charts/cloudnative-pg
+      - "0.29.2"
+    controlplaneio-fluxcd/charts/flux-operator:
+      # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/charts/flux-operator
+      - "0.64.0"
+    coredns/charts/coredns:
+      # renovate: datasource=docker depName=ghcr.io/coredns/charts/coredns
+      - "1.50.8"
+    datahub-local/garage/garage:
+      # renovate: datasource=docker depName=ghcr.io/datahub-local/garage/garage
+      - "1.1.0"
+    dependencytrack/helm-charts/dependency-track:
+      # renovate: datasource=docker depName=ghcr.io/dependencytrack/helm-charts/dependency-track
+      - "2.10.0"
+    external-secrets/charts/external-secrets:
+      # renovate: datasource=docker depName=ghcr.io/external-secrets/charts/external-secrets
+      - "2.15.0"
+    falcondev-oss/charts/github-actions-cache-server:
+      # renovate: datasource=docker depName=ghcr.io/falcondev-oss/charts/github-actions-cache-server
+      - "2.0.3"
+    kyverno/charts/kyverno:
+      # renovate: datasource=docker depName=ghcr.io/kyverno/charts/kyverno
+      - "3.10.0"
+    mogenius/helm-charts/renovate-operator:
+      # renovate: datasource=docker depName=ghcr.io/mogenius/helm-charts/renovate-operator
+      - "7.0.0"
+    openebs/charts/lvm-localpv:
+      # renovate: datasource=docker depName=ghcr.io/openebs/charts/lvm-localpv
+      - "1.10.1"
+    project-zot/helm-charts/zot:
+      # renovate: datasource=docker depName=ghcr.io/project-zot/helm-charts/zot
+      - "0.1.136"
+    prometheus-community/charts/kube-prometheus-stack:
+      # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/kube-prometheus-stack
+      - "94.4.0"
+    prometheus-community/charts/prometheus-operator-crds:
+      # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/prometheus-operator-crds
+      - "33.0.2"
+    spegel-org/helm-charts/spegel:
+      # renovate: datasource=docker depName=ghcr.io/spegel-org/helm-charts/spegel
+      - "0.8.2"
+    stakater/charts/reloader:
+      # renovate: datasource=docker depName=ghcr.io/stakater/charts/reloader
+      - "2.2.21"
+    traefik/helm/traefik:
+      # renovate: datasource=docker depName=ghcr.io/traefik/helm/traefik
+      - "43.0.0"
+    valkey-io/valkey-helm/valkey-operator:
+      # renovate: datasource=docker depName=ghcr.io/valkey-io/valkey-helm/valkey-operator
+      - "0.10.1"
+    valkey-io/valkey-helm/valkey-resources:
+      # renovate: datasource=docker depName=ghcr.io/valkey-io/valkey-helm/valkey-resources
+      - "0.7.0"
+quay.io:
+  images:
+    cilium/charts/cilium:
+      # renovate: datasource=docker depName=quay.io/cilium/charts/cilium
+      - "1.20.5"
+    jetstack/charts/cert-manager:
+      # renovate: datasource=docker depName=quay.io/jetstack/charts/cert-manager
+      - "v1.21.3"
+    jetstack/charts/trust-manager:
+      # renovate: datasource=docker depName=quay.io/jetstack/charts/trust-manager
+      - "v0.26.0"
+    metallb/chart/metallb:
+      # renovate: datasource=docker depName=quay.io/metallb/chart/metallb
+      - "0.16.2"
+registry.k8s.io:
+  images:
+    external-dns/charts/external-dns:
+      # renovate: datasource=docker depName=registry.k8s.io/external-dns/charts/external-dns
+      - "1.24.0"

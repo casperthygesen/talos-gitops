@@ -400,9 +400,10 @@
     },
     {
       "customType": "regex",
-      "description": "The tags in mirrored-images.yaml, one per line. Renovate matches them to the manifests that pin the same image by depName, so both change in one pull request",
+      "description": "The tags in mirrored-images.yaml and mirrored-helmcharts.yaml, one per line. Renovate matches them to the manifests that pin the same image by depName, so both change in one pull request",
       "managerFilePatterns": [
-        "mirrored-images.yaml"
+        "mirrored-images.yaml",
+        "mirrored-helmcharts.yaml"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+- \"(?<currentValue>[^\"]+)\""
