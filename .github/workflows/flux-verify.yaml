@@ -19,7 +19,7 @@ concurrency:
 
 env:
   # the version of k8s/clusters/homelab/flux-instance.yaml
-  FLUX_VERSION: v2.9.5 # renovate: datasource=github-releases depName=fluxcd/flux2
+  FLUX_VERSION: v2.10.1 # renovate: datasource=github-releases depName=fluxcd/flux2
   OCI_URL: oci://ghcr.io/casperthygesen/manifests/talos-gitops
 
 jobs:
