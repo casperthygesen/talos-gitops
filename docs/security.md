@@ -210,6 +210,6 @@ flowchart TB
 | A connection out to an attacker host | FQDN allowlist, except the VMs, `claude-urlshare`, `harper-pad-admin`; broad list for runners (*Network*) |
 | A writable root filesystem, root, capabilities, privileged container, node access | Only the *Exceptions* and the runners; volumes can still be writable (*Container baseline*) |
 | A service account token | Not mounted on listed pods; otherwise check the pod's ServiceAccount |
-| Reading Secrets across namespaces | `claude` cannot read Secrets; `secret-store` reads only its own namespace |
+| Reading Secrets across namespaces | `claude` cannot read Secrets; `secret-store` reads only its own namespace; `renovate-operator` reads Secrets by name only in `renovate-system` (Role, `rbac.ownNamespaceOnly`) |
 | A shell in a pod | `pods/exec` holders in *Identity and RBAC* |
 | A changed image or tag | Digest required by a native VAP; our own images also need a cosign signature (*Admission control*) |
