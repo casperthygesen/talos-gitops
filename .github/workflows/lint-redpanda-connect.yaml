@@ -41,7 +41,7 @@ jobs:
     name: Lint Connect pipelines
     needs: changes
     if: needs.changes.outputs.relevant == 'true'
-    runs-on: arc-scan-talos-gitops
+    runs-on: ${{ vars.RUNNER_SCAN || 'arc-scan-talos-gitops' }}
     timeout-minutes: 10
     steps:
       - name: Checkout
