@@ -1,9 +1,9 @@
 name: Mirror a list
 
 # Called by mirror-images.yaml and mirror-helmcharts.yaml. Lists the entries of a skopeo sync list whose tag is not in the mirror yet. Each
-# is scanned with Trivy (images only; the PR comment is the one of the scan workflow) and, when every scan ran, copied and signed in a job of
-# its own. A dry run (pull requests) does the same without writing to the mirror. force takes every entry, also the ones in the mirror, which
-# signs a copy that has no signature.
+# gets a job of its own: scan with Trivy (images only; a PR comment, and the job fails on a CRITICAL vulnerability), then copy and sign. A dry
+# run (pull requests) does the same without writing to the mirror. force takes every entry, also the ones in the mirror, which signs a copy
+# that has no signature.
 on:
   workflow_call:
     inputs:
@@ -140,38 +140,42 @@ jobs:
     if: ${{ inputs.scan && needs.pending.outputs.count != '0' }}
     uses: ./.github/workflows/update-trivy-db.yaml
 
-  # an image is accepted when its scan ran and found no CRITICAL vulnerability (after the ignores of the trivy-operator); the PR comment has the findings
-  scan:
-    name: Scan ${{ matrix.repo }}:${{ matrix.tag }}
+  # runs on the scan runner, which has skopeo and the access to zot and the Trivy databases; a pull request only checks that the source can be read
+  image:
+    name: ${{ matrix.repo }}:${{ matrix.tag }}
     needs: [pending, trivy-db]
-    if: ${{ inputs.scan && needs.pending.outputs.count != '0' }}
+    if: ${{ !cancelled() && needs.pending.outputs.count != '0' && (needs.trivy-db.result == 'success' || !inputs.scan) }}
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include: ${{ fromJson(needs.pending.outputs.matrix) }}
     env:
+      REF: ${{ startsWith(matrix.tag, 'sha256:') && format('{0}@{1}', matrix.repo, matrix.tag) || format('{0}:{1}', matrix.repo, matrix.tag) }}
       TRIVY_SKIP_DB_UPDATE: true
       TRIVY_SKIP_JAVA_DB_UPDATE: true
       TRIVY_SKIP_VERSION_CHECK: true
       TRIVY_DISABLE_TELEMETRY: true
       # as in the trivy-operator scans
       TRIVY_IGNORE_STATUS: not_affected,will_not_fix
-      REF: ${{ startsWith(matrix.tag, 'sha256:') && format('{0}@{1}', matrix.repo, matrix.tag) || format('{0}:{1}', matrix.repo, matrix.tag) }}
     permissions:
       contents: read
-      packages: read # pull ghcr.io/casperthygesen/* images
-      pull-requests: write # the PR comment
+      packages: write # pull ghcr.io/casperthygesen/* images, push the copy
+      pull-requests: write # the scan comment
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - run: mkdir out
+      - name: Create the output directory
+        if: ${{ inputs.scan }}
+        run: mkdir out
+
       - name: Trivy scan
         id: trivy
+        if: ${{ inputs.scan }}
         uses: ./.github/actions/trivy-scan
         with:
           image: ${{ env.REF }}
@@ -184,12 +188,13 @@ jobs:
 
       # a scan that could not run fails the job before any comment is written (usually transient: re-run)
       - name: Fail if the scan failed
-        if: steps.trivy.outputs.outcome == 'failure'
+        if: ${{ inputs.scan && steps.trivy.outputs.outcome == 'failure' }}
         run: |
           echo "::error::The Trivy scan failed (see the scan step above); re-run the job"
           exit 1
 
       - name: Write the comment
+        if: ${{ inputs.scan }}
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -199,6 +204,7 @@ jobs:
           mv out/new.json "out/$(tr -c 'A-Za-z0-9._\n-' '_' <<< "${REF%%@*}").trivy.json"
 
       - name: Report
+        if: ${{ inputs.scan }}
         uses: ./.github/actions/scan-report
         with:
           comment: out/comment.md
@@ -206,8 +212,9 @@ jobs:
           # the tag too: a repository can have several tags in one pull request
           header: scan-mirror ${{ matrix.repo }}:${{ matrix.tag }}
 
-      # after the report, so the comment shows what failed; the copy of every image waits for all scans
+      # after the report, so the comment shows what failed; the copy below does not run then
       - name: Fail on a critical vulnerability
+        if: ${{ inputs.scan }}
         run: |
           critical="$(jq -s '[.[].Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL")] | length' out/*.trivy.json)"
           echo "${critical} CRITICAL vulnerabilities in ${REF}"
@@ -216,23 +223,6 @@ jobs:
             exit 1
           fi
 
-  # a pull request only checks that the source can be read
-  copy:
-    name: ${{ matrix.repo }}:${{ matrix.tag }}
-    needs: [pending, scan]
-    if: ${{ !cancelled() && needs.pending.outputs.count != '0' && (needs.scan.result == 'success' || (!inputs.scan && needs.scan.result == 'skipped')) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      packages: write # push the copy to ghcr.io
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJson(needs.pending.outputs.matrix) }}
-    env:
-      REF: ${{ startsWith(matrix.tag, 'sha256:') && format('{0}@{1}', matrix.repo, matrix.tag) || format('{0}:{1}', matrix.repo, matrix.tag) }}
-    steps:
       - name: Dry run
         if: ${{ inputs.dry-run }}
         run: |
