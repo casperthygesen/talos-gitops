@@ -95,3 +95,8 @@ credentials are never printed or copied.
 - When something cannot be done with your permissions, say which permission is missing and the narrowest rule that would
   grant it, rather than working around it.
 - Be explicit about what you verified and what you did not.
+- Docs, code comments and config descriptions describe the current state only. No change tracking, history or other
+  ephemeral content ("added X", "now does Y", "previously Z", dates, run numbers, incident narratives). That context
+  belongs in the PR description or commit message, and only when it matters to a reviewer.
+- Don't document what the code already says. Comment only the non-obvious why (a constraint, a trap, a surprising
+  choice) that can't be read from the code.
