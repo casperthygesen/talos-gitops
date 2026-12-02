@@ -8,6 +8,8 @@ Detail lives in the other docs: machines in `docs/hardware.md`, storage in `docs
 
 ![Cluster architecture](architecture.svg)
 
+Both VMs (`k8s/virtualmachines/`) are bootc images. `claude-vm` filters its own egress through a gateway inside the VM (nftables by UID, dnsmasq and iron-proxy; see the `homeserver-bootc` docs). `homeserver-vm` is managed by hand over SSH and has no gateway.
+
 Three nodes are control plane and `talos-2jc-qux` is the worker. The control planes have no taints, so every node schedules workloads. `patches/13-lb-node-labels.yaml` removes the label that keeps MetalLB speakers off control-plane nodes. `topology.homelab/rack` labels (`patches/19-22`) are the topology key for spreading replicas.
 
 ## How a change reaches the cluster
