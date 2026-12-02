@@ -3,6 +3,8 @@
 # Renovate's mise manager keeps the versions current.
 [tools]
 node = "26.14.0"
-"npm:renovate" = "45.4.0"
+# @yarnpkg/libzip 3.2.2 (a dependency of renovate) was published by its maintainer (arcanis) by hand, without the provenance of
+# 3.2.0 and 3.2.1 (yarnbot); aube's trust policy rejects that. Exempts that one version only.
+"npm:renovate" = { version = "45.4.0", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }
 go = "1.27.4"
 "go:golang.org/x/vuln/cmd/govulncheck" = "1.10.0"
