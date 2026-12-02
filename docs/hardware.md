@@ -14,6 +14,8 @@ Kubernetes capacity last captured 2026-11-24. Installed RAM is the physical capa
 
 The rack is also a node label, `topology.homelab/rack: rack-N`, set by `patches/19-rack-11a.yaml`, `20-rack-vt2.yaml`, `21-rack-tba.yaml` and `22-rack-2jc.yaml` (one per node, like the LVM patches). Use it as `topologyKey` in pod anti-affinity or `topologySpreadConstraints`. Apply the patches to the matching machines in Omni; nothing is labelled in the cluster until then.
 
+`talos-2jc-qux` (chainguard) is the worker; the other three are control-plane nodes. The control planes have no taints, so all four run workloads.
+
 Tick the last column once the label is on the machine. What to write on it: node name, IP and short disk summary, for example `talos-2jc-qux / .173 / NVMe + SATA`.
 
 Chainguard (`talos-2jc-qux`) and nosticker (`talos-tba-msi`) are both Lenovo ThinkCentre M900x machines. Chainguard has 32 GB installed and nosticker has 16 GB. Omni lists Chainguard’s two drive capacities and device paths. Its NIC MAC, drive models, and serial numbers are still unrecorded.

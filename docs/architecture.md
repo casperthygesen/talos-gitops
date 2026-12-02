@@ -8,7 +8,7 @@ Detail lives in the other docs: machines in `docs/hardware.md`, storage in `docs
 
 ![Cluster architecture](architecture.svg)
 
-Three nodes are control plane and one is a worker. The control planes have no taints, so every node schedules workloads. `patches/13-lb-node-labels.yaml` removes the label that keeps MetalLB speakers off control-plane nodes. `topology.homelab/rack` labels (`patches/19-22`) are the topology key for spreading replicas.
+Three nodes are control plane and `talos-2jc-qux` is the worker. The control planes have no taints, so every node schedules workloads. `patches/13-lb-node-labels.yaml` removes the label that keeps MetalLB speakers off control-plane nodes. `topology.homelab/rack` labels (`patches/19-22`) are the topology key for spreading replicas.
 
 ## How a change reaches the cluster
 
