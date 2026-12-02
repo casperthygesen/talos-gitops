@@ -22,9 +22,9 @@ ghcr.io:
       - "1.30.2"
     cloudnative-pg/postgresql:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
-      - "17.12-202611300810-minimal-trixie"
+      - "19.0-202611300810-minimal-trixie"
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
-      - "18.7-202611300810-minimal-trixie"
+      - "19.0-202611300810-minimal-trixie"
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
       - "19.0-202611300810-minimal-trixie"
     controlplaneio-fluxcd/flux-operator:
