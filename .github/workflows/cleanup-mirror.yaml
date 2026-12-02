@@ -58,7 +58,7 @@ jobs:
         with:
           token: ${{ secrets.GHCR_CLEANUP_TOKEN }}
           owner: ${{ github.repository_owner }}
-          packages: "mirror/*"
+          packages: "mirror/**"
           expand-packages: true
           keep-n-tagged: 5
           exclude-tags: ${{ steps.tags.outputs.tags }}
