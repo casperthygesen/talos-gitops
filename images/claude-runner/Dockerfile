@@ -88,7 +88,7 @@ RUN base="https://github.com/google/go-containerregistry/releases/download/v${CR
 RUN base="https://github.com/sigstore/cosign/releases/download/v${COSIGN_VERSION}" \
  && cd /tmp \
  && curl -fsSL "${base}/cosign-linux-amd64" -o cosign-linux-amd64 \
- && curl -fsSL "${base}/cosign_checksums.txt" | grep -F "  cosign-linux-amd64" | sha256sum -c - \
+ && curl -fsSL "${base}/cosign_checksums.txt" | grep -E "  cosign-linux-amd64$" | sha256sum -c - \
  && install -m 0755 cosign-linux-amd64 /usr/local/bin/cosign \
  && rm -f cosign-linux-amd64
 
