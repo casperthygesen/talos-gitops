@@ -29,7 +29,7 @@ jobs:
   # check: the list and the OCIRepositories in k8s/ (a change there only counts when a changed file holds an OCIRepository);
   # sync: a pull request dry-runs the copy when the list or the workflow change; main copies only when the list changes. A schedule or manual run does both.
   changes:
-    runs-on: ubuntu-slim
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-slim' }}
     timeout-minutes: 5
     outputs:
       check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.check_any_modified == 'true' || (steps.charts.outputs.count || '0') != '0' }}
@@ -73,7 +73,7 @@ jobs:
   check:
     needs: changes
     if: needs.changes.outputs.check == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
     timeout-minutes: 10
     env:
       PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
@@ -86,6 +86,8 @@ jobs:
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           install_args: "flux2"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
       - name: Install PyYAML
         run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
       # the registry of an OCIRepository url is ${ZOT_MIRROR_*:=default}: resolve the variables to their defaults, as the CI and Renovate see them
