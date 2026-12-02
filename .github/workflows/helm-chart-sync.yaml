@@ -23,7 +23,7 @@ env:
 
 jobs:
   changes:
-    runs-on: ubuntu-slim
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-24.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-slim' }}
     timeout-minutes: 3
     outputs:
       relevant: ${{ steps.changed.outputs.any_modified == 'true' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
@@ -46,7 +46,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.relevant == 'true'
     environment: dev
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-24.04' || 'ubuntu-latest' }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-24.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-latest' }}
     permissions:
       contents: read
       packages: write

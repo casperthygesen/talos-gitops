@@ -2,15 +2,18 @@
 
 Jobs of this repository run on the ARC scale sets in `arc-runners-system` or on GitHub-hosted runners. A scale set is selected by its name, so cluster jobs select them by name; only the light set also carries the shared labels `ubuntu-latest` and `ubuntu-slim`.
 
-| Role | Where it runs |
-|---|---|
-| Jobs without cluster dependencies (image checks, chart sync, `scan-debug`) and trivial jobs (`pr-title`, `renovate`, `validate`) | either pool: label `ubuntu-latest` or `ubuntu-slim`, carried by both GitHub-hosted runners and `arc-light-talos-gitops` |
-| Jobs that use the in-cluster zot (render, release image build, Trivy DB update) | `arc-light-talos-gitops` |
-| Trivy scans, govulncheck, image builds (privileged, dind sidecar) | `arc-scan-talos-gitops` |
-| kind e2e (privileged, dind sidecar) | `arc-e2e-talos-gitops` |
+The repository variable `HOSTED_RUNNERS` selects the pool:
 
-- The repository variable `HOSTED_RUNNERS` is a boolean. Set it to `true` to move every cluster job to GitHub-hosted runners (`ubuntu-latest`) and the either-pool jobs to `ubuntu-24.04`, which only GitHub hosts. Delete it or set it to `false` to go back. Use it while the cluster is unavailable.
-- Reusable workflows that take `hosted_runners` run on `ubuntu-latest` when it is true.
+| `HOSTED_RUNNERS` | Shared jobs | Cluster-bound jobs |
+|---|---|---|
+| unset or `both` | `ubuntu-latest` or `ubuntu-slim`: GitHub-hosted or `arc-light-talos-gitops`, whichever GitHub assigns | the cluster scale set |
+| `true` | `ubuntu-24.04` (GitHub-hosted only) | `ubuntu-24.04` |
+| `false` | `arc-light-talos-gitops` (cluster only) | the cluster scale set |
+
+- Shared jobs are the ones a light runner can run: `validate`, `pr-title`, `renovate`, the `changes` and lint jobs, `images` scans, chart sync, `scan-debug`, `publish-manifests`, `update-kubevirt-operators`, `build-patched-images/plan`.
+- Cluster-bound jobs need more than a light runner has: `arc-light-talos-gitops` for the jobs that use the in-cluster zot (render, release image scan, Trivy DB update), `arc-scan-talos-gitops` for builds and scans (privileged, dind sidecar). Reusable workflows that take `hosted_runners` treat it as `HOSTED_RUNNERS=true`.
+- `arc-e2e-talos-gitops` (kind e2e) always runs on the cluster.
+- `ubuntu-slim` jobs run on `ubuntu-24.04` when `HOSTED_RUNNERS=true`, because `ubuntu-slim` is also carried by the light set.
 - Fork PRs are disabled for the repository, so the jobs have no fork guard.
 - The `arc-*` labels are listed in `.github/actionlint.yaml`.
 - Sizes and volumes: `docs/storage.md`. Privileges: `docs/security.md`.
