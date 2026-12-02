@@ -1,0 +1,67 @@
+name: Image policy test
+
+# The casperthygesen-images policy in Kyverno (the cluster's chart) must admit an image that only the cosign key vouches for, and
+# refuse an image that does not exist. The keyless attestor is made unmatchable, so a pass proves the key path (signature and provenance).
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - k8s/infra/image-policies/imagevalidatingpolicy-casperthygesen-images.yaml
+      - cosign.pub
+      - .github/workflows/image-policy-test.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  KYVERNO_CHART: 3.10.0 # the chart in k8s/infra/kyverno
+  POLICY: k8s/infra/image-policies/imagevalidatingpolicy-casperthygesen-images.yaml
+  IMAGE: ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter@sha256:8fe891aaf246aa5528e2ca8d4ce7568cfd168246b5ca8a6def12aebaee6e1c0b
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install tools
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: "kind kubectl helm yq"
+
+      - name: Start Kyverno
+        run: |
+          kind create cluster --wait 2m
+          helm install kyverno oci://ghcr.io/kyverno/charts/kyverno --version "${KYVERNO_CHART}" -n kyverno --create-namespace \
+            --set crds.migration.enabled=false --set backgroundController.enabled=false \
+            --set cleanupController.enabled=false --set reportsController.enabled=false --wait --timeout 4m
+
+      - name: Apply the policy with the keyless identity disabled
+        run: |
+          # Deny, so that a failed verification refuses the pod; the keyless attestor can no longer match
+          yq '.spec.validationActions = ["Deny"]
+            | (.spec.attestors[] | select(.name == "github" or .name == "harperpad") | .cosign.keyless.identities[0]) |= (del(.subject) | del(.subjectRegExp) | .subject = "https://example.invalid/never")' \
+            "${POLICY}" | kubectl apply -f -
+
+      - name: Admit the key-signed image and refuse a missing one
+        run: |
+          admit() { kubectl run "$1" --image="$2" --dry-run=server -o name 2>&1; }
+          for _ in $(seq 1 30); do
+            out="$(admit signed "${IMAGE}")" && break
+            sleep 6
+          done
+          echo "${out}"
+          [[ "${out}" == pod/signed ]] || { echo "::error::the key-signed image was not admitted"; exit 1; }
+          if out="$(admit missing "ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter@sha256:$(printf '0%.0s' {1..64})")"; then
+            echo "${out}"; echo "::error::an image without a signature was admitted"; exit 1
+          fi
+          echo "${out}"
+          grep -q "casperthygesen-images" <<<"${out}" || { echo "::error::refused, but not by the policy"; exit 1; }
