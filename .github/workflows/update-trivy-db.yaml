@@ -38,15 +38,15 @@ env:
 jobs:
   update:
     name: Update Trivy database
-    runs-on: ${{ !inputs.hosted_runners && (vars.RUNNER_LIGHT || 'arc-light-talos-gitops') || 'ubuntu-latest' }}
+    runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-latest' || 'arc-light-talos-gitops' }}
     timeout-minutes: 15
     outputs:
       version: ${{ steps.trivy.outputs.version }}
       cache-key: ${{ steps.plan.outputs.key }}
     env:
       # through the cluster zot on the private runner (not for fork PRs), which keeps both databases synced (k8s/infra/registry-system/zot/zot.json); empty keeps the defaults
-      TRIVY_DB_REPOSITORY: ${{ !inputs.hosted_runners && 'zot.registry-system.svc.cluster.local:5000/ghcr-cache/aquasecurity/trivy-db' || '' }}
-      TRIVY_JAVA_DB_REPOSITORY: ${{ !inputs.hosted_runners && 'zot.registry-system.svc.cluster.local:5000/ghcr-cache/aquasecurity/trivy-java-db' || '' }}
+      TRIVY_DB_REPOSITORY: ${{ !(inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'zot.registry-system.svc.cluster.local:5000/ghcr-cache/aquasecurity/trivy-db' || '' }}
+      TRIVY_JAVA_DB_REPOSITORY: ${{ !(inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'zot.registry-system.svc.cluster.local:5000/ghcr-cache/aquasecurity/trivy-java-db' || '' }}
     steps:
       - name: Date
         id: date
