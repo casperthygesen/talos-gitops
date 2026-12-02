@@ -35,12 +35,13 @@ jobs:
       - name: Install tools
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          install_args: "flux2 kind kubectl aqua:sigstore/cosign"
+          install_args: "kind kubectl aqua:sigstore/cosign"
 
       - name: Start source-controller
         run: |
           kind create cluster --wait 2m
-          flux install --version "${FLUX_VERSION}" --components source-controller
+          # not flux install: the CLI only installs its own version
+          kubectl apply --server-side -f "https://github.com/fluxcd/flux2/releases/download/${FLUX_VERSION}/install.yaml"
           kubectl -n flux-system rollout status deploy/source-controller --timeout=2m
 
       - name: Create the secrets
