@@ -400,6 +400,16 @@
     },
     {
       "customType": "regex",
+      "description": "The tags in mirrored-images.yaml, one per line. Renovate matches them to the manifests that pin the same image by depName, so both change in one pull request",
+      "managerFilePatterns": [
+        "mirrored-images.yaml"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+- \"(?<currentValue>[^\"]+)\""
+      ]
+    },
+    {
+      "customType": "regex",
       "description": "Image references in env values (the images the KubeVirt and CDI operators start), pinned by tag and digest",
       "managerFilePatterns": [
         "k8s/infra/kubevirt/kustomization.yaml"
