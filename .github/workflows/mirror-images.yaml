@@ -80,11 +80,13 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           CHANGED_FILES: ${{ steps.files.outputs.k8s_all_changed_files }}
         run: |
-          : > old.yaml
+          subst() { flux envsubst < "$1" > "$2" 2> /dev/null || cp "$1" "$2"; }
           while IFS= read -r file; do
             [ -f "${file}" ] || continue
-            git show "${BASE_SHA}:${file}" 2> /dev/null | flux envsubst > old.yaml || : > old.yaml
-            flux envsubst < "${file}" > new.yaml
+            # the Flux variables resolve to their defaults, as in the cluster; a file flux cannot parse stays as it is
+            git show "${BASE_SHA}:${file}" > old.raw 2> /dev/null || : > old.raw
+            subst old.raw old.yaml
+            subst "${file}" new.yaml
             python scripts/ci/extract_images.py old.yaml new.yaml "${file}"
           done <<< "${CHANGED_FILES}" > tuples.json
           count="$(jq -s 'add // [] | length' tuples.json)"
