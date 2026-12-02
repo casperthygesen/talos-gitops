@@ -18,6 +18,8 @@ ARG KUBECTL_VERSION=v1.34.1
 ARG GH_VERSION=2.106.0
 # renovate: datasource=github-releases depName=google/go-containerregistry
 ARG CRANE_VERSION=0.22.1
+# renovate: datasource=github-releases depName=sigstore/cosign
+ARG COSIGN_VERSION=3.1.6
 # renovate: datasource=github-releases depName=mikefarah/yq
 ARG YQ_VERSION=4.54.3
 # renovate: datasource=github-releases depName=controlplaneio-fluxcd/flux-operator
@@ -81,6 +83,14 @@ RUN base="https://github.com/google/go-containerregistry/releases/download/v${CR
  && tar -xzf "${tarball}" crane \
  && install -m 0755 crane /usr/local/bin/crane \
  && rm -rf "${tarball}" crane
+
+# cosign, to verify image and artifact signatures (cosign verify --key), checksum verified against the release's checksums file
+RUN base="https://github.com/sigstore/cosign/releases/download/v${COSIGN_VERSION}" \
+ && cd /tmp \
+ && curl -fsSL "${base}/cosign-linux-amd64" -o cosign-linux-amd64 \
+ && curl -fsSL "${base}/cosign_checksums.txt" | grep -E "  cosign-linux-amd64$" | sha256sum -c - \
+ && install -m 0755 cosign-linux-amd64 /usr/local/bin/cosign \
+ && rm -f cosign-linux-amd64
 
 # govulncheck (scripts: govulncheck-image): reads a Go binary pulled out of a cluster image and lists the vulnerable symbols in it
 COPY --from=govulncheck /out/govulncheck /usr/local/bin/govulncheck

@@ -1,0 +1,65 @@
+name: Sign with the cosign key
+description: Signs an image and attests SLSA v1 provenance with the cosign key pair. Does nothing while the private key is empty.
+inputs:
+  image:
+    description: Image name without tag or digest
+    required: true
+  digest:
+    description: Image digest
+    required: true
+  private-key:
+    description: Contents of the cosign private key
+    default: ""
+  password:
+    description: Password of the private key
+    default: ""
+  provenance:
+    description: Also attest SLSA v1 provenance (the workflow that called this one is recorded as the builder)
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - name: Sign and attest
+      shell: bash
+      env:
+        COSIGN_PRIVATE_KEY: ${{ inputs.private-key }}
+        COSIGN_PASSWORD: ${{ inputs.password }}
+        SUBJECT: ${{ inputs.image }}@${{ inputs.digest }}
+        PROVENANCE: ${{ inputs.provenance }}
+        SERVER_URL: ${{ github.server_url }}
+        REPO: ${{ github.repository }}
+        SHA: ${{ github.sha }}
+        REF: ${{ github.ref }}
+        WORKFLOW_REF: ${{ github.workflow_ref }}
+        RUN_ID: ${{ github.run_id }}
+        RUN_ATTEMPT: ${{ github.run_attempt }}
+        EVENT: ${{ github.event_name }}
+      run: |
+        set -euo pipefail
+        if [[ -z "${COSIGN_PRIVATE_KEY}" ]]; then
+          echo "::notice::COSIGN_PRIVATE_KEY is not set, the image is not signed with the key"
+          exit 0
+        fi
+        cosign sign --yes --key env://COSIGN_PRIVATE_KEY "${SUBJECT}"
+        [[ "${PROVENANCE}" == "true" ]] || exit 0
+        # github.workflow_ref is the calling workflow, also inside a reusable one: <owner>/<repo>/<path>@<ref>
+        path="${WORKFLOW_REF#"${REPO}/"}"
+        path="${path%%@*}"
+        predicate="$(mktemp)"
+        trap 'rm -f "${predicate}"' EXIT
+        jq -n \
+          --arg repo "${SERVER_URL}/${REPO}" --arg path "${path}" --arg ref "${REF}" --arg sha "${SHA}" \
+          --arg event "${EVENT}" --arg run "${SERVER_URL}/${REPO}/actions/runs/${RUN_ID}/attempts/${RUN_ATTEMPT}" \
+          '{
+            buildDefinition: {
+              buildType: "https://actions.github.io/buildtypes/workflow/v1",
+              externalParameters: {workflow: {ref: $ref, repository: $repo, path: $path}},
+              internalParameters: {github: {event_name: $event}},
+              resolvedDependencies: [{uri: ("git+" + $repo + "@" + $ref), digest: {gitCommit: $sha}}]
+            },
+            runDetails: {
+              builder: {id: ($repo + "/" + $path + "@" + $ref)},
+              metadata: {invocationId: $run}
+            }
+          }' > "${predicate}"
+        cosign attest --yes --key env://COSIGN_PRIVATE_KEY --type slsaprovenance1 --predicate "${predicate}" "${SUBJECT}"
