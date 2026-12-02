@@ -33,10 +33,9 @@ spec:
 
     githubConfigUrl: https://github.com/casperthygesen/talos-gitops
     runnerScaleSetName: arc-light-talos-gitops
-    # ubuntu-latest and ubuntu-slim are shared with the GitHub-hosted runners: jobs with these labels run on either
+    # ubuntu-slim is shared with the GitHub-hosted runners: jobs with this label run on either
     scaleSetLabels:
       - arc-light-talos-gitops
-      - ubuntu-latest
       - ubuntu-slim
 
     maxRunners: 8

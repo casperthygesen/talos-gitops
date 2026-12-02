@@ -22,7 +22,7 @@ concurrency:
 jobs:
   changes:
     # the PR diff is cumulative: a later push touching nothing relevant still runs the earlier changes
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-24.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-24.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
     timeout-minutes: 3
     if: github.event_name != 'pull_request' || github.event.action != 'closed'
     outputs:

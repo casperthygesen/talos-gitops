@@ -33,6 +33,10 @@ spec:
 
     githubConfigUrl: https://github.com/casperthygesen/talos-gitops
     runnerScaleSetName: arc-scan-talos-gitops
+    # ubuntu-latest is shared with the GitHub-hosted runners: jobs with this label run on either, so they can build
+    scaleSetLabels:
+      - arc-scan-talos-gitops
+      - ubuntu-latest
 
     maxRunners: 4 # builds in parallel; each runner needs 40Gi lvm-fast, the other jobs use arc-light-talos-gitops
     minRunners: 0
