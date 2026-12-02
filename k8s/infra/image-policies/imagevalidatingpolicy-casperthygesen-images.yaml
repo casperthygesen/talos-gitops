@@ -42,8 +42,8 @@ spec:
         keyless:
           identities:
             - issuer: https://token.actions.githubusercontent.com
-              # the certificate names either the caller or the reusable workflow
-              subjectRegExp: ^https://github\.com/casperthygesen/talos-gitops/\.github/workflows/build-[a-z-]+\.yaml@refs/heads/main$
+              # the certificate names either the caller or the reusable workflow; images built before the rename carry cthtrifork
+              subjectRegExp: ^https://github\.com/(casperthygesen|cthtrifork)/talos-gitops/\.github/workflows/build-[a-z-]+\.yaml@refs/heads/main$
         ctlog:
           url: https://rekor.sigstore.dev
     - name: harperpad
@@ -73,7 +73,7 @@ spec:
         (images.containers + images.initContainers).filter(image, image.startsWith('ghcr.io/casperthygesen/talos-gitops/'))
         .map(image, extractPayload(image, attestations.slsaProvenance).predicate).all(p,
         p.buildDefinition.buildType == 'https://actions.github.io/buildtypes/workflow/v1' &&
-        p.buildDefinition.externalParameters.workflow.repository == 'https://github.com/casperthygesen/talos-gitops' &&
+        p.buildDefinition.externalParameters.workflow.repository in ['https://github.com/casperthygesen/talos-gitops', 'https://github.com/cthtrifork/talos-gitops'] &&
         p.buildDefinition.externalParameters.workflow.path.matches('^\\.github/workflows/build-[a-z-]+\\.yaml$') &&
         p.buildDefinition.externalParameters.workflow.ref == 'refs/heads/main')
       message: the provenance must describe a build-*.yaml workflow run on main in casperthygesen/talos-gitops
