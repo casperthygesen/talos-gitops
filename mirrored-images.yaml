@@ -57,6 +57,12 @@ ghcr.io:
     renovatebot/renovate:
       # renovate: datasource=docker depName=ghcr.io/renovatebot/renovate
       - "45.11.1"
+    siderolabs/flannel:
+      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      - "v0.28.11"
+    siderolabs/kubelet:
+      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      - "v1.37.1"
     spegel-org/spegel:
       - "sha256:b9897d9fca912fb667a794be7cb458b6002999c87e6c08db11c869fd685975f6"
     stakater/reloader:
@@ -242,17 +248,40 @@ quay.io:
 registry.k8s.io:
   images:
     coredns/coredns:
+      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      - "v1.14.7"
       # renovate: datasource=docker depName=registry.k8s.io/coredns/coredns
       - "v1.15.0"
+    etcd:
+      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      - "v3.7.4"
     external-dns/external-dns:
       # renovate: datasource=docker depName=registry.k8s.io/external-dns/external-dns
       - "v0.24.0"
+    kube-apiserver:
+      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      - "v1.37.1"
+    kube-controller-manager:
+      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      - "v1.37.1"
+    kube-proxy:
+      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      - "v1.37.1"
+    kube-scheduler:
+      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      - "v1.37.1"
     kube-state-metrics/kube-state-metrics:
       # renovate: datasource=docker depName=registry.k8s.io/kube-state-metrics/kube-state-metrics
       - "v2.20.0"
     metrics-server/metrics-server:
       # renovate: datasource=docker depName=registry.k8s.io/metrics-server/metrics-server
       - "v0.9.1"
+    networking/kube-network-policies:
+      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      - "v1.1.2"
+    pause:
+      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      - "3.10.2"
     sig-storage/csi-node-driver-registrar:
       # renovate: datasource=docker depName=registry.k8s.io/sig-storage/csi-node-driver-registrar
       - "v2.18.1"
