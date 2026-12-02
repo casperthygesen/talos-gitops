@@ -60,7 +60,7 @@ jobs:
           persist-credentials: false
       - name: Note the missing cluster services
         if: runner.environment != 'self-hosted'
-        run: echo "::warning::GitHub-hosted runner: the in-cluster zot and cache server are not used, images and tools come from upstream"
+        run: echo "::warning::GitHub-hosted runner, so the in-cluster zot and cache server are not used and images and tools come from upstream"
       - name: Count the cache server requests
         id: cache_before
         if: runner.environment == 'self-hosted'
