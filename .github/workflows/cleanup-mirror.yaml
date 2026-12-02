@@ -4,7 +4,8 @@ name: Clean up the mirror
 # mirrored-images.yaml (the ones the manifests pin and Talos pulls). A kept image keeps its platform images and signature; the
 # signatures of a deleted image go with it (delete-orphaned-images).
 # A pull request and a manual run only list what they would delete unless "delete" is ticked; the weekly run deletes.
-# GHCR_CLEANUP_TOKEN: a classic personal access token with write:packages and delete:packages (wildcards in `packages` need one).
+# Token: the Renovate GitHub App (Packages: read and write). If it cannot list or delete the packages of a personal account, use a
+# classic personal access token with write:packages and delete:packages instead.
 on:
   workflow_dispatch:
     inputs:
@@ -53,10 +54,21 @@ jobs:
             echo "- The action's own summary with the deleted images follows."
           } >> "${GITHUB_STEP_SUMMARY}"
 
+      # the Renovate App, as in renovate.yaml, with only the Packages permission (the App needs "Packages: read and write")
+      - name: Get a GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-packages: write
+
       - name: Delete the old versions
         uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         with:
-          token: ${{ secrets.GHCR_CLEANUP_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
           owner: ${{ github.repository_owner }}
           packages: "mirror/*"
           expand-packages: true
