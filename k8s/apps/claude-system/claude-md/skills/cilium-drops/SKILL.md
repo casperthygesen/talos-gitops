@@ -29,4 +29,4 @@ wait a few minutes before reading the drops.
   DNS name per IP (a hint only: `ec2-*` is AWS, and Docker Hub's pool shows as AWS; match IPs against
   `getent ahostsv4 <host>`). Run it when a command fails on connect, before asking the user to widen the allowlist. Use a
   short window: older series have no `source_ip` or `destination_ip`. The pod sets
-  `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so Claude Code's Datadog telemetry should not show up.
+  `DISABLE_TELEMETRY=1`, so Claude Code's Datadog telemetry should not show up.

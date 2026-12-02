@@ -19,10 +19,10 @@ curl -s -G "$P/api/v1/query" --data-urlencode 'query=ALERTS{alertstate="firing"}
 curl -s "$P/api/v1/rules?type=alert"
 ```
 
-- Rules are `PrometheusRule` objects (`kubectl get prometheusrule -A`), currently `cilium-alerts` in
-  `k8s/infra/kube-prometheus-stack/prometheusrule-cilium.yaml`. A new rule needs the label `release: kube-prometheus-stack`
+- Rules are `PrometheusRule` objects (`kubectl get prometheusrule -A`), for example `cilium-alerts` in
+  `k8s/infra/kube-prometheus-stack/prometheusrule-cilium.yaml`, next to the other `prometheusrule-*.yaml` files in that directory and the ones in each app. A new rule needs the label `release: kube-prometheus-stack`
   or Prometheus ignores it. Check an expression against the query API before the PR.
-- `CiliumPolicyDenied` (a missing allow rule: read the labels, then the `cilium-drops` skill), `CiliumPolicyChangeFailures`
+- Among others, `CiliumPolicyDenied` (a missing allow rule: read the labels, then the `cilium-drops` skill), `CiliumPolicyChangeFailures`
   (a policy Cilium could not load: check VALID in `kubectl get cnp,ccnp -A`), `CiliumDropsHigh`, `CiliumEndpointNotReady`,
   `CiliumControllersFailing`, `CiliumUnreachable`, and `ScrapeTargetDown` (any `up == 0` for 10m, also the first sign of a
   default-deny that blocked Prometheus).
