@@ -298,4 +298,4 @@ docker.io:
   images:
     adguard/adguardhome:
       # renovate: datasource=docker depName=adguard/adguardhome
-      - "v1.0.0"
+      - "v1.0.1"
