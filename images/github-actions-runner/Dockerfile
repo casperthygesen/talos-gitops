@@ -28,6 +28,7 @@ RUN apt-get update \
   netavark dnsutils \
   skopeo gettext rsync \
   socat sqlite3 qemu-system-x86 qemu-utils \
+  python3 shellcheck \
   imagemagick \
   && rm -rf /var/lib/apt/lists/*
 
