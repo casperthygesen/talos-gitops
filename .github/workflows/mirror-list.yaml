@@ -1,0 +1,163 @@
+name: Mirror a list
+
+# Called by mirror-images.yaml and mirror-helmcharts.yaml. Lists the entries of a skopeo sync list whose tag is not in the mirror yet and
+# copies each in a job of its own. A dry run only lists them. force copies every entry again, which also signs a copy that has no signature.
+on:
+  workflow_call:
+    inputs:
+      list:
+        description: skopeo sync yaml file (mirrored-images.yaml, mirrored-helmcharts.yaml)
+        type: string
+        required: true
+      title:
+        description: Heading of the step summary
+        type: string
+        required: true
+      dry-run:
+        description: Nothing is copied or signed
+        type: boolean
+        required: true
+      force:
+        description: Copy every entry, also the ones in the mirror
+        type: boolean
+        default: false
+    secrets:
+      COSIGN_PRIVATE_KEY:
+        required: false
+      COSIGN_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  DEST: ghcr.io/${{ github.repository_owner }}/mirror
+
+jobs:
+  pending:
+    name: Missing in the mirror
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      matrix: ${{ steps.missing.outputs.matrix }}
+      count: ${{ steps.missing.outputs.count }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install yq
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: "yq"
+
+      - name: Login to ghcr.io
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: List the entries
+        id: entries
+        env:
+          LIST: ${{ inputs.list }}
+        run: |
+          # shellcheck disable=SC2016 # a yq expression, not shell
+          entries="$(yq -o=json -I=0 '[to_entries[] | .key as $registry | .value.images | to_entries[] | .key as $repo | .value[] | {"repo": ($registry + "/" + $repo), "tag": .}]' "${LIST}")"
+          echo "entries=${entries}" >> "${GITHUB_OUTPUT}"
+          echo "count=$(jq length <<< "${entries}")" >> "${GITHUB_OUTPUT}"
+
+      # {"<registry>/<repository>": ["<tag>", ...]}, an empty list for a repository that is not in the mirror yet
+      - name: List the tags in the mirror
+        id: tags
+        env:
+          ENTRIES: ${{ steps.entries.outputs.entries }}
+        run: |
+          # shellcheck disable=SC2016 # jq filters, not shell
+          for repo in $(jq -r 'map(.repo) | unique[]' <<< "${ENTRIES}"); do
+            skopeo list-tags "docker://${DEST}/${repo}" 2> /dev/null | jq -c --arg repo "${repo}" '{($repo): .Tags}' || jq -nc --arg repo "${repo}" '{($repo): []}'
+          done | jq -sc 'add' > tags.json
+          echo "$(jq length tags.json) repositories, $(jq '[.[] | length] | add' tags.json) tags in the mirror"
+
+      # a tag is missing when its repository does not list it; an entry by digest (no tag) when the repository lacks the signature tag of that digest
+      - name: Find the missing entries
+        id: missing
+        env:
+          ENTRIES: ${{ steps.entries.outputs.entries }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          # shellcheck disable=SC2016 # a jq filter, not shell
+          missing="$(jq -c --slurpfile mirror tags.json --argjson force "${FORCE}" '
+            [.[] | select($force or (
+              (if (.tag | startswith("sha256:")) then "sha256-" + (.tag | ltrimstr("sha256:")) + ".sig" else .tag end) as $tag
+              | ($mirror[0][.repo] // []) | index($tag) | not
+            ))]' <<< "${ENTRIES}")"
+          echo "matrix=${missing}" >> "${GITHUB_OUTPUT}"
+          echo "count=$(jq length <<< "${missing}")" >> "${GITHUB_OUTPUT}"
+
+      - name: Summary
+        env:
+          TITLE: ${{ inputs.title }}
+          DRY_RUN: ${{ inputs.dry-run }}
+          ENTRIES: ${{ steps.entries.outputs.count }}
+          MISSING: ${{ steps.missing.outputs.matrix }}
+        run: |
+          {
+            echo "## ${TITLE}"
+            echo
+            echo "- Destination: \`${DEST}/<registry>/<repository>:<tag>\`"
+            echo "- Entries: **${ENTRIES}**, not in the mirror: **$(jq length <<< "${MISSING}")**"
+            if [[ "${MISSING}" != '[]' ]]; then
+              if [[ "${DRY_RUN}" == true ]]; then echo "- Dry run: nothing is copied"; else echo "- Each is copied and signed in its own job"; fi
+              echo
+              echo "| Repository | Tag |"
+              echo "| --- | --- |"
+              jq -r '.[] | "| `\(.repo)` | `\(.tag)` |"' <<< "${MISSING}"
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+  copy:
+    name: ${{ matrix.repo }}:${{ matrix.tag }}
+    needs: pending
+    if: ${{ !inputs.dry-run && needs.pending.outputs.count != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write # push the copy to ghcr.io
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.pending.outputs.matrix) }}
+    steps:
+      - name: Login to ghcr.io
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      # --all: with --preserve-digests a manifest list is only copied whole. skopeo signs the copy as it writes it, and only writes
+      # cosign-style signatures to a registry that registries.d enables them for.
+      - name: Copy and sign
+        env:
+          REPO: ${{ matrix.repo }}
+          TAG: ${{ matrix.tag }}
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          [[ -n "${COSIGN_PRIVATE_KEY}" ]] || { echo "::error::COSIGN_PRIVATE_KEY is not set"; exit 1; }
+          trap 'rm -f "${RUNNER_TEMP}/cosign.key" "${RUNNER_TEMP}/cosign.pass"' EXIT
+          (umask 077; printf '%s' "${COSIGN_PRIVATE_KEY}" > "${RUNNER_TEMP}/cosign.key"; printf '%s' "${COSIGN_PASSWORD}" > "${RUNNER_TEMP}/cosign.pass")
+          mkdir -p "${RUNNER_TEMP}/registries.d"
+          printf 'docker:\n  %s:\n    use-sigstore-attachments: true\n' "${DEST}" > "${RUNNER_TEMP}/registries.d/mirror.yaml"
+          if [[ "${TAG}" == sha256:* ]]; then ref="${REPO}@${TAG}"; else ref="${REPO}:${TAG}"; fi
+          skopeo --registries.d "${RUNNER_TEMP}/registries.d" copy --all --preserve-digests --retry-times 3 \
+            --sign-by-sigstore-private-key "${RUNNER_TEMP}/cosign.key" --sign-passphrase-file "${RUNNER_TEMP}/cosign.pass" \
+            "docker://${ref}" "docker://${DEST}/${ref}"
+          echo "✅ copied and signed \`${ref}\`" >> "${GITHUB_STEP_SUMMARY}"

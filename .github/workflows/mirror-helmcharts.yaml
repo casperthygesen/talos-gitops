@@ -5,6 +5,11 @@ name: Mirror Helm charts
 # the chart of an OCIRepository is not in the list. mirror-images.yaml does the same for the images, cleanup-mirror.yaml removes old versions.
 on:
   workflow_dispatch:
+    inputs:
+      force:
+        description: Copy every entry, also the ones that are in the mirror (signs a copy that has no signature)
+        type: boolean
+        default: false
   pull_request:
   push:
     branches:
@@ -19,10 +24,6 @@ permissions:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
-
-env:
-  DEST: ghcr.io/${{ github.repository_owner }}/mirror
-  DRY_RUN: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # check: the list and the OCIRepositories in k8s/ (a change there only counts when a changed file holds an OCIRepository);
@@ -56,7 +57,7 @@ jobs:
               - mirrored-helmcharts.yaml
             workflow:
               - .github/workflows/mirror-helmcharts.yaml
-              - .github/actions/mirror-sync/**
+              - .github/workflows/mirror-list.yaml
             k8s:
               - k8s/**/*.{yaml,yml}
               - "!k8s/**/policies/tests/**"
@@ -100,35 +101,13 @@ jobs:
   mirror:
     needs: [changes, check]
     if: ${{ !cancelled() && needs.changes.outputs.sync == 'true' && needs.check.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
     permissions:
       contents: read
       packages: write # push the copies to ghcr.io
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install yq
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          install_args: "yq"
-
-      - name: Login to ghcr.io
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ github.token }}
-
-      - name: Sync
-        uses: ./.github/actions/mirror-sync
-        with:
-          list: mirrored-helmcharts.yaml
-          title: Mirror Helm charts
-          dest: ${{ env.DEST }}
-          dry-run: ${{ env.DRY_RUN }}
-          cosign-private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign-password: ${{ secrets.COSIGN_PASSWORD }}
+    uses: ./.github/workflows/mirror-list.yaml
+    with:
+      list: mirrored-helmcharts.yaml
+      title: Mirror Helm charts
+      dry-run: ${{ github.event_name == 'pull_request' }}
+      force: ${{ inputs.force || false }}
+    secrets: inherit
