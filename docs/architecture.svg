@@ -33,10 +33,10 @@
 <rect x="40" y="265" width="1320" height="105" rx="10" fill="#fff" stroke="#94a3b8"/>
 <text x="55" y="285" class="h">Nodes: 3 control plane + 1 worker (control planes untainted, all schedule workloads) · label topology.homelab/rack</text>
 <g class="t">
-<rect x="55" y="295" width="300" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="65" y="315">talos-11a-esj · elaphant · rack 0</text><text x="65" y="333" class="s">NUC15 · 8 CPU · 64 GB · NVMe + USB 4 TB</text><text x="65" y="350" class="s">vg-fast + vg-bulk</text>
-<rect x="370" y="295" width="300" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="380" y="315">talos-vt2-qp8 · hackyourfuture · rack 1</text><text x="380" y="333" class="s">NUC11 · 2 CPU · 32 GB · NVMe + USB 4 TB</text><text x="380" y="350" class="s">vg-fast + vg-bulk</text>
-<rect x="685" y="295" width="300" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="695" y="315">talos-tba-msi · nosticker · rack 2</text><text x="695" y="333" class="s">M900x · 4 CPU · 16 GB · NVMe + SATA</text><text x="695" y="350" class="s">vg-fast only</text>
-<rect x="1000" y="295" width="345" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="1010" y="315">talos-2jc-qux · chainguard · rack 3</text><text x="1010" y="333" class="s">M900x · 4 CPU · 32 GB · NVMe + SATA</text><text x="1010" y="350" class="s">vg-fast + vg-bulk</text>
+<rect x="55" y="295" width="300" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="65" y="315">talos-11a-esj · elaphant · rack 0</text><text x="65" y="333" class="s">NUC15 · 8 CPU · 64 GB · NVMe + USB 4 TB</text><text x="65" y="350" class="s">vg-fast + vg-bulk · control plane</text>
+<rect x="370" y="295" width="300" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="380" y="315">talos-vt2-qp8 · hackyourfuture · rack 1</text><text x="380" y="333" class="s">NUC11 · 2 CPU · 32 GB · NVMe + USB 4 TB</text><text x="380" y="350" class="s">vg-fast + vg-bulk · control plane</text>
+<rect x="685" y="295" width="300" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="695" y="315">talos-tba-msi · nosticker · rack 2</text><text x="695" y="333" class="s">M900x · 4 CPU · 16 GB · NVMe + SATA</text><text x="695" y="350" class="s">vg-fast only · control plane</text>
+<rect x="1000" y="295" width="345" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="1010" y="315">talos-2jc-qux · chainguard · rack 3</text><text x="1010" y="333" class="s">M900x · 4 CPU · 32 GB · NVMe + SATA</text><text x="1010" y="350" class="s">vg-fast + vg-bulk · worker</text>
 </g>
 
 <!-- Platform -->
