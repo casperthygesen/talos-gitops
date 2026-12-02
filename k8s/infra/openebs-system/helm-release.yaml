@@ -85,7 +85,7 @@ spec:
         repository: openebs/lvm-driver
         # renovate: datasource=docker depName=docker.io/openebs/lvm-driver versioning=docker
         tag: 1.10.1@sha256:41f73aba7f31eee4a033053d9c2f203e007a838c14823f3fd472c50651a98999
-  # the chart always adds the csi-snapshotter sidecar, which needs the snapshot CRDs that are off
+  # the chart always adds the csi-snapshotter sidecar, which needs the snapshot CRDs that are off, and its ClusterRole (Secret read, CRD delete)
   postRenderers:
     - kustomize:
         patches:
@@ -103,6 +103,24 @@ spec:
                     containers:
                       - name: csi-snapshotter
                         $patch: delete
+          - target:
+              kind: ClusterRole
+              name: openebs-lvm-snapshotter-role
+            patch: |
+              apiVersion: rbac.authorization.k8s.io/v1
+              kind: ClusterRole
+              metadata:
+                name: openebs-lvm-snapshotter-role
+              $patch: delete
+          - target:
+              kind: ClusterRoleBinding
+              name: openebs-lvm-snapshotter-binding
+            patch: |
+              apiVersion: rbac.authorization.k8s.io/v1
+              kind: ClusterRoleBinding
+              metadata:
+                name: openebs-lvm-snapshotter-binding
+              $patch: delete
           # The chart has no probe values. The node's containers are probed on what they already serve: the registrar's own check that
           # it registered with the kubelet, and a TCP check on the plugin's metrics port (a scrape runs lvm). The controller's sidecars
           # serve nothing to probe, so it is exempt in Polaris (policy-system/polaris).
