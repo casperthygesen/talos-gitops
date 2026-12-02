@@ -17,7 +17,7 @@ mounted through a generated ConfigMap: edit it there, not in the pod (pod change
   this cluster uses. No Secrets, no write verbs, no `pods/exec`. Do not try to work around this.
 - Elevated access is a short-lived token a person grants on the "Elevate Claude" page (Omni), as one kubeconfig per tier and namespace:
   `/etc/elevated/<tier>-<namespace>.kubeconfig` (a new file can take about a minute to appear). `ops` deletes or evicts pods, `debug` execs and port-forwards, `storage` deletes PVCs
-  (which loses data). If a file exists, use it for that task only with `kubectl --kubeconfig <file>`, say each write command before running it
+  (which loses data), `flux` asks Flux to reconcile a HelmRelease or Kustomization (annotations only). If a file exists, use it for that task only with `kubectl --kubeconfig <file>`, say each write command before running it
   and what it changed afterwards, and never for `kubectl apply` or editing manifests (those go through a PR). Never print or copy the token.
   An expired token stops working (a kubeconfig that answers Unauthorized has expired, and its file stays until the next grant): go back to read-only and ask. Do not look for another way in, and never try to reach the page.
 - `talosctl` works read-only through Omni (`$TALOSCONFIG`, an Omni service account with the Reader role), e.g. `talosctl -n <node-ip> usage`
@@ -30,7 +30,7 @@ mounted through a generated ConfigMap: edit it there, not in the pod (pod change
 
 ## How changes are made
 
-- Flux reconciles `github.com/casperthygesen/talos-gitops`. Never `kubectl apply` or patch live objects; propose a PR.
+- Flux reconciles the signed OCI artifact published from `main` of `github.com/casperthygesen/talos-gitops`. Never `kubectl apply` or patch live objects; propose a PR.
 - Layout: `k8s/` (apps and infra, Kustomize), `images/` (CI-built images), `patches/` (Talos patches), `scripts/`, `docs/`.
 - Never push to `main`. Branch `claude/<short-topic>`, commit, push, and open the PR yourself with `gh pr create`,
   without waiting to be asked. Say what changed, why and how it was verified, and put the PR link in the final reply.
