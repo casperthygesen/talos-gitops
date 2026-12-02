@@ -99,7 +99,7 @@ jobs:
           done | jq -sc 'add' > tags.json
           echo "$(jq length tags.json) repositories, $(jq '[.[] | length] | add' tags.json) tags in the mirror"
 
-      # a tag is missing when its repository does not list it; an entry by digest (no tag) when the repository lacks the signature tag of that digest
+      # a tag is missing when its repository does not list it; an entry by digest (no tag) when the repository lacks the signature tag of that digest (sha256-<digest>, or the older .sig)
       - name: Find the missing entries
         id: missing
         env:
@@ -109,8 +109,11 @@ jobs:
           # shellcheck disable=SC2016 # a jq filter, not shell
           missing="$(jq -c --slurpfile mirror tags.json --argjson force "${FORCE}" '
             [.[] | select($force or (
-              (if (.tag | startswith("sha256:")) then "sha256-" + (.tag | ltrimstr("sha256:")) + ".sig" else .tag end) as $tag
-              | ($mirror[0][.repo] // []) | index($tag) | not
+              . as $entry | ($mirror[0][.repo] // []) as $tags
+              | if ($entry.tag | startswith("sha256:"))
+                then ("sha256-" + ($entry.tag | ltrimstr("sha256:"))) as $signature | (($tags | index($signature)) or ($tags | index($signature + ".sig"))) | not
+                else ($tags | index($entry.tag)) | not
+                end
             ))]' <<< "${ENTRIES}")"
           echo "matrix=${missing}" >> "${GITHUB_OUTPUT}"
           echo "count=$(jq length <<< "${missing}")" >> "${GITHUB_OUTPUT}"
@@ -231,6 +234,14 @@ jobs:
           skopeo inspect --raw "docker://${REF}" > /dev/null
           echo "Dry run: would copy and sign \`${REF}\` to \`${DEST}\`" >> "${GITHUB_STEP_SUMMARY}"
 
+      - name: Install cosign
+        if: ${{ !inputs.dry-run }}
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: "aqua:sigstore/cosign"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
+
       - name: Login to ghcr.io
         if: ${{ !inputs.dry-run }}
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -239,20 +250,39 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      # --all: with --preserve-digests a manifest list is only copied whole. skopeo signs the copy as it writes it, and only writes
-      # cosign-style signatures to a registry that registries.d enables them for.
-      - name: Copy and sign
+      # --all: with --preserve-digests a manifest list is only copied whole, so its digest stays the one upstream (and in k8s/)
+      - name: Copy
+        id: copy
+        if: ${{ !inputs.dry-run }}
+        run: |
+          skopeo copy --all --preserve-digests --retry-times 3 --digestfile "${RUNNER_TEMP}/digest" "docker://${REF}" "docker://${DEST}/${REF}"
+          echo "digest=$(cat "${RUNNER_TEMP}/digest")" >> "${GITHUB_OUTPUT}"
+
+      - name: Check that the digest is the one upstream
         if: ${{ !inputs.dry-run }}
         env:
-          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          COPY_DIGEST: ${{ steps.copy.outputs.digest }}
         run: |
-          [[ -n "${COSIGN_PRIVATE_KEY}" ]] || { echo "::error::COSIGN_PRIVATE_KEY is not set"; exit 1; }
-          trap 'rm -f "${RUNNER_TEMP}/cosign.key" "${RUNNER_TEMP}/cosign.pass"' EXIT
-          (umask 077; printf '%s' "${COSIGN_PRIVATE_KEY}" > "${RUNNER_TEMP}/cosign.key"; printf '%s' "${COSIGN_PASSWORD}" > "${RUNNER_TEMP}/cosign.pass")
-          mkdir -p "${RUNNER_TEMP}/registries.d"
-          printf 'docker:\n  %s:\n    use-sigstore-attachments: true\n' "${DEST}" > "${RUNNER_TEMP}/registries.d/mirror.yaml"
-          skopeo --registries.d "${RUNNER_TEMP}/registries.d" copy --all --preserve-digests --retry-times 3 \
-            --sign-by-sigstore-private-key "${RUNNER_TEMP}/cosign.key" --sign-passphrase-file "${RUNNER_TEMP}/cosign.pass" \
-            "docker://${REF}" "docker://${DEST}/${REF}"
-          echo "✅ copied and signed \`${REF}\`" >> "${GITHUB_STEP_SUMMARY}"
+          upstream="$(skopeo inspect --format '{{.Digest}}' "docker://${REF}")"
+          if [[ "${upstream}" != "${COPY_DIGEST}" ]]; then
+            echo "::error::${REF} is ${upstream} upstream and ${COPY_DIGEST} in the mirror"
+            exit 1
+          fi
+
+      # one signature on the digest of the image or of the manifest list; the platform images under it are not signed
+      - name: Sign
+        if: ${{ !inputs.dry-run }}
+        uses: ./.github/actions/cosign-key-sign
+        with:
+          image: ${{ env.DEST }}/${{ matrix.repo }}
+          digest: ${{ steps.copy.outputs.digest }}
+          private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          password: ${{ secrets.COSIGN_PASSWORD }}
+          required: "true"
+          provenance: "false"
+
+      - name: Summary
+        if: ${{ !inputs.dry-run }}
+        env:
+          COPY_DIGEST: ${{ steps.copy.outputs.digest }}
+        run: echo "✅ copied and signed \`${REF}\` at \`${COPY_DIGEST}\`" >> "${GITHUB_STEP_SUMMARY}"
