@@ -29,6 +29,8 @@ spec:
       metadata:
         name: polaris-refresh-<< inputs.sha >>
         namespace: policy-system
+        annotations:
+          fluxcd.controlplane.io/force: enabled # a commit that edits this Job reuses its name, and a Job template is immutable
       spec:
         backoffLimit: 0
         activeDeadlineSeconds: 900
