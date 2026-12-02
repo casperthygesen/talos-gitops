@@ -93,12 +93,14 @@ jobs:
         env:
           E2E_CI: ${{ runner.environment == 'self-hosted' && 'true' || 'false' }} # the parts of the ARC runner: scripts/ci/e2e/hooks.sh
           KIND_RUNTIME: docker # rootful podman is the laptop default (scripts/kind/lib.sh); the runners have Docker
+          KIND_KUBECONFIG: /home/runner/.kube/config # where kubectl looks in the later steps
         run: ./scripts/kind/up.sh
       - name: Verify the cluster
         timeout-minutes: 20
         env:
           E2E_CI: ${{ runner.environment == 'self-hosted' && 'true' || 'false' }}
           KIND_RUNTIME: docker # rootful podman is the laptop default (scripts/kind/lib.sh); the runners have Docker
+          KIND_KUBECONFIG: /home/runner/.kube/config # where kubectl looks in the later steps
         run: ./scripts/kind/verify.sh
 
       - name: Setup Flux CLI
