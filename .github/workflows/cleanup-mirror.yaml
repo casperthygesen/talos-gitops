@@ -61,7 +61,7 @@ jobs:
           packages: "mirror/**"
           expand-packages: true
           delete-tags: "*"
-          older-than: 30 days
+          older-than: 1 minutes
           exclude-tags: ${{ steps.tags.outputs.tags }},sha256-*
           delete-untagged: false
           dry-run: ${{ !inputs.delete }}
