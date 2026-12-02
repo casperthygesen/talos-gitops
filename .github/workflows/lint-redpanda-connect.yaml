@@ -41,7 +41,7 @@ jobs:
     name: Lint Connect pipelines
     needs: changes
     if: needs.changes.outputs.relevant == 'true'
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-24.04' || 'arc-scan-talos-gitops' }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-24.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
       - name: Checkout
