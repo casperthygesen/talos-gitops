@@ -15,7 +15,7 @@ spec:
     background:
       enabled: false
   webhookConfiguration:
-    timeoutSeconds: 15
+    timeoutSeconds: 30 # the maximum; each verification calls ghcr.io and rekor and can take over 15s
   matchConditions:
     - name: our-images
       expression: >-
