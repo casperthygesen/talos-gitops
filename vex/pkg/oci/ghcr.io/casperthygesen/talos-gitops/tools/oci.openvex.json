@@ -1,10 +1,10 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://github.com/cthtrifork/talos-gitops/vex/pkg/oci/ghcr.io/aquasecurity/trivy",
+  "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/casperthygesen/talos-gitops/tools",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-11-28T07:45:31Z",
-  "version": 2,
+  "timestamp": "2026-12-02T05:43:45Z",
+  "version": 1,
   "statements": [
     {
       "vulnerability": {
@@ -12,7 +12,7 @@
       },
       "products": [
         {
-          "@id": "pkg:oci/trivy?repository_url=ghcr.io%2Faquasecurity%2Ftrivy",
+          "@id": "pkg:oci/tools?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Ftools",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/zlib"
@@ -20,7 +20,7 @@
           ]
         },
         {
-          "@id": "pkg:oci/trivy?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Faquasecurity%2Ftrivy",
+          "@id": "pkg:oci/tools?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcasperthygesen%2Ftalos-gitops%2Ftools",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/zlib"
