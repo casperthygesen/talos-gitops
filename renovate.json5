@@ -318,14 +318,14 @@
     },
     {
       "description": "The tools in the Claude runner image move in one pull request, so one image build covers them. Claude Code itself stays out: its patch releases automerge, and the new image tag then reaches the pod through the claude-runner rule above.",
-      "matchFileNames": ["images/claude-runner/Dockerfile"],
+      "matchFileNames": ["images/claude-runner/Dockerfile", "images/claude-runner/mise.toml"],
       "matchPackageNames": ["!@anthropic-ai/claude-code"],
       "groupName": "claude-runner tools",
       "groupSlug": "claude-runner-tools"
     },
     {
       "description": "Minor and patch updates of the runner tools automerge (the image build is the check); majors stay manual. Also wins over the fluxcd rule above for the flux tools in the Dockerfile.",
-      "matchFileNames": ["images/claude-runner/Dockerfile"],
+      "matchFileNames": ["images/claude-runner/Dockerfile", "images/claude-runner/mise.toml"],
       "matchPackageNames": ["!@anthropic-ai/claude-code"],
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true,
@@ -333,7 +333,7 @@
     },
     {
       "description": "A group's name only titles a pull request that carries several updates; with one, Renovate falls back to the bare package name (\"update dependency cli/cli\"). Name the image in the topic so a lone tool bump still reads as a runner change.",
-      "matchFileNames": ["images/claude-runner/Dockerfile"],
+      "matchFileNames": ["images/claude-runner/Dockerfile", "images/claude-runner/mise.toml"],
       "matchPackageNames": ["!@anthropic-ai/claude-code"],
       "commitMessageTopic": "claude-runner tool {{{depName}}}"
     },
@@ -347,7 +347,7 @@
     },
     {
       "description": "cli/cli is the GitHub CLI; say so in the title.",
-      "matchFileNames": ["images/claude-runner/Dockerfile"],
+      "matchFileNames": ["images/claude-runner/Dockerfile", "images/claude-runner/mise.toml"],
       "matchPackageNames": ["cli/cli"],
       "commitMessageTopic": "GitHub CLI"
     },
