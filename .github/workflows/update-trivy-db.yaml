@@ -38,7 +38,7 @@ env:
 jobs:
   update:
     name: Update Trivy database
-    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && !inputs.hosted_runners && 'arc-light-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       version: ${{ steps.trivy.outputs.version }}

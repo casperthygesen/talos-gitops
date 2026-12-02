@@ -23,7 +23,7 @@ jobs:
   render-manifests:
     # a fork's token is read-only
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: arc-light-talos-gitops # the job already skips fork PRs
+    runs-on: ubuntu-latest
     timeout-minutes: 30 # three 5-minute render attempts plus the setup
     env:
       REGISTRY: ghcr.io

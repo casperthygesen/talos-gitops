@@ -301,7 +301,7 @@ jobs:
   scan:
     name: Scan ${{ inputs.name }}
     needs: [build, trivy-db]
-    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && !inputs.hosted_runners && 'arc-light-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 45 # zot's first sync of a large new image takes about 25 minutes
     env:
       TRIVY_SKIP_DB_UPDATE: true
