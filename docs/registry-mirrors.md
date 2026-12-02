@@ -4,12 +4,12 @@ Image pulls on a node go containerd, then Spegel, then zot, then the upstream re
 
 ```mermaid
 flowchart TB
-    subgraph node["Node (one of 3)"]
+    subgraph node["Node (one of 4)"]
         kubelet["kubelet<br/>pulls an image"] --> containerd["containerd<br/>hosts.toml: Spegel, then zot"]
         spegel["Spegel<br/>node port 30020"]
     end
     containerd -->|"1 · asks Spegel first (200 ms)"| spegel
-    spegel -->|"hit"| peers["Spegel on the other 2 nodes"]
+    spegel -->|"hit"| peers["Spegel on the other nodes"]
     containerd -->|"2 · miss: https, CA pinned"| zot["zot<br/>192.168.1.240:5000<br/>keeps a copy of every image"]
     zot -->|"3 · fetches on a miss,<br/>checks the tag each pull"| upstream["Upstream registries<br/>ghcr.io · quay.io · docker.io · …"]
     containerd -.->|"fallback: only if zot fails"| upstream

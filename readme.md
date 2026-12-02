@@ -2,6 +2,8 @@
 
 GitOps configuration for a Talos Linux homelab Kubernetes cluster, managed with Flux Operator, Cilium and SOPS/age.
 
+See `docs/architecture.md` for the architecture diagrams.
+
 ## Bootstrap
 
 Install Cilium before enabling Flux. This cluster uses Cilium in place of Flannel and kube-proxy. The chart version is the tag pinned in `k8s/infra/cilium/helm-repository.yaml`.

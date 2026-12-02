@@ -4,9 +4,9 @@ Facts for judging whether a vulnerability is exploitable here (Dependency-Track 
 
 ## Cluster
 
-- Three control-plane nodes run all workloads. Talos through Omni. Cilium replaces the CNI and kube-proxy; KubePrism and hostDNS are on.
+- Four control-plane nodes run all workloads (`docs/hardware.md`). Talos through Omni. Cilium replaces the CNI and kube-proxy; KubePrism and hostDNS are on.
 - `UserNamespacesSupport` is on (`patches/08-feature-gate.yaml`) but no pod sets `hostUsers: false` (Cilium sets `true`): container UIDs are host UIDs.
-- Flux reconciles `main` with cluster-admin (`cluster.multitenant: false`). `main` needs a PR with a code-owner approval (`docs/branch-protection.md`, *outside the repo*).
+- Flux reconciles the signed manifests artifact that `main` publishes (`docs/architecture.md`), with cluster-admin (`cluster.multitenant: false`). `main` needs a PR with a code-owner approval (`docs/branch-protection.md`, *outside the repo*).
 
 ## Reachability
 
@@ -29,6 +29,7 @@ MetalLB L2 pool `192.168.1.221-254`, `autoAssign: false`. Cilium LB-IPAM and L2 
 | Address | Service | Admitted by the network policy |
 |---|---|---|
 | `.240` | zot registry, 5000 TLS (internal CA) | `world`, host, remote-node, kube-apiserver. No `auth` or `accessControl` |
+| `.241` | Mosquitto (shelly-mqtt), 8883 mTLS | The IoT network `192.168.7.0/24`; client certificate and topic ACL (`k8s/apps/shelly-mqtt/`) |
 | `.242` | Dependency-Track API, 8080 HTTP | `world`, host, remote-node, kube-apiserver. Own keys and logins |
 | `.243` | Prometheus, 80 HTTP | `192.168.1.0/24`. Whole HTTP API (admin API off), no authentication |
 | `.244` | `claude-vm-upgrade` poll listener, 80 HTTP | The two VM pods, host, remote-node. VM API paths need the per-VM token (*Virtual machines*), else 401; `/healthz` needs none |
