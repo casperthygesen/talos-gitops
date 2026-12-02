@@ -2,8 +2,8 @@ name: Mirror upstream images
 
 # Copies the images in mirrored-images.yaml (the third-party images that k8s/ and images/ pin by digest) to ghcr.io/<owner>/mirror/<source registry>/<path> with the same
 # digests (--preserve-digests) and signs each copy with the cosign key (skopeo --sign-by-sigstore-private-key). A pull request only shows what would be copied (--dry-run).
-# Every run first fails if the manifests pin an image that mirrored-images.yaml does not list (or the reverse). --preserve-digests
-# makes skopeo fail rather than copy an image under another digest.
+# Every run first fails if an image in k8s/ or one that Talos pulls is not in mirrored-images.yaml. --preserve-digests makes skopeo
+# fail rather than copy an image under another digest.
 # Nothing in k8s/ refers to the mirror yet. cleanup-mirror.yaml removes old versions.
 on:
   workflow_dispatch:
@@ -52,6 +52,7 @@ jobs:
             talos.env
             mise.toml
             scripts/ci/mirrored-images.py
+            scripts/ci/extract-images.py
             .github/workflows/mirror-images.yaml
       - name: Files the copies depend on
         id: sync
@@ -98,6 +99,8 @@ jobs:
     if: needs.changes.outputs.check == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -107,8 +110,10 @@ jobs:
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           install_args: "talosctl"
-      - name: Check mirrored-images.yaml against the manifests
-        run: ./scripts/ci/mirrored-images.py check
+      - name: Install PyYAML
+        run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
+      - name: Check that every image is in mirrored-images.yaml
+        run: python scripts/ci/mirrored-images.py
 
   mirror:
     needs: [changes, check]
@@ -127,7 +132,7 @@ jobs:
       - name: Install cosign
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          install_args: "aqua:sigstore/cosign"
+          install_args: "aqua:sigstore/cosign yq"
 
       - name: Login to ghcr.io
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -161,7 +166,10 @@ jobs:
         if: ${{ env.DRY_RUN != 'true' }}
         run: |
           fail=0
+          # mirror reference of every entry of mirrored-images.yaml: <registry>/<repository>:<tag> (@<digest> for a digest entry)
+          # shellcheck disable=SC2016 # a yq expression, not shell
+          refs='to_entries | .[] | .key as $h | .value.images | to_entries | .[] | .key as $r | .value[] | $h + "/" + $r + ((select(test("^sha256:")) | "@" + .) // (":" + .))'
           while read -r ref; do
-            cosign verify --key cosign.pub --insecure-ignore-tlog=true "${ref}" >/dev/null 2>&1 || { echo "::error::no valid signature: ${ref}"; fail=1; }
-          done < <(./scripts/ci/mirrored-images.py refs)
+            cosign verify --key cosign.pub --insecure-ignore-tlog=true "${DEST}/${ref}" >/dev/null 2>&1 || { echo "::error::no valid signature: ${DEST}/${ref}"; fail=1; }
+          done < <(yq -r "${refs}" mirrored-images.yaml)
           exit "${fail}"
