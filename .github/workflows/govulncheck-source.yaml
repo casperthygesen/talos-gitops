@@ -43,7 +43,7 @@ env:
 
 jobs:
   scan:
-    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: arc-scan-talos-gitops
     timeout-minutes: 30
     env:
       IMAGE: ${{ inputs.image }}

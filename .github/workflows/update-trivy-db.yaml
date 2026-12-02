@@ -45,8 +45,8 @@ jobs:
       cache-key: ${{ steps.plan.outputs.key }}
     env:
       # through the cluster zot on the private runner (not for fork PRs), which keeps both databases synced (k8s/infra/registry-system/zot/zot.json); empty keeps the defaults
-      TRIVY_DB_REPOSITORY: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && !inputs.hosted_runners && 'zot.registry-system.svc.cluster.local:5000/ghcr-cache/aquasecurity/trivy-db' || '' }}
-      TRIVY_JAVA_DB_REPOSITORY: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && !inputs.hosted_runners && 'zot.registry-system.svc.cluster.local:5000/ghcr-cache/aquasecurity/trivy-java-db' || '' }}
+      TRIVY_DB_REPOSITORY: ${{ !inputs.hosted_runners && 'zot.registry-system.svc.cluster.local:5000/ghcr-cache/aquasecurity/trivy-db' || '' }}
+      TRIVY_JAVA_DB_REPOSITORY: ${{ !inputs.hosted_runners && 'zot.registry-system.svc.cluster.local:5000/ghcr-cache/aquasecurity/trivy-java-db' || '' }}
     steps:
       - name: Date
         id: date

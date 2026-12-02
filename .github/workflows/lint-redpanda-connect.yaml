@@ -41,7 +41,7 @@ jobs:
     name: Lint Connect pipelines
     needs: changes
     if: needs.changes.outputs.relevant == 'true'
-    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: arc-scan-talos-gitops
     timeout-minutes: 10
     steps:
       - name: Checkout
