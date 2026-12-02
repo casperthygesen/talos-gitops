@@ -77,52 +77,43 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      - name: List the entries
-        id: entries
+      # <registry>/<repository> <tag> per entry; an entry by digest is named after its signature tag, sha256-<digest>
+      - name: List the wanted images
+        id: wanted
         env:
           LIST: ${{ inputs.list }}
         run: |
           # shellcheck disable=SC2016 # a yq expression, not shell
-          entries="$(yq -o=json -I=0 '[to_entries[] | .key as $registry | .value.images | to_entries[] | .key as $repo | .value[] | {"repo": ($registry + "/" + $repo), "tag": .}]' "${LIST}")"
-          echo "entries=${entries}" >> "${GITHUB_OUTPUT}"
-          echo "count=$(jq length <<< "${entries}")" >> "${GITHUB_OUTPUT}"
+          yq -r 'to_entries[] | .key as $registry | .value.images | to_entries[] | .key as $repo | .value[] | $registry + "/" + $repo + " " + sub("^sha256:", "sha256-")' "${LIST}" | sort -u > wanted.txt
+          echo "count=$(wc -l < wanted.txt)" >> "${GITHUB_OUTPUT}"
 
-      # {"<registry>/<repository>": ["<tag>", ...]}, an empty list for a repository that is not in the mirror yet
-      - name: List the tags in the mirror
-        id: tags
-        env:
-          ENTRIES: ${{ steps.entries.outputs.entries }}
-        run: |
-          # shellcheck disable=SC2016 # jq filters, not shell
-          for repo in $(jq -r 'map(.repo) | unique[]' <<< "${ENTRIES}"); do
-            skopeo list-tags "docker://${DEST}/${repo}" 2> /dev/null | jq -c --arg repo "${repo}" '{($repo): .Tags}' || jq -nc --arg repo "${repo}" '{($repo): []}'
-          done | jq -sc 'add' > tags.json
-          echo "$(jq length tags.json) repositories, $(jq '[.[] | length] | add' tags.json) tags in the mirror"
-
-      # a tag is missing when its repository does not list it; an entry by digest (no tag) when the repository lacks the signature tag of that digest (sha256-<digest>, or the older .sig)
-      - name: Find the missing entries
-        id: missing
-        env:
-          ENTRIES: ${{ steps.entries.outputs.entries }}
-          FORCE: ${{ inputs.force }}
+      # the same lines for every tag in the mirror; a repository that is not in the mirror yet has none
+      - name: List the images in the mirror
         run: |
           # shellcheck disable=SC2016 # a jq filter, not shell
-          missing="$(jq -c --slurpfile mirror tags.json --argjson force "${FORCE}" '
-            [.[] | select($force or (
-              . as $entry | ($mirror[0][.repo] // []) as $tags
-              | if ($entry.tag | startswith("sha256:"))
-                then ("sha256-" + ($entry.tag | ltrimstr("sha256:"))) as $signature | (($tags | index($signature)) or ($tags | index($signature + ".sig"))) | not
-                else ($tags | index($entry.tag)) | not
-                end
-            ))]' <<< "${ENTRIES}")"
-          echo "matrix=${missing}" >> "${GITHUB_OUTPUT}"
-          echo "count=$(jq length <<< "${missing}")" >> "${GITHUB_OUTPUT}"
+          cut -d' ' -f1 wanted.txt | sort -u | while read -r repo; do
+            skopeo list-tags "docker://${DEST}/${repo}" 2> /dev/null </dev/null | jq -r --arg repo "${repo}" '.Tags[] | $repo + " " + .' || true
+          done | sort -u > mirror.txt
+          echo "$(wc -l < mirror.txt) tags in the mirror"
+
+      - name: Find the missing images
+        id: missing
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          if [[ "${FORCE}" == true ]]; then cp wanted.txt missing.txt; else comm -23 wanted.txt mirror.txt > missing.txt; fi
+          # shellcheck disable=SC2016 # a jq filter, not shell
+          matrix="$(jq -R 'split(" ") | {repo: .[0], tag: (.[1] | if startswith("sha256-") then "sha256:" + ltrimstr("sha256-") else . end)}' missing.txt | jq -sc .)"
+          {
+            echo "matrix=${matrix}"
+            echo "count=$(wc -l < missing.txt)"
+          } >> "${GITHUB_OUTPUT}"
 
       - name: Summary
         env:
           TITLE: ${{ inputs.title }}
           DRY_RUN: ${{ inputs.dry-run }}
-          ENTRIES: ${{ steps.entries.outputs.count }}
+          ENTRIES: ${{ steps.wanted.outputs.count }}
           MISSING: ${{ steps.missing.outputs.matrix }}
         run: |
           {
