@@ -43,7 +43,7 @@ env:
 
 jobs:
   scan:
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-latest' || 'arc-scan-talos-gitops' }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-24.04' || 'arc-scan-talos-gitops' }}
     timeout-minutes: 30
     env:
       IMAGE: ${{ inputs.image }}
