@@ -25,6 +25,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write # keyless cosign signing
     env:
       OCI_REPO: oci://ghcr.io/${{ github.repository_owner }}/manifests/${{ github.event.repository.name }}
     steps:
@@ -43,14 +44,20 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Push manifests
+      - name: Install cosign
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: "cosign"
+      - name: Push and sign manifests
         run: |
           # the Kustomizations refer to k8s/..., relative to the root of the artifact
           mkdir -p deploy
           cp -r k8s deploy/k8s
-          flux push artifact "${OCI_REPO}:$(git rev-parse --short HEAD)" \
+          digest_url="$(flux push artifact "${OCI_REPO}:$(git rev-parse --short HEAD)" \
             --path="./deploy" \
             --source="$(git config --get remote.origin.url)" \
-            --revision="$(git branch --show-current)@sha1:$(git rev-parse HEAD)"
+            --revision="$(git branch --show-current)@sha1:$(git rev-parse HEAD)" \
+            --output=json | jq -r '.repository + "@" + .digest')"
+          cosign sign --yes "${digest_url}"
       - name: Tag the artifact latest
         run: flux tag artifact "${OCI_REPO}:$(git rev-parse --short HEAD)" --tag latest
