@@ -48,7 +48,7 @@ def listed() -> tuple[dict[tuple[str, str], set[str]], set[tuple[str, str, str]]
     extra: set[tuple[str, str, str]] = set()
     host = repo = None
     for n, line in enumerate(LIST.read_text().splitlines(), 1):
-        if not line.strip() or line.lstrip().startswith("#"):
+        if not line.strip() or line.lstrip().startswith("#") or line == "---":
             continue
         if m := HOST_LINE.match(line):
             host, repo = m[1], None
