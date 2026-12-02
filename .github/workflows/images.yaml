@@ -123,16 +123,17 @@ jobs:
           CHANGED_FILES: ${{ steps.k8s_changed.outputs.all_changed_files }}
         run: |
           [ -n "${BASE_SHA}" ] || CHANGED_FILES="$(git ls-files 'k8s/*.yaml' 'k8s/*.yml')"
-          : > old.yaml
+          subst() { flux envsubst < "$1" > "$2" 2> /dev/null || cp "$1" "$2"; }
           while IFS= read -r file; do
             [ -n "${file}" ] || continue
             if [ ! -f "${file}" ]; then
               echo "::warning::${file} is not a file in this checkout (deleted, or a mangled path), so its images are not scanned" >&2
               continue
             fi
-            # the Flux variables resolve to their defaults, as in the cluster
-            git show "${BASE_SHA}:${file}" 2> /dev/null | flux envsubst > old.yaml || : > old.yaml
-            flux envsubst < "${file}" > new.yaml
+            # the Flux variables resolve to their defaults, as in the cluster; a file flux cannot parse stays as it is
+            git show "${BASE_SHA}:${file}" > old.raw 2> /dev/null || : > old.raw
+            subst old.raw old.yaml
+            subst "${file}" new.yaml
             python scripts/ci/extract_images.py old.yaml new.yaml "${file}"
           done <<< "${CHANGED_FILES}" > tuples.json
       - name: Build the k8s scan matrix
