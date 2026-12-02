@@ -1,10 +1,8 @@
 name: Mirror upstream images
 
-# Copies the images in mirrored-images.yaml (the third-party images that k8s/ and images/ pin by digest) to ghcr.io/<owner>/mirror/<source registry>/<path> with the same
-# digests (--preserve-digests) and signs each copy with the cosign key (skopeo --sign-by-sigstore-private-key). A pull request only shows what would be copied (--dry-run).
-# Every run first fails if an image in k8s/ or one that Talos pulls is not in mirrored-images.yaml. --preserve-digests makes skopeo
-# fail rather than copy an image under another digest.
-# Nothing in k8s/ refers to the mirror yet. cleanup-mirror.yaml removes old versions.
+# Copies the images in mirrored-images.yaml to ghcr.io/<owner>/mirror/<registry>/<path> with the same digests and signs each copy with
+# the cosign key. A pull request only shows what would be copied (--dry-run). Every run first fails if an image in k8s/ or one that
+# Talos pulls is not in mirrored-images.yaml. cleanup-mirror.yaml removes old versions.
 on:
   workflow_dispatch:
   pull_request:
@@ -26,8 +24,8 @@ env:
   DRY_RUN: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # check: the list, the Talos version and the images the manifests pin; sync: what goes into the copies. A schedule or manual run does both.
-  # A change under k8s/ only matters when it adds or re-tags an image (scripts/ci/extract-images.py, as the scan workflow reads them).
+  # check: the list, the Talos version and the images in k8s/ (a change there only counts when it adds or re-tags an image);
+  # sync: what goes into the copies. A schedule or manual run does both.
   changes:
     runs-on: ubuntu-slim
     timeout-minutes: 5
@@ -132,8 +130,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      # --all: with --preserve-digests a manifest list is only copied whole, so its digest stays the same
-      # skopeo signs each copy as it writes it (a cosign-format signature next to the image)
+      # --all: with --preserve-digests a manifest list is only copied whole. skopeo signs each copy as it writes it.
       - name: Sync
         env:
           COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
