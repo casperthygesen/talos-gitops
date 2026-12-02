@@ -102,6 +102,9 @@ mirror.gcr.io:
       - "1.38"
       # renovate: datasource=docker depName=mirror.gcr.io/library/busybox
       - "1.38-musl"
+    library/nginx:
+      # TEMPORARY: an old image with critical vulnerabilities, to test that the scan fails; removed before merge
+      - "1.14.0"
     library/docker:
       # renovate: datasource=docker depName=mirror.gcr.io/library/docker
       - "29.10.1-dind"
