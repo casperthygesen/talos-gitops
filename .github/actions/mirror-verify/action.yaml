@@ -1,0 +1,47 @@
+name: Mirror verify
+description: Verifies the cosign signature of every copy of a skopeo sync list with cosign verify --key cosign.pub. Needs cosign and yq. Writes a step summary.
+inputs:
+  list:
+    description: skopeo sync yaml file
+    required: true
+  title:
+    description: Heading of the step summary
+    required: true
+  dest:
+    description: Mirror repository, for example ghcr.io/<owner>/mirror
+    required: true
+runs:
+  using: composite
+  steps:
+    # skopeo does not write a transparency log entry, so the log is not checked
+    - name: Verify the signatures
+      shell: bash
+      env:
+        LIST: ${{ inputs.list }}
+        TITLE: ${{ inputs.title }}
+        DEST: ${{ inputs.dest }}
+      run: |
+        fail=0
+        total=0
+        : > "${RUNNER_TEMP}/failed.txt"
+        # <registry>/<repository>:<tag> (@<digest> for a digest entry) of every entry
+        # shellcheck disable=SC2016 # a yq expression, not shell
+        refs='to_entries | .[] | .key as $h | .value.images | to_entries | .[] | .key as $r | .value[] | $h + "/" + $r + ((select(test("^sha256:")) | "@" + .) // (":" + .))'
+        while read -r ref; do
+          total=$((total + 1))
+          cosign verify --key cosign.pub --insecure-ignore-tlog=true "${DEST}/${ref}" >/dev/null 2>&1 || { echo "::error::no valid signature: ${DEST}/${ref}"; echo "- \`${ref}\`" >> "${RUNNER_TEMP}/failed.txt"; fail=1; }
+        done < <(yq -r "${refs}" "${LIST}")
+        {
+          if [[ "${fail}" == 0 ]]; then
+            echo "## ✅ ${TITLE}"
+            echo
+            echo "All ${total} copies verify with \`cosign verify --key cosign.pub\`."
+          else
+            echo "## ❌ ${TITLE}"
+            echo
+            echo "$(wc -l < "${RUNNER_TEMP}/failed.txt") of ${total} copies have no valid signature:"
+            echo
+            cat "${RUNNER_TEMP}/failed.txt"
+          fi
+        } >> "${GITHUB_STEP_SUMMARY}"
+        exit "${fail}"

@@ -1,8 +1,8 @@
 ---
 # The Helm charts the OCIRepositories in k8s/ read, mirrored to ghcr.io/casperthygesen/mirror/<registry>/<path> by
-# .github/workflows/mirror-images.yaml (skopeo sync, --preserve-digests, so each chart keeps the digest pinned in ref.digest).
+# .github/workflows/mirror-helmcharts.yaml (skopeo sync, --preserve-digests, so each chart keeps the digest pinned in ref.digest).
 # Format: skopeo sync yaml, one chart version (the ref.tag of the OCIRepository) per line. The "# renovate:" comment lets Renovate bump the
-# line in the same pull request as the OCIRepository. `scripts/ci/mirrored-images.py` fails when an OCIRepository chart is missing here.
+# line in the same pull request as the OCIRepository. `scripts/ci/check-mirror-lists.py` fails when an OCIRepository chart is missing here.
 ghcr.io:
   images:
     actions/actions-runner-controller-charts/gha-runner-scale-set:

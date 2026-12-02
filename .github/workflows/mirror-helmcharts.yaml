@@ -1,0 +1,132 @@
+name: Mirror Helm charts
+
+# Copies the charts in mirrored-helmcharts.yaml (the OCIRepositories in k8s/) to ghcr.io/<owner>/mirror/<registry>/<path> with the same
+# digests and signs each copy with the cosign key. A pull request only shows what would be copied (--dry-run). Every run first fails if
+# the chart of an OCIRepository is not in the list. mirror-images.yaml does the same for the images, cleanup-mirror.yaml removes old versions.
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+  # --keep-going lets a failed copy pass the run's other charts; the weekly run retries them
+  schedule:
+    - cron: "47 3 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+env:
+  DEST: ghcr.io/${{ github.repository_owner }}/mirror
+  DRY_RUN: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # check: the list and the OCIRepositories in k8s/ (a change there only counts when a changed file holds an OCIRepository);
+  # sync: a pull request dry-runs the copy when the list or the workflow change; main copies only when the list changes. A schedule or manual run does both.
+  changes:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    outputs:
+      check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.check_any_modified == 'true' || (steps.charts.outputs.count || '0') != '0' }}
+      sync: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.sync_any_modified == 'true' || (github.event_name == 'pull_request' && steps.files.outputs.workflow_any_modified == 'true') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get changed files
+        id: files
+        if: github.event_name != 'workflow_dispatch' && github.event_name != 'schedule'
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+        with:
+          # the default escaping leaves a backslash on every path but the last, which `[ -f ]` then skips
+          safe_output: false
+          separator: "\n"
+          files_yaml: |
+            check:
+              - mirrored-helmcharts.yaml
+              - scripts/ci/check-mirror-lists.py
+              - scripts/ci/extract-images.py
+              - .github/workflows/mirror-helmcharts.yaml
+            sync:
+              - mirrored-helmcharts.yaml
+            workflow:
+              - .github/workflows/mirror-helmcharts.yaml
+              - .github/actions/mirror-sync/**
+              - .github/actions/mirror-verify/**
+            k8s:
+              - k8s/**/*.{yaml,yml}
+              - "!k8s/**/policies/tests/**"
+      - name: Find changed charts
+        id: charts
+        if: steps.files.outputs.k8s_any_changed == 'true'
+        env:
+          CHANGED_FILES: ${{ steps.files.outputs.k8s_all_changed_files }}
+        run: |
+          count="$(printf '%s\n' "${CHANGED_FILES}" | xargs -r grep -l 'kind: OCIRepository' | wc -l)"
+          echo "${count} changed OCIRepository files"
+          echo "count=${count}" >> "${GITHUB_OUTPUT}"
+  check:
+    needs: changes
+    if: needs.changes.outputs.check == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install PyYAML
+        run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
+      - name: Check that every chart is in mirrored-helmcharts.yaml
+        run: python scripts/ci/check-mirror-lists.py charts
+
+  mirror:
+    needs: [changes, check]
+    if: ${{ !cancelled() && needs.changes.outputs.sync == 'true' && needs.check.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write # push the copies to ghcr.io
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install cosign and yq
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: "aqua:sigstore/cosign yq"
+
+      - name: Login to ghcr.io
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Sync
+        uses: ./.github/actions/mirror-sync
+        with:
+          list: mirrored-helmcharts.yaml
+          title: Mirror Helm charts
+          dest: ${{ env.DEST }}
+          dry-run: ${{ env.DRY_RUN }}
+          cosign-private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign-password: ${{ secrets.COSIGN_PASSWORD }}
+
+      - name: Verify the signatures
+        if: ${{ env.DRY_RUN != 'true' }}
+        uses: ./.github/actions/mirror-verify
+        with:
+          list: mirrored-helmcharts.yaml
+          title: Signatures of the mirrored charts
+          dest: ${{ env.DEST }}

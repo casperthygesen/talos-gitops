@@ -5,7 +5,7 @@
 # One tag per line: the tag the manifests pin, or the tag of a Talos image (`talosctl images k8s-bundle`, KUBERNETES_VERSION in
 # talos.env). A line without a tag is a digest pin. The "# renovate:" comment lets Renovate bump the line in the same pull request as the
 # manifest that pins it; the depName is the one the manifest's own comment uses.
-# `scripts/ci/mirrored-images.py` fails when a manifest or Talos image is missing here.
+# `scripts/ci/check-mirror-lists.py` fails when a manifest or Talos image is missing here.
 ghcr.io:
   images:
     actions/gha-runner-scale-set-controller:
