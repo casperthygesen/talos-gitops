@@ -3,7 +3,7 @@ name: Clean up the mirror
 # Deletes the old versions of ghcr.io/<owner>/mirror/**: keeps the 5 newest tagged images of each package and every tag listed in
 # mirrored-images.yaml (the ones the manifests pin and Talos pulls). A kept image keeps its platform images and signature; the
 # signatures of a deleted image go with it (delete-orphaned-images).
-# A manual run only lists what it would delete unless "delete" is ticked; the weekly run deletes.
+# A pull request and a manual run only list what they would delete unless "delete" is ticked; the weekly run deletes.
 # GHCR_CLEANUP_TOKEN: a classic personal access token with write:packages and delete:packages (wildcards in `packages` need one).
 on:
   workflow_dispatch:
@@ -12,6 +12,10 @@ on:
         description: Delete the versions (otherwise only list them)
         type: boolean
         default: false
+  # a change of this workflow runs it as a dry run on the pull request
+  pull_request:
+    paths:
+      - .github/workflows/cleanup-mirror.yaml
   schedule:
     - cron: "17 4 * * 2"
 
@@ -19,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -34,10 +38,20 @@ jobs:
 
       - name: List the tags to keep
         id: tags
+        env:
+          EVENT: ${{ github.event_name }}
+          DELETE: ${{ inputs.delete }}
         run: |
           tags="$(yq -r '.[].images[][] | select(test("^sha256:") | not)' mirrored-images.yaml | sort -u | paste -sd,)"
           [[ -n "${tags}" ]] || { echo "::error::no tags found in mirrored-images.yaml, refusing to delete anything"; exit 1; }
           echo "tags=${tags}" >> "${GITHUB_OUTPUT}"
+          {
+            echo "## Clean up the mirror"
+            echo
+            if [[ "${EVENT}" == schedule || "${DELETE}" == true ]]; then echo "- Mode: **delete**"; else echo "- Mode: **dry run** (tick \"delete\" in a manual run to delete)"; fi
+            echo "- Kept in every package: the 5 newest tagged images and the **$(tr ',' '\n' <<< "${tags}" | wc -l)** tags of \`mirrored-images.yaml\`"
+            echo "- The action's own summary with the deleted images follows."
+          } >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Delete the old versions
         uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
