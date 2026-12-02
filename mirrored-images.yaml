@@ -102,10 +102,6 @@ mirror.gcr.io:
       - "1.38"
       # renovate: datasource=docker depName=mirror.gcr.io/library/busybox
       - "1.38-musl"
-      # TEMPORARY test entries: one clean image and one with critical vulnerabilities; removed before merge
-      - "1.36.1"
-    library/nginx:
-      - "1.14.0"
     library/docker:
       # renovate: datasource=docker depName=mirror.gcr.io/library/docker
       - "29.10.1-dind"
