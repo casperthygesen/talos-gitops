@@ -4,8 +4,7 @@ name: Clean up the mirror
 # mirrored-images.yaml (the ones the manifests pin and Talos pulls). A kept image keeps its platform images and signature; the
 # signatures of a deleted image go with it (delete-orphaned-images).
 # A pull request and a manual run only list what they would delete unless "delete" is ticked; the weekly run deletes.
-# GHCR_CLEANUP_TOKEN: a classic personal access token with write:packages and delete:packages. Wildcards in `packages` need a PAT, and
-# the Renovate App has no Packages permission.
+# GHCR_CLEANUP_TOKEN: a classic personal access token with write:packages and delete:packages (wildcards in `packages` need a PAT).
 on:
   workflow_dispatch:
     inputs:
@@ -13,7 +12,7 @@ on:
         description: Delete the versions (otherwise only list them)
         type: boolean
         default: false
-  # a change of this workflow runs it as a dry run on the pull request
+  # a change of this workflow dry-runs it on the pull request
   pull_request:
     paths:
       - .github/workflows/cleanup-mirror.yaml
