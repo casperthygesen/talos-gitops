@@ -1,0 +1,57 @@
+name: Clean up the mirror
+
+# Deletes the old versions of ghcr.io/<owner>/mirror/** (scripts/ci/cleanup-mirror.py): everything except the versions the
+# manifests pin, the tags mirrored-images.yaml lists, the 5 newest tags of each package, and what those need (the children of a
+# manifest list, signatures). A manual run only lists what it would delete unless "delete" is ticked; the weekly run deletes.
+on:
+  workflow_dispatch:
+    inputs:
+      delete:
+        description: Delete the versions (otherwise only list them)
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 4 * * 2"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write # delete package versions
+    env:
+      OWNER: ${{ github.repository_owner }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install crane
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: "aqua:google/go-containerregistry"
+
+      - name: Login to ghcr.io
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Clean up
+        env:
+          DELETE: ${{ github.event_name == 'schedule' || inputs.delete }}
+        run: |
+          flags=()
+          [[ "${DELETE}" == true ]] && flags+=(--delete)
+          ./scripts/ci/cleanup-mirror.py "${flags[@]}"

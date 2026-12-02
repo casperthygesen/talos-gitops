@@ -4,23 +4,13 @@ name: Mirror upstream images
 # digests (--preserve-digests) and signs each copy with the cosign key (skopeo --sign-by-sigstore-private-key). A pull request only shows what would be copied (--dry-run).
 # Every run first fails if the manifests pin an image that mirrored-images.yaml does not list (or the reverse). --preserve-digests
 # makes skopeo fail rather than copy an image under another digest.
-# Nothing in k8s/ refers to the mirror yet.
+# Nothing in k8s/ refers to the mirror yet. cleanup-mirror.yaml removes old versions.
 on:
   workflow_dispatch:
   pull_request:
-    paths:
-      - mirrored-images.yaml
-      - scripts/ci/mirrored-images.py
-      - .github/workflows/mirror-images.yaml
-      - k8s/**
-      - images/**
   push:
     branches:
       - main
-    paths:
-      - mirrored-images.yaml
-      - scripts/ci/mirrored-images.py
-      - .github/workflows/mirror-images.yaml
   schedule:
     - cron: "17 3 * * 1"
 
@@ -36,7 +26,62 @@ env:
   DRY_RUN: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # check: the manifests, the list and the Talos version; sync: what goes into the copies. A schedule or manual run does both.
+  changes:
+    runs-on: ubuntu-slim
+    timeout-minutes: 3
+    outputs:
+      check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.check.outputs.any_modified == 'true' }}
+      sync: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.sync.outputs.any_modified == 'true' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Files the check reads
+        id: check
+        if: github.event_name != 'workflow_dispatch' && github.event_name != 'schedule'
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+        with:
+          files: |
+            k8s/**
+            images/**
+            mirrored-images.yaml
+            talos.env
+            mise.toml
+            scripts/ci/mirrored-images.py
+            .github/workflows/mirror-images.yaml
+      - name: Files the copies depend on
+        id: sync
+        if: github.event_name != 'workflow_dispatch' && github.event_name != 'schedule'
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+        with:
+          files: |
+            mirrored-images.yaml
+            scripts/ci/mirrored-images.py
+            .github/workflows/mirror-images.yaml
+
+  check:
+    needs: changes
+    if: needs.changes.outputs.check == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install talosctl
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: "talosctl"
+      - name: Check mirrored-images.yaml against the manifests
+        run: ./scripts/ci/mirrored-images.py check
+
   mirror:
+    needs: [changes, check]
+    if: ${{ !cancelled() && needs.changes.outputs.sync == 'true' && needs.check.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -51,7 +96,7 @@ jobs:
       - name: Install cosign
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          install_args: "aqua:sigstore/cosign talosctl"
+          install_args: "aqua:sigstore/cosign"
 
       - name: Login to ghcr.io
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -59,9 +104,6 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-
-      - name: Check mirrored-images.yaml against the manifests
-        run: ./scripts/ci/mirrored-images.py check
 
       # --all: with --preserve-digests a manifest list is only copied whole, so its digest stays the same
       # skopeo signs each copy as it writes it (a cosign-format signature next to the image)
