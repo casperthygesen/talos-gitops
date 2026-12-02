@@ -46,6 +46,14 @@ spec:
               subjectRegExp: ^https://github\.com/casperthygesen/talos-gitops/\.github/workflows/build-[a-z-]+\.yaml@refs/heads/main$
         ctlog:
           url: https://rekor.sigstore.dev
+    # The key pair signs without Fulcio and rekor, so verifying needs no network call to either (insecureIgnoreTlog).
+    - name: githubkey
+      cosign:
+        key:
+          data: |-
+            REPLACE WITH cosign.pub
+        ctlog:
+          insecureIgnoreTlog: true
     - name: harperpad
       cosign:
         keyless:
@@ -54,6 +62,13 @@ spec:
               subject: https://github.com/casperthygesen/harper-pad/.github/workflows/release.yml@refs/heads/main
         ctlog:
           url: https://rekor.sigstore.dev
+    - name: harperpadkey
+      cosign:
+        key:
+          data: |-
+            REPLACE WITH harper-pad cosign.pub
+        ctlog:
+          insecureIgnoreTlog: true
   attestations:
     - name: slsaProvenance
       intoto:
@@ -61,13 +76,13 @@ spec:
   validations:
     - expression: >-
         (images.containers + images.initContainers).map(image,
-        verifyImageSignatures(image, [image.startsWith('ghcr.io/casperthygesen/harper-pad-') ? attestors.harperpad : attestors.github])).all(e, e > 0)
+        verifyImageSignatures(image, image.startsWith('ghcr.io/casperthygesen/harper-pad-') ? [attestors.harperpad, attestors.harperpadkey] : [attestors.github, attestors.githubkey])).all(e, e > 0)
       message: image is not signed by its build workflow (casperthygesen/talos-gitops build-*.yaml, casperthygesen/harper-pad release.yml)
     # actions/attest publishes SLSA v1 build provenance next to the signature. harper-pad images are not attested, so
     # only our own images are checked.
     - expression: >-
         (images.containers + images.initContainers).filter(image, image.startsWith('ghcr.io/casperthygesen/talos-gitops/'))
-        .map(image, verifyAttestationSignatures(image, attestations.slsaProvenance, [attestors.github])).all(e, e > 0)
+        .map(image, verifyAttestationSignatures(image, attestations.slsaProvenance, [attestors.github, attestors.githubkey])).all(e, e > 0)
       message: image has no SLSA provenance attestation signed by its build workflow
     - expression: >-
         (images.containers + images.initContainers).filter(image, image.startsWith('ghcr.io/casperthygesen/talos-gitops/'))
