@@ -38,18 +38,23 @@ Each box is a Flux Kustomization in `k8s/clusters/homelab/`; an arrow means `dep
 ```mermaid
 flowchart LR
     boot["gitops-infra-bootstrap<br/>namespaces, Flux Operator chart,<br/>Prometheus Operator CRDs"] --> ctrl["gitops-infra-controllers<br/>cert-manager, trust-manager, CNPG,<br/>External Secrets, Traefik,<br/>MetalLB, Valkey operator"]
-    ctrl --> cil["gitops-infra-cilium"]
-    ctrl --> leaf["openebs-system, flux-system, coredns,<br/>policy-system, registry-system,<br/>reloader, kube-prometheus-stack,<br/>external-dns, metrics-server"]
+    ctrl --> cil["cilium"]
+    ctrl --> leaf["openebs-system, flux-system, coredns,<br/>metrics-server, registry-system"]
     ctrl --> ss["secret-store"]
-    ctrl --> pol["kyverno, then image-policies,<br/>then kubevirt"]
+    ctrl --> polsys["policy-system"]
+    polsys --> kyv["kyverno"] --> imgp["image-policies"] --> kv["kubevirt"]
+    ctrl --> free["reloader, kube-prometheus-stack,<br/>external-dns"]
+    ss --> sec["trivy-system,<br/>dependency-track-system"]
     cil --> post["gitops-infra-post<br/>Cilium and MetalLB pools,<br/>registry and KubeVirt config"]
     leaf --> post
     ss --> post
-    pol --> post
-    post --> pw["gitops-infra-post-workloads<br/>CNPG clusters, ingress routes"]
+    polsys --> post
+    kv --> post
+    post --> kp["kyverno-policies<br/>(also after kyverno)"]
+    post --> pw["post-workloads<br/>Dependency-Track DB, ingress routes<br/>(also after flux-system and<br/>dependency-track-system)"]
     post --> appc["app-controllers<br/>ARC, Renovate operator"]
     appc --> apps["app-* and renovate<br/>(garage-system, juicefs-system, arc-runner,<br/>claude-system, harper-pad, adguard, ...)"]
-    post --> vm["virtualmachines"]
+    post --> vm["virtualmachines<br/>(also after kubevirt)"]
 ```
 
 Cilium is installed by hand first (`readme.md`, Bootstrap) because the cluster has no CNI and no kube-proxy until then; Flux then takes it over.
@@ -64,7 +69,8 @@ flowchart TB
     bulk["vg-bulk<br/>SATA or USB disk, 3 nodes"] --> lb["lvm-bulk<br/>RWO, node-local"]
     lf --> db["PostgreSQL (CNPG), Prometheus,<br/>zot Garage, runner scratch"]
     lf --> meta["juicefs-meta-db x3"]
-    lb --> g["JuiceFS Garage x3"]
+    lb -->|"2 of 3 volumes"| g["JuiceFS Garage x3"]
+    lf -->|"1 of 3, temporary"| g
     meta --> jfs["StorageClass juicefs<br/>RWX, FUSE mount pod per node"]
     g --> jfs
     jfs --> runners["runner caches,<br/>gha-cache"]

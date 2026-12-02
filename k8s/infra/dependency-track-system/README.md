@@ -97,11 +97,12 @@ put the current admin password in the `secret-store` Secret.
 | `dependency-track-admin` | `username`, `password` | `external-secret-admin.yaml` (generated in `secret-store`) | `config-cronjob.yaml` |
 | `dependency-track-api-key` | `api-key` (team `sbom-uploader`) | `config-cronjob.yaml` | `sbom-hook` |
 | `dependency-track-vex-api-key` | `api-key` (team `vex-exporter`) | `config-cronjob.yaml` | `vex-export-cronjob.yaml` |
+| `dependency-track-retire-api-key` | `api-key` (team `project-retirer`) | `config-cronjob.yaml` | `retire-cronjob.yaml` |
 | `dependency-track-vulncheck` | `api-token` | `vulncheck-token.enc.yaml` (SOPS) | `config-cronjob.yaml` |
 | `dependency-track-vex-github` | `token` | `external-secret-vex-github.yaml` (minted from `dependency-track-vex-github-app`) | `vex-export-cronjob.yaml` |
 
-Teams keep their permissions (`sbom-uploader`: `BOM_UPLOAD`, `PROJECT_CREATION_UPLOAD`; `vex-exporter`: `VIEW_PORTFOLIO`,
-`VULNERABILITY_ANALYSIS_READ`); permissions are only added. A key is created only when its Secret does not exist, and is never
+Teams keep their permissions (`sbom-uploader`: `BOM_UPLOAD`, `PROJECT_CREATION_UPLOAD`, `VIEW_PORTFOLIO`, `PORTFOLIO_MANAGEMENT_CREATE`; `vex-exporter`: `VIEW_PORTFOLIO`,
+`VULNERABILITY_ANALYSIS_READ`; `project-retirer`: `VIEW_PORTFOLIO`, `PORTFOLIO_MANAGEMENT_UPDATE`); permissions are only added. A key is created only when its Secret does not exist, and is never
 printed or overwritten. While the key Secret is missing, `sbom-hook` logs `DRY RUN: would upload ...` and the VEX export
 prints that it has nothing to export.
 
@@ -141,7 +142,7 @@ Without the Secret the Job is a dry run that prints the documents it would write
 
 The API key comes from `config-cronjob.yaml` (team `vex-exporter`). Trivy identifies a scanned image by the PURL
 `pkg:oci/<name>@<digest>?repository_url=<registry>/<repository>`. The export writes the product without the version, so one decision covers
-every tag and digest of the repository. Trivy (0.76.2) looks the document up in `index.json` by the scanned PURL without version and arch but with
+every tag and digest of the repository. Trivy (0.77.0) looks the document up in `index.json` by the scanned PURL without version and arch but with
 `repository_url`, then go-vex `PurlMatches` lets a statement product without a version match any version, so a pod that moves to a new tag or
 digest keeps its decisions. Not tested end to end: the first merged export has to show a finding hidden in a scan.
 

@@ -17,7 +17,8 @@ flowchart TB
         garage["Garage x3<br/>replication_factor 3"]
     end
     sf --> meta
-    sb --> garage
+    sb -->|"2 of 3 volumes"| garage
+    sf -->|"1 of 3, temporary"| garage
     meta -->|"mTLS, no password"| fs["JuiceFS, RWX<br/>StorageClass juicefs<br/>mount pod per node, FUSE"]
     garage -->|"S3 key"| fs
     fs --> runners["Runner caches:<br/>dnf, cross-run"]
@@ -64,9 +65,11 @@ Sized from the peaks of the last 3 days; volumes are per runner and `lvm-fast` u
 |---|---|---|
 | `arc-ubuntu-podman` (the only set behind the label `arc-ubuntu`) | 0 to 4 | `work` 16, `tmp` 16, `var-tmp` 24, rootful storage 32, rootless storage 28 Gi |
 | `arc-e2e-talos-gitops` | 0 to 3 | `work` 2, `docker-lib` 12 Gi |
-| `arc-iso-bootc` | 0 to 1 | `bootc-iso-cache` 80 Gi on `lvm-bulk` (one runner: the cache is ReadWriteOnce) |
+| `arc-scan-talos-gitops` | 0 to 4 | `docker-lib` 20, `container-rootless-storage` 12, `work` 8, `var-tmp` 6, `tmp` 4 Gi |
+| `arc-light-talos-gitops` | 0 to 8 | `work` 8, `tmp` 4 Gi |
+| `arc-iso-bootc` | 0 to 1 | `bootc-iso-cache` 80 Gi on `lvm-fast` (one runner: the cache is ReadWriteOnce) |
 | `arc-files-bootc` | 0 to 1 | a 40 Gi emptyDir |
-| Renovate (`RenovateJob`) | 3 in parallel for 6 repositories | scratch 2 Gi, containerbase 3 Gi |
+| Renovate (`RenovateJob`) | 3 in parallel for 9 repositories | scratch 2 Gi, containerbase 3 Gi |
 
 The rootful storage stays at 32 Gi: the `homeserver-gui` build fails unless 20 GB are free at its start.
 
