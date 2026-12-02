@@ -66,6 +66,11 @@ jobs:
             k8s:
               - k8s/**/*.{yaml,yml}
               - "!k8s/**/policies/tests/**"
+      - name: Install flux
+        if: steps.files.outputs.k8s_any_changed == 'true'
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: "flux2"
       - name: Install PyYAML
         if: steps.files.outputs.k8s_any_changed == 'true'
         run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
@@ -79,8 +84,9 @@ jobs:
           : > old.yaml
           while IFS= read -r file; do
             [ -f "${file}" ] || continue
-            git show "${BASE_SHA}:${file}" > old.yaml 2> /dev/null || : > old.yaml
-            python scripts/ci/extract_images.py old.yaml "${file}"
+            git show "${BASE_SHA}:${file}" 2> /dev/null | flux envsubst > old.yaml || : > old.yaml
+            flux envsubst < "${file}" > new.yaml
+            python scripts/ci/extract_images.py old.yaml new.yaml "${file}"
           done <<< "${CHANGED_FILES}" > tuples.json
           count="$(jq -s 'add // [] | length' tuples.json)"
           echo "${count} changed images"

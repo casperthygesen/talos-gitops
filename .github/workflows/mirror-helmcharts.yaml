@@ -82,10 +82,20 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install flux
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: "flux2"
       - name: Install PyYAML
         run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
+      # the registry of an OCIRepository url is ${ZOT_MIRROR_*:=default}: resolve the variables to their defaults, as the CI and Renovate see them
+      - name: Resolve the Flux variables
+        run: |
+          cp -r k8s "${RUNNER_TEMP}/k8s"
+          # shellcheck disable=SC2016 # a literal ${ and an sh -c script, not expansions
+          grep -rlF '${' "${RUNNER_TEMP}/k8s" --include='*.y*ml' | xargs -r -P4 -n1 sh -c 'flux envsubst < "$0" > "$0.tmp" && mv "$0.tmp" "$0"'
       - name: Check that every chart is in mirrored-helmcharts.yaml
-        run: python scripts/ci/check-mirror-lists.py charts
+        run: python scripts/ci/check-mirror-lists.py charts "${RUNNER_TEMP}/k8s"
 
   mirror:
     needs: [changes, check]
