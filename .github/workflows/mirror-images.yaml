@@ -152,15 +152,50 @@ jobs:
           skopeo --version
           skopeo sync "${flags[@]}" --src yaml --dest docker mirrored-images.yaml "${DEST}"
 
+      - name: Summary
+        if: ${{ always() }}
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            if [[ "${DRY_RUN}" == true ]]; then mode="dry run (nothing is copied)"; else mode="copied and signed"; fi
+            [[ "${JOB_STATUS}" == success ]] && icon="✅" || icon="❌"
+            echo "## ${icon} Mirror upstream images"
+            echo
+            echo "- Mode: **${mode}**"
+            echo "- Destination: \`${DEST}/<registry>/<path>:<tag>\`"
+            echo "- Images: **$(yq '[.[].images[][]] | length' mirrored-images.yaml)** in $(yq 'length' mirrored-images.yaml) registries"
+            echo
+            echo "| Registry | Repositories | Images |"
+            echo "| --- | ---: | ---: |"
+            yq -r 'to_entries | .[] | "| \(.key) | \(.value.images | length) | \([.value.images[][]] | length) |"' mirrored-images.yaml
+          } >> "${GITHUB_STEP_SUMMARY}"
+
       # The copies must carry a signature that cosign (and so Kyverno) accepts. skopeo does not write a transparency log entry.
       - name: Verify the signatures
         if: ${{ env.DRY_RUN != 'true' }}
         run: |
           fail=0
+          total=0
+          : > failed.txt
           # mirror reference of every entry of mirrored-images.yaml: <registry>/<repository>:<tag> (@<digest> for a digest entry)
           # shellcheck disable=SC2016 # a yq expression, not shell
           refs='to_entries | .[] | .key as $h | .value.images | to_entries | .[] | .key as $r | .value[] | $h + "/" + $r + ((select(test("^sha256:")) | "@" + .) // (":" + .))'
           while read -r ref; do
-            cosign verify --key cosign.pub --insecure-ignore-tlog=true "${DEST}/${ref}" >/dev/null 2>&1 || { echo "::error::no valid signature: ${DEST}/${ref}"; fail=1; }
+            total=$((total + 1))
+            cosign verify --key cosign.pub --insecure-ignore-tlog=true "${DEST}/${ref}" >/dev/null 2>&1 || { echo "::error::no valid signature: ${DEST}/${ref}"; echo "- \`${ref}\`" >> failed.txt; fail=1; }
           done < <(yq -r "${refs}" mirrored-images.yaml)
+          {
+            if [[ "${fail}" == 0 ]]; then
+              echo "## ✅ Signatures verified"
+              echo
+              echo "All ${total} copies verify with \`cosign verify --key cosign.pub\`."
+            else
+              echo "## ❌ Signatures"
+              echo
+              echo "$(wc -l < failed.txt) of ${total} copies have no valid signature:"
+              echo
+              cat failed.txt
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}"
           exit "${fail}"
