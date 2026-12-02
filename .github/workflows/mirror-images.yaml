@@ -75,8 +75,9 @@ jobs:
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
         run: |
           [[ -n "${COSIGN_PRIVATE_KEY}" ]] || { echo "::error::COSIGN_PRIVATE_KEY is not set"; exit 1; }
-          # digests.txt: "<digest> docker://<repository>:<tag>"
+          # digests.txt: "<digest> docker://<repository>[:<tag>][@<digest>]"
           while read -r digest ref; do
             ref="${ref#docker://}"
+            ref="${ref%%@*}"
             cosign sign --yes --key env://COSIGN_PRIVATE_KEY "${ref%:*}@${digest}"
           done < <(sort -u digests.txt)
