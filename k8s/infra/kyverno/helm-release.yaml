@@ -36,6 +36,9 @@ spec:
         image:
           # renovate: datasource=docker depName=ghcr.io/kyverno/kyverno versioning=docker
           tag: v1.20.0@sha256:9de49c5416ea536f00a205527197ac048abdf32c5a75d633cd9afff8928f359d
+        extraArgs:
+          # a cold verification calls ghcr.io and rekor and can exceed the webhook timeout; digests are immutable, so the default 60m cache only repeats it hourly
+          imageVerifyCacheTTLDuration: 24h
       # the image policy fails closed: one pod would block creation of our pods while it restarts
       replicas: 2
       topologySpreadConstraints:
