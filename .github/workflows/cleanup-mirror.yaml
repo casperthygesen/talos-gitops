@@ -1,11 +1,10 @@
 name: Clean up the mirror
 
-# Deletes the old versions of ghcr.io/<owner>/mirror/** and keeps the 5 newest tagged versions of each package and every
-# digest the manifests pin (skip-shas). The action protects the children of a multi-arch image itself. Signature tags
-# (sha256-<digest>.sig) are left out of the selection, so a kept image never loses its signature.
+# Deletes the old versions of ghcr.io/<owner>/mirror/**: keeps the 5 newest tagged images of each package and every tag listed in
+# mirrored-images.yaml (the ones the manifests pin and Talos pulls). A kept image keeps its platform images and signature; the
+# signatures of a deleted image go with it (delete-orphaned-images).
 # A manual run only lists what it would delete unless "delete" is ticked; the weekly run deletes.
-# GHCR_CLEANUP_TOKEN: a classic personal access token with read:packages and delete:packages (the action cannot list the
-# packages of a personal account, or use wildcards, with the workflow token).
+# GHCR_CLEANUP_TOKEN: a classic personal access token with write:packages and delete:packages (wildcards in `packages` need one).
 on:
   workflow_dispatch:
     inputs:
@@ -33,22 +32,21 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: List the pinned digests
-        id: pinned
+      - name: List the tags to keep
+        id: tags
         run: |
-          digests="$(grep -rhoE 'sha256:[0-9a-f]{64}' k8s images | sort -u | paste -sd,)"
-          [[ -n "${digests}" ]] || { echo "::error::no pinned digests found, refusing to delete anything"; exit 1; }
-          echo "digests=${digests}" >> "${GITHUB_OUTPUT}"
+          tags="$(yq -r '.[].images[][] | select(test("^sha256:") | not)' mirrored-images.yaml | sort -u | paste -sd,)"
+          [[ -n "${tags}" ]] || { echo "::error::no tags found in mirrored-images.yaml, refusing to delete anything"; exit 1; }
+          echo "tags=${tags}" >> "${GITHUB_OUTPUT}"
 
       - name: Delete the old versions
-        uses: snok/container-retention-policy@d3bdcf5ce9b05f685154e4a16c39233b245e3d53 # v3.1.0
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         with:
-          account: user
           token: ${{ secrets.GHCR_CLEANUP_TOKEN }}
-          image-names: "mirror/*"
-          image-tags: "!sha256-*"
-          tag-selection: tagged
-          keep-n-most-recent: 5
-          cut-off: 1d # never touch a copy a running mirror job just wrote
-          skip-shas: ${{ steps.pinned.outputs.digests }}
+          owner: ${{ github.repository_owner }}
+          packages: "mirror/*"
+          expand-packages: true
+          keep-n-tagged: 5
+          exclude-tags: ${{ steps.tags.outputs.tags }}
+          delete-orphaned-images: true
           dry-run: ${{ github.event_name != 'schedule' && !inputs.delete }}
