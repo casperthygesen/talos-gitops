@@ -49,6 +49,7 @@ jobs:
         with:
           install_args: "aqua:sigstore/cosign"
       - name: Push and sign manifests
+        id: push
         run: |
           # the Kustomizations refer to k8s/..., relative to the root of the artifact
           mkdir -p deploy
@@ -59,5 +60,17 @@ jobs:
             --revision="$(git branch --show-current)@sha1:$(git rev-parse HEAD)" \
             --output=json | jq -r '.repository + "@" + .digest')"
           cosign sign --yes "${digest_url}"
+          echo "image=${digest_url%@*}" >> "${GITHUB_OUTPUT}"
+          echo "digest=${digest_url#*@}" >> "${GITHUB_OUTPUT}"
+      - name: Sign with the cosign key
+        uses: ./.github/actions/cosign-key-sign
+        with:
+          image: ${{ steps.push.outputs.image }}
+          digest: ${{ steps.push.outputs.digest }}
+          private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          password: ${{ secrets.COSIGN_PASSWORD }}
+          provenance: "false"
+          # Flux verifies this signature: an unsigned artifact stops the cluster from pulling
+          required: "true"
       - name: Tag the artifact latest
         run: flux tag artifact "${OCI_REPO}:$(git rev-parse --short HEAD)" --tag latest

@@ -120,6 +120,45 @@ jobs:
             echo "to=type=registry,ref=${repo}:${tag},mode=max,image-manifest=true,oci-mediatypes=true,ignore-error=true"
           } >> "$GITHUB_OUTPUT"
 
+      # Dockerfiles that install with mise keep its download cache in a BuildKit cache mount (mise-cache). On hosted runners that
+      # mount lives in the GitHub runner cache: restored here, injected into BuildKit and extracted again after the build (a
+      # rolling key, newest entry first). Only main saves, so pull requests do not fill the repository's cache quota. The private
+      # runner relies on the zot layer cache instead.
+      - name: Detect a mise cache mount
+        id: mise
+        env:
+          NAME: ${{ inputs.name }}
+        run: |
+          if [[ "${RUNNER_ENVIRONMENT}" != self-hosted ]] && grep -q 'target=/mise-cache' "images/${NAME}/Dockerfile"; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # actions/cache saves in its post step, which runs after the cache-dance extraction below (post steps run in reverse order)
+      - name: Restore and save the mise cache
+        if: steps.mise.outputs.enabled == 'true' && env.PUBLISH == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: mise-cache
+          key: mise-cache-${{ inputs.name }}-${{ github.run_id }}
+          restore-keys: |
+            mise-cache-${{ inputs.name }}-
+
+      - name: Restore the mise cache
+        if: steps.mise.outputs.enabled == 'true' && env.PUBLISH != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: mise-cache
+          key: mise-cache-${{ inputs.name }}-${{ github.run_id }}
+          restore-keys: |
+            mise-cache-${{ inputs.name }}-
+
+      - name: Inject the mise cache into BuildKit
+        if: steps.mise.outputs.enabled == 'true'
+        uses: reproducible-containers/buildkit-cache-dance@5422eac04292c961a382e0f584ea0f03ad9da723 # v3.4.0
+        with:
+          cache-map: '{"mise-cache": "/mise-cache"}'
+          skip-extraction: ${{ env.PUBLISH != 'true' }}
+
       - name: Build image${{ env.PUBLISH == 'true' && ' and push to GHCR' || (env.PUSH == 'true' && ' (pr tag only)' || ' (not pushed)') }}
         id: build-push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -137,6 +176,9 @@ jobs:
           cache-to: ${{ steps.cache.outputs.to }}
           sbom: ${{ env.PUBLISH == 'true' }}
           provenance: ${{ env.PUBLISH == 'true' && 'mode=max' || 'false' }}
+          # read-only on public releases; mise's GitHub release lookups use it (rate limit of shared runner IPs)
+          secrets: |
+            github_token=${{ secrets.GITHUB_TOKEN }}
           build-args: |
             VERSION=${{ steps.meta.outputs.version }}
 
@@ -197,6 +239,15 @@ jobs:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.build-push.outputs.digest }}
           push-to-registry: true
+
+      - name: Sign and attest with the cosign key
+        if: ${{ env.PUBLISH == 'true' }}
+        uses: ./.github/actions/cosign-key-sign
+        with:
+          image: ${{ env.IMAGE }}
+          digest: ${{ steps.build-push.outputs.digest }}
+          private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          password: ${{ secrets.COSIGN_PASSWORD }}
 
       - name: Summarize build
         if: ${{ always() }}
