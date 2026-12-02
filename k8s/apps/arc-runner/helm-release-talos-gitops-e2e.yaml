@@ -27,6 +27,10 @@ spec:
 
     githubConfigUrl: https://github.com/casperthygesen/talos-gitops
     runnerScaleSetName: arc-e2e-talos-gitops
+    # ubuntu-22.04 is shared with the GitHub-hosted runners: jobs with this label run on either
+    scaleSetLabels:
+      - arc-e2e-talos-gitops
+      - ubuntu-22.04
 
     maxRunners: 3 # a Talos-in-Docker cluster with Cilium and Flux takes about 4 GiB
     minRunners: 0

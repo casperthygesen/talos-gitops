@@ -47,8 +47,9 @@ jobs:
 
   e2e-test:
     needs: changes
-    # ARC runner in the cluster (k8s/apps/arc-runner); no fork PRs, the repository is public
-    runs-on: arc-e2e-talos-gitops
+    # ubuntu-22.04 is carried by the ARC scale set arc-e2e-talos-gitops (k8s/apps/arc-runner) and by GitHub-hosted runners;
+    # the steps use the in-cluster zot and cache only on the former (runner.environment)
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-24.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-e2e-talos-gitops' || 'ubuntu-22.04' }}
     if: needs.changes.outputs.relevant == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 20
     steps:
@@ -59,6 +60,7 @@ jobs:
           persist-credentials: false
       - name: Count the cache server requests
         id: cache_before
+        if: runner.environment == 'self-hosted'
         timeout-minutes: 1
         run: |
           case "${ACTIONS_RESULTS_URL:-}" in
@@ -72,6 +74,7 @@ jobs:
         with:
           install_args: "yq flux2 github:fluxcd/flux-schema kustomize helm aqua:controlplaneio-fluxcd/flux-operator aqua:cilium/cilium-cli kind kubectl"
       - name: Verify the in-cluster cache was used
+        if: runner.environment == 'self-hosted'
         timeout-minutes: 1
         env:
           BEFORE: ${{ steps.cache_before.outputs.count }}
@@ -85,12 +88,12 @@ jobs:
       - name: Create the kind cluster and let Flux bring the cluster up
         timeout-minutes: 15
         env:
-          E2E_CI: "true" # the parts of the ARC runner: scripts/ci/e2e/hooks.sh
+          E2E_CI: ${{ runner.environment == 'self-hosted' && 'true' || 'false' }} # the parts of the ARC runner: scripts/ci/e2e/hooks.sh
         run: ./scripts/kind/up.sh
       - name: Verify the cluster
         timeout-minutes: 20
         env:
-          E2E_CI: "true"
+          E2E_CI: ${{ runner.environment == 'self-hosted' && 'true' || 'false' }}
         run: ./scripts/kind/verify.sh
 
       - name: Setup Flux CLI
