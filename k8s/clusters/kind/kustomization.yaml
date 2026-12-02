@@ -29,7 +29,7 @@ patches:
         sync:
           path: k8s/clusters/kind
 
-  # Every Kustomization: reads the artifact (the flux-system OCIRepository of the FluxInstance), not the GitRepository; no SOPS key (the Secrets that exist only encrypted are dropped), and the kind-vars ConfigMap that
+  # Every Kustomization: no SOPS key (the Secrets that exist only encrypted are dropped), and the kind-vars ConfigMap that
   # up.sh creates for values known only at run time, such as the API server address. The later patches append to spec.patches.
   - target:
       group: kustomize.toolkit.fluxcd.io
@@ -40,8 +40,6 @@ patches:
       metadata:
         name: not-used
       spec:
-        sourceRef:
-          kind: OCIRepository
         decryption: null
         postBuild:
           substituteFrom:

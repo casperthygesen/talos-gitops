@@ -20,7 +20,7 @@ spec:
     - name: gitops-infra-secret-store
     - name: app-controllers
   sourceRef:
-    kind: GitRepository
+    kind: OCIRepository
     name: flux-system
   path: ../../k8s/apps/garage-system
   postBuild:

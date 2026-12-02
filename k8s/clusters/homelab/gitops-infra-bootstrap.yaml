@@ -10,7 +10,7 @@ spec:
   retryInterval: 2m
   prune: true
   sourceRef:
-    kind: GitRepository
+    kind: OCIRepository
     name: flux-system
   path: ../../k8s/infra/bootstrap
   wait: true

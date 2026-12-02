@@ -21,7 +21,7 @@ spec:
     - name: app-controllers
     - name: app-arc-runner
   sourceRef:
-    kind: GitRepository
+    kind: OCIRepository
     name: flux-system
   path: ../../k8s/apps/fileserver
   postBuild:

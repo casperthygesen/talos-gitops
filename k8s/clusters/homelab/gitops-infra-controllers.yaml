@@ -14,7 +14,7 @@ spec:
   dependsOn:
     - name: gitops-infra-bootstrap
   sourceRef:
-    kind: GitRepository
+    kind: OCIRepository
     name: flux-system
   path: ../../k8s/infra/controllers
   decryption:

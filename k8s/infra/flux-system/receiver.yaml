@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/notification.toolkit.fluxcd.io/receiver_v1.json
-# Reconciles the GitRepository flux-system right after a GitHub push instead of waiting for the poll.
+# Reconciles the OCIRepository flux-system right after the manifests package is published to ghcr.io instead of waiting for the poll.
 ---
 apiVersion: notification.toolkit.fluxcd.io/v1
 kind: Receiver
@@ -10,10 +10,10 @@ spec:
   type: github
   events:
     - ping
-    - push
+    - package
   secretRef:
     name: flux-webhook-token
   resources:
     - apiVersion: source.toolkit.fluxcd.io/v1
-      kind: GitRepository
+      kind: OCIRepository
       name: flux-system

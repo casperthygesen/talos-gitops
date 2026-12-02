@@ -20,7 +20,7 @@ spec:
     - name: gitops-infra-controllers
     - name: gitops-infra-policy-system
   sourceRef:
-    kind: GitRepository
+    kind: OCIRepository
     name: flux-system
   path: ../../k8s/infra/kyverno
   postBuild:

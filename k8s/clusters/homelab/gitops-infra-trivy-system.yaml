@@ -20,7 +20,7 @@ spec:
     - name: gitops-infra-controllers
     - name: gitops-infra-secret-store
   sourceRef:
-    kind: GitRepository
+    kind: OCIRepository
     name: flux-system
   path: ../../k8s/infra/trivy-system
   postBuild:
