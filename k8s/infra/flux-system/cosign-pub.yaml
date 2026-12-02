@@ -1,4 +1,5 @@
 # public: the cosign public key that verifies the manifests artifact; not a secret, so not encrypted
+---
 apiVersion: v1
 kind: Secret
 metadata:
