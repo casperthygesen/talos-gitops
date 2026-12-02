@@ -26,7 +26,7 @@ jobs:
       contents: read
       packages: write
     env:
-      ARTIFACT: oci://ghcr.io/${{ github.repository }}/manifests
+      OCI_REPO: oci://ghcr.io/${{ github.repository_owner }}/manifests/${{ github.event.repository.name }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,17 +37,20 @@ jobs:
         with:
           token: ${{ github.token }}
           version: '2.9.5' # renovate: datasource=github-releases depName=fluxcd/flux2
-      - name: Log in to ghcr.io
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          ACTOR: ${{ github.actor }}
-        run: echo "${GITHUB_TOKEN}" | docker login ghcr.io -u "${ACTOR}" --password-stdin
-      - name: Push the artifact
-        env:
-          SHA: ${{ github.sha }}
-          SOURCE: ${{ github.server_url }}/${{ github.repository }}
+      - name: Login to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push manifests
         run: |
-          staging="$(mktemp -d)"
-          cp -r k8s "${staging}/k8s" # the Kustomizations refer to k8s/..., relative to the root of the artifact
-          flux push artifact "${ARTIFACT}:${SHA}" --path="${staging}" --source="${SOURCE}" --revision="main@sha1:${SHA}"
-          flux tag artifact "${ARTIFACT}:${SHA}" --tag latest
+          # the Kustomizations refer to k8s/..., relative to the root of the artifact
+          mkdir -p deploy
+          cp -r k8s deploy/k8s
+          flux push artifact "${OCI_REPO}:$(git rev-parse --short HEAD)" \
+            --path="./deploy" \
+            --source="$(git config --get remote.origin.url)" \
+            --revision="$(git branch --show-current)@sha1:$(git rev-parse HEAD)"
+      - name: Tag the artifact latest
+        run: flux tag artifact "${OCI_REPO}:$(git rev-parse --short HEAD)" --tag latest
