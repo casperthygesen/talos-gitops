@@ -49,7 +49,10 @@ jobs:
           # Deny, so that a failed verification refuses the pod; the keyless attestor can no longer match
           yq '.spec.validationActions = ["Deny"]
             | (.spec.attestors[] | select(.name == "github" or .name == "harperpad") | .cosign.keyless.identities[0]) |= (del(.subject) | del(.subjectRegExp) | .subject = "https://example.invalid/never")' \
-            "${POLICY}" | kubectl apply -f -
+            "${POLICY}" > policy.yaml
+          # the webhook service takes a moment after the Deployment is ready
+          for _ in $(seq 1 30); do kubectl apply -f policy.yaml && exit 0; sleep 6; done
+          exit 1
 
       - name: Admit the key-signed image and refuse a missing one
         run: |
