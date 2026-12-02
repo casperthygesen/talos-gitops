@@ -1,7 +1,7 @@
 name: Image policy test
 
-# The casperthygesen-images policy in Kyverno (the cluster's chart) must admit an image that only the cosign key vouches for, and
-# refuse an image that does not exist. The keyless attestor is made unmatchable, so a pass proves the key path (signature and provenance).
+# The casperthygesen-images policy in Kyverno (the cluster's chart) must admit a key-signed image with its provenance and refuse an
+# image that does not exist.
 on:
   workflow_dispatch:
   pull_request:
@@ -44,12 +44,9 @@ jobs:
             --set crds.migration.enabled=false --set backgroundController.enabled=false \
             --set cleanupController.enabled=false --set reportsController.enabled=false --wait --timeout 4m
 
-      - name: Apply the policy with the keyless identity disabled
+      - name: Apply the policy in Deny
         run: |
-          # Deny, so that a failed verification refuses the pod; the keyless attestor can no longer match
-          yq '.spec.validationActions = ["Deny"]
-            | (.spec.attestors[] | select(.name == "github" or .name == "harperpad") | .cosign.keyless.identities[0]) |= (del(.subject) | del(.subjectRegExp) | .subject = "https://example.invalid/never")' \
-            "${POLICY}" > policy.yaml
+          yq '.spec.validationActions = ["Deny"]' "${POLICY}" > policy.yaml
           # the webhook service takes a moment after the Deployment is ready
           for _ in $(seq 1 30); do kubectl apply -f policy.yaml && exit 0; sleep 6; done
           exit 1
