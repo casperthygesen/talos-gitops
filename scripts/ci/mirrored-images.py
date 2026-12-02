@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Fail if an image that k8s/ uses, or that Talos pulls, is not in mirrored-images.yaml.
+"""Fail if an image or Helm chart that k8s/ uses, or an image that Talos pulls, is not in the mirror lists.
 
-The images are the references in the manifests under k8s/ (scripts/ci/extract-images.py) and the output of
-`talosctl images k8s-bundle --k8s-version=$KUBERNETES_VERSION` (talos.env). Needs PyYAML and talosctl.
+Images: the references in the manifests under k8s/ (scripts/ci/extract-images.py) and the output of
+`talosctl images k8s-bundle --k8s-version=$KUBERNETES_VERSION` (talos.env), against mirrored-images.yaml.
+Charts: the url and ref.tag of every OCIRepository under k8s/, against mirrored-helmcharts.yaml. Needs PyYAML and talosctl.
 """
 import importlib.util
 import os
@@ -16,10 +17,15 @@ import yaml
 OWN = "ghcr.io/casperthygesen/"
 
 
-def manifest_images() -> set[str]:
+def extract_images():
     spec = importlib.util.spec_from_file_location("extract_images", Path(__file__).with_name("extract-images.py"))
-    extract = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(extract)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def manifest_images() -> set[str]:
+    extract = extract_images()
     refs: set[str] = set()
     for path in Path("k8s").rglob("*.y*ml"):
         if path.name == "helm-default-values.yaml":  # a chart's documented defaults, never deployed
@@ -28,15 +34,27 @@ def manifest_images() -> set[str]:
     return refs
 
 
+def manifest_charts() -> set[str]:
+    """host/path:tag of the chart of every OCIRepository (the ${VAR:=default} registry resolves to its default)."""
+    extract = extract_images()
+    charts: set[str] = set()
+    for path in Path("k8s").rglob("*.y*ml"):
+        for doc in yaml.load_all(path.read_text(), Loader=extract.Loader):
+            if isinstance(doc, dict) and doc.get("kind") == "OCIRepository":
+                url = extract.resolve_defaults(doc["spec"]["url"]).removeprefix("oci://")
+                charts.add(f"{url}:{doc['spec']['ref']['tag']}")
+    return charts
+
+
 def talos_images() -> set[str]:
     version = re.search(r"^KUBERNETES_VERSION=(\S+)", Path("talos.env").read_text(), re.M)[1]
     out = subprocess.run(["talosctl", "images", "k8s-bundle", f"--k8s-version={version}"], check=True, capture_output=True, text=True)
     return set(out.stdout.split())
 
 
-def mirrored() -> set[str]:
-    """host/repository:tag (host/repository@digest for a digest entry) of every entry in mirrored-images.yaml."""
-    listed = yaml.safe_load(Path("mirrored-images.yaml").read_text())
+def mirrored(file: str) -> set[str]:
+    """host/repository:tag (host/repository@digest for a digest entry) of every entry in a mirror list."""
+    listed = yaml.safe_load(Path(file).read_text())
     return {
         f"{host}/{repo}{'@' if str(tag).startswith('sha256:') else ':'}{tag}"
         for host, data in listed.items()
@@ -53,31 +71,36 @@ def key(ref: str) -> str:
     return name if re.search(r":[^/]+$", name) else f"{name}@{digest}"
 
 
-def summary(manifests: int, talos: int, missing: list[str]) -> None:
-    """The step summary of the workflow run (GITHUB_STEP_SUMMARY), when there is one."""
+def summary(rows: list[tuple[str, int, list[str]]]) -> None:
+    """The step summary of the workflow run (GITHUB_STEP_SUMMARY), when there is one: (what, how many, the missing ones) per list."""
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path:
         return
-    lines = ["## Mirrored images check", ""]
-    if missing:
-        lines += [f"❌ **{len(missing)} images are not in `mirrored-images.yaml`.** Add them (one tag per line, with a `# renovate:` comment):", ""]
-        lines += [f"- `{ref}`" for ref in missing]
-    else:
-        lines.append("✅ Every image is in `mirrored-images.yaml`.")
-    lines += ["", "| Source | Images |", "| --- | ---: |", f"| Manifests in `k8s/` | {manifests} |", f"| Talos (`talosctl images k8s-bundle`) | {talos} |", ""]
+    lines = ["## Mirror lists check", ""]
+    for name, _, missing in rows:
+        if missing:
+            lines += [f"❌ **{len(missing)} entries are not in `{name}`.** Add them (one tag per line, with a `# renovate:` comment):", ""]
+            lines += [f"- `{ref}`" for ref in missing] + [""]
+    if not any(missing for _, _, missing in rows):
+        lines += ["✅ Everything is in the mirror lists.", ""]
+    lines += ["| List | Entries needed | Missing |", "| --- | ---: | ---: |"]
+    lines += [f"| `{name}` | {count} | {len(missing)} |" for name, count, missing in rows]
     with open(path, "a") as f:
         f.write("\n".join(lines) + "\n")
 
 
 def main() -> int:
-    from_manifests = {key(r) for r in manifest_images() if not r.startswith(OWN)}
-    from_talos = {key(r) for r in talos_images() if not r.startswith(OWN)}
-    missing = sorted((from_manifests | from_talos) - mirrored())
-    for ref in missing:
-        print(f"::error::not in mirrored-images.yaml: {ref}")
-    print(f"{len(from_manifests | from_talos)} images, {len(missing)} not mirrored")
-    summary(len(from_manifests), len(from_talos), missing)
-    return 1 if missing else 0
+    images = {key(r) for r in manifest_images() | talos_images() if not r.startswith(OWN)}
+    charts = {key(r) for r in manifest_charts() if not r.startswith(OWN)}
+    rows = []
+    for name, wanted in (("mirrored-images.yaml", images), ("mirrored-helmcharts.yaml", charts)):
+        missing = sorted(wanted - mirrored(name))
+        for ref in missing:
+            print(f"::error::not in {name}: {ref}")
+        print(f"{name}: {len(wanted)} needed, {len(missing)} missing")
+        rows.append((name, len(wanted), missing))
+    summary(rows)
+    return 1 if any(missing for _, _, missing in rows) else 0
 
 
 if __name__ == "__main__":

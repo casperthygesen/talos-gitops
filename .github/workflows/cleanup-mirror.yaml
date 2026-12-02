@@ -1,7 +1,7 @@
 name: Clean up the mirror
 
 # Deletes the old versions of ghcr.io/<owner>/mirror/**: keeps the 5 newest tagged images of each package and every tag listed in
-# mirrored-images.yaml (the ones the manifests pin and Talos pulls). A kept image keeps its platform images and signature; the
+# mirrored-images.yaml and mirrored-helmcharts.yaml (the ones the manifests pin and Talos pulls). A kept image keeps its platform images and signature; the
 # signatures of a deleted image go with it (delete-orphaned-images).
 # A pull request and a manual run only list what they would delete unless "delete" is ticked; the weekly run deletes.
 # GHCR_CLEANUP_TOKEN: a classic personal access token with write:packages and delete:packages (wildcards in `packages` need a PAT).
@@ -42,14 +42,14 @@ jobs:
           EVENT: ${{ github.event_name }}
           DELETE: ${{ inputs.delete }}
         run: |
-          tags="$(yq -r '.[].images[][] | select(test("^sha256:") | not)' mirrored-images.yaml | sort -u | paste -sd,)"
-          [[ -n "${tags}" ]] || { echo "::error::no tags found in mirrored-images.yaml, refusing to delete anything"; exit 1; }
+          tags="$(yq -r '.[].images[][] | select(test("^sha256:") | not)' mirrored-images.yaml mirrored-helmcharts.yaml | sort -u | paste -sd,)"
+          [[ -n "${tags}" ]] || { echo "::error::no tags found in the mirror lists, refusing to delete anything"; exit 1; }
           echo "tags=${tags}" >> "${GITHUB_OUTPUT}"
           {
             echo "## Clean up the mirror"
             echo
             if [[ "${EVENT}" == schedule || "${DELETE}" == true ]]; then echo "- Mode: **delete**"; else echo "- Mode: **dry run** (tick \"delete\" in a manual run to delete)"; fi
-            echo "- Kept in every package: the 5 newest tagged images and the **$(tr ',' '\n' <<< "${tags}" | wc -l)** tags of \`mirrored-images.yaml\`"
+            echo "- Kept in every package: the 5 newest tagged images and the **$(tr ',' '\n' <<< "${tags}" | wc -l)** tags of the mirror lists"
             echo "- The action's own summary with the deleted images follows."
           } >> "${GITHUB_STEP_SUMMARY}"
 

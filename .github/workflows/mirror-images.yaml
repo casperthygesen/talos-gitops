@@ -1,8 +1,8 @@
 name: Mirror upstream images
 
-# Copies the images in mirrored-images.yaml to ghcr.io/<owner>/mirror/<registry>/<path> with the same digests and signs each copy with
+# Copies the images in mirrored-images.yaml and the Helm charts in mirrored-helmcharts.yaml to ghcr.io/<owner>/mirror/<registry>/<path> with the same digests and signs each copy with
 # the cosign key. A pull request only shows what would be copied (--dry-run). Every run first fails if an image in k8s/ or one that
-# Talos pulls is not in mirrored-images.yaml. cleanup-mirror.yaml removes old versions.
+# Talos pulls, or a chart of an OCIRepository, is not in the lists. cleanup-mirror.yaml removes old versions.
 on:
   workflow_dispatch:
   pull_request:
@@ -25,7 +25,7 @@ env:
   DRY_RUN: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # check: the list, the Talos version and the images in k8s/ (a change there only counts when it adds or re-tags an image);
+  # check: the list, the Talos version and the images in k8s/ (a change there only counts when it adds or re-tags an image or touches an OCIRepository);
   # sync: a pull request dry-runs the copy when the list or the workflow change; main copies only when the list changes. A schedule or manual run does both.
   changes:
     runs-on: ubuntu-slim
@@ -33,7 +33,7 @@ jobs:
     env:
       PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
     outputs:
-      check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.check_any_modified == 'true' || (steps.images.outputs.count || '0') != '0' }}
+      check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.check_any_modified == 'true' || (steps.images.outputs.count || '0') != '0' || (steps.charts.outputs.count || '0') != '0' }}
       sync: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.sync_any_modified == 'true' || (github.event_name == 'pull_request' && steps.files.outputs.workflow_any_modified == 'true') }}
     steps:
       - name: Checkout
@@ -52,6 +52,7 @@ jobs:
           files_yaml: |
             check:
               - mirrored-images.yaml
+              - mirrored-helmcharts.yaml
               - talos.env
               - mise.toml
               - scripts/ci/mirrored-images.py
@@ -59,6 +60,7 @@ jobs:
               - .github/workflows/mirror-images.yaml
             sync:
               - mirrored-images.yaml
+              - mirrored-helmcharts.yaml
             workflow:
               - .github/workflows/mirror-images.yaml
             k8s:
@@ -83,6 +85,15 @@ jobs:
           count="$(jq -s 'add // [] | length' tuples.json)"
           echo "${count} changed images"
           echo "count=${count}" >> "${GITHUB_OUTPUT}"
+      - name: Find changed charts
+        id: charts
+        if: steps.files.outputs.k8s_any_changed == 'true'
+        env:
+          CHANGED_FILES: ${{ steps.files.outputs.k8s_all_changed_files }}
+        run: |
+          count="$(printf '%s\n' "${CHANGED_FILES}" | xargs -r grep -l 'kind: OCIRepository' | wc -l)"
+          echo "${count} changed OCIRepository files"
+          echo "count=${count}" >> "${GITHUB_OUTPUT}"
 
   check:
     needs: changes
@@ -102,7 +113,7 @@ jobs:
           install_args: "talosctl"
       - name: Install PyYAML
         run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
-      - name: Check that every image is in mirrored-images.yaml
+      - name: Check that every image and chart is in the mirror lists
         run: python scripts/ci/mirrored-images.py
 
   mirror:
@@ -151,7 +162,11 @@ jobs:
           printf 'docker:\n  %s:\n    use-sigstore-attachments: true\n' "${DEST}" > "${RUNNER_TEMP}/registries.d/mirror.yaml"
           command -v skopeo >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq skopeo; }
           skopeo --version
-          skopeo --registries.d "${RUNNER_TEMP}/registries.d" sync "${flags[@]}" --src yaml --dest docker mirrored-images.yaml "${DEST}"
+          fail=0
+          for list in mirrored-images.yaml mirrored-helmcharts.yaml; do
+            skopeo --registries.d "${RUNNER_TEMP}/registries.d" sync "${flags[@]}" --src yaml --dest docker "${list}" "${DEST}" || fail=1
+          done
+          exit "${fail}"
 
       - name: Summary
         if: ${{ always() }}
@@ -165,11 +180,12 @@ jobs:
             echo
             echo "- Mode: **${mode}**"
             echo "- Destination: \`${DEST}/<registry>/<path>:<tag>\`"
-            echo "- Images: **$(yq '[.[].images[][]] | length' mirrored-images.yaml)** in $(yq 'length' mirrored-images.yaml) registries"
+            echo "- Images: **$(yq '[.[].images[][]] | length' mirrored-images.yaml)**, Helm charts: **$(yq '[.[].images[][]] | length' mirrored-helmcharts.yaml)**"
             echo
-            echo "| Registry | Repositories | Images |"
-            echo "| --- | ---: | ---: |"
-            yq -r 'to_entries | .[] | "| \(.key) | \(.value.images | length) | \([.value.images[][]] | length) |"' mirrored-images.yaml
+            echo "| List | Registry | Repositories | Tags |"
+            echo "| --- | --- | ---: | ---: |"
+            yq -r 'to_entries | .[] | "| images | \(.key) | \(.value.images | length) | \([.value.images[][]] | length) |"' mirrored-images.yaml
+            yq -r 'to_entries | .[] | "| charts | \(.key) | \(.value.images | length) | \([.value.images[][]] | length) |"' mirrored-helmcharts.yaml
           } >> "${GITHUB_STEP_SUMMARY}"
 
       # The copies must carry a signature that cosign (and so Kyverno) accepts. skopeo does not write a transparency log entry.
@@ -179,13 +195,13 @@ jobs:
           fail=0
           total=0
           : > failed.txt
-          # mirror reference of every entry of mirrored-images.yaml: <registry>/<repository>:<tag> (@<digest> for a digest entry)
+          # mirror reference of every entry of the two lists: <registry>/<repository>:<tag> (@<digest> for a digest entry)
           # shellcheck disable=SC2016 # a yq expression, not shell
           refs='to_entries | .[] | .key as $h | .value.images | to_entries | .[] | .key as $r | .value[] | $h + "/" + $r + ((select(test("^sha256:")) | "@" + .) // (":" + .))'
           while read -r ref; do
             total=$((total + 1))
             cosign verify --key cosign.pub --insecure-ignore-tlog=true "${DEST}/${ref}" >/dev/null 2>&1 || { echo "::error::no valid signature: ${DEST}/${ref}"; echo "- \`${ref}\`" >> failed.txt; fail=1; }
-          done < <(yq -r "${refs}" mirrored-images.yaml)
+          done < <(yq -r "${refs}" mirrored-images.yaml mirrored-helmcharts.yaml)
           {
             if [[ "${fail}" == 0 ]]; then
               echo "## ✅ Signatures verified"
