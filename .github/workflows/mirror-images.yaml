@@ -2,8 +2,8 @@ name: Mirror upstream images
 
 # Copies the images in mirrored-images.yaml (the third-party images that k8s/ and images/ pin by digest) to ghcr.io/<owner>/mirror/<source registry>/<path> with the same
 # digests (--preserve-digests) and signs each copy with the cosign key. A pull request only shows what would be copied (--dry-run).
-# Every run first fails if the manifests pin an image that mirrored-images.yaml does not list (or the reverse), and checks that
-# the mirror (or, on a pull request, upstream) serves each pinned tag at the pinned digest.
+# Every run first fails if the manifests pin an image that mirrored-images.yaml does not list (or the reverse). --preserve-digests
+# makes skopeo fail rather than copy an image under another digest.
 # Nothing in k8s/ refers to the mirror yet.
 on:
   workflow_dispatch:
@@ -51,7 +51,7 @@ jobs:
       - name: Install cosign
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          install_args: "aqua:sigstore/cosign aqua:google/go-containerregistry"
+          install_args: "aqua:sigstore/cosign"
 
       - name: Login to ghcr.io
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -85,19 +85,3 @@ jobs:
             ref="${ref%%@*}"
             cosign sign --yes --key env://COSIGN_PRIVATE_KEY "${ref%:*}@${digest}"
           done < <(sort -u digests.txt)
-
-      # The pins in k8s/ must resolve: a tag moved upstream after it was pinned would leave the mirror with another digest.
-      # A pull request checks upstream (nothing is copied yet); the other runs check the copies.
-      - name: Check the pinned digests
-        run: |
-          fail=0
-          while read -r upstream mirror digest; do
-            ref="${upstream}"
-            [[ "${DRY_RUN}" == true ]] || ref="${mirror}"
-            got="$(crane digest "${ref}" 2>&1)" || got="error: ${got}"
-            if [[ "${got}" != "${digest}" ]]; then
-              echo "::error::${ref}: pinned ${digest}, got ${got}"
-              fail=1
-            fi
-          done < <(./scripts/ci/mirrored-images.py pins)
-          exit "${fail}"

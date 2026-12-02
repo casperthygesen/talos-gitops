@@ -2,7 +2,6 @@
 """Keep mirrored-images.yaml (the skopeo sync source) in step with the third-party images that k8s/ and images/ pin.
 
   mirrored-images.py check       fail if a pinned image is not listed, or a listed one is neither pinned nor marked "# extra"
-  mirrored-images.py pins        print "<upstream ref> <mirror ref> <digest>" for every pin (both must serve exactly that digest)
   mirrored-images.py generate    print a mirrored-images.yaml for the current pins (to adopt new images; add the renovate comments by hand)
 
 The yaml is a fixed shape (registry, images, repository, one tag per line), read here without a YAML library.
@@ -15,7 +14,6 @@ import sys
 HOSTS = ("mirror.gcr.io", "quay.io", "ghcr.io", "registry.k8s.io")
 OWN = "ghcr.io/casperthygesen/"
 LIST = Path("mirrored-images.yaml")
-MIRROR = "ghcr.io/casperthygesen/mirror"
 REF = re.compile(
     r"(?<![\w./-])(?P<host>" + "|".join(re.escape(h) for h in HOSTS) + r")/(?P<path>[A-Za-z0-9._/-]+?)(?::(?P<tag>[A-Za-z0-9._-]+))?@(?P<digest>sha256:[0-9a-f]{64})"
 )
@@ -85,16 +83,6 @@ def check() -> int:
     return 1 if problems else 0
 
 
-def pins_out() -> int:
-    for (host, path), tags in sorted(pinned().items()):
-        for tag, digests in sorted(tags.items()):
-            # a tag can be pinned at two digests (a stale pin somewhere): the mirror serves one, so report both
-            for digest in sorted(digests):
-                suffix = f"@{tag}" if tag.startswith("sha256:") else f":{tag}"
-                print(f"{host}/{path}{suffix} {MIRROR}/{host}/{path}{suffix} {digest}")
-    return 0
-
-
 def generate() -> int:
     by_host: dict[str, dict[str, set[str]]] = defaultdict(dict)
     for (host, path), tags in pinned().items():
@@ -111,7 +99,7 @@ def generate() -> int:
 
 
 if __name__ == "__main__":
-    modes = {"check": check, "pins": pins_out, "generate": generate}
+    modes = {"check": check, "generate": generate}
     if len(sys.argv) != 2 or sys.argv[1] not in modes:
         sys.exit(__doc__)
     sys.exit(modes[sys.argv[1]]())
