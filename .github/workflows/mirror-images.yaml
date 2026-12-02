@@ -9,8 +9,6 @@ on:
   push:
     branches:
       - main
-  schedule:
-    - cron: "17 3 * * 1"
 
 permissions:
   contents: read
@@ -25,15 +23,15 @@ env:
 
 jobs:
   # check: the list, the Talos version and the images in k8s/ (a change there only counts when it adds or re-tags an image);
-  # sync: what goes into the copies. A schedule or manual run does both.
+  # sync: a pull request dry-runs the copy when the list or the workflow change; main copies only when the list changes. A manual run does both.
   changes:
     runs-on: ubuntu-slim
     timeout-minutes: 5
     env:
       PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
     outputs:
-      check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.check_any_modified == 'true' || (steps.images.outputs.count || '0') != '0' }}
-      sync: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.sync_any_modified == 'true' }}
+      check: ${{ github.event_name == 'workflow_dispatch' || steps.files.outputs.check_any_modified == 'true' || (steps.images.outputs.count || '0') != '0' }}
+      sync: ${{ github.event_name == 'workflow_dispatch' || steps.files.outputs.sync_any_modified == 'true' || (github.event_name == 'pull_request' && steps.files.outputs.workflow_any_modified == 'true') }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,7 +40,7 @@ jobs:
           persist-credentials: false
       - name: Get changed files
         id: files
-        if: github.event_name != 'workflow_dispatch' && github.event_name != 'schedule'
+        if: github.event_name != 'workflow_dispatch'
         uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         with:
           # the default escaping leaves a backslash on every path but the last, which `[ -f ]` then skips
@@ -58,7 +56,7 @@ jobs:
               - .github/workflows/mirror-images.yaml
             sync:
               - mirrored-images.yaml
-              - scripts/ci/mirrored-images.py
+            workflow:
               - .github/workflows/mirror-images.yaml
             k8s:
               - k8s/**/*.{yaml,yml}
