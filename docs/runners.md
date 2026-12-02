@@ -1,6 +1,6 @@
 # Runners and `runs-on`
 
-Jobs of this repository run on the ARC scale sets in `arc-runners-system` or on GitHub-hosted runners. A scale set is selected by its name, so the names never reuse a GitHub-hosted label such as `ubuntu-latest`.
+Jobs of this repository run on the ARC scale sets in `arc-runners-system` or on GitHub-hosted runners. A scale set is selected by its name, so the role jobs select them by name; only the light set also carries the shared labels `ubuntu-latest` and `ubuntu-slim`.
 
 | Role | Scale set (label) | Repository variable | Privileges |
 |---|---|---|---|
@@ -10,7 +10,7 @@ Jobs of this repository run on the ARC scale sets in `arc-runners-system` or on 
 
 - Cluster jobs use `runs-on: ${{ vars.RUNNER_LIGHT || 'arc-light-talos-gitops' }}` (or `RUNNER_SCAN`). The variable is normally unset.
 - To run a role on GitHub-hosted runners while the cluster is unavailable, set its variable to `ubuntu-latest`. Delete the variable to go back.
-- Jobs that need only a plain Ubuntu machine (`pr-title`, `renovate`, the `validate` lint jobs) stay on `ubuntu-slim` or `ubuntu-latest`.
+- `arc-light-talos-gitops` also carries the labels `ubuntu-latest` and `ubuntu-slim`. Jobs that need only a plain Ubuntu machine (`pr-title`, `renovate`, the `validate` lint jobs) use these labels and run on either the cluster or a GitHub-hosted runner.
 - Reusable workflows that take `hosted_runners` also fall back to `ubuntu-latest` when it is true.
 - Fork PRs are disabled for the repository, so the jobs have no fork guard.
 - The `arc-*` labels are listed in `.github/actionlint.yaml`.
