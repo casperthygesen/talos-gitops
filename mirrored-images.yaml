@@ -5,7 +5,7 @@
 # Tags only, no digests: the manifests in k8s/ pin every image as tag@digest and nodes pull by that digest. The sync copies with
 # --preserve-digests, so the mirror serves the upstream digest, and a copy whose digest differs from the pin is never pulled. A digest
 # here would only repeat the manifest's pin; skopeo sync yaml cannot hold tag@digest anyway, so pinDigests is off for this file in
-# renovate.json5. A digest line instead of a tag is an image whose chart sets only a digest (spegel).
+# renovate.json5.
 #
 # "# renovate:" lines follow a manifest: Renovate bumps them in the same pull request, using the depName of the manifest's own comment.
 # "# Talos" lines are the images Talos pulls for KUBERNETES_VERSION in talos.env (`talosctl images k8s-bundle`). Talos pulls these by
@@ -69,7 +69,8 @@ ghcr.io:
       # Talos
       - "v1.37.1"
     spegel-org/spegel:
-      - "sha256:b9897d9fca912fb667a794be7cb458b6002999c87e6c08db11c869fd685975f6"
+      # renovate: datasource=docker depName=ghcr.io/spegel-org/spegel
+      - "v0.8.2"
     stakater/reloader:
       # renovate: datasource=docker depName=ghcr.io/stakater/reloader
       - "v1.4.25"
