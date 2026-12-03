@@ -26,6 +26,11 @@ spec:
       retries: 3
   # https://github.com/spegel-org/spegel/blob/main/charts/spegel/values.yaml
   values:
+    image:
+      # the chart renders repository@digest without the tag when image.digest is set
+      digest: ""
+      # renovate: datasource=docker depName=ghcr.io/spegel-org/spegel
+      tag: v0.8.2@sha256:b9897d9fca912fb667a794be7cb458b6002999c87e6c08db11c869fd685975f6
     spegel:
       containerdRegistryConfigPath: /etc/cri/conf.d/hosts
       # must match the Talos zot mirrors (patches/11-zot-mirrors.yaml); an empty list becomes one _default mirror
