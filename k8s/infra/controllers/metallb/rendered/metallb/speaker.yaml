@@ -70,8 +70,6 @@ spec:
               value: "7946"
             - name: METALLB_ML_SECRET_KEY_PATH
               value: "/etc/ml_secret_key"
-            - name: METALLB_BGP_TYPE
-              value: frr-k8s
             - name: METALLB_POD_NAME
               valueFrom:
                 fieldRef:
@@ -109,8 +107,8 @@ spec:
             limits:
               memory: 256Mi
             requests:
-              cpu: 25m
-              memory: 128Mi
+              cpu: 10m
+              memory: 96Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
