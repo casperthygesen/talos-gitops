@@ -6,7 +6,7 @@ Two tiers: node-local volumes for almost everything (OpenEBS LVM, ReadWriteOnce)
 flowchart TB
     subgraph talos["Talos, per node (patches/14-17-lvm-*.yaml)"]
         fast["vg-fast<br/>free NVMe regions<br/>all 4 nodes"]
-        bulk["vg-bulk<br/>SATA SSD or 4 TB USB disk<br/>3 nodes, not talos-tba-msi"]
+        bulk["vg-bulk<br/>SATA SSD or USB disk<br/>all 4 nodes"]
     end
     fast --> sf["StorageClass lvm-fast (default)<br/>xfs, RWO, node-local"]
     bulk --> sb["StorageClass lvm-bulk<br/>xfs, RWO, node-local"]
@@ -26,7 +26,7 @@ flowchart TB
 
 ## OpenEBS LVM (`k8s/infra/openebs-system/`)
 
-- The volume group is the tier: `vg-fast` is NVMe, `vg-bulk` slower disks. Talos builds them from free disk regions (`patches/14-lvm-2jc.yaml` to `17-lvm-11a.yaml`). `talos-tba-msi` has no `vg-bulk`, so a Garage claim there must use `lvm-fast`.
+- The volume group is the tier: `vg-fast` is NVMe, `vg-bulk` slower disks. Talos builds them from free disk regions (`patches/14-lvm-2jc.yaml` to `17-lvm-11a.yaml`).
 - A volume lives on one node and has no redundancy and no thin provisioning. `WaitForFirstConsumer` lets the pod's node pick where it is created, and a pod cannot move to another node without its data. Check free space per group with `lvm_vg_free_size_bytes`; `openebs-system/prometheusrule.yaml` alerts below 20% (warning) and 10% (critical).
 - Volumes expand (`allowVolumeExpansion`), never shrink.
 
