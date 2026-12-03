@@ -3,6 +3,8 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: registry-system
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled # a prune would delete the Namespace and its volumes
   labels:
     claude-elevate/ops: "true"
     claude-elevate/storage: "true" # zot is a cache: its PVC can be recreated
