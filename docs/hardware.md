@@ -8,9 +8,9 @@ Kubernetes capacity last captured 2026-11-24. Installed RAM is the physical capa
 | Node | Nickname | Rack | IP | CPU | Installed RAM | Kubernetes memory | Machine | NIC (MAC) | Disks | Label on machine |
 |---|---|---|---|---|---|---|---|---|---|---|
 | talos-11a-esj | elaphant | 0 | 192.168.1.184 | 8 | 64 GB | 62 GiB | ASUS `NUC15CRHC3` | enp87s0 (88:ae:dd:68:01:ed) | nvme KINGSTON SNV3S1000G 1 TB (50026B76874D970E); nvme TS256GMTE400S 256 GB (J029620144); USB 4 TB | [x] |
-| talos-tba-msi | nosticker | 2 | 192.168.1.146 | 4 | 16 GB | 15 GiB | Lenovo ThinkCentre M900x `10LYS00P00` | eno1 (00:23:24:c1:62:01) | nvme KINGSTON SNV2S1000G 1 TB (50026B738311F2C9); SATA SAMSUNG MZ7TY256 256 GB | [x] |
+| talos-tba-msi | nosticker | 2 | 192.168.1.146 | 4 | 16 GB | 15 GiB | Lenovo ThinkCentre M900x `10LYS00P00` | eno1 (00:23:24:c1:62:01) | nvme KINGSTON SNV2S1000G 1 TB (50026B738311F2C9); SATA SAMSUNG MZ7TY256 256 GB; USB 1 TB (Portable USB 3.0) | [x] |
 | talos-vt2-qp8 | hackyourfuture | 1 | 192.168.1.112 | 2 | 32 GB | 31 GiB | Intel NUC `NUC11ATKC2` | eno1 (88:ae:dd:03:8b:cd) | nvme INTEL SSDPEKNW512G8 512 GB (PHNH21220250512A); USB 4 TB (Expansion HDD) | [x] |
-| talos-2jc-qux | chainguard | 3 | 192.168.1.173 | 4 | 32 GB | 31 GiB | Lenovo ThinkCentre M900x | unknown | 1 TB NVMe (`/dev/nvme0n1`); 256 GB SATA SSD (`/dev/sda`) | [x] |
+| talos-2jc-qux | chainguard | 3 | 192.168.1.173 | 4 | 32 GB | 31 GiB | Lenovo ThinkCentre M900x | unknown | nvme Samsung SSD 990 PRO 1TB 1 TB (S6Z1NU0X583360B); SATA INTENSO SSD 256 GB | [x] |
 
 The rack is also a node label, `topology.homelab/rack: rack-N`, set by `patches/19-rack-11a.yaml`, `20-rack-vt2.yaml`, `21-rack-tba.yaml` and `22-rack-2jc.yaml` (one per node, like the LVM patches). Use it as `topologyKey` in pod anti-affinity or `topologySpreadConstraints`. Apply the patches to the matching machines in Omni; nothing is labelled in the cluster until then.
 
@@ -18,7 +18,7 @@ The rack is also a node label, `topology.homelab/rack: rack-N`, set by `patches/
 
 Tick the last column once the label is on the machine. What to write on it: node name, IP and short disk summary, for example `talos-2jc-qux / .173 / NVMe + SATA`.
 
-Chainguard (`talos-2jc-qux`) and nosticker (`talos-tba-msi`) are both Lenovo ThinkCentre M900x machines. Chainguard has 32 GB installed and nosticker has 16 GB. Omni lists Chainguard’s two drive capacities and device paths. Its NIC MAC, drive models, and serial numbers are still unrecorded.
+Chainguard (`talos-2jc-qux`) and nosticker (`talos-tba-msi`) are both Lenovo ThinkCentre M900x machines. Chainguard has 32 GB installed and nosticker has 16 GB. Chainguard’s NVMe serial is recorded; its NIC MAC and the serial of the Intenso SATA SSD are still unrecorded.
 
 ## Nosticker disk layout
 
@@ -26,6 +26,7 @@ Omni shows this layout for `talos-tba-msi`:
 
 - The 1 TB NVMe (`/dev/nvme0n1`) has two LVM physical volumes, `r-lvm-fast-b` (200 GB) and `r-lvm-fast-a` (800 GB).
 - The 256 GB SATA SSD hosts Talos system partitions, including `STATE` (105 MB) and `EPHEMERAL` (254 GB).
+- The 1 TB USB disk (`/dev/sdb`, `Portable USB 3.0`) is not used by any Talos volume patch.
 
 ## Finding the right machine when a node is down
 
