@@ -26,7 +26,7 @@ Omni shows this layout for `talos-tba-msi`:
 
 - The 1 TB NVMe (`/dev/nvme0n1`) has two LVM physical volumes, `r-lvm-fast-b` (200 GB) and `r-lvm-fast-a` (800 GB).
 - The 256 GB SATA SSD hosts Talos system partitions, including `STATE` (105 MB) and `EPHEMERAL` (254 GB).
-- The 1 TB USB disk (`/dev/sdb`, `Portable USB 3.0`) is not used by any Talos volume patch.
+- The 1 TB USB disk (`/dev/sdb`, `Portable USB 3.0`) is the `vg-bulk` disk (`patches/15-lvm-tba.yaml`).
 
 ## Finding the right machine when a node is down
 

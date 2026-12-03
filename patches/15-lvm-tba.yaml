@@ -16,9 +16,25 @@ provisioning:
     match: disk.transport == 'nvme'
   minSize: 20GB
 ---
+# Bulk tier: the whole 1 TB USB disk
+apiVersion: v1alpha1
+kind: RawVolumeConfig
+name: lvm-bulk-a
+provisioning:
+  diskSelector:
+    match: disk.transport == 'usb'
+  minSize: 20GB
+---
 apiVersion: v1alpha1
 kind: LVMVolumeGroupConfig
 name: vg-fast
 provisioning:
   volumeSelector:
     match: volume.partition_label.startsWith("r-lvm-fast")
+---
+apiVersion: v1alpha1
+kind: LVMVolumeGroupConfig
+name: vg-bulk
+provisioning:
+  volumeSelector:
+    match: volume.partition_label.startsWith("r-lvm-bulk")
