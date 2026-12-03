@@ -74,6 +74,12 @@ spec:
               value: "8081"
             - name: HEALTH_PROBE_PORT
               value: "8083"
+            - name: CLUSTER_TEMPLATES_ENABLED
+              value: "false"
+            - name: WATCH_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
             - name: LEADER_ELECTION_ID
               value: "renovate-operator-leader"
             - name: VALKEY_HOST

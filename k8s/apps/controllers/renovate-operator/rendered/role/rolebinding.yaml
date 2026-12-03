@@ -1,13 +1,13 @@
 ---
-# Source: renovate-operator/templates/clusterrole/clusterrolebinding.yaml
+# Source: renovate-operator/templates/role/rolebinding.yaml
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
+kind: RoleBinding
 metadata:
   name: renovate-operator
   namespace: renovate-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
+  kind: Role
   name: renovate-operator
 subjects:
   - kind: ServiceAccount
