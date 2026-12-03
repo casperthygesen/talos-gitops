@@ -1,4 +1,4 @@
-# Only the controller is on the pod network; speaker and frr-k8s run on the host network and are not covered.
+# Only the controller is on the pod network; the speaker runs on the host network and is not covered.
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
 apiVersion: cilium.io/v2
