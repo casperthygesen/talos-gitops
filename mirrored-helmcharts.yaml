@@ -1,8 +1,13 @@
 ---
 # The Helm charts the OCIRepositories in k8s/ read, mirrored to ghcr.io/casperthygesen/mirror/<registry>/<path> by
-# .github/workflows/mirror-helmcharts.yaml (skopeo sync, --preserve-digests, so each chart keeps the digest pinned in ref.digest).
-# Format: skopeo sync yaml, one chart version (the ref.tag of the OCIRepository) per line. The "# renovate:" comment lets Renovate bump the
-# line in the same pull request as the OCIRepository. `scripts/ci/check-mirror-lists.py` fails when an OCIRepository chart is missing here.
+# .github/workflows/mirror-helmcharts.yaml. Format: skopeo sync yaml, one chart version (the OCIRepository's ref.tag) per line.
+#
+# Tags only, no digests: every OCIRepository pins ref.digest, which Flux uses over ref.tag. The sync copies with --preserve-digests, so the
+# mirror serves the upstream digest, and a chart whose digest differs from the pin is never deployed. A digest here would only repeat the
+# pin; skopeo sync yaml cannot hold tag@digest anyway, so pinDigests is off for this file in renovate.json5.
+#
+# The "# renovate:" comment lets Renovate bump the line in the same pull request as the OCIRepository.
+# `scripts/ci/check-mirror-lists.py` fails when an OCIRepository chart is missing here.
 ghcr.io:
   images:
     actions/actions-runner-controller-charts/gha-runner-scale-set:

@@ -1,10 +1,15 @@
 ---
-# The images mirrored to ghcr.io/casperthygesen/mirror/<registry>/<path> by .github/workflows/mirror-images.yaml (skopeo sync,
-# --preserve-digests, so each copy keeps its digest). Format: skopeo sync yaml.
+# The images mirrored to ghcr.io/casperthygesen/mirror/<registry>/<path> by .github/workflows/mirror-images.yaml.
+# Format: skopeo sync yaml, one tag per line.
 #
-# One tag per line: the tag the manifests pin, or the tag of a Talos image (`talosctl images k8s-bundle`, KUBERNETES_VERSION in
-# talos.env). A line without a tag is a digest pin. The "# renovate:" comment lets Renovate bump the line in the same pull request as the
-# manifest that pins it; the depName is the one the manifest's own comment uses.
+# Tags only, no digests: the manifests in k8s/ pin every image as tag@digest and nodes pull by that digest. The sync copies with
+# --preserve-digests, so the mirror serves the upstream digest, and a copy whose digest differs from the pin is never pulled. A digest
+# here would only repeat the manifest's pin; skopeo sync yaml cannot hold tag@digest anyway, so pinDigests is off for this file in
+# renovate.json5. A digest line instead of a tag is an image whose chart sets only a digest (spegel).
+#
+# "# renovate:" lines follow a manifest: Renovate bumps them in the same pull request, using the depName of the manifest's own comment.
+# "# Talos" lines are the images Talos pulls for KUBERNETES_VERSION in talos.env (`talosctl images k8s-bundle`). Talos pulls these by
+# tag, so they are the exception to the digest pin above.
 # `scripts/ci/check-mirror-lists.py` fails when a manifest or Talos image is missing here.
 ghcr.io:
   images:
@@ -58,10 +63,10 @@ ghcr.io:
       # renovate: datasource=docker depName=ghcr.io/renovatebot/renovate
       - "45.11.1"
     siderolabs/flannel:
-      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      # Talos
       - "v0.28.11"
     siderolabs/kubelet:
-      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      # Talos
       - "v1.37.1"
     spegel-org/spegel:
       - "sha256:b9897d9fca912fb667a794be7cb458b6002999c87e6c08db11c869fd685975f6"
@@ -242,27 +247,27 @@ quay.io:
 registry.k8s.io:
   images:
     coredns/coredns:
-      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      # Talos
       - "v1.14.7"
       # renovate: datasource=docker depName=registry.k8s.io/coredns/coredns
       - "v1.15.0"
     etcd:
-      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      # Talos
       - "v3.7.4"
     external-dns/external-dns:
       # renovate: datasource=docker depName=registry.k8s.io/external-dns/external-dns
       - "v0.24.0"
     kube-apiserver:
-      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      # Talos
       - "v1.37.1"
     kube-controller-manager:
-      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      # Talos
       - "v1.37.1"
     kube-proxy:
-      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      # Talos
       - "v1.37.1"
     kube-scheduler:
-      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      # Talos
       - "v1.37.1"
     kube-state-metrics/kube-state-metrics:
       # renovate: datasource=docker depName=registry.k8s.io/kube-state-metrics/kube-state-metrics
@@ -271,10 +276,10 @@ registry.k8s.io:
       # renovate: datasource=docker depName=registry.k8s.io/metrics-server/metrics-server
       - "v0.9.1"
     networking/kube-network-policies:
-      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      # Talos
       - "v1.1.2"
     pause:
-      # Talos image for KUBERNETES_VERSION in talos.env, not Renovate's
+      # Talos
       - "3.10.2"
     sig-storage/csi-node-driver-registrar:
       # renovate: datasource=docker depName=registry.k8s.io/sig-storage/csi-node-driver-registrar
