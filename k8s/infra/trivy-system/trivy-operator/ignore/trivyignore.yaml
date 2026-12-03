@@ -91,3 +91,9 @@ vulnerabilities:
     statement: Kerberos/GSSAPI is not used in any image; the krb5 libraries are only transitive dependencies
   - id: CVE-2026-71200
     statement: Kerberos/GSSAPI is not used in any image; the krb5 libraries are only transitive dependencies
+  - id: CVE-2026-135388
+    statement: pion/dtls in spegel v0.8.2, reached only through libp2p's WebRTC transport; spegel enables TCP only. No fixed spegel release yet
+    expired_at: 2027-03-01
+  - id: CVE-2026-135389
+    statement: pion/dtls in spegel v0.8.2, reached only through libp2p's WebRTC transport; spegel enables TCP only. No fixed spegel release yet
+    expired_at: 2027-03-01
