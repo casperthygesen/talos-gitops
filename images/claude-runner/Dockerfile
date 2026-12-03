@@ -11,7 +11,7 @@ RUN CGO_ENABLED=0 GOBIN=/out go install -trimpath "golang.org/x/vuln/cmd/govulnc
 # a BuildKit cache mount, which the build workflow keeps in the GitHub runner cache (buildkit-cache-dance, hosted runners).
 FROM mirror.gcr.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS mise
 # renovate: datasource=github-releases depName=jdx/mise
-ARG MISE_VERSION=2026.12.1
+ARG MISE_VERSION=2026.12.2
 RUN apk add --no-cache bash curl ca-certificates
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # mise itself, checksum verified against the release's SHASUMS256.txt
