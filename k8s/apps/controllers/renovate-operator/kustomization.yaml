@@ -4,7 +4,6 @@ kind: Kustomization
 resources:
   - helm-release.yaml
   - helm-repository.yaml
-  - namespace.yaml
   - networkpolicy.yaml
   - external-secrets.yaml
   - password.yaml

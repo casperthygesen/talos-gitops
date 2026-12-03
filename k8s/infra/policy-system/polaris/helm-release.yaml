@@ -1018,6 +1018,13 @@ spec:
           rules:
             - clusterrolePodExecAttach
             - clusterrolebindingPodExecAttach
+        # the operator's ClusterRole (execs into pods, wide Secret access) is bound per watched namespace
+        - controllerNames:
+            - valkey-operator-manager
+          rules:
+            - rolebindingClusterAdminClusterRole
+            - rolebindingClusterAdminRole
+            - rolebindingClusterRolePodExecAttach
         - controllerNames:
             - cdi-operator
             - virt-operator
