@@ -51,8 +51,6 @@ spec:
               value: metallb-memberlist
             - name: METALLB_DEPLOYMENT
               value: metallb-controller
-            - name: METALLB_BGP_TYPE
-              value: frr-k8s
           ports:
             - name: metricshttps
               containerPort: 9120
