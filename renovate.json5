@@ -99,6 +99,11 @@
       "pinDigests": false
     },
     {
+      "description": "mirrored-images.yaml and mirrored-helmcharts.yaml list bare tags for the mirror workflows; the regex manager has no digest to write, so a pinDigest update there fails with 'update failure' and blocks its whole group",
+      "matchFileNames": ["mirrored-images.yaml", "mirrored-helmcharts.yaml"],
+      "pinDigests": false
+    },
+    {
       "description": "Show chart names and exact versions for Flux Helm charts fetched through Zot mirrors.",
       "matchManagers": [
         "flux"
