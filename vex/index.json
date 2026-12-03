@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T05:43:47Z",
+  "updated_at": "2026-12-03T05:43:42Z",
   "packages": [
     {
       "id": "pkg:apk/alpine/brotli-libs",
@@ -1082,16 +1082,8 @@
       "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/patched/polaris/oci.openvex.json"
     },
     {
-      "id": "pkg:oci/polaris?repository_url=ghcr.io%2Fcthtrifork%2Ftalos-gitops%2Fpatched%2Fpolaris",
-      "location": "pkg/oci/ghcr.io/cthtrifork/talos-gitops/patched/polaris/oci.openvex.json"
-    },
-    {
       "id": "pkg:oci/polaris?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcasperthygesen%2Ftalos-gitops%2Fpatched%2Fpolaris",
       "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/patched/polaris/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/polaris?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcthtrifork%2Ftalos-gitops%2Fpatched%2Fpolaris",
-      "location": "pkg/oci/ghcr.io/cthtrifork/talos-gitops/patched/polaris/oci.openvex.json"
     },
     {
       "id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
