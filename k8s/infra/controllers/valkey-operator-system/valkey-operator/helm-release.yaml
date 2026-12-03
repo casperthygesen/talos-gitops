@@ -23,9 +23,6 @@ spec:
     image:
       # renovate: datasource=docker depName=ghcr.io/valkey-io/valkey-operator versioning=docker
       tag: v0.10.0@sha256:677e1b9e3e4a97291a256128eb69eaf88e059fb747c302e3466cdbb53eb23367
-    rbac:
-      # RoleBindings in the watched namespaces instead of a ClusterRoleBinding
-      namespaced: true
     manager:
       watchNamespaces:
         - renovate-system
