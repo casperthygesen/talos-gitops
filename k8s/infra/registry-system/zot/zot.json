@@ -71,13 +71,13 @@
           "keepUntagged": {
             "mostRecentlyPushedCount": 1,
             "mostRecentlyPulledCount": 1,
-            "pulledWithin": "720h",
-            "pushedWithin": "720h"
+            "pulledWithin": "168h",
+            "pushedWithin": "168h"
           },
           "keepTags": [
             {
-              "pulledWithin": "720h",
-              "pushedWithin": "720h",
+              "pulledWithin": "168h",
+              "pushedWithin": "168h",
               "mostRecentlyPushedCount": 1
             }
           ]
@@ -89,8 +89,8 @@
           "keepUntagged": {
             "mostRecentlyPushedCount": 1,
             "mostRecentlyPulledCount": 1,
-            "pulledWithin": "720h",
-            "pushedWithin": "720h"
+            "pulledWithin": "168h",
+            "pushedWithin": "168h"
           },
           "keepTags": [
             {
@@ -99,8 +99,8 @@
             {
               "mostRecentlyPushedCount": 1,
               "mostRecentlyPulledCount": 1,
-              "pulledWithin": "720h",
-              "pushedWithin": "720h"
+              "pulledWithin": "168h",
+              "pushedWithin": "168h"
             }
           ]
         },
@@ -111,18 +111,18 @@
           "keepUntagged": {
             "mostRecentlyPushedCount": 1,
             "mostRecentlyPulledCount": 1,
-            "pulledWithin": "720h",
-            "pushedWithin": "720h"
+            "pulledWithin": "168h",
+            "pushedWithin": "168h"
           },
           "keepTags": [
             {
               "patterns": ["latest"]
             },
             {
-              "mostRecentlyPushedCount": 3,
-              "mostRecentlyPulledCount": 3,
-              "pulledWithin": "720h",
-              "pushedWithin": "720h"
+              "mostRecentlyPushedCount": 1,
+              "mostRecentlyPulledCount": 1,
+              "pulledWithin": "168h",
+              "pushedWithin": "168h"
             }
           ]
         }
