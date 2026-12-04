@@ -757,6 +757,11 @@ data:
         namespace: flux-system
         rules: []
       - controllerNames:
+        - gha-runner-scale-set-controller
+        - arc-runners-system
+        rules:
+        - ociRepositoryViaZot
+      - controllerNames:
         - cluster-reconciler-flux-system
         - flux-operator
         - flux-operator-cluster-admin
