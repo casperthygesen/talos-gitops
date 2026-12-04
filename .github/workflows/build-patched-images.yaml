@@ -97,7 +97,9 @@ jobs:
       TRIVY_SKIP_JAVA_DB_UPDATE: true
       TRIVY_SKIP_VERSION_CHECK: true
       TRIVY_DISABLE_TELEMETRY: true
+      # as in the trivy-operator scans (k8s/infra/trivy-system/trivy-operator/helm-release.yaml): ignore status, and the severity from Red Hat first
       TRIVY_IGNORE_STATUS: not_affected,will_not_fix
+      TRIVY_VULN_SEVERITY_SOURCE: redhat,auto
       PATCHED_TAG: ${{ github.event_name == 'pull_request' && format('{0}-patched-pr{1}', matrix.image.tag, github.event.pull_request.number) || format('{0}-patched', matrix.image.tag) }}
     steps:
       - name: Checkout
