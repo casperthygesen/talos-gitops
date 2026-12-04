@@ -1,6 +1,6 @@
 name: Mirror a list
 
-# Called by mirror-images.yaml and mirror-helmcharts.yaml. Lists the entries of a skopeo sync list whose tag is not in the mirror yet. Each
+# Called by mirror-images.yaml and mirror-helmcharts.yaml. Lists the entries of a skopeo sync list that have no signed copy in the mirror yet (the cosign signature of the upstream digest is not in zot). Each
 # gets a job of its own: scan with Trivy (images only; trivyignore, ignore policy and the image's VEX document applied; a PR comment, and the
 # job fails on a CRITICAL vulnerability), then copy to zot and sign. The mirror is the zot of the LAN, under the cache names the nodes pull
 # from (scripts/ci/mirror-dest.sh), so a pull request that adds an image (a Renovate bump) copies it as soon as its scan is clean, and the
@@ -98,12 +98,23 @@ jobs:
           done | sort -u > mirror.txt
           echo "$(wc -l < mirror.txt) tags in the mirror"
 
+      # <repo> <tag> <signature tag of its upstream digest>; the upstream is read 8 at a time
+      - name: Find the signature each wanted image has in the mirror
+        run: xargs -P8 -L1 scripts/ci/mirror-signature-tag.sh < wanted.txt | sort -u > expected.txt
+
+      # An entry is in the mirror when its signature is in zot, not its tag: zot's pull-through cache creates the tag when anything pulls the image
+      # (the Trivy scan of this workflow does), so a tag can be there for an image that failed the scan or the copy, or was never copied
       - name: Find the missing images
         id: missing
         env:
           FORCE: ${{ inputs.force }}
         run: |
-          if [[ "${FORCE}" == true ]]; then cp wanted.txt missing.txt; else comm -23 wanted.txt mirror.txt > missing.txt; fi
+          if [[ "${FORCE}" == true ]]; then
+            cp wanted.txt missing.txt
+          else
+            awk 'NR==FNR { have[$1 " " $2] = 1; next } !(($1 " " $3) in have) { print $1 " " $2 }' mirror.txt expected.txt | sort -u > missing.txt
+          fi
+          echo "$(wc -l < missing.txt) of $(wc -l < wanted.txt) have no signed copy in the mirror"
           # shellcheck disable=SC2016 # a jq filter, not shell
           matrix="$(jq -R 'split(" ") | {repo: .[0], tag: (.[1] | if startswith("sha256-") then "sha256:" + ltrimstr("sha256-") else . end)}' missing.txt | jq -sc .)"
           {
