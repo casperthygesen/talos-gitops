@@ -68,6 +68,7 @@ spec:
         # reliability
         priorityClassNotSet: ignore
         helmReleaseRemediation: danger
+        ociRepositoryViaZot: danger
         trustBundleReload: warning
         # PDBs do not help at one replica per workload
         missingPodDisruptionBudget: ignore
@@ -166,6 +167,26 @@ spec:
                   - pattern: '^[^/]*[.:][^/]*/'
                   - not:
                       pattern: '^docker\.io/'
+        # docs/registry-mirrors.md, "OCIRepositories (Flux charts)"
+        ociRepositoryViaZot:
+          successMessage: OCIRepository reads its chart through zot
+          failureMessage: 'spec.url must be oci://${ZOT_MIRROR_<GHCR|QUAY|K8S>:=<registry>}/...; source-controller has no fallback to the upstream registry'
+          category: Reliability
+          target: source.toolkit.fluxcd.io/OCIRepository
+          schema:
+            $schema: https://json-schema.org/draft/2019-09/schema
+            type: object
+            required:
+              - spec
+            properties:
+              spec:
+                type: object
+                required:
+                  - url
+                properties:
+                  url:
+                    type: string
+                    pattern: '^oci://\$\{ZOT_MIRROR_(GHCR|QUAY|K8S):=[^}]+\}/'
         # require-image-digest; a container without an image is set by an operator
         imageDigest:
           successMessage: Image is pinned by digest
