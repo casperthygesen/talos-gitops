@@ -636,9 +636,6 @@ data:
       - namespace: homeserver-vm
         rules:
         - worldEgressNetworkPolicy
-      - namespace: talos-runner-vm
-        rules:
-        - worldEgressNetworkPolicy
       - controllerNames:
         - cdi
         rules:

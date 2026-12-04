@@ -14,6 +14,7 @@ a 50Gi `lvm-fast` block disk, UEFI, pod network with no ingress and no Service.
 
 - **Node selection:** pinned to `kubevirt.io/schedulable` nodes. `lvm-fast` ties the disk to the node it was first scheduled on, so the VM cannot migrate.
 - **Machine identity:** `firmware.uuid` is fixed so Omni can recognise the machine after the VM is recreated.
-- **Egress:** open to `world` at the pod level. The Talos cluster inside the VM runs Cilium with a `toFQDNs` allowlist, because the guest bypasses kube-dns.
-  The namespace is exempt from the `deny-world-egress` Kyverno policy and from the Polaris `worldEgressNetworkPolicy` check.
+- **Egress:** an allowlist by name on the VM pod (`networkpolicy.yaml`), enforced by the host's Cilium, so the namespace needs no `deny-world-egress` or Polaris exemption.
+  The guest asks the LAN router for DNS (`dnsPolicy: None`) and the policy sends that DNS through Cilium's DNS proxy, which is how `toFQDNs` learns addresses; a guest on the kube-dns ClusterIP gets no answers.
+  The Omni hostname pattern (`*.omni.siderolabs.io`) and the SideroLink WireGuard port (51820/UDP) are assumptions: check them in Omni (Home, General Information) and adjust. A name that is missing shows up as a machine that never registers.
 - **Recreate:** delete the DataVolume and PVC (Elevate page); CDI imports the image again.
