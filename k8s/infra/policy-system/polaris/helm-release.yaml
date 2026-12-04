@@ -919,6 +919,7 @@ spec:
             - arc-e2e-talos-gitops
             - arc-scan-talos-gitops
             - arc-light-talos-gitops
+            - arc-mirror-a
           rules:
             - notReadOnlyRootFilesystem
             - readinessProbeMissing

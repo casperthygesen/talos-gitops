@@ -820,6 +820,7 @@ data:
         - arc-e2e-talos-gitops
         - arc-scan-talos-gitops
         - arc-light-talos-gitops
+        - arc-mirror-a
         namespace: arc-runners-system
         rules:
         - notReadOnlyRootFilesystem
