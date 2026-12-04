@@ -68,12 +68,12 @@ Before the next node, uncordon this one and wait for `kubectl -n registry-system
 ## Changing it
 
 - **Garage size**: keep the data claims in `garage/pvc.yaml` equal to `CAPACITY` in `garage/layout-job.yaml`, and within the
-  free `lvm-fast` space of the smallest node. Never change `persistence.data.size` in the HelmRelease: its PVC template is immutable
-  (`docs/storage.md`). With replication factor 3 every node holds all the data, so the usable space is one node's size (200Gi).
+  free `lvm-bulk` space of the smallest node. Never change `persistence.data.size` in the HelmRelease: its PVC template is immutable
+  (`docs/storage.md`). With replication factor 3 every node holds all the data, so the usable space is one node's size (150Gi).
 - **Sizing basis**: zot does not export `zot_repo_storage_bytes` with S3 storage, so measure the Garage volumes:
   `kubelet_volume_stats_used_bytes{persistentvolumeclaim=~"data-garage-.*"}` (`PersistentVolumeAlmostFull` fires above 85%) and
   `garage_local_disk_avail`. Check them before changing sizes, and watch `lvm_vg_free_size_bytes` (`vg-fast`) per node: the zot volume
-  (20Gi) and a Garage node (200Gi) can share a node.
+  (20Gi, `lvm-fast`) and a Garage node (150Gi, `lvm-bulk`) use different volume groups.
 - **A node down**: Garage and Valkey keep their quorum. Both zot replicas serve every repository, but each volume is pinned to its node, so
   a replica on the lost node stays down until the node is back and the other one answers. The ARC runners pull through the
   `zot` ClusterIP Service (its endpoints drop the lost pod once it is NotReady) and fall back to the origin registry in between
