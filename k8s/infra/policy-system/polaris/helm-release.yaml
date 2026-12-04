@@ -840,6 +840,12 @@ spec:
             - notification-controller
             - source-controller
           rules: []
+        # k8s/clusters/mirror-runner-a has no zot: its charts come from ghcr.io (the name also covers the homelab OCIRepository)
+        - controllerNames:
+            - gha-runner-scale-set-controller
+            - arc-runners-system
+          rules:
+            - ociRepositoryViaZot
         # Cluster-admin by design: Flux reconciles everything
         - controllerNames:
             - cluster-reconciler-flux-system
