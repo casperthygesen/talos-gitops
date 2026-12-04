@@ -5,6 +5,7 @@ resources:
   - helm-release.yaml
   - helm-repository.yaml
   - prometheusrule-cilium.yaml
+  - prometheusrule-cnpg.yaml
   - prometheusrule-credentials.yaml
   - prometheusrule-flux.yaml
   - prometheusrule-hardware.yaml
