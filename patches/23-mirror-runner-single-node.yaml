@@ -1,10 +1,12 @@
+---
 # For the single-node Talos cluster in talos-runner-vm (k8s/virtualmachines/talos-runner-vm). Apply it as a cluster patch in Omni, together with
 # 11-zot-mirrors.yaml (the guest reaches zot at 192.168.1.240:5000 like the nodes do).
-# The pod and service ranges differ from the host's 10.244.0.0/16 and 10.96.0.0/12.
-cluster:
-  allowSchedulingOnControlPlanes: true
-  network:
-    podSubnets:
-      - 10.245.0.0/16
-    serviceSubnets:
-      - 10.97.0.0/16
+# The pod and service ranges differ from the host's 10.244.0.0/16 and 10.96.0.0/12. They are a KubeNetworkConfig document: Omni already generates
+# KubeNetworkConfig and KubeFlannelCNIConfig for Talos 1.14, and a v1alpha1 cluster.network block conflicts with them. Omni also sets
+# allowSchedulingOnControlPlanes itself for a cluster without workers, so the patch does not.
+apiVersion: v1alpha1
+kind: KubeNetworkConfig
+podSubnets:
+  - 10.245.0.0/16
+serviceSubnets:
+  - 10.97.0.0/16
