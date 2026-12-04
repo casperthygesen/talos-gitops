@@ -1,7 +1,8 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/validatingpolicy_v1.json
 # Only admission is checked, and CIDR rules such as 0.0.0.0/0 are not covered.
-# claude-vm has its own egress gateway with a domain allowlist; homeserver-vm has no fixed host list.
+# claude-vm has its own egress gateway with a domain allowlist; homeserver-vm has no fixed host list;
+# talos-runner-vm filters inside the guest (Cilium toFQDNs).
 # Cluster-wide policies are still checked: the namespace exclusions do not apply to them.
 apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
@@ -25,6 +26,7 @@ spec:
           values:
             - claude-vm
             - homeserver-vm
+            - talos-runner-vm
     resourceRules:
       - apiGroups:
           - cilium.io

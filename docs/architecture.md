@@ -97,6 +97,6 @@ Egress is an allowlist per namespace (kube-dns, `toFQDNs`), except the VMs and a
 | `k8s/clusters/homelab/` | FluxInstance and one Flux Kustomization per infra or app directory, with `dependsOn` |
 | `k8s/infra/` | Platform: networking, storage, certificates, secrets, registry, policy, monitoring, KubeVirt |
 | `k8s/apps/` | Workloads: CI runners, JuiceFS, shared Garage, claude-system, harper-pad, AdGuard, shelly-mqtt, fileserver |
-| `k8s/virtualmachines/` | `claude-vm` and `homeserver-vm` (KubeVirt) |
+| `k8s/virtualmachines/` | `claude-vm`, `homeserver-vm` and `talos-runner-vm` (KubeVirt) |
 | `patches/` | Talos machine config patches applied in Omni (CNI, KubePrism, hostDNS, Spegel, zot mirrors, LVM, racks) |
 | `images/`, `vex/`, `scripts/` | Container images built here, VEX statements, CI and helper scripts |

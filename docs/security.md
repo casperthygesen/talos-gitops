@@ -50,7 +50,7 @@ Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are pu
 - Not endpoints, so no policy: Cilium, MetalLB speaker, node-exporter, Omni exposer, control-plane static pods.
 - Namespaces start from default deny (`endpointSelector: {}`) plus per-workload allows. Own shapes: `kube-system`, `flux-system`, `harper-pad`.
 - Egress is an allowlist (kube-dns, the API where needed, `toFQDNs`), except:
-  - `claude-vm`, `homeserver-vm`, CDI importer pods: any destination. `claude-vm`'s own gateway (*outside the repo*) limits the agent users to a host list; `homeserver-vm` has none.
+  - `claude-vm`, `homeserver-vm`, `talos-runner-vm`, CDI importer pods: any destination. `claude-vm`'s own gateway (*outside the repo*) limits the agent users to a host list; `homeserver-vm` has none; `talos-runner-vm` is filtered by the Cilium `toFQDNs` allowlist of the Talos cluster inside it.
   - `claude-urlshare`: any public address on TCP 80 and 443. `harper-pad-admin`: any public address on 7844 and 443.
   - `arc-runners-system`: about 80 named hosts (GitHub, registries, package hosts, mirrors, Sigstore).
 - Ingress from outside the pod network is per policy: `world` (zot, Dependency-Track api-server, AdGuard), `host` and `remote-node` (exposer, kubelet probes, some node-to-pod flows), `kube-apiserver` (webhooks), `192.168.1.0/24` (Prometheus, `claude-urlshare`, VM SSH).
@@ -61,7 +61,7 @@ Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are pu
 
 Every namespace sets its level (`grep -r pod-security.kubernetes.io k8s`) except `kube-system` and `flux-system`, which get Talos's built-in default (enforce `baseline`, audit and warn `restricted`, `kube-system` exempt), set *outside the repo*. Not `restricted`:
 
-- `baseline`: `policy-system`, `dependency-track-system`, `arc-controller-system`, `cdi`, `adguard-system`, `trivy-system`, `kubevirt-system`, `claude-vm`, `homeserver-vm`.
+- `baseline`: `policy-system`, `dependency-track-system`, `arc-controller-system`, `cdi`, `adguard-system`, `trivy-system`, `kubevirt-system`, `claude-vm`, `homeserver-vm`, `talos-runner-vm`.
 - `privileged`: `arc-runners-system`, `metallb-system`, `openebs-system`, `registry-system`, `juicefs-system`, `kubevirt`, `kube-prometheus-stack-system`.
 
 Pods created at runtime (CNPG, ARC, Kyverno, CDI, Trivy scan jobs) are not in the repo; their namespace's level applies.

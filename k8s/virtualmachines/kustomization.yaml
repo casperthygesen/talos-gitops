@@ -5,3 +5,4 @@ resources:
   - claude-vm/
   - dns-spike/
   - homeserver-vm/
+  - talos-runner-vm/
