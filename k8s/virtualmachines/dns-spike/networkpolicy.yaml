@@ -1,0 +1,50 @@
+# Egress of the test VM is an allowlist enforced by the host's Cilium. If the guest's DNS does not pass Cilium's DNS
+# proxy, the toFQDNs rule cannot match and the allowed host fails too.
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: dns-spike-default-deny
+  namespace: dns-spike
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: dns-spike-egress
+  namespace: dns-spike
+spec:
+  endpointSelector:
+    matchLabels:
+      kubevirt.io/vm: dns-spike
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: ghcr.io
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # zot by its LAN address (zot-lb); its certificate names this IP and the service names
+    - toCIDR:
+        - 192.168.1.240/32
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP

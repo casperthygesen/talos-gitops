@@ -1,0 +1,82 @@
+# Throwaway VM: what the host's Cilium sees of a guest's DNS and traffic, and whether a guest can reach and trust zot.
+# The result is on the guest's serial console: kubectl -n dns-spike logs -l kubevirt.io/vm=dns-spike -c guest-console-log
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: dns-spike
+  namespace: dns-spike
+spec:
+  runStrategy: Always
+  template:
+    metadata:
+      labels:
+        kubevirt.io/vm: dns-spike
+    spec:
+      nodeSelector:
+        kubevirt.io/schedulable: "true"
+      # the point of the test: the guest gets the pod's resolv.conf (kube-dns) through DHCP
+      dnsPolicy: ClusterFirst
+      domain:
+        cpu:
+          cores: 1
+        memory:
+          guest: 1Gi
+        devices:
+          logSerialConsole: true
+          disks:
+            - name: rootdisk
+              disk:
+                bus: virtio
+            - name: cloudinitdisk
+              disk:
+                bus: virtio
+            # the internal CA bundle (trust-manager copies it into every namespace)
+            - name: cabundle
+              disk:
+                bus: virtio
+              serial: cabundle
+          interfaces:
+            - name: default
+              masquerade: {}
+        resources:
+          requests:
+            memory: 1Gi
+          limits:
+            memory: 1536Mi
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: rootdisk
+          containerDisk:
+            image: quay.io/kubevirt/fedora-cloud-container-disk-demo@sha256:4a0c3f9526551d0294079f1b0171a071a57fe0bf60a2e8529bf4102ee63a67cd
+        - name: cabundle
+          configMap:
+            name: portableinfo-internal-ca-bundle
+        - name: cloudinitdisk
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              write_files:
+                - path: /usr/local/bin/spike.sh
+                  permissions: "0755"
+                  content: |
+                    #!/bin/sh
+                    c() { echo "-- $*"; "$@" 2>&1 | head -5; }
+                    code() { curl -sS -m 10 -o /dev/null -w '%{http_code}\n' "$@"; }
+                    echo "== resolv.conf"; cat /etc/resolv.conf
+                    echo "== A  service name resolves"; c getent hosts zot.registry-system.svc.cluster.local
+                    echo "== B  ghcr.io is in the policy (expect 200 or 401)"; c code https://ghcr.io/v2/
+                    echo "== C  quay.io is not (expect a timeout)"; c code https://quay.io/v2/
+                    echo "== D  zot without the CA (expect a certificate error)"; c code https://192.168.1.240:5000/v2/
+                    mkdir -p /mnt/ca
+                    mount -o ro /dev/disk/by-id/virtio-cabundle /mnt/ca
+                    cp /mnt/ca/ca-bundle.crt /etc/pki/ca-trust/source/anchors/internal-ca.pem
+                    update-ca-trust
+                    echo "== E  zot by IP with the CA (expect 200)"; c code https://192.168.1.240:5000/v2/
+                    echo "== F  zot by service name with the CA (expect 200)"; c code https://zot.registry-system.svc.cluster.local:5000/v2/
+                    echo "== G  a cached repository through zot (expect 200)"; c code https://192.168.1.240:5000/v2/ghcr-cache/actions/actions-runner/tags/list
+                    echo "== done"
+              runcmd:
+                - [sh, -c, "/usr/local/bin/spike.sh > /dev/ttyS0 2>&1"]
