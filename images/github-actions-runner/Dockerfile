@@ -26,7 +26,7 @@ RUN apt-get update \
   build-essential procps curl file git tree git wget \
   podman uidmap fuse-overlayfs iptables buildah slirp4netns \
   netavark dnsutils \
-  skopeo gettext rsync \
+  gettext rsync \
   socat sqlite3 qemu-system-x86 qemu-utils \
   python3 python3-yaml shellcheck \
   imagemagick \

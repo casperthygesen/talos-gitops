@@ -1,5 +1,7 @@
 # CLI tools with a pinned version (kubectl, helm, yq, sops, ...) live in the root mise.toml and are preloaded by the Dockerfile
 brew "gh"
 brew "make"
+# the apt skopeo of the base (1.13.3) cannot copy an OCI index whose entries carry an artifactType with --preserve-digests (kyverno, jetstack)
+brew "skopeo"
 brew "mise"
 brew "uv"
