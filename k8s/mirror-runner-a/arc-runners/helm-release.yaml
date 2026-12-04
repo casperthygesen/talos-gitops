@@ -1,0 +1,93 @@
+# The mirror runner: copies the images and charts of mirrored-images.yaml and mirrored-helmcharts.yaml to zot (mirror-images.yaml). Same runner
+# image as arc-light-talos-gitops (it ships skopeo), no Docker and no privileges. The label arc-mirror is shared with the second mirror runner
+# (the github-runner-bootc VM), so GitHub gives a job to whichever is up.
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: arc-runners-mirror-a
+  namespace: arc-runners-system
+spec:
+  interval: 30m
+  releaseName: arc-runners-mirror-a
+  chartRef:
+    kind: OCIRepository
+    name: arc-runners-system
+  install:
+    remediation:
+      retries: 3
+    createNamespace: false
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    controllerServiceAccount:
+      name: gha-runner-scale-set-controller-gha-rs-controller
+      namespace: arc-controller-system
+
+    githubConfigUrl: https://github.com/casperthygesen/talos-gitops
+    runnerScaleSetName: arc-mirror-a
+    scaleSetLabels:
+      - arc-mirror-a
+      - arc-mirror
+
+    # the VM has 5 GiB for Talos, Kubernetes, Flux and the runners
+    maxRunners: 2
+    minRunners: 0
+
+    githubConfigSecret: github-auth
+    containerMode: {}
+    template:
+      spec:
+        containers:
+          - name: runner
+            # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
+            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261202.156@sha256:a1ebe8903e752825e8b61d5e4b6584c93c53f7882a2e31b494b0fa12b0711dd6
+            imagePullPolicy: IfNotPresent
+            command:
+              - /home/runner/run.sh
+            resources:
+              requests:
+                cpu: 250m
+                memory: 512Mi
+              limits:
+                memory: 1Gi
+            securityContext:
+              runAsUser: 1001
+              runAsGroup: 1001
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+            volumeMounts:
+              - name: work
+                mountPath: /home/runner/_work
+              - name: tmp
+                mountPath: /tmp
+        securityContext:
+          fsGroup: 1001
+          seccompProfile:
+            type: RuntimeDefault
+        volumes:
+          - name: work
+            emptyDir:
+              sizeLimit: 8Gi
+          - name: tmp
+            emptyDir:
+              sizeLimit: 2Gi
+    listenerTemplate:
+      spec:
+        securityContext:
+          runAsNonRoot: true
+          seccompProfile:
+            type: RuntimeDefault
+        containers:
+          - name: listener
+            securityContext:
+              runAsUser: 1000
+              runAsNonRoot: true
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
