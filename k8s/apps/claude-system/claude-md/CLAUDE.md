@@ -96,7 +96,7 @@ edit or commit in the shared clone; give every task its own worktree.
 Task-specific runbooks live in skills (`claude-md/skills/`): `cluster-alerts`, `cilium-drops`, `cluster-disk-usage`,
 `polaris-report`, `image-inspect`, `bandwidth-test`, `ci-k8s-reference`, `urlshare`, `dependency-track`, `flux-schema` (validate manifests before committing), `govulncheck`, `svg-to-png`. Guardrails that hold even if a skill is not
 loaded: `crane export` only through `govulncheck-image` or `image-files` (one image at a time, session scratchpad, never `/tmp`, `/workspace` or a node; `image-files` writes nothing to disk; extracted or printed files are never executed); `crane` is otherwise inspection only (never push, copy, tag, delete, append, mutate or flatten), `cosign` only verifies (`cosign verify`, `verify-attestation`, `tree`; never sign, attest, copy or clean; the private key is never here), bandwidth tests go only to
-`speed.cloudflare.com`, pages the egress allowlist does not cover are read only through `urlshare` (never around it), and registry
+`speed.cloudflare.com`, pages on an allowed host are fetched directly, pages the egress allowlist does not cover are read only through `urlshare` (never around it), and registry
 credentials are never printed or copied.
 
 ## Working style

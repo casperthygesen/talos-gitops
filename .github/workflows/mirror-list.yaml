@@ -1,7 +1,8 @@
 name: Mirror a list
 
 # Called by mirror-images.yaml and mirror-helmcharts.yaml. Lists the entries of a skopeo sync list whose tag is not in the mirror yet. Each
-# gets a job of its own: scan with Trivy (images only; a PR comment, and the job fails on a CRITICAL vulnerability), then copy and sign. A dry
+# gets a job of its own: scan with Trivy (images only; trivyignore, ignore policy and the image's VEX document applied; a PR comment, and the
+# job fails on a CRITICAL vulnerability), then copy and sign. A dry
 # run (pull requests) does the same without writing to the mirror. force takes every entry, also the ones in the mirror, which signs a copy
 # that has no signature.
 on:
@@ -169,11 +170,27 @@ jobs:
         if: ${{ inputs.scan }}
         run: mkdir out
 
+      # the Dependency-Track decisions exported for this image (vex/README.md), filed under the registry the list names
+      - name: Find the VEX document
+        id: vex
+        if: ${{ inputs.scan }}
+        env:
+          REPO: ${{ matrix.repo }}
+        run: |
+          doc="vex/pkg/oci/${REPO}/oci.openvex.json"
+          if [[ -f "${doc}" ]]; then
+            echo "doc=${doc}" >> "${GITHUB_OUTPUT}"
+            echo "VEX document: ${doc}"
+          else
+            echo "No VEX document for ${REPO}"
+          fi
+
       - name: Trivy scan
         id: trivy
         if: ${{ inputs.scan }}
         uses: ./.github/actions/trivy-scan
         with:
+          vex: ${{ steps.vex.outputs.doc }}
           image: ${{ env.REF }}
           output: out/new.json
           version: ${{ needs.trivy-db.outputs.version }}
@@ -215,7 +232,7 @@ jobs:
           critical="$(jq -s '[.[].Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL")] | length' out/*.trivy.json)"
           echo "${critical} CRITICAL vulnerabilities in ${REF}"
           if [[ "${critical}" != 0 ]]; then
-            echo "::error::${REF} has ${critical} CRITICAL vulnerabilities (see the PR comment); fix them or accept them in the trivyignore of the trivy-operator"
+            echo "::error::${REF} has ${critical} CRITICAL vulnerabilities (see the PR comment); fix them, assess them in Dependency-Track (the VEX export), or accept them in the trivyignore of the trivy-operator"
             exit 1
           fi
 

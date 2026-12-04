@@ -61,7 +61,6 @@ rules:
       - fluxcd.controlplane.io
       - kubevirt.io
       - metallb.io
-      - frrk8s.metallb.io
       - aquasecurity.github.io
       - actions.github.com
       - external-secrets.io

@@ -765,12 +765,6 @@ data:
         - hostNetworkSet
         - insecureCapabilities
       - controllerNames:
-        - metallb-frr-k8s
-        rules:
-        - hostNetworkSet
-        - dangerousCapabilities
-        - insecureCapabilities
-      - controllerNames:
         - omni-kube-service-exposer
         rules:
         - hostNetworkSet
@@ -849,7 +843,6 @@ data:
         rules:
         - runAsRootAllowed
       - controllerNames:
-        - metallb-frr-k8s
         - omni-kube-service-exposer
         rules:
         - runAsRootAllowed
