@@ -15,6 +15,7 @@ on:
         default: false
   # a change of this workflow dry-runs it on the pull request
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     paths:
       - .github/workflows/cleanup-mirror.yaml
   schedule:
@@ -25,10 +26,11 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event.action == 'closed' }}
 
 jobs:
   cleanup:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

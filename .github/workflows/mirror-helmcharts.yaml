@@ -16,6 +16,7 @@ on:
         type: boolean
         default: false
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   push:
     branches:
       - main
@@ -28,12 +29,13 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event.action == 'closed' }}
 
 jobs:
   # check: the list and the OCIRepositories in k8s/ (a change there only counts when a changed file holds an OCIRepository);
   # sync: a pull request copies when the list or the workflow change (nothing, if every entry is in zot); main copies only when the list changes. A schedule or manual run does both.
   changes:
+    if: github.event.action != 'closed'
     runs-on: arc-mirror
     timeout-minutes: 5
     outputs:

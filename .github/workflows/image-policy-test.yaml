@@ -5,6 +5,7 @@ name: Image policy test
 on:
   workflow_dispatch:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     paths:
       - k8s/infra/image-policies/imagevalidatingpolicy-casperthygesen-images.yaml
       - cosign.pub
@@ -24,6 +25,7 @@ env:
 
 jobs:
   test:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

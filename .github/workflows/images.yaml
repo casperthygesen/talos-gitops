@@ -2,6 +2,7 @@ name: Scan images and build the VEX cache
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     branches:
       - main
   push:
@@ -21,7 +22,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -35,6 +36,7 @@ permissions:
 
 jobs:
   changes:
+    if: github.event.action != 'closed'
     name: Find changes
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
     timeout-minutes: 10
@@ -422,7 +424,7 @@ jobs:
     # the one check to require in branch protection
     name: Images complete
     needs: [changes, trivy-db, scan-k8s, lint, scan-vex, build-and-publish]
-    if: always()
+    if: always() && github.event.action != 'closed'
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-slim' }}
     timeout-minutes: 5
     steps:

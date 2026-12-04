@@ -12,6 +12,7 @@ on:
       - .github/actions/trivy-scan/**
       - .github/actions/setup-buildx/**
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     branches:
       - main
     paths:
@@ -31,7 +32,7 @@ on:
         type: boolean
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -39,6 +40,7 @@ permissions:
 
 jobs:
   build:
+    if: github.event.action != 'closed'
     permissions:
       contents: write # create the release and its tag
       packages: write # push the image to ghcr.io
