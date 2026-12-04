@@ -29,6 +29,7 @@ jobs:
     timeout-minutes: 10
     env:
       PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
+      PYTHONDONTWRITEBYTECODE: "1" # the script imports check-mirror-lists.py; no __pycache__ in the checkout
       # Renovate PRs and manual runs get the commit; any other PR must already contain the update
       COMMIT_UPDATE: ${{ github.event_name != 'pull_request' || github.event.pull_request.user.login == 'renovatebot-private[bot]' }}
     permissions:
@@ -66,8 +67,7 @@ jobs:
       - name: Fail on an out-of-date list
         if: ${{ env.COMMIT_UPDATE != 'true' }}
         run: |
-          if [[ -n "$(git status --porcelain)" ]]; then
-            git status --short
+          if [[ -n "$(git status --porcelain -- mirrored-images-talos.yaml)" ]]; then
             git --no-pager diff mirrored-images-talos.yaml
             echo "::error::mirrored-images-talos.yaml is out of date. Run 'make update-mirror-talos' and commit the result."
             exit 1
