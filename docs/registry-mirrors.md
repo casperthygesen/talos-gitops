@@ -143,6 +143,15 @@ unchanged.
   (`/etc/ssl/certs/ca-certificates.crt`, injected into the ARC runner pod; `scripts/ci/e2e/hooks.sh` and `scripts/ci/e2e/zot-mirror.sh`,
   called from `.github/workflows/e2e.yaml`).
 
+## Copies pushed by CI
+
+`mirror-images.yaml` and `mirror-helmcharts.yaml` (on the `arc-mirror` runners) copy every entry of `mirrored-images.yaml` and `mirrored-helmcharts.yaml` that zot does not hold to the
+zot of the LAN, under the cache names above (`scripts/ci/mirror-dest.sh`: `ghcr.io` is `ghcr-cache`, `quay.io` is `quay-cache`, `docker.io` and `mirror.gcr.io` are
+`docker-hub-cache`, `registry.k8s.io` is `k8s-cache`, `gcr.io` is `gcr-cache`, `us-docker.pkg.dev` is `google-ar-cache`). The copy keeps the upstream digest and is signed with the cosign key.
+An image is scanned with Trivy first and is not copied when the scan finds a CRITICAL vulnerability. A pull request copies too, so a Renovate bump is in zot before it is merged and
+a node can pull it the moment the manifest reaches the cluster. `update-trivy-db-zot.yaml` keeps the Trivy databases in zot current. Zot's own on-demand and polled syncs from upstream are
+unchanged: the copies are what lets them be removed.
+
 ## Using Spegel alone
 
 Set the Spegel values to `mirroredRegistries: []` and `prependExisting: false`, then restart the Spegel pods. Spegel then writes one
