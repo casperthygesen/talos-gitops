@@ -10,6 +10,7 @@ resources:
   - kubevirt/kubevirt.yaml
   - kubevirt/cdi.yaml
   - kubevirt/networkpolicy.yaml
+  - kubevirt/servicemonitor.yaml
   - metallb/ipaddresspool.yaml
   - metallb/l2advertisement.yaml
   - kube-system/ciliumnetworkpolicy.yaml

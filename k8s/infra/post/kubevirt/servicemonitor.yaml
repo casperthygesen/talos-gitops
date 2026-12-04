@@ -1,0 +1,22 @@
+# virt-operator makes no ServiceMonitor here, so the kubevirt_vmi_* metrics (guest memory, vCPU) of the VMs are not scraped.
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/monitoring.coreos.com/servicemonitor_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: kubevirt-metrics
+  namespace: kubevirt
+spec:
+  selector:
+    matchLabels:
+      prometheus.kubevirt.io: "true"
+  namespaceSelector:
+    matchNames:
+      - kubevirt
+  endpoints:
+    - port: metrics
+      interval: 30s
+      scheme: https
+      # the certificate is not valid for the pod IPs
+      tlsConfig:
+        insecureSkipVerify: true
