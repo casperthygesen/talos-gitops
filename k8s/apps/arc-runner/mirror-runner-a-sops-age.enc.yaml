@@ -1,0 +1,22 @@
+apiVersion: v1
+data:
+  age.agekey: ENC[AES256_GCM,data:3orlZcjjcjoRjy0hEYR22w4ffQQFgvwGLHpdHLFPzbPgWg4kx5TpgTLWQRHM5ww+4JkJYGyr7pu5CJxkCkqe2dEvpd2Wi2TPRA3NGymjBSYL/YzoQApQh0RmfAx1cUE3QAh7lgwxXjmfiZMMb67oWADhD/JSbmG4X33i4r/rDv32gbJvsobHa3SYErq7DmXgg7+Wqc2MoAb5kgf2/KBYGT77I8JvuTHQO4bYPslxa1SgjbjPij2vJ2OuLisDM2RWRW2PiZ6v5/DvqhhueJzoXFKko4PrhlNzScZWK1Sc6VvN68RTwOub4+NtVgjB9uzTXT0whyalSlhkg6sP,iv:Nwr5BN90z0hYOK9jsHwCrb9CFNpUBPpqk2udq/rCt2c=,tag:XuGP8Q30eVBu5u7NCnYotg==,type:str]
+kind: Secret
+metadata:
+  name: mirror-runner-a-sops-age
+  namespace: arc-runners-system
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBKQ0Z5SFFoOFhKeVVnSnJN
+        V3ZOcC93ckhJZVQ1aTdZSGNpbGNXSFZDbUNzCld4OGxMUUlNbm16K0dxUUFDNmRJ
+        UEhhd3QvWFZxbnFHWXBUU1dYZFgyTlUKLS0tIGl6bHVPS1pSQmlTZUFwMnkwdGZi
+        SEFJd3NzRDMyajZGcXRKcExtOEMvd0kKdTaa3B3UuiM6mkpdWNIVSUpdUAIQIhh2
+        ynzQSrtxPXF5tMXy1OF+WaXJ6NACTGE3xypOXNBCmfVypjY/I2wdHw==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1qth3nzg27zdmlzpjl2gedzmt0e5nly84q82knja3fcq365kw6u9qeecy6j
+  encrypted_regex: ^(data|stringData)$
+  lastmodified: "2026-12-04T11:01:01Z"
+  mac: ENC[AES256_GCM,data:x8J0+RGUWilXQgYMWE3z6ZxxkoQXQK8aZnpnV5KBsx1yGycu9ON+9DDtXRe5/JyV9R/HDhl0sGmzskdMr9NJlni5cQE5tIXT/IMgxhR0r3QhBR4hfMdp7Nblt0rX08rVbhCByieHZc2vIBakTqrZMxF6qzan3kqCfvwzv0CZxQY=,iv:LbV0p7z05pEK8qYb709cdeuWnHeug+WQmUj2iaUoqr4=,tag:KjEJPhhVZUEwWpRS15kHkg==,type:str]
+  version: 3.13.3
