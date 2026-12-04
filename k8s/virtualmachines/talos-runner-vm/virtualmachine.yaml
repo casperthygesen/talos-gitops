@@ -71,7 +71,7 @@ spec:
           http:
             # Image Factory schematic with the qemu-guest-agent extension; the URL holds no secret.
             # The Talos version must match the one Omni installs for the cluster.
-            url: https://factory.talos.dev/image/SCHEMATIC_ID/TALOS_VERSION/nocloud-amd64.raw.xz
+            url: https://factory.talos.dev/image/ce4c980550dd2ab1b17bbf2b08801c7eb59418eafe8f279833297925d67c7515/1.14.6/nocloud-amd64.raw.xz
         storage:
           accessModes:
             - ReadWriteOnce

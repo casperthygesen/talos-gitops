@@ -5,7 +5,7 @@ a 50Gi `lvm-fast` block disk, UEFI, pod network with no ingress and no Service.
 
 ## Bring-up
 
-1. Create an Image Factory schematic with the `siderolabs/qemu-guest-agent` extension and put its ID and the Talos version in the DataVolume URL in `virtualmachine.yaml`.
+1. The disk is the Image Factory `nocloud` image of a schematic with the `siderolabs/qemu-guest-agent` extension (`virtualmachine.yaml`). A new schematic: `POST https://factory.talos.dev/schematics` with the schematic YAML returns its ID. Keep the Talos version in step with the one Omni installs for the cluster.
 2. Download the Machine Join Config with `omnictl jointoken machine-config` and store it as Secret `talos-runner-vm-join-config` (key `machine-config.yaml`)
    in the `secret-store` namespace. It holds the join token, so it never goes into Git.
 3. Flux creates the VM. CDI imports the disk, the guest reads the join config from cloud-init and the machine registers in Omni.
