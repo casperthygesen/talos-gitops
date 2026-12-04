@@ -11,8 +11,14 @@ inputs:
     description: Trivy version
     required: true
   db-cache-key:
-    description: The cache-key output of update-trivy-db.yaml, the database entry to restore (not needed with skip-setup)
+    description: The cache-key output of update-trivy-db.yaml, the database entry to restore (not needed with skip-setup or db-source zot)
     default: ""
+  db-source:
+    description: |
+      cache: restore the cache entry named by db-cache-key.
+      zot: Trivy downloads the databases from the zot of the LAN (192.168.1.240:5000), which update-trivy-db-zot.yaml keeps current, and
+      pulls the scanned image through it (for the mirror runner, which cannot reach the cache server of the cluster).
+    default: cache
   skip-setup:
     description: Trivy and its database are already set up by an earlier scan in the job
     default: "false"
@@ -51,7 +57,7 @@ runs:
     # restore only: trivy-action would save an entry of its own from every job when the key is not today's. The key is the one
     # update-trivy-db.yaml found or saved; a miss fails the step, a scan without a database could not run.
     - name: Restore the Trivy database
-      if: inputs.skip-setup != 'true'
+      if: inputs.skip-setup != 'true' && inputs.db-source != 'zot'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ github.workspace }}/.cache/trivy
@@ -76,8 +82,11 @@ runs:
         ignore-policy: ${{ inputs.ignore-policy }}
         ignore-unfixed: false
         hide-progress: true
-        trivy-config: ${{ runner.environment == 'self-hosted' && '.github/trivy-zot.yaml' || '' }}
+        trivy-config: ${{ inputs.db-source == 'zot' && '.github/trivy-zot-lan.yaml' || (runner.environment == 'self-hosted' && '.github/trivy-zot.yaml' || '') }}
       env:
+        # empty values are ignored: with the cache, Trivy keeps its default repositories
+        TRIVY_DB_REPOSITORY: ${{ inputs.db-source == 'zot' && '192.168.1.240:5000/ghcr-cache/aquasecurity/trivy-db' || '' }}
+        TRIVY_JAVA_DB_REPOSITORY: ${{ inputs.db-source == 'zot' && '192.168.1.240:5000/ghcr-cache/aquasecurity/trivy-java-db' || '' }}
         TRIVY_VEX: ${{ inputs.vex }}
         TRIVY_SHOW_SUPPRESSED: ${{ inputs.vex != '' }}
         TRIVY_IMAGE_SRC: ${{ runner.environment == 'self-hosted' && 'remote' || 'docker,containerd,podman,remote' }}
