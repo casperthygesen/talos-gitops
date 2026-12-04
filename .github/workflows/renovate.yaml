@@ -3,6 +3,7 @@ name: Run Renovate
 # Self-hosted Renovate as a GitHub App, so its PRs trigger CI. Config: renovate.json5, renovate-config.js.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     paths:
       - renovate.json5
       - .github/workflows/renovate-config.js
@@ -27,7 +28,7 @@ jobs:
   dry-run:
     name: dry run
     # a fork's token cannot read this repository's Renovate state
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
     timeout-minutes: 20
     permissions:

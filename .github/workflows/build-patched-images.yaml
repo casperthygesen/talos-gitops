@@ -5,6 +5,7 @@ name: Build patched images
 # (<tag>-patched-pr<number>, unsigned) and scans it; a fork has no write token and only runs Copa.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     branches:
       - main
     paths:
@@ -29,7 +30,7 @@ on:
         type: boolean
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -41,6 +42,7 @@ env:
 
 jobs:
   plan:
+    if: github.event.action != 'closed'
     name: Plan
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
     timeout-minutes: 5

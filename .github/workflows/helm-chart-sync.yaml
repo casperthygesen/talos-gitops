@@ -9,11 +9,16 @@ on:
       - scripts/ci/helm/**
       - .github/workflows/helm-chart-sync.yaml
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     branches:
       - main
   workflow_dispatch:
   schedule:
     - cron: "0 11,4 * * *"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read # the jobs that write set their own
@@ -23,6 +28,7 @@ env:
 
 jobs:
   changes:
+    if: github.event.action != 'closed'
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-slim' }}
     timeout-minutes: 3
     outputs:
