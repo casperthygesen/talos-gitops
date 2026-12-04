@@ -28,6 +28,10 @@ on:
         description: Scan each missing image with Trivy before it is copied (not for Helm charts)
         type: boolean
         default: false
+      runner:
+        description: Runner label for the jobs that read and copy (empty is the default runner); arc-mirror is the mirror runner
+        type: string
+        default: ""
     outputs:
       missing:
         description: The entries that are not in the mirror, as JSON [{repo, tag}]
@@ -50,7 +54,7 @@ env:
 jobs:
   pending:
     name: Missing in the mirror
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.runner || (vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest') }}
     timeout-minutes: 15
     permissions:
       contents: read
@@ -142,7 +146,7 @@ jobs:
     name: ${{ matrix.repo }}:${{ matrix.tag }}
     needs: [pending, trivy-db]
     if: ${{ !cancelled() && needs.pending.outputs.count != '0' && (needs.trivy-db.result == 'success' || !inputs.scan) }}
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.runner || (vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest') }}
     timeout-minutes: 30
     strategy:
       fail-fast: false

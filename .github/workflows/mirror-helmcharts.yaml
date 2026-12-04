@@ -10,6 +10,14 @@ on:
         description: Copy every entry, also the ones that are in the mirror (signs a copy that has no signature)
         type: boolean
         default: false
+      dry-run:
+        description: Only show what would be copied, like a pull request
+        type: boolean
+        default: false
+      runner:
+        description: Runner label for the copy jobs (empty is the default runner), for example arc-mirror
+        type: string
+        default: ""
   pull_request:
   push:
     branches:
@@ -112,7 +120,8 @@ jobs:
     with:
       list: mirrored-helmcharts.yaml
       title: Mirror Helm charts
-      dry-run: ${{ github.event_name == 'pull_request' }}
+      dry-run: ${{ github.event_name == 'pull_request' || inputs.dry-run || false }}
       force: ${{ inputs.force || false }}
+      runner: ${{ inputs.runner || '' }}
       scan: false
     secrets: inherit
