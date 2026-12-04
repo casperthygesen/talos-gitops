@@ -28,8 +28,8 @@ After a Talos registry patch, and until the Spegel pods restart, containerd skip
 Talos rewrites the seven files on every change of its registry or CRI config (also at boot) and deletes everything else in that directory, including Spegel's `_backup`. Spegel is out of the chain until its init container runs again.
 
 1. Apply the patch to the nodes.
-2. Restart Spegel, one pod at a time: `kubectl -n registry-system rollout restart ds/spegel`. The PodSecurity warning is harmless (Spegel needs hostPath and root).
-3. Check the init log of each new pod: `kubectl -n registry-system logs spegel-<id> -c configuration`. It should show `backing up containerd host configuration` and `prepending to existing containerd mirror configuration` for the seven registries.
+2. Restart the Spegel DaemonSet, one pod at a time (the PodSecurity warning is harmless: Spegel needs hostPath and root).
+3. The init log of each new pod should say `backing up containerd host configuration` and `prepending to existing containerd mirror configuration` for the seven registries.
 
 ## Checking that pulls take the whole path
 
@@ -40,25 +40,17 @@ Talos rewrites the seven files on every change of its registry or CRI config (al
 
 ### Testing a miss on every node
 
-Pull an image no node has, with a different tag per node (a node that already has a tag lets Spegel answer the others, which does not reach zot):
-
-```sh
-kubectl run pull-test  --restart=Never --image=mirror.gcr.io/library/busybox:1.36.1 --overrides='{"spec":{"nodeName":"talos-11a-esj"}}' -- true
-kubectl run pull-test2 --restart=Never --image=mirror.gcr.io/library/busybox:1.36.0 --overrides='{"spec":{"nodeName":"talos-tba-msi"}}' -- true
-kubectl run pull-test3 --restart=Never --image=mirror.gcr.io/library/busybox:1.35.0 --overrides='{"spec":{"nodeName":"talos-11a-esj"}}' -- true
-```
-
-Delete the pods afterwards. A working chain shows:
+A pull test needs an image no node has, with a different tag per node (a node that already has a tag lets Spegel answer the others, which does not reach zot). A working chain shows:
 
 - a `Pulled` event within seconds, no `ErrImagePull`;
-- in zot's log (`kubectl -n registry-system logs zot-0`): `Copy layer`, `pushing synced local image to local registry` and `successfully synced image` for `docker-hub-cache/library/busybox`;
-- `spegel_mirror_requests_total{registry="mirror.gcr.io",cache="miss"}` goes up. Read its current value: the series only exists after its first request.
+- in zot's log: `Copy layer`, `pushing synced local image to local registry` and `successfully synced image` for the repository;
+- `spegel_mirror_requests_total{cache="miss"}` goes up for the registry. Read its current value: the series only exists after its first request.
 
 `zot_repo_downloads_total` does not move for these pulls. To see who reads a repository, count its requests in zot's log (`HTTP API` lines have `path` and `clientIP`) or use `zot_http_repo_latency_seconds_count{repo=...}`.
 
 ### Checking each node
 
-Patch 11 is applied per node. The init log of a new Spegel pod shows what its node had when the pod started (`kubectl -n registry-system logs spegel-<id> -c configuration`).
+Patch 11 is applied per node. The init log of a new Spegel pod (container `configuration`) shows what its node had when the pod started.
 
 - A node with the patch logs `backing up containerd host configuration` for the seven registries and for `192.168.1.240_5000_` (the TLS directory), then `prepending to existing containerd mirror configuration` seven times.
 - A node without those lines had no Talos files when Spegel last started. Its pulls skip zot. Apply the patch and restart its Spegel pod.
@@ -89,7 +81,7 @@ A node whose `hosts.toml` lost Spegel or zot is not detected: use "Checking each
 `mirror-images.yaml` and `mirror-helmcharts.yaml` run on the `arc-mirror` runners. For every entry of `mirrored-images.yaml` and `mirrored-helmcharts.yaml` that zot does not hold, they scan the image with Trivy (a CRITICAL finding blocks the copy), copy it to zot with its upstream digest and sign it. They also run on pull requests, so a Renovate bump is in zot before it merges.
 
 - The copy lands under the cache names above (`scripts/ci/mirror-dest.sh`).
-- To copy one entry again: `gh workflow run mirror-images.yaml -f force=true -f entry=quay.io/jetstack/trust-manager:v0.26.0`. Charts work the same with `mirror-helmcharts.yaml`; `-f dry-run=true` only reads and scans.
+- To copy one entry again, run the workflow from the Actions tab with `force` on and `entry` set (for example `quay.io/jetstack/trust-manager:v0.26.0`). `dry-run` only reads and scans.
 - A tag in zot does not prove a copy: the pull-through cache creates it when anything pulls the image, including the Trivy scan of the workflow. If a scan or copy failed, copy that entry again by hand.
 - `update-trivy-db-zot.yaml` keeps the Trivy databases in zot current.
 
@@ -109,7 +101,7 @@ The variable defaults to the upstream registry, so CI, Renovate and `render-mani
 - **TLS:** the FluxInstance patch in `k8s/clusters/homelab/flux-instance.yaml` mounts the trust-manager ConfigMap `portableinfo-ca-bundle` into source-controller (`SSL_CERT_DIR`) as an optional volume, so it starts before trust-manager exists. It is the one place that bypasses the Kyverno injection (`docs/security.md`, "Trust bundle injection").
 - **Network policy:** `flux-system-egress-zot` (`k8s/infra/flux-system/`) and the `zot` policy in `k8s/infra/registry-system/networkpolicy.yaml`.
 - **Renovate:** `registryAliases` maps each literal default (`${ZOT_MIRROR_GHCR:=ghcr.io}`) to its registry, so versions are looked up upstream.
-- **Rendering:** `scripts/ci/render-manifests.sh` runs `flux envsubst` over `helm-repository.yaml`: upstream by default, through zot where `ZOT_MIRROR_*` is set. `make render-manifests-zot` renders through a local zot (`scripts/zot/compose.yaml`: same cache names, plain HTTP, no credentials or retention) and leaves it running; `make zot-down` stops it. `RENDER_DIRS="dir1 dir2"` limits the render.
+- **Rendering:** `scripts/ci/render-manifests.sh` runs `flux envsubst` over `helm-repository.yaml`: upstream by default, through zot where `ZOT_MIRROR_*` is set. `make render-manifests-zot` renders through a local zot (`scripts/zot/compose.yaml`: same cache names, plain HTTP, no credentials or retention).
 - **e2e:** kind's CoreDNS gets a `hosts` entry for the zot service name, and `portableinfo-ca-bundle` comes from the runner's CA bundle (`scripts/ci/e2e/hooks.sh`, `scripts/ci/e2e/zot-mirror.sh`).
 
 ## Using Spegel alone
