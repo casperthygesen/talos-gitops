@@ -19,4 +19,4 @@ spec:
   sourceRef:
     kind: GitRepository
     name: gitops
-  path: ./k8s/mirror-runner-a/arc-runners
+  path: ./k8s/clusters/mirror-runner-a/arc-runners

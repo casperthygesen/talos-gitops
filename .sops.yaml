@@ -1,7 +1,7 @@
 ---
 creation_rules:
   # the mirror-runner-a cluster has its own age key; its private key is not the host's
-  - path_regex: "(^|/)k8s/mirror-runner-a/.*\\.yaml$"
+  - path_regex: "(^|/)k8s/clusters/mirror-runner-a/.*\\.yaml$"
     encrypted_regex: "^(data|stringData)$"
     age: age1sd4xxe8692qyu439yc4q6v98n9cjce9n6vvldhl0x34r8n2xtp3qyasd36
   - path_regex: ".*\\.yaml$"

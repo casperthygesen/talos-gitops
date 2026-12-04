@@ -6,13 +6,14 @@ repository (public `GitRepository`, no credentials). The host's Flux never reads
 
 | Path | What |
 |---|---|
-| `k8s/clusters/mirror-runner-a/` | the guest's `GitRepository` and Flux `Kustomization`s |
+| `gitrepository.yaml`, `gitops-bootstrap.yaml` | the guest's `GitRepository` and the `Kustomization` that applies this directory (the Flux objects), so a change here needs no manual apply after the first one |
+| `arc-controller.yaml`, `arc-runners.yaml` | the `Kustomization`s of the two directories below |
 | `arc-controller/` | `gha-runner-scale-set-controller` |
 | `arc-runners/` | the scale set (copy of the light set of `k8s/apps/arc-runner/`: no Docker, no privileges, runner image with skopeo); `work` and `tmp` are `emptyDir` |
 
 ## Secrets
 
-The cluster has its own age key, not the host's. Files under `k8s/mirror-runner-a/` are encrypted to its public key only (`.sops.yaml`). The private key is the Secret
+The cluster has its own age key, not the host's. Files under `k8s/clusters/mirror-runner-a/` are encrypted to its public key only (`.sops.yaml`). The private key is the Secret
 `sops-age` in the guest's `flux-system`, and a backup of it, encrypted to the **host's** key, is `k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml`
 (not in a kustomization, so the host cluster never creates it).
 
@@ -24,7 +25,7 @@ The cluster has its own age key, not the host's. Files under `k8s/mirror-runner-
 2. Kubeconfig of the cluster: Omni, the cluster, Download Kubeconfig. Install Flux (the CLI installs only its own version):
    `flux install --components=source-controller,kustomize-controller,helm-controller --kubeconfig <file>`.
 3. `kubectl --kubeconfig <file> -n flux-system create secret generic sops-age --from-file=age.agekey=mirror-runner-a.agekey`.
-4. `kubectl --kubeconfig <file> apply -k k8s/clusters/mirror-runner-a`.
+4. `kubectl --kubeconfig <file> apply -k k8s/clusters/mirror-runner-a` (once: `gitops-bootstrap` then applies this directory from Git).
 5. GitHub credential of the scale set: Secret `github-auth` (key `github_token`, namespace `arc-runners-system`) in `arc-runners/github-auth.enc.yaml`,
    encrypted with `sops -e -i`, and listed in `arc-runners/kustomization.yaml`.
 
