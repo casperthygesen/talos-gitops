@@ -1,6 +1,6 @@
 ---
 # Trivy on the mirror runner (a VM outside the cluster network): images come through the zot caches by the LAN address of zot, with the origin as fallback.
-# The CA of zot's certificate is in SSL_CERT_DIR of the runner pod (k8s/mirror-runner-a/arc-runners/).
+# The CA of zot's certificate is in SSL_CERT_DIR of the runner pod (k8s/clusters/mirror-runner-a/arc-runners/).
 registry:
   mirrors:
     mirror.gcr.io:
