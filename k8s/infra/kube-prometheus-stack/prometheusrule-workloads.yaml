@@ -43,6 +43,14 @@ spec:
           annotations:
             summary: "{{ $labels.namespace }}/{{ $labels.pod }} container {{ $labels.container }} is waiting with {{ $labels.reason }}"
             description: "kubectl -n {{ $labels.namespace }} describe pod {{ $labels.pod }}"
+        - alert: PodContainerRestarting
+          # a container that restarts and recovers each time never stays in CrashLoopBackOff for the 10m PodContainerFailing needs
+          expr: increase(kube_pod_container_status_restarts_total[30m]) >= 3
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }} container {{ $labels.container }} restarted 3 or more times in 30m"
+            description: "kubectl -n {{ $labels.namespace }} logs {{ $labels.pod }} -c {{ $labels.container }} --previous; describe pod shows the exit code and reason"
         - alert: AdmissionPolicyDenied
           # a Kyverno policy in Deny mode rejected a request, by a violation or by failing to evaluate (ImageValidatingPolicy, ValidatingPolicy). A rejected Pod is retried by its ReplicaSet, Job or
           # StatefulSet, and anything else by Flux every 30m, so a standing rejection keeps the counter moving; the 1h window clears an hour after the fix.
