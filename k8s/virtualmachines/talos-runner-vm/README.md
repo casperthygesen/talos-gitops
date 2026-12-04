@@ -16,5 +16,5 @@ a 50Gi `lvm-fast` block disk, UEFI, pod network with no ingress and no Service.
 - **Machine identity:** `firmware.uuid` is fixed so Omni can recognise the machine after the VM is recreated.
 - **Egress:** an allowlist by name on the VM pod (`networkpolicy.yaml`), enforced by the host's Cilium, so the namespace needs no `deny-world-egress` or Polaris exemption.
   The guest asks the LAN router for DNS (`dnsPolicy: None`) and the policy sends that DNS through Cilium's DNS proxy, which is how `toFQDNs` learns addresses; a guest on the kube-dns ClusterIP gets no answers.
-  The Omni hostname pattern (`*.omni.siderolabs.io`) and the SideroLink WireGuard port (51820/UDP) are assumptions: check them in Omni (Home, General Information) and adjust. A name that is missing shows up as a machine that never registers.
+  The SideroLink host of the Omni account is the one name allowed for the Omni connection; a name that is missing shows up as a machine that never registers.
 - **Recreate:** delete the DataVolume and PVC (Elevate page); CDI imports the image again.
