@@ -29,7 +29,7 @@ jobs:
   # check: the list, the Talos version and the images in k8s/ (a change there only counts when it adds or re-tags an image);
   # sync: a pull request dry-runs the copy when the list or the workflow change; main copies only when the list changes. A schedule or manual run does both.
   changes:
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || 'arc-mirror' }}
+    runs-on: arc-mirror
     timeout-minutes: 5
     env:
       PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
@@ -102,7 +102,7 @@ jobs:
   check:
     needs: changes
     if: needs.changes.outputs.check == 'true'
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || 'arc-mirror' }}
+    runs-on: arc-mirror
     timeout-minutes: 10
     env:
       PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML

@@ -23,7 +23,7 @@ env:
 jobs:
   copy:
     name: Copy ${{ matrix.repo }}:${{ matrix.tag }}
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || 'arc-mirror' }}
+    runs-on: arc-mirror
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -34,7 +34,7 @@ jobs:
           - repo: aquasecurity/trivy-java-db
             tag: "1"
     steps:
-      # the CA of zot's certificate is in the pod of the mirror runner (certs.d); a hosted runner has no route to the LAN zot
+      # the CA of zot's certificate is in the pod of the mirror runner (certs.d)
       - name: Copy to zot
         env:
           SRC: ghcr.io/${{ matrix.repo }}:${{ matrix.tag }}
