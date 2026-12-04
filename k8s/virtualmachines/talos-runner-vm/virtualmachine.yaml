@@ -1,5 +1,6 @@
 # Single-node Talos cluster managed by Omni (SaaS), used as the mirror runner (issue #1868).
-# The disk is the Omni installation media for this machine; Talos installs and upgrades itself from Omni afterwards.
+# A stock Talos Image Factory nocloud disk joins Omni through the Machine Join Config passed as cloud-init user data;
+# Omni manages the machine from then on.
 ---
 apiVersion: kubevirt.io/v1
 kind: VirtualMachine
@@ -37,6 +38,9 @@ spec:
             - name: rootdisk
               disk:
                 bus: virtio
+            - name: cloudinitdisk
+              disk:
+                bus: virtio
           interfaces:
             - name: default
               masquerade: {}
@@ -53,13 +57,20 @@ spec:
         - name: rootdisk
           dataVolume:
             name: talos-runner-vm-rootdisk
+        # Machine Join Config (holds the Omni join token) from Secret talos-runner-vm-join-config (externalsecret.yaml)
+        - name: cloudinitdisk
+          cloudInitNoCloud:
+            secretRef:
+              name: talos-runner-vm-join-config
   dataVolumeTemplates:
     - metadata:
         name: talos-runner-vm-rootdisk
       spec:
-        # The Omni image URL embeds the join token, so it stays out of Git: the disk is uploaded by hand (see README.md).
         source:
-          upload: {}
+          http:
+            # Image Factory schematic with the qemu-guest-agent extension; the URL holds no secret.
+            # The Talos version must match the one Omni installs for the cluster.
+            url: https://factory.talos.dev/image/SCHEMATIC_ID/TALOS_VERSION/nocloud-amd64.raw.xz
         storage:
           accessModes:
             - ReadWriteOnce
