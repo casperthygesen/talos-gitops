@@ -6,9 +6,31 @@ a 50Gi `lvm-fast` block disk, UEFI, pod network with no ingress and no Service.
 ## Bring-up
 
 1. The disk is the Image Factory `nocloud` image of a schematic with the `siderolabs/qemu-guest-agent` extension (`virtualmachine.yaml`). A new schematic: `POST https://factory.talos.dev/schematics` with the schematic YAML returns its ID. Keep the Talos version in step with the one Omni installs for the cluster.
-2. Download the Machine Join Config with `omnictl jointoken machine-config` and store it as Secret `talos-runner-vm-join-config` (key `machine-config.yaml`)
-   in the `secret-store` namespace. It holds the join token, so it never goes into Git.
+2. Create the Secret `talos-runner-vm-join-config` in the `secret-store` namespace (see "Join token" below). It holds the join token, so it never goes into Git.
 3. Flux creates the VM. CDI imports the disk, the guest reads the join config from cloud-init and the machine registers in Omni.
+
+## Join token
+
+The guest joins Omni with a Machine Join Config, passed as cloud-init user data from Secret `talos-runner-vm-join-config` (an ExternalSecret copies it from
+`secret-store`). It is read on the first boot of a fresh disk only: a machine that already registered in Omni does not need it again, but a recreated disk does.
+
+Create or replace it:
+
+1. In Omni, **Machine Management, Join Tokens**: create a token for this VM (and revoke the old one if it was exposed).
+2. On the **Home** page, click **Download Machine Join Config**. It saves `machine-config.yaml` (a `SideroLinkConfig` with the account's `siderolink` host and the token).
+   For a specific token, `omnictl jointoken machine-config --join-token <id>` gives the same file.
+3. Load it, then delete the local file:
+
+   ```sh
+   kubectl -n secret-store create secret generic talos-runner-vm-join-config --from-file=machine-config.yaml=machine-config.yaml \
+     --dry-run=client -o yaml | kubectl apply -f -
+   ```
+
+4. Make External Secrets copy it now (otherwise within the hour):
+   `kubectl -n talos-runner-vm annotate externalsecret talos-runner-vm-join-config force-sync=$(date +%s) --overwrite`
+5. The new token only takes effect on a fresh boot of the VM with a new disk: delete the DataVolume and PVC (see "Recreate"), and remove the old machine in Omni if it is still listed.
+
+Cluster recreated from the Omni cluster template: the machine stays in Omni, so only the cluster is recreated there and no new token is needed.
 
 ## Things to know
 
