@@ -18,7 +18,8 @@ Create or replace it:
 
 1. In Omni, **Machine Management, Join Tokens**: create a token for this VM (and revoke the old one if it was exposed).
 2. On the **Home** page, click **Download Machine Join Config**. It saves `machine-config.yaml` (a `SideroLinkConfig` with the account's `siderolink` host and the token).
-   For a specific token, `omnictl jointoken machine-config --join-token <id>` gives the same file.
+   **Enable the gRPC tunnel:** append `&grpc_tunnel=true` to the end of the `apiUrl:` line (what `omnictl jointoken machine-config --use-grpc-tunnel` generates).
+   The network policy allows only the SideroLink hostname on TCP 443, and without the tunnel the guest needs UDP to WireGuard peer addresses that the policy does not allow.
 3. Load it, then delete the local file:
 
    ```sh
