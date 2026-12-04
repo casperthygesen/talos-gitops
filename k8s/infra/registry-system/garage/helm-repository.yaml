@@ -7,7 +7,7 @@ metadata:
   namespace: registry-system
 spec:
   interval: 12h
-  url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/datahub-local/garage/garage
+  url: oci://ghcr.io/datahub-local/garage/garage
   ref:
     tag: "1.1.0"
     digest: sha256:b7e9a71da92cb6ec8366d284c4d7e46dd066b85b0693a748b0df323aa2b735c7
