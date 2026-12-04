@@ -11,9 +11,13 @@ on:
     paths:
       - "k8s/**"
       - "scripts/ci/render-manifests.sh"
+      - "scripts/ci/sync-mirror-from-rendered.py"
       - "Makefile"
 
 permissions: {} # the job sets its own
+
+env:
+  PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
 
 concurrency:
   group: render-manifests-${{ github.head_ref || github.ref_name }}
@@ -107,6 +111,10 @@ jobs:
           install_args: "yq helm kustomize flux2"
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
           cache: false
+
+      - name: Install PyYAML
+        if: ${{ steps.select.outputs.none != 'true' }}
+        run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
 
       - name: Pull the charts through zot
         if: runner.environment == 'self-hosted'
