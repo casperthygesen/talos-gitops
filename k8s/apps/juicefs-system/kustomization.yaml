@@ -10,6 +10,7 @@ resources:
   - issuer.yaml
   - certificate.yaml
   - postgres-cluster.yaml
+  - pvc.yaml
   - ciliumnetworkpolicy.yaml
   - prometheusrule.yaml
   - gc-cronjob.yaml

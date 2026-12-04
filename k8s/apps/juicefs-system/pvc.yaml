@@ -1,0 +1,27 @@
+# CNPG does not resize a full volume that crash-loops the primary; Flux applies the size onto the existing claims instead
+# (only the size, so CNPG keeps owning the rest). Same value as storage.size in postgres-cluster.yaml.
+# prune disabled: removing a claim from Git must not delete the data.
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: juicefs-meta-db-1
+  namespace: juicefs-system
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  resources:
+    requests:
+      storage: 4Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: juicefs-meta-db-2
+  namespace: juicefs-system
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  resources:
+    requests:
+      storage: 4Gi
