@@ -50,7 +50,7 @@ env:
 jobs:
   pending:
     name: Missing in the mirror
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || 'arc-mirror' }}
+    runs-on: arc-mirror
     timeout-minutes: 15
     permissions:
       contents: read
@@ -137,7 +137,7 @@ jobs:
     name: ${{ matrix.repo }}:${{ matrix.tag }}
     needs: pending
     if: ${{ !cancelled() && needs.pending.outputs.count != '0' }}
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || 'arc-mirror' }}
+    runs-on: arc-mirror
     timeout-minutes: 30
     strategy:
       fail-fast: false
