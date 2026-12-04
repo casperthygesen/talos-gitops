@@ -42,7 +42,7 @@ jobs:
         env:
           DELETE: ${{ inputs.delete }}
         run: |
-          tags="$(yq -r '.[].images[][] | select(test("^sha256:") | not)' mirrored-images.yaml mirrored-images-talos.yaml mirrored-helmcharts.yaml | sort -u | paste -sd,)"
+          tags="$(yq -N -r '.[].images[][] | select(test("^sha256:") | not)' mirrored-images.yaml mirrored-images-talos.yaml mirrored-helmcharts.yaml | sort -u | paste -sd,)"
           [[ -n "${tags}" ]] || { echo "::error::no tags found in the mirror lists, refusing to delete anything"; exit 1; }
           echo "tags=${tags}" >> "${GITHUB_OUTPUT}"
           {
