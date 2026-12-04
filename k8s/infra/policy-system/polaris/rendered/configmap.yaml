@@ -7,6 +7,7 @@ data:
       deploymentMissingReplicas: ignore
       helmReleaseRemediation: danger
       imageDigest: danger
+      imageRegistry: danger
       linuxHardening: danger
       metadataAndInstanceMismatched: ignore
       missingNetworkPolicy: ignore
@@ -88,6 +89,22 @@ data:
               type: string
           type: object
         successMessage: Image is pinned by digest
+        target: Container
+      imageRegistry:
+        category: Reliability
+        failureMessage: Image must start with a registry host and not docker.io; write Docker
+          Hub images as mirror.gcr.io/<path>
+        schema:
+          $schema: https://json-schema.org/draft/2019-09/schema
+          properties:
+            image:
+              allOf:
+              - pattern: ^[^/]*[.:][^/]*/
+              - not:
+                  pattern: ^docker\.io/
+              type: string
+          type: object
+        successMessage: Image names a registry other than Docker Hub
         target: Container
       namespacePsaLabel:
         category: Security

@@ -23,6 +23,7 @@ After a Talos registry patch and until the Spegel pods restart, containerd skips
   (`k8s/infra/registry-system/spegel/`) saves them to `_backup` once and rewrites each file as Spegel first, then the saved hosts.
 - Spegel answers from the other nodes. A miss moves on to zot (`192.168.1.240:5000`), which fetches from the internet when it
   has to and keeps a copy. Containerd goes straight to the upstream registry only when zot fails.
+- Docker Hub images are written as `mirror.gcr.io/<path>` in manifests. The Polaris custom check `imageRegistry` fails the CI `polaris` job for a container image without a registry host or with `docker.io`.
 - The certificate zot serves comes from `certificate-cluster-issuer` and lists `192.168.1.240`. The CA certificate in the patch
   is the public part of `portableinfo-root-ca` (valid until 2036-11-07). The patch holds a copy, so a re-issued CA needs the patch updated.
 

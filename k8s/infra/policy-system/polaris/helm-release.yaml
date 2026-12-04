@@ -80,6 +80,7 @@ spec:
         # security
         linuxHardening: danger
         imageDigest: danger
+        imageRegistry: danger
         worldEgressNetworkPolicy: danger
         worldEgressClusterwidePolicy: danger
         namespacePsaLabel: danger
@@ -149,6 +150,22 @@ spec:
                             properties:
                               name:
                                 const: RetryOnFailure
+        # docs/registry-mirrors.md: Docker Hub images are written as mirror.gcr.io/<path>, which zot's docker-hub-cache serves
+        imageRegistry:
+          successMessage: Image names a registry other than Docker Hub
+          failureMessage: 'Image must start with a registry host and not docker.io; write Docker Hub images as mirror.gcr.io/<path>'
+          category: Reliability
+          target: Container
+          schema:
+            $schema: https://json-schema.org/draft/2019-09/schema
+            type: object
+            properties:
+              image:
+                type: string
+                allOf:
+                  - pattern: '^[^/]*[.:][^/]*/'
+                  - not:
+                      pattern: '^docker\.io/'
         # require-image-digest; a container without an image is set by an operator
         imageDigest:
           successMessage: Image is pinned by digest
