@@ -31,9 +31,9 @@ spec:
             efi:
               secureBoot: false
         cpu:
-          cores: 2
+          cores: 4
         memory:
-          guest: 5Gi
+          guest: 10Gi
         devices:
           # Talos writes its boot log to the serial console: kubectl -n talos-runner-vm logs -l kubevirt.io/vm=talos-runner-vm -c guest-console-log
           logSerialConsole: true
@@ -50,9 +50,9 @@ spec:
               # the guest only makes outbound connections; the namespace policy admits no ingress
         resources:
           requests:
-            memory: 5Gi
+            memory: 10Gi
           limits:
-            memory: 6Gi
+            memory: 11Gi
       networks:
         - name: default
           pod: {}
