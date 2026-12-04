@@ -85,7 +85,7 @@ jobs:
           LIST: ${{ inputs.list }}
         run: |
           # shellcheck disable=SC2016,SC2086 # a yq expression, not shell; LIST is one or more files
-          yq -r 'to_entries[] | .key as $registry | .value.images | to_entries[] | .key as $repo | .value[] | $registry + "/" + $repo + " " + sub("^sha256:", "sha256-")' ${LIST} | sort -u > wanted.txt
+          yq -N -r 'to_entries[] | .key as $registry | .value.images | to_entries[] | .key as $repo | .value[] | $registry + "/" + $repo + " " + sub("^sha256:", "sha256-")' ${LIST} | sort -u > wanted.txt
           echo "count=$(wc -l < wanted.txt)" >> "${GITHUB_OUTPUT}"
 
       # the same lines for every tag in the mirror; a repository that is not in the mirror yet has none
