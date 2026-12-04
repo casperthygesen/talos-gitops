@@ -160,6 +160,14 @@ jobs:
         with:
           persist-credentials: false
 
+      # skopeo reads the login for the source reads (dry run, copy, digest check) too: anonymous pulls from ghcr.io are rate limited
+      - name: Login to ghcr.io
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
       - name: Create the output directory
         if: ${{ inputs.scan }}
         run: mkdir out
@@ -256,14 +264,6 @@ jobs:
           install_args: "aqua:sigstore/cosign"
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
           cache: ${{ runner.environment != 'self-hosted' }}
-
-      - name: Login to ghcr.io
-        if: ${{ !inputs.dry-run }}
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ github.token }}
 
       # --all: with --preserve-digests a manifest list is only copied whole, so its digest stays the one upstream (and in k8s/)
       - name: Copy
