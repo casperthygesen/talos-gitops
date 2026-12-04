@@ -94,7 +94,7 @@ jobs:
             git show "${BASE_SHA}:${file}" > old.raw 2> /dev/null || : > old.raw
             subst old.raw old.yaml
             subst "${file}" new.yaml
-            python scripts/ci/extract_images.py old.yaml new.yaml "${file}"
+            python3 scripts/ci/extract_images.py old.yaml new.yaml "${file}"
           done <<< "${CHANGED_FILES}" > tuples.json
           count="$(jq -s 'add // [] | length' tuples.json)"
           echo "${count} changed images"
@@ -123,7 +123,7 @@ jobs:
         if: runner.environment != 'self-hosted'
         run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
       - name: Check that every image is in the mirror lists
-        run: python scripts/ci/check-mirror-lists.py images
+        run: python3 scripts/ci/check-mirror-lists.py images
 
   mirror:
     needs: [changes, check]

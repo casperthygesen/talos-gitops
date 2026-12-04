@@ -101,7 +101,7 @@ jobs:
           # shellcheck disable=SC2016 # a literal ${ and an sh -c script, not expansions
           grep -rlF '${' "${RUNNER_TEMP}/k8s" --include='*.y*ml' | xargs -r -P4 -n1 sh -c 'flux envsubst < "$0" > "$0.tmp" 2> /dev/null && mv "$0.tmp" "$0" || rm -f "$0.tmp"'
       - name: Check that every chart is in mirrored-helmcharts.yaml
-        run: python scripts/ci/check-mirror-lists.py charts "${RUNNER_TEMP}/k8s"
+        run: python3 scripts/ci/check-mirror-lists.py charts "${RUNNER_TEMP}/k8s"
 
   mirror:
     needs: [changes, check]
