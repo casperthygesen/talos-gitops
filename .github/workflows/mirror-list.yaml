@@ -278,7 +278,8 @@ jobs:
         env:
           COPY_DIGEST: ${{ steps.copy.outputs.digest }}
         run: |
-          upstream="$(skopeo inspect --format '{{.Digest}}' "docker://${REF}")"
+          # Helm charts are OCI artifacts: skopeo inspect cannot read their config, so the digest is that of the raw manifest
+          upstream="sha256:$(skopeo inspect --raw "docker://${REF}" | sha256sum | cut -d' ' -f1)"
           if [[ "${upstream}" != "${COPY_DIGEST}" ]]; then
             echo "::error::${REF} is ${upstream} upstream and ${COPY_DIGEST} in the mirror"
             exit 1
