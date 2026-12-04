@@ -8,7 +8,8 @@ Overview of which workloads reach the internet and why, and how traffic gets in.
 
 | Workload | Why |
 |---|---|
-| `claude-vm`, `homeserver-vm` | General-purpose VMs; no pod-level allowlist, the VM is the isolation boundary |
+| `claude-vm` | No pod-level allowlist; a gateway inside the VM (nftables by UID, dnsmasq, iron-proxy) limits the agent users to a host list |
+| `homeserver-vm` | No pod-level allowlist and no gateway |
 | CDI importer pods (`claude-vm`, `homeserver-vm`) | Download disk images |
 
 ### Any public address, fixed ports
