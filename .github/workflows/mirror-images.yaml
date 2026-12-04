@@ -15,6 +15,10 @@ on:
         description: Scan and read the sources, but write nothing to zot
         type: boolean
         default: false
+      entry:
+        description: Only this image, written as in the list (registry/path:tag, for example quay.io/jetstack/trust-manager:v0.26.0); empty takes every entry. With force it copies that one again.
+        type: string
+        default: ""
   pull_request:
     types: [opened, synchronize, reopened, closed]
   push:
@@ -145,5 +149,6 @@ jobs:
       title: Mirror upstream images
       dry-run: ${{ inputs.dry-run || false }}
       force: ${{ inputs.force || false }}
+      only: ${{ inputs.entry || '' }}
       scan: true
     secrets: inherit
