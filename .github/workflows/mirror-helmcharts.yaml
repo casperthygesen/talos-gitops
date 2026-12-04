@@ -32,7 +32,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # a run of a single entry does not replace the pending run of another entry
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ inputs.entry }}
   cancel-in-progress: ${{ github.event.action == 'closed' }}
 
 jobs:
