@@ -8,6 +8,8 @@
 # renovate.json5.
 #
 # "# renovate:" lines follow a manifest: Renovate bumps them in the same pull request, using the depName of the manifest's own comment.
+# "# rendered:" lines follow the images of a rendered Helm chart (k8s/**/rendered/, which Renovate skips): the render commit sets the tag
+# to the one in the rendered manifests (scripts/ci/sync-mirror-from-rendered.py), so a chart bump and its mirror entry move together.
 # "# Talos" lines are the images Talos pulls for KUBERNETES_VERSION in talos.env (`talosctl images k8s-bundle`). Talos pulls these by
 # tag, so they are the exception to the digest pin above.
 # `scripts/ci/check-mirror-lists.py` fails when a manifest or Talos image is missing here.
@@ -130,7 +132,7 @@ mirror.gcr.io:
       # renovate: datasource=docker depName=mirror.gcr.io/oliver006/redis_exporter
       - "v1.99.0"
     openebs/lvm-driver:
-      # renovate: datasource=docker depName=mirror.gcr.io/openebs/lvm-driver
+      # rendered: mirror.gcr.io/openebs/lvm-driver
       - "1.10.1"
     rclone/rclone:
       # renovate: datasource=docker depName=mirror.gcr.io/rclone/rclone
@@ -144,22 +146,22 @@ mirror.gcr.io:
 quay.io:
   images:
     cilium/cilium:
-      # renovate: datasource=docker depName=quay.io/cilium/cilium
+      # rendered: quay.io/cilium/cilium
       - "v1.20.5"
     cilium/cilium-envoy:
-      # renovate: datasource=docker depName=quay.io/cilium/cilium-envoy
+      # rendered: quay.io/cilium/cilium-envoy
       - "v1.39.6-1794557904-dee711ff0e84b106edd0abcdd71961af1b870359"
     cilium/hubble-relay:
-      # renovate: datasource=docker depName=quay.io/cilium/hubble-relay
+      # rendered: quay.io/cilium/hubble-relay
       - "v1.20.5"
     cilium/hubble-ui:
-      # renovate: datasource=docker depName=quay.io/cilium/hubble-ui
+      # rendered: quay.io/cilium/hubble-ui
       - "v0.13.6"
     cilium/hubble-ui-backend:
-      # renovate: datasource=docker depName=quay.io/cilium/hubble-ui-backend
+      # rendered: quay.io/cilium/hubble-ui-backend
       - "v0.13.6"
     cilium/operator-generic:
-      # renovate: datasource=docker depName=quay.io/cilium/operator-generic
+      # rendered: quay.io/cilium/operator-generic
       - "v1.20.5"
     jetstack/cert-manager-acmesolver:
       # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-acmesolver

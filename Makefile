@@ -41,7 +41,8 @@ render-manifests:
 	for d in $(RENDER_DIRS); do \
 	  mkdir -p "$$d/rendered"; \
 	  (cd "$$d" && $(PROJECT_ROOT)/scripts/ci/render-manifests.sh); \
-	done
+	done; \
+	cd $(PROJECT_ROOT) && python3 scripts/ci/sync-mirror-from-rendered.py
 
 # A local zot with the cluster's pull-through caches (scripts/zot/compose.yaml), to render the way an in-cluster runner does
 # (docs/registry-mirrors.md). The first render fills the cache from upstream, later ones read it.
