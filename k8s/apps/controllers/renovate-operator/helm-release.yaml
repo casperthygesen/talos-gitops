@@ -28,6 +28,9 @@ spec:
     # The CRDs are part of the release (not a kubectl hook Job, which would need egress)
     crd:
       mode: template
+    # Role and RoleBinding only: a ClusterRole would let the operator read every Secret in the cluster
+    rbac:
+      ownNamespaceOnly: true
     deployment:
       annotations:
         secret.reloader.stakater.com/reload: renovate-valkey-credentials

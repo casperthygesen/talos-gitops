@@ -1,0 +1,126 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/spegel-org/spegel",
+  "author": "Dependency-Track",
+  "role": "Automated export from Dependency-Track",
+  "timestamp": "2026-12-04T05:43:40Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-135388"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/spegel?repository_url=ghcr.io%2Fspegel-org%2Fspegel",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/github.com/pion/dtls/v3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/spegel?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fspegel-org%2Fspegel",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/github.com/pion/dtls/v3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/github.com/pion/dtls/v3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-135388: pion/dtls derives the signature digest from the peer-chosen scheme without checking it against the key type, so an attacker who can redirect a DTLS handshake and has the genuine peer certificate can forge handshake signatures and impersonate the peer; this needs a DTLS handshake with the application. Evidence: pion/dtls is linked into spegel only because go-libp2p v0.52.0 defaults.go imports the WebRTC transport (p2p/transport/webrtc), the only libp2p transport that uses DTLS; spegel does not import pion or webrtc itself (code search of spegel-org/spegel finds them only in go.mod). Spegel v0.8.2 builds its libp2p host with libp2p.ChainOptions(libp2p.NoTransports, libp2p.Transport(tcp.NewTCPTransport)) (pkg/routing/libp2p/libp2p.go:139-140); NoTransports sets cfg.Transports to an empty non-nil slice (options.go:490), and go-libp2p v0.52.0 applies DefaultTransports (which include WebRTC) only when cfg.Transports == nil (defaults.go:160), so the WebRTC/DTLS transport is never constructed: no DTLS listener and no DTLS dial. main.go:224 passes only WithDataDir to NewRouter; no extra libp2p options (WithLibP2POptions unused). The /udp/5001/quic-v1 listen address has no QUIC transport registered, and QUIC uses TLS 1.3, not DTLS. Pods are not hostNetwork; CiliumNetworkPolicy spegel in registry-system admits ingress only from host, remote-node, kube-apiserver, spegel pods, and Prometheus on 9090/TCP."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-135389"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/spegel?repository_url=ghcr.io%2Fspegel-org%2Fspegel",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/github.com/pion/dtls/v3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/spegel?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fspegel-org%2Fspegel",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/github.com/pion/dtls/v3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/github.com/pion/dtls/v3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-135389: a pion/dtls server with a SessionStore caches the session before Finished and client-auth checks, so a remote client can resume it and bypass required client certificates; this needs a reachable DTLS server using a SessionStore. Evidence: pion/dtls is linked into spegel only because go-libp2p v0.52.0 defaults.go imports the WebRTC transport (p2p/transport/webrtc), the only libp2p transport that uses DTLS; spegel does not import pion or webrtc itself (code search of spegel-org/spegel finds them only in go.mod). Spegel v0.8.2 builds its libp2p host with libp2p.ChainOptions(libp2p.NoTransports, libp2p.Transport(tcp.NewTCPTransport)) (pkg/routing/libp2p/libp2p.go:139-140); NoTransports sets cfg.Transports to an empty non-nil slice (options.go:490), and go-libp2p v0.52.0 applies DefaultTransports (which include WebRTC) only when cfg.Transports == nil (defaults.go:160), so the WebRTC/DTLS transport is never constructed: no DTLS listener and no DTLS dial. main.go:224 passes only WithDataDir to NewRouter; no extra libp2p options (WithLibP2POptions unused). The /udp/5001/quic-v1 listen address has no QUIC transport registered, and QUIC uses TLS 1.3, not DTLS. Pods are not hostNetwork; CiliumNetworkPolicy spegel in registry-system admits ingress only from host, remote-node, kube-apiserver, spegel pods, and Prometheus on 9090/TCP."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-135390"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/spegel?repository_url=ghcr.io%2Fspegel-org%2Fspegel",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/github.com/pion/dtls/v3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/spegel?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fspegel-org%2Fspegel",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/github.com/pion/dtls/v3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/github.com/pion/dtls/v3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-135390: a pion/dtls listener accepts a resumed session created by an outbound client connection, so a malicious server the application dialled can reuse it against the application listener; this needs both an outbound DTLS connection and a reachable DTLS listener sharing a SessionStore. Evidence: pion/dtls is linked into spegel only because go-libp2p v0.52.0 defaults.go imports the WebRTC transport (p2p/transport/webrtc), the only libp2p transport that uses DTLS; spegel does not import pion or webrtc itself (code search of spegel-org/spegel finds them only in go.mod). Spegel v0.8.2 builds its libp2p host with libp2p.ChainOptions(libp2p.NoTransports, libp2p.Transport(tcp.NewTCPTransport)) (pkg/routing/libp2p/libp2p.go:139-140); NoTransports sets cfg.Transports to an empty non-nil slice (options.go:490), and go-libp2p v0.52.0 applies DefaultTransports (which include WebRTC) only when cfg.Transports == nil (defaults.go:160), so the WebRTC/DTLS transport is never constructed: no DTLS listener and no DTLS dial. main.go:224 passes only WithDataDir to NewRouter; no extra libp2p options (WithLibP2POptions unused). The /udp/5001/quic-v1 listen address has no QUIC transport registered, and QUIC uses TLS 1.3, not DTLS. Pods are not hostNetwork; CiliumNetworkPolicy spegel in registry-system admits ingress only from host, remote-node, kube-apiserver, spegel pods, and Prometheus on 9090/TCP."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-135392"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/spegel?repository_url=ghcr.io%2Fspegel-org%2Fspegel",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/github.com/pion/dtls/v3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/spegel?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fspegel-org%2Fspegel",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/github.com/pion/dtls/v3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/github.com/pion/dtls/v3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-135392: the pion/dtls handshake cache grows without bounds, so a remote peer delivering DTLS handshake traffic can exhaust memory (denial of service); this needs an established DTLS connection with the application. Evidence: pion/dtls is linked into spegel only because go-libp2p v0.52.0 defaults.go imports the WebRTC transport (p2p/transport/webrtc), the only libp2p transport that uses DTLS; spegel does not import pion or webrtc itself (code search of spegel-org/spegel finds them only in go.mod). Spegel v0.8.2 builds its libp2p host with libp2p.ChainOptions(libp2p.NoTransports, libp2p.Transport(tcp.NewTCPTransport)) (pkg/routing/libp2p/libp2p.go:139-140); NoTransports sets cfg.Transports to an empty non-nil slice (options.go:490), and go-libp2p v0.52.0 applies DefaultTransports (which include WebRTC) only when cfg.Transports == nil (defaults.go:160), so the WebRTC/DTLS transport is never constructed: no DTLS listener and no DTLS dial. main.go:224 passes only WithDataDir to NewRouter; no extra libp2p options (WithLibP2POptions unused). The /udp/5001/quic-v1 listen address has no QUIC transport registered, and QUIC uses TLS 1.3, not DTLS. Pods are not hostNetwork; CiliumNetworkPolicy spegel in registry-system admits ingress only from host, remote-node, kube-apiserver, spegel pods, and Prometheus on 9090/TCP."
+    }
+  ]
+}

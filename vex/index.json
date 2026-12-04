@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03T05:43:42Z",
+  "updated_at": "2026-12-04T05:43:41Z",
   "packages": [
     {
       "id": "pkg:apk/alpine/brotli-libs",
@@ -786,6 +786,10 @@
       "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
     },
     {
+      "id": "pkg:golang/github.com/pion/dtls/v3",
+      "location": "pkg/oci/ghcr.io/spegel-org/spegel/oci.openvex.json"
+    },
+    {
       "id": "pkg:golang/github.com/tidwall/gjson",
       "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
     },
@@ -1116,6 +1120,14 @@
     {
       "id": "pkg:oci/source-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fsource-controller",
       "location": "pkg/oci/ghcr.io/fluxcd/source-controller/oci.openvex.json"
+    },
+    {
+      "id": "pkg:oci/spegel?repository_url=ghcr.io%2Fspegel-org%2Fspegel",
+      "location": "pkg/oci/ghcr.io/spegel-org/spegel/oci.openvex.json"
+    },
+    {
+      "id": "pkg:oci/spegel?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fspegel-org%2Fspegel",
+      "location": "pkg/oci/ghcr.io/spegel-org/spegel/oci.openvex.json"
     },
     {
       "id": "pkg:oci/tools?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Ftools",

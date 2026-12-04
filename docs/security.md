@@ -47,7 +47,7 @@ Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are pu
 ## Network
 
 - Cilium enforces policy on every endpoint, with WireGuard. No `hostFirewall`, no `egressGateway`.
-- Not endpoints, so no policy: Cilium, MetalLB speaker and `frr-k8s`, node-exporter, Omni exposer, control-plane static pods.
+- Not endpoints, so no policy: Cilium, MetalLB speaker, node-exporter, Omni exposer, control-plane static pods.
 - Namespaces start from default deny (`endpointSelector: {}`) plus per-workload allows. Own shapes: `kube-system`, `flux-system`, `harper-pad`.
 - Egress is an allowlist (kube-dns, the API where needed, `toFQDNs`), except:
   - `claude-vm`, `homeserver-vm`, CDI importer pods: any destination. `claude-vm`'s own gateway (*outside the repo*) limits the agent users to a host list; `homeserver-vm` has none.
@@ -76,11 +76,11 @@ Service account tokens are not mounted on most workloads written here (`automoun
 
 Beyond the Polaris exemptions, Cilium is in `k8s/infra/cilium/rendered/`:
 
-- Host network: Cilium agent, Envoy, operator; MetalLB speaker, `frr-k8s`, node-exporter (also reads host `/`, `/proc`, `/sys`), Omni exposer, Talos static pods.
+- Host network: Cilium agent, Envoy, operator; MetalLB speaker, node-exporter (also reads host `/`, `/proc`, `/sys`), Omni exposer, Talos static pods.
 - Cilium agent: `NET_ADMIN`, `SYS_ADMIN`, `SYS_RESOURCE` and more, seccomp `Unconfined`, hostPath `/proc`, `/sys/fs/bpf`, `/sys/fs/cgroup`; privileged `mount-bpf-fs` init container.
 - Privileged, root, hostPath `/dev`: OpenEBS LVM node plugin, KubeVirt `virt-handler` (also host PID).
-- Root: Spegel (containerd socket, content store), CoreDNS, MetalLB speaker, `frr-k8s`, Omni exposer. Privilege escalation allowed: `frr-k8s`, Omni exposer, AdGuard Home.
-- Writable root filesystem: `virt-operator`, `cdi-operator`, CDI pods, `frr-k8s`, Omni exposer.
+- Root: Spegel (containerd socket, content store), CoreDNS, MetalLB speaker, Omni exposer. Privilege escalation allowed: Omni exposer, AdGuard Home.
+- Writable root filesystem: `virt-operator`, `cdi-operator`, CDI pods, Omni exposer.
 
 ### CI runners (`arc-runners-system`, `privileged`)
 
@@ -210,6 +210,6 @@ flowchart TB
 | A connection out to an attacker host | FQDN allowlist, except the VMs, `claude-urlshare`, `harper-pad-admin`; broad list for runners (*Network*) |
 | A writable root filesystem, root, capabilities, privileged container, node access | Only the *Exceptions* and the runners; volumes can still be writable (*Container baseline*) |
 | A service account token | Not mounted on listed pods; otherwise check the pod's ServiceAccount |
-| Reading Secrets across namespaces | `claude` cannot read Secrets; `secret-store` reads only its own namespace |
+| Reading Secrets across namespaces | `claude` cannot read Secrets; `secret-store` reads only its own namespace; `renovate-operator` reads Secrets by name only in `renovate-system` (Role, `rbac.ownNamespaceOnly`) |
 | A shell in a pod | `pods/exec` holders in *Identity and RBAC* |
 | A changed image or tag | Digest required by a native VAP; our own images also need a cosign signature (*Admission control*) |

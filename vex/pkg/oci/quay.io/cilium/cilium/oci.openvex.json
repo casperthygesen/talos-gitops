@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/quay.io/cilium/cilium",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-02T05:43:47Z",
-  "version": 4,
+  "timestamp": "2026-12-04T05:43:41Z",
+  "version": 5,
   "statements": [
     {
       "vulnerability": {
@@ -1665,98 +1665,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "nsenter --join-cgroup leaves a root cgroup.procs fd open. The only nsenter use is the apply-sysctl-overwrites init container, 'nsenter --mount=/hostproc/1/ns/mnt', with no --join-cgroup; the mount-cgroup init container (which uses --cgroup=) is not deployed here. Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-78410"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/ubuntu/bsdutils"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/libblkid1"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/libmount1"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/libsmartcols1"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/libuuid1"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/login"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/mount"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/util-linux"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/ubuntu/bsdutils"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/libblkid1"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/libmount1"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/libsmartcols1"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/libuuid1"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/login"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/mount"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/util-linux"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/ubuntu/bsdutils"
-        },
-        {
-          "@id": "pkg:deb/ubuntu/libblkid1"
-        },
-        {
-          "@id": "pkg:deb/ubuntu/libmount1"
-        },
-        {
-          "@id": "pkg:deb/ubuntu/libsmartcols1"
-        },
-        {
-          "@id": "pkg:deb/ubuntu/libuuid1"
-        },
-        {
-          "@id": "pkg:deb/ubuntu/login"
-        },
-        {
-          "@id": "pkg:deb/ubuntu/mount"
-        },
-        {
-          "@id": "pkg:deb/ubuntu/util-linux"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "mount: restricted bind mounts from fstab not pinned before the privileged mount. The only mount call is 'mount -t bpf bpf /sys/fs/bpf' (no bind, no fstab entry; /etc/fstab is the unconfigured stub). Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
     },
     {
       "vulnerability": {

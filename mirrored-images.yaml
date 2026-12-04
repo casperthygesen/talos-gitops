@@ -161,9 +161,6 @@ quay.io:
     cilium/operator-generic:
       # renovate: datasource=docker depName=quay.io/cilium/operator-generic
       - "v1.20.5"
-    frrouting/frr:
-      # renovate: datasource=docker depName=quay.io/frrouting/frr
-      - "10.7.1"
     jetstack/cert-manager-acmesolver:
       # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-acmesolver
       - "v1.21.3"
@@ -233,9 +230,6 @@ quay.io:
     metallb/controller:
       # renovate: datasource=docker depName=quay.io/metallb/controller
       - "v0.16.2"
-    metallb/frr-k8s:
-      # renovate: datasource=docker depName=quay.io/metallb/frr-k8s
-      - "v0.0.27"
     metallb/speaker:
       # renovate: datasource=docker depName=quay.io/metallb/speaker
       - "v0.16.2"
