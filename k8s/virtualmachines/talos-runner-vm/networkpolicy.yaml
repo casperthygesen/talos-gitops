@@ -93,6 +93,7 @@ spec:
         - matchPattern: "**.githubusercontent.com"
         # artifacts and caches of the runner
         - matchPattern: "*.blob.core.windows.net"
+        - matchName: github-cloud.s3.amazonaws.com
         # pip in workflow steps
         - matchName: pypi.org
         - matchName: files.pythonhosted.org
