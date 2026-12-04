@@ -101,6 +101,9 @@ spec:
             limits:
               memory: 128Mi
           env:
+            # per node; equal to the data volume size in pvc.yaml
+            - name: CAPACITY
+              value: 200Gi
             - name: GARAGE_RPC_SECRET
               valueFrom:
                 secretKeyRef:

@@ -1,0 +1,64 @@
+# The Garage data volumes, named as the StatefulSet would create them (data-garage-<n>). The StatefulSet only creates a claim
+# that is missing and never resizes one, and its volumeClaimTemplates are immutable: so the size lives here. To grow a volume,
+# edit the size below (lvm-fast expands online) and set CAPACITY in garage/layout-job.yaml to the same value.
+# prune disabled: removing a claim from Git must not delete the data.
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-garage-0
+  namespace: registry-system
+  labels:
+    app.kubernetes.io/name: garage
+    app.kubernetes.io/instance: garage
+    app.kubernetes.io/component: garage
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Filesystem
+  storageClassName: lvm-fast
+  resources:
+    requests:
+      storage: 200Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-garage-1
+  namespace: registry-system
+  labels:
+    app.kubernetes.io/name: garage
+    app.kubernetes.io/instance: garage
+    app.kubernetes.io/component: garage
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Filesystem
+  storageClassName: lvm-fast
+  resources:
+    requests:
+      storage: 200Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-garage-2
+  namespace: registry-system
+  labels:
+    app.kubernetes.io/name: garage
+    app.kubernetes.io/instance: garage
+    app.kubernetes.io/component: garage
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Filesystem
+  storageClassName: lvm-fast
+  resources:
+    requests:
+      storage: 200Gi
