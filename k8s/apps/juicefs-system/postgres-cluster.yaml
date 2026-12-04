@@ -19,9 +19,9 @@ spec:
     enablePodAntiAffinity: true
     podAntiAffinityType: required
     topologyKey: kubernetes.io/hostname
-  # The shared caches hold about 1.4k files, roughly 1 MiB of metadata; the rest is headroom for WAL
+  # The metadata is about 10 MiB; the rest is WAL: max_wal_size (1 GiB default) plus wal_keep_size (512 MiB) and whatever a lagging replica slot retains
   storage:
-    size: 2Gi
+    size: 4Gi
     storageClass: lvm-fast
   resources:
     requests:
