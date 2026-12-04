@@ -148,8 +148,10 @@ jobs:
       REF: ${{ startsWith(matrix.tag, 'sha256:') && format('{0}@{1}', matrix.repo, matrix.tag) || format('{0}:{1}', matrix.repo, matrix.tag) }}
       TRIVY_SKIP_VERSION_CHECK: true
       TRIVY_DISABLE_TELEMETRY: true
-      # as in the trivy-operator scans
+      # as in the trivy-operator scans (k8s/infra/trivy-system/trivy-operator/helm-release.yaml): the severity comes from Red Hat first, then the
+      # default order; without it Trivy takes the NVD score, which rates findings CRITICAL that Red Hat rates low to high
       TRIVY_IGNORE_STATUS: not_affected,will_not_fix
+      TRIVY_VULN_SEVERITY_SOURCE: redhat,auto
     permissions:
       contents: read
       packages: read # pull ghcr.io/casperthygesen/* images
