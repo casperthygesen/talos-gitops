@@ -703,14 +703,11 @@ spec:
             - omni-kube-service-exposer
           rules:
             - imageDigest
-        # Cilium policies in these namespaces may allow world egress: claude-vm has its own egress gateway, homeserver-vm has no fixed host list, talos-runner-vm filters inside the guest
+        # Cilium policies in these namespaces may allow world egress: claude-vm has its own egress gateway, homeserver-vm has no fixed host list
         - namespace: claude-vm
           rules:
             - worldEgressNetworkPolicy
         - namespace: homeserver-vm
-          rules:
-            - worldEgressNetworkPolicy
-        - namespace: talos-runner-vm
           rules:
             - worldEgressNetworkPolicy
         # The cdi namespace label comes from a kustomize patch in k8s/infra/kubevirt, which the audit does not apply

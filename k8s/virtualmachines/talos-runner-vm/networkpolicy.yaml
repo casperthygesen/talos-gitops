@@ -1,5 +1,6 @@
-# World egress is open at the pod level on purpose: the Talos cluster inside the VM runs Cilium with a toFQDNs
-# allowlist (the guest bypasses kube-dns, so the host cannot enforce names). The namespace is exempt from deny-world-egress.
+# Egress is an allowlist by name, enforced by the host's Cilium. The guest asks the LAN router for DNS
+# (virtualmachine.yaml), and the DNS rule below puts Cilium's DNS proxy in front of the router, which is how toFQDNs learns
+# the addresses. A guest that used the kube-dns ClusterIP would get no answers.
 # No ingress: nothing in the LAN needs to reach the VM.
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
@@ -25,17 +26,72 @@ spec:
     matchLabels:
       kubevirt.io/vm: talos-runner-vm
   egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: kube-dns
+    - toCIDR:
+        - 192.168.1.1/32
       toPorts:
         - ports:
             - port: "53"
               protocol: ANY
-    # Omni (SideroLink WireGuard), registries and GitHub; the guest's own Cilium filters by name
-    - toCIDRSet:
-        - cidr: 0.0.0.0/0
+          rules:
+            dns:
+              - matchPattern: "*"
+    # zot, the registry mirror of the Talos nodes (its certificate names this address)
+    - toCIDR:
+        - 192.168.1.240/32
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP
+    # Omni (SideroLink) and Image Factory
+    - toFQDNs:
+        - matchPattern: "*.omni.siderolabs.io"
+        - matchName: factory.talos.dev
+        - matchPattern: "*.factory.talos.dev"
+        - matchPattern: "*.r2.cloudflarestorage.com"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # SideroLink WireGuard to Omni; the port may differ per account (see the README)
+    - toFQDNs:
+        - matchPattern: "*.omni.siderolabs.io"
+      toPorts:
+        - ports:
+            - port: "51820"
+              protocol: UDP
+    # Talos default time server
+    - toFQDNs:
+        - matchName: time.cloudflare.com
+      toPorts:
+        - ports:
+            - port: "123"
+              protocol: UDP
+    # Upstream registries (the same list as zot's own egress) and GitHub, for images that zot does not hold and for the runner
+    - toFQDNs:
+        - matchName: docker.io
+        - matchName: registry-1.docker.io
+        - matchName: auth.docker.io
+        - matchName: production.cloudfront.docker.com
+        - matchName: production.cloudflare.docker.com
+        - matchName: mirror.gcr.io
+        - matchName: ghcr.io
+        - matchName: pkg-containers.githubusercontent.com
+        - matchName: gcr.io
+        - matchName: quay.io
+        - matchPattern: "cdn*.quay.io"
+        - matchPattern: "*.cloudfront.net"
+        - matchName: registry.k8s.io
+        - matchName: cdn.registry.k8s.io
+        - matchPattern: "*.pkg.dev"
+        - matchPattern: "prod-registry-k8s-io-*.s3.dualstack.*.amazonaws.com"
+        - matchName: github.com
+        - matchName: api.github.com
+        - matchPattern: "*.actions.githubusercontent.com"
+        - matchName: objects.githubusercontent.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
 ---
 # CDI importer pod (pulls the image from factory.talos.dev; the CDI controller reads its progress)
 apiVersion: cilium.io/v2
@@ -65,5 +121,14 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-    - toEntities:
-        - world
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: factory.talos.dev
+        - matchPattern: "*.factory.talos.dev"
+        - matchPattern: "*.r2.cloudflarestorage.com"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

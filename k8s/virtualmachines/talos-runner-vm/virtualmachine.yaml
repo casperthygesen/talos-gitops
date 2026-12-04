@@ -17,7 +17,8 @@ spec:
       # Only nodes with /dev/kvm (virt-handler labels them schedulable)
       nodeSelector:
         kubevirt.io/schedulable: "true"
-      # The guest cannot reach kube-dns, so DHCP hands it the LAN router.
+      # The guest asks the LAN router for DNS; the network policy puts Cilium's DNS proxy in front of it. The kube-dns
+      # ClusterIP does not answer a guest.
       dnsPolicy: None
       dnsConfig:
         nameservers:
