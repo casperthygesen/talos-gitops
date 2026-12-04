@@ -103,7 +103,7 @@ spec:
           env:
             # per node; equal to the data volume size in pvc.yaml
             - name: CAPACITY
-              value: 200Gi
+              value: 150Gi
             - name: GARAGE_RPC_SECRET
               valueFrom:
                 secretKeyRef:
