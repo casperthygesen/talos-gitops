@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: arc-runners
+  namespace: flux-system
+spec:
+  interval: 30m
+  retryInterval: 2m
+  prune: true
+  # age key of this cluster only (Secret sops-age, created by hand): the host's key is not in the guest
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+  dependsOn:
+    - name: arc-controller
+  sourceRef:
+    kind: GitRepository
+    name: gitops
+  path: ./k8s/mirror-runner-a/arc-runners

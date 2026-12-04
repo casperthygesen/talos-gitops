@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: arc-controller
+  namespace: flux-system
+spec:
+  interval: 30m
+  retryInterval: 2m
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: gitops
+  path: ./k8s/mirror-runner-a/arc-controller
