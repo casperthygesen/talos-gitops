@@ -42,9 +42,18 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
-    # SideroLink of the Omni account: the HTTPS API and the WireGuard tunnel (the port comes from the API, so any port to this one name)
+    # SideroLink of the Omni account: the HTTPS API (any port to this one name)
     - toFQDNs:
         - matchName: portableinfo.siderolink.eu-central-1.omni.siderolabs.io
+    # The WireGuard peers: the API hands the guest plain addresses (peer_endpoint in the Talos log), which no DNS answer names.
+    # If the tunnel stops working, compare them with the current peer_endpoint lines of the guest console log.
+    - toCIDR:
+        - 131.153.158.137/32
+        - 103.67.203.33/32
+      toPorts:
+        - ports:
+            - port: "49235"
+              protocol: UDP
     # Image Factory (installer images for upgrades)
     - toFQDNs:
         - matchName: factory.talos.dev
@@ -54,11 +63,13 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
-    # Talos default time server
+    # Talos default time server: NTS key exchange (TCP) and NTP (UDP)
     - toFQDNs:
         - matchName: time.cloudflare.com
       toPorts:
         - ports:
+            - port: "4460"
+              protocol: TCP
             - port: "123"
               protocol: UDP
     # Upstream registries (the same list as zot's own egress) and GitHub, for images that zot does not hold and for the runner
