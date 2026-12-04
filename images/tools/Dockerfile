@@ -1,7 +1,7 @@
 # Build stage: mise installs kubectl and yq at the versions pinned in images/tools/mise.toml, so a bump of any other CI
 # tool in the root mise.toml does not touch this image. Only the two binaries reach the final image, which therefore
 # carries no mise.
-FROM mirror.gcr.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS mise
+FROM mirror.gcr.io/library/alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS mise
 # renovate: datasource=github-releases depName=jdx/mise
 ARG MISE_VERSION=2026.12.2
 RUN apk add --no-cache bash curl ca-certificates
@@ -20,7 +20,7 @@ RUN mise install kubectl yq \
 
 # Tools for in-cluster Jobs and init containers: curl, jq, yq, kubectl, bash, git, zip. Runs as non-root.
 # Same package set as https://gitlab.com/gitlab-ci-utils/curl-jq, plus yq and kubectl, on the Alpine base of claude-runner.
-FROM mirror.gcr.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM mirror.gcr.io/library/alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
 # coreutils for `date -d` and friends, as in curl-jq
 RUN apk add --no-cache bash git curl jq ca-certificates coreutils zip
