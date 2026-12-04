@@ -80,6 +80,14 @@ COPY Brewfile Brewfile
 RUN eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)" && brew bundle \
   && brew cleanup --prune=all && rm -rf "$(brew --cache)"
 
+# A Homebrew python (a dependency of skopeo) comes first on PATH and has no PyYAML, which the CI scripts need: the apt python3 (python3-yaml) must stay the python3.
+# The build fails when it does not.
+# hadolint ignore=DL4006
+RUN eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)" \
+  && (brew list --formula | grep '^python@' | xargs -r brew unlink) \
+  && python3 -c 'import yaml' \
+  && skopeo --version
+
 # Preload the repository's mise tools (root mise.toml, named build context "repo"): jdx/mise-action finds them installed
 # "repo" is a named build context, passed by the workflow
 # hadolint ignore=DL3022
