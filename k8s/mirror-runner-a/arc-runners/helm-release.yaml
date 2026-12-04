@@ -31,9 +31,9 @@ spec:
       - arc-mirror-a
       - arc-mirror
 
-    # the VM has 5 GiB for Talos, Kubernetes, Flux and the runners
-    maxRunners: 2
-    minRunners: 0
+    # the VM has 10 GiB: about 2.5 GiB for Talos, Kubernetes, Flux and ARC, and up to 6 runners at 1 GiB each; two runners stay warm
+    maxRunners: 6
+    minRunners: 2
 
     githubConfigSecret: github-auth
     containerMode: {}
@@ -80,12 +80,13 @@ spec:
           seccompProfile:
             type: RuntimeDefault
         volumes:
+          # the VM disk is 50 GiB: six runners at their limits take 30 GiB of it
           - name: work
             emptyDir:
-              sizeLimit: 8Gi
+              sizeLimit: 4Gi
           - name: tmp
             emptyDir:
-              sizeLimit: 2Gi
+              sizeLimit: 1Gi
           - name: zot-ca
             configMap:
               name: zot-ca

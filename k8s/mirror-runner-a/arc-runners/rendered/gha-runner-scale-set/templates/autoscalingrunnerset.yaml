@@ -16,7 +16,7 @@ metadata:
     actions.github.com/scale-set-name: arc-mirror-a
     actions.github.com/scale-set-namespace: arc-runners-system
   annotations:
-    actions.github.com/values-hash: f05a07cdf0487a2f78e4db4c75f3c63a9046b618f5ff16c8a190003d0ba6098
+    actions.github.com/values-hash: 728ec403951bed7ace3fe67cac61c796df7fc602176e5b7c337929b0824e538
     actions.github.com/cleanup-manager-role-binding: arc-mirror-a-gha-rs-manager
     actions.github.com/cleanup-manager-role-name: arc-mirror-a-gha-rs-manager
     actions.github.com/cleanup-no-permission-service-account-name: arc-mirror-a-gha-rs-no-permission
@@ -27,8 +27,8 @@ spec:
   runnerScaleSetLabels:
     - arc-mirror-a
     - arc-mirror
-  maxRunners: 2
-  minRunners: 0
+  maxRunners: 6
+  minRunners: 2
   listenerTemplate:
     spec:
       containers:
@@ -92,10 +92,10 @@ spec:
               readOnly: true
       volumes:
         - emptyDir:
-            sizeLimit: 8Gi
+            sizeLimit: 4Gi
           name: work
         - emptyDir:
-            sizeLimit: 2Gi
+            sizeLimit: 1Gi
           name: tmp
         - configMap:
             name: zot-ca
