@@ -1,7 +1,7 @@
 # talos-runner-vm on KubeVirt
 
 A single-node Talos cluster managed by Omni (SaaS), intended as the mirror runner that pushes to zot (issue #1868): 2 vCPU, 5 GiB,
-a 50Gi `lvm-fast` block disk, UEFI, pod network with no ingress and no Service.
+a 50Gi `lvm-fast` disk (a filesystem volume, like claude-vm: the CDI importer cannot open a raw block volume here), UEFI, pod network with no ingress and no Service.
 
 ## Bring-up
 
@@ -39,4 +39,4 @@ Cluster recreated from the Omni cluster template: the machine stays in Omni, so 
 - **Egress:** an allowlist by name on the VM pod (`networkpolicy.yaml`), enforced by the host's Cilium, so the namespace needs no `deny-world-egress` or Polaris exemption.
   The guest asks the LAN router for DNS (`dnsPolicy: None`) and the policy sends that DNS through Cilium's DNS proxy, which is how `toFQDNs` learns addresses; a guest on the kube-dns ClusterIP gets no answers.
   The SideroLink host of the Omni account is the one name allowed for the Omni connection; a name that is missing shows up as a machine that never registers.
-- **Recreate:** delete the DataVolume and PVC (Elevate page); CDI imports the image again.
+- **Recreate:** delete the DataVolume and PVC (Elevate page); the VM recreates the DataVolume from its template and CDI imports the image again. A change to the DataVolume template does not reach an existing DataVolume, so delete it too.

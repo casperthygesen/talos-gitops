@@ -75,7 +75,6 @@ spec:
         storage:
           accessModes:
             - ReadWriteOnce
-          volumeMode: Block
           storageClassName: lvm-fast
           resources:
             requests:
