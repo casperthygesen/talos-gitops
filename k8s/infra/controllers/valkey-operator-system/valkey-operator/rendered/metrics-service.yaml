@@ -1,24 +1,22 @@
----
-# Source: valkey-operator/templates/metrics-service.yaml
 apiVersion: v1
 kind: Service
 metadata:
+  labels:
+    app.kubernetes.io/instance: valkey-operator
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: valkey-operator
+    app.kubernetes.io/version: v0.10.0
+    helm.sh/chart: valkey-operator-0.10.1
   name: valkey-operator-metrics
   namespace: valkey-operator-system
-  labels:
-    helm.sh/chart: valkey-operator-0.10.1
-    app.kubernetes.io/name: valkey-operator
-    app.kubernetes.io/instance: valkey-operator
-    app.kubernetes.io/version: "v0.10.0"
-    app.kubernetes.io/managed-by: Helm
 spec:
-  type: ClusterIP
   ports:
-    - name: http
-      port: 8080
-      protocol: TCP
-      targetPort: metrics
+  - name: http
+    port: 8080
+    protocol: TCP
+    targetPort: metrics
   selector:
-    app.kubernetes.io/name: valkey-operator
     app.kubernetes.io/instance: valkey-operator
+    app.kubernetes.io/name: valkey-operator
     control-plane: controller-manager
+  type: ClusterIP

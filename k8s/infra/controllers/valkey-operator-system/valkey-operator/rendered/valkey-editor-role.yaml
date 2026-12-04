@@ -1,38 +1,33 @@
----
-# Source: valkey-operator/templates/valkey-editor-role.yaml
-# Aggregated ClusterRole granting read/write access to the Valkey CRDs.
-# Rolls up into the built-in "edit" ClusterRole so users can create and modify
-# valkeyclusters/valkeynodes; status subresources stay read-only (controller-owned).
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: valkey-operator-valkey-editor
   labels:
-    rbac.authorization.k8s.io/aggregate-to-edit: "true"
-    helm.sh/chart: valkey-operator-0.10.1
-    app.kubernetes.io/name: valkey-operator
     app.kubernetes.io/instance: valkey-operator
-    app.kubernetes.io/version: "v0.10.0"
     app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: valkey-operator
+    app.kubernetes.io/version: v0.10.0
+    helm.sh/chart: valkey-operator-0.10.1
+    rbac.authorization.k8s.io/aggregate-to-edit: "true"
+  name: valkey-operator-valkey-editor
   namespace: valkey-operator-system
 rules:
-  - apiGroups:
-      - valkey.io
-    resources:
-      - valkeyclusters
-      - valkeynodes
-    verbs:
-      - create
-      - delete
-      - get
-      - list
-      - patch
-      - update
-      - watch
-  - apiGroups:
-      - valkey.io
-    resources:
-      - valkeyclusters/status
-      - valkeynodes/status
-    verbs:
-      - get
+- apiGroups:
+  - valkey.io
+  resources:
+  - valkeyclusters
+  - valkeynodes
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - valkey.io
+  resources:
+  - valkeyclusters/status
+  - valkeynodes/status
+  verbs:
+  - get

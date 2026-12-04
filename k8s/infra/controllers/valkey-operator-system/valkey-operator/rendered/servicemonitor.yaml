@@ -1,25 +1,23 @@
----
-# Source: valkey-operator/templates/servicemonitor.yaml
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
+  labels:
+    app.kubernetes.io/instance: valkey-operator
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: valkey-operator
+    app.kubernetes.io/version: v0.10.0
+    helm.sh/chart: valkey-operator-0.10.1
+    release: kube-prometheus-stack
   name: valkey-operator-metrics
   namespace: valkey-operator-system
-  labels:
-    helm.sh/chart: valkey-operator-0.10.1
-    app.kubernetes.io/name: valkey-operator
-    app.kubernetes.io/instance: valkey-operator
-    app.kubernetes.io/version: "v0.10.0"
-    app.kubernetes.io/managed-by: Helm
-    release: kube-prometheus-stack
 spec:
   endpoints:
-    - port: http
-      honorLabels: false
+  - honorLabels: false
+    port: http
   namespaceSelector:
     matchNames:
-      - valkey-operator-system
+    - valkey-operator-system
   selector:
     matchLabels:
-      app.kubernetes.io/name: valkey-operator
       app.kubernetes.io/instance: valkey-operator
+      app.kubernetes.io/name: valkey-operator
