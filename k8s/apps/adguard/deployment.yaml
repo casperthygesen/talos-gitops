@@ -72,7 +72,7 @@ spec:
             runAsGroup: 65534
       containers:
         - name: adguard-home
-          image: adguard/adguardhome:v1.0.1@sha256:53ab56791bd418ba6675f8a57ff48e4c24333cfe01dd522af9373d33527ce54d
+          image: mirror.gcr.io/adguard/adguardhome:v1.0.1@sha256:53ab56791bd418ba6675f8a57ff48e4c24333cfe01dd522af9373d33527ce54d # renovate: datasource=docker depName=docker.io/adguard/adguardhome versioning=docker
           ports:
             - containerPort: 53
               name: dns-tcp

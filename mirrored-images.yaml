@@ -79,6 +79,9 @@ ghcr.io:
       - "v0.10.0"
 mirror.gcr.io:
   images:
+    adguard/adguardhome:
+      # renovate: datasource=docker depName=mirror.gcr.io/adguard/adguardhome
+      - "v1.0.1"
     aquasec/trivy-operator:
       # renovate: datasource=docker depName=mirror.gcr.io/aquasec/trivy-operator
       - "0.36.1"
@@ -294,8 +297,3 @@ registry.k8s.io:
     sig-storage/livenessprobe:
       # renovate: datasource=docker depName=registry.k8s.io/sig-storage/livenessprobe
       - "v2.20.1"
-docker.io:
-  images:
-    adguard/adguardhome:
-      # renovate: datasource=docker depName=adguard/adguardhome
-      - "v1.0.1"
