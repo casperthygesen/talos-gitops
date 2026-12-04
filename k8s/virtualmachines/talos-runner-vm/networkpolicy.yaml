@@ -1,0 +1,58 @@
+# World egress is open at the pod level on purpose: the Talos cluster inside the VM runs Cilium with a toFQDNs
+# allowlist (the guest bypasses kube-dns, so the host cannot enforce names). The namespace is exempt from deny-world-egress.
+# No ingress: nothing in the LAN needs to reach the VM.
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: talos-runner-vm-default-deny
+  namespace: talos-runner-vm
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: talos-runner-vm-egress
+  namespace: talos-runner-vm
+spec:
+  endpointSelector:
+    matchLabels:
+      kubevirt.io/vm: talos-runner-vm
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    # Omni (SideroLink WireGuard), registries and GitHub; the guest's own Cilium filters by name
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+---
+# CDI upload proxy and controller reach the upload server pod
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: talos-runner-vm-cdi-importer
+  namespace: talos-runner-vm
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: cdi.kubevirt.io
+        operator: Exists
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cdi
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP

@@ -1,0 +1,70 @@
+# Single-node Talos cluster managed by Omni (SaaS), used as the mirror runner (issue #1868).
+# The disk is the Omni installation media for this machine; Talos installs and upgrades itself from Omni afterwards.
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: talos-runner-vm
+  namespace: talos-runner-vm
+spec:
+  runStrategy: Always
+  template:
+    metadata:
+      labels:
+        kubevirt.io/vm: talos-runner-vm
+    spec:
+      # Only nodes with /dev/kvm (virt-handler labels them schedulable)
+      nodeSelector:
+        kubevirt.io/schedulable: "true"
+      # The guest cannot reach kube-dns, so DHCP hands it the LAN router.
+      dnsPolicy: None
+      dnsConfig:
+        nameservers:
+          - 192.168.1.1
+      domain:
+        # Fixed, so Omni sees the same machine again after the VM is recreated
+        firmware:
+          uuid: 3372efbf-aef8-4fb0-9712-ce2050aae50c
+          bootloader:
+            efi:
+              secureBoot: false
+        cpu:
+          cores: 2
+        memory:
+          guest: 5Gi
+        devices:
+          disks:
+            - name: rootdisk
+              disk:
+                bus: virtio
+          interfaces:
+            - name: default
+              masquerade: {}
+              # the guest only makes outbound connections; the namespace policy admits no ingress
+        resources:
+          requests:
+            memory: 5Gi
+          limits:
+            memory: 6Gi
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: rootdisk
+          dataVolume:
+            name: talos-runner-vm-rootdisk
+  dataVolumeTemplates:
+    - metadata:
+        name: talos-runner-vm-rootdisk
+      spec:
+        # The Omni image URL embeds the join token, so it stays out of Git: the disk is uploaded by hand (see README.md).
+        source:
+          upload: {}
+        storage:
+          accessModes:
+            - ReadWriteOnce
+          volumeMode: Block
+          storageClassName: lvm-fast
+          resources:
+            requests:
+              storage: 50Gi

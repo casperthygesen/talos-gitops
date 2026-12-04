@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - claude-vm/
   - homeserver-vm/
+  - talos-runner-vm/
