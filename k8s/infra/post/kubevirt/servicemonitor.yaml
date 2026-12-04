@@ -17,6 +17,8 @@ spec:
     - port: metrics
       interval: 30s
       scheme: https
+      # the series carry the namespace and name of the VM; Prometheus would overwrite them with the kubevirt namespace
+      honorLabels: true
       # the certificate is not valid for the pod IPs
       tlsConfig:
         insecureSkipVerify: true
