@@ -186,8 +186,9 @@ spec:
                 properties:
                   url:
                     type: string
-                    # [$][{] instead of a literal dollar-brace: Flux substitutes variables in this file
-                    pattern: '^oci://[$][{]ZOT_MIRROR_(GHCR|QUAY|K8S):=[^}]+[}]/'
+                    # [$][{] instead of a literal dollar-brace: Flux substitutes variables in this file.
+                    # The zot host is the substituted form that the live objects (dashboard) carry.
+                    pattern: '^oci://([$][{]ZOT_MIRROR_(GHCR|QUAY|K8S):=[^}]+[}]|zot[.]registry-system[.]svc[.]cluster[.]local:5000)/'
         # require-image-digest; a container without an image is set by an operator
         imageDigest:
           successMessage: Image is pinned by digest

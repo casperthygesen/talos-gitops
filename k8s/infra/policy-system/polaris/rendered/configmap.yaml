@@ -145,7 +145,7 @@ data:
             spec:
               properties:
                 url:
-                  pattern: ^oci://[$][{]ZOT_MIRROR_(GHCR|QUAY|K8S):=[^}]+[}]/
+                  pattern: ^oci://([$][{]ZOT_MIRROR_(GHCR|QUAY|K8S):=[^}]+[}]|zot[.]registry-system[.]svc[.]cluster[.]local:5000)/
                   type: string
               required:
               - url

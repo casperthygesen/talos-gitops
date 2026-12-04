@@ -115,7 +115,7 @@ reads its chart through zot's caches (`ghcr-cache`, `quay-cache`, `k8s-cache`, t
 url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/traefik/helm/traefik   # ZOT_MIRROR_QUAY for quay.io, ZOT_MIRROR_K8S for registry.k8s.io
 ```
 
-The Polaris custom check `ociRepositoryViaZot` (`k8s/infra/policy-system/polaris/helm-release.yaml`) fails the CI `polaris` job for an OCIRepository whose URL does not use one of these variables.
+The Polaris custom check `ociRepositoryViaZot` (`k8s/infra/policy-system/polaris/helm-release.yaml`) fails the CI `polaris` job for an OCIRepository whose URL does not use one of these variables. The dashboard audits the live objects, where Flux has substituted the variables, so it also accepts the zot service host.
 The variable defaults to the upstream registry, so everything that reads the file without it (CI, Renovate, `render-manifests.sh`) uses
 upstream. The cluster sets it, so Flux pulls through zot. The digest pin in `spec.ref` stays valid because zot keeps upstream manifests
 unchanged.
