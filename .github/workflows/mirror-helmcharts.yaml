@@ -1,13 +1,18 @@
 name: Mirror Helm charts
 
-# Copies the charts in mirrored-helmcharts.yaml (the OCIRepositories in k8s/) to ghcr.io/<owner>/mirror/<registry>/<path> with the same
-# digests and signs each copy with the cosign key. A pull request only shows what would be copied (--dry-run). Every run first fails if
+# Copies the charts in mirrored-helmcharts.yaml (the OCIRepositories in k8s/) to the zot of the LAN, under the cache names the nodes pull from
+# (scripts/ci/mirror-dest.sh), with the same digests, and signs each copy with the cosign key. A pull request copies too, so a Renovate bump
+# is in zot before it is merged. Every run first fails if
 # the chart of an OCIRepository is not in the list. mirror-images.yaml does the same for the images, cleanup-mirror.yaml removes old versions.
 on:
   workflow_dispatch:
     inputs:
       force:
         description: Copy every entry, also the ones that are in the mirror (signs a copy that has no signature)
+        type: boolean
+        default: false
+      dry-run:
+        description: Scan and read the sources, but write nothing to zot
         type: boolean
         default: false
   pull_request:
@@ -27,7 +32,7 @@ concurrency:
 
 jobs:
   # check: the list and the OCIRepositories in k8s/ (a change there only counts when a changed file holds an OCIRepository);
-  # sync: a pull request dry-runs the copy when the list or the workflow change; main copies only when the list changes. A schedule or manual run does both.
+  # sync: a pull request copies when the list or the workflow change (nothing, if every entry is in zot); main copies only when the list changes. A schedule or manual run does both.
   changes:
     runs-on: arc-mirror
     timeout-minutes: 5
@@ -114,7 +119,7 @@ jobs:
     with:
       list: mirrored-helmcharts.yaml
       title: Mirror Helm charts
-      dry-run: ${{ github.event_name == 'pull_request' }}
+      dry-run: ${{ inputs.dry-run || false }}
       force: ${{ inputs.force || false }}
       scan: false
     secrets: inherit

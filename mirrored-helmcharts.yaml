@@ -1,6 +1,6 @@
 ---
-# The Helm charts the OCIRepositories in k8s/ read, mirrored to ghcr.io/casperthygesen/mirror/<registry>/<path> by
-# .github/workflows/mirror-helmcharts.yaml. Format: skopeo sync yaml, one chart version (the OCIRepository's ref.tag) per line.
+# The Helm charts the OCIRepositories in k8s/ read, mirrored to zot (192.168.1.240:5000/<cache>/<path>,
+# scripts/ci/mirror-dest.sh) by .github/workflows/mirror-helmcharts.yaml. Format: skopeo sync yaml, one chart version (the OCIRepository's ref.tag) per line.
 #
 # Tags only, no digests: every OCIRepository pins ref.digest, which Flux uses over ref.tag. The sync copies with --preserve-digests, so the
 # mirror serves the upstream digest, and a chart whose digest differs from the pin is never deployed. A digest here would only repeat the

@@ -1,13 +1,18 @@
 name: Mirror upstream images
 
-# Copies the images in mirrored-images.yaml and mirrored-images-talos.yaml to ghcr.io/<owner>/mirror/<registry>/<path> with the same digests and signs each copy with
-# the cosign key. A pull request only shows what would be copied (--dry-run). Every run first fails if an image in k8s/ or one that
+# Copies the images in mirrored-images.yaml and mirrored-images-talos.yaml to the zot of the LAN, under the cache names the nodes pull from
+# (scripts/ci/mirror-dest.sh), with the same digests, and signs each copy with the cosign key. A copy waits for a clean Trivy scan (no CRITICAL),
+# also on a pull request: a Renovate bump is in zot before it is merged. Every run first fails if an image in k8s/ or one that
 # Talos pulls is not in the list. mirror-helmcharts.yaml does the same for the charts, cleanup-mirror.yaml removes old versions.
 on:
   workflow_dispatch:
     inputs:
       force:
         description: Copy every entry, also the ones that are in the mirror (signs a copy that has no signature)
+        type: boolean
+        default: false
+      dry-run:
+        description: Scan and read the sources, but write nothing to zot
         type: boolean
         default: false
   pull_request:
@@ -27,7 +32,7 @@ concurrency:
 
 jobs:
   # check: the list, the Talos version and the images in k8s/ (a change there only counts when it adds or re-tags an image);
-  # sync: a pull request dry-runs the copy when the list or the workflow change; main copies only when the list changes. A schedule or manual run does both.
+  # sync: a pull request copies when the list or the workflow change (nothing, if every entry is in zot); main copies only when the list changes. A schedule or manual run does both.
   changes:
     runs-on: arc-mirror
     timeout-minutes: 5
@@ -136,7 +141,7 @@ jobs:
     with:
       list: mirrored-images.yaml mirrored-images-talos.yaml
       title: Mirror upstream images
-      dry-run: ${{ github.event_name == 'pull_request' }}
+      dry-run: ${{ inputs.dry-run || false }}
       force: ${{ inputs.force || false }}
       scan: true
     secrets: inherit
