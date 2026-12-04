@@ -4,7 +4,7 @@
 apiVersion: kubevirt.io/v1
 kind: VirtualMachine
 metadata:
-  name: dns-spike-3
+  name: dns-spike-4
   namespace: dns-spike
 spec:
   runStrategy: Always
@@ -15,8 +15,11 @@ spec:
     spec:
       nodeSelector:
         kubevirt.io/schedulable: "true"
-      # the point of the test: the guest gets the pod's resolv.conf (kube-dns) through DHCP
-      dnsPolicy: ClusterFirst
+      # the point of the test: the guest asks the LAN router (as claude-vm does), and the policy puts Cilium's DNS proxy in front of it
+      dnsPolicy: None
+      dnsConfig:
+        nameservers:
+          - 192.168.1.1
       domain:
         cpu:
           cores: 1
@@ -70,7 +73,7 @@ spec:
                     curlc() { c curl -sS -m 10 -o /dev/null -w '%{http_code}\n' "$@"; }
                     say "== START spike.sh"
                     say "== resolv.conf"; while read -r l; do say "   $l"; done < /etc/resolv.conf
-                    say "== A1 TCP to the nameserver 10.96.0.10:53"; c bash -c 'echo > /dev/tcp/10.96.0.10/53 && echo open'
+                    say "== A1 TCP to the nameserver 192.168.1.1:53"; c bash -c 'echo > /dev/tcp/192.168.1.1/53 && echo open'
                     say "== A2 service name resolves"; c getent hosts zot.registry-system.svc.cluster.local
                     say "== A3 ghcr.io resolves"; c getent hosts ghcr.io
                     say "== B  ghcr.io is in the policy (expect 200 or 401)"; curlc https://ghcr.io/v2/
@@ -82,7 +85,7 @@ spec:
                     c cp /mnt/ca/ca-bundle.crt /etc/pki/ca-trust/source/anchors/internal-ca.pem
                     c update-ca-trust
                     say "== E  zot by IP with the CA (expect 200)"; curlc https://192.168.1.240:5000/v2/
-                    say "== F  zot by service name with the CA (expect 200)"; curlc https://zot.registry-system.svc.cluster.local:5000/v2/
+                    say "== F  the LAN name of zot resolves (expect 192.168.1.240)"; c getent hosts zot.portableinfo.cloud
                     say "== G  a cached repository through zot (expect 200)"; curlc https://192.168.1.240:5000/v2/ghcr-cache/actions/actions-runner/tags/list
                     say "== done"
               runcmd:
