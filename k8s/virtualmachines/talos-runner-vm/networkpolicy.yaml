@@ -89,9 +89,13 @@ spec:
         - matchPattern: "*.pkg.dev"
         - matchPattern: "prod-registry-k8s-io-*.s3.dualstack.*.amazonaws.com"
         - matchName: github.com
-        - matchName: api.github.com
-        - matchPattern: "*.actions.githubusercontent.com"
-        - matchName: objects.githubusercontent.com
+        - matchPattern: "**.github.com"
+        - matchPattern: "**.githubusercontent.com"
+        # artifacts and caches of the runner
+        - matchPattern: "*.blob.core.windows.net"
+        # pip in workflow steps
+        - matchName: pypi.org
+        - matchName: files.pythonhosted.org
       toPorts:
         - ports:
             - port: "443"
