@@ -89,7 +89,9 @@ jobs:
           install_args: "flux2"
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
           cache: ${{ runner.environment != 'self-hosted' }}
+      # the runner image has python3-yaml (and no pip)
       - name: Install PyYAML
+        if: runner.environment != 'self-hosted'
         run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
       # the registry of an OCIRepository url is ${ZOT_MIRROR_*:=default}: resolve the variables to their defaults, as the CI and Renovate see them
       - name: Resolve the Flux variables
