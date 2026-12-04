@@ -44,8 +44,11 @@ spec:
             # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
             image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261202.156@sha256:a1ebe8903e752825e8b61d5e4b6584c93c53f7882a2e31b494b0fa12b0711dd6
             imagePullPolicy: IfNotPresent
+            # the image sets XDG_RUNTIME_DIR=/run/user/1001, which does not exist: skopeo warns about it on every call
             command:
-              - /home/runner/run.sh
+              - /bin/bash
+              - -c
+              - install -d -m 700 "$XDG_RUNTIME_DIR" && exec /home/runner/run.sh
             resources:
               requests:
                 cpu: 250m
@@ -60,6 +63,8 @@ spec:
                 drop:
                   - ALL
             env:
+              - name: XDG_RUNTIME_DIR
+                value: /tmp/xdg-runtime
               # Go tools (Trivy, cosign) trust the CA of zot's certificate next to the system certificates
               - name: SSL_CERT_DIR
                 value: /etc/zot-ca:/etc/ssl/certs
