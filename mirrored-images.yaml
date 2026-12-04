@@ -154,10 +154,10 @@ quay.io:
       - "v1.20.5"
     cilium/hubble-ui:
       # renovate: datasource=docker depName=quay.io/cilium/hubble-ui
-      - "v0.13.6"
+      - "v0.13.7"
     cilium/hubble-ui-backend:
       # renovate: datasource=docker depName=quay.io/cilium/hubble-ui-backend
-      - "v0.13.6"
+      - "v0.13.7"
     cilium/operator-generic:
       # renovate: datasource=docker depName=quay.io/cilium/operator-generic
       - "v1.20.5"
