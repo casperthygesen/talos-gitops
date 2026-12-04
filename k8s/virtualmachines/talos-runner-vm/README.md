@@ -33,6 +33,11 @@ Create or replace it:
 
 Cluster recreated from the Omni cluster template: the machine stays in Omni, so only the cluster is recreated there and no new token is needed.
 
+## The Omni cluster
+
+In Omni, create a cluster with the machine as its only control plane node (no workers), Talos `1.14.6`, and these cluster patches: `patches/11-zot-mirrors.yaml`
+(registry mirrors and the CA for zot, as on the homelab nodes) and `patches/23-mirror-runner-single-node.yaml` (schedule on the control plane, own pod and service ranges).
+
 ## Looking at the guest
 
 Talos has no shell and no SSH. Its boot log is on the serial console: `kubectl -n talos-runner-vm logs -l kubevirt.io/vm=talos-runner-vm -c guest-console-log --tail=100`.
