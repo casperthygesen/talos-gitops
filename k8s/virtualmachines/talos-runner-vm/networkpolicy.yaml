@@ -42,9 +42,11 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
-    # Omni (SideroLink) and Image Factory
+    # SideroLink of the Omni account: the HTTPS API and the WireGuard tunnel (the port comes from the API, so any port to this one name)
     - toFQDNs:
-        - matchPattern: "*.omni.siderolabs.io"
+        - matchName: portableinfo.siderolink.eu-central-1.omni.siderolabs.io
+    # Image Factory (installer images for upgrades)
+    - toFQDNs:
         - matchName: factory.talos.dev
         - matchPattern: "*.factory.talos.dev"
         - matchPattern: "*.r2.cloudflarestorage.com"
@@ -52,13 +54,6 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
-    # SideroLink WireGuard to Omni; the port may differ per account (see the README)
-    - toFQDNs:
-        - matchPattern: "*.omni.siderolabs.io"
-      toPorts:
-        - ports:
-            - port: "51820"
-              protocol: UDP
     # Talos default time server
     - toFQDNs:
         - matchName: time.cloudflare.com
