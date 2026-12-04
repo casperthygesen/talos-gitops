@@ -92,11 +92,15 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
-    # DoH upstream IPs: AdGuard resolves them via the bootstrap resolvers, not kube-dns, so toFQDNs never learns them
+    # DoH upstream and blocklist (GitHub Pages) IPs: AdGuard resolves them via the bootstrap resolvers, not kube-dns, so toFQDNs never learns them
     - toCIDRSet:
         - cidr: 162.159.61.8/32
         - cidr: 172.64.41.8/32
         - cidr: 8.8.4.4/32
+        - cidr: 185.199.108.153/32
+        - cidr: 185.199.109.153/32
+        - cidr: 185.199.110.153/32
+        - cidr: 185.199.111.153/32
       toPorts:
         - ports:
             - port: "443"
