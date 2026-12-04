@@ -1,0 +1,51 @@
+name: Copy the Trivy databases to zot
+
+# Keeps the Trivy databases in the zot of the LAN current: copies the vulnerability and the Java database from ghcr.io to zot, under the
+# names of its ghcr-cache (the repositories Trivy reads with TRIVY_DB_REPOSITORY, .github/actions/trivy-scan with db-source zot). Runs on the
+# mirror runner, which reaches ghcr.io and zot; the scans of the mirror workflows download the databases from zot, so a database is never
+# older than the last run. update-trivy-db.yaml keeps the cache of the cluster runners and still reads them through the cluster zot.
+on:
+  schedule:
+    # the upstream builds a new database every six hours
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+env:
+  ZOT: 192.168.1.240:5000/ghcr-cache
+
+jobs:
+  copy:
+    name: Copy ${{ matrix.repo }}:${{ matrix.tag }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || 'arc-mirror' }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repo: aquasecurity/trivy-db
+            tag: "2"
+          - repo: aquasecurity/trivy-java-db
+            tag: "1"
+    steps:
+      # the CA of zot's certificate is in the pod of the mirror runner (certs.d); a hosted runner has no route to the LAN zot
+      - name: Copy to zot
+        env:
+          SRC: ghcr.io/${{ matrix.repo }}:${{ matrix.tag }}
+          DST: ${{ format('{0}/{1}:{2}', env.ZOT, matrix.repo, matrix.tag) }}
+        run: |
+          skopeo copy --all --preserve-digests --retry-times 3 "docker://${SRC}" "docker://${DST}"
+          upstream="$(skopeo inspect --format '{{.Digest}}' "docker://${SRC}")"
+          copy="$(skopeo inspect --format '{{.Digest}}' "docker://${DST}")"
+          echo "upstream ${upstream}, zot ${copy}"
+          if [[ "${upstream}" != "${copy}" ]]; then
+            echo "::error::${SRC} is ${upstream} upstream and ${copy} in zot"
+            exit 1
+          fi
+          echo "- \`${SRC}\` at \`${copy}\`" >> "${GITHUB_STEP_SUMMARY}"

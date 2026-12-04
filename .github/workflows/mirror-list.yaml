@@ -50,7 +50,7 @@ env:
 jobs:
   pending:
     name: Missing in the mirror
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || 'arc-mirror' }}
     timeout-minutes: 15
     permissions:
       contents: read
@@ -131,18 +131,13 @@ jobs:
             fi
           } >> "${GITHUB_STEP_SUMMARY}"
 
-  trivy-db:
-    name: Trivy database
-    needs: pending
-    if: ${{ inputs.scan && needs.pending.outputs.count != '0' }}
-    uses: ./.github/workflows/update-trivy-db.yaml
-
-  # runs on the scan runner, which has skopeo and the access to zot and the Trivy databases; a pull request only checks that the source can be read
+  # runs on the mirror runner, which has skopeo and the access to zot (the Trivy databases come from there, kept current by update-trivy-db-zot.yaml);
+  # a pull request only checks that the source can be read
   image:
     name: ${{ matrix.repo }}:${{ matrix.tag }}
-    needs: [pending, trivy-db]
-    if: ${{ !cancelled() && needs.pending.outputs.count != '0' && (needs.trivy-db.result == 'success' || !inputs.scan) }}
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    needs: pending
+    if: ${{ !cancelled() && needs.pending.outputs.count != '0' }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || 'arc-mirror' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -150,8 +145,6 @@ jobs:
         include: ${{ fromJson(needs.pending.outputs.matrix) }}
     env:
       REF: ${{ startsWith(matrix.tag, 'sha256:') && format('{0}@{1}', matrix.repo, matrix.tag) || format('{0}:{1}', matrix.repo, matrix.tag) }}
-      TRIVY_SKIP_DB_UPDATE: true
-      TRIVY_SKIP_JAVA_DB_UPDATE: true
       TRIVY_SKIP_VERSION_CHECK: true
       TRIVY_DISABLE_TELEMETRY: true
       # as in the trivy-operator scans
@@ -185,6 +178,12 @@ jobs:
             echo "No VEX document for ${REPO}"
           fi
 
+      # pinned in mise.toml, as in update-trivy-db.yaml
+      - name: Trivy version
+        id: trivyver
+        if: ${{ inputs.scan }}
+        run: echo "version=v$(grep -oP 'aquasecurity/trivy" = "\K[0-9.]+' mise.toml)" >> "${GITHUB_OUTPUT}"
+
       - name: Trivy scan
         id: trivy
         if: ${{ inputs.scan }}
@@ -193,8 +192,8 @@ jobs:
           vex: ${{ steps.vex.outputs.doc }}
           image: ${{ env.REF }}
           output: out/new.json
-          version: ${{ needs.trivy-db.outputs.version }}
-          db-cache-key: ${{ needs.trivy-db.outputs.cache-key }}
+          version: ${{ steps.trivyver.outputs.version }}
+          db-source: zot
           severity: CRITICAL,HIGH
           trivyignores: k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
           ignore-policy: k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego
