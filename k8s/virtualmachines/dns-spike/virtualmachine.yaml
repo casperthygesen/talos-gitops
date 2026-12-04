@@ -53,7 +53,8 @@ spec:
       volumes:
         - name: rootdisk
           containerDisk:
-            image: quay.io/containerdisks/fedora@sha256:4e905e6cdb66b93a82af98192452988c7f6777e67b7b2fdfd67598301ea4d759
+            # renovate: datasource=docker depName=quay.io/containerdisks/fedora versioning=regex:^(?<major>\d+)$
+            image: quay.io/containerdisks/fedora:45@sha256:4e905e6cdb66b93a82af98192452988c7f6777e67b7b2fdfd67598301ea4d759
         - name: cabundle
           configMap:
             name: portableinfo-internal-ca-bundle
