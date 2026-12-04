@@ -34,7 +34,7 @@ spec:
           containers:
             - name: configure
               # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
-              image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261202.116@sha256:b6cb627e90cad1a826415952cfe48527484183cfbae877143e2b21235e697aaa
+              image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261204.139@sha256:993470330c6dc2eb168e99965d6d79c5031d20e83092c2e4b1a1ee2634ab2bb0
               command:
                 - sh
                 - -eu
