@@ -8,10 +8,8 @@
 # renovate.json5.
 #
 # "# renovate:" lines follow a manifest: Renovate bumps them in the same pull request, using the depName of the manifest's own comment.
-# "# Talos" lines are the images Talos pulls for KUBERNETES_VERSION in talos.env (`talosctl images k8s-bundle`). Talos pulls these by
-# tag, so they are the exception to the digest pin above. A Renovate bump of talos.env gets them rewritten by
-# .github/workflows/update-mirror-talos.yaml (scripts/ci/update-mirror-talos.py, `make update-mirror-talos`).
-# `scripts/ci/check-mirror-lists.py` fails when a manifest or Talos image is missing here.
+# The images Talos pulls are in mirrored-images-talos.yaml, generated from talos.env (scripts/ci/update-mirror-talos.py); they are tags too.
+# `scripts/ci/check-mirror-lists.py` fails when an image of a manifest or of Talos is in neither list.
 ghcr.io:
   images:
     actions/gha-runner-scale-set-controller:
@@ -63,12 +61,6 @@ ghcr.io:
     renovatebot/renovate:
       # renovate: datasource=docker depName=ghcr.io/renovatebot/renovate
       - "45.11.1"
-    siderolabs/flannel:
-      # Talos
-      - "v0.28.11"
-    siderolabs/kubelet:
-      # Talos
-      - "v1.37.1"
     spegel-org/spegel:
       # renovate: datasource=docker depName=ghcr.io/spegel-org/spegel
       - "v0.8.2"
@@ -255,40 +247,17 @@ quay.io:
 registry.k8s.io:
   images:
     coredns/coredns:
-      # Talos
-      - "v1.14.7"
       # renovate: datasource=docker depName=registry.k8s.io/coredns/coredns
       - "v1.15.0"
-    etcd:
-      # Talos
-      - "v3.7.4"
     external-dns/external-dns:
       # renovate: datasource=docker depName=registry.k8s.io/external-dns/external-dns
       - "v0.24.0"
-    kube-apiserver:
-      # Talos
-      - "v1.37.1"
-    kube-controller-manager:
-      # Talos
-      - "v1.37.1"
-    kube-proxy:
-      # Talos
-      - "v1.37.1"
-    kube-scheduler:
-      # Talos
-      - "v1.37.1"
     kube-state-metrics/kube-state-metrics:
       # renovate: datasource=docker depName=registry.k8s.io/kube-state-metrics/kube-state-metrics
       - "v2.20.0"
     metrics-server/metrics-server:
       # renovate: datasource=docker depName=registry.k8s.io/metrics-server/metrics-server
       - "v0.9.1"
-    networking/kube-network-policies:
-      # Talos
-      - "v1.1.2"
-    pause:
-      # Talos
-      - "3.10.2"
     sig-storage/csi-node-driver-registrar:
       # renovate: datasource=docker depName=registry.k8s.io/sig-storage/csi-node-driver-registrar
       - "v2.18.1"
