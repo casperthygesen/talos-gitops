@@ -46,7 +46,7 @@ ghcr.io:
       - "v1.2.3"
     jkroepke/kube-webhook-certgen:
       # renovate: datasource=docker depName=ghcr.io/jkroepke/kube-webhook-certgen
-      - "1.11.1"
+      - "1.11.2"
     kyverno/kyverno:
       # renovate: datasource=docker depName=ghcr.io/kyverno/kyverno
       - "v1.20.0"
