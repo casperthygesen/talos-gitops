@@ -149,7 +149,7 @@ unchanged.
 zot of the LAN, under the cache names above (`scripts/ci/mirror-dest.sh`: `ghcr.io` is `ghcr-cache`, `quay.io` is `quay-cache`, `docker.io` and `mirror.gcr.io` are
 `docker-hub-cache`, `registry.k8s.io` is `k8s-cache`, `gcr.io` is `gcr-cache`, `us-docker.pkg.dev` is `google-ar-cache`). The copy keeps the upstream digest and is signed with the cosign key.
 An image is scanned with Trivy first and is not copied when the scan finds a CRITICAL vulnerability. A pull request copies too, so a Renovate bump is in zot before it is merged and
-a node can pull it the moment the manifest reaches the cluster. `update-trivy-db-zot.yaml` keeps the Trivy databases in zot current. Zot's own on-demand and polled syncs from upstream are
+a node can pull it the moment the manifest reaches the cluster. To copy one entry again (a failed copy, a missing signature): `gh workflow run mirror-images.yaml -f force=true -f entry=quay.io/jetstack/trust-manager:v0.26.0` (`mirror-helmcharts.yaml` the same with a chart, `-f dry-run=true` only reads and scans). A tag in zot is not proof of a copy: zot's pull-through cache creates the tag when anything pulls the image, the Trivy scan of the workflow included, so an entry whose scan or copy failed can look present to the next run; copy such an entry again by hand. `update-trivy-db-zot.yaml` keeps the Trivy databases in zot current. Zot's own on-demand and polled syncs from upstream are
 unchanged: the copies are what lets them be removed.
 
 ## Using Spegel alone

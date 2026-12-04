@@ -25,6 +25,10 @@ on:
         description: Take every entry, also the ones in the mirror
         type: boolean
         default: false
+      only:
+        description: Only this entry, written as in the list (registry/path:tag, or registry/path@sha256:digest); empty takes every entry
+        type: string
+        default: ""
       scan:
         description: Scan each missing image with Trivy before it is copied (not for Helm charts)
         type: boolean
@@ -84,9 +88,19 @@ jobs:
         id: wanted
         env:
           LIST: ${{ inputs.list }}
+          ONLY: ${{ inputs.only }}
         run: |
           # shellcheck disable=SC2016,SC2086 # a yq expression, not shell; LIST is one or more files
           yq -N -r 'to_entries[] | .key as $registry | .value.images | to_entries[] | .key as $repo | .value[] | $registry + "/" + $repo + " " + sub("^sha256:", "sha256-")' ${LIST} | sort -u > wanted.txt
+          if [[ -n "${ONLY}" ]]; then
+            # registry/path:tag becomes "registry/path tag", registry/path@sha256:hex becomes "registry/path sha256-hex"
+            case "${ONLY}" in
+              *@sha256:*) entry="${ONLY%@*} sha256-${ONLY##*@sha256:}" ;;
+              *) entry="${ONLY%:*} ${ONLY##*:}" ;;
+            esac
+            grep -Fx -- "${entry}" wanted.txt > only.txt || { echo "::error::${ONLY} is not an entry of ${LIST}"; exit 1; }
+            mv only.txt wanted.txt
+          fi
           echo "count=$(wc -l < wanted.txt)" >> "${GITHUB_OUTPUT}"
 
       # the same lines for every tag in the mirror; a repository that is not in the mirror yet has none

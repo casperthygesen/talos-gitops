@@ -15,6 +15,10 @@ on:
         description: Scan and read the sources, but write nothing to zot
         type: boolean
         default: false
+      entry:
+        description: Only this chart, written as in the list (registry/path:version, for example ghcr.io/coredns/charts/coredns:1.50.8); empty takes every entry. With force it copies that one again.
+        type: string
+        default: ""
   pull_request:
   push:
     branches:
@@ -121,5 +125,6 @@ jobs:
       title: Mirror Helm charts
       dry-run: ${{ inputs.dry-run || false }}
       force: ${{ inputs.force || false }}
+      only: ${{ inputs.entry || '' }}
       scan: false
     secrets: inherit
