@@ -13,6 +13,7 @@ data:
       missingNetworkPolicy: ignore
       missingPodDisruptionBudget: ignore
       namespacePsaLabel: danger
+      ociRepositoryViaZot: danger
       priorityClassNotSet: ignore
       pullPolicyNotAlways: ignore
       topologySpreadConstraint: ignore
@@ -133,6 +134,27 @@ data:
           type: object
         successMessage: Namespace sets pod-security.kubernetes.io/enforce
         target: Namespace
+      ociRepositoryViaZot:
+        category: Reliability
+        failureMessage: spec.url must start with oci:// and a ZOT_MIRROR_GHCR, ZOT_MIRROR_QUAY
+          or ZOT_MIRROR_K8S variable with the upstream registry as default; source-controller
+          has no fallback to it
+        schema:
+          $schema: https://json-schema.org/draft/2019-09/schema
+          properties:
+            spec:
+              properties:
+                url:
+                  pattern: ^oci://[$][{]ZOT_MIRROR_(GHCR|QUAY|K8S):=[^}]+[}]/
+                  type: string
+              required:
+              - url
+              type: object
+          required:
+          - spec
+          type: object
+        successMessage: OCIRepository reads its chart through zot
+        target: source.toolkit.fluxcd.io/OCIRepository
       trustBundleReload:
         category: Reliability
         controllers:
