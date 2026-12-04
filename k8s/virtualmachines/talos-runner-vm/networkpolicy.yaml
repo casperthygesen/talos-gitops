@@ -37,22 +37,33 @@ spec:
     - toCIDRSet:
         - cidr: 0.0.0.0/0
 ---
-# CDI upload proxy and controller reach the upload server pod
+# CDI importer pod (pulls the image from factory.talos.dev; the CDI controller reads its progress)
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: talos-runner-vm-cdi-importer
+  name: talos-runner-vm-cdi-importer-egress
   namespace: talos-runner-vm
 spec:
   endpointSelector:
-    matchExpressions:
-      - key: cdi.kubevirt.io
-        operator: Exists
+    matchLabels:
+      app: containerized-data-importer
   ingress:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cdi
+            k8s:cdi.kubevirt.io: cdi-deployment
       toPorts:
         - ports:
             - port: "8443"
               protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEntities:
+        - world
