@@ -51,9 +51,10 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
-    # Image Factory (installer images for upgrades)
+    # Image Factory (installer images for upgrades) and the Talos discovery service (cluster discovery of the guest cluster)
     - toFQDNs:
         - matchName: factory.talos.dev
+        - matchName: discovery.talos.dev
         - matchPattern: "*.factory.talos.dev"
         - matchPattern: "*.r2.cloudflarestorage.com"
       toPorts:
