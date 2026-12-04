@@ -184,25 +184,25 @@ quay.io:
       - "20250419-deb13u1.1"
     kubevirt/cdi-apiserver:
       # renovate: datasource=docker depName=quay.io/kubevirt/cdi-apiserver
-      - "v1.66.1"
+      - "v1.67.0"
     kubevirt/cdi-cloner:
       # renovate: datasource=docker depName=quay.io/kubevirt/cdi-cloner
-      - "v1.66.1"
+      - "v1.67.0"
     kubevirt/cdi-controller:
       # renovate: datasource=docker depName=quay.io/kubevirt/cdi-controller
-      - "v1.66.1"
+      - "v1.67.0"
     kubevirt/cdi-importer:
       # renovate: datasource=docker depName=quay.io/kubevirt/cdi-importer
-      - "v1.66.1"
+      - "v1.67.0"
     kubevirt/cdi-operator:
       # renovate: datasource=docker depName=quay.io/kubevirt/cdi-operator
-      - "v1.66.1"
+      - "v1.67.0"
     kubevirt/cdi-uploadproxy:
       # renovate: datasource=docker depName=quay.io/kubevirt/cdi-uploadproxy
-      - "v1.66.1"
+      - "v1.67.0"
     kubevirt/cdi-uploadserver:
       # renovate: datasource=docker depName=quay.io/kubevirt/cdi-uploadserver
-      - "v1.66.1"
+      - "v1.67.0"
     kubevirt/virt-api:
       # renovate: datasource=docker depName=quay.io/kubevirt/virt-api
       - "v1.10.0"
