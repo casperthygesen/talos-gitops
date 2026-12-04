@@ -1,6 +1,6 @@
 ---
 # The object store behind zot: 3 nodes, every object on all three (replicationFactor 3), so a read and a write need two
-# of them and one node can be down (the point of the scale-out). Every node holds a full copy, so 120Gi per node is the usable size;
+# of them and one node can be down (the point of the scale-out). Every node holds a full copy, so the size of one node's volume (pvc.yaml) is the usable size;
 # zot does not export repo sizes on S3 storage, so read the fill of data-garage-* instead. Separate from the shared app Garage (k8s/apps/garage-system/).
 # The chart's configure job only assigns garage-0, so it is off (clusterConfig) and layout-job.yaml does the layout.
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -94,7 +94,7 @@ spec:
       data:
         # lvm-bulk is not on every node (talos-tba-msi has only its system SATA disk)
         storageClass: lvm-fast
-        # Keep this equal to CAPACITY in configure.sh.
+        # The claims are in pvc.yaml: the template is immutable, so this value is only what a missing claim would get.
         size: 120Gi
     clusterConfig:
       enabled: false
