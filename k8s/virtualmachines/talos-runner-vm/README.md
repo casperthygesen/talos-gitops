@@ -38,6 +38,33 @@ Cluster recreated from the Omni cluster template: the machine stays in Omni, so 
 In Omni, create a cluster with the machine as its only control plane node (no workers), Talos `1.14.6`, and these cluster patches: `patches/11-zot-mirrors.yaml`
 (registry mirrors and the CA for zot, as on the homelab nodes) and `patches/23-mirror-runner-single-node.yaml` (own pod and service ranges). Omni schedules workloads on the control plane of a cluster without workers by itself.
 
+## Workloads in the cluster
+
+The cluster runs the ARC controller and the scale set `arc-mirror-a` (manifests in `k8s/mirror-runner-a/`, Flux config in `k8s/clusters/mirror-runner-a/`, details in
+`k8s/mirror-runner-a/README.md`). A second Flux in the guest applies them from this repository. One-time bring-up, with the cluster's kubeconfig
+(Omni, the cluster, Download Kubeconfig) as `homelab-runner-a-kubeconfig.yaml`:
+
+1. Age key of this cluster, backed up in Git: `age-keygen -o mirror-runner-a.agekey`; its public key is in `.sops.yaml`; the backup is encrypted to the host's key
+   (`k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml`, commands in `k8s/mirror-runner-a/README.md`).
+2. Install Flux, in the version of `k8s/clusters/homelab/flux-instance.yaml`:
+   ```sh
+   flux install --version=v2.9.5 --components=source-controller,kustomize-controller,helm-controller --kubeconfig homelab-runner-a-kubeconfig.yaml
+   kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml -n flux-system get pods   # three controllers Running
+   ```
+3. The age key of the cluster, which decrypts `github-auth`:
+   ```sh
+   kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml -n flux-system create secret generic sops-age --from-file=age.agekey=mirror-runner-a.agekey
+   ```
+4. The Flux objects of the cluster:
+   ```sh
+   kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml apply -k k8s/clusters/mirror-runner-a
+   ```
+5. Check: `kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml get gitrepository,kustomization -n flux-system` and
+   `kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml -n arc-runners-system get pods` (the scale set listener runs); the scale set shows up under Settings,
+   Actions, Runners of the repository.
+
+Images and charts come through the VM's egress allowlist (`networkpolicy.yaml`): a pod stuck pulling an image means a name is missing, and Hubble shows the drop.
+
 ## Looking at the guest
 
 Talos has no shell and no SSH. Its boot log is on the serial console: `kubectl -n talos-runner-vm logs -l kubevirt.io/vm=talos-runner-vm -c guest-console-log --tail=100`.
