@@ -9,7 +9,8 @@
 #
 # "# renovate:" lines follow a manifest: Renovate bumps them in the same pull request, using the depName of the manifest's own comment.
 # "# Talos" lines are the images Talos pulls for KUBERNETES_VERSION in talos.env (`talosctl images k8s-bundle`). Talos pulls these by
-# tag, so they are the exception to the digest pin above.
+# tag, so they are the exception to the digest pin above. A Renovate bump of talos.env gets them rewritten by
+# .github/workflows/update-mirror-talos.yaml (scripts/ci/update-mirror-talos.py, `make update-mirror-talos`).
 # `scripts/ci/check-mirror-lists.py` fails when a manifest or Talos image is missing here.
 ghcr.io:
   images:

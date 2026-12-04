@@ -387,6 +387,13 @@
       "automerge": false
     },
     {
+      "description": "The Kubernetes version of talos.env only decides which Talos images are mirrored (update-mirror-talos.yaml adds the list to the pull request); the cluster itself is upgraded separately, so a bump is reviewed, not merged unseen.",
+      "matchPackageNames": ["kubernetes/kubernetes"],
+      "matchFileNames": ["talos.env"],
+      "commitMessageTopic": "Kubernetes",
+      "automerge": false
+    },
+    {
       "description": "Garage v2.5.0 is a one-way upgrade (the data cannot be downgraded) and release notes change bucket permissions: the chart and the image are reviewed, not merged unseen.",
       "matchPackageNames": ["ghcr.io/datahub-local/garage/garage", "dxflrs/garage"],
       "automerge": false
@@ -482,9 +489,10 @@
     },
     {
       "customType": "regex",
-      "description": "Pinned upstream release versions in versions.env files",
+      "description": "Pinned upstream release versions in versions.env files, and the Kubernetes version in talos.env",
       "managerFilePatterns": [
-        "**/versions.env"
+        "**/versions.env",
+        "talos.env"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[A-Z_]+=(?<currentValue>\\S+)"
