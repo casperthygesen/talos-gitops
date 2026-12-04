@@ -32,6 +32,10 @@ spec:
     cluster:
       name: ${CLUSTER_NAME:=default}
       id: ${CLUSTER_ID:=0}
+    image:
+      # renovate: datasource=docker depName=quay.io/cilium/cilium versioning=docker
+      tag: v1.20.5@sha256:aa72499f075ad729947ea91b026218aceba24f1a8e4534bf36b8368c7c561526
+      useDigest: false
     ipv4:
       enabled: true
     ipv6:
@@ -60,6 +64,10 @@ spec:
       # runner uploads to ghcr.io ran at ~6 Mbit/s with the default CUBIC; needs kernel >= 5.18
       bbr: true
     envoy:
+      image:
+        # renovate: datasource=docker depName=quay.io/cilium/cilium-envoy versioning=docker
+        tag: v1.39.6-1794557904-dee711ff0e84b106edd0abcdd71961af1b870359@sha256:bdef13043ebaa7b9dcd8e3a86be41080bb5369e017cd759a12daf89e2b8fafe7
+        useDigest: false
       updateStrategy:
         rollingUpdate:
           maxUnavailable: ${CILIUM_MAX_UNAVAILABLE:=2}
@@ -101,6 +109,10 @@ spec:
           interval: 60s
       relay:
         enabled: true
+        image:
+          # renovate: datasource=docker depName=quay.io/cilium/hubble-relay versioning=docker
+          tag: v1.20.5@sha256:d0b3f5b944adc4a79f82ac51bcdc2d723b734c2c97872d8551626ad48b3c5538
+          useDigest: false
         podDisruptionBudget:
           enabled: false
         resources:
@@ -116,6 +128,10 @@ spec:
       ui:
         enabled: true
         backend:
+          image:
+            # renovate: datasource=docker depName=quay.io/cilium/hubble-ui-backend versioning=docker
+            tag: v0.13.7@sha256:e47a10fb74ee01ac6230895dafb2f180558fbfc4ff3cc0409e767ee995525b0f
+            useDigest: false
           livenessProbe:
             enabled: true
           resources:
@@ -125,6 +141,10 @@ spec:
             limits:
               memory: 256Mi
         frontend:
+          image:
+            # renovate: datasource=docker depName=quay.io/cilium/hubble-ui versioning=docker
+            tag: v0.13.7@sha256:1773bca237e3fc3d922b50f6d0e40ef17f8eca3fe5cd1abc6620eef88a640346
+            useDigest: false
           resources:
             requests:
               cpu: 5m
@@ -161,6 +181,10 @@ spec:
               kind: ClusterIssuer
               name: certificate-cluster-issuer
     operator:
+      image:
+        # renovate: datasource=docker depName=quay.io/cilium/operator-generic versioning=docker
+        tag: v1.20.5@sha256:c6e7de6665aa9701db86c4fe46828a75a0d167afe084a9ffb5bce34b2c4fa8c4
+        useDigest: false
       replicas: ${CILIUM_OPERATOR_REPLICAS:=2}
       updateStrategy:
         rollingUpdate:

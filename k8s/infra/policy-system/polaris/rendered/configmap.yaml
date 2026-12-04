@@ -901,6 +901,12 @@ data:
         - clusterrolePodExecAttach
         - clusterrolebindingPodExecAttach
       - controllerNames:
+        - valkey-operator-manager
+        rules:
+        - rolebindingClusterAdminClusterRole
+        - rolebindingClusterAdminRole
+        - rolebindingClusterRolePodExecAttach
+      - controllerNames:
         - cdi-operator
         - virt-operator
         rules:

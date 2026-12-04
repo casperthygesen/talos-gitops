@@ -6,6 +6,7 @@ resources:
   - helm-repository.yaml
   - namespace.yaml
   - networkpolicy.yaml
+  - valkey-operator-rolebinding.yaml
   - external-secrets.yaml
   - password.yaml
   - valkey-cluster/certificate.yaml

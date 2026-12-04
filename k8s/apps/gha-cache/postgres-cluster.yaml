@@ -41,6 +41,9 @@ spec:
     clientCASecret: gha-cache-db-ca
     replicationTLSSecret: gha-cache-db-replication
   postgresql:
+    parameters:
+      # Replica slots keep WAL without limit by default; this equals max_wal_size (1 GiB default), so a stuck slot adds no worst case.
+      max_slot_wal_keep_size: 1GB
     pg_hba:
       # Before CNPG's default "host all all all scram-sha-256" rule; cert auth matches CN against the role name.
       - hostssl gha_cache gha_cache all cert
@@ -48,6 +51,11 @@ spec:
       method: any
       number: 1
       dataDurability: preferred
+  inheritedMetadata:
+    labels:
+      prometheus-scrape: "true"
+  monitoring:
+    enablePodMonitor: true
   bootstrap:
     initdb:
       database: gha_cache

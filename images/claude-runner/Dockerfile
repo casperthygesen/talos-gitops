@@ -9,7 +9,7 @@ RUN CGO_ENABLED=0 GOBIN=/out go install -trimpath "golang.org/x/vuln/cmd/govulnc
 # Build stage: mise installs the CLI tools pinned in images/claude-runner/mise.toml; only their binaries reach the final image,
 # which therefore carries no mise. mise verifies each download against the checksums its registry lists. Its download cache is
 # a BuildKit cache mount, which the build workflow keeps in the GitHub runner cache (buildkit-cache-dance, hosted runners).
-FROM mirror.gcr.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS mise
+FROM mirror.gcr.io/library/alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS mise
 # renovate: datasource=github-releases depName=jdx/mise
 ARG MISE_VERSION=2026.12.2
 RUN apk add --no-cache bash curl ca-certificates
@@ -31,12 +31,12 @@ RUN --mount=type=cache,target=/mise-cache \
       install -m 0755 "$(mise which "$tool")" "/out/$tool"; \
     done
 
-FROM mirror.gcr.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM mirror.gcr.io/library/alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
 # Renovate bumps the version. The linux-x64-musl checksum is read from the release manifest at build time
 # (https://downloads.claude.ai/claude-code-releases/<version>/manifest.json), so there is nothing to bump by hand.
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
-ARG CLAUDE_CODE_VERSION=2.1.333
+ARG CLAUDE_CODE_VERSION=2.1.336
 # renovate: datasource=github-releases depName=controlplaneio-fluxcd/flux-operator
 ARG FLUX_OPERATOR_VERSION=0.64.0
 # renovate: datasource=pypi depName=yamllint

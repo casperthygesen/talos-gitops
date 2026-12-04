@@ -173,6 +173,23 @@ patches:
         name: not-used
       spec:
         suspend: true
+  # app-controllers is suspended, so the RoleBinding in renovate-system never exists; watching it would block the operator's cache
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: ^gitops-infra-controllers$
+    patch: |-
+      - op: add
+        path: /spec/patches/-
+        value:
+          target:
+            kind: HelmRelease
+            name: valkey-operator
+          patch: |
+            - op: replace
+              path: /spec/values/manager/watchNamespaces
+              value:
+                - registry-system
   # image-policies is suspended, so waiting for it would never end
   - target:
       group: kustomize.toolkit.fluxcd.io

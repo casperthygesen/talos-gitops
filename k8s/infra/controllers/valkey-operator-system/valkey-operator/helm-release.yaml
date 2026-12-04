@@ -36,3 +36,16 @@ spec:
         enabled: true
         labels:
           release: kube-prometheus-stack
+  # the ClusterRole stays; each watched namespace binds it with a RoleBinding next to its own Namespace
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: ClusterRoleBinding
+              name: valkey-operator-manager
+            patch: |
+              apiVersion: rbac.authorization.k8s.io/v1
+              kind: ClusterRoleBinding
+              metadata:
+                name: valkey-operator-manager
+              $patch: delete

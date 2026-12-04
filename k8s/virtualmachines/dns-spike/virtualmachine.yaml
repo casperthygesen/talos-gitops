@@ -1,0 +1,92 @@
+# Throwaway VM: what the host's Cilium sees of a guest's DNS and traffic, and whether a guest can reach and trust zot.
+# The result is on the guest's serial console: kubectl -n dns-spike logs -l kubevirt.io/vm=dns-spike -c guest-console-log
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: dns-spike-5
+  namespace: dns-spike
+spec:
+  runStrategy: Always
+  template:
+    metadata:
+      labels:
+        kubevirt.io/vm: dns-spike
+    spec:
+      nodeSelector:
+        kubevirt.io/schedulable: "true"
+      # the point of the test: the guest asks the LAN router (as claude-vm does), and the policy puts Cilium's DNS proxy in front of it
+      dnsPolicy: None
+      dnsConfig:
+        nameservers:
+          - 192.168.1.1
+      domain:
+        cpu:
+          cores: 1
+        memory:
+          guest: 1Gi
+        devices:
+          logSerialConsole: true
+          disks:
+            - name: rootdisk
+              disk:
+                bus: virtio
+            - name: cloudinitdisk
+              disk:
+                bus: virtio
+            # the internal CA bundle (trust-manager copies it into every namespace)
+            - name: cabundle
+              disk:
+                bus: virtio
+              serial: cabundle
+          interfaces:
+            - name: default
+              masquerade: {}
+        resources:
+          requests:
+            memory: 1Gi
+          limits:
+            memory: 1536Mi
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: rootdisk
+          containerDisk:
+            image: quay.io/containerdisks/fedora@sha256:4e905e6cdb66b93a82af98192452988c7f6777e67b7b2fdfd67598301ea4d759
+        - name: cabundle
+          configMap:
+            name: portableinfo-internal-ca-bundle
+        - name: cloudinitdisk
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              write_files:
+                - path: /usr/local/bin/spike.sh
+                  permissions: "0755"
+                  content: |
+                    #!/bin/sh
+                    # Each line goes to the console and a file as soon as it exists; every step has a timeout.
+                    L=/var/log/spike.log
+                    say() { echo "$*" | tee -a "$L" > /dev/ttyS0; }
+                    c() { say "-- $*"; timeout 20 "$@" 2>&1 | head -5 | while read -r l; do say "   $l"; done; }
+                    curlc() { c curl -sS -m 10 -o /dev/null -w '%{http_code}\n' "$@"; }
+                    say "== START spike.sh"
+                    say "== resolv.conf"; while read -r l; do say "   $l"; done < /etc/resolv.conf
+                    say "== A1 TCP to the nameserver 192.168.1.1:53"; c bash -c 'echo > /dev/tcp/192.168.1.1/53 && echo open'
+                    say "== A2 service name resolves"; c getent hosts zot.registry-system.svc.cluster.local
+                    say "== A3 ghcr.io resolves"; c getent hosts ghcr.io
+                    say "== B  ghcr.io is in the policy (expect 200 or 401)"; curlc https://ghcr.io/v2/
+                    say "== C  quay.io is not (expect a failure)"; curlc https://quay.io/v2/
+                    say "== D  zot without the CA (expect a certificate error)"; curlc https://192.168.1.240:5000/v2/
+                    say "== CA setup"
+                    mkdir -p /mnt/ca
+                    c mount -o ro /dev/disk/by-id/virtio-cabundle /mnt/ca
+                    c cp /mnt/ca/ca-bundle.crt /etc/pki/ca-trust/source/anchors/internal-ca.pem
+                    c update-ca-trust
+                    say "== E  zot by IP with the CA (expect 200)"; curlc https://192.168.1.240:5000/v2/
+                    say "== F  the LAN name of zot resolves (expect 192.168.1.240)"; c getent hosts zot.portableinfo.cloud
+                    say "== G  a cached repository through zot (expect 200)"; curlc https://192.168.1.240:5000/v2/ghcr-cache/actions/actions-runner/tags/list
+                    say "== done"
+              runcmd:
+                - [sh, -c, "setsid /usr/local/bin/spike.sh >/dev/null 2>&1 &"]
