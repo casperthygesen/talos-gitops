@@ -19,7 +19,8 @@ RUN rm -rf /home/runner/externals/node20/lib/node_modules /home/runner/externals
 
 ENV NONINTERACTIVE=1
 ENV HOMEBREW_NO_ANALYTICS=1
-ENV PATH="/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:${PATH}"
+# Homebrew last: it only provides what apt does not have (gh, mise, uv, skopeo), and its python (a dependency of skopeo) must not shadow the apt python3 that has PyYAML
+ENV PATH="${PATH}:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin"
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
@@ -79,14 +80,6 @@ RUN /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/instal
 COPY Brewfile Brewfile
 RUN eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)" && brew bundle \
   && brew cleanup --prune=all && rm -rf "$(brew --cache)"
-
-# A Homebrew python (a dependency of skopeo) comes first on PATH and has no PyYAML, which the CI scripts need: the apt python3 (python3-yaml) must stay the python3.
-# The build fails when it does not.
-# hadolint ignore=DL4006
-RUN eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)" \
-  && (brew list --formula | grep '^python@' | xargs -r brew unlink) \
-  && python3 -c 'import yaml' \
-  && skopeo --version
 
 # Preload the repository's mise tools (root mise.toml, named build context "repo"): jdx/mise-action finds them installed
 # "repo" is a named build context, passed by the workflow
