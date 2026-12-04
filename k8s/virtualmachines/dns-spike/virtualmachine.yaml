@@ -4,7 +4,7 @@
 apiVersion: kubevirt.io/v1
 kind: VirtualMachine
 metadata:
-  name: dns-spike-4
+  name: dns-spike-5
   namespace: dns-spike
 spec:
   runStrategy: Always
@@ -53,7 +53,7 @@ spec:
       volumes:
         - name: rootdisk
           containerDisk:
-            image: quay.io/kubevirt/fedora-cloud-container-disk-demo@sha256:4a0c3f9526551d0294079f1b0171a071a57fe0bf60a2e8529bf4102ee63a67cd
+            image: quay.io/containerdisks/fedora@sha256:4e905e6cdb66b93a82af98192452988c7f6777e67b7b2fdfd67598301ea4d759
         - name: cabundle
           configMap:
             name: portableinfo-internal-ca-bundle
