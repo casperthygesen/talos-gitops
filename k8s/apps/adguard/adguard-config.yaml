@@ -30,9 +30,11 @@ dns:
   upstream_dns:
     - https://dns.cloudflare.com/dns-query
     - https://dns.google/dns-query
+    # AdGuard fetches the blocklists through its own resolver: this keeps that lookup on kube-dns, where Cilium sees it
+    - "[/adguardteam.github.io/]10.96.0.10"
+  # kube-dns, so Cilium learns the addresses of the DoH hosts
   bootstrap_dns:
-    - 1.1.1.1
-    - 8.8.8.8
+    - 10.96.0.10
   fallback_dns:
     - 1.1.1.1
     - 8.8.8.8
