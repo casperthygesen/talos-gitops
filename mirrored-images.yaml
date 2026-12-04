@@ -140,8 +140,8 @@ mirror.gcr.io:
 quay.io:
   images:
     containerdisks/fedora:
-      # the dns-spike VM pins this disk by digest only
-      - "sha256:4e905e6cdb66b93a82af98192452988c7f6777e67b7b2fdfd67598301ea4d759"
+      # renovate: datasource=docker depName=quay.io/containerdisks/fedora versioning=regex:^(?<major>\d+)$
+      - "45"
     cilium/cilium:
       # renovate: datasource=docker depName=quay.io/cilium/cilium
       - "v1.20.5"
