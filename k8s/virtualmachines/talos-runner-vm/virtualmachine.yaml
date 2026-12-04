@@ -66,6 +66,9 @@ spec:
   dataVolumeTemplates:
     - metadata:
         name: talos-runner-vm-rootdisk
+        labels:
+          # DataVolume label -> PVC -> importer pod: gives the importer the public CA bundle for factory.talos.dev (policy inject-trust-bundle).
+          trust.portableinfo.cloud/public: "true"
       spec:
         source:
           http:
