@@ -45,8 +45,9 @@ jobs:
           DST: ${{ format('{0}/{1}:{2}', env.ZOT, matrix.repo, matrix.tag) }}
         run: |
           skopeo copy --all --preserve-digests --retry-times 3 "docker://${SRC}" "docker://${DST}"
-          upstream="$(skopeo inspect --format '{{.Digest}}' "docker://${SRC}")"
-          copy="$(skopeo inspect --format '{{.Digest}}' "docker://${DST}")"
+          # the databases are OCI artifacts: skopeo inspect cannot read their config, so the digest is that of the raw manifest
+          upstream="sha256:$(skopeo inspect --raw "docker://${SRC}" | sha256sum | cut -d' ' -f1)"
+          copy="sha256:$(skopeo inspect --raw "docker://${DST}" | sha256sum | cut -d' ' -f1)"
           echo "upstream ${upstream}, zot ${copy}"
           if [[ "${upstream}" != "${copy}" ]]; then
             echo "::error::${SRC} is ${upstream} upstream and ${copy} in zot"
