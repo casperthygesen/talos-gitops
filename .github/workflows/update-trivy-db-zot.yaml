@@ -9,6 +9,10 @@ on:
     # the upstream builds a new database every six hours
     - cron: "23 */3 * * *"
   workflow_dispatch:
+  # a change to this workflow runs it once, to see that the copy works (it is idempotent)
+  pull_request:
+    paths:
+      - .github/workflows/update-trivy-db-zot.yaml
 
 permissions:
   contents: read
