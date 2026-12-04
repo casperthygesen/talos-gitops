@@ -96,6 +96,15 @@ spec:
         # pip in workflow steps
         - matchName: pypi.org
         - matchName: files.pythonhosted.org
+        # tool downloads of mise (the Install steps of the mirror workflows) and the signature checks of its aqua backend
+        - matchName: mise.jdx.dev
+        - matchName: mise-versions.jdx.dev
+        - matchName: get.helm.sh
+        - matchName: dl.k8s.io
+        - matchName: fulcio.sigstore.dev
+        - matchName: rekor.sigstore.dev
+        - matchName: tuf-repo-cdn.sigstore.dev
+        - matchName: timestamp.sigstore.dev
       toPorts:
         - ports:
             - port: "443"
