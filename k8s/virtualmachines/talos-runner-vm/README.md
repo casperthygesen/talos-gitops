@@ -40,12 +40,12 @@ In Omni, create a cluster with the machine as its only control plane node (no wo
 
 ## Workloads in the cluster
 
-The cluster runs the ARC controller and the scale set `arc-mirror-a` (manifests in `k8s/mirror-runner-a/`, Flux config in `k8s/clusters/mirror-runner-a/`, details in
-`k8s/mirror-runner-a/README.md`). A second Flux in the guest applies them from this repository. One-time bring-up, with the cluster's kubeconfig
+The cluster runs the ARC controller and the scale set `arc-mirror-a` (everything in `k8s/clusters/mirror-runner-a/`, details in
+`k8s/clusters/mirror-runner-a/README.md`). A second Flux in the guest applies them from this repository. One-time bring-up, with the cluster's kubeconfig
 (Omni, the cluster, Download Kubeconfig) as `homelab-runner-a-kubeconfig.yaml`:
 
 1. Age key of this cluster, backed up in Git: `age-keygen -o mirror-runner-a.agekey`; its public key is in `.sops.yaml`; the backup is encrypted to the host's key
-   (`k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml`, commands in `k8s/mirror-runner-a/README.md`).
+   (`k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml`, commands in `k8s/clusters/mirror-runner-a/README.md`).
 2. Install Flux. The CLI installs only its own version (`flux --version`; the host's Flux Operator runs the version of `k8s/clusters/homelab/flux-instance.yaml`, which can differ):
    ```sh
    flux install --components=source-controller,kustomize-controller,helm-controller --kubeconfig homelab-runner-a-kubeconfig.yaml
@@ -57,7 +57,7 @@ The cluster runs the ARC controller and the scale set `arc-mirror-a` (manifests 
    ```
 4. The Flux objects of the cluster:
    ```sh
-   kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml apply -k k8s/clusters/mirror-runner-a
+   kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml apply -k k8s/clusters/mirror-runner-a   # once: gitops-bootstrap then applies the directory from Git
    ```
 5. Check: `kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml get gitrepository,kustomization -n flux-system` and
    `kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml -n arc-runners-system get pods` (the scale set listener runs); the scale set shows up under Settings,

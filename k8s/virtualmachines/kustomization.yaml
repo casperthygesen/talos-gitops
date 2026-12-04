@@ -3,6 +3,8 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - claude-vm/
-  - dns-spike/
+  # DNS and trust test VM for guests under the host's Cilium (the files stay in dns-spike/): remove the # to run it again;
+  # the script runs at the first boot of a VM, so change the VM's name in virtualmachine.yaml to run it again
+  # - dns-spike/
   - homeserver-vm/
   - talos-runner-vm/
