@@ -16,7 +16,7 @@ metadata:
     actions.github.com/scale-set-name: arc-mirror-a
     actions.github.com/scale-set-namespace: arc-runners-system
   annotations:
-    actions.github.com/values-hash: 728ec403951bed7ace3fe67cac61c796df7fc602176e5b7c337929b0824e538
+    actions.github.com/values-hash: bf50792725ba947fe390a9032ee26302061df6078c70e6b886fde6722f65e78
     actions.github.com/cleanup-manager-role-binding: arc-mirror-a-gha-rs-manager
     actions.github.com/cleanup-manager-role-name: arc-mirror-a-gha-rs-manager
     actions.github.com/cleanup-no-permission-service-account-name: arc-mirror-a-gha-rs-no-permission
@@ -60,7 +60,9 @@ spec:
       containers:
         - name: runner
           command:
-            - /home/runner/run.sh
+            - /bin/bash
+            - -c
+            - install -d -m 700 "$XDG_RUNTIME_DIR" && exec /home/runner/run.sh
           image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261202.156@sha256:a1ebe8903e752825e8b61d5e4b6584c93c53f7882a2e31b494b0fa12b0711dd6
           imagePullPolicy: IfNotPresent
           resources:
@@ -77,6 +79,8 @@ spec:
             runAsGroup: 1001
             runAsUser: 1001
           env:
+            - name: XDG_RUNTIME_DIR
+              value: /tmp/xdg-runtime
             - name: SSL_CERT_DIR
               value: /etc/zot-ca:/etc/ssl/certs
           volumeMounts:
