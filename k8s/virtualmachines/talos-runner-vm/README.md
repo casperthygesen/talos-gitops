@@ -46,9 +46,9 @@ The cluster runs the ARC controller and the scale set `arc-mirror-a` (manifests 
 
 1. Age key of this cluster, backed up in Git: `age-keygen -o mirror-runner-a.agekey`; its public key is in `.sops.yaml`; the backup is encrypted to the host's key
    (`k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml`, commands in `k8s/mirror-runner-a/README.md`).
-2. Install Flux, in the version of `k8s/clusters/homelab/flux-instance.yaml`:
+2. Install Flux. The CLI installs only its own version (`flux --version`; the host's Flux Operator runs the version of `k8s/clusters/homelab/flux-instance.yaml`, which can differ):
    ```sh
-   flux install --version=v2.9.5 --components=source-controller,kustomize-controller,helm-controller --kubeconfig homelab-runner-a-kubeconfig.yaml
+   flux install --components=source-controller,kustomize-controller,helm-controller --kubeconfig homelab-runner-a-kubeconfig.yaml
    kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml -n flux-system get pods   # three controllers Running
    ```
 3. The age key of the cluster, which decrypts `github-auth`:
