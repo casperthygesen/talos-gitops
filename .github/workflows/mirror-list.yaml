@@ -257,12 +257,11 @@ jobs:
           skopeo inspect --raw "docker://${REF}" > /dev/null
           echo "Dry run: would copy and sign \`${REF}\` to \`$(scripts/ci/mirror-dest.sh "${REF}")\`" >> "${GITHUB_STEP_SUMMARY}"
 
-      # oras: the fallback of the copy below
-      - name: Install cosign and oras
+      - name: Install cosign
         if: ${{ !inputs.dry-run }}
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          install_args: "aqua:sigstore/cosign aqua:oras-project/oras"
+          install_args: "aqua:sigstore/cosign"
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
           cache: ${{ runner.environment != 'self-hosted' }}
 
@@ -271,16 +270,7 @@ jobs:
         id: copy
         if: ${{ !inputs.dry-run }}
         run: |
-          set -o pipefail # the status of skopeo, not of tee
-          dest="$(scripts/ci/mirror-dest.sh "${REF}")"
-          if ! skopeo copy --all --preserve-digests --retry-times 3 --digestfile "${RUNNER_TEMP}/digest" "docker://${REF}" "docker://${dest}" 2>&1 | tee "${RUNNER_TEMP}/skopeo.log"; then
-            # an OCI index whose entries carry an artifactType (kyverno, jetstack) cannot be written by skopeo without rewriting it, which
-            # --preserve-digests forbids: oras copies the manifests as they are
-            grep -q 'Instructed to preserve digests' "${RUNNER_TEMP}/skopeo.log" || exit 1
-            echo "::warning::skopeo cannot copy ${REF} with its digest; copying the manifests verbatim with oras"
-            oras cp --recursive "${REF}" "${dest}"
-            echo "sha256:$(skopeo inspect --raw "docker://${REF}" | sha256sum | cut -d' ' -f1)" > "${RUNNER_TEMP}/digest"
-          fi
+          skopeo copy --all --preserve-digests --retry-times 3 --digestfile "${RUNNER_TEMP}/digest" "docker://${REF}" "docker://$(scripts/ci/mirror-dest.sh "${REF}")"
           echo "digest=$(cat "${RUNNER_TEMP}/digest")" >> "${GITHUB_OUTPUT}"
 
       - name: Check that the digest is the one upstream
