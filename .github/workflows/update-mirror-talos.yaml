@@ -1,0 +1,92 @@
+name: Update the Talos mirror entries
+
+# When talos.env (or the talosctl version in mise.toml) changes, asks `talosctl images k8s-bundle --k8s-version=<KUBERNETES_VERSION>`
+# which images Talos pulls and rewrites the "# Talos" entries of mirrored-images.yaml (scripts/ci/update-mirror-talos.py). A Renovate PR
+# (the Kubernetes version in talos.env) gets the update as a commit, as render-manifests.yaml does for the charts; any other PR must
+# already contain it. mirror-images.yaml checks the list on the new commit and dry-runs the copy.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "talos.env"
+      - "mise.toml"
+      - "mirrored-images.yaml"
+      - "scripts/ci/update-mirror-talos.py"
+      - "scripts/ci/check-mirror-lists.py"
+      - ".github/workflows/update-mirror-talos.yaml"
+
+permissions: {} # the job sets its own
+
+concurrency:
+  group: update-mirror-talos-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  update-mirror-talos:
+    # a fork's token is read-only
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    env:
+      PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
+      # Renovate PRs and manual runs get the commit; any other PR must already contain the update
+      COMMIT_UPDATE: ${{ github.event_name != 'pull_request' || github.event.pull_request.user.login == 'renovatebot-private[bot]' }}
+    permissions:
+      contents: read
+    steps:
+      # the App token, not GITHUB_TOKEN, so the commit triggers the mirror-images and validate workflows
+      - name: Get a GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          permission-contents: write # push the commit
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # the PR merge commit is the default ref; push needs the branch
+          ref: ${{ github.head_ref || github.ref_name }}
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Install talosctl
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: "talosctl"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
+
+      - name: Install PyYAML
+        run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
+
+      - name: Update the Talos entries
+        run: python scripts/ci/update-mirror-talos.py
+
+      - name: Fail on an out-of-date list
+        if: ${{ env.COMMIT_UPDATE != 'true' }}
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            git --no-pager diff mirrored-images.yaml
+            echo "::error::The Talos entries of mirrored-images.yaml are out of date. Run 'make update-mirror-talos' and commit the result."
+            exit 1
+          fi
+
+      - name: Stage the changes
+        if: ${{ env.COMMIT_UPDATE == 'true' }}
+        run: git add mirrored-images.yaml
+
+      # via the GitHub API, so the commit is signed (Verified) and authored by the Renovate app
+      - uses: qoomon/actions--create-commit@7102b1a8b3cb8716dc70dbeb6d774c375d779d2f # v1.2.5
+        if: ${{ env.COMMIT_UPDATE == 'true' }}
+        id: commit
+        with:
+          message: "chore: update the Talos entries of the mirror list"
+          skip-empty: true
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Push changes
+        if: ${{ steps.commit.outputs.commit }}
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: git push origin "HEAD:$BRANCH"
