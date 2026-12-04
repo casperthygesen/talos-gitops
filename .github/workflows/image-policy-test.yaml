@@ -20,7 +20,7 @@ concurrency:
 env:
   KYVERNO_CHART: 3.10.0 # the chart in k8s/infra/kyverno
   POLICY: k8s/infra/image-policies/imagevalidatingpolicy-casperthygesen-images.yaml
-  IMAGE: ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter@sha256:d4b7bd1ffabc06c309d0519258d594d82933ab46ab77d0a6d1366195a794e86a
+  IMAGE: ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter@sha256:2f16d85087851222603529ceda13b56084f40ff921b7f82e5f08e278049a9a9c
 
 jobs:
   test:
