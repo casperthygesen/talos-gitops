@@ -32,6 +32,11 @@ Create or replace it:
 
 Cluster recreated from the Omni cluster template: the machine stays in Omni, so only the cluster is recreated there and no new token is needed.
 
+## Looking at the guest
+
+Talos has no shell and no SSH. Its boot log is on the serial console: `kubectl -n talos-runner-vm logs -l kubevirt.io/vm=talos-runner-vm -c guest-console-log --tail=100`.
+After the machine has joined, Omni (Machines, the machine) is the supported way in.
+
 ## Things to know
 
 - **Node selection:** pinned to `kubevirt.io/schedulable` nodes. `lvm-fast` ties the disk to the node it was first scheduled on, so the VM cannot migrate.

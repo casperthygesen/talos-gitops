@@ -35,6 +35,8 @@ spec:
         memory:
           guest: 5Gi
         devices:
+          # Talos writes its boot log to the serial console: kubectl -n talos-runner-vm logs -l kubevirt.io/vm=talos-runner-vm -c guest-console-log
+          logSerialConsole: true
           disks:
             - name: rootdisk
               disk:
