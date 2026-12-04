@@ -2,7 +2,7 @@
 """Fail if an image or Helm chart that k8s/ uses is not in its mirror list.
 
   check-mirror-lists.py images   the references in the manifests under k8s/ (scripts/ci/extract_images.py) and the output of
-                                 `talosctl images k8s-bundle --k8s-version=$KUBERNETES_VERSION` (talos.env), against mirrored-images.yaml
+                                 `talosctl images k8s-bundle --k8s-version=$KUBERNETES_VERSION` (talos.env), against mirrored-images.yaml and mirrored-images-talos.yaml
   check-mirror-lists.py charts [dir]
                                  the url and ref.tag of every OCIRepository under dir (default k8s/, after `flux envsubst` has resolved
                                  the ${VAR:=default} registries), against mirrored-helmcharts.yaml
@@ -54,12 +54,12 @@ def talos_images() -> set[str]:
     return set(out.stdout.split())
 
 
-def mirrored(file: str) -> set[str]:
-    """host/repository:tag (host/repository@digest for a digest entry) of every entry in a mirror list."""
-    listed = yaml.safe_load(Path(file).read_text())
+def mirrored(files: list[str]) -> set[str]:
+    """host/repository:tag (host/repository@digest for a digest entry) of every entry in the mirror lists."""
     return {
         f"{host}/{repo}{'@' if str(tag).startswith('sha256:') else ':'}{tag}"
-        for host, data in listed.items()
+        for file in files
+        for host, data in yaml.safe_load(Path(file).read_text()).items()
         for repo, tags in data.get("images", {}).items()
         for tag in tags
     }
@@ -81,7 +81,7 @@ def summary(title: str, name: str, needed: int, missing: list[str]) -> None:
     if not path:
         return
     if missing:
-        lines = [f"## ❌ {title}", "", f"**{len(missing)} of {needed} are not in `{name}`.** Add them (one tag per line, with a `# renovate:` comment):", ""]
+        lines = [f"## ❌ {title}", "", f"**{len(missing)} of {needed} are not in `{name}`.** Add them to mirrored-images.yaml or mirrored-helmcharts.yaml (one tag per line, with a `# renovate:` comment; `make update-mirror-talos` writes mirrored-images-talos.yaml):", ""]
         lines += [f"- `{ref}`" for ref in missing]
     else:
         lines = [f"## ✅ {title}", "", f"All {needed} are in `{name}`."]
@@ -91,15 +91,16 @@ def summary(title: str, name: str, needed: int, missing: list[str]) -> None:
 
 def main() -> int:
     modes = {
-        "images": ("Images are in the mirror list", "mirrored-images.yaml", lambda: manifest_images() | talos_images()),
-        "charts": ("Helm charts are in the mirror list", "mirrored-helmcharts.yaml", lambda: manifest_charts(root)),
+        "images": ("Images are in the mirror lists", ["mirrored-images.yaml", "mirrored-images-talos.yaml"], lambda: manifest_images() | talos_images()),
+        "charts": ("Helm charts are in the mirror list", ["mirrored-helmcharts.yaml"], lambda: manifest_charts(root)),
     }
     if len(sys.argv) not in (2, 3) or sys.argv[1] not in modes:
         sys.exit(__doc__)
     root = sys.argv[2] if len(sys.argv) == 3 else "k8s"
-    title, name, collect = modes[sys.argv[1]]
+    title, files, collect = modes[sys.argv[1]]
+    name = " and ".join(files)
     wanted = {key(r) for r in collect() if not r.startswith(OWN)}
-    missing = sorted(wanted - mirrored(name))
+    missing = sorted(wanted - mirrored(files))
     for ref in missing:
         print(f"::error::not in {name}: {ref}")
     print(f"{name}: {len(wanted)} needed, {len(missing)} missing")

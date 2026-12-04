@@ -1,6 +1,6 @@
 name: Mirror upstream images
 
-# Copies the images in mirrored-images.yaml to ghcr.io/<owner>/mirror/<registry>/<path> with the same digests and signs each copy with
+# Copies the images in mirrored-images.yaml and mirrored-images-talos.yaml to ghcr.io/<owner>/mirror/<registry>/<path> with the same digests and signs each copy with
 # the cosign key. A pull request only shows what would be copied (--dry-run). Every run first fails if an image in k8s/ or one that
 # Talos pulls is not in the list. mirror-helmcharts.yaml does the same for the charts, cleanup-mirror.yaml removes old versions.
 on:
@@ -53,6 +53,7 @@ jobs:
           files_yaml: |
             check:
               - mirrored-images.yaml
+              - mirrored-images-talos.yaml
               - talos.env
               - mise.toml
               - scripts/ci/check-mirror-lists.py
@@ -61,6 +62,7 @@ jobs:
               - .github/workflows/mirror-list.yaml
             sync:
               - mirrored-images.yaml
+              - mirrored-images-talos.yaml
             workflow:
               - .github/workflows/mirror-images.yaml
               - .github/workflows/mirror-list.yaml
@@ -117,7 +119,7 @@ jobs:
           cache: ${{ runner.environment != 'self-hosted' }}
       - name: Install PyYAML
         run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
-      - name: Check that every image is in mirrored-images.yaml
+      - name: Check that every image is in the mirror lists
         run: python scripts/ci/check-mirror-lists.py images
 
   mirror:
@@ -129,7 +131,7 @@ jobs:
       pull-requests: write # the scan comment
     uses: ./.github/workflows/mirror-list.yaml
     with:
-      list: mirrored-images.yaml
+      list: mirrored-images.yaml mirrored-images-talos.yaml
       title: Mirror upstream images
       dry-run: ${{ github.event_name == 'pull_request' }}
       force: ${{ inputs.force || false }}

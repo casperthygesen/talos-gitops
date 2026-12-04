@@ -43,7 +43,7 @@ render-manifests:
 	  (cd "$$d" && $(PROJECT_ROOT)/scripts/ci/render-manifests.sh); \
 	done
 
-# Rewrites the "# Talos" entries of mirrored-images.yaml for KUBERNETES_VERSION in talos.env (needs talosctl and PyYAML)
+# Writes mirrored-images-talos.yaml for KUBERNETES_VERSION in talos.env (needs talosctl and PyYAML)
 update-mirror-talos:
 	python3 scripts/ci/update-mirror-talos.py
 
