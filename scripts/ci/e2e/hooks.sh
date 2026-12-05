@@ -83,6 +83,6 @@ resolve_zot_in_coredns() {
 registry_run_args() { echo "--network host"; }
 registry_addr() { echo "${POD_IP}"; }
 registry_image() {
-  skopeo copy "docker://${ZOT}/docker.io/library/registry:3.1.2" "docker-daemon:registry:3.1.2" >&2
+  skopeo copy "docker://${ZOT}/mirror.gcr.io/library/registry:3.1.2" "docker-daemon:registry:3.1.2" >&2
   echo "registry:3.1.2"
 }
