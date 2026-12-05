@@ -485,14 +485,13 @@ processor_resources:
 
             # zot's own search API: the repository count and the total size are not in its Prometheus metrics (S3 storage)
             zot:
-              request_map: 'root = ""'
+              request_map: 'root.query = "{ GlobalSearch(query: \"\", requestedPage: {limit: 1000, offset: 0}) { Page { TotalCount } Repos { Size } } }"'
               processors:
                 - http:
                     url: https://zot.registry-system.svc:5000/v2/_zot/ext/search
                     verb: POST
                     headers:
                       Content-Type: application/json
-                    payload: '{"query":"{ GlobalSearch(query: \"\", requestedPage: {limit: 1000, offset: 0}) { Page { TotalCount } Repos { Size } } }"}'
                     timeout: 15s
                     tls:
                       enabled: true
