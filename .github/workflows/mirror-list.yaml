@@ -165,7 +165,6 @@ jobs:
     env:
       REF: ${{ startsWith(matrix.tag, 'sha256:') && format('{0}@{1}', matrix.repo, matrix.tag) || format('{0}:{1}', matrix.repo, matrix.tag) }}
       OLD_REFS: ${{ inputs.old-refs }}
-      PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
       TRIVY_SKIP_VERSION_CHECK: true
       TRIVY_DISABLE_TELEMETRY: true
       # as in the trivy-operator scans (k8s/infra/trivy-system/trivy-operator/helm-release.yaml): the severity comes from Red Hat first, then the
@@ -189,11 +188,6 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-
-      # the runner image has python3-yaml (and no pip)
-      - name: Install PyYAML
-        if: runner.environment != 'self-hosted'
-        run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
 
       - name: Install cosign
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
@@ -327,6 +321,7 @@ jobs:
 
       # The manifests pin every image as tag@digest and nodes pull by that digest; a copy of another digest is never found, and containerd goes
       # to upstream instead. So the entry must resolve to the digest that the manifests pin.
+      # the scripts of the next two steps need PyYAML, which the arc-mirror runner image has (python3-yaml)
       - name: Check the digest
         env:
           DIGEST: ${{ steps.up.outputs.digest }}
