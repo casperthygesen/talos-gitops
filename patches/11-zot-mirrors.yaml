@@ -1,4 +1,5 @@
 ---
+# skipFallback: a node never pulls from upstream; an image that zot lacks fails to pull.
 # https://docs.siderolabs.com/talos/v1.13/reference/configuration/cri/registrymirrorconfig
 apiVersion: v1alpha1
 kind: RegistryMirrorConfig
@@ -6,6 +7,7 @@ name: docker.io
 endpoints:
   - url: https://192.168.1.240:5000/v2/docker.io
     overridePath: true
+skipFallback: true
 ---
 apiVersion: v1alpha1
 kind: RegistryMirrorConfig
@@ -13,6 +15,7 @@ name: mirror.gcr.io
 endpoints:
   - url: https://192.168.1.240:5000/v2/mirror.gcr.io
     overridePath: true
+skipFallback: true
 ---
 apiVersion: v1alpha1
 kind: RegistryMirrorConfig
@@ -20,6 +23,7 @@ name: ghcr.io
 endpoints:
   - url: https://192.168.1.240:5000/v2/ghcr.io
     overridePath: true
+skipFallback: true
 ---
 apiVersion: v1alpha1
 kind: RegistryMirrorConfig
@@ -27,6 +31,7 @@ name: gcr.io
 endpoints:
   - url: https://192.168.1.240:5000/v2/gcr.io
     overridePath: true
+skipFallback: true
 ---
 apiVersion: v1alpha1
 kind: RegistryMirrorConfig
@@ -34,6 +39,7 @@ name: registry.k8s.io
 endpoints:
   - url: https://192.168.1.240:5000/v2/registry.k8s.io
     overridePath: true
+skipFallback: true
 ---
 apiVersion: v1alpha1
 kind: RegistryMirrorConfig
@@ -41,6 +47,7 @@ name: quay.io
 endpoints:
   - url: https://192.168.1.240:5000/v2/quay.io
     overridePath: true
+skipFallback: true
 ---
 apiVersion: v1alpha1
 kind: RegistryMirrorConfig
@@ -48,6 +55,7 @@ name: us-docker.pkg.dev
 endpoints:
   - url: https://192.168.1.240:5000/v2/us-docker.pkg.dev
     overridePath: true
+skipFallback: true
 ---
 # ca: public certificate of portableinfo-root-ca (issues zot's certificate), valid until 2036-11-07
 apiVersion: v1alpha1

@@ -188,13 +188,12 @@ admitted unchanged.
 
 ### Node-level image verification
 
-`patches/24-image-verification.yaml` is a Talos `ImageVerificationConfig`: the node verifies the cosign signature of an image before it pulls it, whatever the pull path (Spegel, zot or upstream). It is generated from `mirror-verify.yaml` (`make image-verification`; CI fails when it is out of date), so the identities the mirror workflow checks are the ones the nodes enforce.
+Nodes pull only from zot (`skipFallback` in `patches/11-zot-mirrors.yaml`), and `patches/24-image-verification.yaml` makes Talos verify the cosign signature of every pulled image against `cosign.pub` before it uses it. One rule per mirrored registry; an image from another registry is pulled unverified.
 
-- Rules are first-match by repository. Keyless rules carry the issuer and a subject regexp; unsigned upstreams (`unsigned: true`) are `skip`. An image no rule matches is pulled unverified.
-- Not covered: images whose rule uses a key (cert-manager) or has `enforce: false`, and every image without a rule, including our own `ghcr.io/casperthygesen/*` images (Kyverno checks those at admission).
-- Keyless verification needs the Sigstore TUF repository; the nodes have unrestricted egress and no host firewall.
+- The signature checked is the mirror workflows': a copy only exists in zot after the digest pin, the upstream signature check and the scan passed (`docs/registry-mirrors.md`).
+- Keep the key in the patch in step with `cosign.pub`.
 - Apply as an Omni patch on one machine first and check that its pulls and pods still start, then cluster-wide. Remove the patch to go back. A failing rule rejects the pull.
-- Not tested on a node: glob and regexp semantics of the rules, and the interaction with the Spegel and zot mirrors.
+- Not tested on a node: whether Talos accepts the bare public key in `certificate` (its docs describe a PEM certificate), whether it finds the `.sig` tags in zot, and how it works with Spegel. If the key is refused, the fix is a self-signed certificate made from the private key.
 
 ### Vulnerability data flow
 
