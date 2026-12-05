@@ -352,7 +352,7 @@ function usageBlock(s, now) {
 }
 
 // The chips of the strip: one per panel that has a verdict, worst first.
-function stripChips(d, hardwareWarning, environmentWarning) {
+function stripChips(d, hardwareWarning, environmentWarning, powerWarning) {
   const chips = [];
   const add = (state, text, panel) => chips.push({ state, text, href: panel });
   if (d.alerts) {
@@ -361,6 +361,7 @@ function stripChips(d, hardwareWarning, environmentWarning) {
   }
   if (hardwareWarning) add(hardwareWarning.state, hardwareWarning.text, "p-node-temperatures");
   if (environmentWarning) add(environmentWarning.state, environmentWarning.text, "p-environment");
+  if (powerWarning) add(powerWarning.state, powerWarning.text, "p-rack-power");
   if (d.flux_ks || d.flux_hr) {
     const t = fluxTotals(d);
     if (t.failed) add("bad", `Flux: ${t.failed} failed`, "p-flux-reconciliation");
@@ -654,6 +655,40 @@ const EnvironmentPanel = (d, rows, warning) => {
             </tr>`)}
         </tbody>
       </table>` : Muted("No readings from the room and rack sensors.")}
+  `);
+};
+
+// The rack's mains plug (shelly-mqtt "plug-1"): the whole rack runs through it. Only a switched-off output (the rack has no power) or a mains
+// voltage outside 230 V +-10 % raises a warning; the voltage is otherwise not shown.
+const MAINS = { low: 207, high: 253 };
+const powerText = (value) => `${Math.round(value)} W`;
+const energyText = (value) => `${Number(value.toFixed(value < 10 ? 2 : 1))} kWh`;
+function powerStats(d) {
+  if (!d.power_stats) return null;
+  return Object.fromEntries(d.power_stats.map((s) => [s.stat, s.value]));
+}
+function powerWarnings(s) {
+  if (s.output === 0) return { state: "bad", text: "Rack plug is off" };
+  if (Number.isFinite(s.voltage) && (s.voltage < MAINS.low || s.voltage > MAINS.high)) return { state: "warn", text: `Mains at ${Math.round(s.voltage)} V` };
+  return null;
+}
+
+const PowerPanel = (d, stats, warning) => {
+  const title = "Rack power";
+  if (!stats) return Unavailable({ title, source: "Prometheus · Shelly plug metrics", d });
+  const win = d.hardware_window || hardwareWindow();
+  const [duration, step] = TEMPERATURE_RANGES[win] || TEMPERATURE_RANGES["24h"];
+  const cell = (value, className) => Number.isFinite(value)
+    ? html`<td class=${className}>${powerText(value)}</td>`
+    : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`;
+  return Panel({ title, state: warning?.state ?? "ok", text: warning?.text, d }, html`
+    ${d.power_trend?.length ? Trend({ title: "Power draw", data: d.power_trend, labels: [["power", "Rack"]], end: d.generated_at, duration, step, unit: "W", window: win }) : nothing}
+    ${Number.isFinite(stats.current) ? html`
+      <table class="hardware-table" aria-label="Rack power draw">
+        <thead><tr><th scope="col"></th><th scope="col" class="hardware-now">Now</th><th scope="col">Average</th><th scope="col">Peak</th><th scope="col">Energy</th></tr></thead>
+        <tbody><tr><th scope="row">Last ${win}</th>${cell(stats.current, "hardware-now")}${cell(stats.avg, "hardware-history")}${cell(stats.peak, "hardware-history")}
+          ${Number.isFinite(stats.energy_kwh) ? html`<td class="hardware-history">${energyText(stats.energy_kwh)}</td>` : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`}</tr></tbody>
+      </table>` : Muted("No readings from the rack plug.")}
   `);
 };
 
@@ -997,8 +1032,8 @@ const JobsPanel = (d) => {
 const Chip = ({ state, text, href }) =>
   href ? html`<a class=${"pill " + state} href=${"#" + href}>${text}</a>` : html`<span class=${"pill " + state}>${text}</span>`;
 
-const Strip = (d, hardwareWarning, environmentWarning) => {
-  const shown = stripChips(d, hardwareWarning, environmentWarning).filter((c) => c.state !== "ok");
+const Strip = (d, hardwareWarning, environmentWarning, powerWarning) => {
+  const shown = stripChips(d, hardwareWarning, environmentWarning, powerWarning).filter((c) => c.state !== "ok");
   // Healthy chips stay hidden; "All healthy" only keeps the strip from being empty when nothing needs a look.
   return html`<nav class="strip" aria-label="Overall status, each item jumps to its panel">${shown.length ? shown.map(Chip) : Chip({ state: "ok", text: "All healthy" })}</nav>`;
 };
@@ -1122,6 +1157,8 @@ class CockpitApp extends LitElement {
     const hardwareWarning = hardwareWarnings(hardware, d?.hardware_window || "24h");
     const environment = d ? ambientRows(d) : [];
     const environmentWarning = environmentWarnings(environment, d?.hardware_window || "24h");
+    const power = d ? powerStats(d) : null;
+    const powerWarning = power ? powerWarnings(power) : null;
     // One history window for both temperature panels: its buttons sit at the top of the first of them that has data.
     const toggle = d ? WindowToggle(d, this.pendingHardwareWindow, (v) => this.setHardwareWindow(v)) : null;
     const failedSources = Object.keys(d?.meta?.workflow?.failed || {});
@@ -1140,7 +1177,7 @@ class CockpitApp extends LitElement {
         <div class="hdr-r">${updated}<button type="button" id="refresh" @click=${this.load}>Refresh</button></div>
       </header>
       <div id="banner" class="banner bad" role="alert" ?hidden=${!banner}>${banner}</div>
-      ${d ? html`${Strip(d, hardwareWarning, environmentWarning)}
+      ${d ? html`${Strip(d, hardwareWarning, environmentWarning, powerWarning)}
         ${Section({ id: "home", title: "Homelab" }, [
           [SharePanel(d)],
           [VersionsPanel(d), UsagePanel(d)],
@@ -1152,7 +1189,7 @@ class CockpitApp extends LitElement {
           [TrivyPanel(d), RegistryPanel(d)],
         ])}
         ${Section({ id: "hardware", title: "Cluster hardware", layout: "cols hardware-band", action: toggle }, [
-          [ComputePanel(d), EnvironmentPanel(d, environment, environmentWarning)],
+          [ComputePanel(d), EnvironmentPanel(d, environment, environmentWarning), PowerPanel(d, power, powerWarning)],
           [NodesPanel(d)],
           [HardwarePanel(d, hardware, hardwareWarning)],
         ])}
