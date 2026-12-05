@@ -90,11 +90,18 @@ processor_resources:
             skip_cert_verify: true
       - mapping: |
           let res = this.data.ImageList.Results.filter(r -> !r.Tag.or("").re_match("^sha256-[0-9a-f]{64}\\.[a-z0-9]+$") && !r.RepoName.re_match("^(buildcache|pr)/|trivy-db|trivy-java-db|vex-cache") && r.RepoName.split("/").index(0).contains("."))
+          meta untrusted = $res.filter(r -> !r.SignatureInfo.or([]).any(s -> s.IsTrusted == true)).map_each(r -> r.RepoName + ":" + r.Tag.or("")).sort().join(" ")
           root = $res.map_each(r -> r.RepoName.split("/").index(0)).unique().map_each(g -> {
             "registry": g,
             "checked": $res.filter(r -> r.RepoName.split("/").index(0) == g).length(),
             "untrusted": $res.filter(r -> r.RepoName.split("/").index(0) == g && !r.SignatureInfo.or([]).any(s -> s.IsTrusted == true)).length()
           })
+      - switch:
+          - check: 'metadata("untrusted") != ""'
+            processors:
+              - log:
+                  level: WARN
+                  message: 'untrusted images: ${! metadata("untrusted") }'
       - metric:
           type: gauge
           name: zot_signature_check_timestamp_seconds

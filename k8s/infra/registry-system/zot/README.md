@@ -54,6 +54,7 @@ The mirror workflows sign every copy with the key in `cosign.pub`. zot's `trust`
 search API reports the result per image. It reports only: zot rejects no push or pull for a missing or bad signature. The alerts are
 `ZotUntrustedImages` and `ZotSignatureCheckStale` (`k8s/apps/claude-system/registry/prometheusrule.yaml`), fed by the signature check in
 the claude-registry pod, which counts per registry the mirrored images with no signature that verifies.
+It also logs their names as `untrusted images: ...` (`kubectl logs -n claude-system deploy/claude-registry -c connect`).
 
 The images that are not trusted, from a pod in the cluster:
 
