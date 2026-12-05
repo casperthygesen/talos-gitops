@@ -3,7 +3,7 @@
 SHELL = /usr/bin/env bash
 
 # Define phony targets to avoid file conflicts
-.PHONY: render-manifests-incremental render-manifests update-mirror-talos image-verification render-manifests-zot zot-up zot-down kind-up kind-verify kind-down
+.PHONY: render-manifests-incremental render-manifests update-mirror-talos render-manifests-zot zot-up zot-down kind-up kind-verify kind-down
 
 PROJECT_ROOT := $(shell git rev-parse --show-toplevel)
 export CONTEXT=$(BUILD_CONTEXT)
@@ -46,10 +46,6 @@ render-manifests:
 # Writes mirrored-images-talos.yaml for KUBERNETES_VERSION in talos.env (needs talosctl and PyYAML)
 update-mirror-talos:
 	python3 scripts/ci/update-mirror-talos.py
-
-# Writes patches/24-image-verification.yaml (the Talos ImageVerificationConfig) from mirror-verify.yaml (needs PyYAML)
-image-verification:
-	python3 scripts/ci/gen_image_verification.py
 
 # A local zot with the cluster's pull-through caches (scripts/zot/compose.yaml), to render the way an in-cluster runner does
 # (docs/registry-mirrors.md). The first render fills the cache from upstream, later ones read it.

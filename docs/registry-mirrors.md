@@ -1,6 +1,6 @@
 # Registry mirrors (nodes and Flux charts)
 
-Image pulls on a node go containerd, then Spegel, then zot. zot has no connection to the internet: the mirror workflows fill it, and containerd falls back to the upstream registry only when zot fails.
+Image pulls on a node go containerd, then Spegel, then zot. zot has no connection to the internet: the mirror workflows fill it, and nodes never pull from upstream (`skipFallback` in `patches/11-zot-mirrors.yaml`): an image that zot lacks fails to pull. Talos verifies the cosign signature of every pulled image (`patches/24-image-verification.yaml`).
 
 ```mermaid
 flowchart TB
@@ -13,14 +13,13 @@ flowchart TB
     containerd -->|"2 · miss: https, CA pinned"| zot["zot<br/>192.168.1.240:5000<br/>keeps a copy of every image"]
     upstream["Upstream registries<br/>ghcr.io · quay.io · docker.io · …"] -->|"source"| mirror["Mirror workflows<br/>scan, copy, sign"]
     mirror -->|"copy"| zot
-    containerd -.->|"fallback: only if zot fails"| upstream
     trivy["Trivy scan jobs"] -->|"scans"| zot
 ```
 
 After a Talos registry patch, and until the Spegel pods restart, containerd skips Spegel and goes to zot directly.
 
 - containerd reads `/etc/cri/conf.d/hosts/<registry>/hosts.toml`. Talos writes these files from `patches/11-zot-mirrors.yaml`: seven registries, each pointing at its zot cache over https, with the root CA pinned. Spegel's init container (`k8s/infra/registry-system/spegel/`) saves them once to `_backup` and rewrites each file as Spegel first, then the saved hosts.
-- Spegel answers from the other nodes. A miss goes to zot (`192.168.1.240:5000`), which serves what the mirror workflows copied into it and answers 404 for anything else. containerd goes to upstream by itself when zot fails, which includes that 404.
+- Spegel answers from the other nodes. A miss goes to zot (`192.168.1.240:5000`), which serves what the mirror workflows copied into it and answers 404 for anything else. There is no fallback to upstream, so the pull fails.
 - Docker Hub images are written as `mirror.gcr.io/<path>`. The Polaris check `imageRegistry` fails CI for an image without a registry host or with `docker.io`.
 - zot's certificate comes from `certificate-cluster-issuer` and lists `192.168.1.240`. The CA in the patch is the public part of `portableinfo-root-ca` (valid until 2036-11-07). If the CA is re-issued, update the patch.
 
@@ -36,7 +35,7 @@ Talos rewrites the seven files on every change of its registry or CRI config (al
 
 - zot: `zot_repo_downloads_total` rises for a `ghcr.io/...` repository that only kubelet pulls, for example `ghcr.io/casperthygesen/talos-gitops/vex-cache`.
 - Spegel: `spegel_mirror_requests_total` rises for the same registry. Without Spegel in the chain only the zot counter moves.
-- A pull that skips zot still works (the image comes from upstream), so a broken chain is silent. So does a pull of an image that is missing in zot.
+- A pull of an image that is missing in zot fails (`ErrImagePull`); nothing is fetched from upstream.
 - Spegel's mirror is a NodePort, so a pull can be counted on any Spegel pod: compare the sum over the pods.
 
 ### Testing a miss on every node
