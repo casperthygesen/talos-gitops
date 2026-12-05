@@ -12,23 +12,23 @@ dir=/etc/containerd/certs.d # config_path in scripts/kind.yaml
 docker cp "${ca}" "${node}:${dir}/zot-ca.crt" 2>/dev/null || { docker exec "${node}" mkdir -p "${dir}"; docker cp "${ca}" "${node}:${dir}/zot-ca.crt"; }
 
 # registry host and zot cache repository, the same mapping as patches/11-zot-mirrors.yaml
-while read -r host cache; do
+while read -r host; do
   docker exec -i "${node}" sh -c "mkdir -p ${dir}/${host} && cat > ${dir}/${host}/hosts.toml" <<TOML
 server = "https://${zot}"
 
-[host."https://${zot}/v2/${cache}"]
+[host."https://${zot}/v2/${host}"]
   capabilities = ["pull", "resolve"]
   override_path = true
   ca = "${dir}/zot-ca.crt"
 TOML
 done <<'MIRRORS'
-docker.io docker-hub-cache
-mirror.gcr.io docker-hub-cache
-ghcr.io ghcr-cache
-gcr.io gcr-cache
-registry.k8s.io k8s-cache
-quay.io quay-cache
-us-docker.pkg.dev google-ar-cache
+docker.io
+mirror.gcr.io
+ghcr.io
+gcr.io
+registry.k8s.io
+quay.io
+us-docker.pkg.dev
 MIRRORS
 
 echo "containerd in ${node} pulls through ${zot} only"

@@ -33,7 +33,7 @@ Talos rewrites the seven files on every change of its registry or CRI config (al
 
 ## Checking that pulls take the whole path
 
-- zot: `zot_repo_downloads_total` rises for a `ghcr-cache/...` repository that only kubelet pulls, for example `ghcr-cache/casperthygesen/talos-gitops/vex-cache`.
+- zot: `zot_repo_downloads_total` rises for a `ghcr.io/...` repository that only kubelet pulls, for example `ghcr.io/casperthygesen/talos-gitops/vex-cache`.
 - Spegel: `spegel_mirror_requests_total` rises for the same registry. Without Spegel in the chain only the zot counter moves.
 - A pull that skips zot still works (the image comes from upstream), so a broken chain is silent.
 - Spegel's mirror is a NodePort, so a pull can be counted on any Spegel pod: compare the sum over the pods.
@@ -71,7 +71,7 @@ A node whose `hosts.toml` lost Spegel or zot is not detected: use "Checking each
 `k8s/infra/registry-system/zot/zot.json`:
 
 - One sync entry per registry, each `onDemand` with `tlsVerify`. Docker Hub, gcr, quay, k8s and google-ar use `maxRetries: 1` and `retryDelay: 5s`, so an unreachable upstream fails in seconds and zot serves its copy. The `ghcr.io` entries use `maxRetries: 5` and `disableHTTP2`.
-- Repositories are the cache name plus the image path (`ghcr-cache/casperthygesen/talos-gitops/vex-cache`). `docker-hub-cache` serves both `docker.io` and `mirror.gcr.io`. `ghcr-cache` reaches private `casperthygesen` packages with `creds.json`.
+- Repositories are the registry host plus the image path (`ghcr.io/casperthygesen/talos-gitops/vex-cache`); `docker.io` and `mirror.gcr.io` are separate. `ghcr.io` reaches private `casperthygesen` packages with `creds.json`.
 - The only polled sync is for the Trivy databases (`trivy-db:2`, `trivy-java-db:1`, every hour). An on-demand `ghcr-private` entry for `casperthygesen/**` stays next to its retention policy; delete both when no such repository is left.
 - Retention keeps the newest tag of every cache repository and, with `keepUntagged`, the newest and most recently pulled untagged manifest, so digest-pinned images stay available without internet. The caches and the catch-all policy also keep anything pulled or pushed within 168 hours; `pr/**` and `buildcache/**` keep 72.
 - The images are in Garage (`k8s/infra/registry-system/zot/README.md`). The zot volume (20Gi, `lvm-fast`) only holds the root directory and the sync staging area. A PVC's storage class cannot change in place: recreate the StatefulSet and the PVC, and the cache refills on demand.
@@ -87,7 +87,7 @@ A node whose `hosts.toml` lost Spegel or zot is not detected: use "Checking each
 
 ## OCIRepositories (Flux charts)
 
-source-controller has no containerd, so it cannot fall back to upstream like the nodes. Every OCIRepository reads its chart through zot's caches (`ghcr-cache`, `quay-cache`, `k8s-cache`, the names of `patches/11-zot-mirrors.yaml`):
+source-controller has no containerd, so it cannot fall back to upstream like the nodes. Every OCIRepository reads its chart through zot, under the registry host names of `patches/11-zot-mirrors.yaml`:
 
 ```yaml
 url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/traefik/helm/traefik   # ZOT_MIRROR_QUAY for quay.io, ZOT_MIRROR_K8S for registry.k8s.io
@@ -97,7 +97,7 @@ The variable defaults to the upstream registry, so CI, Renovate and `render-mani
 
 - **Variables:** `k8s/clusters/homelab/cluster-vars.env`, turned into the ConfigMap `cluster-vars`. One patch makes every Flux Kustomization substitute from it, so a new OCIRepository needs no wiring. A new upstream registry needs its own variable there and an alias in `renovate.json5`.
 - **Without zot:** zot, Cilium and cert-manager come from OCIRepositories too, so a cluster rebuilt from empty cannot pull them from a zot that does not exist yet. Comment the variables out in `cluster-vars.env` for the first sync (also `TRUST_INJECT`, the Kyverno trust bundle switch), wait until `gitops-infra-registry-system` is Ready, then restore them. The same gets you past a zot that cannot start. The controllers' egress policy keeps ghcr.io and quay.io for this. On a running cluster a zot outage only holds back new chart versions, because source-controller keeps what it fetched.
-- **Mirrored charts:** polaris, metrics-server, Redpanda `connect` and the JuiceFS CSI driver have no upstream OCI chart. `.github/workflows/helm-chart-sync.yaml` (configs in `scripts/ci/helm/`) copies them to `ghcr.io/casperthygesen/talos-gitops/charts`, and they are read from there through `ghcr-cache`. A new version appears in Git only after the sync pushed it.
+- **Mirrored charts:** polaris, metrics-server, Redpanda `connect` and the JuiceFS CSI driver have no upstream OCI chart. `.github/workflows/helm-chart-sync.yaml` (configs in `scripts/ci/helm/`) copies them to `ghcr.io/casperthygesen/talos-gitops/charts`, and they are read from there through zot's `ghcr.io`. A new version appears in Git only after the sync pushed it.
 - **TLS:** the FluxInstance patch in `k8s/clusters/homelab/flux-instance.yaml` mounts the trust-manager ConfigMap `portableinfo-ca-bundle` into source-controller (`SSL_CERT_DIR`) as an optional volume, so it starts before trust-manager exists. It is the one place that bypasses the Kyverno injection (`docs/security.md`, "Trust bundle injection").
 - **Network policy:** `flux-system-egress-zot` (`k8s/infra/flux-system/`) and the `zot` policy in `k8s/infra/registry-system/networkpolicy.yaml`.
 - **Renovate:** `registryAliases` maps each literal default (`${ZOT_MIRROR_GHCR:=ghcr.io}`) to its registry, so versions are looked up upstream.
