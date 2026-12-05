@@ -67,8 +67,6 @@ runs:
     - name: Scan
       id: scan
       continue-on-error: true
-      # the DB download and the scan; a hung or dead scan fails the step (outcome failure) instead of holding the job until its timeout
-      timeout-minutes: 15
       uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
       with:
         version: ${{ inputs.version }}
@@ -80,6 +78,8 @@ runs:
         output: ${{ inputs.output }}
         scanners: vuln
         severity: ${{ inputs.severity }}
+        # Trivy stops the whole scan, DB download included, at this deadline (its default is 5m); the step is continue-on-error, so a timeout is outcome failure
+        timeout: 10m
         trivyignores: ${{ inputs.trivyignores }}
         ignore-policy: ${{ inputs.ignore-policy }}
         ignore-unfixed: false
