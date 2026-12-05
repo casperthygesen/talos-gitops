@@ -65,24 +65,6 @@
           ]
         },
         {
-          "repositories": ["ghcr-cache/**"],
-          "deleteReferrers": true,
-          "deleteUntagged": true,
-          "keepUntagged": {
-            "mostRecentlyPushedCount": 1,
-            "mostRecentlyPulledCount": 1,
-            "pulledWithin": "168h",
-            "pushedWithin": "168h"
-          },
-          "keepTags": [
-            {
-              "pulledWithin": "168h",
-              "pushedWithin": "168h",
-              "mostRecentlyPushedCount": 1
-            }
-          ]
-        },
-        {
           "repositories": ["ghcr.io/**"],
           "deleteReferrers": true,
           "deleteUntagged": true,
@@ -166,22 +148,6 @@
       "downloadDir": "/var/lib/registry/sync",
       "registries": [
         {
-          "urls": [
-            "https://mirror.gcr.io/library",
-            "https://docker.io/library"
-          ],
-          "content": [
-            {
-              "prefix": "**",
-              "destination": "/docker-hub-cache"
-            }
-          ],
-          "onDemand": true,
-          "tlsVerify": true,
-          "maxRetries": 1,
-          "retryDelay": "5s"
-        },
-        {
           "urls": ["https://ghcr.io"],
           "content": [
             {
@@ -194,93 +160,6 @@
           "maxRetries": 5,
           "retryDelay": "5s",
           "disableHTTP2": true
-        },
-        {
-          "urls": ["https://ghcr.io"],
-          "content": [
-            {
-              "prefix": "**",
-              "destination": "/ghcr-cache"
-            }
-          ],
-          "onDemand": true,
-          "tlsVerify": true,
-          "maxRetries": 5,
-          "retryDelay": "5s",
-          "disableHTTP2": true
-        },
-        {
-          "urls": ["https://ghcr.io"],
-          "content": [
-            {
-              "prefix": "/aquasecurity/trivy-db",
-              "destination": "/ghcr-cache",
-              "tags": { "regex": "^2$" }
-            },
-            {
-              "prefix": "/aquasecurity/trivy-java-db",
-              "destination": "/ghcr-cache",
-              "tags": { "regex": "^1$" }
-            }
-          ],
-          "onDemand": false,
-          "pollInterval": "1h",
-          "tlsVerify": true,
-          "maxRetries": 5,
-          "retryDelay": "1m",
-          "disableHTTP2": true
-        },
-        {
-          "urls": ["https://gcr.io"],
-          "content": [
-            {
-              "prefix": "**",
-              "destination": "/gcr-cache"
-            }
-          ],
-          "onDemand": true,
-          "tlsVerify": true,
-          "maxRetries": 1,
-          "retryDelay": "5s"
-        },
-        {
-          "urls": ["https://quay.io"],
-          "content": [
-            {
-              "prefix": "**",
-              "destination": "/quay-cache"
-            }
-          ],
-          "onDemand": true,
-          "tlsVerify": true,
-          "maxRetries": 1,
-          "retryDelay": "5s"
-        },
-        {
-          "urls": ["https://registry.k8s.io"],
-          "content": [
-            {
-              "prefix": "**",
-              "destination": "/k8s-cache"
-            }
-          ],
-          "onDemand": true,
-          "tlsVerify": true,
-          "maxRetries": 1,
-          "retryDelay": "5s"
-        },
-        {
-          "urls": ["https://us-docker.pkg.dev"],
-          "content": [
-            {
-              "prefix": "**",
-              "destination": "/google-ar-cache"
-            }
-          ],
-          "onDemand": true,
-          "tlsVerify": true,
-          "maxRetries": 1,
-          "retryDelay": "5s"
         },
         {
           "urls": ["https://docker.io/library"],
