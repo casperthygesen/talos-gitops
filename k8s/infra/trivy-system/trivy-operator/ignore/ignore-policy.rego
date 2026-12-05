@@ -1,5 +1,5 @@
 # Rego ignore policy, applied by trivy to every finding: the trivy-operator scans (ignore-policy in the trivy
-# config of helm-release.yaml) and the image scans in .github/workflows/images.yaml.
+# config of helm-release.yaml) and the image scans in .github/workflows/scan-and-vex-cache.yaml.
 # Rules that rest on the cluster setup only ignore LOW and MEDIUM; HIGH and CRITICAL stay visible.
 # Not-applicable CVEs go in trivyignore.yaml, not here.
 # https://trivy.dev/docs/latest/configuration/filtering/#by-rego

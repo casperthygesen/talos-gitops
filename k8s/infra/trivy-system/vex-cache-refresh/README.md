@@ -7,7 +7,7 @@ ignore file or ignore policy. The CronJob runs every 10 minutes in `trivy-system
 
 ```mermaid
 flowchart LR
-    change["Merge to main:<br/>vex/, trivyignore.yaml<br/>or ignore-policy.rego"] --> ci["images.yaml publishes<br/>the vex-cache artifact"]
+    change["Merge to main:<br/>vex/, trivyignore.yaml<br/>or ignore-policy.rego"] --> ci["scan-and-vex-cache.yaml publishes<br/>the vex-cache artifact"]
     change --> flux["Flux applies the ConfigMaps<br/>trivy-ignorefile, trivy-ignorepolicy"]
     ci --> job["CronJob vex-cache-refresh<br/>(every 10 min)"]
     flux -.->|"guard: live hashes"| job
@@ -61,4 +61,4 @@ upstream VEX Hub are not matched by image name, so a Hub-only update does not tr
 
 - `kubectl -n trivy-system get cronjob,jobs`, then `kubectl -n trivy-system logs job/<name>` says why the last run deleted or waited.
 - `kubectl -n trivy-system get configmap vex-cache-state -o jsonpath='{.data.built-at}'` is the last artifact handled.
-- A new artifact by hand: run the `Scan images and build the VEX cache` workflow (`images.yaml`, `workflow_dispatch`); a rebuild also follows a change to `vex/`, `trivyignore.yaml` or `ignore-policy.rego` on `main`.
+- A new artifact by hand: run the `Scan cluster images and publish the VEX cache` workflow (`scan-and-vex-cache.yaml`, `workflow_dispatch`); a rebuild also follows a change to `vex/`, `trivyignore.yaml` or `ignore-policy.rego` on `main`.

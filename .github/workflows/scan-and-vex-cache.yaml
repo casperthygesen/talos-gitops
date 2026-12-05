@@ -1,4 +1,4 @@
-name: Scan images and build the VEX cache
+name: Scan cluster images and publish the VEX cache
 
 on:
   pull_request:
@@ -15,7 +15,7 @@ on:
       - scripts/ci/vex-*
       - scripts/ci/scan-*
       - scripts/vex-index.sh
-      - .github/workflows/images.yaml
+      - .github/workflows/scan-and-vex-cache.yaml
       - .github/workflows/update-trivy-db.yaml
       - k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
       - k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego
@@ -64,7 +64,7 @@ jobs:
             scripts/ci/vex-*
             scripts/ci/scan-*
             scripts/vex-index.sh
-            .github/workflows/images.yaml
+            .github/workflows/scan-and-vex-cache.yaml
             .github/workflows/update-trivy-db.yaml
             k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
             k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego
