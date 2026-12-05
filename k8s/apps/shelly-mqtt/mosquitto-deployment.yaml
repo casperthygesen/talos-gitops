@@ -83,6 +83,8 @@ spec:
               value: /certs/tls.crt
             - name: MQTT_KEY
               value: /certs/tls.key
+            - name: CONFIG_FILE
+              value: /config/readings.json
             - name: GOMEMLIMIT
               value: 25MiB
           ports:
@@ -112,6 +114,10 @@ spec:
           volumeMounts:
             - name: exporter-certs
               mountPath: /certs
+              readOnly: true
+            - name: config
+              mountPath: /config/readings.json
+              subPath: readings.json
               readOnly: true
       volumes:
         - name: config

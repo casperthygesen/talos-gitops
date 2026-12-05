@@ -1,0 +1,48 @@
+{
+  "readings": [
+    {
+      "topic": "shelly/+/status/#",
+      "labels": {
+        "sensor": 1
+      },
+      "fields": [
+        {
+          "path": "tC",
+          "metric": "shelly_temperature_celsius",
+          "help": "Temperature"
+        },
+        {
+          "path": "rh",
+          "metric": "shelly_humidity_percent",
+          "help": "Relative humidity"
+        },
+        {
+          "path": "apower",
+          "metric": "shelly_power_watts",
+          "help": "Active power"
+        },
+        {
+          "path": "voltage",
+          "metric": "shelly_voltage_volts",
+          "help": "Voltage"
+        },
+        {
+          "path": "current",
+          "metric": "shelly_current_amperes",
+          "help": "Current"
+        },
+        {
+          "path": "aenergy.total",
+          "metric": "shelly_energy_watt_hours_total",
+          "help": "Energy consumed",
+          "type": "counter"
+        },
+        {
+          "path": "output",
+          "metric": "shelly_output_on",
+          "help": "1 when the switch output is on"
+        }
+      ]
+    }
+  ]
+}
