@@ -283,6 +283,27 @@
           "retryDelay": "5s"
         },
         {
+          "urls": ["https://ghcr.io"],
+          "content": [
+            {
+              "prefix": "/aquasecurity/trivy-db",
+              "destination": "/ghcr.io",
+              "tags": { "regex": "^2$" }
+            },
+            {
+              "prefix": "/aquasecurity/trivy-java-db",
+              "destination": "/ghcr.io",
+              "tags": { "regex": "^1$" }
+            }
+          ],
+          "onDemand": false,
+          "pollInterval": "1h",
+          "tlsVerify": true,
+          "maxRetries": 5,
+          "retryDelay": "1m",
+          "disableHTTP2": true
+        },
+        {
           "urls": ["https://docker.io/library"],
           "content": [
             {
