@@ -206,14 +206,15 @@
   details.fold > summary:focus-visible { outline: 2px solid var(--env-rc); outline-offset: 2px; }
   .legend a { color: inherit; text-decoration: none; } .legend a:hover { text-decoration: underline; }
   .reghead .groupnote { color: var(--muted); font-weight: 400; font-size: var(--fs-sm); margin-left: 8px; }
-  h3 .unit { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); margin-left: 6px; }
+  .listhead { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; padding-bottom: 4px; font-size: var(--fs-sm); color: var(--muted); border-bottom: 1px solid var(--grid); }
+  ul.rank { margin-top: 0; }
+  ul.rank li:first-child { padding-top: 10px; }
+  details.fold > ul.rank { margin-top: 4px; }
   section[id] { scroll-margin-top: 12px; }
   .reghead .big { font-size: 20px; font-weight: 650; }
   .facts { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 4px 0 10px; font-size: var(--fs-sm); color: var(--ink-2); }
   .facts b { font-weight: 650; color: var(--ink); }
   .facts .warnfact b { color: var(--warn); }
-  .two { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
-  @media (min-width: 48rem) { .two { grid-template-columns: 1fr 1fr; } }
   ul.rank li { flex-wrap: nowrap; align-items: flex-start; }
   ul.rank .img, td.img { overflow-wrap: anywhere; }
   ul.rank .l .sub { display: block; }
@@ -243,9 +244,9 @@ import { LitElement, html, nothing } from "lit";
 const REFRESH_MS = 60000;
 const COCKPIT = "https://claudecockpit-portableinfo.workload.eu-central-1.omni.siderolabs.io/#p-registry";
 const ZOT_UI = "https://zotui-portableinfo.workload.eu-central-1.omni.siderolabs.io/";
-const TOP = 5;                   // rows in the most and least requested lists
+const TOP = 10;                  // images shown per registry before the fold
 const GIB = 2 ** 30;
-// One colour per registry, in the order of size; more registries than colours share the neutral one.
+// One colour per registry, in the order of the names; more registries than colours share the neutral one.
 const PALETTE = ["var(--env-rc)", "var(--accent)", "light-dark(#6d28d9, #b388ff)", "var(--ok)", "light-dark(#8a5a00, #f2d98a)", "var(--bar-neutral)"];
 
 // ---- Helpers ----
@@ -269,7 +270,7 @@ const registryOf = (name) => (name.includes("/") ? name.slice(0, name.indexOf("/
 const GROUP_ROLE = { pr: "CI pull request images", buildcache: "CI build cache", "ghcr-private": "private ghcr.io images" };
 const imageOf = (name) => (name.includes("/") ? name.slice(name.indexOf("/") + 1) : name);
 
-// Registries from the flat answer of /api/v1/registry, largest first. requests is null when Prometheus did not answer.
+// Registries from the flat answer of /api/v1/registry, by name. requests is null when Prometheus did not answer.
 const registries = (d) => {
   const asked = d.requests ? new Map(d.requests.map((r) => [r.name, r.v])) : null;
   const by = new Map();
@@ -281,13 +282,17 @@ const registries = (d) => {
     x.size += size;
     by.set(reg, x);
   }
-  return [...by.values()].sort((a, b) => b.size - a.size || a.name.localeCompare(b.name)).map((x, i) => ({ ...x, color: PALETTE[Math.min(i, PALETTE.length - 1)] }));
+  return [...by.values()].sort((a, b) => a.name.localeCompare(b.name)).map((x, i) => ({ ...x, color: PALETTE[Math.min(i, PALETTE.length - 1)] }));
 };
-// Most requested first; ties (and everything when there are no counts) fall back to size, then name.
-const bySize = (a, b) => b.size - a.size || a.name.localeCompare(b.name);
-const mostRequested = (images) => images.slice().sort((a, b) => b.requests - a.requests || bySize(a, b));
-// Least requested first; among the same count the largest first, which is what is worth cleaning up.
-const leastRequested = (images) => images.slice().sort((a, b) => a.requests - b.requests || bySize(a, b));
+// The order of the images inside each registry: the largest, A to Z, the most requested first. The least requested are at the end
+// of the full list; ties fall back to the name.
+const byName = (a, b) => a.image.localeCompare(b.image);
+const ORDERS = {
+  size: { label: "Size", cmp: (a, b) => b.size - a.size },
+  image: { label: "Image", cmp: byName },
+  popularity: { label: "Popularity", cmp: (a, b) => b.requests - a.requests },
+};
+const sortImages = (images, key) => images.slice().sort((a, b) => ORDERS[key].cmp(a, b) || byName(a, b));
 
 // ---- Building blocks ----
 
@@ -295,19 +300,16 @@ const Tile = (k, v, s, st) => html`<div class="tile" data-st=${st ?? nothing}><d
 const Stack = (regs, total) => html`<div class="stack" role="img" aria-label=${regs.map((r) => `${r.name} ${sizeText(r.size)}`).join(", ")}>${regs.map((r) => html`<i title=${`${r.name}: ${sizeText(r.size)}`} style="background: ${r.color}; width: ${total ? (100 * r.size) / total : 0}%"></i>`)}</div>`;
 const Dot = (color) => html`<span class="dot" style="background: ${color}"></span>`;
 
-// A ranked list: the image with its size and last update, the request count on the right.
-const RankList = (images, asked) => html`<ul class="rows rank">${images.map((i) => html`<li>
+// The images of one registry: name with size and last update on the left, the requests on the right.
+const ImageList = (images, asked) => html`<ul class="rows rank">${images.map((i) => html`<li>
   <span class="l"><span class="img">${i.image}</span><span class="sub">${sizeText(i.size)}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}</span></span>
   <span class=${"num n" + (asked && i.requests === 0 ? " none" : "")} title=${asked && i.requests === 0 ? "Not requested in 7 days" : nothing}>${asked ? num(i.requests) : "–"}</span>
 </li>`)}</ul>`;
 
-const RegistryPanel = (reg, total, asked) => {
-  // the two lists never share an image: with few images the most requested take the larger half
-  const most = mostRequested(reg.images).slice(0, Math.min(TOP, Math.ceil(reg.images.length / 2)));
-  const rest = new Set(most);
-  const least = leastRequested(reg.images.filter((i) => !rest.has(i))).slice(0, TOP);
+const RegistryPanel = (reg, total, asked, images) => {
   const largest = reg.images.reduce((m, i) => Math.max(m, i.size), 0);
   const idle = asked ? reg.images.filter((i) => i.requests === 0) : [];
+  const first = images.slice(0, TOP), rest = images.slice(TOP);
   return html`<section class="panel" id=${"r-" + reg.name}>
     <div class="reghead">
       <h2>${Dot(reg.color)}${reg.name}${GROUP_ROLE[reg.name] ? html`<span class="groupnote">${GROUP_ROLE[reg.name]}</span>` : nothing}</h2>
@@ -320,16 +322,9 @@ const RegistryPanel = (reg, total, asked) => {
       ${asked ? html`<span class=${idle.length ? "warnfact" : nothing}><b>${num(idle.length)}</b> not requested in 7 days</span>` : nothing}
     </div>
     <div class="meter" role="img" aria-label=${`${Math.round(total ? (100 * reg.size) / total : 0)} percent of the registry`}><i style="width: ${total ? (100 * reg.size) / total : 0}%; background: ${reg.color}"></i></div>
-    ${asked ? html`<div class="two">
-      <div><h3>Most requested<span class="unit">7 days</span></h3>${RankList(most, asked)}</div>
-      ${least.length ? html`<div><h3>Least requested<span class="unit">7 days</span></h3>${RankList(least, asked)}</div>` : nothing}
-    </div>` : html`<div class="empty">No request counts from Prometheus, so images are listed by size.</div>
-      <h3>Largest</h3>${RankList(reg.images.slice().sort(bySize).slice(0, TOP), asked)}`}
-    ${reg.images.length > TOP ? html`<details class="fold"><summary>All ${num(reg.images.length)} images</summary>
-      <div class="scroll"><table>
-        <thead><tr><th class="l">Image</th><th>Size</th><th>Requests, 7 d</th><th>Updated</th></tr></thead>
-        <tbody>${reg.images.slice().sort(bySize).map((i) => html`<tr><td class="l img">${i.image}</td><td>${sizeText(i.size)}</td><td class=${asked && i.requests === 0 ? "none" : ""}>${asked ? num(i.requests) : "–"}</td><td>${ageText(i.updated) || "–"}</td></tr>`)}</tbody>
-      </table></div></details>` : nothing}
+    <div class="listhead"><span>Image</span><span>${asked ? "Requests, 7 days" : ""}</span></div>
+    ${ImageList(first, asked)}
+    ${rest.length ? html`<details class="fold"><summary>Show all ${num(images.length)} images</summary>${ImageList(rest, asked)}</details>` : nothing}
   </section>`;
 };
 
@@ -365,7 +360,9 @@ class RegistryApp extends LitElement {
     const total = sum(all.map((r) => r.size));
     const idle = asked ? images.filter((i) => i.requests === 0) : [];
     const cut = data.total > (data.repos || []).length;
-    const order = { size: (a, b) => b.size - a.size || a.name.localeCompare(b.name), images: (a, b) => b.images.length - a.images.length || a.name.localeCompare(b.name), name: (a, b) => a.name.localeCompare(b.name) }[this.sort];
+    // without request counts there is no popularity to sort by
+    const keys = Object.keys(ORDERS).filter((k) => asked || k !== "popularity");
+    const key = keys.includes(this.sort) ? this.sort : "size";
     return html`<main>
       ${top("Updated " + stamp)}
       <header><h1>Registry</h1><div class="sub">zot, the pull-through cache and CI registry · one group per registry in the repository name · <a class="ext" href=${ZOT_UI}>Open zot</a></div></header>
@@ -381,8 +378,9 @@ class RegistryApp extends LitElement {
         ${Stack(all, total)}
         <div class="legend">${all.map((r) => html`<a href=${"#r-" + r.name}>${Dot(r.color)}${r.name} ${sizeText(r.size)}</a>`)}</div></section>` : nothing}
       <div class="bar"><h2>Registries</h2>
-        <div class="seg" role="group" aria-label="Order">${[["size", "By size"], ["images", "By images"], ["name", "By name"]].map(([k, t]) => html`<button aria-pressed=${this.sort === k} @click=${() => (this.sort = k)}>${t}</button>`)}</div></div>
-      ${all.length ? all.slice().sort(order).map((r) => RegistryPanel(r, total, asked)) : html`<div class="panel empty">No repositories.</div>`}
+        <div class="group"><span class="sub" id="sortlabel">Sort images by</span>
+        <div class="seg" role="group" aria-labelledby="sortlabel">${keys.map((k) => html`<button aria-pressed=${key === k} @click=${() => (this.sort = k)}>${ORDERS[k].label}</button>`)}</div></div></div>
+      ${all.length ? all.map((r) => RegistryPanel(r, total, asked, sortImages(r.images, key))) : html`<div class="panel empty">No repositories.</div>`}
       <p class="sub">Image size is zot's own figure for the repository. A request is anything zot answered for the repository in 7 days, pulls and its own syncs alike (<code>zot_http_repo_latency_seconds_count</code>); <code>zot_repo_downloads_total</code> misses pulls through the mirror (docs/registry-mirrors.md).</p>
     </main>`;
   }
