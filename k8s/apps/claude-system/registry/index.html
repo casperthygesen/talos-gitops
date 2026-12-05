@@ -218,6 +218,9 @@
   ul.rank li { flex-wrap: nowrap; align-items: flex-start; }
   ul.rank .img, td.img { overflow-wrap: anywhere; }
   ul.rank .l .sub { display: block; }
+  a.img { color: var(--ink); text-decoration: none; }
+  a.img:hover { color: var(--calm-ink); text-decoration: underline; text-underline-offset: 2px; }
+  a.img:focus-visible { outline: 2px solid var(--env-rc); outline-offset: 2px; border-radius: 3px; }
   .tag { display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--grid); color: var(--ink-2); font: var(--fs-sm)/1.5 var(--mono); vertical-align: 1px; overflow-wrap: anywhere; }
   .n { text-align: right; font-variant-numeric: tabular-nums; }
   .none { color: var(--warn); font-weight: 650; }
@@ -305,7 +308,7 @@ const Dot = (color) => html`<span class="dot" style="background: ${color}"></spa
 
 // The images of one registry: name with size and last update on the left, the requests on the right.
 const ImageList = (images, asked) => html`<ul class="rows rank">${images.map((i) => html`<li>
-  <span class="l"><span class="img">${i.image}</span>${i.newest ? html` <span class="tag" title="Most recently pushed tag">${i.newest}</span>` : nothing}<span class="sub">${i.tags === null ? "" : `${num(i.tags)} ${i.tags === 1 ? "tag" : "tags"} · `}${sizeText(i.size)}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}</span></span>
+  <span class="l"><a class="img" href=${ZOT_UI + "image/" + encodeURIComponent(i.name)} target="_blank" rel="noopener" title="Open in zot">${i.image}</a>${i.newest ? html` <span class="tag" title="Most recently pushed tag">${i.newest}</span>` : nothing}<span class="sub">${i.tags === null ? "" : `${num(i.tags)} ${i.tags === 1 ? "tag" : "tags"} · `}${sizeText(i.size)}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}</span></span>
   <span class=${"num n" + (asked && i.requests === 0 ? " none" : "")} title=${asked && i.requests === 0 ? "Not requested in 7 days" : nothing}>${asked ? num(i.requests) : "–"}</span>
 </li>`)}</ul>`;
 
