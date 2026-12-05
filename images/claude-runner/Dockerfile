@@ -42,7 +42,7 @@ ARG FLUX_OPERATOR_VERSION=0.64.0
 # renovate: datasource=pypi depName=yamllint
 ARG YAMLLINT_VERSION=1.38.0
 # renovate: datasource=github-releases depName=siderolabs/omni
-ARG OMNICTL_VERSION=1.14.1
+ARG OMNICTL_VERSION=1.14.2
 
 # The GNU userland keeps the scripts and skills working as on Debian (BusyBox differs in flags); libgcc, libstdc++ and
 # ripgrep are what the musl build of claude needs (USE_BUILTIN_RIPGREP below); font-dejavu is for rsvg-convert text.
