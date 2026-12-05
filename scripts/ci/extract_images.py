@@ -61,6 +61,16 @@ def repository(ref):
     return f"{path}/{name.split(':')[0]}"
 
 
+def mirror_key(ref):
+    """The form used in mirrored-images.yaml: registry/repository:tag, or registry/repository@digest when there is no tag."""
+    name, _, digest = ref.partition("@")
+    first, slash, _ = name.partition("/")
+    if not (slash and ("." in first or ":" in first or first == "localhost")):  # no registry: Docker Hub
+        name = "docker.io/" + (name if "/" in name else "library/" + name)
+    has_tag = ":" in name.rpartition("/")[2]
+    return name if has_tag else f"{name}@{digest}"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("old")
