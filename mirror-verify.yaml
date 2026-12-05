@@ -53,6 +53,13 @@ rules:
     workflow: trust-package-release-debian-trixie.yaml
     any-ref: true
 
+  # https://docs.siderolabs.com/talos/v1.14/security/verifying-image-signatures: a Sidero Labs employee or the release manager, with a Google identity
+  - repos: "ghcr.io/siderolabs/*"
+    certificate-identity-regexp: '(@siderolabs\.com$|^releasemgr-svc@talos-production\.iam\.gserviceaccount\.com$)'
+    certificate-oidc-issuer: https://accounts.google.com
+  - repos: ghcr.io/spegel-org/spegel
+    github: spegel-org/spegel
+    workflow: release.yaml
   - repos: ghcr.io/aquasecurity/node-collector
     github: aquasecurity/k8s-node-collector
     workflow: release.yaml
