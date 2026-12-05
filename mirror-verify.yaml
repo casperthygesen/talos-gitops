@@ -19,7 +19,6 @@ rules:
       - registry.k8s.io/kube-controller-manager
       - registry.k8s.io/kube-scheduler
       - registry.k8s.io/kube-proxy
-    enforce: false
     certificate-identity: krel-trust@k8s-releng-prod.iam.gserviceaccount.com
     certificate-oidc-issuer: https://accounts.google.com
 
