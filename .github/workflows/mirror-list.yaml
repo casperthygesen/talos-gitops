@@ -392,7 +392,7 @@ jobs:
             source=${{ env.REF }}
             source-digest=${{ steps.up.outputs.digest }}
             workflow-run=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-            upstream-verified=${{ steps.verify.outputs.status == 'verified' && format('verified:{0}', steps.verify.outputs.rule) || (steps.verify.outputs.status == 'failed' && 'failed' || 'no-rule') }}
+            upstream-verified=${{ steps.verify.outputs.status == 'verified' && format('verified:{0}', steps.verify.outputs.rule) || (steps.verify.outputs.status == 'none' && 'no-rule' || steps.verify.outputs.status) }}
           attestations: ${{ inputs.scan && 'vuln out/vuln-attestation.json' || '' }}
 
       - name: Summary
