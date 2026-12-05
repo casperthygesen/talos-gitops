@@ -89,7 +89,7 @@ processor_resources:
                 root.repos = this.repos
 
             # Tags per repository: ImageList with an empty repository returns every tag of every repository in one call; only the cheap fields are asked
-            # for, so zot skips its CVE lookups. A limit of 0 is no limit. Reduced here to a count and the most recently pushed tag per repository.
+            # for, so zot skips its CVE lookups. A limit of 0 is no limit. Reduced here to a count and the most recently pushed tag per repository, cosign tags left out.
             tags:
               request_map: 'root.query = "{ ImageList(repo: \"\", requestedPage: {limit: 0, offset: 0}) { Results { RepoName Tag PushTimestamp } } }"'
               processors:
@@ -103,7 +103,8 @@ processor_resources:
                       enabled: true
                       skip_cert_verify: true
                 - mapping: |
-                    let res = this.data.ImageList.Results
+                    # cosign stores signatures, attestations and SBOMs as tags named sha256-<digest>.sig, .att and .sbom: not versions, so they are neither counted nor newest
+                    let res = this.data.ImageList.Results.filter(r -> !r.Tag.or("").re_match("^sha256-[0-9a-f]{64}\\.[a-z0-9]+$"))
                     root = $res.map_each(r -> r.RepoName).unique().map_each(n -> {"name": n, "count": $res.filter(r -> r.RepoName == n).length(), "newest": $res.filter(r -> r.RepoName == n).sort_by(r -> r.PushTimestamp.or("")).index(-1).Tag.or("")})
               result_map: 'root.tags = this'
 
