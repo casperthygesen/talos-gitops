@@ -1,6 +1,6 @@
 # zot registry
 
-zot is the pull-through cache and CI registry of the cluster (`docs/registry-mirrors.md`). It runs as 2 replicas on different
+zot is the image and chart mirror and the CI registry of the cluster (`docs/registry-mirrors.md`). It runs as 2 replicas on different
 nodes. The replicas hold no data: the images are in Garage and the metadata is in Valkey, both shared.
 
 ```mermaid
@@ -35,14 +35,14 @@ flowchart LR
   what the lists and their check are for (`docs/registry-mirrors.md`).
 - **`http.writeTimeout` is `15m`, not zot's default `60s`.** It is an absolute deadline for writing a whole response, and Go's HTTP/2
   server answers it by resetting the stream, which a client sees as `stream error: stream ID n; INTERNAL_ERROR; received from peer`
-  (zot logs `failed to copy data into http response: i/o timeout`). A large layer (the runner image has layers of 300-470 MB) or an
-  on-demand manifest request that waits for a whole-image sync easily outlasts 60s for a client that reads slowly or pulls many
-  layers at once, as Trivy does on the ARC runners, even when the blob is already in Garage. The slowest layer streams seen ran at about
+  (zot logs `failed to copy data into http response: i/o timeout`). A large layer (the runner image has layers of 300-470 MB) easily
+  outlasts 60s for a client that reads slowly or pulls many layers at once, as Trivy does on the ARC runners, even when the blob is
+  already in Garage. The slowest layer streams seen ran at about
   5 MB/s (2026-11-30), so 15m covers a layer of about 4.5 GB at that rate, roughly 9 times the largest layer seen (470 MB); raise it if
   a larger layer is cached. The cost is that a stalled client can hold its connection that long, and a hung Garage node keeps
   streams open that long (`idleTimeout` is fixed at 120s and only covers idle connections). `readTimeout` (also `60s`, the whole
   request including an upload body) is left alone: no failed push was seen.
-- **The zot volume** is `20Gi` and only holds the root directory and the sync staging area. `volumeClaimTemplates` are immutable, so
+- **The zot volume** is `20Gi` and only holds the root directory. `volumeClaimTemplates` are immutable, so
   changing `pvc.storage` fails the Helm upgrade (`docs/helmrelease-conventions.md`): delete the StatefulSet's claims and recreate the release.
 - **Valkey keys** start with the hash tag `{zot}` (`keyprefix` in `zot.json`). Do not remove the braces (see `valkeycluster.yaml`).
 - **The `garage-layout` Job** assigns the nodes and creates the bucket and key. Delete it to run it again.
