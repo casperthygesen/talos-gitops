@@ -193,7 +193,8 @@ Nodes pull only from zot (`skipFallback` in `patches/11-zot-mirrors.yaml`), and 
 - The signature checked is the mirror workflows': a copy only exists in zot after the digest pin, the upstream signature check and the scan passed (`docs/registry-mirrors.md`).
 - Keep the key in the patch in step with `cosign.pub`.
 - Apply as an Omni patch on one machine first and check that its pulls and pods still start, then cluster-wide. Remove the patch to go back. A failing rule rejects the pull.
-- Not tested on a node: whether Talos accepts the bare public key in `certificate` (its docs describe a PEM certificate), whether it finds the `.sig` tags in zot, and how it works with Spegel. If the key is refused, the fix is a self-signed certificate made from the private key.
+- Read in the Talos 1.14.7 source (`internal/pkg/containers/image/verify`, `pull.go`): the `certificate` field is parsed as a PEM public key, so the bare `cosign.pub` ECDSA key works and a certificate would not; a rule's `*` matches across `/`; the signature is fetched through the same registry configuration as the pull (zot, no fallback with `skipFallback`) from the OCI referrers, the bundle tag or the legacy `sha256-<digest>.sig` tag, the last of which the mirror workflows write; a public key rule checks neither the transparency log nor a timestamp, so it works offline; the policy covers pulls of the kubelet for pods as well as Talos's own.
+- Not tested on a node: the whole chain. After applying to one machine, `talosctl image ls` shows `talos.dev/verified` on the images that were pulled after the patch; an image already in the node's store is not checked again.
 
 ### Vulnerability data flow
 
