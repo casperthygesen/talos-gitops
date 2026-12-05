@@ -26,7 +26,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
   CHECK_JSONSCHEMA_VERSION: "0.40.0" # renovate: datasource=pypi depName=check-jsonschema
   # no release tag has the schema, so Renovate tracks the commit
   OPENVEX_SCHEMA_SHA: "93139bd2c65390b504e47f82f11c50451289f93a" # renovate: depName=https://github.com/openvex/spec branch=main
@@ -42,15 +41,13 @@ jobs:
     timeout-minutes: 10
     outputs:
       build: ${{ steps.plan.outputs.build }}
-      k8s_images: ${{ steps.k8s.outputs.images || '[]' }}
-      k8s_count: ${{ steps.k8s.outputs.count || '0' }}
       vex_images: ${{ steps.vex.outputs.images }}
       vex_count: ${{ steps.vex.outputs.count }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # the old manifests are read from the base commit
+          fetch-depth: 0 # the changed files are compared with the base commit
           persist-credentials: false
 
       - name: Get changed VEX files
@@ -96,161 +93,11 @@ jobs:
           echo "images=${images}" >> "${GITHUB_OUTPUT}"
           echo "count=$(jq length <<< "${images}")" >> "${GITHUB_OUTPUT}"
 
-      - name: Get changed k8s YAML files
-        id: k8s_changed
-        if: github.event_name == 'pull_request'
-        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
-        with:
-          files: |
-            k8s/**/*.{yaml,yml}
-          files_ignore: |
-            k8s/**/policies/tests/**
-          separator: "\n"
-          # the default escaping leaves a backslash on every path but the last, which `[ -f ]` then skips
-          safe_output: false
-      - name: Install flux
-        if: github.event_name != 'push'
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          install_args: "flux2"
-          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
-          cache: ${{ runner.environment != 'self-hosted' }}
-      - name: Install PyYAML
-        if: github.event_name != 'push'
-        run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
-      - name: Extract changed images
-        if: github.event_name != 'push'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          CHANGED_FILES: ${{ steps.k8s_changed.outputs.all_changed_files }}
-        run: |
-          [ -n "${BASE_SHA}" ] || CHANGED_FILES="$(git ls-files 'k8s/*.yaml' 'k8s/*.yml')"
-          subst() { flux envsubst < "$1" > "$2" 2> /dev/null || cp "$1" "$2"; }
-          while IFS= read -r file; do
-            [ -n "${file}" ] || continue
-            if [ ! -f "${file}" ]; then
-              echo "::warning::${file} is not a file in this checkout (deleted, or a mangled path), so its images are not scanned" >&2
-              continue
-            fi
-            # the Flux variables resolve to their defaults, as in the cluster; a file flux cannot parse stays as it is
-            git show "${BASE_SHA}:${file}" > old.raw 2> /dev/null || : > old.raw
-            subst old.raw old.yaml
-            subst "${file}" new.yaml
-            python scripts/ci/extract_images.py old.yaml new.yaml "${file}"
-          done <<< "${CHANGED_FILES}" > tuples.json
-      - name: Build the k8s scan matrix
-        id: k8s
-        if: github.event_name != 'push'
-        run: |
-          jq -s -c '
-            add // []
-            | group_by([.oldref, .ref])
-            | map({oldref: .[0].oldref, ref: .[0].ref, repo: (.[0].ref | sub("@.*$"; "") | sub(":[^/]*$"; "")), files: map(.file)})
-            | to_entries
-            | map(.value + {id: .key})
-          ' tuples.json > images.json
-          jq -r '.[] | "\(.oldref) -> \(.ref)"' images.json
-          echo "images=$(cat images.json)" >> "${GITHUB_OUTPUT}"
-          echo "count=$(jq length images.json)" >> "${GITHUB_OUTPUT}"
-
-  # one database job for both scan jobs: two of them looked up and downloaded the same databases through zot at the same time
   trivy-db:
     name: Trivy database
     needs: changes
-    if: needs.changes.outputs.k8s_count != '0' || needs.changes.outputs.vex_count != '0'
+    if: needs.changes.outputs.vex_count != '0'
     uses: ./.github/workflows/update-trivy-db.yaml
-
-  scan-k8s:
-    name: Scan ${{ matrix.image.ref }}
-    needs: [changes, trivy-db]
-    if: needs.changes.outputs.k8s_count != '0'
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        image: ${{ fromJson(needs.changes.outputs.k8s_images) }}
-    env:
-      TRIVY_SKIP_DB_UPDATE: true
-      TRIVY_SKIP_JAVA_DB_UPDATE: true
-      TRIVY_SKIP_VERSION_CHECK: true
-      TRIVY_DISABLE_TELEMETRY: true
-      # as in the trivy-operator scans (k8s/infra/trivy-system/trivy-operator/helm-release.yaml): the severity comes from Red Hat first;
-      # Trivy's default is the NVD score, which rates findings CRITICAL that Red Hat rates low to high
-      TRIVY_IGNORE_STATUS: not_affected,will_not_fix
-      TRIVY_VULN_SEVERITY_SOURCE: redhat,auto
-    permissions:
-      contents: read
-      packages: read # pull ghcr.io/casperthygesen/* images
-      pull-requests: write # the PR comment
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: mkdir out
-      - name: Scan new image
-        id: new
-        uses: ./.github/actions/trivy-scan
-        with:
-          image: ${{ matrix.image.ref }}
-          output: out/new.json
-          version: ${{ needs.trivy-db.outputs.version }}
-          db-cache-key: ${{ needs.trivy-db.outputs.cache-key }}
-          severity: CRITICAL,HIGH
-          trivyignores: k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
-          ignore-policy: k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego
-      - name: Scan old image
-        id: old
-        if: matrix.image.oldref != ''
-        uses: ./.github/actions/trivy-scan
-        with:
-          image: ${{ matrix.image.oldref }}
-          output: out/old.json
-          version: ${{ needs.trivy-db.outputs.version }}
-          skip-setup: true
-          severity: CRITICAL,HIGH
-          trivyignores: k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
-          ignore-policy: k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego
-      - name: Fail if a scan failed
-        # findings never fail the job; a scan that could not run does, before any comment is written (usually transient: re-run)
-        if: steps.new.outputs.outcome == 'failure' || steps.old.outputs.outcome == 'failure'
-        run: |
-          echo "::error::A Trivy scan failed (see the scan step above); re-run the job"
-          exit 1
-      - name: Write the comment
-        # image references come from the PR: env only
-        env:
-          NEW_REF: ${{ matrix.image.ref }}
-          OLD_REF: ${{ matrix.image.oldref }}
-          ID: ${{ matrix.image.id }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          # a failed scan has no report: an empty object stands in
-          echo '{}' > empty.json
-          new=out/new.json old=out/old.json
-          [ -s "${new}" ] || new=empty.json
-          [ -s "${old}" ] || old=empty.json
-          jq -r --arg new_ref "${NEW_REF}" --arg old_ref "${OLD_REF}" --arg run_url "${RUN_URL}" --slurpfile o "${old}" -f scripts/ci/scan-comment.jq "${new}" > out/comment.md
-          if [ -s out/new.json ]; then
-            trivy convert --format template --template "@scripts/ci/vuln-list.tpl" out/new.json > list.md
-            count=$(jq '[.Results[]?.Vulnerabilities[]?] | length' out/new.json)
-            if [ "${count}" -gt 0 ]; then
-              { echo "<details><summary>All ${count} in the new image</summary>"; echo; head -n 27 list.md; echo
-                [ "${count}" -le 25 ] || { echo "…and $((count - 25)) more in the full report."; echo; }
-                echo "</details>"; echo; } >> out/comment.md
-            fi
-          fi
-          # an unzipped artifact is named after its file
-          name="$(sed -E 's/@.*$//; s/[^A-Za-z0-9._-]+/_/g' <<< "${NEW_REF}")"
-          [ ! -s out/new.json ] || mv out/new.json "out/${ID}-${name}.trivy.json"
-      - name: Report
-        uses: ./.github/actions/scan-report
-        with:
-          comment: out/comment.md
-          report: out/*.trivy.json
-          # the repository only: the tag and digest change with every bump, which would add a comment per push
-          header: scan-images ${{ matrix.image.repo }}
 
   lint:
     name: Lint VEX documents
@@ -457,7 +304,7 @@ jobs:
   complete:
     # the one check to require in branch protection
     name: Images complete
-    needs: [changes, trivy-db, scan-k8s, lint, scan-vex, build-and-publish, publish-zot]
+    needs: [changes, trivy-db, lint, scan-vex, build-and-publish, publish-zot]
     if: always() && github.event.action != 'closed'
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-slim' }}
     timeout-minutes: 5
