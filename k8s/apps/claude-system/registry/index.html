@@ -218,6 +218,7 @@
   ul.rank li { flex-wrap: nowrap; align-items: flex-start; }
   ul.rank .img, td.img { overflow-wrap: anywhere; }
   ul.rank .l .sub { display: block; }
+  .tag { display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--grid); color: var(--ink-2); font: var(--fs-sm)/1.5 var(--mono); vertical-align: 1px; overflow-wrap: anywhere; }
   .n { text-align: right; font-variant-numeric: tabular-nums; }
   .none { color: var(--warn); font-weight: 650; }
   td.img { white-space: normal; min-width: 14rem; }
@@ -273,12 +274,14 @@ const imageOf = (name) => (name.includes("/") ? name.slice(name.indexOf("/") + 1
 // Registries from the flat answer of /api/v1/registry, by name. requests is null when Prometheus did not answer.
 const registries = (d) => {
   const asked = d.requests ? new Map(d.requests.map((r) => [r.name, r.v])) : null;
+  // tags per repository, or null when zot did not answer that part: the page then leaves the tag facts out
+  const tagged = d.tags ? new Map(d.tags.map((t) => [t.name, t])) : null;
   const by = new Map();
   for (const r of d.repos || []) {
     const reg = registryOf(r.name);
     const x = by.get(reg) ?? { name: reg, images: [], size: 0 };
     const size = Number(r.size) || 0;
-    x.images.push({ name: r.name, image: imageOf(r.name), size, updated: r.updated, requests: asked ? asked.get(r.name) ?? 0 : null });
+    x.images.push({ name: r.name, image: imageOf(r.name), size, updated: r.updated, requests: asked ? asked.get(r.name) ?? 0 : null, tags: tagged ? tagged.get(r.name)?.count ?? 0 : null, newest: tagged ? tagged.get(r.name)?.newest ?? "" : "" });
     x.size += size;
     by.set(reg, x);
   }
@@ -302,7 +305,7 @@ const Dot = (color) => html`<span class="dot" style="background: ${color}"></spa
 
 // The images of one registry: name with size and last update on the left, the requests on the right.
 const ImageList = (images, asked) => html`<ul class="rows rank">${images.map((i) => html`<li>
-  <span class="l"><span class="img">${i.image}</span><span class="sub">${sizeText(i.size)}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}</span></span>
+  <span class="l"><span class="img">${i.image}</span>${i.newest ? html` <span class="tag" title="Most recently pushed tag">${i.newest}</span>` : nothing}<span class="sub">${i.tags === null ? "" : `${num(i.tags)} ${i.tags === 1 ? "tag" : "tags"} · `}${sizeText(i.size)}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}</span></span>
   <span class=${"num n" + (asked && i.requests === 0 ? " none" : "")} title=${asked && i.requests === 0 ? "Not requested in 7 days" : nothing}>${asked ? num(i.requests) : "–"}</span>
 </li>`)}</ul>`;
 
@@ -317,6 +320,7 @@ const RegistryPanel = (reg, total, asked, images) => {
     </div>
     <div class="facts">
       <span><b>${num(reg.images.length)}</b> ${reg.images.length === 1 ? "image" : "images"}</span>
+      ${reg.images[0]?.tags === null ? nothing : html`<span><b>${num(sum(reg.images.map((i) => i.tags)))}</b> ${sum(reg.images.map((i) => i.tags)) === 1 ? "tag" : "tags"}</span>`}
       <span><b>${total ? Math.round((100 * reg.size) / total) : 0}%</b> of the registry</span>
       <span>largest <b>${sizeText(largest)}</b></span>
       ${asked ? html`<span class=${idle.length ? "warnfact" : nothing}><b>${num(idle.length)}</b> not requested in 7 days</span>` : nothing}
@@ -370,7 +374,7 @@ class RegistryApp extends LitElement {
       ${!data.repos ? html`<p id="error" role="alert">zot did not answer, so there is no repository list.</p>` : nothing}
       ${cut ? html`<p id="error" role="alert">zot has ${num(data.total)} repositories; the page lists the first ${num(data.repos.length)}.</p>` : nothing}
       <div class="tiles">
-        ${Tile(images.length === 1 ? "Image" : "Images", num(images.length), `in ${all.length} ${all.length === 1 ? "registry" : "registries"}`)}
+        ${Tile(images.length === 1 ? "Image" : "Images", num(images.length), `in ${all.length} ${all.length === 1 ? "registry" : "registries"}${images[0]?.tags === null ? "" : ` · ${num(sum(images.map((i) => i.tags)))} ${sum(images.map((i) => i.tags)) === 1 ? "tag" : "tags"}`}`)}
         ${Tile("Stored", sizeText(total), "sum of the image sizes")}
         ${asked ? Tile("Not requested in 7 days", num(idle.length), `${sizeText(sum(idle.map((i) => i.size)))} in those images`, idle.length ? "warn" : null) : Tile("Requests", "–", "no metric from Prometheus", "warn")}
       </div>
