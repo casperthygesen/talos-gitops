@@ -45,7 +45,7 @@ jobs:
       cache-key: ${{ steps.plan.outputs.key }}
     steps:
       - name: Use the cluster zot
-        # on a self-hosted runner both databases come through the cluster zot, which keeps them synced (k8s/infra/registry-system/zot/zot.json); elsewhere the defaults
+        # on a self-hosted runner both databases come through the cluster zot, which update-trivy-db-zot.yaml keeps current; elsewhere the defaults
         if: runner.environment == 'self-hosted'
         run: |
           echo "TRIVY_DB_REPOSITORY=zot.registry-system.svc.cluster.local:5000/ghcr.io/aquasecurity/trivy-db" >> "${GITHUB_ENV}"

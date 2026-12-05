@@ -1,6 +1,6 @@
 # Registry mirrors (nodes and Flux charts)
 
-Image pulls on a node go containerd, then Spegel, then zot, then the upstream registry:
+Image pulls on a node go containerd, then Spegel, then zot. zot has no connection to the internet: the mirror workflows fill it, and containerd falls back to the upstream registry only when zot fails.
 
 ```mermaid
 flowchart TB
@@ -11,7 +11,8 @@ flowchart TB
     containerd -->|"1 · asks Spegel first (20 ms)"| spegel
     spegel -->|"hit"| peers["Spegel on the other nodes"]
     containerd -->|"2 · miss: https, CA pinned"| zot["zot<br/>192.168.1.240:5000<br/>keeps a copy of every image"]
-    zot -->|"3 · fetches on a miss,<br/>checks the tag each pull"| upstream["Upstream registries<br/>ghcr.io · quay.io · docker.io · …"]
+    upstream["Upstream registries<br/>ghcr.io · quay.io · docker.io · …"] -->|"source"| mirror["Mirror workflows<br/>scan, copy, sign"]
+    mirror -->|"copy"| zot
     containerd -.->|"fallback: only if zot fails"| upstream
     trivy["Trivy scan jobs"] -->|"scans"| zot
 ```
@@ -19,7 +20,7 @@ flowchart TB
 After a Talos registry patch, and until the Spegel pods restart, containerd skips Spegel and goes to zot directly.
 
 - containerd reads `/etc/cri/conf.d/hosts/<registry>/hosts.toml`. Talos writes these files from `patches/11-zot-mirrors.yaml`: seven registries, each pointing at its zot cache over https, with the root CA pinned. Spegel's init container (`k8s/infra/registry-system/spegel/`) saves them once to `_backup` and rewrites each file as Spegel first, then the saved hosts.
-- Spegel answers from the other nodes. A miss goes to zot (`192.168.1.240:5000`), which fetches from upstream when it has to and keeps a copy. containerd goes to upstream by itself only when zot fails.
+- Spegel answers from the other nodes. A miss goes to zot (`192.168.1.240:5000`), which serves what the mirror workflows copied into it and answers 404 for anything else. containerd goes to upstream by itself when zot fails, which includes that 404.
 - Docker Hub images are written as `mirror.gcr.io/<path>`. The Polaris check `imageRegistry` fails CI for an image without a registry host or with `docker.io`.
 - zot's certificate comes from `certificate-cluster-issuer` and lists `192.168.1.240`. The CA in the patch is the public part of `portableinfo-root-ca` (valid until 2036-11-07). If the CA is re-issued, update the patch.
 
@@ -35,15 +36,15 @@ Talos rewrites the seven files on every change of its registry or CRI config (al
 
 - zot: `zot_repo_downloads_total` rises for a `ghcr.io/...` repository that only kubelet pulls, for example `ghcr.io/casperthygesen/talos-gitops/vex-cache`.
 - Spegel: `spegel_mirror_requests_total` rises for the same registry. Without Spegel in the chain only the zot counter moves.
-- A pull that skips zot still works (the image comes from upstream), so a broken chain is silent.
+- A pull that skips zot still works (the image comes from upstream), so a broken chain is silent. So does a pull of an image that is missing in zot.
 - Spegel's mirror is a NodePort, so a pull can be counted on any Spegel pod: compare the sum over the pods.
 
 ### Testing a miss on every node
 
-A pull test needs an image no node has, with a different tag per node (a node that already has a tag lets Spegel answer the others, which does not reach zot). A working chain shows:
+A pull test needs an image that is in zot and that no node has, with a different tag per node (a node that already has a tag lets Spegel answer the others, which does not reach zot). A working chain shows:
 
 - a `Pulled` event within seconds, no `ErrImagePull`;
-- in zot's log: `Copy layer`, `pushing synced local image to local registry` and `successfully synced image` for the repository;
+- in zot's log: `HTTP API` lines for the repository with the node's address and status 200;
 - `spegel_mirror_requests_total{cache="miss"}` goes up for the registry. Read its current value: the series only exists after its first request.
 
 `zot_repo_downloads_total` does not move for these pulls. To see who reads a repository, count its requests in zot's log (`HTTP API` lines have `path` and `clientIP`) or use `zot_http_repo_latency_seconds_count{repo=...}`.
@@ -70,11 +71,9 @@ A node whose `hosts.toml` lost Spegel or zot is not detected: use "Checking each
 
 `k8s/infra/registry-system/zot/zot.json`:
 
-- One sync entry per registry, each `onDemand` with `tlsVerify`. Docker Hub, gcr, quay, k8s and google-ar use `maxRetries: 1` and `retryDelay: 5s`, so an unreachable upstream fails in seconds and zot serves its copy. The `ghcr.io` entries use `maxRetries: 5` and `disableHTTP2`.
-- Repositories are the registry host plus the image path (`ghcr.io/casperthygesen/talos-gitops/vex-cache`); `docker.io` and `mirror.gcr.io` are separate. `ghcr.io` reaches private `casperthygesen` packages with `creds.json`.
-- The only polled sync is for the Trivy databases (`trivy-db:2`, `trivy-java-db:1`, every hour). An on-demand `ghcr-private` entry for `casperthygesen/**` stays next to its retention policy; delete both when no such repository is left.
-- Retention keeps the newest tag of every cache repository and, with `keepUntagged`, the newest and most recently pulled untagged manifest, so digest-pinned images stay available without internet. The caches and the catch-all policy also keep anything pulled or pushed within 168 hours; `pr/**` and `buildcache/**` keep 72.
-- The images are in Garage (`k8s/infra/registry-system/zot/README.md`). The zot volume (20Gi, `lvm-fast`) only holds the root directory and the sync staging area. A PVC's storage class cannot change in place: recreate the StatefulSet and the PVC, and the cache refills on demand.
+- No `sync` extension and no credentials: zot only holds what the mirror workflows and `helm-chart-sync.yaml` pushed, and nothing reaches it from upstream. The `zot` network policy has no egress to the internet. Repositories are the registry host plus the image path (`ghcr.io/casperthygesen/talos-gitops/vex-cache`); `docker.io` and `mirror.gcr.io` are separate.
+- Retention keeps the newest tag of every repository and, with `keepUntagged`, the newest and most recently pulled untagged manifest, so digest-pinned images stay available without internet. The `ghcr.io` policy and the catch-all also keep anything pulled or pushed within 168 hours; `pr/**` and `buildcache/**` keep 72.
+- The images are in Garage (`k8s/infra/registry-system/zot/README.md`). The zot volume (20Gi, `lvm-fast`) only holds the root directory. A PVC's storage class cannot change in place: recreate the StatefulSet and the PVC; the images in Garage stay.
 
 ## Copies pushed by CI
 
@@ -84,7 +83,7 @@ A node whose `hosts.toml` lost Spegel or zot is not detected: use "Checking each
 - Our own images (`ghcr.io/casperthygesen/**`) and the charts of `helm-chart-sync.yaml` are in the same lists. Renovate bumps their manifests and list entries in one pull request, so the copy exists before the merge.
 - The copy lands at `<zot>/<source reference>`, for example `192.168.1.240:5000/quay.io/jetstack/trust-manager:v0.26.0`.
 - To copy one entry again, run the workflow from the Actions tab with `force` on and `entry` set (for example `quay.io/jetstack/trust-manager:v0.26.0`). `dry-run` only reads and scans.
-- A tag in zot does not prove a copy: the pull-through cache creates it when anything pulls the image, including the Trivy scan of the workflow. If a scan or copy failed, copy that entry again by hand.
+- Only the workflows write to zot, so a tag in zot is a copy. If a scan or copy failed, run the workflow again with `force` and `entry`.
 - `update-trivy-db-zot.yaml` keeps the Trivy databases in zot current. `scan-and-vex-cache.yaml` copies each published `ghcr.io/casperthygesen/talos-gitops/vex-cache:latest` (a floating tag, which no list entry can pin) to zot.
 
 ## OCIRepositories (Flux charts)

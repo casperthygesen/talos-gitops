@@ -15,12 +15,5 @@ configMapGenerator:
       disableNameSuffixHash: true
     files:
       - config.json=zot.json
-secretGenerator:
-  - name: zot-sync-creds
-    namespace: registry-system
-    options:
-      disableNameSuffixHash: true
-    files:
-      - creds.json
 generatorOptions:
   disableNameSuffixHash: true
