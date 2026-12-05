@@ -1,16 +1,19 @@
 // mosquitto-exporter: a Prometheus exporter for the Mosquitto $SYS topics, derived from
-// github.com/rommelandrea/mosquitto-exporter, and for the Shelly sensor readings on shelly/+/status/#.
-// Configured by environment variables only.
+// github.com/rommelandrea/mosquitto-exporter, and for JSON readings on any topic, described by a JSON file (CONFIG_FILE).
+// The rest is configured by environment variables.
 package main
 
 import (
+	"bytes"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/json"
 	"log"
+	"fmt"
 	"net/http"
 	"os"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -36,21 +39,89 @@ var counters = map[string]bool{
 	"$SYS/broker/clients/total":             true,
 }
 
-// Shelly status JSON fields that become metrics, labelled by sensor (shelly/<sensor>/status/...) and topic.
-// A dotted path reads a nested object (aenergy.total).
-var fields = map[string]*field{
-	"tC":            {prometheus.NewDesc("shelly_temperature_celsius", "Temperature", []string{"sensor", "topic"}, nil), prometheus.GaugeValue},
-	"rh":            {prometheus.NewDesc("shelly_humidity_percent", "Relative humidity", []string{"sensor", "topic"}, nil), prometheus.GaugeValue},
-	"apower":        {prometheus.NewDesc("shelly_power_watts", "Active power", []string{"sensor", "topic"}, nil), prometheus.GaugeValue},
-	"voltage":       {prometheus.NewDesc("shelly_voltage_volts", "Voltage", []string{"sensor", "topic"}, nil), prometheus.GaugeValue},
-	"current":       {prometheus.NewDesc("shelly_current_amperes", "Current", []string{"sensor", "topic"}, nil), prometheus.GaugeValue},
-	"aenergy.total": {prometheus.NewDesc("shelly_energy_watt_hours_total", "Energy consumed", []string{"sensor", "topic"}, nil), prometheus.CounterValue},
-	"output":        {prometheus.NewDesc("shelly_output_on", "1 when the switch output is on", []string{"sensor", "topic"}, nil), prometheus.GaugeValue},
+// ruleConfig is one entry of CONFIG_FILE: every message on Topic is a JSON object whose Fields become metrics.
+// Labels maps a label name to the index of a topic segment (shelly/<sensor>/status/x: {"sensor": 1}); the label "topic" is always set.
+type ruleConfig struct {
+	Topic  string         `json:"topic"`
+	Labels map[string]int `json:"labels"`
+	Fields []fieldConfig  `json:"fields"`
+}
+
+type fieldConfig struct {
+	Path   string `json:"path"` // dotted path into the JSON object, e.g. aenergy.total
+	Metric string `json:"metric"`
+	Help   string `json:"help"`
+	Type   string `json:"type"` // gauge (default) or counter
 }
 
 type field struct {
-	desc *prometheus.Desc
-	kind prometheus.ValueType
+	path   string
+	metric string
+	desc   *prometheus.Desc
+	kind   prometheus.ValueType
+}
+
+type rule struct {
+	topic    string
+	labelIdx []int // topic segment of each label, in label name order
+	fields   []field
+}
+
+var (
+	metricName = regexp.MustCompile(`^[a-zA-Z_:][a-zA-Z0-9_:]*$`)
+	labelName  = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*$`)
+)
+
+// loadRules reads and validates CONFIG_FILE.
+func loadRules(path string) ([]*rule, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var cfg struct {
+		Readings []ruleConfig `json:"readings"`
+	}
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&cfg); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	seen := map[string]bool{}
+	var rules []*rule
+	for _, rc := range cfg.Readings {
+		if rc.Topic == "" || len(rc.Fields) == 0 {
+			return nil, fmt.Errorf("%s: a reading needs a topic and fields", path)
+		}
+		names := make([]string, 0, len(rc.Labels))
+		for n, i := range rc.Labels {
+			if !labelName.MatchString(n) || n == "topic" || i < 0 {
+				return nil, fmt.Errorf("%s: invalid label %q for %s", path, n, rc.Topic)
+			}
+			names = append(names, n)
+		}
+		sort.Strings(names)
+		r := &rule{topic: rc.Topic}
+		for _, n := range names {
+			r.labelIdx = append(r.labelIdx, rc.Labels[n])
+		}
+		for _, fc := range rc.Fields {
+			kind := prometheus.GaugeValue
+			switch fc.Type {
+			case "", "gauge":
+			case "counter":
+				kind = prometheus.CounterValue
+			default:
+				return nil, fmt.Errorf("%s: unknown type %q for %s", path, fc.Type, fc.Metric)
+			}
+			if fc.Path == "" || !metricName.MatchString(fc.Metric) || seen[fc.Metric] {
+				return nil, fmt.Errorf("%s: invalid or duplicate metric %q", path, fc.Metric)
+			}
+			seen[fc.Metric] = true
+			r.fields = append(r.fields, field{fc.Path, fc.Metric, prometheus.NewDesc(fc.Metric, fc.Help, append(append([]string{}, names...), "topic"), nil), kind})
+		}
+		rules = append(rules, r)
+	}
+	return rules, nil
 }
 
 // lookup returns the number (or boolean as 0/1) at a dotted path of a decoded JSON object.
@@ -77,15 +148,16 @@ func lookup(msg map[string]any, path string) (float64, bool) {
 
 var unsafe = regexp.MustCompile(`[^a-zA-Z0-9_]`)
 
-type readingKey struct{ topic, field string }
+type readingKey struct{ topic, metric string }
 
 type reading struct {
-	sensor string
+	f      field
+	labels []string // label values, the topic last
 	value  float64
 	at     time.Time
 }
 
-// collector holds the last value of every $SYS topic seen and the last Shelly readings.
+// collector holds the last value of every $SYS topic seen and the last JSON readings.
 type collector struct {
 	mu       sync.Mutex
 	values   map[string]float64
@@ -113,16 +185,21 @@ func (c *collector) Collect(ch chan<- prometheus.Metric) {
 			continue
 		}
 		// the sample carries the message time, so the series ends 5 minutes after the last message
-		ch <- prometheus.NewMetricWithTimestamp(r.at, prometheus.MustNewConstMetric(fields[k.field].desc, fields[k.field].kind, r.value, r.sensor, k.topic))
+		ch <- prometheus.NewMetricWithTimestamp(r.at, prometheus.MustNewConstMetric(r.f.desc, r.f.kind, r.value, r.labels...))
 	}
 }
 
-// updateReading stores the fields listed in `fields` of a shelly/<sensor>/status/<component> message.
-func (c *collector) updateReading(topic string, payload []byte) {
+// updateReading stores the fields of r found in a JSON message.
+func (c *collector) updateReading(r *rule, topic string, payload []byte) {
 	parts := strings.Split(topic, "/")
-	if len(parts) < 4 {
-		return
+	labels := make([]string, 0, len(r.labelIdx)+1)
+	for _, i := range r.labelIdx {
+		if i >= len(parts) {
+			return
+		}
+		labels = append(labels, parts[i])
 	}
+	labels = append(labels, topic)
 	var msg map[string]any
 	if json.Unmarshal(payload, &msg) != nil {
 		return
@@ -130,9 +207,9 @@ func (c *collector) updateReading(topic string, payload []byte) {
 	now := time.Now()
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	for path := range fields {
-		if v, ok := lookup(msg, path); ok {
-			c.readings[readingKey{topic, path}] = reading{sensor: parts[1], value: v, at: now}
+	for _, f := range r.fields {
+		if v, ok := lookup(msg, f.path); ok {
+			c.readings[readingKey{topic, f.metric}] = reading{f: f, labels: labels, value: v, at: now}
 		}
 	}
 }
@@ -161,6 +238,12 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	var rules []*rule
+	if path := os.Getenv("CONFIG_FILE"); path != "" {
+		if rules, err = loadRules(path); err != nil {
+			log.Fatal(err)
+		}
+	}
 	c := &collector{values: map[string]float64{}, readings: map[readingKey]reading{}, ttl: ttl}
 
 	opts := mqtt.NewClientOptions().AddBroker(endpoint).SetCleanSession(true).SetAutoReconnect(true)
@@ -182,11 +265,15 @@ func main() {
 	}
 	// Subscribing on every (re)connect keeps the exporter working across broker restarts.
 	opts.OnConnect = func(cl mqtt.Client) {
-		for filter, handle := range map[string]func(string, []byte){"$SYS/#": c.update, "shelly/+/status/#": c.updateReading} {
+		subscribe := func(filter string, handle func(string, []byte)) {
 			t := cl.Subscribe(filter, 0, func(_ mqtt.Client, m mqtt.Message) { handle(m.Topic(), m.Payload()) })
 			if t.Wait() && t.Error() != nil {
 				log.Printf("subscribe %s: %v", filter, t.Error())
 			}
+		}
+		subscribe("$SYS/#", c.update)
+		for _, r := range rules {
+			subscribe(r.topic, func(topic string, payload []byte) { c.updateReading(r, topic, payload) })
 		}
 	}
 	opts.OnConnectionLost = func(_ mqtt.Client, err error) { log.Printf("connection lost: %v", err) }
