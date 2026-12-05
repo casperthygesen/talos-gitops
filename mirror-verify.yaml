@@ -5,7 +5,7 @@
 #
 # enforce: false  a failed check is a warning and the copy goes on (annotation upstream-verified=failed)
 # enforce: true   a failed check fails the entry, nothing is copied
-# Start a rule with enforce: false, read the run (the step summary names the result), and turn it on once it verifies.
+# A new rule starts with enforce: false: read the run (the step summary names the result) and turn it on once it verifies.
 #
 # Keys are the flags of `cosign verify`: certificate-identity, certificate-identity-regexp, certificate-oidc-issuer,
 # certificate-oidc-issuer-regexp, key (a path in this repository: mirror-verify-keys/), signature-digest-algorithm, insecure-ignore-tlog. The keyless identities below are the
@@ -13,7 +13,8 @@
 # identities that verified belong here.
 rules:
   # https://kubernetes.io/docs/tasks/administer-cluster/verify-signed-artifacts/ (the control plane images; not confirmed for the other
-  # registry.k8s.io images, which stay unchecked until a run shows they are signed the same way)
+  # registry.k8s.io images, which stay unchecked until a run shows they are signed the same way). Still a warning: this rule has not been run
+  # against an image yet.
   - repos:
       - registry.k8s.io/kube-apiserver
       - registry.k8s.io/kube-controller-manager
@@ -31,7 +32,7 @@ rules:
       - quay.io/jetstack/cert-manager-controller
       - quay.io/jetstack/cert-manager-startupapicheck
       - quay.io/jetstack/cert-manager-webhook
-    enforce: false
+    enforce: true
     key: mirror-verify-keys/cert-manager.pub
     signature-digest-algorithm: sha512
     insecure-ignore-tlog: true
@@ -39,56 +40,56 @@ rules:
   # Trivy node-collector
   - repos:
       - ghcr.io/aquasecurity/node-collector
-    enforce: false
+    enforce: true
     certificate-identity-regexp: '^https://github\.com/aquasecurity/k8s-node-collector/\.github/workflows/release\.yaml@refs/tags/v.+$'
     certificate-oidc-issuer: https://token.actions.githubusercontent.com
 
   # Trivy
   - repos:
       - ghcr.io/aquasecurity/trivy
-    enforce: false
+    enforce: true
     certificate-identity-regexp: '^https://github\.com/aquasecurity/trivy/\.github/workflows/reusable-release\.yaml@refs/tags/v.+$'
     certificate-oidc-issuer: https://token.actions.githubusercontent.com
 
   # CloudNativePG operator
   - repos:
       - ghcr.io/cloudnative-pg/cloudnative-pg
-    enforce: false
+    enforce: true
     certificate-identity-regexp: '^https://github\.com/cloudnative-pg/cloudnative-pg/\.github/workflows/release-publish\.yml@refs/tags/v.+$'
     certificate-oidc-issuer: https://token.actions.githubusercontent.com
 
   # CloudNativePG PostgreSQL images (built from main)
   - repos:
       - ghcr.io/cloudnative-pg/postgresql
-    enforce: false
+    enforce: true
     certificate-identity-regexp: '^https://github\.com/cloudnative-pg/postgres-containers/\.github/workflows/bake_targets\.yml@refs/heads/main$'
     certificate-oidc-issuer: https://token.actions.githubusercontent.com
 
   # Flux operator
   - repos:
       - ghcr.io/controlplaneio-fluxcd/flux-operator
-    enforce: false
+    enforce: true
     certificate-identity-regexp: '^https://github\.com/controlplaneio-fluxcd/flux-operator/\.github/workflows/release\.yaml@refs/tags/v.+$'
     certificate-oidc-issuer: https://token.actions.githubusercontent.com
 
   # External Secrets (released from main or a tag)
   - repos:
       - ghcr.io/external-secrets/external-secrets
-    enforce: false
+    enforce: true
     certificate-identity-regexp: '^https://github\.com/external-secrets/external-secrets/\.github/workflows/release\.yml@refs/(heads|tags)/.+$'
     certificate-oidc-issuer: https://token.actions.githubusercontent.com
 
   # kube-webhook-certgen
   - repos:
       - ghcr.io/jkroepke/kube-webhook-certgen
-    enforce: false
+    enforce: true
     certificate-identity-regexp: '^https://github\.com/jkroepke/kube-webhook-certgen/\.github/workflows/ci\.yaml@refs/tags/v.+$'
     certificate-oidc-issuer: https://token.actions.githubusercontent.com
 
   # Renovate
   - repos:
       - ghcr.io/renovatebot/renovate
-    enforce: false
+    enforce: true
     certificate-identity-regexp: '^https://github\.com/renovatebot/renovate/\.github/workflows/build\.yml@refs/(heads|tags)/.+$'
     certificate-oidc-issuer: https://token.actions.githubusercontent.com
 
@@ -97,28 +98,28 @@ rules:
       - quay.io/cilium/cilium
       - quay.io/cilium/hubble-relay
       - quay.io/cilium/operator-generic
-    enforce: false
+    enforce: true
     certificate-identity-regexp: '^https://github\.com/cilium/cilium/\.github/workflows/build-images-releases\.yaml@refs/tags/v.+$'
     certificate-oidc-issuer: https://token.actions.githubusercontent.com
 
   # Cilium Envoy
   - repos:
       - quay.io/cilium/cilium-envoy
-    enforce: false
+    enforce: true
     certificate-identity-regexp: '^https://github\.com/cilium/proxy/\.github/workflows/build-envoy-images-release-base\.yaml@refs/(heads|tags)/.+$'
     certificate-oidc-issuer: https://token.actions.githubusercontent.com
 
   # trust-manager
   - repos:
       - quay.io/jetstack/trust-manager
-    enforce: false
+    enforce: true
     certificate-identity-regexp: '^https://github\.com/cert-manager/trust-manager/\.github/workflows/release\.yaml@refs/tags/v.+$'
     certificate-oidc-issuer: https://token.actions.githubusercontent.com
 
   # trust-manager's Debian trust package
   - repos:
       - quay.io/jetstack/trust-pkg-debian-trixie
-    enforce: false
+    enforce: true
     certificate-identity-regexp: '^https://github\.com/cert-manager/trust-manager/\.github/workflows/trust-package-release-debian-trixie\.yaml@refs/(heads|tags)/.+$'
     certificate-oidc-issuer: https://token.actions.githubusercontent.com
 
@@ -126,7 +127,7 @@ rules:
   - repos:
       - quay.io/metallb/controller
       - quay.io/metallb/speaker
-    enforce: false
+    enforce: true
     certificate-identity-regexp: '^https://github\.com/metallb/metallb/\.github/workflows/publish\.yaml@refs/tags/v.+$'
     certificate-oidc-issuer: https://token.actions.githubusercontent.com
 
@@ -134,6 +135,6 @@ rules:
   - repos:
       - quay.io/prometheus-operator/prometheus-operator
       - quay.io/prometheus-operator/prometheus-config-reloader
-    enforce: false
+    enforce: true
     certificate-identity-regexp: '^https://github\.com/prometheus-operator/prometheus-operator/\.github/workflows/publish\.yaml@refs/tags/v.+$'
     certificate-oidc-issuer: https://token.actions.githubusercontent.com
