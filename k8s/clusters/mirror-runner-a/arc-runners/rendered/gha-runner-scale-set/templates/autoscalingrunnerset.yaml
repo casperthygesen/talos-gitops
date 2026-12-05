@@ -27,7 +27,7 @@ spec:
   runnerScaleSetLabels:
     - arc-mirror-a
     - arc-mirror
-  maxRunners: 6
+  maxRunners: 3
   minRunners: 2
   listenerTemplate:
     spec:
@@ -67,7 +67,7 @@ spec:
           imagePullPolicy: IfNotPresent
           resources:
             limits:
-              memory: 1Gi
+              memory: 2Gi
             requests:
               cpu: 250m
               memory: 512Mi
@@ -99,7 +99,7 @@ spec:
             sizeLimit: 4Gi
           name: work
         - emptyDir:
-            sizeLimit: 1Gi
+            sizeLimit: 2Gi
           name: tmp
         - configMap:
             name: zot-ca

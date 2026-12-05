@@ -31,6 +31,6 @@ The cluster has its own age key, not the host's. Files under `k8s/clusters/mirro
 
 ## Things to know
 
-- **Memory and disk:** the VM has 4 vCPU, 10 GiB and a 50 GiB disk. Talos, Kubernetes, Flux and ARC take about 2.5 GiB, so a runner is limited to 1 GiB, `maxRunners` is 6 and `minRunners` is 2 (two warm runners). The `emptyDir` volumes of six runners (4 GiB `work`, 1 GiB `tmp`) take at most 30 GiB of the disk.
+- **Memory and disk:** the VM has 4 vCPU, 10 GiB and a 50 GiB disk. Talos, Kubernetes, Flux and ARC take about 2.5 GiB, so a runner is limited to 2 GiB, `maxRunners` is 3 and `minRunners` is 2 (two warm runners). The `emptyDir` volumes of three runners (4 GiB `work`, 2 GiB `tmp`) take at most 18 GiB of the disk.
 - **Egress:** all pod egress goes through the VM's name allowlist (`k8s/virtualmachines/talos-runner-vm/networkpolicy.yaml`); a missing name shows as a drop in Hubble.
 - **Charts:** source-controller pulls them from `ghcr.io` directly (no mirror fallback).
