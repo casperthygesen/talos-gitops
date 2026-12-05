@@ -282,7 +282,7 @@ jobs:
     with:
       hosted_runners: ${{ inputs.hosted_runners == true }}
 
-  # the Renovate bump PR gets this comparison too (images.yaml), but only after the merge
+  # the Renovate bump PR gets this comparison too (scan-and-vex-cache.yaml), but only after the merge
   scan:
     name: Scan ${{ inputs.name }}
     needs: [build, trivy-db]

@@ -85,7 +85,7 @@ A node whose `hosts.toml` lost Spegel or zot is not detected: use "Checking each
 - The copy lands at `<zot>/<source reference>`, for example `192.168.1.240:5000/quay.io/jetstack/trust-manager:v0.26.0`.
 - To copy one entry again, run the workflow from the Actions tab with `force` on and `entry` set (for example `quay.io/jetstack/trust-manager:v0.26.0`). `dry-run` only reads and scans.
 - A tag in zot does not prove a copy: the pull-through cache creates it when anything pulls the image, including the Trivy scan of the workflow. If a scan or copy failed, copy that entry again by hand.
-- `update-trivy-db-zot.yaml` keeps the Trivy databases in zot current. `images.yaml` copies each published `ghcr.io/casperthygesen/talos-gitops/vex-cache:latest` (a floating tag, which no list entry can pin) to zot.
+- `update-trivy-db-zot.yaml` keeps the Trivy databases in zot current. `scan-and-vex-cache.yaml` copies each published `ghcr.io/casperthygesen/talos-gitops/vex-cache:latest` (a floating tag, which no list entry can pin) to zot.
 
 ## OCIRepositories (Flux charts)
 
