@@ -177,3 +177,18 @@ jobs:
       scan: true
       old-refs: ${{ needs.changes.outputs.old_refs }}
     secrets: inherit
+
+  # Nodes pull only from zot, so a gap there is a failed pull: after the weekly copy (or a manual run), every entry of the lists must be in zot,
+  # with the digest the manifests pin (scripts/ci/check_zot_holds.py)
+  zot-holds:
+    needs: [mirror]
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.dry-run && inputs.entry == '' }}
+    runs-on: arc-mirror
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that zot holds every listed entry
+        run: python3 scripts/ci/check_zot_holds.py 192.168.1.240:5000
