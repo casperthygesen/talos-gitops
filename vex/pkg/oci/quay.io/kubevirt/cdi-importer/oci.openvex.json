@@ -1,10 +1,10 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/quay.io/cilium/hubble-ui-backend",
+  "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/quay.io/kubevirt/cdi-importer",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-02T05:43:47Z",
-  "version": 3,
+  "timestamp": "2026-12-05T16:48:46Z",
+  "version": 1,
   "statements": [
     {
       "vulnerability": {
@@ -12,7 +12,7 @@
       },
       "products": [
         {
-          "@id": "pkg:oci/hubble-ui-backend?repository_url=quay.io%2Fcilium%2Fhubble-ui-backend",
+          "@id": "pkg:oci/cdi-importer?repository_url=quay.io%2Fkubevirt%2Fcdi-importer",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib"
@@ -20,7 +20,7 @@
           ]
         },
         {
-          "@id": "pkg:oci/hubble-ui-backend?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fhubble-ui-backend",
+          "@id": "pkg:oci/cdi-importer?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-importer",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib"

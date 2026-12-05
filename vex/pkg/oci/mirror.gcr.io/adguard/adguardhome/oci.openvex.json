@@ -1,10 +1,10 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/quay.io/cilium/hubble-ui",
+  "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/mirror.gcr.io/adguard/adguardhome",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-02T05:43:47Z",
-  "version": 3,
+  "timestamp": "2026-12-05T16:48:45Z",
+  "version": 1,
   "statements": [
     {
       "vulnerability": {
@@ -12,7 +12,7 @@
       },
       "products": [
         {
-          "@id": "pkg:oci/hubble-ui?repository_url=quay.io%2Fcilium%2Fhubble-ui",
+          "@id": "pkg:oci/adguardhome?repository_url=mirror.gcr.io%2Fadguard%2Fadguardhome",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/zlib"
@@ -20,7 +20,7 @@
           ]
         },
         {
-          "@id": "pkg:oci/hubble-ui?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fhubble-ui",
+          "@id": "pkg:oci/adguardhome?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fadguard%2Fadguardhome",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/zlib"

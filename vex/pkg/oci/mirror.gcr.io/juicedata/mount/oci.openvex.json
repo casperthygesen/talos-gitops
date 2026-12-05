@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/mirror.gcr.io/juicedata/mount",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-04T05:43:41Z",
-  "version": 8,
+  "timestamp": "2026-12-05T16:48:46Z",
+  "version": 9,
   "statements": [
     {
       "vulnerability": {
@@ -17336,35 +17336,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "TEMP-0000000-FCA4C0 in libseccomp2 2.5.4-1+deb12u1: Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain libseccomp2. The package is installed but no process in the mount pod or its jobs loads or runs it."
-    },
-    {
-      "vulnerability": {
-        "name": "TEMP-0000000-FDE8B2"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libheif1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/mount?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fjuicedata%2Fmount",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libheif1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libheif1"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "TEMP-0000000-FDE8B2 in libheif1 1.15.1-1+deb12u1: Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain libheif1. The package is installed but no process in the mount pod or its jobs loads or runs it."
     },
     {
       "vulnerability": {
