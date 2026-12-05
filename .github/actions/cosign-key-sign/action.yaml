@@ -1,5 +1,5 @@
 name: Sign with the cosign key
-description: Signs an image and attests SLSA v1 provenance with the cosign key pair. Does nothing while the private key is empty, unless it is required.
+description: Signs an image and attests SLSA v1 provenance and other predicates with the cosign key pair. Does nothing while the private key is empty, unless it is required.
 inputs:
   image:
     description: Image name without tag or digest
@@ -19,6 +19,18 @@ inputs:
   provenance:
     description: Also attest SLSA v1 provenance (the workflow that called this one is recorded as the builder)
     default: "true"
+  annotations:
+    description: Annotations of the signature, one key=value per line
+    default: ""
+  source:
+    description: For a copy of an image, the reference it was copied from; the provenance names it as a resolved dependency
+    default: ""
+  source-digest:
+    description: Digest of the source (with source)
+    default: ""
+  attestations:
+    description: More attestations, one "<predicate type> <predicate file>" per line (a cosign type such as vuln, or a URI)
+    default: ""
 runs:
   using: composite
   steps:
@@ -29,6 +41,10 @@ runs:
         COSIGN_PASSWORD: ${{ inputs.password }}
         SUBJECT: ${{ inputs.image }}@${{ inputs.digest }}
         PROVENANCE: ${{ inputs.provenance }}
+        ANNOTATIONS: ${{ inputs.annotations }}
+        SOURCE: ${{ inputs.source }}
+        SOURCE_DIGEST: ${{ inputs.source-digest }}
+        ATTESTATIONS: ${{ inputs.attestations }}
         REQUIRED: ${{ inputs.required }}
         SERVER_URL: ${{ github.server_url }}
         REPO: ${{ github.repository }}
@@ -48,7 +64,14 @@ runs:
           echo "::notice::COSIGN_PRIVATE_KEY is not set, the image is not signed with the key"
           exit 0
         fi
-        cosign sign --yes --key env://COSIGN_PRIVATE_KEY "${SUBJECT}"
+        annotate=()
+        while IFS= read -r line; do
+          [[ -n "${line}" ]] && annotate+=(-a "${line}")
+        done <<< "${ANNOTATIONS}"
+        cosign sign --yes --key env://COSIGN_PRIVATE_KEY "${annotate[@]}" "${SUBJECT}"
+        while read -r type file; do
+          [[ -n "${type}" ]] && cosign attest --yes --key env://COSIGN_PRIVATE_KEY --type "${type}" --predicate "${file}" "${SUBJECT}"
+        done <<< "${ATTESTATIONS}"
         [[ "${PROVENANCE}" == "true" ]] || exit 0
         # github.workflow_ref is the calling workflow, also inside a reusable one: <owner>/<repo>/<path>@<ref>
         path="${WORKFLOW_REF#"${REPO}/"}"
@@ -58,12 +81,14 @@ runs:
         jq -n \
           --arg repo "${SERVER_URL}/${REPO}" --arg path "${path}" --arg ref "${REF}" --arg sha "${SHA}" \
           --arg event "${EVENT}" --arg run "${SERVER_URL}/${REPO}/actions/runs/${RUN_ID}/attempts/${RUN_ATTEMPT}" \
+          --arg source "${SOURCE}" --arg sourceDigest "${SOURCE_DIGEST}" \
           '{
             buildDefinition: {
               buildType: "https://actions.github.io/buildtypes/workflow/v1",
-              externalParameters: {workflow: {ref: $ref, repository: $repo, path: $path}},
+              externalParameters: ({workflow: {ref: $ref, repository: $repo, path: $path}} + (if $source == "" then {} else {source: $source} end)),
               internalParameters: {github: {event_name: $event}},
-              resolvedDependencies: [{uri: ("git+" + $repo + "@" + $ref), digest: {gitCommit: $sha}}]
+              resolvedDependencies: ([{uri: ("git+" + $repo + "@" + $ref), digest: {gitCommit: $sha}}]
+                + (if $source == "" then [] else [{uri: ("oci://" + $source), digest: {sha256: ($sourceDigest | ltrimstr("sha256:"))}}] end))
             },
             runDetails: {
               builder: {id: ($repo + "/" + $path + "@" + $ref)},

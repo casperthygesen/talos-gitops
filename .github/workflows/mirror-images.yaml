@@ -80,6 +80,10 @@ jobs:
             workflow:
               - .github/workflows/mirror-images.yaml
               - .github/workflows/mirror-list.yaml
+              - .github/actions/cosign-key-sign/action.yaml
+              - mirror-verify.yaml
+              - scripts/ci/pinned_digests.py
+              - scripts/ci/upstream_verify.py
             k8s:
               - k8s/**/*.{yaml,yml}
               - "!k8s/**/policies/tests/**"

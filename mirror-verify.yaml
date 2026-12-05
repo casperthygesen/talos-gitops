@@ -1,0 +1,22 @@
+---
+# How `.github/workflows/mirror-list.yaml` checks the signature that an upstream image carries before it copies and signs it (cosign verify;
+# scripts/ci/upstream_verify.py). The first rule that lists the repository applies; an entry ending in /* matches everything below it. An image that
+# no rule lists is copied without the check, and its signature in zot says so (annotation upstream-verified=no-rule).
+#
+# enforce: false  a failed check is a warning and the copy goes on (annotation upstream-verified=failed)
+# enforce: true   a failed check fails the entry, nothing is copied
+# Start a rule with enforce: false, read the run (the step summary names the result), and turn it on once it verifies.
+#
+# Keys are the flags of `cosign verify`: certificate-identity, certificate-identity-regexp, certificate-oidc-issuer,
+# certificate-oidc-issuer-regexp, key. Only identities that the project documents belong here.
+rules:
+  # https://kubernetes.io/docs/tasks/administer-cluster/verify-signed-artifacts/ (the control plane images; not confirmed for the other
+  # registry.k8s.io images, which stay unchecked until a run shows they are signed the same way)
+  - repos:
+      - registry.k8s.io/kube-apiserver
+      - registry.k8s.io/kube-controller-manager
+      - registry.k8s.io/kube-scheduler
+      - registry.k8s.io/kube-proxy
+    enforce: false
+    certificate-identity: krel-trust@k8s-releng-prod.iam.gserviceaccount.com
+    certificate-oidc-issuer: https://accounts.google.com
