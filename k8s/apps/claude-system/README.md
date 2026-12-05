@@ -236,7 +236,7 @@ From `claude-rc`: `curl -s http://claude-volumes.claude-system.svc/api/v1/volume
 
 | Request | Answer |
 |---|---|
-| `GET /` | the page (`registry/index.html`): images and size per registry with the share of the whole, and per registry the 5 most and 5 least requested images (with all of them in a table) |
+| `GET /` | the page (`registry/index.html`): images and size per registry with the share of the whole; the registries are always in name order and the images inside each are sorted by size, image name or popularity (requests), ten images show per registry and "Show all" unfolds the rest, so the least requested are at the end of the list |
 | `GET /api/v1/registry` | one row per zot repository (name, size, last update) from zot's search API, `total` (the repository count zot reports), and the requests zot served per repository in 7 days from Prometheus |
 | `GET /healthz` | `ok` |
 
