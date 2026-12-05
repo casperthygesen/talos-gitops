@@ -37,14 +37,14 @@ concurrency:
   cancel-in-progress: ${{ github.event.action == 'closed' }}
 
 jobs:
-  # check: the list and the OCIRepositories in k8s/ (a change there only counts when a changed file holds an OCIRepository);
+  # check: every run, so an OCIRepository and its list entry cannot drift apart;
   # sync: a pull request copies when the list or the workflow change (nothing, if every entry is in zot); main copies only when the list changes. A schedule or manual run does both.
   changes:
     if: github.event.action != 'closed'
     runs-on: arc-mirror
     timeout-minutes: 5
     outputs:
-      check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.check_any_modified == 'true' || (steps.charts.outputs.count || '0') != '0' }}
+      check: "true"
       sync: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.sync_any_modified == 'true' || (github.event_name == 'pull_request' && steps.files.outputs.workflow_any_modified == 'true') }}
     steps:
       - name: Checkout
@@ -71,18 +71,7 @@ jobs:
             workflow:
               - .github/workflows/mirror-helmcharts.yaml
               - .github/workflows/mirror-list.yaml
-            k8s:
-              - k8s/**/*.{yaml,yml}
-              - "!k8s/**/policies/tests/**"
-      - name: Find changed charts
-        id: charts
-        if: steps.files.outputs.k8s_any_changed == 'true'
-        env:
-          CHANGED_FILES: ${{ steps.files.outputs.k8s_all_changed_files }}
-        run: |
-          count="$(printf '%s\n' "${CHANGED_FILES}" | xargs -r grep -l 'kind: OCIRepository' | wc -l)"
-          echo "${count} changed OCIRepository files"
-          echo "count=${count}" >> "${GITHUB_OUTPUT}"
+
   check:
     needs: changes
     if: needs.changes.outputs.check == 'true'

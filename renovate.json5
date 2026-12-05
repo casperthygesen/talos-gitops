@@ -265,7 +265,7 @@
       "enabled": false
     },
     {
-      "description": "sbom-hook pulls redpandadata/connect through mirror.gcr.io, which has no digest lookup. The regex manager tracks the same tag as docker.io/redpandadata/connect (renovate comment), so the helm-values duplicate is off.",
+      "description": "The sbom-hook tag is tracked by the regex manager (renovate comment above it); the helm-values manager reads the same image and would edit it a second time, so it is off.",
       "matchManagers": [
         "helm-values"
       ],
@@ -273,18 +273,6 @@
         "mirror.gcr.io/redpandadata/connect"
       ],
       "enabled": false
-    },
-    {
-      "description": "One image under two names: the claude-system deployments and mirrored-images.yaml use mirror.gcr.io/redpandadata/connect, the sbom-hook and the lint workflow docker.io/redpandadata/connect. Grouped, a bump changes all of them in one pull request.",
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "docker.io/redpandadata/connect",
-        "mirror.gcr.io/redpandadata/connect"
-      ],
-      "groupName": "redpanda connect",
-      "groupSlug": "redpanda-connect"
     },
     {
       "description": "k8s/infra/kubevirt/{kubevirt,cdi}-operator.yaml are vendored upstream release manifests (CRDs, RBAC, KUBEVIRT_VERSION). A bump of the image line alone runs a new operator on old CRDs, so they are regenerated from the release files instead (versions.env, bumped below).",
