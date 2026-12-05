@@ -346,6 +346,8 @@ jobs:
     permissions:
       contents: read
       packages: write # for pushing and signing the image
+    outputs:
+      digest: ${{ steps.build-push.outputs.digest }}
     env:
       PUBLISH: ${{ github.event_name != 'pull_request' }}
       IMAGE: ghcr.io/${{ github.repository }}/vex-cache
@@ -420,10 +422,42 @@ jobs:
             echo "- Published: ${PUBLISH}"
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # The scan jobs pull vex-cache:latest (a floating tag, so no mirror list entry pins it) through zot, which does not sync from ghcr.io.
+  # The build job may run on a GitHub-hosted runner that cannot reach the zot of the LAN, so the copy is a job of the mirror runner.
+  publish-zot:
+    name: Copy vex-cache to zot
+    needs: [build-and-publish]
+    if: ${{ github.event_name != 'pull_request' && needs.build-and-publish.result == 'success' }}
+    runs-on: arc-mirror
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    env:
+      SRC: ghcr.io/${{ github.repository }}/vex-cache
+      DIGEST: ${{ needs.build-and-publish.outputs.digest }}
+      ZOT: 192.168.1.240:5000/ghcr.io
+    steps:
+      - name: Login to ghcr.io
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      # the CA of zot's certificate is in the pod of the mirror runner (certs.d)
+      - name: Copy to zot
+        run: |
+          dst="${ZOT}/${GITHUB_REPOSITORY}/vex-cache:latest"
+          skopeo copy --all --preserve-digests --retry-times 3 "docker://${SRC}@${DIGEST}" "docker://${dst}"
+          copy="sha256:$(skopeo inspect --raw "docker://${dst}" | sha256sum | cut -d' ' -f1)"
+          echo "built ${DIGEST}, zot ${copy}"
+          [[ "${DIGEST}" == "${copy}" ]] || { echo "::error::${dst} is ${copy} in zot, not ${DIGEST}"; exit 1; }
+          echo "- \`${dst}\` at \`${copy}\`" >> "${GITHUB_STEP_SUMMARY}"
+
   complete:
     # the one check to require in branch protection
     name: Images complete
-    needs: [changes, trivy-db, scan-k8s, lint, scan-vex, build-and-publish]
+    needs: [changes, trivy-db, scan-k8s, lint, scan-vex, build-and-publish, publish-zot]
     if: always() && github.event.action != 'closed'
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-slim' }}
     timeout-minutes: 5
