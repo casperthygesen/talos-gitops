@@ -636,6 +636,15 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # zot search API (repository count and size)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: registry-system
+            k8s:app.kubernetes.io/name: zot
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP
     - toEntities:
         - kube-apiserver
     # What the VMs run: the vm-upgrade pod's page listener
