@@ -1,6 +1,6 @@
 # Registry mirrors (nodes and Flux charts)
 
-Image pulls on a node go containerd, then Spegel, then zot. zot has no connection to the internet: the mirror workflows fill it, and containerd falls back to the upstream registry only when zot fails.
+Image pulls on a node go containerd, then Spegel, then zot. zot has no connection to the internet: the mirror workflows fill it, and nodes never pull from upstream (`skipFallback` in `patches/11-zot-mirrors.yaml`): an image that zot lacks fails to pull. Talos verifies the cosign signature of every pulled image (`patches/24-image-verification.yaml`).
 
 ```mermaid
 flowchart TB
@@ -13,14 +13,13 @@ flowchart TB
     containerd -->|"2 · miss: https, CA pinned"| zot["zot<br/>192.168.1.240:5000<br/>keeps a copy of every image"]
     upstream["Upstream registries<br/>ghcr.io · quay.io · docker.io · …"] -->|"source"| mirror["Mirror workflows<br/>scan, copy, sign"]
     mirror -->|"copy"| zot
-    containerd -.->|"fallback: only if zot fails"| upstream
     trivy["Trivy scan jobs"] -->|"scans"| zot
 ```
 
 After a Talos registry patch, and until the Spegel pods restart, containerd skips Spegel and goes to zot directly.
 
 - containerd reads `/etc/cri/conf.d/hosts/<registry>/hosts.toml`. Talos writes these files from `patches/11-zot-mirrors.yaml`: seven registries, each pointing at its zot cache over https, with the root CA pinned. Spegel's init container (`k8s/infra/registry-system/spegel/`) saves them once to `_backup` and rewrites each file as Spegel first, then the saved hosts.
-- Spegel answers from the other nodes. A miss goes to zot (`192.168.1.240:5000`), which serves what the mirror workflows copied into it and answers 404 for anything else. containerd goes to upstream by itself when zot fails, which includes that 404.
+- Spegel answers from the other nodes. A miss goes to zot (`192.168.1.240:5000`), which serves what the mirror workflows copied into it and answers 404 for anything else. There is no fallback to upstream, so the pull fails.
 - Docker Hub images are written as `mirror.gcr.io/<path>`. The Polaris check `imageRegistry` fails CI for an image without a registry host or with `docker.io`.
 - zot's certificate comes from `certificate-cluster-issuer` and lists `192.168.1.240`. The CA in the patch is the public part of `portableinfo-root-ca` (valid until 2036-11-07). If the CA is re-issued, update the patch.
 
@@ -36,7 +35,7 @@ Talos rewrites the seven files on every change of its registry or CRI config (al
 
 - zot: `zot_repo_downloads_total` rises for a `ghcr.io/...` repository that only kubelet pulls, for example `ghcr.io/casperthygesen/talos-gitops/vex-cache`.
 - Spegel: `spegel_mirror_requests_total` rises for the same registry. Without Spegel in the chain only the zot counter moves.
-- A pull that skips zot still works (the image comes from upstream), so a broken chain is silent. So does a pull of an image that is missing in zot.
+- A pull of an image that is missing in zot fails (`ErrImagePull`); nothing is fetched from upstream.
 - Spegel's mirror is a NodePort, so a pull can be counted on any Spegel pod: compare the sum over the pods.
 
 ### Testing a miss on every node
@@ -81,6 +80,12 @@ A node whose `hosts.toml` lost Spegel or zot is not detected: use "Checking each
 
 - The `# renovate:` depName of a list entry is the name the manifest writes (`mirror.gcr.io/...` for Docker Hub images), so Renovate changes the manifest and the entry in one pull request. The checks "Images are in the mirror lists" and "Charts are in the mirror list" (the `list-gate` jobs of the two workflows) are required by the `main-protection` ruleset, so a bump that leaves one of them behind cannot merge.
 - Our own images (`ghcr.io/casperthygesen/**`) and the charts of `helm-chart-sync.yaml` are in the same lists. Renovate bumps their manifests and list entries in one pull request, so the copy exists before the merge.
+- **What a copy's signature means.** For each entry the run resolves the upstream digest once and works on that digest: the checks, the copy (by digest, not by tag; skopeo fails if the registry serves another one) and the signature.
+  - `scripts/ci/pinned_digests.py`: the manifests pin every image as tag@digest and nodes pull the pin, so the entry must resolve to the digest every manifest pins (not for the images of Talos and the charts, which have no pin). A tag that was re-pushed upstream fails the run instead of leaving a copy that nodes never use; containerd would fall back to upstream for it.
+  - `mirror-verify.yaml` and `scripts/ci/upstream_verify.py`: the images that publish a cosign signature are verified against it before the copy. Rules match repositories by glob and name the signing workflow (`github`, `workflow`); a failed check fails the entry unless the rule has `enforce: false`, which a new rule starts with. An image no rule matches is copied unchecked; `unsigned: true` records that a project publishes no signature.
+  - The signature of the copy carries the annotations `source`, `source-digest`, `workflow-run` and `upstream-verified` (`verified:<identity>`, `failed`, `unsigned` or `no-rule`). Read them with `cosign verify --key cosign.pub <zot>/<reference> | jq '.[].optional'`.
+  - The provenance attestation (SLSA v1) names the source image as a resolved dependency, next to the commit of the workflow.
+  - Images also get a `vuln` attestation, Trivy's own `cosign-vuln` predicate of the scan: the findings that were left after the VEX document and the ignore files, and the suppressed ones. The inputs are the files of the commit that the provenance attestation names. Read it with `cosign verify-attestation --key cosign.pub --type vuln <zot>/<reference>`.
 - The copy lands at `<zot>/<source reference>`, for example `192.168.1.240:5000/quay.io/jetstack/trust-manager:v0.26.0`.
 - To copy one entry again, run the workflow from the Actions tab with `force` on and `entry` set (for example `quay.io/jetstack/trust-manager:v0.26.0`). `dry-run` only reads and scans.
 - Only the workflows write to zot, so a tag in zot is a copy. If a scan or copy failed, run the workflow again with `force` and `entry`.

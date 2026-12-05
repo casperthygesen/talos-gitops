@@ -181,9 +181,20 @@ admitted unchanged.
 
 - Renovate pins digests and automerges patch and digest updates, except components listed in `renovate.json5`.
 - Pull path: containerd, Spegel, zot, upstream (`docs/registry-mirrors.md`). Container images pin digests, so the mirror cannot change what runs. Pulled by tag instead: the VM disks (`*-containerdisk:latest`, imported by CDI) and the Trivy `vex-cache:latest` volume.
+- Every mirror copy is signed with the cosign key after its digest matches the one the manifests pin and, where `mirror-verify.yaml` has a rule, after the upstream signature verified; the signature records the source, and the copy carries provenance and a Trivy `vuln` attestation (`docs/registry-mirrors.md`).
 - zot verifies the signature of every mirror copy against `cosign.pub` and Prometheus alerts on copies that fail (`k8s/infra/registry-system/zot/README.md`, "Signatures"). That is a report: nothing blocks a pull of an unsigned copy.
 - Images built here are signed and attested with the cosign key and scanned with Trivy (`.github/workflows/`).
 - Third-party images listed in `images/patched/copa.yaml` are patched with Copacetic and published under `ghcr.io/casperthygesen/talos-gitops/patched/`, signed like our own images (`docs/releasing.md`).
+
+### Node-level image verification
+
+Nodes pull only from zot (`skipFallback` in `patches/11-zot-mirrors.yaml`), and `patches/24-image-verification.yaml` makes Talos verify the cosign signature of every pulled image against `cosign.pub` before it uses it. One rule per mirrored registry; an image from another registry is pulled unverified.
+
+- The signature checked is the mirror workflows': a copy only exists in zot after the digest pin, the upstream signature check and the scan passed (`docs/registry-mirrors.md`).
+- Keep the key in the patch in step with `cosign.pub`.
+- Apply as an Omni patch on one machine first and check that its pulls and pods still start, then cluster-wide. Remove the patch to go back. A failing rule rejects the pull.
+- Read in the Talos 1.14.7 source (`internal/pkg/containers/image/verify`, `pull.go`): the `certificate` field is parsed as a PEM public key, so the bare `cosign.pub` ECDSA key works and a certificate would not; a rule's `*` matches across `/`; the signature is fetched through the same registry configuration as the pull (zot, no fallback with `skipFallback`) from the OCI referrers, the bundle tag or the legacy `sha256-<digest>.sig` tag, the last of which the mirror workflows write; a public key rule checks neither the transparency log nor a timestamp, so it works offline; the policy covers pulls of the kubelet for pods as well as Talos's own.
+- Not tested on a node: the whole chain. After applying to one machine, `talosctl image ls` shows `talos.dev/verified` on the images that were pulled after the patch; an image already in the node's store is not checked again.
 
 ### Vulnerability data flow
 

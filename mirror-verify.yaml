@@ -1,0 +1,89 @@
+---
+# How `.github/workflows/mirror-list.yaml` checks the signature that an upstream image carries before it copies and signs it (cosign verify;
+# scripts/ci/upstream_verify.py). The first rule with a glob in `repos` that matches the repository applies (`*` matches any characters, also
+# `/`). An image that no rule matches is copied without the check, and its signature in zot says so (annotation upstream-verified=no-rule).
+#
+# github, workflow         signed keyless by that workflow of that GitHub repository, for a release tag (any-ref: true: for any branch or tag)
+# unsigned: true           the project publishes no signature; recorded, nothing is checked
+# enforce: false           a failed check is a warning and the copy goes on; without it a failed check fails the entry. A new rule starts
+#                          with enforce: false: read the run (the step summary names the result) and drop it once the rule verifies.
+# Any other key is a flag of `cosign verify`: certificate-identity(-regexp), certificate-oidc-issuer(-regexp), key (a path in
+# mirror-verify-keys/), signature-digest-algorithm, insecure-ignore-tlog.
+#
+# A glob also takes in images added to the lists later: one that is not signed the same way fails its entry until it has a rule of its own above.
+rules:
+  # https://kubernetes.io/docs/tasks/administer-cluster/verify-signed-artifacts/ (the control plane images; not confirmed for the other
+  # registry.k8s.io images, which stay unchecked until a run shows they are signed the same way)
+  - repos:
+      - registry.k8s.io/kube-apiserver
+      - registry.k8s.io/kube-controller-manager
+      - registry.k8s.io/kube-scheduler
+      - registry.k8s.io/kube-proxy
+    certificate-identity: krel-trust@k8s-releng-prod.iam.gserviceaccount.com
+    certificate-oidc-issuer: https://accounts.google.com
+
+  # cert-manager signs with a key in a cloud KMS and no transparency log entry (https://cert-manager.io/docs/installation/code-signing/;
+  # the key is cert-manager/website, public/public-keys/cert-manager-pubkey-2021-09-20.pem)
+  - repos: "quay.io/jetstack/cert-manager-*"
+    key: mirror-verify-keys/cert-manager.pub
+    signature-digest-algorithm: sha512
+    insecure-ignore-tlog: true
+
+  - repos: "quay.io/cilium/hubble-ui*"
+    unsigned: true
+  - repos: quay.io/cilium/cilium-envoy
+    github: cilium/proxy
+    workflow: build-envoy-images-release-base.yaml
+    any-ref: true
+  - repos: "quay.io/cilium/*"
+    github: cilium/cilium
+    workflow: build-images-releases.yaml
+
+  - repos: "quay.io/metallb/*"
+    github: metallb/metallb
+    workflow: publish.yaml
+  - repos: "quay.io/prometheus-operator/*"
+    github: prometheus-operator/prometheus-operator
+    workflow: publish.yaml
+  - repos: quay.io/jetstack/trust-manager
+    github: cert-manager/trust-manager
+    workflow: release.yaml
+  - repos: quay.io/jetstack/trust-pkg-debian-trixie
+    github: cert-manager/trust-manager
+    workflow: trust-package-release-debian-trixie.yaml
+    any-ref: true
+
+  # https://docs.siderolabs.com/talos/v1.14/security/verifying-image-signatures: a Sidero Labs employee or the release manager, with a Google identity
+  - repos: "ghcr.io/siderolabs/*"
+    certificate-identity-regexp: '(@siderolabs\.com$|^releasemgr-svc@talos-production\.iam\.gserviceaccount\.com$)'
+    certificate-oidc-issuer: https://accounts.google.com
+  - repos: ghcr.io/spegel-org/spegel
+    github: spegel-org/spegel
+    workflow: release.yaml
+  - repos: ghcr.io/aquasecurity/node-collector
+    github: aquasecurity/k8s-node-collector
+    workflow: release.yaml
+  - repos: ghcr.io/aquasecurity/trivy
+    github: aquasecurity/trivy
+    workflow: reusable-release.yaml
+  - repos: ghcr.io/cloudnative-pg/cloudnative-pg
+    github: cloudnative-pg/cloudnative-pg
+    workflow: release-publish.yml
+  - repos: ghcr.io/cloudnative-pg/postgresql
+    github: cloudnative-pg/postgres-containers
+    workflow: bake_targets.yml
+    any-ref: true
+  - repos: ghcr.io/controlplaneio-fluxcd/flux-operator
+    github: controlplaneio-fluxcd/flux-operator
+    workflow: release.yaml
+  - repos: ghcr.io/external-secrets/external-secrets
+    github: external-secrets/external-secrets
+    workflow: release.yml
+    any-ref: true
+  - repos: ghcr.io/jkroepke/kube-webhook-certgen
+    github: jkroepke/kube-webhook-certgen
+    workflow: ci.yaml
+  - repos: ghcr.io/renovatebot/renovate
+    github: renovatebot/renovate
+    workflow: build.yml
+    any-ref: true

@@ -189,6 +189,27 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
+      - name: Install cosign
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: "aqua:sigstore/cosign"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
+
+      # The digest this run works on: the checks, the copy (by digest, so skopeo fails if the registry serves another one) and the signature are all
+      # of it. The scan reads the tag, a few seconds after this step.
+      # Helm charts are OCI artifacts: skopeo inspect cannot read their config, so the digest is that of the raw manifest.
+      - name: Resolve the upstream digest
+        id: up
+        run: |
+          if [[ "${REF}" == *@sha256:* ]]; then
+            digest="${REF##*@}"
+          else
+            digest="sha256:$(skopeo inspect --raw "docker://${REF}" | sha256sum | cut -d' ' -f1)"
+          fi
+          echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
+          echo "${REF} is ${digest} upstream"
+
       - name: Create the output directory
         if: ${{ inputs.scan }}
         run: mkdir out
@@ -298,41 +319,63 @@ jobs:
             exit 1
           fi
 
+      # The manifests pin every image as tag@digest and nodes pull by that digest; a copy of another digest is never found, and containerd goes
+      # to upstream instead. So the entry must resolve to the digest that the manifests pin.
+      # the scripts of the next two steps need PyYAML, which the arc-mirror runner image has (python3-yaml)
+      - name: Check the digest
+        env:
+          DIGEST: ${{ steps.up.outputs.digest }}
+        run: |
+          if [[ "${REF}" == *@sha256:* ]]; then
+            echo "${REF} names its digest"
+            exit 0
+          fi
+          mapfile -t pins < <(python3 scripts/ci/pinned_digests.py "${REF}")
+          if (( ${#pins[@]} == 0 )); then
+            echo "::notice::No manifest under k8s/ pins ${REF} (the images of Talos and the charts have no pin)"
+            exit 0
+          fi
+          for pin in "${pins[@]}"; do
+            if [[ "${pin}" != "${DIGEST}" ]]; then
+              echo "::error::A manifest pins ${REF} at ${pin}, upstream the tag is ${DIGEST}. Nodes pull the pin, which this copy would not have: update the pin (a Renovate bump) or the list entry"
+              exit 1
+            fi
+          done
+          echo "The manifests pin ${REF} at ${DIGEST}"
+
+      # mirror-verify.yaml says which upstream images are checked and how; a failure only warns unless the rule enforces
+      - name: Verify the upstream signature
+        id: verify
+        env:
+          DIGEST: ${{ steps.up.outputs.digest }}
+          REPOSITORY: ${{ matrix.repo }}
+        run: python3 scripts/ci/upstream_verify.py "${REPOSITORY}" "${DIGEST}"
+
       - name: Dry run
         if: ${{ inputs.dry-run }}
         run: |
           skopeo inspect --raw "docker://${REF}" > /dev/null
           echo "Dry run: would copy and sign \`${REF}\` to \`${ZOT}/${REF}\`" >> "${GITHUB_STEP_SUMMARY}"
 
-      - name: Install cosign
-        if: ${{ !inputs.dry-run }}
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          install_args: "aqua:sigstore/cosign"
-          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
-          cache: ${{ runner.environment != 'self-hosted' }}
-
-      # --all: with --preserve-digests a manifest list is only copied whole, so its digest stays the one upstream (and in k8s/)
+      # the digest of the check above, not the tag: --all: with --preserve-digests a manifest list is only copied whole, so its digest stays the one upstream (and in k8s/)
       - name: Copy
         id: copy
         if: ${{ !inputs.dry-run }}
+        env:
+          REPOSITORY: ${{ matrix.repo }}
+          DIGEST: ${{ steps.up.outputs.digest }}
         run: |
-          skopeo copy --all --preserve-digests --retry-times 3 --digestfile "${RUNNER_TEMP}/digest" "docker://${REF}" "docker://${ZOT}/${REF}"
+          skopeo copy --all --preserve-digests --retry-times 3 --digestfile "${RUNNER_TEMP}/digest" "docker://${REPOSITORY}@${DIGEST}" "docker://${ZOT}/${REF}"
           echo "digest=$(cat "${RUNNER_TEMP}/digest")" >> "${GITHUB_OUTPUT}"
 
-      - name: Check that the digest is the one upstream
-        if: ${{ !inputs.dry-run }}
-        env:
-          COPY_DIGEST: ${{ steps.copy.outputs.digest }}
-        run: |
-          # Helm charts are OCI artifacts: skopeo inspect cannot read their config, so the digest is that of the raw manifest
-          upstream="sha256:$(skopeo inspect --raw "docker://${REF}" | sha256sum | cut -d' ' -f1)"
-          if [[ "${upstream}" != "${COPY_DIGEST}" ]]; then
-            echo "::error::${REF} is ${upstream} upstream and ${COPY_DIGEST} in the mirror"
-            exit 1
-          fi
+      # Trivy's own cosign vuln predicate of the report of this run: the findings left after the VEX document and the ignore files, and the
+      # suppressed ones. The inputs are the files of this commit, which the provenance attestation names.
+      - name: Build the scan attestation
+        if: ${{ !inputs.dry-run && inputs.scan }}
+        run: trivy convert --format cosign-vuln --output out/vuln-attestation.json out/new.json
 
-      # one signature on the digest of the image or of the manifest list; the platform images under it are not signed
+      # one signature on the digest of the image or of the manifest list; the platform images under it are not signed. The signature carries where
+      # the copy came from and whether upstream's own signature verified, the provenance names the source image, and an image also gets its scan.
       - name: Sign
         if: ${{ !inputs.dry-run }}
         uses: ./.github/actions/cosign-key-sign
@@ -342,10 +385,19 @@ jobs:
           private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
           password: ${{ secrets.COSIGN_PASSWORD }}
           required: "true"
-          provenance: "false"
+          provenance: "true"
+          source: ${{ env.REF }}
+          source-digest: ${{ steps.up.outputs.digest }}
+          annotations: |
+            source=${{ env.REF }}
+            source-digest=${{ steps.up.outputs.digest }}
+            workflow-run=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            upstream-verified=${{ steps.verify.outputs.status == 'verified' && format('verified:{0}', steps.verify.outputs.rule) || (steps.verify.outputs.status == 'none' && 'no-rule' || steps.verify.outputs.status) }}
+          attestations: ${{ inputs.scan && 'vuln out/vuln-attestation.json' || '' }}
 
       - name: Summary
         if: ${{ !inputs.dry-run }}
         env:
           COPY_DIGEST: ${{ steps.copy.outputs.digest }}
-        run: echo "✅ copied and signed \`${REF}\` at \`${COPY_DIGEST}\`" >> "${GITHUB_STEP_SUMMARY}"
+          VERIFIED: ${{ steps.verify.outputs.status }}
+        run: echo "✅ copied and signed \`${REF}\` at \`${COPY_DIGEST}\` (upstream signature ${VERIFIED})" >> "${GITHUB_STEP_SUMMARY}"
