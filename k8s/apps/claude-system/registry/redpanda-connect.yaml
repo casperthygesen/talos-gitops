@@ -35,7 +35,7 @@ pipeline:
                 meta content_type = "text/plain"
                 root = "ok"
 
-        # One row per repository (name, size, last update) and the requests zot served per repository in 7 days
+        # One row per repository (name, size, last update), its tag count and newest tag, and the requests zot served per repository in 7 days
         - check: '@http_server_request_path == "/api/v1/registry"'
           processors:
             - resource: registry
@@ -87,6 +87,25 @@ processor_resources:
               result_map: |
                 root.total = this.total
                 root.repos = this.repos
+
+            # Tags per repository: ImageList with an empty repository returns every tag of every repository in one call; only the cheap fields are asked
+            # for, so zot skips its CVE lookups. A limit of 0 is no limit. Reduced here to a count and the most recently pushed tag per repository.
+            tags:
+              request_map: 'root.query = "{ ImageList(repo: \"\", requestedPage: {limit: 0, offset: 0}) { Results { RepoName Tag PushTimestamp } } }"'
+              processors:
+                - http:
+                    url: https://zot.registry-system.svc:5000/v2/_zot/ext/search
+                    verb: POST
+                    headers:
+                      Content-Type: application/json
+                    timeout: 15s
+                    tls:
+                      enabled: true
+                      skip_cert_verify: true
+                - mapping: |
+                    let res = this.data.ImageList.Results
+                    root = $res.map_each(r -> r.RepoName).unique().map_each(n -> {"name": n, "count": $res.filter(r -> r.RepoName == n).length(), "newest": $res.filter(r -> r.RepoName == n).sort_by(r -> r.PushTimestamp.or("")).index(-1).Tag.or("")})
+              result_map: 'root.tags = this'
 
             # Every request zot answered for a repository (manifests and blobs, pulls and its own syncs). zot_repo_downloads_total is not used: it
             # does not move for kubelet pulls through the mirror (docs/registry-mirrors.md). A repository nobody asked for has no series.
