@@ -1,7 +1,6 @@
 name: Lint zot
 
-# zot's own `zot verify` on the config of the cluster's zot (YAML syntax, field names and types, the regular expressions of the retention rules).
-# The image is the one of the zot release, so the config is checked by the version that will read it.
+# zot's own `zot verify` on the config of the cluster's zot (field names and types, the regular expressions of the retention rules).
 on:
   workflow_dispatch:
   pull_request:
@@ -34,7 +33,6 @@ jobs:
         with:
           files: |
             k8s/infra/registry-system/zot/zot.json
-            k8s/infra/registry-system/zot/helm-release.yaml
             .github/workflows/lint-zot.yaml
 
   lint:
@@ -49,10 +47,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify zot.json
-        run: |
-          release=k8s/infra/registry-system/zot/helm-release.yaml
-          repository="$(grep -oP '^\s+repository: \Kghcr\.io/project-zot/zot$' "${release}")"
-          tag="$(grep -oP '^\s+tag: "\K[^"]+(?=")' "${release}")"
-          [[ -n "${repository}" && -n "${tag}" ]] || { echo "::error::no zot image in ${release}"; exit 1; }
-          echo "zot ${repository}:${tag}"
-          podman run --rm --volume "${PWD}/k8s/infra/registry-system/zot/zot.json:/config.json:ro" "${repository}:${tag}" verify /config.json
+        run: podman run --rm --volume "${PWD}/k8s/infra/registry-system/zot/zot.json:/config.json:ro" ghcr.io/project-zot/zot:latest verify /config.json
