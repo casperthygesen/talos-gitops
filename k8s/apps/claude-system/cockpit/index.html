@@ -171,7 +171,6 @@
   .trend-percent .trend-scale span { transform: translateY(-50%); align-self: start; }
   .trend-time { grid-column: 2; display: flex; justify-content: space-between; color: var(--ink-2); font-size: var(--fs-sm); }
   .trend-scale { display: flex; flex-direction: column; justify-content: space-between; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1; text-align: right; }
-  .reg-more { margin: 8px 0 12px; }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-sm); color: var(--ink-2); }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
   .limit { display: flex; flex-direction: column; gap: 6px; }
@@ -779,7 +778,6 @@ const registryColor = (name) => {
   if (i < 0) { h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360; }
   return `light-dark(hsl(${Math.round(h)} 62% 40%), hsl(${Math.round(h)} 65% 64%))`;
 };
-const REGISTRY_ROWS = 5;
 const RegistryPanel = (d) => {
   const title = "Registry";
   const z = d.zot;
@@ -788,21 +786,14 @@ const RegistryPanel = (d) => {
   const hits = d.spegel_hits ?? 0;
   const state = errors ? "bad" : hits ? "ok" : "warn";
   const num = (n) => Number(n).toLocaleString("en-US");
-  // the registries, largest first; the bar shows all of them, the list the largest few
+  // size by registry, largest first
   const regs = (z.registries || []).slice().sort((a, b) => b.size - a.size || compare(a.name, b.name));
   const total = regs.reduce((t, r) => t + r.size, 0);
-  const shown = regs.slice(0, REGISTRY_ROWS);
   return Panel({ title, state, text: errors ? errors + " server errors" : "no node-to-node pulls in 7 days", d }, html`
     <div class="big num">${num(z.images)}<small> images · ${sizeText(z.size_bytes)}</small></div>
     ${regs.length ? html`
       ${Bar({ label: regs.map((r) => `${r.name} ${sizeText(r.size)}`).join(", "), parts: regs.map((r) => ({ pct: total ? (r.size / total) * 100 : 0, color: registryColor(r.name) })) })}
-      ${Rows(shown.map((r) => ({ title: html`<span class="dot" style=${"background: " + registryColor(r.name)}></span>${r.name}`, sub: `${num(r.images)} ${r.images === 1 ? "image" : "images"}`, right: html`<span class="num">${sizeText(r.size)}</span>` })))}
-      ${regs.length > shown.length ? html`<div class="reg-more">${Muted(`and ${regs.length - shown.length} more ${regs.length - shown.length === 1 ? "registry" : "registries"}, ${sizeText(regs.slice(shown.length).reduce((t, r) => t + r.size, 0))}`)}</div>` : nothing}` : nothing}
-    <ul class="rows">
-      <li><span class="l">Pulled in the last 24 hours</span><span class="num">${num(d.zot_pulled ?? 0)} <span class="muted">images</span></span></li>
-      <li><span class="l">Server errors (5xx), 1 hour</span><span class=${"num " + (errors ? "bad" : "")}>${num(errors)}</span></li>
-      <li><span class="l">Pulls a node served to another node, 7 days</span><span class=${"num " + (hits ? "" : "warn")}>${num(hits)}</span></li>
-    </ul>`);
+      ${Muted(`${regs.length} ${regs.length === 1 ? "registry" : "registries"}, largest ${regs[0].name} at ${sizeText(regs[0].size)}`)}` : nothing}`);
 };
 
 const GIB = 2 ** 30;
