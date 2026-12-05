@@ -250,8 +250,19 @@ const COCKPIT = "https://claudecockpit-portableinfo.workload.eu-central-1.omni.s
 const ZOT_UI = "https://zotui-portableinfo.workload.eu-central-1.omni.siderolabs.io/";
 const TOP = 10;                  // images shown per registry before the fold
 const GIB = 2 ** 30;
-// One colour per registry, in the order of the names; more registries than colours share the neutral one.
-const PALETTE = ["var(--env-rc)", "var(--accent)", "light-dark(#6d28d9, #b388ff)", "var(--ok)", "light-dark(#8a5a00, #f2d98a)", "var(--bar-neutral)"];
+// A registry's colour comes from its name, so it never changes when another registry comes or goes. The registries in use have a fixed hue each,
+// spread around the colour wheel by the golden angle so that neighbours in the list stay apart; they are the registries of
+// patches/11-zot-mirrors.yaml and the CI groups of the retention policies in k8s/infra/registry-system/zot/zot.json. Any other name (an old
+// repository left in zot) gets a hue from a hash of its name.
+const KNOWN = ["docker.io", "mirror.gcr.io", "ghcr.io", "gcr.io", "registry.k8s.io", "quay.io", "us-docker.pkg.dev", "buildcache", "pr", "ghcr-private"];
+const hueOf = (name) => {
+  const i = KNOWN.indexOf(name);
+  if (i >= 0) return (i * 137.508) % 360;
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return h;
+};
+const colorOf = (name) => { const h = Math.round(hueOf(name)); return `light-dark(hsl(${h} 62% 40%), hsl(${h} 65% 64%))`; };
 
 // ---- Helpers ----
 
@@ -288,7 +299,7 @@ const registries = (d) => {
     x.size += size;
     by.set(reg, x);
   }
-  return [...by.values()].sort((a, b) => a.name.localeCompare(b.name)).map((x, i) => ({ ...x, color: PALETTE[Math.min(i, PALETTE.length - 1)] }));
+  return [...by.values()].sort((a, b) => a.name.localeCompare(b.name)).map((x) => ({ ...x, color: colorOf(x.name) }));
 };
 // The order of the images inside each registry: the largest, A to Z, the most requested first. The least requested are at the end
 // of the full list; ties fall back to the name.
