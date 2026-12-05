@@ -152,6 +152,7 @@
   .hardware-table .hardware-history { color: var(--ink-2); }
   .hardware-table .hardware-node { padding: 8px 4px 3px; overflow-wrap: anywhere; white-space: normal; }
   .hardware-table tbody + tbody, .compute tr + tr { border-top: 1px solid var(--grid); }
+  .role-chip { display: inline-block; margin-left: 4px; padding: 0 5px; border: 1px solid var(--grid); border-radius: 4px; font: 600 11px/16px system-ui, sans-serif; color: var(--ink-2); vertical-align: 1px; }
   .hardware-table .reading { display: inline-block; padding: 1px 4px; border-radius: 4px; }
   .hardware-table .reading.warn { background: var(--warn-bg); font-weight: 700; }
   .hardware-table .reading.bad { background: var(--bad-bg); font-weight: 700; }
@@ -504,7 +505,7 @@ function temperatureViolation(value, stat, component) {
   return null;
 }
 function hardwareRows(d) {
-  return (d.hardware_temperatures || []).map(({ node, sensors }) => ({
+  return [...(d.hardware_temperatures || [])].sort((a, b) => byRack(a.node, b.node)).map(({ node, sensors }) => ({
     node,
     rows: HARDWARE_COMPONENTS.map((component) => {
       const stats = Object.fromEntries(sensors.filter((s) => s.component === component.driver).map((s) => [s.stat, s.value]));
@@ -621,7 +622,7 @@ const HardwarePanel = (d, nodes, warning) => {
       <table class="hardware-table" aria-label="Temperatures by node and sensor">
         <thead><tr><th scope="col">Sensor</th><th scope="col" class="hardware-now">Current</th><th scope="col">Min</th><th scope="col">Max</th></tr></thead>
         ${nodes.map(({ node, rows }) => html`<tbody>
-          <tr><th scope="rowgroup" colspan="4" class="mono hardware-node">${node}</th></tr>
+          <tr><th scope="rowgroup" colspan="4" class="mono hardware-node">${NodeName(node)}</th></tr>
           ${rows.map(({ name, cells, partial }) => !cells.some(({ value }) => Number.isFinite(value))
             ? html`<tr><th scope="row">${name}</th><td colspan="3" class="muted">not reported</td></tr>`
             : html`
@@ -829,7 +830,7 @@ function nodeRows(d) {
   for (const x of d.var_size) if (avail.has(x.node)) row(x.node, "Ephemeral /var", avail.get(x.node), x.bytes);
   const free = new Map(d.vg_free.map((x) => [x.node + "/" + x.name, x.bytes]));
   for (const x of d.vg_total) if (free.has(x.node + "/" + x.name)) row(x.node, x.name, free.get(x.node + "/" + x.name), x.bytes);
-  return [...by].map(([node, rows]) => ({ node, rows, max: Math.max(...rows.map((r) => r.pct)) })).sort((a, b) => b.max - a.max || compare(a.node, b.node));
+  return [...by].map(([node, rows]) => ({ node, rows, max: Math.max(...rows.map((r) => r.pct)) })).sort((a, b) => byRack(a.node, b.node));
 }
 
 const NodesPanel = (d) => {
@@ -839,7 +840,7 @@ const NodesPanel = (d) => {
   const max = Math.max(0, ...nodes.map((n) => n.max));
   return Panel({ title, state: usedState(max, 85), text: max >= 85 ? "disk over 85% full" : "disk over 75% full", d }, html`
     ${nodes.map((n) => html`<div class="vm">
-      <div class="vm-head"><strong class="row-st" data-st=${usedState(n.max, 85)}>${n.node}</strong></div>
+      <div class="vm-head"><strong class="row-st" data-st=${usedState(n.max, 85)}>${NodeName(n.node)}</strong></div>
       <div class="limit" style="margin-top: 8px">${n.rows.map((r) => UsedRow(r.label, r.pct, html`<span class="muted">· ${sizeText(r.free)} free${r.label === "Ephemeral /var" ? "" : " of " + sizeText(r.total)}</span>`))}</div>
     </div>`)}
     ${Muted("Volume groups show allocated space (the sum of the PVC sizes), not data written.")}`);
@@ -857,7 +858,7 @@ const ComputePanel = (d) => {
     ${Trend({ title: "Highest utilization at each sample, across nodes", data: d.compute_trend, labels: [["cpu", "CPU"], ["memory", "Memory"]], end: d.generated_at, duration, step, unit: "%", window: win })}
     ${d.compute.length ? html`<table class="hardware-table compute">
       <thead><tr><th scope="col">Node</th><th scope="col">CPU</th><th scope="col">Memory</th></tr></thead>
-      <tbody>${d.compute.map((n) => html`<tr><th scope="row">${n.node}</th>${percent("CPU", n.cpu)}${percent("Memory", n.memory)}</tr>`)}</tbody>
+      <tbody>${[...d.compute].sort((a, b) => byRack(a.node, b.node)).map((n) => html`<tr><th scope="row">${NodeName(n.node)}</th>${percent("CPU", n.cpu)}${percent("Memory", n.memory)}</tr>`)}</tbody>
     </table><span class="hardware-note">CPU over 5 minutes · memory in use</span>` : Muted("No nodes reported by Prometheus.")}
   `);
 };
@@ -1055,22 +1056,31 @@ const Section = ({ id, title, layout = "cols", action }, columns) => html`<secti
 // Rack positions and hardware are from the Talos patches and docs/hardware.md. RAM is shown as installed capacity.
 const MACHINES = [
   {
-    rack: "rack-0", node: "talos-11a-esj", nickname: "elaphant", model: "ASUS NUC15CRHC3",
+    rack: "rack-0", role: "cp", node: "talos-11a-esj", nickname: "elaphant", model: "ASUS NUC15CRHC3",
     cpus: 8, ram: "64 GB", storage: "1 TB + 256 GB NVMe · 4 TB USB",
   },
   {
-    rack: "rack-1", node: "talos-vt2-qp8", nickname: "hackyourfuture", model: "Intel NUC NUC11ATKC2",
+    rack: "rack-1", role: "cp", node: "talos-vt2-qp8", nickname: "hackyourfuture", model: "Intel NUC NUC11ATKC2",
     cpus: 2, ram: "32 GB", storage: "512 GB NVMe · 4 TB USB",
   },
   {
-    rack: "rack-2", node: "talos-tba-msi", nickname: "nosticker", model: "Lenovo ThinkCentre M900x", thin: true,
+    rack: "rack-2", role: "cp", node: "talos-tba-msi", nickname: "nosticker", model: "Lenovo ThinkCentre M900x", thin: true,
     cpus: 4, ram: "16 GB", storage: "1 TB NVMe · 256 GB SATA · 1 TB USB",
   },
   {
-    rack: "rack-3", node: "talos-2jc-qux", nickname: "chainguard", model: "Lenovo ThinkCentre M900x", thin: true,
+    rack: "rack-3", role: "w", node: "talos-2jc-qux", nickname: "chainguard", model: "Lenovo ThinkCentre M900x", thin: true,
     cpus: 4, ram: "32 GB", storage: "1 TB NVMe · 256 GB SATA",
   },
 ].sort((a, b) => compare(a.rack, b.rack));
+
+// Every per-node list follows the rack panel's order; a node that is not in the rack goes last, by name.
+const rackIndex = (node) => { const i = MACHINES.findIndex((m) => m.node === node); return i < 0 ? MACHINES.length : i; };
+const byRack = (a, b) => rackIndex(a) - rackIndex(b) || compare(a, b);
+// cp = control plane, w = worker only. The control planes also run workloads, so only a node that is just a worker says w.
+const NodeName = (node) => {
+  const role = MACHINES.find((m) => m.node === node)?.role;
+  return html`${node}${role ? html` <span class="role-chip" title=${role === "cp" ? "Control plane" : "Worker"}>${role}</span>` : nothing}`;
+};
 
 const Machines = () => html`<section aria-labelledby="h-machines">
   <h2 id="h-machines">Machines</h2>
