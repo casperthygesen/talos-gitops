@@ -83,6 +83,10 @@ rules:
   - repos: ghcr.io/jkroepke/kube-webhook-certgen
     github: jkroepke/kube-webhook-certgen
     workflow: ci.yaml
+  - repos: ghcr.io/mogenius/renovate-operator
+    # the shared workflow is called pinned by commit, so the identity ends in a SHA, not a ref
+    certificate-identity-regexp: '^https://github\.com/mogenius/github-actions/\.github/workflows/build-multiarch\.yml@[0-9a-f]{40}$'
+    certificate-oidc-issuer: https://token.actions.githubusercontent.com
   - repos: ghcr.io/renovatebot/renovate
     github: renovatebot/renovate
     workflow: build.yml
