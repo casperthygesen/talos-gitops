@@ -19,6 +19,7 @@ claude.ai/code. No admin settings or environment key are needed. Docs: <https://
 | `claude-md/skills/<name>/SKILL.md` | Task-specific runbooks split out of `CLAUDE.md`, generated into the `claude-skills` ConfigMap and mounted at `/etc/claude-skills` (items map each key to `<name>/SKILL.md`); copied into `~/.claude/skills/` at pod start |
 | `usage/` | Usage page and JSON API out: `deployment.yaml`, `service.yaml`, and `podmonitor.yaml` for the Redpanda Connect; `redpanda-connect.yaml` (PromQL behind each endpoint), `index.html` (the page) |
 | `trivy/` | Trivy vulnerabilities page and JSON API out: `deployment.yaml`, `service.yaml`, `podmonitor.yaml`; `redpanda-connect.yaml` (PromQL behind each endpoint), `index.html` (the page) |
+| `registry/` | Registry page and JSON API out (zot repositories per registry: images, size, requests): `deployment.yaml`, `service.yaml`, `podmonitor.yaml`; `redpanda-connect.yaml`, `index.html` |
 | `volumes/` | Volumes page and JSON API out (all PVCs, per storage class, JuiceFS health): `deployment.yaml`, `service.yaml`, `podmonitor.yaml`; `redpanda-connect.yaml`, `index.html` |
 | `vm-upgrade/` | "Update VMs" buttons (claude-vm and homeserver): `deployment.yaml`, `service.yaml`, and `podmonitor.yaml`; `redpanda-connect.yaml` (a flag per VM, two listeners), `index.html` (the page) |
 | `cockpit/` | The cockpit status page (below): `deployment.yaml`, `service.yaml`, `podmonitor.yaml` and `rbac.yaml`; `redpanda-connect.yaml` (one read-only status call, a branch per source), `index.html` (the page) |
@@ -228,6 +229,22 @@ From `claude-rc`: `curl -s http://claude-trivy.claude-system.svc/api/v1/images`.
 - Volumes of storage class `juicefs` share one filesystem, so they are left out of the percentages, the table and the cockpit panel's ranking, and listed in the JuiceFS panel instead.
 - A metric that does not exist gives an empty list or `null` (the page then says "no metric"), not an error. A failed Prometheus answers `502`.
 From `claude-rc`: `curl -s http://claude-volumes.claude-system.svc/api/v1/volumes`.
+
+### Registry page and API
+
+`registry/` is the same pattern as `volumes/` (`Service/claude-registry`, port 50089, prefix `clauderegistry`, LAN only, read-only). The cockpit's Registry panel links to it ("Open Registry"); the page links on to the zot UI.
+
+| Request | Answer |
+|---|---|
+| `GET /` | the page (`registry/index.html`): images and size per registry with the share of the whole, and per registry the 5 most and 5 least requested images (with all of them in a table) |
+| `GET /api/v1/registry` | one row per zot repository (name, size, last update) from zot's search API, `total` (the repository count zot reports), and the requests zot served per repository in 7 days from Prometheus |
+| `GET /healthz` | `ok` |
+
+- A registry is the first path segment of the repository name (`ghcr.io`, `docker.io`, `pr`, ...), so a new upstream appears without a change here.
+- Requests are `increase(zot_http_repo_latency_seconds_count[7d])` per repository: manifests and blobs, pulls and zot's own syncs. `zot_repo_downloads_total` is not used because it does not move for kubelet pulls through the mirror (`docs/registry-mirrors.md`). Read the ranking, not the absolute numbers.
+- The search call asks for up to 1000 repositories, like the cockpit panel; the page warns when `total` is larger.
+- A failed source is left out of the answer and the page says so. A failed zot gives no repository list; a failed Prometheus gives the list without request counts.
+From `claude-rc`: `curl -s http://claude-registry.claude-system.svc/api/v1/registry`.
 
 ## Update VMs buttons
 
