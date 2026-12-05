@@ -17,8 +17,6 @@ from pathlib import Path
 import extract_images as extract
 import yaml
 
-OWN = "ghcr.io/casperthygesen/"
-
 
 def manifest_images() -> set[str]:
     refs: set[str] = set()
@@ -99,7 +97,7 @@ def main() -> int:
     root = sys.argv[2] if len(sys.argv) == 3 else "k8s"
     title, files, collect = modes[sys.argv[1]]
     name = " and ".join(files)
-    wanted = {key(r) for r in collect() if not r.startswith(OWN)}
+    wanted = {key(r) for r in collect()}
     missing = sorted(wanted - mirrored(files))
     for ref in missing:
         print(f"::error::not in {name}: {ref}")
