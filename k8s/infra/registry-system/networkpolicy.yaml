@@ -62,6 +62,12 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: flux-system
             k8s:app: source-controller
+        - matchLabels:
+            k8s:app.kubernetes.io/name: zot-ui-proxy
+        - matchLabels:
+            # the cockpit reads the search API
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-cockpit
       toPorts:
         - ports:
             - port: "5000"
@@ -251,3 +257,30 @@ spec:
     - toEndpoints:
         - matchLabels:
             k8s:app.kubernetes.io/name: spegel
+---
+# The Omni service exposer runs on the host network.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: zot-ui-proxy
+  namespace: registry-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: zot-ui-proxy
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/name: zot
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP

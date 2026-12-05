@@ -483,6 +483,50 @@ processor_resources:
                     root.top = $failing.filter(x -> x.severity == "danger" || x.severity == "warning").sort_by(x -> (if x.severity == "danger" { "0" } else { "1" }) + x.workload + x.check).slice(0, 5)
               result_map: 'root.polaris = this'
 
+            # zot's own search API: the repository count and the total size are not in its Prometheus metrics (S3 storage)
+            zot:
+              request_map: 'root.query = "{ GlobalSearch(query: \"\", requestedPage: {limit: 1000, offset: 0}) { Page { TotalCount } Repos { Size } } }"'
+              processors:
+                - http:
+                    url: https://zot.registry-system.svc:5000/v2/_zot/ext/search
+                    verb: POST
+                    headers:
+                      Content-Type: application/json
+                    timeout: 15s
+                    tls:
+                      enabled: true
+                      # the certificate names zot.registry-system.svc and there is no CA bundle here; the hop stays inside the cluster
+                      skip_cert_verify: true
+                - mapping: |
+                    root.images = this.data.GlobalSearch.Page.TotalCount
+                    root.size_bytes = this.data.GlobalSearch.Repos.map_each(r -> r.Size.number().catch(0)).sum()
+              result_map: 'root.zot = this'
+
+            zot_errors:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "sum(increase(zot_http_requests_total{code=~\"5..\"}[1h]))".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: 'root.zot_errors = this.data.result.index(0).value.index(1).number().round().catch(0)'
+
+            zot_pulled:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "count(sum by (repo) (increase(zot_repo_downloads_total[24h])) > 0)".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: 'root.zot_pulled = this.data.result.index(0).value.index(1).number().round().catch(0)'
+
+            # a hit is a pull a node served to another node (spegel_mirror_requests_total)
+            spegel_hits:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "sum(increase(spegel_mirror_requests_total{cache=\"hit\"}[7d]))".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: 'root.spegel_hits = this.data.result.index(0).value.index(1).number().round().catch(0)'
+
             # trivy-operator exposes one series per container, so images shared by several containers (and pods) are counted once by digest
             trivy_severity:
               request_map: |

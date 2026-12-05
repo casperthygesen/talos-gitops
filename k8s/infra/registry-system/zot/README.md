@@ -14,6 +14,7 @@ flowchart LR
 | Part | Where |
 |---|---|
 | zot (HelmRelease, config `zot.json`, Services) | here |
+| `ui-proxy/`, nginx that terminates TLS for the Omni exposer (`zot` prefix) | here |
 | Garage, the object store | `../garage/` |
 | `ValkeyCluster/zot` | `../valkey/valkeycluster.yaml` |
 | The Valkey operator | `k8s/infra/controllers/valkey-operator-system/` (must watch `registry-system`) |

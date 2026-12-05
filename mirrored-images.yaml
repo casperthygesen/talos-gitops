@@ -1,5 +1,5 @@
 ---
-# The images mirrored to zot (192.168.1.240:5000/<cache>/<path>, scripts/ci/mirror-dest.sh) by .github/workflows/mirror-images.yaml.
+# The images mirrored to zot (192.168.1.240:5000/<registry>/<path>) by .github/workflows/mirror-images.yaml.
 # Format: skopeo sync yaml, one tag per line.
 #
 # Tags only, no digests: the manifests in k8s/ pin every image as tag@digest and nodes pull by that digest. The sync copies with

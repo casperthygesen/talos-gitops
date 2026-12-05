@@ -234,6 +234,7 @@ const OPEN = {
   "p-renovate-runs": ["Open Renovate", "renovate"],
   "p-share-urls": ["Open Share URLs", "claudeurlshare"],
   "p-claude-usage": ["Open Claude usage", "claudeusage"],
+  "p-registry": ["Open zot", "zotui"],
   "p-trivy-vulnerabilities": ["Open Trivy vulnerabilities", "claudetrivy"],
   "p-elevate-claude": ["Open Elevate Claude", "claudeelevate"],
   "p-scheduled-jobs": ["Open Run jobs", "claudejobs"],
@@ -249,6 +250,7 @@ const ICONS = {
   polaris: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzdjM2FlZCIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsMi40IDUgNS42LjctNC4xIDMuOCAxLjEgNS41TDEyIDE2LjMgNyAxOWwxLjEtNS41TDQgOS43IDkuNiA5eiIvPjwvZz48L3N2Zz4=",
   renovate: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzFhN2Y0YiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDE5VjZNNi41IDExLjVMMTIgNmw1LjUgNS41Ii8+PHBhdGggZD0iTTUgMTloMTQiLz48L2c+PC9zdmc+",
   claudeurlshare: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEwIDE0YTQgNCAwIDAgMCA1LjcgMGwzLTNhNCA0IDAgMCAwLTUuNy01LjdsLTEgMSIvPjxwYXRoIGQ9Ik0xNCAxMGE0IDQgMCAwIDAtNS43IDBsLTMgM2E0IDQgMCAwIDAgNS43IDUuN2wxLTEiLz48L2c+PC9zdmc+",
+  zotui: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzFmNjNiNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsNyA0djhsLTcgNC03LTRWOHoiLz48cGF0aCBkPSJNNSA4bDcgNCA3LTRNMTIgMTJ2OCIvPjwvZz48L3N2Zz4=",
   claudeusage: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTYgMTl2LTZNMTIgMTlWNk0xOCAxOXYtOSIvPjwvZz48L3N2Zz4=",
   claudetrivy: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsNyAzdjVjMCA0LTMgNy03IDgtNC0xLTctNC03LThWN3oiLz48cGF0aCBkPSJNMTIgOXY0TTEyIDE2di4wMSIvPjwvZz48L3N2Zz4=",
   claudeelevate: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTYuNSAxMi41TDEyIDdsNS41IDUuNU02LjUgMThMMTIgMTIuNSAxNy41IDE4Ii8+PC9nPjwvc3ZnPg==",
@@ -366,6 +368,7 @@ function stripChips(d, hardwareWarning, environmentWarning) {
     else add("ok", "Flux ready", "p-flux-reconciliation");
   }
   if (d.polaris) add(polarisState(d.polaris.score), `Polaris ${d.polaris.score}/100`, "p-polaris-score");
+  if (d.zot) add(d.zot_errors ? "bad" : "ok", d.zot_errors ? `Registry: ${d.zot_errors} errors` : "Registry ok", "p-registry");
   const tv = trivyCounts(d);
   if (tv) add(tv.critical ? "bad" : tv.high ? "none" : "ok", tv.critical ? `Trivy: ${tv.critical} critical` : tv.high ? `Trivy: ${tv.high} high` : "Trivy clean", "p-trivy-vulnerabilities");
   // The worst of the fullest volume and every node row (/var and the volume groups), linked to the panel it comes from.
@@ -730,6 +733,23 @@ const TrivyPanel = (d) => {
     ${critMore > 0 ? Muted(`and ${critMore} more critical not listed`) : nothing}
     ${worst.length ? html`${Muted("Most critical and high findings per image")}${Rows(worst.map((w) => ({ title: w.image.replace(/^(oci|library)\//, ""), sub: `${w.registry ? w.registry + " · " : ""}${w.ns}`, right: html`<span class="num muted">${w.critical} critical · ${w.high} high</span>` })))}` : nothing}
     ${Muted(`${images === undefined ? "Images" : images + " images scanned"}; findings are per package, counted once per image digest`)}`);
+};
+
+const RegistryPanel = (d) => {
+  const title = "Registry";
+  const z = d.zot;
+  if (!z) return Unavailable({ title, source: "zot · /v2/_zot/ext/search", d });
+  const errors = d.zot_errors ?? 0;
+  const hits = d.spegel_hits ?? 0;
+  const state = errors ? "bad" : hits ? "ok" : "warn";
+  const num = (n) => Number(n).toLocaleString("en-US");
+  return Panel({ title, state, text: errors ? errors + " server errors" : "no node-to-node pulls in 7 days", d }, html`
+    <div class="big num">${num(z.images)}<small> images · ${sizeText(z.size_bytes)}</small></div>
+    <ul class="rows">
+      <li><span class="l">Pulled in the last 24 hours</span><span class="num">${num(d.zot_pulled ?? 0)} <span class="muted">images</span></span></li>
+      <li><span class="l">Server errors (5xx), 1 hour</span><span class=${"num " + (errors ? "bad" : "")}>${num(errors)}</span></li>
+      <li><span class="l">Pulls a node served to another node, 7 days</span><span class=${"num " + (hits ? "" : "warn")}>${num(hits)}</span></li>
+    </ul>`);
 };
 
 const GIB = 2 ** 30;
@@ -1128,7 +1148,7 @@ class CockpitApp extends LitElement {
         ${Section({ id: "cluster", title: "Cluster" }, [
           [AlertsPanel(d), FluxPanel(d), PolarisPanel(d)],
           [DropsPanel(d), VolumesPanel(d)],
-          [TrivyPanel(d)],
+          [TrivyPanel(d), RegistryPanel(d)],
         ])}
         ${Section({ id: "hardware", title: "Cluster hardware", layout: "cols hardware-band", action: toggle }, [
           [ComputePanel(d), EnvironmentPanel(d, environment, environmentWarning)],
