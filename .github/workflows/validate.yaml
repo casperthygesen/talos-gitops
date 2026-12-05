@@ -105,6 +105,8 @@ jobs:
           python3 scripts/ci/check_manifest_filenames.py
       - name: No YAML anchors
         run: python3 scripts/ci/check-no-yaml-anchors.py
+      - name: Talos image verification patch is current
+        run: python3 scripts/ci/gen_image_verification.py --check
       - name: hadolint
         run: hadolint images/*/Dockerfile
       - name: shellcheck
