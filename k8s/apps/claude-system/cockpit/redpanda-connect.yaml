@@ -524,7 +524,7 @@ processor_resources:
 
             # zot's own search API: the repository count and the total size are not in its Prometheus metrics (S3 storage)
             zot:
-              request_map: 'root.query = "{ GlobalSearch(query: \"\", requestedPage: {limit: 1000, offset: 0}) { Page { TotalCount } Repos { Size } } }"'
+              request_map: 'root.query = "{ GlobalSearch(query: \"\", requestedPage: {limit: 1000, offset: 0}) { Page { TotalCount } Repos { Name Size } } }"'
               processors:
                 - http:
                     url: https://zot.registry-system.svc:5000/v2/_zot/ext/search
@@ -537,8 +537,12 @@ processor_resources:
                       # the certificate names zot.registry-system.svc and there is no CA bundle here; the hop stays inside the cluster
                       skip_cert_verify: true
                 - mapping: |
+                    # the registry of a repository is the first segment of its name, as on the Registry page
+                    map registry { root = if this.contains("/") { this.split("/").index(0) } else { "(top level)" } }
+                    let repos = this.data.GlobalSearch.Repos
                     root.images = this.data.GlobalSearch.Page.TotalCount
-                    root.size_bytes = this.data.GlobalSearch.Repos.map_each(r -> r.Size.number().catch(0)).sum()
+                    root.size_bytes = $repos.map_each(r -> r.Size.number().catch(0)).sum()
+                    root.registries = $repos.map_each(r -> r.Name.apply("registry")).unique().map_each(n -> {"name": n, "images": $repos.filter(r -> r.Name.apply("registry") == n).length(), "size": $repos.filter(r -> r.Name.apply("registry") == n).map_each(r -> r.Size.number().catch(0)).sum()})
               result_map: 'root.zot = this'
 
             zot_errors:
