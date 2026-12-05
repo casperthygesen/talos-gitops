@@ -181,6 +181,7 @@ admitted unchanged.
 
 - Renovate pins digests and automerges patch and digest updates, except components listed in `renovate.json5`.
 - Pull path: containerd, Spegel, zot, upstream (`docs/registry-mirrors.md`). Container images pin digests, so the mirror cannot change what runs. Pulled by tag instead: the VM disks (`*-containerdisk:latest`, imported by CDI) and the Trivy `vex-cache:latest` volume.
+- zot verifies the signature of every mirror copy against `cosign.pub` and Prometheus alerts on copies that fail (`k8s/infra/registry-system/zot/README.md`, "Signatures"). That is a report: nothing blocks a pull of an unsigned copy.
 - Images built here are signed and attested with the cosign key and scanned with Trivy (`.github/workflows/`).
 - Third-party images listed in `images/patched/copa.yaml` are patched with Copacetic and published under `ghcr.io/casperthygesen/talos-gitops/patched/`, signed like our own images (`docs/releasing.md`).
 

@@ -1,0 +1,14 @@
+# The public half of the key the mirror workflows sign with (cosign.pub in the repository root, and the attestor in
+# k8s/infra/image-policies). Keep the three in step. Pods restart on a change (reloader).
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: zot-cosign-key
+  namespace: registry-system
+data:
+  cosign.pub: |
+    -----BEGIN PUBLIC KEY-----
+    MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIWPHM4EByr0zPl8bl6rzracXKc/s
+    TeRLEcc6mz3grbQFirgwMb3F/kgh0TjSZ+VCnNFKyku1/tPzv2Pq0KSlFA==
+    -----END PUBLIC KEY-----
