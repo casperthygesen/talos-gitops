@@ -563,12 +563,15 @@ spec:
     matchLabels:
       app: claude-urlshare
   ingress:
+    # 8081: a client on a node's own IP (a VM on that node) arrives as host/remote-node, not as a LAN CIDR
     - fromEntities:
         - host
         - remote-node
       toPorts:
         - ports:
             - port: "8080"
+              protocol: TCP
+            - port: "8081"
               protocol: TCP
     # the cockpit page lists the requests (read-only GET /api/v1/requests)
     - fromEndpoints:
