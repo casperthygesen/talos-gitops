@@ -186,6 +186,16 @@ admitted unchanged.
 - Images built here are signed and attested with the cosign key and scanned with Trivy (`.github/workflows/`).
 - Third-party images listed in `images/patched/copa.yaml` are patched with Copacetic and published under `ghcr.io/casperthygesen/talos-gitops/patched/`, signed like our own images (`docs/releasing.md`).
 
+### Node-level image verification
+
+`patches/24-image-verification.yaml` is a Talos `ImageVerificationConfig`: the node verifies the cosign signature of an image before it pulls it, whatever the pull path (Spegel, zot or upstream). It is generated from `mirror-verify.yaml` (`make image-verification`; CI fails when it is out of date), so the identities the mirror workflow checks are the ones the nodes enforce.
+
+- Rules are first-match by repository. Keyless rules carry the issuer and a subject regexp; unsigned upstreams (`unsigned: true`) are `skip`. An image no rule matches is pulled unverified.
+- Not covered: images whose rule uses a key (cert-manager) or has `enforce: false`, and every image without a rule, including our own `ghcr.io/casperthygesen/*` images (Kyverno checks those at admission).
+- Keyless verification needs the Sigstore TUF repository; the nodes have unrestricted egress and no host firewall.
+- Apply as an Omni patch on one machine first and check that its pulls and pods still start, then cluster-wide. Remove the patch to go back. A failing rule rejects the pull.
+- Not tested on a node: glob and regexp semantics of the rules, and the interaction with the Spegel and zot mirrors.
+
 ### Vulnerability data flow
 
 ```mermaid
