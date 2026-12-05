@@ -47,6 +47,8 @@ jobs:
       PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
     outputs:
       check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.check_any_modified == 'true' || (steps.images.outputs.count || '0') != '0' }}
+      # {"<new reference>": "<reference it replaces>"} for the scan comparison (scripts/ci/old-refs.py)
+      old_refs: ${{ steps.images.outputs.old_refs || '{}' }}
       sync: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.sync_any_modified == 'true' || (github.event_name == 'pull_request' && steps.files.outputs.workflow_any_modified == 'true') }}
     steps:
       - name: Checkout
@@ -111,6 +113,7 @@ jobs:
           count="$(jq -s 'add // [] | length' tuples.json)"
           echo "${count} changed images"
           echo "count=${count}" >> "${GITHUB_OUTPUT}"
+          echo "old_refs=$(python3 scripts/ci/old-refs.py tuples.json)" >> "${GITHUB_OUTPUT}"
 
   check:
     needs: changes
@@ -168,4 +171,5 @@ jobs:
       force: ${{ inputs.force || false }}
       only: ${{ inputs.entry || '' }}
       scan: true
+      old-refs: ${{ needs.changes.outputs.old_refs }}
     secrets: inherit

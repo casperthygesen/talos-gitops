@@ -33,6 +33,10 @@ on:
         description: Scan each missing image with Trivy before it is copied (not for Helm charts)
         type: boolean
         default: false
+      old-refs:
+        description: 'JSON object {"<new reference>": "<reference it replaces>"} (scripts/ci/old-refs.py): the scan comment compares an image with its old version'
+        type: string
+        default: "{}"
     outputs:
       missing:
         description: The entries that are not in the mirror, as JSON [{repo, tag}]
@@ -67,8 +71,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # on a pull request the checkout is the merge commit, and its first parent is the base: the lists before the change
-          fetch-depth: 2
           persist-credentials: false
 
       - name: Install yq
@@ -114,30 +116,14 @@ jobs:
           done | sort -u > mirror.txt
           echo "$(wc -l < mirror.txt) tags in the mirror"
 
-      # On a pull request, an entry that replaces a tag of the same repository (a Renovate bump) records that tag as `old`: the scan comment
-      # then shows what the bump fixes and adds. Several removed tags, or none, leave `old` empty.
       - name: Find the missing images
         id: missing
         env:
           FORCE: ${{ inputs.force }}
-          EVENT: ${{ github.event_name }}
-          LIST: ${{ inputs.list }}
         run: |
           if [[ "${FORCE}" == true ]]; then cp wanted.txt missing.txt; else comm -23 wanted.txt mirror.txt > missing.txt; fi
-          : > removed.txt
-          if [[ "${EVENT}" == pull_request ]]; then
-            for file in ${LIST}; do
-              git show "HEAD^1:${file}" > base-list.yaml 2> /dev/null || continue
-              # shellcheck disable=SC2016 # a yq expression, not shell
-              yq -N -r 'to_entries[] | .key as $registry | .value.images | to_entries[] | .key as $repo | .value[] | $registry + "/" + $repo + " " + sub("^sha256:", "sha256-")' base-list.yaml
-            done | sort -u | comm -23 - wanted.txt > removed.txt
-          fi
-          while read -r repo tag; do
-            mapfile -t olds < <(awk -v repo="${repo}" '$1 == repo { print $2 }' removed.txt)
-            if [[ ${#olds[@]} -eq 1 ]]; then echo "${repo} ${tag} ${olds[0]}"; else echo "${repo} ${tag} -"; fi
-          done < missing.txt > missing-old.txt
           # shellcheck disable=SC2016 # a jq filter, not shell
-          matrix="$(jq -R 'split(" ") | def tag: if startswith("sha256-") then "sha256:" + ltrimstr("sha256-") else . end; {repo: .[0], tag: (.[1] | tag), old: (if .[2] == "-" then "" else (.[2] | tag) end)}' missing-old.txt | jq -sc .)"
+          matrix="$(jq -R 'split(" ") | {repo: .[0], tag: (.[1] | if startswith("sha256-") then "sha256:" + ltrimstr("sha256-") else . end)}' missing.txt | jq -sc .)"
           {
             echo "matrix=${matrix}"
             echo "count=$(wc -l < missing.txt)"
@@ -178,8 +164,7 @@ jobs:
         include: ${{ fromJson(needs.pending.outputs.matrix) }}
     env:
       REF: ${{ startsWith(matrix.tag, 'sha256:') && format('{0}@{1}', matrix.repo, matrix.tag) || format('{0}:{1}', matrix.repo, matrix.tag) }}
-      # the version this entry replaces (pull requests only), for the comparison in the scan comment
-      OLD_REF: ${{ matrix.old == '' && '' || startsWith(matrix.old, 'sha256:') && format('{0}@{1}', matrix.repo, matrix.old) || format('{0}:{1}', matrix.repo, matrix.old) }}
+      OLD_REFS: ${{ inputs.old-refs }}
       TRIVY_SKIP_VERSION_CHECK: true
       TRIVY_DISABLE_TELEMETRY: true
       # as in the trivy-operator scans (k8s/infra/trivy-system/trivy-operator/helm-release.yaml): the severity comes from Red Hat first, then the
@@ -250,14 +235,20 @@ jobs:
           echo "::error::The Trivy scan failed (see the scan step above); re-run the job"
           exit 1
 
-      # the comparison is information: an old image that cannot be scanned leaves the comment without it
+      # the version this image replaces in the manifests of the pull request; the comparison is information, so an old image that cannot be
+      # scanned leaves the comment without it
+      - name: Find the replaced version
+        id: old
+        if: ${{ inputs.scan }}
+        run: jq -r --arg ref "${REF}" '"ref=" + (.[$ref] // "")' <<< "${OLD_REFS}" >> "${GITHUB_OUTPUT}"
+
       - name: Trivy scan of the replaced version
         id: trivy-old
-        if: ${{ inputs.scan && env.OLD_REF != '' }}
+        if: ${{ inputs.scan && steps.old.outputs.ref != '' }}
         uses: ./.github/actions/trivy-scan
         with:
           vex: ${{ steps.vex.outputs.doc }}
-          image: ${{ env.OLD_REF }}
+          image: ${{ steps.old.outputs.ref }}
           output: out/old.json
           version: ${{ steps.trivyver.outputs.version }}
           db-source: zot
@@ -269,6 +260,7 @@ jobs:
       - name: Write the comment
         if: ${{ inputs.scan }}
         env:
+          OLD_REF: ${{ steps.old.outputs.ref }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           echo '{}' > empty.json
