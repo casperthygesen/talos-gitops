@@ -31,7 +31,7 @@ flowchart LR
   `buildcache/**` has to be rerun. The ARC runners fall back to the origin registry if zot is unavailable.
 - **`downloadDir`**: the sync extension needs a local staging directory with S3 storage. It is on the zot volume.
 - **The Trivy databases are polled, not only pulled on demand.** On-demand sync makes the first client wait while zot fetches the
-  whole artifact, and the client can give up first. `ghcr-cache/aquasecurity/trivy-db` (tag `2`) and `trivy-java-db` (tag `1`) are
+  whole artifact, and the client can give up first. `ghcr.io/aquasecurity/trivy-db` (tag `2`) and `trivy-java-db` (tag `1`) are
   therefore also synced every hour (the entry with `pollInterval` in `zot.json`), so the CI Trivy DB jobs
   (`.github/workflows/update-trivy-db.yaml`) and the trivy-operator find them already local. Retries for that sync are the
   entry's `maxRetries`/`retryDelay`. Both replicas poll on their own, so the known race above can lose a tag; the on-demand entry

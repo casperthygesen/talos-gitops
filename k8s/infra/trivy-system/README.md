@@ -5,7 +5,7 @@ The cluster-wide scanner (it reads every workload and starts scan jobs). Depende
 
 - `trivy-operator/`: vulnerability scanning of running workloads, in client/server mode with one shared
   `trivy-service`. The trivy server pulls its vulnerability and Java databases (and the policy bundle) from the in-cluster
-  zot registry (`ghcr-cache/aquasecurity/trivy-db` etc.), which syncs them on demand from `ghcr.io`. Scanned images are
+  zot registry (`ghcr.io/aquasecurity/trivy-db` etc.), which syncs them on demand from `ghcr.io`. Scanned images are
   also pulled through zot via `trivy.registry.mirror`. Every report is POSTed to the `sbom-hook` in `dependency-track-system`, which uploads
   the SBOMs to Dependency-Track; Dependency-Track queries `trivy-service` (4954) for its Trivy analyzer.
 

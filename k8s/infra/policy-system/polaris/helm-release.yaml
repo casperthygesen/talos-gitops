@@ -151,7 +151,7 @@ spec:
                             properties:
                               name:
                                 const: RetryOnFailure
-        # docs/registry-mirrors.md: Docker Hub images are written as mirror.gcr.io/<path>, which zot's docker-hub-cache serves
+        # docs/registry-mirrors.md: Docker Hub images are written as mirror.gcr.io/<path>, which zot serves as mirror.gcr.io
         imageRegistry:
           successMessage: Image names a registry other than Docker Hub
           failureMessage: 'Image must start with a registry host and not docker.io; write Docker Hub images as mirror.gcr.io/<path>'

@@ -5,41 +5,41 @@ metadata:
   name: podman-registries
   namespace: arc-runners-system
 data:
-  # Mirrors are tried in order and the origin is the fallback. The zot paths are its pull-through caches
+  # Mirrors are tried in order and the origin is the fallback. The zot paths are the registry host names
   # (k8s/infra/registry-system), and private images under ghcr.io/casperthygesen fall back to the origin.
   zot-mirror.conf: |
     [[registry]]
     prefix = "ghcr.io"
     location = "ghcr.io"
     [[registry.mirror]]
-    location = "zot.registry-system.svc.cluster.local:5000/ghcr-cache"
+    location = "zot.registry-system.svc.cluster.local:5000/ghcr.io"
 
     [[registry]]
     prefix = "quay.io"
     location = "quay.io"
     [[registry.mirror]]
-    location = "zot.registry-system.svc.cluster.local:5000/quay-cache"
+    location = "zot.registry-system.svc.cluster.local:5000/quay.io"
 
     [[registry]]
     prefix = "gcr.io"
     location = "gcr.io"
     [[registry.mirror]]
-    location = "zot.registry-system.svc.cluster.local:5000/gcr-cache"
+    location = "zot.registry-system.svc.cluster.local:5000/gcr.io"
 
     [[registry]]
     prefix = "mirror.gcr.io"
     location = "mirror.gcr.io"
     [[registry.mirror]]
-    location = "zot.registry-system.svc.cluster.local:5000/docker-hub-cache"
+    location = "zot.registry-system.svc.cluster.local:5000/mirror.gcr.io"
 
     [[registry]]
     prefix = "docker.io"
     location = "docker.io"
     [[registry.mirror]]
-    location = "zot.registry-system.svc.cluster.local:5000/docker-hub-cache"
+    location = "zot.registry-system.svc.cluster.local:5000/docker.io"
 
     [[registry]]
     prefix = "registry.k8s.io"
     location = "registry.k8s.io"
     [[registry.mirror]]
-    location = "zot.registry-system.svc.cluster.local:5000/k8s-cache"
+    location = "zot.registry-system.svc.cluster.local:5000/registry.k8s.io"

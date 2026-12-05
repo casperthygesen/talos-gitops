@@ -1,22 +1,22 @@
 # BuildKit on the private runners: pulls go through the zot caches, the origin is the fallback (as in podman-registries).
 # Mirrors take host and path. The CA bundle is the one injected into the runner pod; buildx copies it into the builder.
 [registry."mirror.gcr.io"]
-  mirrors = ["zot.registry-system.svc.cluster.local:5000/docker-hub-cache"]
+  mirrors = ["zot.registry-system.svc.cluster.local:5000/mirror.gcr.io"]
 
 [registry."docker.io"]
-  mirrors = ["zot.registry-system.svc.cluster.local:5000/docker-hub-cache"]
+  mirrors = ["zot.registry-system.svc.cluster.local:5000/docker.io"]
 
 [registry."ghcr.io"]
-  mirrors = ["zot.registry-system.svc.cluster.local:5000/ghcr-cache"]
+  mirrors = ["zot.registry-system.svc.cluster.local:5000/ghcr.io"]
 
 [registry."quay.io"]
-  mirrors = ["zot.registry-system.svc.cluster.local:5000/quay-cache"]
+  mirrors = ["zot.registry-system.svc.cluster.local:5000/quay.io"]
 
 [registry."gcr.io"]
-  mirrors = ["zot.registry-system.svc.cluster.local:5000/gcr-cache"]
+  mirrors = ["zot.registry-system.svc.cluster.local:5000/gcr.io"]
 
 [registry."registry.k8s.io"]
-  mirrors = ["zot.registry-system.svc.cluster.local:5000/k8s-cache"]
+  mirrors = ["zot.registry-system.svc.cluster.local:5000/registry.k8s.io"]
 
 [registry."zot.registry-system.svc.cluster.local:5000"]
   ca = ["/etc/ssl/certs/ca-certificates.crt"]
