@@ -368,40 +368,11 @@ jobs:
           skopeo copy --all --preserve-digests --retry-times 3 --digestfile "${RUNNER_TEMP}/digest" "docker://${REPOSITORY}@${DIGEST}" "docker://${ZOT}/${REF}"
           echo "digest=$(cat "${RUNNER_TEMP}/digest")" >> "${GITHUB_OUTPUT}"
 
-      # the scan of this run as a cosign vuln attestation: the findings left after the VEX document and the ignore files, and the hashes of those
+      # Trivy's own cosign vuln predicate of the report of this run: the findings left after the VEX document and the ignore files, and the
+      # suppressed ones. The inputs are the files of this commit, which the provenance attestation names.
       - name: Build the scan attestation
         if: ${{ !inputs.dry-run && inputs.scan }}
-        env:
-          DIGEST: ${{ steps.up.outputs.digest }}
-          TRIVY_VERSION: ${{ steps.trivyver.outputs.version }}
-          VEX: ${{ steps.vex.outputs.doc }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
-        run: |
-          vex_sha=""
-          if [[ -n "${VEX}" ]]; then vex_sha="$(sha256sum "${VEX}" | cut -d' ' -f1)"; fi
-          ignore_sha="$(cat k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego | sha256sum | cut -d' ' -f1)"
-          # shellcheck disable=SC2016 # a jq filter, not shell
-          jq --arg ref "${REF}" --arg digest "${DIGEST}" --arg version "${TRIVY_VERSION}" --arg vex "${VEX}" --arg vexSha "${vex_sha}" \
-            --arg ignoreSha "${ignore_sha}" --arg run "${RUN_URL}" '{
-              invocation: {
-                parameters: {reference: $ref, digest: $digest, severity: "CRITICAL,HIGH", ignoreStatus: "not_affected,will_not_fix", vex: {document: $vex, sha256: $vexSha}, ignoreFilesSha256: $ignoreSha},
-                uri: $run, event_id: "", "builder.id": ""
-              },
-              scanner: {
-                uri: ("pkg:github/aquasecurity/trivy@" + $version), version: $version, db: {uri: "", version: ""},
-                result: {
-                  SchemaVersion, ArtifactName, ArtifactType,
-                  Metadata: {OS: .Metadata.OS, ImageID: .Metadata.ImageID, RepoDigests: .Metadata.RepoDigests},
-                  Results: [(.Results // [])[] | {
-                    Target, Class, Type,
-                    Vulnerabilities: [(.Vulnerabilities // [])[] | {VulnerabilityID, PkgName, InstalledVersion, FixedVersion, Severity}],
-                    Suppressed: [(.ExperimentalModifiedFindings // [])[] | {Status, Statement, Source, VulnerabilityID: .Finding.VulnerabilityID, PkgName: .Finding.PkgName}]
-                  }]
-                }
-              },
-              metadata: {scanStartedOn: .CreatedAt, scanFinishedOn: .CreatedAt}
-            }' out/new.json > out/vuln-attestation.json
-          echo "$(jq '[.scanner.result.Results[].Vulnerabilities[]] | length' out/vuln-attestation.json) findings in the attestation"
+        run: trivy convert --format cosign-vuln --output out/vuln-attestation.json out/new.json
 
       # one signature on the digest of the image or of the manifest list; the platform images under it are not signed. The signature carries where
       # the copy came from and whether upstream's own signature verified, the provenance names the source image, and an image also gets its scan.
