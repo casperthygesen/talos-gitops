@@ -162,7 +162,7 @@ spec:
         # Copies public/ of the Garage bucket to the R2 bucket every minute (idle until Secret fileserver-r2 exists). Garage is the
         # source of truth: deletions propagate, but --max-delete 50 stops an empty or unreachable source from emptying the bucket.
         - name: r2-sync
-          # renovate: datasource=docker depName=docker.io/rclone/rclone versioning=docker
+          # renovate: datasource=docker depName=mirror.gcr.io/rclone/rclone versioning=docker
           image: mirror.gcr.io/rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
           command:
             - sh

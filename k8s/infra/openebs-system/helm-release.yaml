@@ -83,7 +83,7 @@ spec:
       image:
         registry: mirror.gcr.io/
         repository: openebs/lvm-driver
-        # renovate: datasource=docker depName=docker.io/openebs/lvm-driver versioning=docker
+        # renovate: datasource=docker depName=mirror.gcr.io/openebs/lvm-driver versioning=docker
         tag: 1.10.1@sha256:41f73aba7f31eee4a033053d9c2f203e007a838c14823f3fd472c50651a98999
   # the chart always adds the csi-snapshotter sidecar, which needs the snapshot CRDs that are off, and its ClusterRole (Secret read, CRD delete)
   postRenderers:
