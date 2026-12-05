@@ -9,16 +9,32 @@ http:
   debug_endpoints: false
 
 input:
-  http_server:
-    address: 0.0.0.0:8080
-    path: /
-    allowed_verbs:
-      - GET
-    sync_response:
-      status: '${! @status.or("200") }'
-      headers:
-        Content-Type: '${! @content_type.or("application/json") }'
-        Cache-Control: no-store
+  broker:
+    inputs:
+      - http_server:
+          address: 0.0.0.0:8080
+          path: /
+          allowed_verbs:
+            - GET
+          sync_response:
+            status: '${! @status.or("200") }'
+            headers:
+              Content-Type: '${! @content_type.or("application/json") }'
+              Cache-Control: no-store
+      # Not a page request: sets the signature gauges and ends here, so nothing reaches the pipeline.
+      - generate:
+          interval: 5m
+          mapping: 'root = ""'
+        processors:
+          - resource: signatures
+          - catch:
+              - log:
+                  level: ERROR
+                  message: 'signature check failed: ${! error() }'
+          - mapping: 'root = deleted()'
+
+metrics:
+  prometheus: {}
 
 pipeline:
   processors:
@@ -55,6 +71,49 @@ output:
   sync_response: {}
 
 processor_resources:
+  # zot verifies each cosign signature against the key in _cosign (k8s/infra/registry-system/zot) every 2 hours and when an image is pushed, and
+  # reports it per image. Prometheus has no such metric, so it is read from the search API here. Images with no signature that verifies against
+  # the key are counted per registry; the zot_checked_images series says how many were looked at. A failed call sets no gauge and leaves the
+  # timestamp where it was, which the ZotSignatureCheckStale alert watches. The cache repositories and the Trivy and VEX databases are copied
+  # without a signature and are left out.
+  - label: signatures
+    try:
+      - mapping: 'root.query = "{ ImageList(repo: \"\", requestedPage: {limit: 0, offset: 0}) { Results { RepoName Tag SignatureInfo { IsTrusted } } } }"'
+      - http:
+          url: https://zot.registry-system.svc:5000/v2/_zot/ext/search
+          verb: POST
+          headers:
+            Content-Type: application/json
+          timeout: 30s
+          tls:
+            enabled: true
+            skip_cert_verify: true
+      - mapping: |
+          let res = this.data.ImageList.Results.filter(r -> !r.Tag.or("").re_match("^sha256-[0-9a-f]{64}\\.[a-z0-9]+$") && !r.RepoName.re_match("^(buildcache|pr)/|trivy-db|trivy-java-db|vex-cache") && r.RepoName.split("/").index(0).contains("."))
+          root = $res.map_each(r -> r.RepoName.split("/").index(0)).unique().map_each(g -> {
+            "registry": g,
+            "checked": $res.filter(r -> r.RepoName.split("/").index(0) == g).length(),
+            "untrusted": $res.filter(r -> r.RepoName.split("/").index(0) == g && !r.SignatureInfo.or([]).any(s -> s.IsTrusted == true)).length()
+          })
+      - metric:
+          type: gauge
+          name: zot_signature_check_timestamp_seconds
+          value: '${! timestamp_unix() }'
+      - unarchive:
+          format: json_array
+      - metric:
+          type: gauge
+          name: zot_checked_images
+          labels:
+            registry: '${! json("registry") }'
+          value: '${! json("checked") }'
+      - metric:
+          type: gauge
+          name: zot_untrusted_images
+          labels:
+            registry: '${! json("registry") }'
+          value: '${! json("untrusted") }'
+
   - label: prom_get
     http:
       url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}${! @path }'

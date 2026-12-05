@@ -33,6 +33,7 @@ resources:
   - registry/deployment.yaml
   - registry/service.yaml
   - registry/podmonitor.yaml
+  - registry/prometheusrule.yaml
   - vm-upgrade/deployment.yaml
   - vm-upgrade/externalsecret.yaml
   - vm-upgrade/service.yaml
