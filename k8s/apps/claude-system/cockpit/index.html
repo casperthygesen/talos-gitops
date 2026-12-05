@@ -658,8 +658,8 @@ const EnvironmentPanel = (d, rows, warning) => {
   `);
 };
 
-// The rack's mains plug (shelly-mqtt "plug-1"): the whole rack runs through it. Only a switched-off output (the rack has no power) or a mains
-// voltage outside 230 V +-10 % raises a warning; the voltage is otherwise not shown.
+// The rack's mains plug (shelly-mqtt "plug-1"): the whole rack runs through it, so a switched-off plug cannot be shown here (the cockpit is down
+// with it). Only a mains voltage outside 230 V +-10 % raises a warning; the voltage is otherwise not shown.
 const MAINS = { low: 207, high: 253 };
 const powerText = (value) => `${Math.round(value)} W`;
 const energyText = (value) => `${Number(value.toFixed(value < 10 ? 2 : 1))} kWh`;
@@ -668,7 +668,6 @@ function powerStats(d) {
   return Object.fromEntries(d.power_stats.map((s) => [s.stat, s.value]));
 }
 function powerWarnings(s) {
-  if (s.output === 0) return { state: "bad", text: "Rack plug is off" };
   if (Number.isFinite(s.voltage) && (s.voltage < MAINS.low || s.voltage > MAINS.high)) return { state: "warn", text: `Mains at ${Math.round(s.voltage)} V` };
   return null;
 }

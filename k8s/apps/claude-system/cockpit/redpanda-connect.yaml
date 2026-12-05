@@ -411,8 +411,7 @@ processor_resources:
                   {"stat": "avg", "expr": "avg(avg_over_time(shelly_power_watts" + $sel + $range + "))"},
                   {"stat": "peak", "expr": "max(max_over_time(shelly_power_watts" + $sel + $range + "))"},
                   {"stat": "energy_kwh", "expr": "sum(increase(shelly_energy_watt_hours_total" + $sel + $range + ")) / 1000"},
-                  {"stat": "voltage", "expr": "max(last_over_time(shelly_voltage_volts" + $sel + "[3h]))"},
-                  {"stat": "output", "expr": "max(last_over_time(shelly_output_on" + $sel + "[3h]))"}
+                  {"stat": "voltage", "expr": "max(last_over_time(shelly_voltage_volts" + $sel + "[3h]))"}
                 ].map_each(s -> "label_replace(" + s.expr + ", \"stat\", \"" + s.stat + "\", \"\", \"\")")
                 meta path = "/api/v1/query?query=" + $stats.join(" or ").escape_url_query()
                 root = ""
