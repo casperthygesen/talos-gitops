@@ -37,14 +37,16 @@ concurrency:
   cancel-in-progress: ${{ github.event.action == 'closed' }}
 
 jobs:
-  # check: every run, so a manifest and its list entry cannot drift apart (a Renovate bump of one without the other fails here);
+  # check: the list, the Talos version and the images in k8s/ (a change there only counts when it adds or re-tags an image);
   # sync: a pull request copies when the list or the workflow change (nothing, if every entry is in zot); main copies only when the list changes. A schedule or manual run does both.
   changes:
     if: github.event.action != 'closed'
     runs-on: arc-mirror
     timeout-minutes: 5
+    env:
+      PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
     outputs:
-      check: "true"
+      check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.check_any_modified == 'true' || (steps.images.outputs.count || '0') != '0' }}
       sync: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.sync_any_modified == 'true' || (github.event_name == 'pull_request' && steps.files.outputs.workflow_any_modified == 'true') }}
     steps:
       - name: Checkout
@@ -76,6 +78,39 @@ jobs:
             workflow:
               - .github/workflows/mirror-images.yaml
               - .github/workflows/mirror-list.yaml
+            k8s:
+              - k8s/**/*.{yaml,yml}
+              - "!k8s/**/policies/tests/**"
+      - name: Install flux
+        if: steps.files.outputs.k8s_any_changed == 'true'
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: "flux2"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
+      # the runner image has python3-yaml (and no pip)
+      - name: Install PyYAML
+        if: steps.files.outputs.k8s_any_changed == 'true' && runner.environment != 'self-hosted'
+        run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
+      - name: Extract changed images
+        id: images
+        if: steps.files.outputs.k8s_any_changed == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CHANGED_FILES: ${{ steps.files.outputs.k8s_all_changed_files }}
+        run: |
+          subst() { flux envsubst < "$1" > "$2" 2> /dev/null || cp "$1" "$2"; }
+          while IFS= read -r file; do
+            [ -f "${file}" ] || continue
+            # the Flux variables resolve to their defaults, as in the cluster; a file flux cannot parse stays as it is
+            git show "${BASE_SHA}:${file}" > old.raw 2> /dev/null || : > old.raw
+            subst old.raw old.yaml
+            subst "${file}" new.yaml
+            python3 scripts/ci/extract_images.py old.yaml new.yaml "${file}"
+          done <<< "${CHANGED_FILES}" > tuples.json
+          count="$(jq -s 'add // [] | length' tuples.json)"
+          echo "${count} changed images"
+          echo "count=${count}" >> "${GITHUB_OUTPUT}"
 
   check:
     needs: changes
@@ -101,6 +136,22 @@ jobs:
         run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
       - name: Check that every image is in the mirror lists
         run: python3 scripts/ci/check-mirror-lists.py images
+
+  # The check above is skipped when nothing relevant changed, and a skipped job cannot be a required status check on its own:
+  # this job passes when it was skipped and fails when it failed, so the ruleset can require it.
+  list-gate:
+    name: Images are in the mirror lists
+    needs: [changes, check]
+    if: ${{ always() && github.event.action != 'closed' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      CHANGES: ${{ needs.changes.result }}
+      CHECK: ${{ needs.check.result }}
+    steps:
+      - run: |
+          echo "changes: ${CHANGES}, check: ${CHECK}"
+          [[ "${CHANGES}" == success && ( "${CHECK}" == success || "${CHECK}" == skipped ) ]]
 
   mirror:
     needs: [changes, check]

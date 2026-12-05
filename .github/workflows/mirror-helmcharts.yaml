@@ -37,14 +37,14 @@ concurrency:
   cancel-in-progress: ${{ github.event.action == 'closed' }}
 
 jobs:
-  # check: every run, so an OCIRepository and its list entry cannot drift apart;
+  # check: the list and the OCIRepositories in k8s/ (a change there only counts when a changed file holds an OCIRepository);
   # sync: a pull request copies when the list or the workflow change (nothing, if every entry is in zot); main copies only when the list changes. A schedule or manual run does both.
   changes:
     if: github.event.action != 'closed'
     runs-on: arc-mirror
     timeout-minutes: 5
     outputs:
-      check: "true"
+      check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.check_any_modified == 'true' || (steps.charts.outputs.count || '0') != '0' }}
       sync: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.sync_any_modified == 'true' || (github.event_name == 'pull_request' && steps.files.outputs.workflow_any_modified == 'true') }}
     steps:
       - name: Checkout
@@ -71,7 +71,18 @@ jobs:
             workflow:
               - .github/workflows/mirror-helmcharts.yaml
               - .github/workflows/mirror-list.yaml
-
+            k8s:
+              - k8s/**/*.{yaml,yml}
+              - "!k8s/**/policies/tests/**"
+      - name: Find changed charts
+        id: charts
+        if: steps.files.outputs.k8s_any_changed == 'true'
+        env:
+          CHANGED_FILES: ${{ steps.files.outputs.k8s_all_changed_files }}
+        run: |
+          count="$(printf '%s\n' "${CHANGED_FILES}" | xargs -r grep -l 'kind: OCIRepository' | wc -l)"
+          echo "${count} changed OCIRepository files"
+          echo "count=${count}" >> "${GITHUB_OUTPUT}"
   check:
     needs: changes
     if: needs.changes.outputs.check == 'true'
@@ -103,6 +114,22 @@ jobs:
           grep -rlF '${' "${RUNNER_TEMP}/k8s" --include='*.y*ml' | xargs -r -P4 -n1 sh -c 'flux envsubst < "$0" > "$0.tmp" 2> /dev/null && mv "$0.tmp" "$0" || rm -f "$0.tmp"'
       - name: Check that every chart is in mirrored-helmcharts.yaml
         run: python3 scripts/ci/check-mirror-lists.py charts "${RUNNER_TEMP}/k8s"
+
+  # The check above is skipped when nothing relevant changed, and a skipped job cannot be a required status check on its own:
+  # this job passes when it was skipped and fails when it failed, so the ruleset can require it.
+  list-gate:
+    name: Charts are in the mirror list
+    needs: [changes, check]
+    if: ${{ always() && github.event.action != 'closed' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      CHANGES: ${{ needs.changes.result }}
+      CHECK: ${{ needs.check.result }}
+    steps:
+      - run: |
+          echo "changes: ${CHANGES}, check: ${CHECK}"
+          [[ "${CHANGES}" == success && ( "${CHECK}" == success || "${CHECK}" == skipped ) ]]
 
   mirror:
     needs: [changes, check]
