@@ -90,8 +90,6 @@ spec:
           name: zot-pvc
         - mountPath: /etc/zot
           name: zot-config
-        - mountPath: /etc/zot/sync
-          name: zot-sync-creds
         - mountPath: /tmp
           name: tmp
         - mountPath: /etc/zot/certs
@@ -124,9 +122,6 @@ spec:
           sources:
           - configMap:
               name: zot-config
-      - name: zot-sync-creds
-        secret:
-          secretName: zot-sync-creds
       - emptyDir:
           sizeLimit: 1Gi
         name: tmp

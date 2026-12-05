@@ -29,13 +29,10 @@ flowchart LR
 - **Known race.** zot's store lock is per process, so two replicas updating the same repository at the same time can overwrite
   each other's `index.json` and lose a tag. In the cache repositories that is a later cache miss. A direct push to `pr/**` or
   `buildcache/**` has to be rerun. The ARC runners fall back to the origin registry if zot is unavailable.
-- **`downloadDir`**: the sync extension needs a local staging directory with S3 storage. It is on the zot volume.
-- **The Trivy databases are polled, not only pulled on demand.** On-demand sync makes the first client wait while zot fetches the
-  whole artifact, and the client can give up first. `ghcr.io/aquasecurity/trivy-db` (tag `2`) and `trivy-java-db` (tag `1`) are
-  therefore also synced every hour (the entry with `pollInterval` in `zot.json`), so the CI Trivy DB jobs
-  (`.github/workflows/update-trivy-db.yaml`) and the trivy-operator find them already local. Retries for that sync are the
-  entry's `maxRetries`/`retryDelay`. Both replicas poll on their own, so the known race above can lose a tag; the on-demand entry
-  then fetches it again at the next pull.
+- **zot does not sync from the internet.** It has no `sync` extension and no egress to the registries. Everything in it was copied there
+  by the mirror workflows (`mirror-images.yaml`, `mirror-helmcharts.yaml`, `helm-chart-sync.yaml`), and the Trivy databases and the
+  `vex-cache` image by `update-trivy-db-zot.yaml` and `scan-and-vex-cache.yaml`. A pull of something that is not there fails, which is
+  what the lists and their check are for (`docs/registry-mirrors.md`).
 - **`http.writeTimeout` is `15m`, not zot's default `60s`.** It is an absolute deadline for writing a whole response, and Go's HTTP/2
   server answers it by resetting the stream, which a client sees as `stream error: stream ID n; INTERNAL_ERROR; received from peer`
   (zot logs `failed to copy data into http response: i/o timeout`). A large layer (the runner image has layers of 300-470 MB) or an

@@ -1,5 +1,5 @@
 ---
-# A local copy of the cluster's zot pull-through caches (k8s/infra/registry-system/zot/zot.json: same cache names, on-demand sync,
+# A local pull-through cache with the cluster zot's cache names (the cluster zot itself only holds what the mirror workflows copy; this one syncs on demand,
 # no TLS, credentials or retention), to render manifests the way an in-cluster runner does. Use it through the Makefile:
 #
 #   make render-manifests-zot    # starts it (zot-up), renders through it

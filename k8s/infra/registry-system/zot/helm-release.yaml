@@ -60,7 +60,7 @@ spec:
       repository: ghcr.io/project-zot/zot
       pullPolicy: IfNotPresent
       tag: "v2.1.23@sha256:9d3de83ac2099e6f4843045b4c9b65b7e8baf40f92d28f54906dee9d4d390fd7"
-    # The images are in Garage; the volume only holds the root directory and the sync staging area (downloadDir).
+    # The images are in Garage; the volume only holds the root directory.
     persistence: true
     pvc:
       create: true
@@ -100,9 +100,6 @@ spec:
       # the chart's ServiceMonitor forces basicAuth and HTTP, but zot has no auth and serves TLS
       serviceMonitor:
         enabled: false
-    externalSecrets:
-      - secretName: zot-sync-creds
-        mountPath: /etc/zot/sync
     extraVolumes:
       - name: tmp
         emptyDir:
