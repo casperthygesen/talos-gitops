@@ -36,10 +36,43 @@ var counters = map[string]bool{
 	"$SYS/broker/clients/total":             true,
 }
 
-// Shelly status JSON fields that become gauges, labelled by sensor (shelly/<sensor>/status/...) and topic.
-var fields = map[string]*prometheus.Desc{
-	"tC": prometheus.NewDesc("shelly_temperature_celsius", "Temperature", []string{"sensor", "topic"}, nil),
-	"rh": prometheus.NewDesc("shelly_humidity_percent", "Relative humidity", []string{"sensor", "topic"}, nil),
+// Shelly status JSON fields that become metrics, labelled by sensor (shelly/<sensor>/status/...) and topic.
+// A dotted path reads a nested object (aenergy.total).
+var fields = map[string]*field{
+	"tC":            {prometheus.NewDesc("shelly_temperature_celsius", "Temperature", []string{"sensor", "topic"}, nil), prometheus.GaugeValue},
+	"rh":            {prometheus.NewDesc("shelly_humidity_percent", "Relative humidity", []string{"sensor", "topic"}, nil), prometheus.GaugeValue},
+	"apower":        {prometheus.NewDesc("shelly_power_watts", "Active power", []string{"sensor", "topic"}, nil), prometheus.GaugeValue},
+	"voltage":       {prometheus.NewDesc("shelly_voltage_volts", "Voltage", []string{"sensor", "topic"}, nil), prometheus.GaugeValue},
+	"current":       {prometheus.NewDesc("shelly_current_amperes", "Current", []string{"sensor", "topic"}, nil), prometheus.GaugeValue},
+	"aenergy.total": {prometheus.NewDesc("shelly_energy_watt_hours_total", "Energy consumed", []string{"sensor", "topic"}, nil), prometheus.CounterValue},
+	"output":        {prometheus.NewDesc("shelly_output_on", "1 when the switch output is on", []string{"sensor", "topic"}, nil), prometheus.GaugeValue},
+}
+
+type field struct {
+	desc *prometheus.Desc
+	kind prometheus.ValueType
+}
+
+// lookup returns the number (or boolean as 0/1) at a dotted path of a decoded JSON object.
+func lookup(msg map[string]any, path string) (float64, bool) {
+	var cur any = msg
+	for _, key := range strings.Split(path, ".") {
+		m, ok := cur.(map[string]any)
+		if !ok {
+			return 0, false
+		}
+		cur = m[key]
+	}
+	switch v := cur.(type) {
+	case float64:
+		return v, true
+	case bool:
+		if v {
+			return 1, true
+		}
+		return 0, true
+	}
+	return 0, false
 }
 
 var unsafe = regexp.MustCompile(`[^a-zA-Z0-9_]`)
@@ -80,11 +113,11 @@ func (c *collector) Collect(ch chan<- prometheus.Metric) {
 			continue
 		}
 		// the sample carries the message time, so the series ends 5 minutes after the last message
-		ch <- prometheus.NewMetricWithTimestamp(r.at, prometheus.MustNewConstMetric(fields[k.field], prometheus.GaugeValue, r.value, r.sensor, k.topic))
+		ch <- prometheus.NewMetricWithTimestamp(r.at, prometheus.MustNewConstMetric(fields[k.field].desc, fields[k.field].kind, r.value, r.sensor, k.topic))
 	}
 }
 
-// updateReading stores the tC and rh fields of a shelly/<sensor>/status/<component> message.
+// updateReading stores the fields listed in `fields` of a shelly/<sensor>/status/<component> message.
 func (c *collector) updateReading(topic string, payload []byte) {
 	parts := strings.Split(topic, "/")
 	if len(parts) < 4 {
@@ -97,9 +130,9 @@ func (c *collector) updateReading(topic string, payload []byte) {
 	now := time.Now()
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	for field := range fields {
-		if v, ok := msg[field].(float64); ok {
-			c.readings[readingKey{topic, field}] = reading{sensor: parts[1], value: v, at: now}
+	for path := range fields {
+		if v, ok := lookup(msg, path); ok {
+			c.readings[readingKey{topic, path}] = reading{sensor: parts[1], value: v, at: now}
 		}
 	}
 }

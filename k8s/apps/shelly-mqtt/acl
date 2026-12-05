@@ -1,6 +1,7 @@
 user shelly-ht
 topic readwrite shelly/ht-1/#
 topic readwrite shelly/pill-1/#
+topic readwrite shelly/plug-1/#
 
 user mosquitto-exporter
 topic read $SYS/#

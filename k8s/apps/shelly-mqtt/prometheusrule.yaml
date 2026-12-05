@@ -28,3 +28,11 @@ spec:
           annotations:
             summary: No temperature reading from the rack sensor (Pill) for 3 hours
             description: The Pill publishes only when the temperature changes, so a very stable rack can trigger this; check the probe in its 3.5 mm jack, the IoT Wi-Fi, the broker and the client certificate (k8s/apps/shelly-mqtt/README.md).
+        - alert: ShellyPlugNoReadings
+          expr: absent(last_over_time(shelly_power_watts{sensor="plug-1"}[1h]))
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: No power reading from the outdoor plug for 1 hour
+            description: The plug is mains powered and publishes when its readings change, so an idle plug can be quiet for a while; check its Wi-Fi (IoT network), the broker in shelly-mqtt and the client certificate (k8s/apps/shelly-mqtt/README.md).
