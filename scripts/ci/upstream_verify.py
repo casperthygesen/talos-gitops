@@ -21,7 +21,9 @@ FLAGS = (
     "certificate-oidc-issuer",
     "certificate-oidc-issuer-regexp",
     "key",
+    "signature-digest-algorithm",
 )
+BOOLEAN_FLAGS = ("insecure-ignore-tlog",)
 
 
 def find_rule(rules: list[dict], repo: str) -> dict | None:
@@ -33,13 +35,14 @@ def find_rule(rules: list[dict], repo: str) -> dict | None:
 
 
 def cosign_args(rule: dict, ref: str) -> list[str]:
-    unknown = set(rule) - set(FLAGS) - {"repos", "enforce", "comment"}
+    unknown = set(rule) - set(FLAGS) - set(BOOLEAN_FLAGS) - {"repos", "enforce"}
     if unknown:
         raise ValueError(f"unknown keys in a rule: {sorted(unknown)}")
     args = ["cosign", "verify"]
     for flag in FLAGS:
         if flag in rule:
             args += [f"--{flag}", str(rule[flag])]
+    args += [f"--{flag}={str(bool(rule[flag])).lower()}" for flag in BOOLEAN_FLAGS if flag in rule]
     return args + [ref]
 
 

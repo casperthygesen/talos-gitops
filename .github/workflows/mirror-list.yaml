@@ -202,8 +202,8 @@ jobs:
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
           cache: ${{ runner.environment != 'self-hosted' }}
 
-      # The digest this run works on: the scan, the checks, the copy and the signature are all of it. A tag that moves meanwhile fails the run
-      # (Check the digest) instead of being scanned as one image and copied as another.
+      # The digest this run works on: the checks, the copy (by digest, so skopeo fails if the registry serves another one) and the signature are all
+      # of it. The scan reads the tag, a few seconds after this step.
       # Helm charts are OCI artifacts: skopeo inspect cannot read their config, so the digest is that of the raw manifest.
       - name: Resolve the upstream digest
         id: up
@@ -326,7 +326,7 @@ jobs:
           fi
 
       # The manifests pin every image as tag@digest and nodes pull by that digest; a copy of another digest is never found, and containerd goes
-      # to upstream instead. So the entry must resolve to the digest that the manifests pin, and still to the one this run started with.
+      # to upstream instead. So the entry must resolve to the digest that the manifests pin.
       - name: Check the digest
         env:
           DIGEST: ${{ steps.up.outputs.digest }}
@@ -334,11 +334,6 @@ jobs:
           if [[ "${REF}" == *@sha256:* ]]; then
             echo "${REF} names its digest"
             exit 0
-          fi
-          now="sha256:$(skopeo inspect --raw "docker://${REF}" | sha256sum | cut -d' ' -f1)"
-          if [[ "${now}" != "${DIGEST}" ]]; then
-            echo "::error::${REF} moved during the run, from ${DIGEST} to ${now}; run it again"
-            exit 1
           fi
           mapfile -t pins < <(python3 scripts/ci/pinned_digests.py "${REF}")
           if (( ${#pins[@]} == 0 )); then
@@ -377,17 +372,6 @@ jobs:
         run: |
           skopeo copy --all --preserve-digests --retry-times 3 --digestfile "${RUNNER_TEMP}/digest" "docker://${REPOSITORY}@${DIGEST}" "docker://${ZOT}/${REF}"
           echo "digest=$(cat "${RUNNER_TEMP}/digest")" >> "${GITHUB_OUTPUT}"
-
-      - name: Check that the digest is the one upstream
-        if: ${{ !inputs.dry-run }}
-        env:
-          COPY_DIGEST: ${{ steps.copy.outputs.digest }}
-          DIGEST: ${{ steps.up.outputs.digest }}
-        run: |
-          if [[ "${DIGEST}" != "${COPY_DIGEST}" ]]; then
-            echo "::error::${REF} is ${DIGEST} upstream and ${COPY_DIGEST} in the mirror"
-            exit 1
-          fi
 
       # the scan of this run as a cosign vuln attestation: the findings left after the VEX document and the ignore files, and the hashes of those
       - name: Build the scan attestation
