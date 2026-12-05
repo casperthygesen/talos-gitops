@@ -93,6 +93,8 @@ spec:
             k8s:app: claude-trivy
         - matchLabels:
             k8s:app: claude-volumes
+        - matchLabels:
+            k8s:app: claude-registry
       toPorts:
         - ports:
             - port: "8080"
@@ -324,6 +326,57 @@ spec:
       toPorts:
         - ports:
             - port: "9090"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: claude-registry
+  namespace: claude-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: claude-registry
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app: claude-rc
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
+            k8s:app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
+    # zot search API (repository names and sizes)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: registry-system
+            k8s:app.kubernetes.io/name: zot
+      toPorts:
+        - ports:
+            - port: "5000"
               protocol: TCP
 ---
 # Update-VMs buttons. The VMs poll 8081 and appear as their launcher pod or, across nodes, as host / remote-node, so ingress

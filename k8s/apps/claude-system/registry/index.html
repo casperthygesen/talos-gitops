@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registry</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23c4623f'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='12' cy='7' rx='6' ry='2.5'/%3E%3Cpath d='M6 7v10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7'/%3E%3Cpath d='M6 12c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f4f4f1;
+    --surface: #ffffff;
+    --ink: #141413;
+    --ink-2: #4a4843;
+    --muted: #6b6963;
+    --grid: #e3e2da;
+    --axis: #c3c2b7;
+    --ring: rgba(11, 11, 11, 0.10);
+    --env-rc: #2a78d6;
+    --accent: #c4623f;
+    --bar-neutral: #b9b7ae;
+    /* State colours, the same slots as the cockpit: calm below 75%, warn from 75%, bad from 85%. */
+    --calm: #2a78d6; --calm-ink: #1f66bd; --warn: #8a5a00; --bad: #b3261e;
+    --ok: #1a7f4b;
+    --warn-bg: #fff4d6; --warn-ink: #5b4300;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    /* Shared with the cockpit: the type scale is small (labels, metadata), medium (body), large (titles), extra large (page title, headline numbers). */
+    --fs-sm: 12px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 28px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781;
+      --grid: #2c2c2a; --axis: #383835; --ring: rgba(255, 255, 255, 0.10);
+      --env-rc: #3987e5; --bar-neutral: #4a4945;
+      --calm: #3987e5; --calm-ink: #3987e5; --warn: #f2d98a; --bad: #ff8a80; --ok: #3cc58a;
+      --warn-bg: #3a2f10; --warn-ink: #f2d98a;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255, 255, 255, 0.10);
+    --env-rc: #3987e5; --bar-neutral: #4a4945;
+    --calm: #3987e5; --calm-ink: #3987e5; --warn: #f2d98a; --bad: #ff8a80; --ok: #3cc58a;
+    --warn-bg: #3a2f10; --warn-ink: #f2d98a;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink); font: var(--fs-md)/1.45 var(--font);
+    padding-block: 20px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main { max-width: 68rem; margin: 0 auto; display: grid; gap: 16px; }
+  h1 { font-size: var(--fs-xl); margin: 0; letter-spacing: -0.01em; }
+  h2 { font-size: var(--fs-md); margin: 0; font-weight: 650; }
+  .sub { color: var(--muted); font-size: var(--fs-sm); }
+  p.sub { margin: 14px 0 0; }
+  .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 2px; color: var(--env-rc); text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  .back:focus-visible { outline: 2px solid var(--env-rc); outline-offset: 2px; border-radius: 3px; }
+  code, .src { font-family: var(--mono); font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+
+  .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .stamp { color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stamp:empty { display: none; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+  .group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .panel { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px; min-width: 0; }
+  .panel-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 12px; }
+  .tile { background: var(--surface); border: 1px solid var(--ring); border-left: 4px solid var(--surface); border-radius: 12px; padding: 14px 16px 14px 13px; min-width: 0; }
+  .tile .k { color: var(--ink-2); font-size: var(--fs-sm); }
+  .tile .v { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.02em; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .tile .s { color: var(--muted); font-size: var(--fs-sm); }
+  .tile[data-st="warn"] { border-left: 4px solid var(--warn); } .tile[data-st="warn"] .v { color: var(--warn); }
+  .tile[data-st="bad"] { border-left: 4px solid var(--bad); } .tile[data-st="bad"] .v { color: var(--bad); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 10px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 500; font-size: var(--fs-sm); }
+  th:first-child, td:first-child { padding-left: 0; }
+  th:last-child, td:last-child { padding-right: 0; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:last-child td { padding-bottom: 0; }
+  table > tbody:first-child > tr:first-child > td { padding-top: 0; }
+  td.l, th.l, th.used, td.used { text-align: left; }
+  th.used, td.used { width: 1%; }
+  th.trend, td.trend { width: 1%; min-width: 174px; }
+  .spark { display: block; color: var(--c); margin-left: auto; }
+  .spark .grid { stroke: var(--grid); stroke-width: 1; }
+  th.trend .axis { display: flex; justify-content: space-between; width: 150px; padding-left: 38px; margin-left: auto; box-sizing: border-box; }
+  .spark .tick { fill: var(--ink-2); font-size: var(--fs-sm); text-anchor: end; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+  th.fill, td.fill { width: 1%; min-width: 5rem; }
+  td.name { white-space: normal; min-width: 12rem; overflow-wrap: anywhere; text-align: left; }
+  .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin-top: 6px; font-size: var(--fs-sm); }
+  .meta .kv { color: var(--ink-2); overflow-wrap: anywhere; }
+  .meta .kv .lbl { color: var(--muted); margin-right: 5px; }
+  td small { display: block; white-space: nowrap; color: var(--muted); font-size: var(--fs-sm); }
+  .usedcell small { grid-column: 2; margin-top: 2px; }
+  .usedcell { display: grid; grid-template-columns: 3em 10rem; gap: 0 10px; align-items: center; }
+  .usedcell .st { text-align: left; }
+  .usedcell.plain .st { color: var(--ink); }
+  td.written { white-space: normal; }
+  table.classes td { vertical-align: top; }
+  td.written .usedcell { grid-template-columns: 3em 11rem; align-items: center; }
+  .classbar .meter i.u { background: var(--calm); }
+  .classbar .meter i.a { background: var(--bar-neutral); }
+  .classbar .legend { grid-column: 1 / -1; display: grid; gap: 2px; margin-top: 8px; color: var(--ink-2); font-size: var(--fs-sm); }
+  .classbar .legend span { display: flex; align-items: center; gap: 6px; }
+  .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .sw.u { background: var(--calm); } .sw.a { background: var(--bar-neutral); } .sw.f { background: var(--grid); border: 1px solid var(--axis); box-sizing: border-box; }
+  .meter { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; display: flex; }
+  .meter i { display: block; height: 100%; min-width: 3px; background: var(--c); }
+  .classbar .meter i { min-width: 0; }
+  .st { font-weight: 650; color: var(--c-ink, var(--c)); }
+  /* the text colour of the calm blue is a little darker than its bar colour: the bar blue is 4.4:1 on white as text */
+  [data-st="ok"] { --c: var(--calm); --c-ink: var(--calm-ink); } [data-st="warn"] { --c: var(--warn); --c-ink: var(--warn); } [data-st="bad"] { --c: var(--bad); --c-ink: var(--bad); } [data-st="good"] { --c: var(--ok); --c-ink: var(--ok); }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; color: var(--c); border: 1px solid var(--c); }
+  .muted { color: var(--muted); }
+  .empty { color: var(--muted); padding: 12px 0; }
+  #error { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: var(--fs-md); }
+  ul.rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  ul.rows li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--grid); }
+  ul.rows li:first-child { border-top: 0; padding-top: 0; }
+  ul.rows li:last-child { padding-bottom: 0; }
+  ul.rows .l { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
+  .num { font-variant-numeric: tabular-nums; }
+  .role { border: 1px solid var(--grid); border-radius: 10px; padding: 12px; }
+  .role.nested { border: 0; padding: 0; border-radius: 0; }
+  .blockline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--grid); }
+  .rolesplit { border: 0; border-top: 1px solid var(--grid); margin: 12px 0; }
+  .roletitle { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .roleabout { margin: 1px 0 10px; }
+  .rolebody { display: grid; grid-template-columns: minmax(0, 30rem) auto; justify-content: start; gap: 0 24px; align-items: end; }
+  .rolebody .spark { margin-left: 0; }
+  @media (max-width: 40rem) { .rolebody { grid-template-columns: 1fr auto; justify-content: stretch; gap: 0 14px; } }
+  .roleused { display: grid; grid-template-columns: 3em minmax(0, 1fr); gap: 4px 10px; align-items: center; }
+  .roleused .sub { grid-column: 2; }
+  .rolediff { margin-top: 8px; }
+  .hdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+  [data-st="none"] { --c: var(--muted); }
+  .chainlink { height: 14px; border-left: 2px solid var(--axis); margin-left: 24px; }
+  ul.rows.uses li { padding: 8px 0; }
+  .usekey { display: block; }
+  h3 { font-size: var(--fs-sm); font-weight: 650; text-transform: uppercase; letter-spacing: .04em; margin: 20px 0 8px; }
+  h3:first-of-type { margin-top: 0; }
+  .cols { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+  @media (min-width: 60rem) { .cols { grid-template-columns: 1fr 1fr; } }
+  td.wrap { white-space: normal; }
+  @media (max-width: 40rem) {
+    /* Phone: each volume is a card. Name and facts on top, then the usage bar and the days until full. */
+    table.vols, table.vols tbody { display: block; }
+    table.vols thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    table.vols tbody tr { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
+    table.vols tbody tr:first-child { padding-top: 0; }
+    table.vols tbody tr:last-child { padding-bottom: 0; border-bottom: 0; }
+    table.vols td { padding: 0; border: 0; width: auto; min-width: 0; }
+    /* the trend spans the last two columns, so the name keeps its width next to "Full in" */
+    table.vols td.name { grid-column: 1 / 3; grid-row: 1; }
+    table.vols td.fill { grid-column: 3; grid-row: 1; align-self: start; }
+    table.vols td.used { grid-column: 1; grid-row: 2; }
+    table.vols td.trend { grid-column: 2 / 4; grid-row: 2; }
+    table.vols td.fill { text-align: right; }
+    table.vols td.none, table.vols td:empty { display: none; }
+    table.vols td.fill::before { content: "Full in "; color: var(--muted); font-size: var(--fs-sm); }
+    .usedcell { grid-template-columns: 3em 6rem; }
+    /* the class table is a card per class too: name, count and requested size, then the written bar */
+    table.classes, table.classes tbody { display: block; }
+    table.classes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    table.classes tbody tr { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 8px 16px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
+    table.classes tbody tr:first-child { padding-top: 0; }
+    table.classes tbody tr:last-child { padding-bottom: 0; border-bottom: 0; }
+    table.classes td { padding: 0; border: 0; width: auto; }
+    table.classes td.written { grid-column: 1 / -1; }
+    table.classes td.req:empty { display: none; }
+    table.classes td.req::before { content: "capacity "; color: var(--muted); font-size: var(--fs-sm); }
+    table.classes td.written .usedcell { grid-template-columns: 3em minmax(0, 1fr); }
+  }
+
+  /* Registry page */
+  .stack { height: 22px; display: flex; gap: 2px; border-radius: 6px; overflow: hidden; }
+  .stack i { display: block; height: 100%; min-width: 3px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-sm); color: var(--ink-2); margin-top: 8px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .reghead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .reghead h2 { font-size: var(--fs-lg); overflow-wrap: anywhere; min-width: 0; }
+  .reghead .big { white-space: nowrap; }
+  .seg { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--ring); border-radius: 8px; padding: 2px; }
+  .seg button { all: unset; cursor: pointer; padding: 5px 12px; border-radius: 6px; color: var(--ink-2); font-size: var(--fs-md); white-space: nowrap; flex: none; }
+  .seg button[aria-pressed="true"] { background: var(--page); color: var(--ink); font-weight: 600; }
+  .seg button:focus-visible { outline: 2px solid var(--env-rc); outline-offset: 1px; }
+  @media (pointer: coarse) { .seg button { display: inline-flex; align-items: center; min-height: 40px; } }
+  details.fold > summary { cursor: pointer; margin-top: 12px; color: var(--env-rc); }
+  .reghead .big { font-size: 20px; font-weight: 650; }
+  .facts { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 4px 0 10px; font-size: var(--fs-sm); color: var(--ink-2); }
+  .facts b { font-weight: 650; color: var(--ink); }
+  .facts .warnfact b { color: var(--warn); }
+  .two { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+  @media (min-width: 48rem) { .two { grid-template-columns: 1fr 1fr; } }
+  ul.rank li { flex-wrap: nowrap; align-items: flex-start; }
+  ul.rank .img, td.img { overflow-wrap: anywhere; }
+  ul.rank .l .sub { display: block; }
+  .n { text-align: right; font-variant-numeric: tabular-nums; }
+  .none { color: var(--warn); font-weight: 650; }
+  td.img { white-space: normal; min-width: 14rem; }
+</style>
+</head>
+<body>
+<registry-app></registry-app>
+<!-- Lit comes from jsDelivr as plain ES modules, every package pinned to an exact version. Bump the versions here. -->
+<script type="importmap">
+{
+  "imports": {
+    "lit": "https://cdn.jsdelivr.net/npm/lit@3.3.3/index.js",
+    "lit-element/": "https://cdn.jsdelivr.net/npm/lit-element@4.2.2/",
+    "lit-html": "https://cdn.jsdelivr.net/npm/lit-html@3.3.3/lit-html.js",
+    "lit-html/": "https://cdn.jsdelivr.net/npm/lit-html@3.3.3/",
+    "@lit/reactive-element": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.1.2/reactive-element.js",
+    "@lit/reactive-element/": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.1.2/"
+  }
+}
+</script>
+<script type="module">
+import { LitElement, html, nothing } from "lit";
+
+const REFRESH_MS = 60000;
+const COCKPIT = "https://claudecockpit-portableinfo.workload.eu-central-1.omni.siderolabs.io/#p-registry";
+const ZOT_UI = "https://zotui-portableinfo.workload.eu-central-1.omni.siderolabs.io/";
+const TOP = 5;                   // rows in the most and least requested lists
+const GIB = 2 ** 30;
+// One colour per registry, in the order of size; more registries than colours share the neutral one.
+const PALETTE = ["var(--env-rc)", "var(--accent)", "light-dark(#6d28d9, #b388ff)", "var(--ok)", "light-dark(#8a5a00, #f2d98a)", "var(--bar-neutral)"];
+
+// ---- Helpers ----
+
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const sizeText = (b) => (b >= 1024 * GIB ? (b / (1024 * GIB)).toFixed(1) + " TiB" : b >= GIB ? (b / GIB >= 10 ? Math.round(b / GIB) : (b / GIB).toFixed(1)) + " GiB" : Math.round(b / 2 ** 20) + " MiB");
+const num = (n) => Number(n).toLocaleString("en-US");
+const ageText = (iso) => {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t) || t <= 0) return "";
+  const h = (Date.now() - t) / 3600000;
+  return (h < 1 ? "under 1h" : h < 48 ? Math.round(h) + "h" : Math.round(h / 24) + "d") + " ago";
+};
+
+// ---- Data shaping ----
+
+// The registry of a repository is the first path segment of its name (ghcr.io/org/app, docker.io/library/redis, pr/123/app);
+// a name without a slash is its own group.
+const registryOf = (name) => (name.includes("/") ? name.slice(0, name.indexOf("/")) : "(top level)");
+const imageOf = (name) => (name.includes("/") ? name.slice(name.indexOf("/") + 1) : name);
+
+// Registries from the flat answer of /api/v1/registry, largest first. requests is null when Prometheus did not answer.
+const registries = (d) => {
+  const asked = d.requests ? new Map(d.requests.map((r) => [r.name, r.v])) : null;
+  const by = new Map();
+  for (const r of d.repos || []) {
+    const reg = registryOf(r.name);
+    const x = by.get(reg) ?? { name: reg, images: [], size: 0 };
+    const size = Number(r.size) || 0;
+    x.images.push({ name: r.name, image: imageOf(r.name), size, updated: r.updated, requests: asked ? asked.get(r.name) ?? 0 : null });
+    x.size += size;
+    by.set(reg, x);
+  }
+  return [...by.values()].sort((a, b) => b.size - a.size || a.name.localeCompare(b.name)).map((x, i) => ({ ...x, color: PALETTE[Math.min(i, PALETTE.length - 1)] }));
+};
+// Most requested first; ties (and everything when there are no counts) fall back to size, then name.
+const bySize = (a, b) => b.size - a.size || a.name.localeCompare(b.name);
+const mostRequested = (images) => images.slice().sort((a, b) => b.requests - a.requests || bySize(a, b));
+// Least requested first; among the same count the largest first, which is what is worth cleaning up.
+const leastRequested = (images) => images.slice().sort((a, b) => a.requests - b.requests || bySize(a, b));
+
+// ---- Building blocks ----
+
+const Tile = (k, v, s, st) => html`<div class="tile" data-st=${st ?? nothing}><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+const Stack = (regs, total) => html`<div class="stack" role="img" aria-label=${regs.map((r) => `${r.name} ${sizeText(r.size)}`).join(", ")}>${regs.map((r) => html`<i title=${`${r.name}: ${sizeText(r.size)}`} style="background: ${r.color}; width: ${total ? (100 * r.size) / total : 0}%"></i>`)}</div>`;
+const Dot = (color) => html`<span class="dot" style="background: ${color}"></span>`;
+
+// A ranked list: the image with its size and last update, the request count on the right.
+const RankList = (images, asked) => html`<ul class="rows rank">${images.map((i) => html`<li>
+  <span class="l"><span class="img">${i.image}</span><span class="sub">${sizeText(i.size)}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}</span></span>
+  <span class=${"num n" + (asked && i.requests === 0 ? " none" : "")}>${asked ? num(i.requests) : "–"}</span>
+</li>`)}</ul>`;
+
+const RegistryPanel = (reg, total, asked) => {
+  // the two lists never share an image: with few images the most requested take the larger half
+  const most = mostRequested(reg.images).slice(0, Math.min(TOP, Math.ceil(reg.images.length / 2)));
+  const rest = new Set(most);
+  const least = leastRequested(reg.images.filter((i) => !rest.has(i))).slice(0, TOP);
+  const largest = reg.images.reduce((m, i) => Math.max(m, i.size), 0);
+  const idle = asked ? reg.images.filter((i) => i.requests === 0) : [];
+  return html`<section class="panel" id=${"r-" + reg.name}>
+    <div class="reghead">
+      <h2>${Dot(reg.color)}${reg.name}</h2>
+      <span class="big num">${sizeText(reg.size)}</span>
+    </div>
+    <div class="facts">
+      <span><b>${num(reg.images.length)}</b> ${reg.images.length === 1 ? "image" : "images"}</span>
+      <span><b>${total ? Math.round((100 * reg.size) / total) : 0}%</b> of the registry</span>
+      <span>largest <b>${sizeText(largest)}</b></span>
+      ${asked ? html`<span class=${idle.length ? "warnfact" : nothing}><b>${num(idle.length)}</b> not requested in 7 days</span>` : nothing}
+    </div>
+    <div class="meter" role="img" aria-label=${`${Math.round(total ? (100 * reg.size) / total : 0)} percent of the registry`}><i style="width: ${total ? (100 * reg.size) / total : 0}%; background: ${reg.color}"></i></div>
+    ${asked ? html`<div class="two">
+      <div><h3>Most requested</h3>${RankList(most, asked)}</div>
+      ${least.length ? html`<div><h3>Least requested</h3>${RankList(least, asked)}</div>` : nothing}
+    </div>` : html`<div class="empty">No request counts from Prometheus, so images are listed by size.</div>
+      <h3>Largest</h3>${RankList(reg.images.slice().sort(bySize).slice(0, TOP), asked)}`}
+    ${reg.images.length > TOP ? html`<details class="fold"><summary>All ${num(reg.images.length)} images</summary>
+      <div class="scroll"><table>
+        <thead><tr><th class="l">Image</th><th>Size</th><th>Requests, 7 d</th><th>Updated</th></tr></thead>
+        <tbody>${reg.images.slice().sort(bySize).map((i) => html`<tr><td class="l img">${i.image}</td><td>${sizeText(i.size)}</td><td class=${asked && i.requests === 0 ? "none" : ""}>${asked ? num(i.requests) : "–"}</td><td>${ageText(i.updated) || "–"}</td></tr>`)}</tbody>
+      </table></div></details>` : nothing}
+  </section>`;
+};
+
+async function get(path) {
+  const r = await fetch(path, { headers: { accept: "application/json" } });
+  if (!r.ok) throw new Error(path + " answered " + r.status);
+  return r.json();
+}
+
+class RegistryApp extends LitElement {
+  static properties = { data: { state: true }, error: { state: true }, fetchedAt: { state: true }, sort: { state: true } };
+  constructor() { super(); this.data = null; this.error = null; this.fetchedAt = null; this.sort = "size"; }
+  createRenderRoot() { return this; }
+  // A failed load keeps the last data and shows the error.
+  connectedCallback() {
+    super.connectedCallback();
+    const load = async () => {
+      try { this.data = await get("api/v1/registry"); this.error = null; this.fetchedAt = new Date(); } catch (e) { this.error = e.message; }
+    };
+    load();
+    this._t = setInterval(load, REFRESH_MS);
+  }
+  disconnectedCallback() { clearInterval(this._t); super.disconnectedCallback(); }
+  render() {
+    const { data, error } = this;
+    const err = html`<p id="error" role="alert" ?hidden=${!error}>${error ? `Could not load registry data: ${error}.${data ? " Showing the last data received." : ""}` : nothing}</p>`;
+    const top = (stamp) => html`<div class="topline"><a class="back" href=${COCKPIT}>← Cockpit</a><span id="updated" class="stamp" role="status">${stamp}</span></div>`;
+    if (!data) return html`<main>${top("")}<header><h1>Registry</h1><div class="sub">${error ? "" : "Loading…"}</div></header>${err}</main>`;
+    const stamp = this.fetchedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const all = registries(data);
+    const asked = data.requests ? true : false;
+    const images = all.flatMap((r) => r.images);
+    const total = sum(all.map((r) => r.size));
+    const idle = asked ? images.filter((i) => i.requests === 0) : [];
+    const cut = data.total > (data.repos || []).length;
+    const order = { size: (a, b) => b.size - a.size || a.name.localeCompare(b.name), images: (a, b) => b.images.length - a.images.length || a.name.localeCompare(b.name), name: (a, b) => a.name.localeCompare(b.name) }[this.sort];
+    return html`<main>
+      ${top("Updated " + stamp)}
+      <header><h1>Registry</h1><div class="sub">zot, the pull-through cache and CI registry · one group per registry in the repository name · <a class="ext" href=${ZOT_UI}>Open zot</a></div></header>
+      ${err}
+      ${!data.repos ? html`<p id="error" role="alert">zot did not answer, so there is no repository list.</p>` : nothing}
+      ${cut ? html`<p id="error" role="alert">zot has ${num(data.total)} repositories; the page lists the first ${num(data.repos.length)}.</p>` : nothing}
+      <div class="tiles">
+        ${Tile(images.length === 1 ? "Image" : "Images", num(images.length), `in ${all.length} ${all.length === 1 ? "registry" : "registries"}`)}
+        ${Tile("Stored", sizeText(total), "sum of the image sizes")}
+        ${asked ? Tile("Not requested in 7 days", num(idle.length), `${sizeText(sum(idle.map((i) => i.size)))} in those images`, idle.length ? "warn" : null) : Tile("Requests", "–", "no metric from Prometheus", "warn")}
+      </div>
+      ${all.length ? html`<section class="panel"><div class="panel-head"><h2>Size by registry</h2><span class="sub">${sizeText(total)}</span></div>
+        ${Stack(all, total)}
+        <div class="legend">${all.map((r) => html`<span>${Dot(r.color)}${r.name} ${sizeText(r.size)}</span>`)}</div></section>` : nothing}
+      <div class="bar"><h2>Registries</h2>
+        <div class="seg" role="group" aria-label="Order">${[["size", "By size"], ["images", "By images"], ["name", "By name"]].map(([k, t]) => html`<button aria-pressed=${this.sort === k} @click=${() => (this.sort = k)}>${t}</button>`)}</div></div>
+      ${all.length ? all.slice().sort(order).map((r) => RegistryPanel(r, total, asked)) : html`<div class="panel empty">No repositories.</div>`}
+      <p class="sub">Image size is zot's own figure for the repository. A request is anything zot answered for the repository in 7 days, pulls and its own syncs alike (<code>zot_http_repo_latency_seconds_count</code>); <code>zot_repo_downloads_total</code> misses pulls through the mirror (docs/registry-mirrors.md).</p>
+    </main>`;
+  }
+}
+customElements.define("registry-app", RegistryApp);
+</script>
+</body>
+</html>
