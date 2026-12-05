@@ -78,11 +78,11 @@ resolve_zot_in_coredns() {
   kubectl -n kube-system rollout status deployment/coredns --timeout=2m
 }
 
-# registry:3.1.2 holds the manifests artifact (scripts/kind/up.sh). On the host network of the runner pod it listens on the pod's address,
+# The registry container holds the manifests artifact (scripts/kind/up.sh). On the host network of the runner pod it listens on the pod's address,
 # which the node reaches too. The image comes through zot, like the kind node image.
 registry_run_args() { echo "--network host"; }
 registry_addr() { echo "${POD_IP}"; }
 registry_image() {
-  skopeo copy "docker://${ZOT}/mirror.gcr.io/library/registry:3.1.2" "docker-daemon:registry:3.1.2" >&2
-  echo "registry:3.1.2"
+  skopeo copy "docker://${ZOT}/mirror.gcr.io/library/registry:${REGISTRY_VERSION}" "docker-daemon:registry:${REGISTRY_VERSION}" >&2
+  echo "registry:${REGISTRY_VERSION}"
 }
