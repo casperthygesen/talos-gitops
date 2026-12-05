@@ -29,10 +29,6 @@ spec:
   values:
     podAnnotations:
       reloader.stakater.com/auto: "true"
-      # auto only sees volumes in the pod spec, not the bundle that Kyverno injects
-      configmap.reloader.stakater.com/reload: portableinfo-ca-bundle
-      # syncs from the public registries, so it needs the public CAs next to the internal root CA
-      trust.portableinfo.cloud/public: "true"
     podLabels:
       prometheus-scrape: "true"
     mountConfig: true
@@ -82,8 +78,6 @@ spec:
       - name: GOMEMLIMIT
         # ~80% of the memory limit
         value: 1600MiB
-      - name: ZOT_CREDENTIALS_FILE
-        value: "/run/secrets/github_auth"
       # the S3 driver reads its Garage key from the AWS_* variables
       - name: AWS_ACCESS_KEY_ID
         valueFrom:

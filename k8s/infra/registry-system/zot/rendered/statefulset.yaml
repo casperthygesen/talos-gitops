@@ -19,9 +19,7 @@ spec:
   template:
     metadata:
       annotations:
-        configmap.reloader.stakater.com/reload: portableinfo-ca-bundle
         reloader.stakater.com/auto: "true"
-        trust.portableinfo.cloud/public: "true"
       labels:
         app.kubernetes.io/instance: zot
         app.kubernetes.io/name: zot
@@ -34,8 +32,6 @@ spec:
           value: "50"
         - name: GOMEMLIMIT
           value: 1600MiB
-        - name: ZOT_CREDENTIALS_FILE
-          value: /run/secrets/github_auth
         - name: AWS_ACCESS_KEY_ID
           valueFrom:
             secretKeyRef:
