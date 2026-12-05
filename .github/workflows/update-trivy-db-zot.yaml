@@ -1,6 +1,7 @@
-name: Copy the Trivy databases to zot
+name: Copy the Trivy databases and the VEX cache to zot
 
-# Keeps the Trivy databases in the zot of the LAN current: copies the vulnerability and the Java database from ghcr.io to zot, under
+# Keeps the Trivy databases and the vex-cache image (a floating tag, so a digest in the mirror lists cannot cover it) in the zot of the LAN
+# current: copies the vulnerability and the Java database and vex-cache:latest from ghcr.io to zot, under
 # <zot>/ghcr.io (the repositories Trivy reads with TRIVY_DB_REPOSITORY, .github/actions/trivy-scan with db-source zot). Runs on the
 # mirror runner, which reaches ghcr.io and zot; the scans of the mirror workflows download the databases from zot, so a database is never
 # older than the last run. update-trivy-db.yaml keeps the cache of the cluster runners and still reads them through the cluster zot.
@@ -9,6 +10,11 @@ on:
     # the upstream builds a new database every six hours
     - cron: "23 */3 * * *"
   workflow_dispatch:
+  # a published vex-cache reaches zot within minutes: the vex-cache-refresh CronJob compares the artifact every 10 minutes
+  workflow_run:
+    workflows: ["Scan images and build the VEX cache"]
+    types: [completed]
+    branches: [main]
   # a change to this workflow runs it once, to see that the copy works (it is idempotent)
   pull_request:
     paths:
@@ -29,6 +35,7 @@ jobs:
     name: Copy ${{ matrix.repo }}:${{ matrix.tag }}
     runs-on: arc-mirror
     timeout-minutes: 15
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
     strategy:
       fail-fast: false
       matrix:
@@ -37,6 +44,8 @@ jobs:
             tag: "2"
           - repo: aquasecurity/trivy-java-db
             tag: "1"
+          - repo: casperthygesen/talos-gitops/vex-cache
+            tag: latest
     permissions:
       contents: read
       packages: read # the login below: anonymous pulls from ghcr.io are rate limited
