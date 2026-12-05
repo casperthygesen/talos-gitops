@@ -78,7 +78,7 @@ A node whose `hosts.toml` lost Spegel or zot is not detected: use "Checking each
 
 ## Copies pushed by CI
 
-`mirror-images.yaml` and `mirror-helmcharts.yaml` run on the `arc-mirror` runners. For every entry of `mirrored-images.yaml` and `mirrored-helmcharts.yaml` that zot does not hold, they scan the image with Trivy (a CRITICAL finding blocks the copy), copy it to zot with its upstream digest and sign it. They also run on pull requests, so a Renovate bump is in zot before it merges.
+`mirror-images.yaml` and `mirror-helmcharts.yaml` run on the `arc-mirror` runners. For every entry of `mirrored-images.yaml` and `mirrored-helmcharts.yaml` that zot does not hold, they scan the image with Trivy (a CRITICAL finding blocks the copy), copy it to zot with its upstream digest and sign it. They also run on pull requests, so a Renovate bump is in zot before it merges. The scan comment of a bump compares the new tag with the one it replaces (the tag the pull request removed from the list; with several or no removed tags there is no comparison).
 
 - The `# renovate:` depName of a list entry is the name the manifest writes (`mirror.gcr.io/...` for Docker Hub images), so Renovate changes the manifest and the entry in one pull request. The checks "Images are in the mirror lists" and "Charts are in the mirror list" (the `list-gate` jobs of the two workflows) are required by the `main-protection` ruleset, so a bump that leaves one of them behind cannot merge.
 - Our own images (`ghcr.io/casperthygesen/**`) and the charts of `helm-chart-sync.yaml` are in the same lists. Renovate bumps their manifests and list entries in one pull request, so the copy exists before the merge.

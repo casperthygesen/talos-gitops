@@ -94,7 +94,7 @@ jobs:
       SOURCE: ${{ matrix.image.source }}
       TAG: ${{ matrix.image.tag }}
       REGISTRY: ${{ needs.plan.outputs.registry }}
-      # as in the scan-k8s job of scan-and-vex-cache.yaml and the trivy-operator scans
+      # as in the mirror scans (mirror-list.yaml) and the trivy-operator scans
       TRIVY_SKIP_DB_UPDATE: true
       TRIVY_SKIP_JAVA_DB_UPDATE: true
       TRIVY_SKIP_VERSION_CHECK: true
