@@ -1,7 +1,7 @@
 name: Copy the Trivy databases to zot
 
-# Keeps the Trivy databases in the zot of the LAN current: copies the vulnerability and the Java database from ghcr.io to zot, under the
-# names of its ghcr-cache (the repositories Trivy reads with TRIVY_DB_REPOSITORY, .github/actions/trivy-scan with db-source zot). Runs on the
+# Keeps the Trivy databases in the zot of the LAN current: copies the vulnerability and the Java database from ghcr.io to zot, under
+# <zot>/ghcr.io (the repositories Trivy reads with TRIVY_DB_REPOSITORY, .github/actions/trivy-scan with db-source zot). Runs on the
 # mirror runner, which reaches ghcr.io and zot; the scans of the mirror workflows download the databases from zot, so a database is never
 # older than the last run. update-trivy-db.yaml keeps the cache of the cluster runners and still reads them through the cluster zot.
 on:
@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  ZOT: 192.168.1.240:5000/ghcr-cache
+  ZOT: 192.168.1.240:5000/ghcr.io
 
 jobs:
   copy:

@@ -3,7 +3,7 @@ name: Mirror a list
 # Called by mirror-images.yaml and mirror-helmcharts.yaml. Lists the entries of a skopeo sync list whose tag is not in the mirror yet. Each
 # gets a job of its own: scan with Trivy (images only; trivyignore, ignore policy and the image's VEX document applied; a PR comment, and the
 # job fails on a CRITICAL vulnerability), then copy to zot and sign. The mirror is the zot of the LAN, under the cache names the nodes pull
-# from (scripts/ci/mirror-dest.sh), so a pull request that adds an image (a Renovate bump) copies it as soon as its scan is clean, and the
+# from (<zot>/<source reference>), so a pull request that adds an image (a Renovate bump) copies it as soon as its scan is clean, and the
 # image is in zot before the merge. A dry run does the same without writing to the mirror. force takes every entry, also the ones in the
 # mirror, which signs a copy that has no signature.
 on:
@@ -108,7 +108,7 @@ jobs:
         run: |
           # shellcheck disable=SC2016 # a jq filter, not shell
           cut -d' ' -f1 wanted.txt | sort -u | while read -r repo; do
-            skopeo list-tags "docker://$(scripts/ci/mirror-dest.sh "${repo}")" 2> /dev/null </dev/null | jq -r --arg repo "${repo}" '.Tags[] | $repo + " " + .' || true
+            skopeo list-tags "docker://${ZOT}/${repo}" 2> /dev/null </dev/null | jq -r --arg repo "${repo}" '.Tags[] | $repo + " " + .' || true
           done | sort -u > mirror.txt
           echo "$(wc -l < mirror.txt) tags in the mirror"
 
@@ -135,7 +135,7 @@ jobs:
           {
             echo "## ${TITLE}"
             echo
-            echo "- Destination: zot \`${ZOT}/<cache>/<path>:<tag>\` (scripts/ci/mirror-dest.sh)"
+            echo "- Destination: zot \`${ZOT}/<registry>/<path>:<tag>\`"
             echo "- Entries: **${ENTRIES}**, not in the mirror: **$(jq length <<< "${MISSING}")**"
             if [[ "${MISSING}" != '[]' ]]; then
               if [[ "${DRY_RUN}" == true ]]; then echo "- Dry run: nothing is written to the mirror"; else echo "- Each is copied and signed in its own job"; fi
@@ -260,18 +260,11 @@ jobs:
             exit 1
           fi
 
-      # <cache>/<path> of the copy without tag or digest: the image of the signature
-      - name: Destination in zot
-        id: dest
-        env:
-          REPO: ${{ matrix.repo }}
-        run: echo "path=$(scripts/ci/mirror-dest.sh "${REPO}" | cut -d/ -f2-)" >> "${GITHUB_OUTPUT}"
-
       - name: Dry run
         if: ${{ inputs.dry-run }}
         run: |
           skopeo inspect --raw "docker://${REF}" > /dev/null
-          echo "Dry run: would copy and sign \`${REF}\` to \`$(scripts/ci/mirror-dest.sh "${REF}")\`" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Dry run: would copy and sign \`${REF}\` to \`${ZOT}/${REF}\`" >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Install cosign
         if: ${{ !inputs.dry-run }}
@@ -286,7 +279,7 @@ jobs:
         id: copy
         if: ${{ !inputs.dry-run }}
         run: |
-          skopeo copy --all --preserve-digests --retry-times 3 --digestfile "${RUNNER_TEMP}/digest" "docker://${REF}" "docker://$(scripts/ci/mirror-dest.sh "${REF}")"
+          skopeo copy --all --preserve-digests --retry-times 3 --digestfile "${RUNNER_TEMP}/digest" "docker://${REF}" "docker://${ZOT}/${REF}"
           echo "digest=$(cat "${RUNNER_TEMP}/digest")" >> "${GITHUB_OUTPUT}"
 
       - name: Check that the digest is the one upstream
@@ -306,7 +299,7 @@ jobs:
         if: ${{ !inputs.dry-run }}
         uses: ./.github/actions/cosign-key-sign
         with:
-          image: ${{ env.ZOT }}/${{ steps.dest.outputs.path }}
+          image: ${{ env.ZOT }}/${{ matrix.repo }}
           digest: ${{ steps.copy.outputs.digest }}
           private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
           password: ${{ secrets.COSIGN_PASSWORD }}
