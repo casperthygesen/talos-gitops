@@ -237,7 +237,7 @@ From `claude-rc`: `curl -s http://claude-volumes.claude-system.svc/api/v1/volume
 | Request | Answer |
 |---|---|
 | `GET /` | the page (`registry/index.html`): images and size per registry with the share of the whole; the registries are always in name order and the images inside each are sorted by size, image name or popularity (requests), ten images show per registry and "Show all" unfolds the rest, so the least requested are at the end of the list |
-| `GET /api/v1/registry` | one row per zot repository (name, size, last update) from zot's search API, `total` (the repository count zot reports), its tag count and most recently pushed tag (zot's `ImageList(repo: "")` returns every tag of every repository in one call, reduced to a count per repository), and the requests zot served per repository in 7 days from Prometheus |
+| `GET /api/v1/registry` | one row per zot repository (name, size, last update) from zot's search API, `total` (the repository count zot reports), its tag counts split into image tags, cosign signatures (`.sig`) and attestations (`.att`), plus the most recently pushed image tag (zot's `ImageList(repo: "")` returns every tag of every repository in one call, reduced per repository), and the requests zot served per repository in 7 days from Prometheus |
 | `GET /healthz` | `ok` |
 
 - A registry is the first path segment of the repository name (`ghcr.io`, `docker.io`, `pr`, ...), so a new upstream appears without a change here.

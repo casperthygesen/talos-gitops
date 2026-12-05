@@ -295,7 +295,7 @@ const registries = (d) => {
     const reg = registryOf(r.name);
     const x = by.get(reg) ?? { name: reg, images: [], size: 0 };
     const size = Number(r.size) || 0;
-    x.images.push({ name: r.name, image: imageOf(r.name), size, updated: r.updated, requests: asked ? asked.get(r.name) ?? 0 : null, tags: tagged ? tagged.get(r.name)?.count ?? 0 : null, newest: tagged ? tagged.get(r.name)?.newest ?? "" : "" });
+    x.images.push({ name: r.name, image: imageOf(r.name), size, updated: r.updated, requests: asked ? asked.get(r.name) ?? 0 : null, ...tagCounts(tagged?.get(r.name), !!tagged), newest: tagged ? tagged.get(r.name)?.newest ?? "" : "" });
     x.size += size;
     by.set(reg, x);
   }
@@ -311,6 +311,18 @@ const ORDERS = {
 };
 const sortImages = (images, key) => images.slice().sort((a, b) => ORDERS[key].cmp(a, b) || byName(a, b));
 
+// Tag counts per image: tags (the versions), cosign signatures and attestations, and any other cosign artifact (SBOMs); all null when zot
+// gave no tag list. Zeros are left out of the text, except the tags themselves.
+const tagCounts = (t, known) => (known ? { tags: t?.tags ?? 0, sigs: t?.sigs ?? 0, atts: t?.atts ?? 0, other: t?.other ?? 0 } : { tags: null, sigs: 0, atts: 0, other: 0 });
+const tagTotals = (images) => (images[0]?.tags === null || !images.length ? null : { tags: sum(images.map((i) => i.tags)), sigs: sum(images.map((i) => i.sigs)), atts: sum(images.map((i) => i.atts)), other: sum(images.map((i) => i.other)) });
+// The counts as [{ n, label }], tags first: [{ n: 3, label: "tags" }, { n: 2, label: "signatures" }, ...]
+const tagItems = (c) => {
+  if (c.tags === null) return [];
+  const one = (n, s, p) => ({ n, label: n === 1 ? s : p });
+  return [one(c.tags, "tag", "tags"), ...(c.sigs ? [one(c.sigs, "signature", "signatures")] : []), ...(c.atts ? [one(c.atts, "attestation", "attestations")] : []), ...(c.other ? [one(c.other, "other artifact", "other artifacts")] : [])];
+};
+const tagText = (c) => tagItems(c).map((t) => `${num(t.n)} ${t.label}`);
+
 // ---- Building blocks ----
 
 const Tile = (k, v, s, st) => html`<div class="tile" data-st=${st ?? nothing}><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
@@ -319,7 +331,7 @@ const Dot = (color) => html`<span class="dot" style="background: ${color}"></spa
 
 // The images of one registry: name with size and last update on the left, the requests on the right.
 const ImageList = (images, asked) => html`<ul class="rows rank">${images.map((i) => html`<li>
-  <span class="l"><a class="img" href=${ZOT_UI + "image/" + encodeURIComponent(i.name)} target="_blank" rel="noopener" title="Open in zot">${i.image}</a>${i.newest ? html` <span class="tag" title=${"Most recently pushed tag: " + i.newest}>${i.newest}</span>` : nothing}<span class="sub">${i.tags === null ? "" : `${num(i.tags)} ${i.tags === 1 ? "tag" : "tags"} · `}${sizeText(i.size)}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}</span></span>
+  <span class="l"><a class="img" href=${ZOT_UI + "image/" + encodeURIComponent(i.name)} target="_blank" rel="noopener" title="Open in zot">${i.image}</a>${i.newest ? html` <span class="tag" title=${"Most recently pushed tag: " + i.newest}>${i.newest}</span>` : nothing}<span class="sub">${tagText(i).map((t) => t + " · ").join("")}${sizeText(i.size)}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}</span></span>
   <span class=${"num n" + (asked && i.requests === 0 ? " none" : "")} title=${asked && i.requests === 0 ? "Not requested in 7 days" : nothing}>${asked ? num(i.requests) : "–"}</span>
 </li>`)}</ul>`;
 
@@ -334,7 +346,7 @@ const RegistryPanel = (reg, total, asked, images) => {
     </div>
     <div class="facts">
       <span><b>${num(reg.images.length)}</b> ${reg.images.length === 1 ? "image" : "images"}</span>
-      ${reg.images[0]?.tags === null ? nothing : html`<span><b>${num(sum(reg.images.map((i) => i.tags)))}</b> ${sum(reg.images.map((i) => i.tags)) === 1 ? "tag" : "tags"}</span>`}
+      ${tagItems(tagTotals(reg.images) ?? { tags: null }).map((t) => html`<span><b>${num(t.n)}</b> ${t.label}</span>`)}
       <span><b>${total ? Math.round((100 * reg.size) / total) : 0}%</b> of the registry</span>
       <span>largest <b>${sizeText(largest)}</b></span>
       ${asked ? html`<span class=${idle.length ? "warnfact" : nothing}><b>${num(idle.length)}</b> not requested in 7 days</span>` : nothing}
@@ -388,7 +400,8 @@ class RegistryApp extends LitElement {
       ${!data.repos ? html`<p id="error" role="alert">zot did not answer, so there is no repository list.</p>` : nothing}
       ${cut ? html`<p id="error" role="alert">zot has ${num(data.total)} repositories; the page lists the first ${num(data.repos.length)}.</p>` : nothing}
       <div class="tiles">
-        ${Tile(images.length === 1 ? "Image" : "Images", num(images.length), `in ${all.length} ${all.length === 1 ? "registry" : "registries"}${images[0]?.tags === null ? "" : ` · ${num(sum(images.map((i) => i.tags)))} ${sum(images.map((i) => i.tags)) === 1 ? "tag" : "tags"}`}`)}
+        ${Tile(images.length === 1 ? "Image" : "Images", num(images.length), `in ${all.length} ${all.length === 1 ? "registry" : "registries"}`)}
+        ${tagTotals(images) ? Tile(tagTotals(images).tags === 1 ? "Tag" : "Tags", num(tagTotals(images).tags), tagText(tagTotals(images)).slice(1).join(", ") || "no signatures or attestations") : nothing}
         ${Tile("Stored", sizeText(total), "sum of the image sizes")}
         ${asked ? Tile("Not requested in 7 days", num(idle.length), `${sizeText(sum(idle.map((i) => i.size)))} in those images`, idle.length ? "warn" : null) : Tile("Requests", "–", "no metric from Prometheus", "warn")}
       </div>
