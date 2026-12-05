@@ -73,7 +73,7 @@ output:
 processor_resources:
   # zot verifies each cosign signature against the key in _cosign (k8s/infra/registry-system/zot) every 2 hours and when an image is pushed, and
   # reports it per image. Prometheus has no such metric, so it is read from the search API here. Images with no signature that verifies against
-  # the key are counted per registry; the zot_checked_images series says how many were looked at. A failed call sets no gauge and leaves the
+  # the key get zot_image_untrusted 1 (0 when trusted), one series per image; zot_checked_images says how many were looked at per registry. A failed call sets no gauge and leaves the
   # timestamp where it was, which the ZotSignatureCheckStale alert watches. The cache repositories and the Trivy and VEX databases are copied
   # without a signature and are left out.
   - label: signatures
@@ -90,22 +90,28 @@ processor_resources:
             skip_cert_verify: true
       - mapping: |
           let res = this.data.ImageList.Results.filter(r -> !r.Tag.or("").re_match("^sha256-[0-9a-f]{64}\\.[a-z0-9]+$") && !r.RepoName.re_match("^(buildcache|pr)/|trivy-db|trivy-java-db|vex-cache") && r.RepoName.split("/").index(0).contains("."))
-          meta untrusted = $res.filter(r -> !r.SignatureInfo.or([]).any(s -> s.IsTrusted == true)).map_each(r -> r.RepoName + ":" + r.Tag.or("")).sort().join(" ")
-          root = $res.map_each(r -> r.RepoName.split("/").index(0)).unique().map_each(g -> {
+          root.images = $res.map_each(r -> {"image": r.RepoName + ":" + r.Tag.or(""), "untrusted": if r.SignatureInfo.or([]).any(s -> s.IsTrusted == true) { 0 } else { 1 }})
+          root.registries = $res.map_each(r -> r.RepoName.split("/").index(0)).unique().map_each(g -> {
             "registry": g,
-            "checked": $res.filter(r -> r.RepoName.split("/").index(0) == g).length(),
-            "untrusted": $res.filter(r -> r.RepoName.split("/").index(0) == g && !r.SignatureInfo.or([]).any(s -> s.IsTrusted == true)).length()
+            "checked": $res.filter(r -> r.RepoName.split("/").index(0) == g).length()
           })
-      - switch:
-          - check: 'metadata("untrusted") != ""'
-            processors:
-              - log:
-                  level: WARN
-                  message: 'untrusted images: ${! metadata("untrusted") }'
       - metric:
           type: gauge
           name: zot_signature_check_timestamp_seconds
           value: '${! timestamp_unix() }'
+      # No result_map: the branch only sets the per-image gauges and leaves the message as it is.
+      - branch:
+          request_map: 'root = this.images'
+          processors:
+            - unarchive:
+                format: json_array
+            - metric:
+                type: gauge
+                name: zot_image_untrusted
+                labels:
+                  image: '${! json("image") }'
+                value: '${! json("untrusted") }'
+      - mapping: 'root = this.registries'
       - unarchive:
           format: json_array
       - metric:
@@ -114,12 +120,6 @@ processor_resources:
           labels:
             registry: '${! json("registry") }'
           value: '${! json("checked") }'
-      - metric:
-          type: gauge
-          name: zot_untrusted_images
-          labels:
-            registry: '${! json("registry") }'
-          value: '${! json("untrusted") }'
 
   - label: prom_get
     http:
