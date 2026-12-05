@@ -102,6 +102,10 @@
           },
           "keepTags": [
             {
+              "patterns": ["^sha256-[0-9a-f]{64}\\.sig$"]
+            },
+            {
+              "patterns": ["^(.{0,3}|.*([^g]|[^i]g|[^s]ig|[^.]sig))$"],
               "mostRecentlyPushedCount": 10
             }
           ]
