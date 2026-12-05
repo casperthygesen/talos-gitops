@@ -27,7 +27,7 @@ _spec.loader.exec_module(check)
 
 def main() -> None:
     images: dict[str, dict[str, list[str]]] = {}
-    for ref in sorted(check.key(r) for r in check.talos_images()):
+    for ref in sorted(check.extract.mirror_key(r) for r in check.talos_images()):
         name, _, tag = ref.rpartition(":")
         registry, _, repo = name.partition("/")
         images.setdefault(registry, {}).setdefault(repo, []).append(tag)
