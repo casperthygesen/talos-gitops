@@ -96,6 +96,9 @@ mirror.gcr.io:
     juicedata/mount:
       # renovate: datasource=docker depName=mirror.gcr.io/juicedata/mount
       - "ce-v1.4.2"
+    kindest/node:
+      # renovate: datasource=docker depName=docker.io/kindest/node versioning=docker
+      - "v1.37.0"
     library/alpine:
       # renovate: datasource=docker depName=mirror.gcr.io/library/alpine
       - "3.25"
@@ -119,6 +122,11 @@ mirror.gcr.io:
     library/traefik:
       # renovate: datasource=docker depName=mirror.gcr.io/library/traefik
       - "v3.8.0"
+    library/registry:
+      - "3.1.2"
+    moby/buildkit:
+      # renovate: datasource=docker depName=moby/buildkit
+      - "v0.35.1"
     nginxinc/nginx-unprivileged:
       # renovate: datasource=docker depName=mirror.gcr.io/nginxinc/nginx-unprivileged
       - "1.31.7-alpine"
