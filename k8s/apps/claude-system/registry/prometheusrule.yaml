@@ -14,13 +14,13 @@ spec:
         # min over 3h: zot's two replicas keep their own search index, so a single reading from the one that is behind does not fire it.
         # A mirror run copies an image and signs it minutes later; 3h is well past that.
         - alert: ZotUntrustedImages
-          expr: min_over_time(zot_untrusted_images[3h]) > 0
+          expr: min_over_time(zot_image_untrusted[3h]) > 0
           for: 5m
           labels:
             severity: warning
           annotations:
-            summary: "{{ $value }} image(s) from {{ $labels.registry }} in zot have no signature that verifies against cosign.pub"
-            description: A mirror copy is unsigned or signed with another key, or zot has not verified it yet (it checks every 2 hours). Find them with the ImageList query in k8s/infra/registry-system/zot/README.md, "Signatures".
+            summary: "{{ $labels.image }} in zot has no signature that verifies against cosign.pub"
+            description: A mirror copy is unsigned or signed with another key, or zot has not verified it yet (it checks every 2 hours).
         - alert: ZotSignatureCheckStale
           expr: time() - max(zot_signature_check_timestamp_seconds) > 3600 or absent(zot_signature_check_timestamp_seconds)
           for: 15m
