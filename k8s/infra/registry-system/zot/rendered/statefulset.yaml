@@ -91,6 +91,10 @@ spec:
         - mountPath: /etc/zot/certs
           name: zot-certs
           readOnly: true
+        - mountPath: /var/lib/registry/_cosign/cosign.pub
+          name: cosign-key
+          readOnly: true
+          subPath: cosign.pub
       dnsPolicy: ClusterFirst
       securityContext:
         fsGroup: 1000
@@ -124,6 +128,9 @@ spec:
       - name: zot-certs
         secret:
           secretName: zot-tls-cert
+      - configMap:
+          name: zot-cosign-key
+        name: cosign-key
   volumeClaimTemplates:
   - metadata:
       name: zot-pvc

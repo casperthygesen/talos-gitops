@@ -47,6 +47,24 @@ flowchart LR
 - **Valkey keys** start with the hash tag `{zot}` (`keyprefix` in `zot.json`). Do not remove the braces (see `valkeycluster.yaml`).
 - **The `garage-layout` Job** assigns the nodes and creates the bucket and key. Delete it to run it again.
 
+## Signatures
+
+The mirror workflows sign every copy with the key in `cosign.pub`. zot's `trust` extension verifies those signatures against the key in
+`zot-cosign-key` (`configmap.yaml`, mounted as `<rootDirectory>/_cosign/cosign.pub`) when an image is pushed and every 2 hours, and the
+search API reports the result per image. It reports only: zot rejects no push or pull for a missing or bad signature. The alerts are
+`ZotUntrustedImages` and `ZotSignatureCheckStale` (`k8s/apps/claude-system/registry/prometheusrule.yaml`), fed by the signature check in
+the claude-registry pod, which counts per registry the mirrored images with no signature that verifies.
+
+The images that are not trusted, from a pod in the cluster:
+
+```
+curl -sk https://zot.registry-system.svc:5000/v2/_zot/ext/search -H 'Content-Type: application/json' \
+  -d '{"query":"{ ImageList(repo: \"\", requestedPage: {limit: 0, offset: 0}) { Results { RepoName Tag IsSigned SignatureInfo { Tool IsTrusted } } } }"}' \
+  | jq -r '.data.ImageList.Results[] | select((.Tag | test("^sha256-[0-9a-f]{64}\\.[a-z0-9]+$") | not) and ((.SignatureInfo // []) | any(.IsTrusted) | not)) | .RepoName + ":" + .Tag'
+```
+
+The cache repositories (`buildcache/**`, `pr/**`) and the Trivy and VEX databases are copied without a signature and are not counted.
+
 ## Draining a node
 
 `lvm-fast` volumes are pinned to their node, so a zot, Garage or Valkey pod evicted from a cordoned node stays `Pending` until the
