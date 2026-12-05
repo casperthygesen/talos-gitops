@@ -1029,6 +1029,12 @@ spec:
           rules:
             - livenessProbeMissing
             - readinessProbeMissing
+        # Flux's own sync source: it delivers zot, so it cannot read through it (k8s/clusters/homelab/flux-instance.yaml)
+        - namespace: flux-system
+          controllerNames:
+            - flux-system
+          rules:
+            - ociRepositoryViaZot
         # The next exemptions are for files the CI audit reads from k8s/ that are not running pods.
         # zot: the audited rendered/ lacks the securityContext of the second postRenderers entry (the render script applies only
         # the first); the running StatefulSet is hardened.
