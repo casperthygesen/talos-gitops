@@ -1,0 +1,58 @@
+name: Lint zot
+
+# zot's own `zot verify` on the config of the cluster's zot (YAML syntax, field names and types, the regular expressions of the retention rules).
+# The image is the one of the zot release, so the config is checked by the version that will read it.
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+concurrency:
+  group: lint-zot-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    if: github.event.action != 'closed'
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-slim' }}
+    timeout-minutes: 3
+    outputs:
+      relevant: ${{ github.event_name == 'workflow_dispatch' || steps.changed.outputs.any_changed == 'true' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Get changed zot files
+        id: changed
+        if: github.event_name == 'pull_request'
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+        with:
+          files: |
+            k8s/infra/registry-system/zot/zot.json
+            k8s/infra/registry-system/zot/helm-release.yaml
+            .github/workflows/lint-zot.yaml
+
+  lint:
+    name: Verify the zot config
+    needs: changes
+    if: needs.changes.outputs.relevant == 'true'
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify zot.json
+        run: |
+          release=k8s/infra/registry-system/zot/helm-release.yaml
+          repository="$(grep -oP '^\s+repository: \Kghcr\.io/project-zot/zot$' "${release}")"
+          tag="$(grep -oP '^\s+tag: "\K[^"]+(?=")' "${release}")"
+          [[ -n "${repository}" && -n "${tag}" ]] || { echo "::error::no zot image in ${release}"; exit 1; }
+          echo "zot ${repository}:${tag}"
+          podman run --rm --volume "${PWD}/k8s/infra/registry-system/zot/zot.json:/config.json:ro" "${repository}:${tag}" verify /config.json
