@@ -275,6 +275,14 @@ jobs:
           old=out/old.json old_ref="${OLD_REF}"
           [ -s "${old}" ] || { old=empty.json; old_ref=""; }
           jq -r --arg new_ref "${REF}" --arg old_ref "${old_ref}" --arg run_url "${RUN_URL}" --slurpfile o "${old}" -f scripts/ci/scan-comment.jq out/new.json > out/comment.md
+          # every finding of the new image, collapsed: the comment above only shows the changes
+          trivy convert --format template --template "@scripts/ci/vuln-list.tpl" out/new.json > list.md
+          count=$(jq '[.Results[]?.Vulnerabilities[]?] | length' out/new.json)
+          if [ "${count}" -gt 0 ]; then
+            { echo "<details><summary>All ${count} in the new image</summary>"; echo; head -n 27 list.md; echo
+              [ "${count}" -le 25 ] || { echo "…and $((count - 25)) more in the full report."; echo; }
+              echo "</details>"; echo; } >> out/comment.md
+          fi
           # an unzipped artifact is named after its file
           mv out/new.json "out/$(tr -c 'A-Za-z0-9._\n-' '_' <<< "${REF%%@*}").trivy.json"
 
