@@ -26,7 +26,6 @@ Overview of which workloads reach the internet and why, and how traffic gets in.
 | Flux controllers | GitHub, `ghcr.io`, quay | Sources and OCI artifacts |
 | `arc-controller-system`, `arc-runners-system` | GitHub, registries, OS package mirrors | Runner control plane and CI jobs |
 | `renovate-system` | GitHub, registries | Dependency updates |
-| `zot` | Docker Hub, GHCR, quay, gcr, `registry.k8s.io` | Pull-through registry mirror |
 | `dependency-track-system` | Vulnerability feeds, package registries | Vulnerability and component data |
 | `cert-manager` | Let's Encrypt, Cloudflare API, public resolvers | ACME DNS-01 |
 | `external-secrets` | `api.github.com` | GitHub access token generator |

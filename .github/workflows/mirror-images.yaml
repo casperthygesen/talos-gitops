@@ -3,7 +3,7 @@ name: Mirror upstream images
 # Copies the images in mirrored-images.yaml and mirrored-images-talos.yaml to the zot of the LAN, under the name of the source reference
 # (<zot>/<registry>/<path>), with the same digests, and signs each copy with the cosign key. A copy waits for a clean Trivy scan (no CRITICAL),
 # also on a pull request: a Renovate bump is in zot before it is merged. Every run first fails if an image in k8s/ or one that
-# Talos pulls is not in the list. mirror-helmcharts.yaml does the same for the charts, cleanup-mirror.yaml removes old versions.
+# Talos pulls is not in the list. mirror-helmcharts.yaml does the same for the charts.
 on:
   workflow_dispatch:
     inputs:
