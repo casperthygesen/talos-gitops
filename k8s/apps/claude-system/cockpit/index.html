@@ -103,6 +103,8 @@
   .hdr-r { display: flex; align-items: center; gap: 12px; }
   .panel-head h3 { display: flex; align-items: center; gap: 10px; }
   .panel-head .icon { border-radius: 6px; flex: none; }
+  /* A panel with a page of its own has the service's filled tile; the rest get a plain outline glyph, so the tile means "opens somewhere". */
+  .panel-head .glyph { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .big { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.02em; line-height: 1; }
   .big small { font-size: var(--fs-md); font-weight: 500; color: var(--muted); letter-spacing: 0; }
@@ -416,6 +418,17 @@ function trivyCounts(d) {
 // Critical is red, high is amber; medium and below are counted but never raise the panel.
 const trivyState = (c) => (c.critical ? "bad" : c.high ? "warn" : "ok");
 
+// Outline glyphs (24 px grid, drawn in the panel's muted ink) for the panels that have no page behind them.
+const GLYPHS = {
+  "p-firing-alerts": svg`<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>`,
+  "p-compute": svg`<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>`,
+  "p-node-temperatures": svg`<path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/>`,
+  "p-environment": svg`<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>`,
+  "p-rack-power": svg`<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>`,
+  "p-pull-requests": svg`<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 8v8M18 16v-6a3 3 0 0 0-3-3h-3M14 4l-3 3 3 3"/>`,
+  "p-renovate-pull-requests": svg`<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>`,
+  "p-open-issues": svg`<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/>`,
+};
 
 // ---- Building blocks. Text goes in as text, never as markup, so nothing in the data can inject HTML. ----
 // Components are plain functions that return a template. lit-html renders `nothing`, null and undefined as empty but prints `false`,
@@ -428,9 +441,11 @@ const Panel = ({ title, state, text, compact, d }, children) => {
   const id = slug(title);
   const open = openLink(id, d);
   const icon = ICONS[OPEN[id]?.[1]];
+  const glyph = GLYPHS[id];
   return html`<div class=${compact ? "panel compact" : "panel"} id=${id}>
     <div class="panel-head" data-state=${state}>
-      <h3>${icon ? html`<img class="icon" src=${"data:image/svg+xml;base64," + icon} width="24" height="24" alt="" />` : nothing}${title}</h3>
+      <h3>${icon ? html`<img class="icon" src=${"data:image/svg+xml;base64," + icon} width="24" height="24" alt="" />`
+        : glyph ? html`<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">${glyph}</svg>` : nothing}${title}</h3>
       ${state !== "ok" ? Pill(state, text) : nothing}
     </div>
     ${children}
