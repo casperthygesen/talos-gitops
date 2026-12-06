@@ -328,7 +328,7 @@ const globRe = (g) => new RegExp("^" + g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").r
 const patternHit = (patterns, tag) => !patterns?.length || patterns.some((p) => { try { return new RegExp(p).test(tag); } catch { return false; } });
 const gcOf = (repo, list, ret, now, every) => {
   const keep = (ret.policies || []).find((p) => (p.repositories || []).some((g) => globRe(g).test(repo)))?.keepTags;
-  if (!keep?.length) return { due: [], soon: null, every, keeps: "No retention policy, every tag stays" };
+  if (!keep?.length) return { due: [], soon: null, every, keeps: "no retention policy" };
   const due = [];
   const groups = keep.map(() => []);
   for (const [tag, pushed, tagged, pulled] of list) {
@@ -352,17 +352,21 @@ const gcOf = (repo, list, ret, now, every) => {
   });
   return { due, soon, every, keeps: keepsText(keep, groups) };
 };
-// the rules that keep the tags of a repository, in words ("Keeps newest 5 pushed")
+// the rules that keep the tags of a repository, short ("newest 5", "used within 7 d")
 const keepsText = (keep, groups) => {
   const parts = [];
   keep.forEach((k, i) => {
     if (!groups[i].length) return;
-    if (k.mostRecentlyPushedCount) parts.push("newest " + k.mostRecentlyPushedCount + " pushed");
-    if (k.mostRecentlyPulledCount) parts.push("newest " + k.mostRecentlyPulledCount + " pulled");
-    if (k.pushedWithin) parts.push("pushed within " + span(duration(k.pushedWithin)));
-    if (k.pulledWithin) parts.push("pulled within " + span(duration(k.pulledWithin)));
+    if (k.mostRecentlyPushedCount) parts.push("newest " + k.mostRecentlyPushedCount);
+    if (k.mostRecentlyPulledCount) parts.push("last pulled " + k.mostRecentlyPulledCount);
+    const pushIn = duration(k.pushedWithin), pullIn = duration(k.pulledWithin);
+    if (pushIn && pushIn === pullIn) parts.push("used within " + span(pushIn));
+    else {
+      if (pushIn) parts.push("pushed within " + span(pushIn));
+      if (pullIn) parts.push("pulled within " + span(pullIn));
+    }
   });
-  return parts.length ? "Keeps " + [...new Set(parts)].join(", ") : "Keeps every tag";
+  return parts.length ? [...new Set(parts)].join(", ") : "every tag";
 };
 const whenText = (at) => "in " + span(at - Date.now()) + " (" + new Date(at).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) + ")";
 // due first (the most tags first), then the soonest deadline, then those with nothing scheduled
@@ -386,13 +390,23 @@ const Stack = (regs, total) => html`<div class="stack" role="img" aria-label=${r
 const Dot = (color) => html`<span class="dot" style="background: ${color}"></span>`;
 
 // The images of one registry: name with size and last update on the left, the requests on the right.
-// One line under the image: due now, the next expiry, or the rule that keeps its tags
-const GcLine = (gc) => !gc ? nothing : gc.due.length
-  ? html`<span class="gc" data-st="due" title=${"Deleted by the next GC run: " + gc.due.join(", ")}><b>${num(gc.due.length)} ${gc.due.length === 1 ? "tag" : "tags"} due for GC</b><span class="keeps">${gc.keeps}</span></span>`
-  : gc.soon ? html`<span class="gc" data-st="soon" title=${"Time-based retention for " + gc.soon.tag + " runs out; the next GC run after that deletes it (every " + (gc.every || "?") + ")"}>Next GC ${whenText(gc.soon.at)}<span class="keeps">${gc.keeps}</span></span>`
-  : html`<span class="gc" data-st="kept">${gc.keeps}</span>`;
-const ImageList = (images, asked) => html`<ul class="rows rank">${images.map((i) => html`<li>
-  <span class="l"><a class="img" href=${ZOT_UI + "image/" + encodeURIComponent(i.name)} target="_blank" rel="noopener" title="Open in zot">${i.image}</a>${i.newest ? html` <span class="tag" title=${"Most recently pushed tag: " + i.newest}>${i.newest}</span>` : nothing}<span class="sub">${i.tags === null ? "" : `${num(i.tags)} ${i.tags === 1 ? "tag" : "tags"} · `}${sizeText(i.size)}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}</span>${GcLine(i.gc)}</span>
+// One line under the image, only when it has something to say: due now, the next expiry, or a rule that differs from the registry's (common)
+const GcLine = (gc, common) => {
+  if (!gc) return nothing;
+  const own = gc.keeps !== common ? html`<span class="keeps">${gc.keeps}</span>` : nothing;
+  if (gc.due.length) return html`<span class="gc" data-st="due" title=${"Deleted by the next GC run: " + gc.due.join(", ")}><b>${num(gc.due.length)} ${gc.due.length === 1 ? "tag" : "tags"} due for GC</b>${own}</span>`;
+  if (gc.soon) return html`<span class="gc" data-st="soon" title=${"Time-based retention for " + gc.soon.tag + " runs out; the next GC run after that deletes it (every " + (gc.every || "?") + ")"}>Next GC ${whenText(gc.soon.at)}${own}</span>`;
+  return own === nothing ? nothing : html`<span class="gc" data-st="kept">Retention: ${gc.keeps}</span>`;
+};
+// the rule most of the images of a registry follow, and how many follow another
+const commonRule = (images) => {
+  const n = new Map();
+  for (const i of images) if (i.gc) n.set(i.gc.keeps, (n.get(i.gc.keeps) ?? 0) + 1);
+  const top = [...n.entries()].sort((a, b) => b[1] - a[1])[0];
+  return top ? { keeps: top[0], other: sum([...n.values()]) - top[1] } : null;
+};
+const ImageList = (images, asked, common) => html`<ul class="rows rank">${images.map((i) => html`<li>
+  <span class="l"><a class="img" href=${ZOT_UI + "image/" + encodeURIComponent(i.name)} target="_blank" rel="noopener" title="Open in zot">${i.image}</a>${i.newest ? html` <span class="tag" title=${"Most recently pushed tag: " + i.newest}>${i.newest}</span>` : nothing}<span class="sub">${i.tags === null ? "" : `${num(i.tags)} ${i.tags === 1 ? "tag" : "tags"} · `}${sizeText(i.size)}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}</span>${GcLine(i.gc, common)}</span>
   <span class=${"num n" + (asked && i.requests === 0 ? " none" : "")} title=${asked && i.requests === 0 ? "Not requested in 7 days" : nothing}>${asked ? num(i.requests) : "–"}</span>
 </li>`)}</ul>`;
 
@@ -400,6 +414,7 @@ const RegistryPanel = (reg, total, asked, images) => {
   const largest = reg.images.reduce((m, i) => Math.max(m, i.size), 0);
   const idle = asked ? reg.images.filter((i) => i.requests === 0) : [];
   const first = images.slice(0, TOP), rest = images.slice(TOP);
+  const rule = commonRule(reg.images);
   return html`<section class="panel" id=${"r-" + reg.name}>
     <div class="reghead">
       <h2>${Dot(reg.color)}${reg.name}${GROUP_ROLE[reg.name] ? html`<span class="groupnote">${GROUP_ROLE[reg.name]}</span>` : nothing}</h2>
@@ -410,13 +425,14 @@ const RegistryPanel = (reg, total, asked, images) => {
       ${reg.images[0]?.tags === null ? nothing : html`<span><b>${num(sum(reg.images.map((i) => i.tags)))}</b> ${sum(reg.images.map((i) => i.tags)) === 1 ? "tag" : "tags"}</span>`}
       <span><b>${total ? Math.round((100 * reg.size) / total) : 0}%</b> of the registry</span>
       <span>largest <b>${sizeText(largest)}</b></span>
+      ${rule ? html`<span title="The retention rule most images here follow; an image with another rule says so on its row">keeps <b>${rule.keeps}</b>${rule.other ? ` · ${num(rule.other)} ${rule.other === 1 ? "image differs" : "images differ"}` : ""}</span>` : nothing}
       ${reg.images.some((i) => i.gc?.due.length) ? html`<span class="warnfact"><b>${num(sum(reg.images.map((i) => i.gc?.due.length ?? 0)))}</b> tags due for GC</span>` : nothing}
       ${asked ? html`<span class=${idle.length ? "warnfact" : nothing}><b>${num(idle.length)}</b> not requested in 7 days</span>` : nothing}
     </div>
     <div class="meter" role="img" aria-label=${`${Math.round(total ? (100 * reg.size) / total : 0)} percent of the registry`}><i style="width: ${total ? (100 * reg.size) / total : 0}%; background: ${reg.color}"></i></div>
     <div class="listhead"><span>Image</span><span>${asked ? "Requests, 7 days" : ""}</span></div>
-    ${ImageList(first, asked)}
-    ${rest.length ? html`<details class="fold"><summary>Show all ${num(images.length)} images</summary>${ImageList(rest, asked)}</details>` : nothing}
+    ${ImageList(first, asked, rule?.keeps)}
+    ${rest.length ? html`<details class="fold"><summary>Show all ${num(images.length)} images</summary>${ImageList(rest, asked, rule?.keeps)}</details>` : nothing}
   </section>`;
 };
 
