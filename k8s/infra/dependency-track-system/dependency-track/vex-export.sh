@@ -9,10 +9,6 @@ PREVIOUS=/work/previous   # vex/pkg/oci as it was on main
 DOCS=vex/pkg/oci          # <image>/oci.openvex.json: one OpenVEX document per image, <image>/oci.images.json: its digests
 GITHUB_TOKEN=$(cat /github/token 2>/dev/null || true)
 
-# the first path segment of a zot repository -> the registry named in the pod spec
-# (the cache names are in the PURLs of projects scanned before zot was addressed by registry host)
-UPSTREAM='{"docker.io":"docker.io","mirror.gcr.io":"mirror.gcr.io","ghcr.io":"ghcr.io","gcr.io":"gcr.io","quay.io":"quay.io","registry.k8s.io":"registry.k8s.io","us-docker.pkg.dev":"us-docker.pkg.dev","docker-hub-cache":"mirror.gcr.io","ghcr-cache":"ghcr.io","ghcr-private":"ghcr.io","gcr-cache":"gcr.io","quay-cache":"quay.io","k8s-cache":"registry.k8s.io","google-ar-cache":"us-docker.pkg.dev"}'
-
 dt_get() { local path=$1; shift; curl -fsS "$@" -H "X-Api-Key: $API_KEY" "$DT_URL/$path"; }
 github() { curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "$@"; }
 
@@ -63,11 +59,11 @@ export_findings() {
       product=$(jq -rn --arg p "$purl" '$p | sub("@sha256(%3A|:)[0-9a-f]+"; "") | sub("arch=[^&]*&?"; "") | sub("[?&]$"; "") | gsub("%3A"; ":")')
       image=$(jq -rn --arg p "$product" '$p | capture("repository_url=(?<u>[^&]*)").u | gsub("%2F"; "/")') || continue
       [ -n "$image" ] || continue
-      # a PURL that names zot maps to the registry the pod and CI use; one that does not is already upstream. Both products
-      upstream=$(jq -rn --argjson m "$UPSTREAM" --arg i "$image" '$i | (capture("^zot\\.registry-system\\.svc\\.cluster\\.local:5000/(?<c>[^/]+)/(?<r>.+)$")? // null) as $z | if $z and $m[$z.c] then "\($m[$z.c])/\($z.r)" else $i end')
-      alias=$(jq -rn --arg u "$upstream" '"pkg:oci/\($u | split("/") | last)?repository_url=\($u | gsub("/"; "%2F"))"')
+      # Dependency-Track holds upstream names (sbom-hook strips zot); a project that still names zot is skipped
+      case "$image" in zot.*) echo "skipping $name:$version, its PURL names zot: $image" >&2; continue ;; esac
+      upstream=$image
 
-      statements=$(dt_get "api/v1/vex/cyclonedx/project/$uuid" | jq -c -f /scripts/vex-export.jq --arg product "$product" --arg alias "$alias")
+      statements=$(dt_get "api/v1/vex/cyclonedx/project/$uuid" | jq -c -f /scripts/vex-export.jq --arg product "$product")
       count=$(printf '%s' "$statements" | jq length)
       [ "$count" -gt 0 ] || continue
 

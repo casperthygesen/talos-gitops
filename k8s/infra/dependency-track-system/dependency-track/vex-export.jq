@@ -1,6 +1,5 @@
 # Input: the CycloneDX VEX of one Dependency-Track project (one image tag).
-# Arguments: $product = the image repository as a PURL without version (pkg:oci/<name>?repository_url=<host>/<repo>),
-# $alias = the same repository under the registry the pod and CI use (Trivy's PURLs name the zot mirror).
+# Arguments: $product = the image repository as a PURL without version (pkg:oci/<name>?repository_url=<host>/<repo>).
 # Output: OpenVEX statements, one per decided vulnerability.
 
 # Dependency-Track justification -> OpenVEX justification
@@ -44,15 +43,15 @@ def status_fields:
 
 # Each package is also a product of its own: Trivy checks the package itself first, while the image path is skipped for packages in
 # a dependency cycle (reachRoot in trivy pkg/vex/vex.go), e.g. libssl3t64 and libzstd1.
-def statement($product; $alias; $purls):
+def statement($product; $purls):
   subcomponents($purls) as $subcomponents
   | select($subcomponents | length > 0)
   | {
       vulnerability: {name: .id},
-      products: (([$product, $alias] | unique | map({"@id": ., subcomponents: $subcomponents})) + ($subcomponents | map({"@id": .["@id"]})))
+      products: ([{"@id": $product, subcomponents: $subcomponents}] + ($subcomponents | map({"@id": .["@id"]})))
     }
     + status_fields;
 
 purls_by_bom_ref as $purls
 
-| [.vulnerabilities[]? | select(is_decision) | statement($product; $alias; $purls)]
+| [.vulnerabilities[]? | select(is_decision) | statement($product; $purls)]

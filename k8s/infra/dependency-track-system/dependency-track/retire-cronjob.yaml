@@ -8,6 +8,8 @@ metadata:
   namespace: dependency-track-system
   annotations:
     claude-jobs/description: Marks Dependency-Track projects inactive when their image has no SbomReport and no upload for 2 days. Safe to repeat.
+    claude-jobs/group: Dependency-Track
+    claude-jobs/order: "20"
 spec:
   schedule: "17 3 * * *"
   concurrencyPolicy: Forbid

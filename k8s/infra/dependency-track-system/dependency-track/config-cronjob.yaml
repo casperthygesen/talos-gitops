@@ -8,6 +8,8 @@ metadata:
   namespace: dependency-track-system
   annotations:
     claude-jobs/description: Applies the Dependency-Track configuration (teams, API keys, properties, analyzers) and repairs drift. Safe to repeat.
+    claude-jobs/group: Dependency-Track
+    claude-jobs/order: "10"
     reloader.stakater.com/auto: "true"
 spec:
   schedule: "7 * * * *"
