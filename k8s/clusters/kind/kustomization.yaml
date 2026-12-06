@@ -291,3 +291,34 @@ patches:
                 service:
                   # the 10th address of the service subnet in scripts/kind/kind.yaml
                   clusterIP: 10.201.0.10
+
+  # The foundation comes up first and in parallel: Cilium and CoreDNS need only bootstrap (kind has no cert-manager issuer for
+  # Cilium's TLS), and they report Ready only when their HelmRelease is. Everything else in the infra tier starts after them.
+  # The kubevirt patch above replaces its dependsOn, so this one comes last.
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: ^gitops-infra-(cilium|coredns)$
+    patch: |-
+      apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: not-used
+      spec:
+        wait: true
+        timeout: 5m
+        dependsOn:
+          - name: gitops-infra-bootstrap
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      labelSelector: gitops.homelab/tier=infra,!kind.homelab/helm
+    patch: |-
+      - op: add
+        path: /spec/dependsOn/-
+        value:
+          name: gitops-infra-cilium
+      - op: add
+        path: /spec/dependsOn/-
+        value:
+          name: gitops-infra-coredns

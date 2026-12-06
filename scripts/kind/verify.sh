@@ -24,9 +24,14 @@ if [ -n "${blocked}" ]; then
   exit 1
 fi
 
-echo "::: Kustomizations"
-kubectl get kustomization -n flux-system -o yaml |
-  yq '.items[] | select(.spec.suspend != true) | .metadata.name' |
+echo "::: Kustomizations (the foundation first, so a break there fails early)"
+foundation="gitops-infra-bootstrap gitops-infra-controllers gitops-infra-cilium gitops-infra-coredns"
+{
+  printf '%s\n' ${foundation}
+  kubectl get kustomization -n flux-system -o yaml |
+    yq '.items[] | select(.spec.suspend != true) | .metadata.name' |
+    grep -vxF "$(printf '%s\n' ${foundation})"
+} |
   while read -r name; do
     kubectl wait --for=condition=Ready "kustomization/${name}" -n flux-system --timeout="${wait}"
   done
