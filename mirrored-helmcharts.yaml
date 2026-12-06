@@ -63,7 +63,7 @@ ghcr.io:
       - "1.10.1"
     project-zot/helm-charts/zot:
       # renovate: datasource=docker depName=ghcr.io/project-zot/helm-charts/zot
-      - "0.1.137"
+      - "0.1.138"
     prometheus-community/charts/kube-prometheus-stack:
       # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/kube-prometheus-stack
       - "94.4.0"
