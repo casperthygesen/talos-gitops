@@ -7,8 +7,7 @@ different node than `talos-runner-vm` (pod anti-affinity).
 
 ## Bring-up
 
-1. The GitHub App values are the Secret `github-auth-bootc-files` of the bootc scale set (`k8s/apps/arc-runner/bootc-files-auth.enc.yaml`, the App of
-   `arc-files-bootc`; the other scale sets authenticate with a token, which the host cannot use). The VM is in the same namespace, so it attaches the Secret
+1. The GitHub App values are the Secret `github-app-auth` (`k8s/apps/arc-runner/github-app-auth.enc.yaml`), the GitHub App that every ARC scale set uses. The VM is in the same namespace, so it attaches the Secret
    as a read-only disk (a `secret` volume with a serial) and cloud-init reads `github_app_id`, `github_app_installation_id` and `github_app_private_key`
    from it; nothing is copied or removed afterwards. The App has to be installed on `casperthygesen/talos-gitops` with repository administration
    (runners of a repository scope), and the Secret's installation id has to be the one of that installation: it can differ from the one for

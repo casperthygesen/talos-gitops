@@ -41,7 +41,7 @@ spec:
     maxRunners: 4 # builds in parallel; each runner needs 50Gi lvm-fast, the other jobs use arc-light-talos-gitops
     minRunners: 0
 
-    githubConfigSecret: github-auth
+    githubConfigSecret: github-app-auth
     containerMode: {} # dind runs as a sidecar below, not through the chart
     template:
       metadata:
@@ -230,8 +230,6 @@ spec:
               - name: dind-sock
                 mountPath: /var/run
 
-        imagePullSecrets:
-          - name: github-auth
         securityContext:
           #fsGroup: 1001
           # Do not set fsGroup. Recursive volume permission changes can

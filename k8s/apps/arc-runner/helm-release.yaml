@@ -42,7 +42,7 @@ spec:
     maxRunners: 4 # CPU and lvm-fast capacity allow about 3 to 4 builds; the two sets this replaces had 4 together
     minRunners: 0
 
-    githubConfigSecret: github-auth
+    githubConfigSecret: github-app-auth
     containerMode: {} # no dind, no kubernetes mode
     template:
       metadata:
@@ -230,8 +230,6 @@ spec:
 
               - name: host-dev
                 mountPath: /host-dev
-        imagePullSecrets:
-          - name: github-auth
         securityContext:
           #fsGroup: 1001
           # Do not set fsGroup. Recursive volume permission changes can

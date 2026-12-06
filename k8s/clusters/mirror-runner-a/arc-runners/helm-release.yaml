@@ -35,7 +35,7 @@ spec:
     maxRunners: 6
     minRunners: 2
 
-    githubConfigSecret: github-auth
+    githubConfigSecret: github-app-auth
     containerMode: {}
     template:
       spec:

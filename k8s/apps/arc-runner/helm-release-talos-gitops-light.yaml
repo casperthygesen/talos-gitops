@@ -41,7 +41,7 @@ spec:
     maxRunners: 8
     minRunners: 0
 
-    githubConfigSecret: github-auth
+    githubConfigSecret: github-app-auth
     containerMode: {}
     template:
       metadata:
@@ -86,8 +86,6 @@ spec:
                 mountPath: /home/runner/_work
               - name: tmp
                 mountPath: /tmp
-        imagePullSecrets:
-          - name: github-auth
         securityContext:
           fsGroup: 1001
           seccompProfile:
