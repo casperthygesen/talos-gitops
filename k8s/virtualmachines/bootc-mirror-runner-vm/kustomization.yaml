@@ -2,5 +2,17 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - externalsecret.yaml
   - virtualmachine.yaml
   - networkpolicy.yaml
+# The VM refers to it by name (a disk of the VM), so no hash suffix
+configMapGenerator:
+  - name: bootc-mirror-runner-vm-upgrade-poll
+    namespace: arc-runners-system
+    files:
+      - vm-upgrade-poll/poll
+      - vm-upgrade-poll/vm-upgrade-poll.service
+      - vm-upgrade-poll/vm-upgrade-poll.timer
+      - vm-upgrade-poll/run-vmupgrade.mount
+generatorOptions:
+  disableNameSuffixHash: true
