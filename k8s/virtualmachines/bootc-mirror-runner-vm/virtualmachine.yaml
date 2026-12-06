@@ -39,9 +39,9 @@ spec:
             efi:
               secureBoot: false
         cpu:
-          cores: 4
+          cores: 1
         memory:
-          guest: 10Gi
+          guest: 2Gi
         devices:
           logSerialConsole: true
           disks:
@@ -58,9 +58,9 @@ spec:
               # the guest only makes outbound connections; the namespace policy admits no ingress
         resources:
           requests:
-            memory: 10Gi
+            memory: 2Gi
           limits:
-            memory: 11Gi
+            memory: 3Gi
       networks:
         - name: default
           pod: {}
