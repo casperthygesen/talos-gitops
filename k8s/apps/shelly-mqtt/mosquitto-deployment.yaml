@@ -37,20 +37,15 @@ spec:
           ports:
             - name: mqtts
               containerPort: 8883
-          # the exporter's broker session answers for the broker: a TCP probe on the mTLS listener logs an OpenSSL error on every check
           readinessProbe:
-            httpGet:
-              path: /healthz
-              port: 9234 # the exporter container's metrics port
+            tcpSocket:
+              port: mqtts
             periodSeconds: 20
-          # a broker that accepts no session for 3 minutes is hung; the long window covers the exporter's reconnect backoff
           livenessProbe:
-            httpGet:
-              path: /healthz
-              port: 9234
+            tcpSocket:
+              port: mqtts
             initialDelaySeconds: 15
             periodSeconds: 30
-            failureThreshold: 6
           resources:
             limits:
               memory: 64Mi
@@ -78,7 +73,7 @@ spec:
               readOnly: true
         - name: exporter
           # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter versioning=semver
-          image: ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter:0.0.0-20261206.113@sha256:53cde2a3cb82651a27d42da89b84be9216b8debd419b9b8934148776f6dde3a2
+          image: ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter:0.0.0-20261205.110@sha256:450786c19cb51ed331dac6e8cda0c9a5bd80413b728c1fb9f7d132eeeadddf45
           env:
             - name: BROKER_ENDPOINT
               value: ssl://127.0.0.1:8883 # the server certificate carries 127.0.0.1
