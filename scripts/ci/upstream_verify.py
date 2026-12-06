@@ -25,7 +25,7 @@ FLAGS = (
     "key",
     "signature-digest-algorithm",
 )
-BOOLEAN_FLAGS = ("insecure-ignore-tlog",)
+BOOLEAN_FLAGS = ("insecure-ignore-tlog", "new-bundle-format")
 KEYS = {"repos", "enforce", "unsigned", "github", "workflow", "any-ref"} | set(FLAGS) | set(BOOLEAN_FLAGS)
 
 
