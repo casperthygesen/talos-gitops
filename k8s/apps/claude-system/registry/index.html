@@ -352,7 +352,7 @@ const gcOf = (repo, list, ret, now, every) => {
   });
   return { due, soon, every, keeps: keepsText(keep, groups) };
 };
-// the rules that keep the tags of a repository, in words ("Keeps newest 10 pushed")
+// the rules that keep the tags of a repository, in words ("Keeps newest 5 pushed")
 const keepsText = (keep, groups) => {
   const parts = [];
   keep.forEach((k, i) => {

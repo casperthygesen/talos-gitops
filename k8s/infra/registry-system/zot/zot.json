@@ -106,7 +106,7 @@
             },
             {
               "patterns": ["^(.{0,6}|[^s].*|s[^h].*|sh[^a].*|sha[^2].*|sha2[^5].*|sha25[^6].*|sha256[^-].*)$"],
-              "mostRecentlyPushedCount": 10
+              "mostRecentlyPushedCount": 5
             }
           ]
         },
