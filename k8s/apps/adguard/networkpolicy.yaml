@@ -95,7 +95,9 @@ spec:
     # fallback resolvers
     - toCIDRSet:
         - cidr: 1.1.1.1/32
+        - cidr: 1.0.0.1/32
         - cidr: 8.8.8.8/32
+        - cidr: 8.8.4.4/32
       toPorts:
         - ports:
             - port: "53"
