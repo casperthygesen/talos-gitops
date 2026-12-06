@@ -157,6 +157,10 @@ spec:
         - matchName: registry.k8s.io
         # registry.k8s.io redirects blobs to Artifact Registry (europe-west4-docker.pkg.dev, region may change)
         - matchPattern: "*.pkg.dev"
+        # registry.k8s.io also serves blobs (signature payloads) from its own CDN
+        - matchName: cdn.registry.k8s.io
+        # cosign verify fetches the Sigstore trusted root from the TUF repository
+        - matchName: tuf-repo-cdn.sigstore.dev
         # GitLab registry: token from gitlab.com, blobs redirect to the CDN
         - matchName: registry.gitlab.com
         - matchName: gitlab.com

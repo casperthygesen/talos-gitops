@@ -9,6 +9,8 @@ metadata:
   namespace: dependency-track-system
   annotations:
     claude-jobs/description: Exports the VEX decisions made in Dependency-Track and opens a pull request with the changed documents.
+    claude-jobs/group: Dependency-Track
+    claude-jobs/order: "30"
 spec:
   schedule: "43 5 * * *"
   concurrencyPolicy: Forbid

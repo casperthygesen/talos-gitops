@@ -8,7 +8,7 @@
 # enforce: false           a failed check is a warning and the copy goes on; without it a failed check fails the entry. A new rule starts
 #                          with enforce: false: read the run (the step summary names the result) and drop it once the rule verifies.
 # Any other key is a flag of `cosign verify`: certificate-identity(-regexp), certificate-oidc-issuer(-regexp), key (a path in
-# mirror-verify-keys/), signature-digest-algorithm, insecure-ignore-tlog.
+# mirror-verify-keys/), signature-digest-algorithm, insecure-ignore-tlog, new-bundle-format.
 #
 # A glob also takes in images added to the lists later: one that is not signed the same way fails its entry until it has a rule of its own above.
 rules:
@@ -21,6 +21,8 @@ rules:
       - registry.k8s.io/kube-proxy
     certificate-identity: krel-trust@k8s-releng-prod.iam.gserviceaccount.com
     certificate-oidc-issuer: https://accounts.google.com
+    # images with OCI referrers (v1.37.3) fail cosign 3's default bundle lookup; their .sig tag verifies
+    new-bundle-format: false
 
   # cert-manager signs with a key in a cloud KMS and no transparency log entry (https://cert-manager.io/docs/installation/code-signing/;
   # the key is cert-manager/website, public/public-keys/cert-manager-pubkey-2021-09-20.pem)
