@@ -115,18 +115,11 @@
           "deleteReferrers": true,
           "deleteUntagged": true,
           "keepUntagged": {
-            "mostRecentlyPushedCount": 1,
-            "mostRecentlyPulledCount": 1,
             "pulledWithin": "168h",
             "pushedWithin": "168h"
           },
           "keepTags": [
             {
-              "patterns": ["latest"]
-            },
-            {
-              "mostRecentlyPushedCount": 1,
-              "mostRecentlyPulledCount": 1,
               "pulledWithin": "168h",
               "pushedWithin": "168h"
             }
