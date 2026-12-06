@@ -51,6 +51,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Mirror tools
+        uses: ./.github/actions/mirror-tools
       - name: Get changed files
         id: files
         if: github.event_name != 'workflow_dispatch' && github.event_name != 'schedule'
@@ -72,6 +74,7 @@ jobs:
               - .github/workflows/mirror-helmcharts.yaml
               - .github/workflows/mirror-list.yaml
               - .github/actions/cosign-key-sign/action.yaml
+              - .github/actions/mirror-tools/action.yaml
               - mirror-verify.yaml
               - scripts/ci/pinned_digests.py
               - scripts/ci/upstream_verify.py
@@ -99,6 +102,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Mirror tools
+        uses: ./.github/actions/mirror-tools
       - name: Install flux
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:

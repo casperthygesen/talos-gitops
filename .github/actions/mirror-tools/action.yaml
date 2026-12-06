@@ -1,0 +1,21 @@
+name: Mirror tools
+description: >-
+  Installs the tools the mirror jobs take from the runner image (skopeo, jq, PyYAML) when the runner does not have them: the
+  bootc VM runner runs GitHub's stock runner image. A no-op on the Talos VM runner, whose image has them. Run it after checkout.
+runs:
+  using: composite
+  steps:
+    - name: Install the missing tools
+      shell: bash
+      run: |
+        need=()
+        command -v skopeo > /dev/null || need+=(skopeo)
+        command -v jq > /dev/null || need+=(jq)
+        python3 -c 'import yaml' 2> /dev/null || need+=(python3-yaml)
+        if ((${#need[@]} == 0)); then
+          echo "the runner has skopeo, jq and PyYAML"
+          exit 0
+        fi
+        echo "installing: ${need[*]}"
+        sudo apt-get update -q
+        sudo apt-get install -y -q --no-install-recommends "${need[@]}"
