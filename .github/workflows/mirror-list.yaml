@@ -109,15 +109,6 @@ jobs:
           fi
           echo "count=$(wc -l < wanted.txt)" >> "${GITHUB_OUTPUT}"
 
-      # TEMPORARY probe (PR 2058): which paths from the runner VM reach zot; read the Hubble drop metric for the result
-      - name: Probe zot paths
-        continue-on-error: true
-        run: |
-          date -u +%FT%TZ
-          for url in https://10.104.193.215:5000/v2/ https://192.168.1.240:5000/v2/ http://192.168.1.243/; do
-            curl -sk -o /dev/null -m 10 -w "${url} http=%{http_code} connect=%{time_connect}s total=%{time_total}s\n" "${url}" || echo "${url} failed: $?"
-          done
-
       # the same lines for every tag in the mirror; a repository that is not in the mirror yet has none
       - name: List the images in the mirror
         # pipefail: an error inside the loop must fail the step
