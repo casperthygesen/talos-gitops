@@ -1,0 +1,41 @@
+# bootc-mirror-runner-vm on KubeVirt
+
+The second mirror runner (issue #1868): a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with 1 ephemeral runner
+instance that carries the label `arc-mirror`, like the Talos VM runner (`talos-runner-vm/`). Either one takes a mirror job; one VM down leaves one runner.
+1 vCPU, 2 GiB, an 80Gi `lvm-fast` filesystem volume (the CDI importer cannot open a raw block volume here), UEFI, pod network with no ingress, in `arc-runners-system` with the ARC runners, on a
+different node than `talos-runner-vm` (pod anti-affinity).
+
+## Bring-up
+
+1. The GitHub App values are the Secret `github-app-auth` (`k8s/apps/arc-runner/github-app-auth.enc.yaml`), the GitHub App that every ARC scale set uses. The VM is in the same namespace, so it attaches the Secret
+   as a read-only disk (a `secret` volume with a serial) and cloud-init reads `github_app_id`, `github_app_installation_id` and `github_app_private_key`
+   from it; nothing is copied or removed afterwards. The App has to be installed on `casperthygesen/talos-gitops` with repository administration
+   (runners of a repository scope), and the Secret's installation id has to be the one of that installation: it can differ from the one for
+   `github-runner-bootc` (Settings, Applications, the App, Configure).
+2. Flux creates the VM. CDI imports the containerDisk `ghcr.io/casperthygesen/github-runner-bootc/containerdisk:latest` (built by `publish-containerdisk.yaml`
+   there; it has to exist first) into the volume.
+3. At the first boot cloud-init (the user data in `virtualmachine.yaml`) stores the App with `github-runner-seed-app`, copies the CA of zot's
+   certificate and starts the instances. The runners appear in GitHub under the label `arc-mirror`.
+
+## What the guest needs
+
+- **zot** at `192.168.1.240:5000`, by address, with the CA of its certificate: the ConfigMap `portableinfo-internal-ca-bundle` is attached as a disk (the
+  user data is limited to 2048 bytes), cloud-init copies it to `/etc/github-runner/zot-ca.crt` and a drop-in mounts it into the runner container, where `RUNNER_UPDATE_CA_CERTS=1` adds it to the trust store for skopeo and the Go tools. zot has no authentication.
+- **Tools.** The host runs GitHub's stock runner image, which has no skopeo, jq or PyYAML. The mirror jobs install what is missing
+  (`.github/actions/mirror-tools`, and a step in the two jobs that only copy); on the Talos VM runner the image has them and the step does nothing.
+- **Update VMs button:** the cloud-init command copies the poller of `vm-upgrade-poll/` (a ConfigMap attached as a disk) into the guest and enables
+  `vm-upgrade-poll.timer`. Every minute it reports the booted and staged deployment to the page (`claude-system/vm-upgrade`, 192.168.1.244, plain HTTP) and
+  claims; a click starts the image's `github-runner-update.service`, which waits for the running jobs, stages the update and reboots. The token
+  (`bootc-mirror-runner-vm-upgrade-token`) is a virtiofs share, so rotating it needs no restart. The image also updates itself nightly at 03:00.
+- **Egress** is the name allowlist of `networkpolicy.yaml`, enforced by the host's Cilium (DNS from the LAN router through Cilium's DNS proxy, as in
+  `talos-runner-vm/`). It lists the registries, GitHub, the tool hosts of the mirror workflows, the Ubuntu package hosts and NTP.
+
+## Recreate
+
+Delete the DataVolume and PVC: KubeVirt creates them again and CDI imports a fresh disk, which seeds again at its first boot. Remove the old runners
+in GitHub if they are still listed.
+
+## Not verified
+
+None of this has run: the VM, the import of the containerDisk, the user data, the CA mount, a mirror job on the host (and the packages it installs),
+and the label sharing with the Talos VM runner. The first boot's serial log is `kubectl -n arc-runners-system logs -l kubevirt.io/vm=bootc-mirror-runner-vm -c guest-console-log`.

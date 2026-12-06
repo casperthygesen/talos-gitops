@@ -6,7 +6,7 @@ apiVersion: kubevirt.io/v1
 kind: VirtualMachine
 metadata:
   name: talos-runner-vm
-  namespace: talos-runner-vm
+  namespace: arc-runners-system
 spec:
   runStrategy: Always
   template:
@@ -35,7 +35,7 @@ spec:
         memory:
           guest: 10Gi
         devices:
-          # Talos writes its boot log to the serial console: kubectl -n talos-runner-vm logs -l kubevirt.io/vm=talos-runner-vm -c guest-console-log
+          # Talos writes its boot log to the serial console: kubectl -n arc-runners-system logs -l kubevirt.io/vm=talos-runner-vm -c guest-console-log
           logSerialConsole: true
           disks:
             - name: rootdisk

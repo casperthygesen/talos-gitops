@@ -54,8 +54,8 @@ input:
 pipeline:
   processors:
     - mapping: |
-        let vm_names = ["claude-vm", "homeserver"]
-        let tokens = {"claude-vm": env("VM_TOKEN_CLAUDE_VM").or(""), "homeserver": env("VM_TOKEN_HOMESERVER").or("")}
+        let vm_names = ["claude-vm", "homeserver", "bootc-mirror-runner"]
+        let tokens = {"claude-vm": env("VM_TOKEN_CLAUDE_VM").or(""), "homeserver": env("VM_TOKEN_HOMESERVER").or(""), "bootc-mirror-runner": env("VM_TOKEN_BOOTC_MIRROR_RUNNER").or("")}
         let m = @http_server_request_path.re_find_object("^/api/v1/vms/(?P<vm>[a-z-]+)/(?P<action>[a-z]+)$")
         let vm = if $vm_names.contains($m.vm.or("")) { $m.vm } else { "" }
         let token = if $vm == "" { "" } else { $tokens.get($vm).or("") }
@@ -143,19 +143,19 @@ processor_resources:
                 - check: '@registry_auth != ""'
                   processors:
                     - http:
-                        url: 'https://ghcr.io/token?service=ghcr.io&scope=repository:casperthygesen/homeserver-bootc/${! @image }:pull'
+                        url: 'https://ghcr.io/token?service=ghcr.io&scope=repository:casperthygesen/${! @image }:pull'
                         verb: GET
                         headers:
                           Authorization: 'Basic ${! @registry_auth }'
                         timeout: 10s
                 - processors:
                     - http:
-                        url: 'https://ghcr.io/token?service=ghcr.io&scope=repository:casperthygesen/homeserver-bootc/${! @image }:pull'
+                        url: 'https://ghcr.io/token?service=ghcr.io&scope=repository:casperthygesen/${! @image }:pull'
                         verb: GET
                         timeout: 10s
           result_map: 'meta registry_token = this.token'
       - http:
-          url: 'https://ghcr.io/v2/casperthygesen/homeserver-bootc/${! @image }/manifests/latest'
+          url: 'https://ghcr.io/v2/casperthygesen/${! @image }/manifests/latest'
           verb: GET
           headers:
             Authorization: 'Bearer ${! @registry_token }'
@@ -189,7 +189,7 @@ processor_resources:
   - label: read_latest_digest
     branch:
       request_map: |
-        meta image = @vm + "-bootc"
+        meta image = if @vm == "bootc-mirror-runner" { "github-runner-bootc" } else { "homeserver-bootc/" + @vm + "-bootc" }
         root = ""
       processors:
         - cache:
@@ -244,9 +244,12 @@ processor_resources:
           - mapping: 'meta state_claude_vm = @vm_state'
           - mapping: 'meta vm = "homeserver"'
           - resource: read_vm_state
+          - mapping: 'meta state_homeserver = @vm_state'
+          - mapping: 'meta vm = "bootc-mirror-runner"'
+          - resource: read_vm_state
           - mapping: |
               root.now = now().ts_unix()
-              root.vms = {"claude-vm": @state_claude_vm, "homeserver": @vm_state}
+              root.vms = {"claude-vm": @state_claude_vm, "homeserver": @state_homeserver, "bootc-mirror-runner": @vm_state}
 
       # A form on another site cannot add a custom header without a CORS preflight, which this server never answers.
       - check: '@http_server_verb == "POST" && @action == "upgrade" && metadata("X-Requested-With").or("") != "vm-upgrade-button"'

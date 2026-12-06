@@ -291,6 +291,9 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
+      # the bootc VM runner runs GitHub's stock runner image (no skopeo); the Talos VM runner's image has it
+      - name: Install skopeo if the runner lacks it
+        run: command -v skopeo > /dev/null || { sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends skopeo; }
       # the CA of zot's certificate is in the pod of the mirror runner (certs.d)
       - name: Copy to zot
         run: |

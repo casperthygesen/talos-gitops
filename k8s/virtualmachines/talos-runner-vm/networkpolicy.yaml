@@ -8,9 +8,11 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: talos-runner-vm-default-deny
-  namespace: talos-runner-vm
+  namespace: arc-runners-system
 spec:
-  endpointSelector: {}
+  endpointSelector:
+    matchLabels:
+      kubevirt.io/vm: talos-runner-vm
   ingress:
     - {}
   egress:
@@ -20,7 +22,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: talos-runner-vm-egress
-  namespace: talos-runner-vm
+  namespace: arc-runners-system
 spec:
   endpointSelector:
     matchLabels:
@@ -35,9 +37,11 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
-    # zot, the registry mirror of the Talos nodes (its certificate names this address)
-    - toCIDR:
-        - 192.168.1.240/32
+    # zot, the registry mirror of the Talos nodes: the guest dials zot-lb 192.168.1.240, which Cilium translates to a zot pod
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: registry-system
+            k8s:app.kubernetes.io/name: zot
       toPorts:
         - ports:
             - port: "5000"
@@ -116,7 +120,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: talos-runner-vm-cdi-importer-egress
-  namespace: talos-runner-vm
+  namespace: arc-runners-system
 spec:
   endpointSelector:
     matchLabels:

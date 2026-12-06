@@ -4,6 +4,8 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: portableinfo-pmx01-root-ca
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
   namespace: cert-manager-system
 spec:
   isCA: true

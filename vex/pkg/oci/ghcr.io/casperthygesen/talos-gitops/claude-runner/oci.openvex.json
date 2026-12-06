@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/casperthygesen/talos-gitops/claude-runner",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-05T16:48:46Z",
-  "version": 2,
+  "timestamp": "2026-12-06T20:49:02Z",
+  "version": 3,
   "statements": [
     {
       "vulnerability": {
@@ -13,14 +13,6 @@
       "products": [
         {
           "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/claude-runner?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib"

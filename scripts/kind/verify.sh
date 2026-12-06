@@ -8,14 +8,30 @@ cd "$(git rev-parse --show-toplevel)"
 . scripts/kind/lib.sh
 
 wait="${WAIT:-10m}"
+# shellcheck disable=SC2016 # yq syntax
+BLOCKED_BY_SUSPENDED='[.items[] | select(.spec.suspend == true) | .metadata.name] as $s
+  | .items[] | select(.spec.suspend != true) | .metadata.name as $n
+  | .spec.dependsOn[]? | select(.name as $d | $s | contains([$d])) | $n + " depends on the suspended " + .name'
 
 echo "::: the flux-system Kustomization applies the cluster directory (the other Kustomizations)"
 kubectl wait --for=condition=Ready kustomization/flux-system -n flux-system --timeout="${wait}"
 kubectl get ocirepository flux-system -n flux-system -o jsonpath='Flux synced {.status.artifact.revision}{"\n"}'
 
-echo "::: Kustomizations"
-kubectl get kustomization -n flux-system -o yaml |
-  yq '.items[] | select(.spec.suspend != true) | .metadata.name' |
+echo "::: no Kustomization depends on a suspended one (it would never be Ready)"
+blocked="$(kubectl get kustomization -n flux-system -o yaml | yq "${BLOCKED_BY_SUSPENDED}")"
+if [ -n "${blocked}" ]; then
+  echo "::error::${blocked}" >&2
+  exit 1
+fi
+
+echo "::: Kustomizations (the foundation first, so a break there fails early)"
+foundation=(gitops-infra-bootstrap gitops-infra-controllers gitops-infra-cert-issuers gitops-infra-cilium gitops-infra-coredns)
+{
+  printf '%s\n' "${foundation[@]}"
+  kubectl get kustomization -n flux-system -o yaml |
+    yq '.items[] | select(.spec.suspend != true) | .metadata.name' |
+    grep -vxF "$(printf '%s\n' "${foundation[@]}")"
+} |
   while read -r name; do
     kubectl wait --for=condition=Ready "kustomization/${name}" -n flux-system --timeout="${wait}"
   done

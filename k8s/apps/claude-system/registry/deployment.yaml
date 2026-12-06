@@ -15,6 +15,7 @@ spec:
         app: claude-registry
         prometheus-scrape: "true"
     spec:
+      serviceAccountName: claude-registry
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -65,9 +66,23 @@ spec:
             - name: config
               mountPath: /etc/connect
               readOnly: true
+            - name: kube-api-access
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
         - name: config
           configMap:
             name: claude-registry-connect-config
+        - name: kube-api-access
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  expirationSeconds: 3600
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt

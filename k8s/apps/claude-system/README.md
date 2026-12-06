@@ -21,7 +21,7 @@ claude.ai/code. No admin settings or environment key are needed. Docs: <https://
 | `trivy/` | Trivy vulnerabilities page and JSON API out: `deployment.yaml`, `service.yaml`, `podmonitor.yaml`; `redpanda-connect.yaml` (PromQL behind each endpoint), `index.html` (the page) |
 | `registry/` | Registry page and JSON API out (zot repositories per registry: images, size, requests): `deployment.yaml`, `service.yaml`, `podmonitor.yaml`; `redpanda-connect.yaml`, `index.html` |
 | `volumes/` | Volumes page and JSON API out (all PVCs, per storage class, JuiceFS health): `deployment.yaml`, `service.yaml`, `podmonitor.yaml`; `redpanda-connect.yaml`, `index.html` |
-| `vm-upgrade/` | "Update VMs" buttons (claude-vm and homeserver): `deployment.yaml`, `service.yaml`, and `podmonitor.yaml`; `redpanda-connect.yaml` (a flag per VM, two listeners), `index.html` (the page) |
+| `vm-upgrade/` | "Update VMs" buttons (claude-vm, homeserver and the bootc mirror runner): `deployment.yaml`, `service.yaml`, and `podmonitor.yaml`; `redpanda-connect.yaml` (a flag per VM, two listeners), `index.html` (the page) |
 | `cockpit/` | The cockpit status page (below): `deployment.yaml`, `service.yaml`, `podmonitor.yaml` and `rbac.yaml`; `redpanda-connect.yaml` (one read-only status call, a branch per source), `index.html` (the page) |
 | `urlshare/` | Approval-gated URL sharing: `deployment.yaml`, `service.yaml`, and `podmonitor.yaml`; `redpanda-connect.yaml` (requests, fetch, TTL, clear cache), `index.html` (the approval page) |
 | `pvc.yaml` | `claude-home-lvm` (10Gi) holds the login (`/home/claude`); delete it to sign out. `claude-workspace-lvm` (50Gi) is `/workspace`. The `claude-urlshare` request index and stored pages are in the `urlshare` bucket of the shared Garage (`k8s/apps/garage-system/`), not a PVC |
@@ -236,19 +236,20 @@ From `claude-rc`: `curl -s http://claude-volumes.claude-system.svc/api/v1/volume
 
 | Request | Answer |
 |---|---|
-| `GET /` | the page (`registry/index.html`): images and size per registry with the share of the whole; the registries are always in name order and the images inside each are sorted by size, image name or popularity (requests), ten images show per registry and "Show all" unfolds the rest, so the least requested are at the end of the list |
-| `GET /api/v1/registry` | one row per zot repository (name, size, last update) from zot's search API, `total` (the repository count zot reports), its tag count and most recently pushed tag (zot's `ImageList(repo: "")` returns every tag of every repository in one call, reduced to a count per repository), and the requests zot served per repository in 7 days from Prometheus |
+| `GET /` | the page (`registry/index.html`): images and size per registry with the share of the whole; the registries are always in name order and the images inside each are sorted by size, image name, popularity (requests) or next GC (the repositories with tags due for garbage collection first, then the soonest expiry), ten images show per registry and "Show all" unfolds the rest, so the least requested are at the end of the list |
+| `GET /api/v1/registry` | one row per zot repository (name, size, last update) from zot's search API, `total` (the repository count zot reports), its tag count and most recently pushed tag (zot's `ImageList(repo: "")` returns every tag of every repository in one call, reduced to a count per repository, plus each tag's push, tag and pull times), the `storage.retention` rules and `gc_interval` of the `zot-config` ConfigMap, and the requests zot served per repository in 7 days from Prometheus |
 | `GET /healthz` | `ok` |
 
 - A registry is the first path segment of the repository name (`ghcr.io`, `docker.io`, `pr`, ...), so a new upstream appears without a change here.
 - Requests are `increase(zot_http_repo_latency_seconds_count[7d])` per repository: manifests and blobs, pulls and zot's own syncs. `zot_repo_downloads_total` is not used because it does not move for kubelet pulls through the mirror (`docs/registry-mirrors.md`). Read the ranking, not the absolute numbers.
 - The search call asks for up to 1000 repositories, like the cockpit panel; the page warns when `total` is larger.
+- **Next GC.** The page applies the retention rules to the tag times the way zot's garbage collection does (`pkg/retention` in zot): the first policy matching the repository, each tag in the first `keepTags` entry whose patterns match, kept by the count and time rules of that entry. "Due for GC" tags fail all of them and go with the next GC run (`gcInterval`); "next GC in" is when the time rules of the soonest tag run out. A tag kept by a count rule has no time, it goes when newer pushes displace it. Cosign tags and untagged manifests are not looked at. The rules are read at run time from the ConfigMap (`ServiceAccount/claude-registry`, a Role in `registry-system` that gets only `zot-config`), so the page cannot differ from zot's config.
 - A failed source is left out of the answer and the page says so. A failed zot gives no repository list; a failed Prometheus gives the list without request counts.
 From `claude-rc`: `curl -s http://claude-registry.claude-system.svc/api/v1/registry`.
 
 ## Update VMs buttons
 
-`vm-upgrade/` holds a Redpanda Connect with one in-memory flag per VM (`claude-vm`, `homeserver`) and two listeners. Each VM polls its flag and
+`vm-upgrade/` holds a Redpanda Connect with one in-memory flag per VM (`claude-vm`, `homeserver`, `bootc-mirror-runner`) and two listeners. Each VM polls its flag and
 runs `bootc upgrade --apply` itself (units in [homeserver-bootc](https://github.com/casperthygesen/homeserver-bootc)); the cluster never connects to
 a VM and never sends it a command. The page also shows the digest of each VM's latest image in `ghcr.io` (cached 5 minutes, read with the `ghcr-pull`
 read:packages token like the cockpit page, egress to `ghcr.io` only) and marks a VM "Update available" when it runs an older one; without the Secret
@@ -294,7 +295,7 @@ sequenceDiagram
 | `:8080` page | Omni service exposer, `Service/claude-vm-upgrade` (port 50092, behind Omni login) | `GET /` the page, `GET /api/v1/status`, `POST /api/v1/vms/<vm>/upgrade` (needs the header `X-Requested-With: vm-upgrade-button`, so a form on another site cannot post it) |
 | `:8081` poll | MetalLB `claude-vm-upgrade-lb`, 192.168.1.244, plain HTTP; every request needs the `X-Upgrade-Token` of the VM in the path | `POST /api/v1/vms/<vm>/report`: the VM's booted and staged ostree deployment (also counts as a poll); `POST /api/v1/vms/<vm>/claim`: answers `{"upgrade": true}` once per click, then clears the flag |
 
-`<vm>` is `claude-vm` or `homeserver` (the list is `vm_names` in `redpanda-connect.yaml`); anything else is a 404. A third VM needs its name there, two more lines in
+`<vm>` is `claude-vm`, `homeserver` or `bootc-mirror-runner` (the list is `vm_names` in `redpanda-connect.yaml`); anything else is a 404. A further VM needs its name there, two more lines in
 the `/api/v1/status` handler, its pod selector in `CiliumNetworkPolicy/claude-vm-upgrade` (ingress and egress), a label in `index.html`, a token (a `Password`
 generator and `PushSecret` in `k8s/infra/secret-store/`, an entry in `vm-upgrade/externalsecret.yaml` plus an `ExternalSecret` in the VM's namespace (`k8s/virtualmachines/<vm>/externalsecret.yaml`), an env var in `deployment.yaml`),
 and in the VM's `virtualmachine.yaml` the virtiofs `upgrade-token` share and the `dnsConfig`.

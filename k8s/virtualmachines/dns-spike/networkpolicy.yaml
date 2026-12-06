@@ -40,9 +40,11 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
-    # zot by its LAN address (zot-lb); its certificate names this IP and the service names
-    - toCIDR:
-        - 192.168.1.240/32
+    # zot, by its LAN address: the guest dials zot-lb 192.168.1.240, which Cilium translates to a zot pod
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: registry-system
+            k8s:app.kubernetes.io/name: zot
       toPorts:
         - ports:
             - port: "5000"

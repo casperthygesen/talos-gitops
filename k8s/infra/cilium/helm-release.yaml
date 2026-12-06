@@ -215,6 +215,10 @@ spec:
     dashboards:
       enabled: true
     kubeProxyReplacement: true
+    # services are translated per packet in pods: socket-LB never sees a KubeVirt guest's connections, which then leave the node
+    # untranslated (a LoadBalancer address announced by the VM's own node gets no answer)
+    socketLB:
+      hostNamespaceOnly: true
     # on despite costing 25 to 40% on 1 Gbit (#1144, #1153): off does not speed up the slow paths via talos-11a-esj
     encryption:
       enabled: true

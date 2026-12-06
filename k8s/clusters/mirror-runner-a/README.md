@@ -26,8 +26,8 @@ The cluster has its own age key, not the host's. Files under `k8s/clusters/mirro
    `flux install --components=source-controller,kustomize-controller,helm-controller --kubeconfig <file>`.
 3. `kubectl --kubeconfig <file> -n flux-system create secret generic sops-age --from-file=age.agekey=mirror-runner-a.agekey`.
 4. `kubectl --kubeconfig <file> apply -k k8s/clusters/mirror-runner-a` (once: `gitops-bootstrap` then applies this directory from Git).
-5. GitHub credential of the scale set: Secret `github-auth` (key `github_token`, namespace `arc-runners-system`) in `arc-runners/github-auth.enc.yaml`,
-   encrypted with `sops -e -i`, and listed in `arc-runners/kustomization.yaml`.
+5. GitHub credential of the scale set: Secret `github-app-auth` (keys `github_app_id`, `github_app_installation_id`, `github_app_private_key`; the GitHub App the homelab scale sets use, namespace `arc-runners-system`) in
+   `arc-runners/github-app-auth.enc.yaml`, encrypted to this cluster's key, and listed in `arc-runners/kustomization.yaml`.
 
 ## Things to know
 

@@ -29,7 +29,7 @@ ghcr.io:
       - "v4.5.0"
     casperthygesen/talos-gitops/claude-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/claude-runner versioning=semver
-      - "2.1.336-20261204.226"
+      - "2.1.336-20261206.264"
     casperthygesen/talos-gitops/fileserver:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/fileserver versioning=semver
       - "0.0.0-20261202.171"
@@ -38,13 +38,13 @@ ghcr.io:
       - "2.338.2-20261204.180"
     casperthygesen/talos-gitops/mosquitto-exporter:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter versioning=semver
-      - "0.0.0-20261205.101"
+      - "0.0.0-20261206.113"
     casperthygesen/talos-gitops/patched/polaris:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/patched/polaris versioning=docker
       - "10.1.8-patched"
     casperthygesen/talos-gitops/tools:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
-      - "2.0.0-20261205.157"
+      - "2.0.0-20261206.161"
     cloudnative-pg/cloudnative-pg:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/cloudnative-pg
       - "1.30.2"
@@ -217,6 +217,9 @@ quay.io:
     jetstack/trust-pkg-debian-trixie:
       # renovate: datasource=docker depName=quay.io/jetstack/trust-pkg-debian-trixie
       - "20250419-deb13u1.1"
+    kubevirt/cdi-cloner:
+      # renovate: datasource=docker depName=quay.io/kubevirt/cdi-cloner
+      - "v1.67.0"
     kubevirt/cdi-apiserver:
       # renovate: datasource=docker depName=quay.io/kubevirt/cdi-apiserver
       - "v1.67.0"

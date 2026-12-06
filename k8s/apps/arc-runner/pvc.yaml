@@ -1,23 +1,18 @@
 ---
-# lvm-fast is NVMe, lvm-bulk is a USB HDD. Only the cache volumes carry the Flux force annotation (recreated on a
-# storageClass change), so every class is named explicitly.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   # ISO builder cache: `containers` storage and bootc-image-builder's `bib` osbuild store (saves 11 of 19 minutes).
-  # One pod at a time (maxRunners 1). lvm-fast: the pod must run beside fileserver on talos-11a-esj, which has no vg-bulk.
-  name: bootc-iso-cache
+  # JuiceFS (ReadWriteMany), so the runner can start on any node.
+  name: bootc-iso-cache-jfs
   namespace: arc-runners-system
-  annotations:
-    kustomize.toolkit.fluxcd.io/force: enabled
 spec:
   accessModes:
-    - ReadWriteOnce
-  volumeMode: Filesystem
-  storageClassName: lvm-fast
+    - ReadWriteMany
+  storageClassName: juicefs
   resources:
     requests:
-      storage: 80Gi
+      storage: 20Gi
 ---
 # The caches every runner shares, whichever node it lands on: JuiceFS, ReadWriteMany. Peak use over 3 days was 2.4 and 1.0 GiB.
 # New names: the old claims were ReadWriteOnce on lvm-bulk and the warm runner holds them.

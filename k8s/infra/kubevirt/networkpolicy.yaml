@@ -123,7 +123,7 @@ spec:
               values:
                 - claude-vm
                 - homeserver-vm
-                - talos-runner-vm
+                - arc-runners-system
       toPorts:
         - ports:
             - port: "8443"

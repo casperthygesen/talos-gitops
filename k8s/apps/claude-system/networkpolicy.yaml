@@ -382,6 +382,9 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
+    # the zot-config ConfigMap (retention rules), read-only through the ServiceAccount's Role
+    - toEntities:
+        - kube-apiserver
 ---
 # Update-VMs buttons. The VMs poll 8081 and appear as their launcher pod or, across nodes, as host / remote-node, so ingress
 # cannot tell them apart. The listener authenticates them by the X-Upgrade-Token each VM sends from its virtiofs-shared Secret.
@@ -417,6 +420,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: homeserver-vm
             k8s:kubevirt.io/vm: homeserver-vm
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: arc-runners-system
+            k8s:kubevirt.io/vm: bootc-mirror-runner-vm
       toPorts:
         - ports:
             - port: "8081"
@@ -457,6 +463,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: homeserver-vm
             k8s:kubevirt.io/vm: homeserver-vm
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: arc-runners-system
+            k8s:kubevirt.io/vm: bootc-mirror-runner-vm
     - toEntities:
         - host
         - remote-node
@@ -588,6 +597,10 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:app: claude-rc
+        # the Claude VM dials claude-urlshare-lb, which Cilium translates to this pod
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-vm
+            k8s:kubevirt.io/vm: claude-vm
       toPorts:
         - ports:
             - port: "8081"

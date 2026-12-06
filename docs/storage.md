@@ -67,7 +67,7 @@ Sized from the peaks of the last 3 days; volumes are per runner and `lvm-fast` u
 | `arc-e2e-talos-gitops` | 0 to 3 | `work` 2, `docker-lib` 12 Gi |
 | `arc-scan-talos-gitops` | 0 to 4 | `docker-lib` 20, `container-rootless-storage` 12, `work` 8, `var-tmp` 6, `tmp` 4 Gi |
 | `arc-light-talos-gitops` | 0 to 8 | `work` 8, `tmp` 4 Gi |
-| `arc-iso-bootc` | 0 to 1 | `bootc-iso-cache` 80 Gi on `lvm-fast` (one runner: the cache is ReadWriteOnce) |
+| `arc-iso-bootc` | 0 to 1 | `bootc-iso-cache-jfs` 20 Gi on `juicefs` (shared, ReadWriteMany) |
 | `arc-files-bootc` | 0 to 1 | a 40 Gi emptyDir |
 | Renovate (`RenovateJob`) | 3 in parallel for 9 repositories | scratch 2 Gi, containerbase 3 Gi |
 

@@ -1,7 +1,7 @@
 # talos-runner-vm on KubeVirt
 
 A single-node Talos cluster managed by Omni (SaaS), intended as the mirror runner that pushes to zot (issue #1868): 4 vCPU, 10 GiB,
-a 50Gi `lvm-fast` disk (a filesystem volume, like claude-vm: the CDI importer cannot open a raw block volume here), UEFI, pod network with no ingress and no Service.
+a 50Gi `lvm-fast` disk (a filesystem volume, like claude-vm: the CDI importer cannot open a raw block volume here), UEFI, pod network with no ingress and no Service, in `arc-runners-system` next to the ARC runners (the namespace policies of `k8s/apps/arc-runner/` skip the VM pods and their CDI importers, which have their own allowlists).
 
 ## Bring-up
 
@@ -28,7 +28,7 @@ Create or replace it:
    ```
 
 4. Make External Secrets copy it now (otherwise within the hour):
-   `kubectl -n talos-runner-vm annotate externalsecret talos-runner-vm-join-config force-sync=$(date +%s) --overwrite`
+   `kubectl -n arc-runners-system annotate externalsecret talos-runner-vm-join-config force-sync=$(date +%s) --overwrite`
 5. The new token only takes effect on a fresh boot of the VM with a new disk: delete the DataVolume and PVC (see "Recreate"), and remove the old machine in Omni if it is still listed.
 
 Cluster recreated from the Omni cluster template: the machine stays in Omni, so only the cluster is recreated there and no new token is needed.
@@ -51,7 +51,7 @@ The cluster runs the ARC controller and the scale set `arc-mirror-a` (everything
    flux install --components=source-controller,kustomize-controller,helm-controller --kubeconfig homelab-runner-a-kubeconfig.yaml
    kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml -n flux-system get pods   # three controllers Running
    ```
-3. The age key of the cluster, which decrypts `github-auth`:
+3. The age key of the cluster, which decrypts `github-app-auth`:
    ```sh
    kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml -n flux-system create secret generic sops-age --from-file=age.agekey=mirror-runner-a.agekey
    ```
@@ -67,7 +67,7 @@ Images and charts come through the VM's egress allowlist (`networkpolicy.yaml`):
 
 ## Looking at the guest
 
-Talos has no shell and no SSH. Its boot log is on the serial console: `kubectl -n talos-runner-vm logs -l kubevirt.io/vm=talos-runner-vm -c guest-console-log --tail=100`.
+Talos has no shell and no SSH. Its boot log is on the serial console: `kubectl -n arc-runners-system logs -l kubevirt.io/vm=talos-runner-vm -c guest-console-log --tail=100`.
 After the machine has joined, Omni (Machines, the machine) is the supported way in.
 
 ## Things to know

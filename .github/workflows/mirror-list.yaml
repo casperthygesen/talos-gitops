@@ -72,6 +72,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Mirror tools
+        uses: ./.github/actions/mirror-tools
 
       - name: Install yq
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
@@ -109,10 +111,17 @@ jobs:
 
       # the same lines for every tag in the mirror; a repository that is not in the mirror yet has none
       - name: List the images in the mirror
+        # pipefail: an error inside the loop must fail the step
+        shell: bash
         run: |
           # shellcheck disable=SC2016 # a jq filter, not shell
           cut -d' ' -f1 wanted.txt | sort -u | while read -r repo; do
-            skopeo list-tags "docker://${ZOT}/${repo}" 2> /dev/null </dev/null | jq -r --arg repo "${repo}" '.Tags[] | $repo + " " + .' || true
+            if ! tags="$(skopeo --command-timeout 30s list-tags --retry-times 2 "docker://${ZOT}/${repo}" 2> err.txt </dev/null)"; then
+              # only a repository zot does not have yet counts as empty; a timeout or another error must not look like missing images
+              grep -qiE 'name unknown|not known to registry' err.txt || { echo "::error::${repo}: $(cat err.txt)" >&2; exit 1; }
+              continue
+            fi
+            jq -r --arg repo "${repo}" '.Tags[] | $repo + " " + .' <<< "${tags}"
           done | sort -u > mirror.txt
           echo "$(wc -l < mirror.txt) tags in the mirror"
 
@@ -180,6 +189,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Mirror tools
+        uses: ./.github/actions/mirror-tools
 
       # skopeo reads the login for the source reads (dry run, copy, digest check) too: anonymous pulls from ghcr.io are rate limited
       - name: Login to ghcr.io

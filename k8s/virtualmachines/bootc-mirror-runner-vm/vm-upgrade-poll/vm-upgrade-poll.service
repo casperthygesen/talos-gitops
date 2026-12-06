@@ -1,0 +1,15 @@
+[Unit]
+Description=Report to the Update VMs page and ask whether to update
+ConditionPathExists=/run/vmupgrade/token
+After=network-online.target run-vmupgrade.mount
+Wants=network-online.target run-vmupgrade.mount
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /etc/vm-upgrade-poll/poll
+TimeoutStartSec=30
+StateDirectory=vm-upgrade
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+NoNewPrivileges=yes

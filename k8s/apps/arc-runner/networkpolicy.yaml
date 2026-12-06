@@ -8,7 +8,15 @@ metadata:
   name: arc-runners-system-default-deny
   namespace: arc-runners-system
 spec:
-  endpointSelector: {}
+  endpointSelector:
+    # the runner VMs and their CDI importers have their own allowlists (k8s/virtualmachines/); this policy would add to them
+    matchExpressions:
+      - key: kubevirt.io
+        operator: DoesNotExist
+      - key: app
+        operator: NotIn
+        values:
+          - containerized-data-importer
   ingress:
     - {}
   egress:
@@ -20,7 +28,15 @@ metadata:
   name: arc-runners-system-allow-egress
   namespace: arc-runners-system
 spec:
-  endpointSelector: {}
+  endpointSelector:
+    # the runner VMs and their CDI importers have their own allowlists (k8s/virtualmachines/); this policy would add to them
+    matchExpressions:
+      - key: kubevirt.io
+        operator: DoesNotExist
+      - key: app
+        operator: NotIn
+        values:
+          - containerized-data-importer
   egress:
     - toEndpoints:
         - matchLabels:
