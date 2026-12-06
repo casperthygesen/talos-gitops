@@ -32,7 +32,7 @@ spec:
         - alert: NodeCPUTemperatureHigh
           expr: |
             max by (instance, node) (node_hwmon:temperature_celsius{chip_name="coretemp"}) > 80
-          for: 5m
+          for: 15m
           labels:
             severity: warning
           annotations:
