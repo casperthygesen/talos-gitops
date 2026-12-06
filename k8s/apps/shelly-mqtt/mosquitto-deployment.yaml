@@ -37,15 +37,7 @@ spec:
           ports:
             - name: mqtts
               containerPort: 8883
-          readinessProbe:
-            tcpSocket:
-              port: mqtts
-            periodSeconds: 20
-          livenessProbe:
-            tcpSocket:
-              port: mqtts
-            initialDelaySeconds: 15
-            periodSeconds: 30
+          # no probes: a TCP probe on the mTLS listener logs an OpenSSL error on every check
           resources:
             limits:
               memory: 64Mi
