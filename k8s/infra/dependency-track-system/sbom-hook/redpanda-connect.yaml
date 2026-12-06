@@ -37,7 +37,8 @@ pipeline:
             "isActive": true, # a version that comes back after retirement is active again
             "isLatest": true, # without it the first tag of an image is never latest (only clones are)
             "projectTags": [{"name": "kubernetes"}],
-            "bom": this.report.components.format_json().encode("base64")
+            # Trivy pulls through zot and writes zot into the PURLs (repository_url): Dependency-Track keeps the upstream registry
+            "bom": this.report.components.format_json().re_replace_all("zot\\.registry-system\\.svc\\.cluster\\.local:5000(%2F|/)", "").encode("base64")
           }
         }
     # rescans of an unchanged image
