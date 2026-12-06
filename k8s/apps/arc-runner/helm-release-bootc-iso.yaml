@@ -48,16 +48,6 @@ spec:
           # Internal + public CAs (jobs reach the allowlisted internet).
           trust.portableinfo.cloud/public: "true"
       spec:
-        # Same node as the fileserver: cross-node upload ran at 3 to 5 MB/s vs 87 MB/s on one node. Jobs wait if the node is full.
-        affinity:
-          podAffinity:
-            requiredDuringSchedulingIgnoredDuringExecution:
-              - topologyKey: kubernetes.io/hostname
-                namespaces:
-                  - fileserver-system
-                labelSelector:
-                  matchLabels:
-                    app: fileserver
         containers:
           - name: runner
             # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
@@ -172,7 +162,7 @@ spec:
               sizeLimit: 20Gi
           - name: bootc-iso-cache
             persistentVolumeClaim:
-              claimName: bootc-iso-cache
+              claimName: bootc-iso-cache-jfs
     listenerTemplate:
       metadata:
         labels:
