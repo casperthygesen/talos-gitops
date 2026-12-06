@@ -1,1205 +1,1021 @@
 {
-  "updated_at": "2026-12-05T16:48:46Z",
+  "updated_at": "2026-12-06T09:36:40Z",
   "packages": [
     {
       "id": "pkg:apk/alpine/brotli-libs",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/fluxcd/kustomize-controller/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/busybox",
-      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/busybox-binsh",
-      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/git",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/fluxcd/kustomize-controller/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/git-init-template",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/fluxcd/kustomize-controller/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/libcrypto3",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/libcurl",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/fluxcd/kustomize-controller/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/libexpat",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/libssl3",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/musl",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/fluxcd/kustomize-controller/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/musl-utils",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/fluxcd/kustomize-controller/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/openssh-client-common",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/fluxcd/kustomize-controller/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/openssh-client-default",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/fluxcd/kustomize-controller/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/openssh-keygen",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/fluxcd/kustomize-controller/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/pcre2",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/fluxcd/kustomize-controller/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/pyc",
-      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/python3",
-      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/python3-pyc",
-      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/python3-pycache-pyc0",
-      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/ssl_client",
-      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/zlib",
-      "location": "pkg/oci/ghcr.io/cthtrifork/talos-gitops/tools/oci.openvex.json"
-    },
-    {
-      "id": "pkg:apk/alpine/zlib-dev",
-      "location": "pkg/oci/quay.io/frrouting/frr/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/apt",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/attr",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/bash",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/bsdutils",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/coreutils",
-      "location": "pkg/oci/mirror.gcr.io/valkey/valkey/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/curl",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/dbus",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/dbus-bin",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/dbus-daemon",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/dbus-session-bus-common",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/dbus-system-bus-common",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/dbus-user-session",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/diffutils",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/dirmngr",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/dpkg",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/gcc-14-base",
-      "location": "pkg/oci/mirror.gcr.io/valkey/valkey/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/gnupg",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/gnupg-l10n",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/gnupg-utils",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/gnupg2",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/gpg",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/gpg-agent",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/gpg-wks-client",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/gpg-wks-server",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/gpgconf",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/gpgsm",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/gpgv",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/gzip",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/iputils-ping",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/krb5-locales",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libacl1",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libacl1-dev",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libaom3",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libapparmor1",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libapt-pkg6.0",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libapt-pkg7.0",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libattr1",
-      "location": "pkg/oci/mirror.gcr.io/valkey/valkey/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libattr1-dev",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libblkid1",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libbpf1",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libbrotli1",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libc-bin",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libc-dev-bin",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libc-devtools",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libc-l10n",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libc6",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libc6-dev",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libcurl3-gnutls",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libcurl4",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libdbus-1-3",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libde265-0",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libelf1",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libexpat1",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libfdisk1",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libgcc-s1",
-      "location": "pkg/oci/mirror.gcr.io/valkey/valkey/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libgcrypt20",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libgd3",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libglib2.0-0",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libglib2.0-bin",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libglib2.0-data",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libgnutls30",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libgnutls30t64",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libgssapi-krb5-2",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libgstreamer1.0-0",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libheif1",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libip4tc2",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libk5crypto3",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libkrb5-3",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libkrb5support0",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/liblastlog2-2",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libldap-2.5-0",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libldap-common",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libmount1",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libncursesw6",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libnghttp2-14",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libnss-systemd",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libpam-modules",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libpam-modules-bin",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libpam-runtime",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libpam-systemd",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libpam0g",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libpcap0.8",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libperl5.40",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libpng16-16",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libpython3.11-minimal",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libpython3.11-stdlib",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/librados-dev",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/librados2",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libsasl2-2",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libsasl2-modules",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libsasl2-modules-db",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libseccomp2",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libsmartcols1",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libsqlite3-0",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libssl3",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libssl3t64",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libstdc%2B%2B6",
-      "location": "pkg/oci/mirror.gcr.io/valkey/valkey/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libsystemd-shared",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libsystemd0",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libtiff6",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libtinfo6",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libtirpc-dev",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libudev1",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libuuid1",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libx11-6",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libx11-data",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libxml2",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libxslt1.1",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libxtables12",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libzstd1",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/locales",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/login",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/login.defs",
-      "location": "pkg/oci/mirror.gcr.io/valkey/valkey/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/lrzsz",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/mount",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/ncurses-base",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/ncurses-bin",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/ncurses-term",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/net-tools",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/openssh-client",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/openssh-server",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/openssh-sftp-server",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/openssl",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/openssl-provider-legacy",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/passwd",
-      "location": "pkg/oci/mirror.gcr.io/valkey/valkey/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/perl",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/perl-base",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/python3-certifi",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/python3-cryptography",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/python3-jwt",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/python3-oauthlib",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/python3-requests",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/python3-urllib3",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/python3.11",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/python3.11-minimal",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/systemd",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/systemd-sysv",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/systemd-timesyncd",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/sysvinit-utils",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/tar",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/tzdata",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/util-linux",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/util-linux-extra",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/uuid-dev",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/wget",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/xfsprogs",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/xxd",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/zlib1g",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/bsdutils",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/dash",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/gpgv",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/jq",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libblkid1",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libgssapi-krb5-2",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libjq1",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libk5crypto3",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libkrb5-3",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libkrb5support0",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libmount1",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libsmartcols1",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libsystemd0",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libudev1",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libuuid1",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/login",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/login.defs",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/mount",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/passwd",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/perl-base",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/rust-coreutils",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/tar",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/util-linux",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:golang/github.com/coredns/coredns",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:golang/github.com/go-jose/go-jose/v4",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:golang/github.com/klauspost/compress",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:golang/github.com/pion/dtls/v3",
-      "location": "pkg/oci/ghcr.io/spegel-org/spegel/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:golang/github.com/tidwall/gjson",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:golang/golang.org/x/crypto",
-      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:golang/golang.org/x/net",
-      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:golang/golang.org/x/sys",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:golang/golang.org/x/text",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:golang/google.golang.org/grpc",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:golang/stdlib",
-      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/claude-runner/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:oci/adguardhome?repository_url=mirror.gcr.io%2Fadguard%2Fadguardhome",
-      "location": "pkg/oci/mirror.gcr.io/adguard/adguardhome/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/adguardhome?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fadguard%2Fadguardhome",
-      "location": "pkg/oci/mirror.gcr.io/adguard/adguardhome/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/apiserver?repository_url=mirror.gcr.io%2Fdependencytrack%2Fapiserver",
-      "location": "pkg/oci/mirror.gcr.io/dependencytrack/apiserver/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:oci/apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fdependencytrack%2Fapiserver",
-      "location": "pkg/oci/mirror.gcr.io/dependencytrack/apiserver/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
-      "location": "pkg/oci/quay.io/kubevirt/cdi-apiserver/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/dependencytrack/apiserver/oci.openvex.json"
     },
     {
       "id": "pkg:oci/cdi-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-apiserver",
-      "location": "pkg/oci/quay.io/kubevirt/cdi-apiserver/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/cdi-controller?repository_url=quay.io%2Fkubevirt%2Fcdi-controller",
-      "location": "pkg/oci/quay.io/kubevirt/cdi-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/kubevirt/cdi-apiserver/oci.openvex.json"
     },
     {
       "id": "pkg:oci/cdi-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-controller",
-      "location": "pkg/oci/quay.io/kubevirt/cdi-controller/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/cdi-importer?repository_url=quay.io%2Fkubevirt%2Fcdi-importer",
-      "location": "pkg/oci/quay.io/kubevirt/cdi-importer/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/kubevirt/cdi-controller/oci.openvex.json"
     },
     {
       "id": "pkg:oci/cdi-importer?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-importer",
-      "location": "pkg/oci/quay.io/kubevirt/cdi-importer/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/cdi-operator?repository_url=quay.io%2Fkubevirt%2Fcdi-operator",
-      "location": "pkg/oci/quay.io/kubevirt/cdi-operator/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/kubevirt/cdi-importer/oci.openvex.json"
     },
     {
       "id": "pkg:oci/cdi-operator?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-operator",
-      "location": "pkg/oci/quay.io/kubevirt/cdi-operator/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/cdi-uploadproxy?repository_url=quay.io%2Fkubevirt%2Fcdi-uploadproxy",
-      "location": "pkg/oci/quay.io/kubevirt/cdi-uploadproxy/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/kubevirt/cdi-operator/oci.openvex.json"
     },
     {
       "id": "pkg:oci/cdi-uploadproxy?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-uploadproxy",
-      "location": "pkg/oci/quay.io/kubevirt/cdi-uploadproxy/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/cert-manager-cainjector?repository_url=quay.io%2Fjetstack%2Fcert-manager-cainjector",
-      "location": "pkg/oci/quay.io/jetstack/cert-manager-cainjector/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/kubevirt/cdi-uploadproxy/oci.openvex.json"
     },
     {
       "id": "pkg:oci/cert-manager-cainjector?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fjetstack%2Fcert-manager-cainjector",
-      "location": "pkg/oci/quay.io/jetstack/cert-manager-cainjector/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/cert-manager-controller?repository_url=quay.io%2Fjetstack%2Fcert-manager-controller",
-      "location": "pkg/oci/quay.io/jetstack/cert-manager-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/jetstack/cert-manager-cainjector/oci.openvex.json"
     },
     {
       "id": "pkg:oci/cert-manager-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fjetstack%2Fcert-manager-controller",
-      "location": "pkg/oci/quay.io/jetstack/cert-manager-controller/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/cert-manager-webhook?repository_url=quay.io%2Fjetstack%2Fcert-manager-webhook",
-      "location": "pkg/oci/quay.io/jetstack/cert-manager-webhook/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/jetstack/cert-manager-controller/oci.openvex.json"
     },
     {
       "id": "pkg:oci/cert-manager-webhook?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fjetstack%2Fcert-manager-webhook",
-      "location": "pkg/oci/quay.io/jetstack/cert-manager-webhook/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/jetstack/cert-manager-webhook/oci.openvex.json"
     },
     {
       "id": "pkg:oci/cilium?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fcilium%2Fcilium",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
-      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/claude-runner/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/claude-runner?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
-      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/claude-runner/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/cloudflared?repository_url=mirror.gcr.io%2Fcloudflare%2Fcloudflared",
-      "location": "pkg/oci/mirror.gcr.io/cloudflare/cloudflared/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:oci/cloudflared?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fcloudflare%2Fcloudflared",
-      "location": "pkg/oci/mirror.gcr.io/cloudflare/cloudflared/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/controller?repository_url=quay.io%2Fmetallb%2Fcontroller",
-      "location": "pkg/oci/quay.io/metallb/controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/cloudflare/cloudflared/oci.openvex.json"
     },
     {
       "id": "pkg:oci/controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fmetallb%2Fcontroller",
-      "location": "pkg/oci/quay.io/metallb/controller/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/frontend?repository_url=mirror.gcr.io%2Fdependencytrack%2Ffrontend",
-      "location": "pkg/oci/mirror.gcr.io/dependencytrack/frontend/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/metallb/controller/oci.openvex.json"
     },
     {
       "id": "pkg:oci/frontend?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fdependencytrack%2Ffrontend",
-      "location": "pkg/oci/mirror.gcr.io/dependencytrack/frontend/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/frr?repository_url=quay.io%2Ffrrouting%2Ffrr",
-      "location": "pkg/oci/quay.io/frrouting/frr/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/frr?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Ffrrouting%2Ffrr",
-      "location": "pkg/oci/quay.io/frrouting/frr/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
-      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/dependencytrack/frontend/oci.openvex.json"
     },
     {
       "id": "pkg:oci/helm-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fhelm-controller",
-      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/fluxcd/helm-controller/oci.openvex.json"
     },
     {
       "id": "pkg:oci/juicefs-csi-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fjuicedata%2Fjuicefs-csi-driver",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/kube-apiserver?repository_url=registry.k8s.io%2Fkube-apiserver",
-      "location": "pkg/oci/registry.k8s.io/kube-apiserver/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:oci/kube-apiserver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fk8s-cache%2Fkube-apiserver",
-      "location": "pkg/oci/registry.k8s.io/kube-apiserver/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/k8s-cache/kube-apiserver/oci.openvex.json"
     },
     {
       "id": "pkg:oci/kube-controller-manager?repository_url=registry.k8s.io%2Fkube-controller-manager",
-      "location": "pkg/oci/registry.k8s.io/kube-controller-manager/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/kube-controller-manager?repository_url=zot.registry-system.svc.cluster.local:5000%2Fk8s-cache%2Fkube-controller-manager",
-      "location": "pkg/oci/registry.k8s.io/kube-controller-manager/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/kube-scheduler?repository_url=registry.k8s.io%2Fkube-scheduler",
-      "location": "pkg/oci/registry.k8s.io/kube-scheduler/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:oci/kube-scheduler?repository_url=zot.registry-system.svc.cluster.local:5000%2Fk8s-cache%2Fkube-scheduler",
-      "location": "pkg/oci/registry.k8s.io/kube-scheduler/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/kube-service-exposer?repository_url=ghcr.io%2Fsiderolabs%2Fkube-service-exposer",
-      "location": "pkg/oci/ghcr.io/siderolabs/kube-service-exposer/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/k8s-cache/kube-scheduler/oci.openvex.json"
     },
     {
       "id": "pkg:oci/kube-service-exposer?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fsiderolabs%2Fkube-service-exposer",
-      "location": "pkg/oci/ghcr.io/siderolabs/kube-service-exposer/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/kube-state-metrics?repository_url=registry.k8s.io%2Fkube-state-metrics%2Fkube-state-metrics",
-      "location": "pkg/oci/registry.k8s.io/kube-state-metrics/kube-state-metrics/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/siderolabs/kube-service-exposer/oci.openvex.json"
     },
     {
       "id": "pkg:oci/kube-state-metrics?repository_url=zot.registry-system.svc.cluster.local:5000%2Fk8s-cache%2Fkube-state-metrics%2Fkube-state-metrics",
-      "location": "pkg/oci/registry.k8s.io/kube-state-metrics/kube-state-metrics/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/k8s-cache/kube-state-metrics/kube-state-metrics/oci.openvex.json"
     },
     {
       "id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/kyverno?repository_url=ghcr.io%2Fkyverno%2Fkyverno",
-      "location": "pkg/oci/ghcr.io/kyverno/kyverno/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/fluxcd/kustomize-controller/oci.openvex.json"
     },
     {
       "id": "pkg:oci/kyverno?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fkyverno%2Fkyverno",
-      "location": "pkg/oci/ghcr.io/kyverno/kyverno/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/kyvernopre?repository_url=ghcr.io%2Fkyverno%2Fkyvernopre",
-      "location": "pkg/oci/ghcr.io/kyverno/kyvernopre/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/kyverno/kyverno/oci.openvex.json"
     },
     {
       "id": "pkg:oci/kyvernopre?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fkyverno%2Fkyvernopre",
-      "location": "pkg/oci/ghcr.io/kyverno/kyvernopre/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/kyverno/kyvernopre/oci.openvex.json"
     },
     {
       "id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/metrics-server?repository_url=registry.k8s.io%2Fmetrics-server%2Fmetrics-server",
-      "location": "pkg/oci/registry.k8s.io/metrics-server/metrics-server/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:oci/metrics-server?repository_url=zot.registry-system.svc.cluster.local:5000%2Fk8s-cache%2Fmetrics-server%2Fmetrics-server",
-      "location": "pkg/oci/registry.k8s.io/metrics-server/metrics-server/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/k8s-cache/metrics-server/metrics-server/oci.openvex.json"
     },
     {
       "id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/mount?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fjuicedata%2Fmount",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/nginx-unprivileged?repository_url=mirror.gcr.io%2Fnginxinc%2Fnginx-unprivileged",
-      "location": "pkg/oci/mirror.gcr.io/nginxinc/nginx-unprivileged/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:oci/nginx-unprivileged?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fnginxinc%2Fnginx-unprivileged",
-      "location": "pkg/oci/mirror.gcr.io/nginxinc/nginx-unprivileged/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/notification-controller?repository_url=ghcr.io%2Ffluxcd%2Fnotification-controller",
-      "location": "pkg/oci/ghcr.io/fluxcd/notification-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/nginxinc/nginx-unprivileged/oci.openvex.json"
     },
     {
       "id": "pkg:oci/notification-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fnotification-controller",
-      "location": "pkg/oci/ghcr.io/fluxcd/notification-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/fluxcd/notification-controller/oci.openvex.json"
+    },
+    {
+      "id": "pkg:oci/null?repository_url=",
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:oci/polaris?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fpatched%2Fpolaris",
-      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/patched/polaris/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/polaris?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcasperthygesen%2Ftalos-gitops%2Fpatched%2Fpolaris",
-      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/patched/polaris/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:oci/postgresql?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcloudnative-pg%2Fpostgresql",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/prometheus?repository_url=quay.io%2Fprometheus%2Fprometheus",
-      "location": "pkg/oci/quay.io/prometheus/prometheus/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/cloudnative-pg/postgresql/oci.openvex.json"
     },
     {
       "id": "pkg:oci/prometheus?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fprometheus%2Fprometheus",
-      "location": "pkg/oci/quay.io/prometheus/prometheus/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/rclone?repository_url=mirror.gcr.io%2Frclone%2Frclone",
-      "location": "pkg/oci/mirror.gcr.io/rclone/rclone/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/prometheus/prometheus/oci.openvex.json"
     },
     {
       "id": "pkg:oci/rclone?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Frclone%2Frclone",
-      "location": "pkg/oci/mirror.gcr.io/rclone/rclone/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/source-controller?repository_url=ghcr.io%2Ffluxcd%2Fsource-controller",
-      "location": "pkg/oci/ghcr.io/fluxcd/source-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/rclone/rclone/oci.openvex.json"
     },
     {
       "id": "pkg:oci/source-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fsource-controller",
-      "location": "pkg/oci/ghcr.io/fluxcd/source-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/fluxcd/source-controller/oci.openvex.json"
     },
     {
       "id": "pkg:oci/spegel?repository_url=ghcr.io%2Fspegel-org%2Fspegel",
-      "location": "pkg/oci/ghcr.io/spegel-org/spegel/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/spegel?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fspegel-org%2Fspegel",
-      "location": "pkg/oci/ghcr.io/spegel-org/spegel/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/tools?repository_url=ghcr.io%2Fcthtrifork%2Ftalos-gitops%2Ftools",
-      "location": "pkg/oci/ghcr.io/cthtrifork/talos-gitops/tools/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:oci/tools?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fcthtrifork%2Ftalos-gitops%2Ftools",
-      "location": "pkg/oci/ghcr.io/cthtrifork/talos-gitops/tools/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/traefik?repository_url=mirror.gcr.io%2Flibrary%2Ftraefik",
-      "location": "pkg/oci/mirror.gcr.io/library/traefik/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/cthtrifork/talos-gitops/tools/oci.openvex.json"
     },
     {
       "id": "pkg:oci/traefik?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Flibrary%2Ftraefik",
-      "location": "pkg/oci/mirror.gcr.io/library/traefik/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/trivy-operator?repository_url=mirror.gcr.io%2Faquasec%2Ftrivy-operator",
-      "location": "pkg/oci/mirror.gcr.io/aquasec/trivy-operator/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/library/traefik/oci.openvex.json"
     },
     {
       "id": "pkg:oci/trivy-operator?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Faquasec%2Ftrivy-operator",
-      "location": "pkg/oci/mirror.gcr.io/aquasec/trivy-operator/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/trust-manager?repository_url=quay.io%2Fjetstack%2Ftrust-manager",
-      "location": "pkg/oci/quay.io/jetstack/trust-manager/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/aquasec/trivy-operator/oci.openvex.json"
     },
     {
       "id": "pkg:oci/trust-manager?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fjetstack%2Ftrust-manager",
-      "location": "pkg/oci/quay.io/jetstack/trust-manager/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/jetstack/trust-manager/oci.openvex.json"
     },
     {
       "id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-      "location": "pkg/oci/mirror.gcr.io/valkey/valkey/oci.openvex.json"
+      "location": "pkg/oci/work/findings/oci.openvex.json"
     },
     {
       "id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-      "location": "pkg/oci/mirror.gcr.io/valkey/valkey/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/virt-api?repository_url=quay.io%2Fkubevirt%2Fvirt-api",
-      "location": "pkg/oci/quay.io/kubevirt/virt-api/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/valkey/valkey/oci.openvex.json"
     },
     {
       "id": "pkg:oci/virt-api?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fvirt-api",
-      "location": "pkg/oci/quay.io/kubevirt/virt-api/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/virt-controller?repository_url=quay.io%2Fkubevirt%2Fvirt-controller",
-      "location": "pkg/oci/quay.io/kubevirt/virt-controller/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/kubevirt/virt-api/oci.openvex.json"
     },
     {
       "id": "pkg:oci/virt-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fvirt-controller",
-      "location": "pkg/oci/quay.io/kubevirt/virt-controller/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/virt-exportproxy?repository_url=quay.io%2Fkubevirt%2Fvirt-exportproxy",
-      "location": "pkg/oci/quay.io/kubevirt/virt-exportproxy/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/kubevirt/virt-controller/oci.openvex.json"
     },
     {
       "id": "pkg:oci/virt-exportproxy?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fvirt-exportproxy",
-      "location": "pkg/oci/quay.io/kubevirt/virt-exportproxy/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/virt-operator?repository_url=quay.io%2Fkubevirt%2Fvirt-operator",
-      "location": "pkg/oci/quay.io/kubevirt/virt-operator/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/kubevirt/virt-exportproxy/oci.openvex.json"
     },
     {
       "id": "pkg:oci/virt-operator?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fvirt-operator",
-      "location": "pkg/oci/quay.io/kubevirt/virt-operator/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/zot?repository_url=ghcr.io%2Fproject-zot%2Fzot",
-      "location": "pkg/oci/ghcr.io/project-zot/zot/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/quay-cache/kubevirt/virt-operator/oci.openvex.json"
     },
     {
       "id": "pkg:oci/zot?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fproject-zot%2Fzot",
-      "location": "pkg/oci/ghcr.io/project-zot/zot/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/ghcr-cache/project-zot/zot/oci.openvex.json"
     },
     {
       "id": "pkg:pypi/pip",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:pypi/setuptools",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+      "location": "pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/juicedata/juicefs-csi-driver/oci.openvex.json"
     }
   ]
 }
