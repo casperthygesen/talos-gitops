@@ -8,8 +8,20 @@ different node than `talos-runner-vm` (pod anti-affinity across the namespaces).
 ## Bring-up
 
 1. Create the Secret `bootc-mirror-runner-vm-app` in the `secret-store` namespace with the GitHub App of the runner: `app-id` (Client ID or App ID),
-   `installation-id` and `private-key.pem`. The App needs the permissions of the github-runner-bootc docs (repository administration for runners of a
-   repository scope). It never goes into Git.
+   `installation-id` and `private-key.pem`. It uses the App of `arc-files-bootc` (`k8s/apps/arc-runner/bootc-files-auth.enc.yaml`; the other scale sets
+   authenticate with a token, which the host cannot use), which has to be installed on `casperthygesen/talos-gitops` with repository administration
+   (runners of a repository scope). Copy the values where the host's age key is:
+
+   ```sh
+   f=k8s/apps/arc-runner/bootc-files-auth.enc.yaml
+   kubectl -n secret-store create secret generic bootc-mirror-runner-vm-app \
+     --from-literal=app-id="$(sops -d --extract '["data"]["github_app_id"]' $f | base64 -d)" \
+     --from-literal=installation-id="$(sops -d --extract '["data"]["github_app_installation_id"]' $f | base64 -d)" \
+     --from-literal=private-key.pem="$(sops -d --extract '["data"]["github_app_private_key"]' $f | base64 -d)"
+   ```
+
+   The installation id of that App for `talos-gitops` can differ from the one it has for `github-runner-bootc`: if it is a separate installation
+   (Settings, Applications, the App, Configure), use that installation's id.
 2. Flux creates the VM. CDI imports the containerDisk `ghcr.io/casperthygesen/github-runner-bootc/containerdisk:latest` (built by `publish-containerdisk.yaml`
    there; it has to exist first) into the volume.
 3. At the first boot cloud-init (`externalsecret.yaml` renders the user data) stores the App with `github-runner-seed-app`, writes the CA of zot's
