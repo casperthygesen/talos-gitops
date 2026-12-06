@@ -270,11 +270,17 @@ const colorOf = (name) => { const h = Math.round(hueOf(name)); return `light-dar
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 const sizeText = (b) => (b >= 1024 * GIB ? (b / (1024 * GIB)).toFixed(1) + " TiB" : b >= GIB ? (b / GIB >= 10 ? Math.round(b / GIB) : (b / GIB).toFixed(1)) + " GiB" : Math.round(b / 2 ** 20) + " MiB");
 const num = (n) => Number(n).toLocaleString("en-US");
+// the same format as the Run jobs page: "12 min", "3 h 20 min", "2 d 5 h"
+const span = (ms) => {
+  const m = Math.max(1, Math.round(ms / 60000));
+  if (m < 60) return m + " min";
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + " h" + (m % 60 ? " " + (m % 60) + " min" : "");
+  return Math.floor(h / 24) + " d" + (h % 24 ? " " + (h % 24) + " h" : "");
+};
 const ageText = (iso) => {
   const t = Date.parse(iso);
-  if (!Number.isFinite(t) || t <= 0) return "";
-  const h = (Date.now() - t) / 3600000;
-  return (h < 1 ? "under 1h" : h < 48 ? Math.round(h) + "h" : Math.round(h / 24) + "d") + " ago";
+  return !Number.isFinite(t) || t <= 0 ? "" : span(Date.now() - t) + " ago";
 };
 
 // ---- Data shaping ----
@@ -297,7 +303,7 @@ const registries = (d) => {
     const reg = registryOf(r.name);
     const x = by.get(reg) ?? { name: reg, images: [], size: 0 };
     const size = Number(r.size) || 0;
-    x.images.push({ name: r.name, image: imageOf(r.name), size, updated: r.updated, requests: asked ? asked.get(r.name) ?? 0 : null, tags: tagged ? tagged.get(r.name)?.count ?? 0 : null, newest: tagged ? tagged.get(r.name)?.newest ?? "" : "", gc: d.retention && tagged?.get(r.name)?.list ? gcOf(r.name, tagged.get(r.name).list, d.retention, now) : null });
+    x.images.push({ name: r.name, image: imageOf(r.name), size, updated: r.updated, requests: asked ? asked.get(r.name) ?? 0 : null, tags: tagged ? tagged.get(r.name)?.count ?? 0 : null, newest: tagged ? tagged.get(r.name)?.newest ?? "" : "", gc: d.retention && tagged?.get(r.name)?.list ? gcOf(r.name, tagged.get(r.name).list, d.retention, now, d.gc_interval) : null });
     x.size += size;
     by.set(reg, x);
   }
@@ -315,7 +321,7 @@ const registries = (d) => {
 const duration = (s) => [...String(s || "").matchAll(/([\d.]+)(h|m|s)/g)].reduce((ms, [, n, u]) => ms + Number(n) * { h: 3600e3, m: 60e3, s: 1e3 }[u], 0);
 const globRe = (g) => new RegExp("^" + g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, "\0").replace(/\*/g, "[^/]*").replace(/\0/g, ".*") + "$");
 const patternHit = (patterns, tag) => !patterns?.length || patterns.some((p) => { try { return new RegExp(p).test(tag); } catch { return false; } });
-const gcOf = (repo, list, ret, now) => {
+const gcOf = (repo, list, ret, now, every) => {
   const keep = (ret.policies || []).find((p) => (p.repositories || []).some((g) => globRe(g).test(repo)))?.keepTags;
   if (!keep?.length) return null;
   const due = [];
@@ -339,9 +345,9 @@ const gcOf = (repo, list, ret, now) => {
       if (at > now) { if (!soon || at < soon.at) soon = { tag: t.tag, at }; } else due.push(t.tag);
     }
   });
-  return { due, soon };
+  return { due, soon, every };
 };
-const untilText = (ms) => { const h = ms / 3600000; return h < 1 ? "under 1h" : h < 48 ? Math.round(h) + "h" : Math.round(h / 24) + "d"; };
+const whenText = (at) => "in " + span(at - Date.now()) + " (" + new Date(at).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) + ")";
 // due first (the most tags first), then the soonest deadline, then those with nothing scheduled
 const gcRank = (i) => (i.gc?.due.length ? [0, -i.gc.due.length] : i.gc?.soon ? [1, i.gc.soon.at] : [2, 0]);
 
@@ -365,7 +371,7 @@ const Dot = (color) => html`<span class="dot" style="background: ${color}"></spa
 // The images of one registry: name with size and last update on the left, the requests on the right.
 const GcNote = (gc) => !gc ? nothing : gc.due.length
   ? html` · <b class="gcdue" title=${"Deleted by the next GC run: " + gc.due.join(", ")}>${num(gc.due.length)} ${gc.due.length === 1 ? "tag" : "tags"} due for GC</b>`
-  : gc.soon ? html` · <span title=${"Time-based retention for " + gc.soon.tag + " runs out; the next GC run after that deletes it"}>next GC in ${untilText(gc.soon.at - Date.now())}</span>` : nothing;
+  : gc.soon ? html` · <span title=${"Time-based retention for " + gc.soon.tag + " runs out; the next GC run after that deletes it (every " + (gc.every || "?") + ")"}>next GC ${whenText(gc.soon.at)}</span>` : nothing;
 const ImageList = (images, asked) => html`<ul class="rows rank">${images.map((i) => html`<li>
   <span class="l"><a class="img" href=${ZOT_UI + "image/" + encodeURIComponent(i.name)} target="_blank" rel="noopener" title="Open in zot">${i.image}</a>${i.newest ? html` <span class="tag" title=${"Most recently pushed tag: " + i.newest}>${i.newest}</span>` : nothing}<span class="sub">${i.tags === null ? "" : `${num(i.tags)} ${i.tags === 1 ? "tag" : "tags"} · `}${sizeText(i.size)}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}${GcNote(i.gc)}</span></span>
   <span class=${"num n" + (asked && i.requests === 0 ? " none" : "")} title=${asked && i.requests === 0 ? "Not requested in 7 days" : nothing}>${asked ? num(i.requests) : "–"}</span>
@@ -413,8 +419,10 @@ class RegistryApp extends LitElement {
     };
     load();
     this._t = setInterval(load, REFRESH_MS);
+    // the countdowns and the tags due for GC move with the clock between two loads
+    this._r = setInterval(() => this.requestUpdate(), 30000);
   }
-  disconnectedCallback() { clearInterval(this._t); super.disconnectedCallback(); }
+  disconnectedCallback() { clearInterval(this._t); clearInterval(this._r); super.disconnectedCallback(); }
   render() {
     const { data, error } = this;
     const err = html`<p id="error" role="alert" ?hidden=${!error}>${error ? `Could not load registry data: ${error}.${data ? " Showing the last data received." : ""}` : nothing}</p>`;
