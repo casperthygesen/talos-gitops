@@ -12,6 +12,8 @@ spec:
   dependsOn:
     - name: gitops-infra-post
     - name: gitops-infra-kubevirt
+    # the namespace of the runner VMs
+    - name: app-arc-runner
   sourceRef:
     kind: OCIRepository
     name: flux-system
