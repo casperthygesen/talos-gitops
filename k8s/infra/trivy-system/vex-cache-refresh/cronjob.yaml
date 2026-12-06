@@ -8,6 +8,8 @@ metadata:
   namespace: trivy-system
   annotations:
     claude-jobs/description: Deletes Trivy VulnerabilityReports when a newer vex-cache artifact is published (only those of images with VEX statements if just the VEX changed, otherwise all), so they are scanned again.
+    claude-jobs/group: Trivy
+    claude-jobs/order: "40"
 spec:
   schedule: "*/10 * * * *"
   concurrencyPolicy: Forbid
