@@ -3,15 +3,21 @@ name: Validate manifests
 on:
   workflow_dispatch:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   push:
     branches: ["*"]
     tags-ignore: ["*"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
   changes:
+    if: github.event.action != 'closed'
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-slim' }}
     timeout-minutes: 3
     outputs:
@@ -64,7 +70,7 @@ jobs:
     if: needs.changes.outputs.renovate == 'true'
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
     env:
-      RENOVATE_VERSION: "45.7.0" # renovate: datasource=npm depName=renovate
+      RENOVATE_VERSION: "45.12.1" # renovate: datasource=npm depName=renovate
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

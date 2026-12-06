@@ -87,7 +87,7 @@ spec:
                     c update-ca-trust
                     say "== E  zot by IP with the CA (expect 200)"; curlc https://192.168.1.240:5000/v2/
                     say "== F  the LAN name of zot resolves (expect 192.168.1.240)"; c getent hosts zot.portableinfo.cloud
-                    say "== G  a cached repository through zot (expect 200)"; curlc https://192.168.1.240:5000/v2/ghcr-cache/actions/actions-runner/tags/list
+                    say "== G  a cached repository through zot (expect 200)"; curlc https://192.168.1.240:5000/v2/ghcr.io/actions/actions-runner/tags/list
                     say "== done"
               runcmd:
                 - [sh, -c, "setsid /usr/local/bin/spike.sh >/dev/null 2>&1 &"]

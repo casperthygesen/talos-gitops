@@ -4,7 +4,7 @@ name: Check PR title
 # the autolabeler in .github/release-drafter.yml labels the PR from it.
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize]
+    types: [opened, edited, reopened, synchronize, closed]
 
 permissions:
   contents: read
@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   title:
+    if: github.event.action != 'closed'
     name: Check PR title (Conventional Commits)
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-slim' }}
     timeout-minutes: 5
@@ -42,7 +43,7 @@ jobs:
 
   label:
     name: Label PR from title
-    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    if: ${{ github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-slim' }}
     timeout-minutes: 5
     permissions:

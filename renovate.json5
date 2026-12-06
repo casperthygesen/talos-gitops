@@ -134,7 +134,18 @@
       "matchDepNames": [
         "${ZOT_MIRROR_*}/**"
       ],
-      "commitMessageTopic": "{{{packageName}}} docker tag"
+      "commitMessageTopic": "{{{packageName}}} docker tag",
+      "branchTopic": "{{{replace '[^a-z0-9.]+' '-' packageName}}}-{{{newMajor}}}.x"
+    },
+    {
+      "description": "The flux manager names an OCIRepository chart ${ZOT_MIRROR_*:=...}/<path> and the regex manager names the same chart in mirrored-helmcharts.yaml <registry>/<path>, so the default branch (built from the dependency name) differs and Renovate opens two pull requests. Both branches are built from the resolved package name instead, so one pull request bumps the OCIRepository and its mirror list entry. Same template as the rule above.",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchFileNames": [
+        "mirrored-helmcharts.yaml"
+      ],
+      "branchTopic": "{{{replace '[^a-z0-9.]+' '-' packageName}}}-{{{newMajor}}}.x"
     },
     {
       "description": "Automerge patch and digest updates everywhere; more specific rules below can override",
@@ -265,7 +276,7 @@
       "enabled": false
     },
     {
-      "description": "sbom-hook pulls redpandadata/connect through mirror.gcr.io, which has no digest lookup. The regex manager tracks the same tag as docker.io/redpandadata/connect (renovate comment), so the helm-values duplicate is off.",
+      "description": "The sbom-hook tag is tracked by the regex manager (renovate comment above it); the helm-values manager reads the same image and would edit it a second time, so it is off.",
       "matchManagers": [
         "helm-values"
       ],

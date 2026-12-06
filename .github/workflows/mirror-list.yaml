@@ -3,7 +3,7 @@ name: Mirror a list
 # Called by mirror-images.yaml and mirror-helmcharts.yaml. Lists the entries of a skopeo sync list whose tag is not in the mirror yet. Each
 # gets a job of its own: scan with Trivy (images only; trivyignore, ignore policy and the image's VEX document applied; a PR comment, and the
 # job fails on a CRITICAL vulnerability), then copy to zot and sign. The mirror is the zot of the LAN, under the cache names the nodes pull
-# from (scripts/ci/mirror-dest.sh), so a pull request that adds an image (a Renovate bump) copies it as soon as its scan is clean, and the
+# from (<zot>/<source reference>), so a pull request that adds an image (a Renovate bump) copies it as soon as its scan is clean, and the
 # image is in zot before the merge. A dry run does the same without writing to the mirror. force takes every entry, also the ones in the
 # mirror, which signs a copy that has no signature.
 on:
@@ -25,10 +25,18 @@ on:
         description: Take every entry, also the ones in the mirror
         type: boolean
         default: false
+      only:
+        description: Only this entry, written as in the list (registry/path:tag, or registry/path@sha256:digest); empty takes every entry
+        type: string
+        default: ""
       scan:
         description: Scan each missing image with Trivy before it is copied (not for Helm charts)
         type: boolean
         default: false
+      old-refs:
+        description: 'JSON object {"<new reference>": "<reference it replaces>"} (scripts/ci/old-refs.py): the scan comment compares an image with its old version'
+        type: string
+        default: "{}"
     outputs:
       missing:
         description: The entries that are not in the mirror, as JSON [{repo, tag}]
@@ -84,9 +92,19 @@ jobs:
         id: wanted
         env:
           LIST: ${{ inputs.list }}
+          ONLY: ${{ inputs.only }}
         run: |
           # shellcheck disable=SC2016,SC2086 # a yq expression, not shell; LIST is one or more files
           yq -N -r 'to_entries[] | .key as $registry | .value.images | to_entries[] | .key as $repo | .value[] | $registry + "/" + $repo + " " + sub("^sha256:", "sha256-")' ${LIST} | sort -u > wanted.txt
+          if [[ -n "${ONLY}" ]]; then
+            # registry/path:tag becomes "registry/path tag", registry/path@sha256:hex becomes "registry/path sha256-hex"
+            case "${ONLY}" in
+              *@sha256:*) entry="${ONLY%@*} sha256-${ONLY##*@sha256:}" ;;
+              *) entry="${ONLY%:*} ${ONLY##*:}" ;;
+            esac
+            grep -Fx -- "${entry}" wanted.txt > only.txt || { echo "::error::${ONLY} is not an entry of ${LIST}"; exit 1; }
+            mv only.txt wanted.txt
+          fi
           echo "count=$(wc -l < wanted.txt)" >> "${GITHUB_OUTPUT}"
 
       # the same lines for every tag in the mirror; a repository that is not in the mirror yet has none
@@ -94,7 +112,7 @@ jobs:
         run: |
           # shellcheck disable=SC2016 # a jq filter, not shell
           cut -d' ' -f1 wanted.txt | sort -u | while read -r repo; do
-            skopeo list-tags "docker://$(scripts/ci/mirror-dest.sh "${repo}")" 2> /dev/null </dev/null | jq -r --arg repo "${repo}" '.Tags[] | $repo + " " + .' || true
+            skopeo list-tags "docker://${ZOT}/${repo}" 2> /dev/null </dev/null | jq -r --arg repo "${repo}" '.Tags[] | $repo + " " + .' || true
           done | sort -u > mirror.txt
           echo "$(wc -l < mirror.txt) tags in the mirror"
 
@@ -121,7 +139,7 @@ jobs:
           {
             echo "## ${TITLE}"
             echo
-            echo "- Destination: zot \`${ZOT}/<cache>/<path>:<tag>\` (scripts/ci/mirror-dest.sh)"
+            echo "- Destination: zot \`${ZOT}/<registry>/<path>:<tag>\`"
             echo "- Entries: **${ENTRIES}**, not in the mirror: **$(jq length <<< "${MISSING}")**"
             if [[ "${MISSING}" != '[]' ]]; then
               if [[ "${DRY_RUN}" == true ]]; then echo "- Dry run: nothing is written to the mirror"; else echo "- Each is copied and signed in its own job"; fi
@@ -146,6 +164,7 @@ jobs:
         include: ${{ fromJson(needs.pending.outputs.matrix) }}
     env:
       REF: ${{ startsWith(matrix.tag, 'sha256:') && format('{0}@{1}', matrix.repo, matrix.tag) || format('{0}:{1}', matrix.repo, matrix.tag) }}
+      OLD_REFS: ${{ inputs.old-refs }}
       TRIVY_SKIP_VERSION_CHECK: true
       TRIVY_DISABLE_TELEMETRY: true
       # as in the trivy-operator scans (k8s/infra/trivy-system/trivy-operator/helm-release.yaml): the severity comes from Red Hat first, then the
@@ -169,6 +188,27 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
+
+      - name: Install cosign
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: "aqua:sigstore/cosign"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
+
+      # The digest this run works on: the checks, the copy (by digest, so skopeo fails if the registry serves another one) and the signature are all
+      # of it. The scan reads the tag, a few seconds after this step.
+      # Helm charts are OCI artifacts: skopeo inspect cannot read their config, so the digest is that of the raw manifest.
+      - name: Resolve the upstream digest
+        id: up
+        run: |
+          if [[ "${REF}" == *@sha256:* ]]; then
+            digest="${REF##*@}"
+          else
+            digest="sha256:$(skopeo inspect --raw "docker://${REF}" | sha256sum | cut -d' ' -f1)"
+          fi
+          echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
+          echo "${REF} is ${digest} upstream"
 
       - name: Create the output directory
         if: ${{ inputs.scan }}
@@ -216,13 +256,46 @@ jobs:
           echo "::error::The Trivy scan failed (see the scan step above); re-run the job"
           exit 1
 
+      # the version this image replaces in the manifests of the pull request; the comparison is information, so an old image that cannot be
+      # scanned leaves the comment without it
+      - name: Find the replaced version
+        id: old
+        if: ${{ inputs.scan }}
+        run: jq -r --arg ref "${REF}" '"ref=" + (.[$ref] // "")' <<< "${OLD_REFS}" >> "${GITHUB_OUTPUT}"
+
+      - name: Trivy scan of the replaced version
+        id: trivy-old
+        if: ${{ inputs.scan && steps.old.outputs.ref != '' }}
+        uses: ./.github/actions/trivy-scan
+        with:
+          vex: ${{ steps.vex.outputs.doc }}
+          image: ${{ steps.old.outputs.ref }}
+          output: out/old.json
+          version: ${{ steps.trivyver.outputs.version }}
+          db-source: zot
+          skip-setup: true
+          severity: CRITICAL,HIGH
+          trivyignores: k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
+          ignore-policy: k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego
+
       - name: Write the comment
         if: ${{ inputs.scan }}
         env:
+          OLD_REF: ${{ steps.old.outputs.ref }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           echo '{}' > empty.json
-          jq -r --arg new_ref "${REF}" --arg old_ref "" --arg run_url "${RUN_URL}" --slurpfile o empty.json -f scripts/ci/scan-comment.jq out/new.json > out/comment.md
+          old=out/old.json old_ref="${OLD_REF}"
+          [ -s "${old}" ] || { old=empty.json; old_ref=""; }
+          jq -r --arg new_ref "${REF}" --arg old_ref "${old_ref}" --arg run_url "${RUN_URL}" --slurpfile o "${old}" -f scripts/ci/scan-comment.jq out/new.json > out/comment.md
+          # every finding of the new image, collapsed: the comment above only shows the changes
+          trivy convert --format template --template "@scripts/ci/vuln-list.tpl" out/new.json > list.md
+          count=$(jq '[.Results[]?.Vulnerabilities[]?] | length' out/new.json)
+          if [ "${count}" -gt 0 ]; then
+            { echo "<details><summary>All ${count} in the new image</summary>"; echo; head -n 27 list.md; echo
+              [ "${count}" -le 25 ] || { echo "…and $((count - 25)) more in the full report."; echo; }
+              echo "</details>"; echo; } >> out/comment.md
+          fi
           # an unzipped artifact is named after its file
           mv out/new.json "out/$(tr -c 'A-Za-z0-9._\n-' '_' <<< "${REF%%@*}").trivy.json"
 
@@ -246,61 +319,85 @@ jobs:
             exit 1
           fi
 
-      # <cache>/<path> of the copy without tag or digest: the image of the signature
-      - name: Destination in zot
-        id: dest
+      # The manifests pin every image as tag@digest and nodes pull by that digest; a copy of another digest is never found, and containerd goes
+      # to upstream instead. So the entry must resolve to the digest that the manifests pin.
+      # the scripts of the next two steps need PyYAML, which the arc-mirror runner image has (python3-yaml)
+      - name: Check the digest
         env:
-          REPO: ${{ matrix.repo }}
-        run: echo "path=$(scripts/ci/mirror-dest.sh "${REPO}" | cut -d/ -f2-)" >> "${GITHUB_OUTPUT}"
+          DIGEST: ${{ steps.up.outputs.digest }}
+        run: |
+          if [[ "${REF}" == *@sha256:* ]]; then
+            echo "${REF} names its digest"
+            exit 0
+          fi
+          mapfile -t pins < <(python3 scripts/ci/pinned_digests.py "${REF}")
+          if (( ${#pins[@]} == 0 )); then
+            echo "::notice::No manifest under k8s/ pins ${REF} (the images of Talos and the charts have no pin)"
+            exit 0
+          fi
+          for pin in "${pins[@]}"; do
+            if [[ "${pin}" != "${DIGEST}" ]]; then
+              echo "::error::A manifest pins ${REF} at ${pin}, upstream the tag is ${DIGEST}. Nodes pull the pin, which this copy would not have: update the pin (a Renovate bump) or the list entry"
+              exit 1
+            fi
+          done
+          echo "The manifests pin ${REF} at ${DIGEST}"
+
+      # mirror-verify.yaml says which upstream images are checked and how; a failure only warns unless the rule enforces
+      - name: Verify the upstream signature
+        id: verify
+        env:
+          DIGEST: ${{ steps.up.outputs.digest }}
+          REPOSITORY: ${{ matrix.repo }}
+        run: python3 scripts/ci/upstream_verify.py "${REPOSITORY}" "${DIGEST}"
 
       - name: Dry run
         if: ${{ inputs.dry-run }}
         run: |
           skopeo inspect --raw "docker://${REF}" > /dev/null
-          echo "Dry run: would copy and sign \`${REF}\` to \`$(scripts/ci/mirror-dest.sh "${REF}")\`" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Dry run: would copy and sign \`${REF}\` to \`${ZOT}/${REF}\`" >> "${GITHUB_STEP_SUMMARY}"
 
-      - name: Install cosign
-        if: ${{ !inputs.dry-run }}
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          install_args: "aqua:sigstore/cosign"
-          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
-          cache: ${{ runner.environment != 'self-hosted' }}
-
-      # --all: with --preserve-digests a manifest list is only copied whole, so its digest stays the one upstream (and in k8s/)
+      # the digest of the check above, not the tag: --all: with --preserve-digests a manifest list is only copied whole, so its digest stays the one upstream (and in k8s/)
       - name: Copy
         id: copy
         if: ${{ !inputs.dry-run }}
+        env:
+          REPOSITORY: ${{ matrix.repo }}
+          DIGEST: ${{ steps.up.outputs.digest }}
         run: |
-          skopeo copy --all --preserve-digests --retry-times 3 --digestfile "${RUNNER_TEMP}/digest" "docker://${REF}" "docker://$(scripts/ci/mirror-dest.sh "${REF}")"
+          skopeo copy --all --preserve-digests --retry-times 3 --digestfile "${RUNNER_TEMP}/digest" "docker://${REPOSITORY}@${DIGEST}" "docker://${ZOT}/${REF}"
           echo "digest=$(cat "${RUNNER_TEMP}/digest")" >> "${GITHUB_OUTPUT}"
 
-      - name: Check that the digest is the one upstream
-        if: ${{ !inputs.dry-run }}
-        env:
-          COPY_DIGEST: ${{ steps.copy.outputs.digest }}
-        run: |
-          # Helm charts are OCI artifacts: skopeo inspect cannot read their config, so the digest is that of the raw manifest
-          upstream="sha256:$(skopeo inspect --raw "docker://${REF}" | sha256sum | cut -d' ' -f1)"
-          if [[ "${upstream}" != "${COPY_DIGEST}" ]]; then
-            echo "::error::${REF} is ${upstream} upstream and ${COPY_DIGEST} in the mirror"
-            exit 1
-          fi
+      # Trivy's own cosign vuln predicate of the report of this run: the findings left after the VEX document and the ignore files, and the
+      # suppressed ones. The inputs are the files of this commit, which the provenance attestation names.
+      - name: Build the scan attestation
+        if: ${{ !inputs.dry-run && inputs.scan }}
+        run: trivy convert --format cosign-vuln --output out/vuln-attestation.json out/*.trivy.json
 
-      # one signature on the digest of the image or of the manifest list; the platform images under it are not signed
+      # one signature on the digest of the image or of the manifest list; the platform images under it are not signed. The signature carries where
+      # the copy came from and whether upstream's own signature verified, the provenance names the source image, and an image also gets its scan.
       - name: Sign
         if: ${{ !inputs.dry-run }}
         uses: ./.github/actions/cosign-key-sign
         with:
-          image: ${{ env.ZOT }}/${{ steps.dest.outputs.path }}
+          image: ${{ env.ZOT }}/${{ matrix.repo }}
           digest: ${{ steps.copy.outputs.digest }}
           private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
           password: ${{ secrets.COSIGN_PASSWORD }}
           required: "true"
-          provenance: "false"
+          provenance: "true"
+          source: ${{ env.REF }}
+          source-digest: ${{ steps.up.outputs.digest }}
+          annotations: |
+            source=${{ env.REF }}
+            source-digest=${{ steps.up.outputs.digest }}
+            workflow-run=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            upstream-verified=${{ steps.verify.outputs.status == 'verified' && format('verified:{0}', steps.verify.outputs.rule) || (steps.verify.outputs.status == 'none' && 'no-rule' || steps.verify.outputs.status) }}
+          attestations: ${{ inputs.scan && 'vuln out/vuln-attestation.json' || '' }}
 
       - name: Summary
         if: ${{ !inputs.dry-run }}
         env:
           COPY_DIGEST: ${{ steps.copy.outputs.digest }}
-        run: echo "✅ copied and signed \`${REF}\` at \`${COPY_DIGEST}\`" >> "${GITHUB_STEP_SUMMARY}"
+          VERIFIED: ${{ steps.verify.outputs.status }}
+        run: echo "✅ copied and signed \`${REF}\` at \`${COPY_DIGEST}\` (upstream signature ${VERIFIED})" >> "${GITHUB_STEP_SUMMARY}"

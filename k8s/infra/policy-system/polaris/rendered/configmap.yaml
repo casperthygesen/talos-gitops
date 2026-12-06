@@ -920,6 +920,11 @@ data:
         - livenessProbeMissing
         - readinessProbeMissing
       - controllerNames:
+        - flux-system
+        namespace: flux-system
+        rules:
+        - ociRepositoryViaZot
+      - controllerNames:
         - zot
         namespace: registry-system
         rules:

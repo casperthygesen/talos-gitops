@@ -18,6 +18,9 @@ spec:
   backoffLimit: 6
   template:
     metadata:
+      annotations:
+        # bump to run the layout again, for example after the Garage volumes were recreated
+        layout-run: "2"
       labels:
         # joins the Garage network policy (RPC and admin ports between Garage's own pods)
         app.kubernetes.io/name: garage
@@ -101,6 +104,9 @@ spec:
             limits:
               memory: 128Mi
           env:
+            # per node; equal to the data volume size in pvc.yaml
+            - name: CAPACITY
+              value: 150Gi
             - name: GARAGE_RPC_SECRET
               valueFrom:
                 secretKeyRef:

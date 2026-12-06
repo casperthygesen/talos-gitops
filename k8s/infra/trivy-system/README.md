@@ -5,7 +5,7 @@ The cluster-wide scanner (it reads every workload and starts scan jobs). Depende
 
 - `trivy-operator/`: vulnerability scanning of running workloads, in client/server mode with one shared
   `trivy-service`. The trivy server pulls its vulnerability and Java databases (and the policy bundle) from the in-cluster
-  zot registry (`ghcr-cache/aquasecurity/trivy-db` etc.), which syncs them on demand from `ghcr.io`. Scanned images are
+  zot registry (`ghcr.io/aquasecurity/trivy-db` etc.), which syncs them on demand from `ghcr.io`. Scanned images are
   also pulled through zot via `trivy.registry.mirror`. Every report is POSTed to the `sbom-hook` in `dependency-track-system`, which uploads
   the SBOMs to Dependency-Track; Dependency-Track queries `trivy-service` (4954) for its Trivy analyzer.
 
@@ -17,9 +17,9 @@ trivy server and the scan jobs:
 
 - `trivy-operator/vex/repository.yaml` (`vex-repository-config`): the VEX repositories Trivy loads, the Trivy VEX hub
   (`default`) and our `vex/` directory (`homelab-vexhub`). The data is in the `vex-cache` image (`images/vex-cache`, built
-  by `.github/workflows/images.yaml` from the hub and `vex/`), which the scan jobs mount read-only at
+  by `.github/workflows/scan-and-vex-cache.yaml` from the hub and `vex/`), which the scan jobs mount read-only at
   `<cache-dir>/vex`. `skip-vex-repo-update` keeps Trivy from downloading anything at scan time, so the URLs in the file
-  are not fetched. The image is rebuilt when `vex/`, `trivyignore.yaml` or `ignore-policy.rego` change on `main` (the `changes` job of `images.yaml`, with `tj-actions/changed-files`) and when the workflow is run by hand; the Trivy VEX hub
+  are not fetched. The image is rebuilt when `vex/`, `trivyignore.yaml` or `ignore-policy.rego` change on `main` (the `changes` job of `scan-and-vex-cache.yaml`, with `tj-actions/changed-files`) and when the workflow is run by hand; the Trivy VEX hub
   part only changes when it runs. It carries `homelab-built-at` (epoch seconds) and the hashes of the ignore file and policy. VEX statements mark CVEs as not exploitable in a product.
 - `trivy-operator/ignore/trivyignore.yaml` (`trivy-ignorefile`): CVEs that do not apply (no expiry) and accepted risk (with an expiry).
 - `trivy-operator/ignore/ignore-policy.rego` (`trivy-ignorepolicy`): a Rego policy, `ignore` is false by default. Rules that rest on the cluster setup ignore only LOW and MEDIUM.

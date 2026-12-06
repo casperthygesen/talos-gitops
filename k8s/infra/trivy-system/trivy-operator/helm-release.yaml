@@ -66,7 +66,7 @@ spec:
       tag: 0.36.1@sha256:05191a514247ae644dd5cc71306a94f44faff0a6a3fa817235911b911ecebcb9
     excludeNamespaces: "arc-runners-system,arc-controller-system" # ephemeral CI runner pods are not worth scanning
     policiesBundle:
-      registry: zot.registry-system.svc.cluster.local:5000/ghcr-cache
+      registry: zot.registry-system.svc.cluster.local:5000/ghcr.io
     trivy:
       debug: "false"
       slow: ${TRIVY_SLOW:=false} # true reduces load on the trivy server
@@ -79,19 +79,19 @@ spec:
         repository: aquasecurity/trivy
         # renovate: datasource=docker depName=ghcr.io/aquasecurity/trivy versioning=semver
         tag: 0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
-      # DBs are pulled through zot's ghcr-cache: zot is the only thing that talks to the internet.
-      dbRegistry: zot.registry-system.svc.cluster.local:5000/ghcr-cache
+      # DBs are pulled through zot's ghcr.io: zot is the only thing that talks to the internet.
+      dbRegistry: zot.registry-system.svc.cluster.local:5000/ghcr.io
       dbRepository: aquasecurity/trivy-db
-      javaDbRegistry: zot.registry-system.svc.cluster.local:5000/ghcr-cache
+      javaDbRegistry: zot.registry-system.svc.cluster.local:5000/ghcr.io
       javaDbRepository: aquasecurity/trivy-java-db
       registry:
         mirror:
-          "ghcr.io": zot.registry-system.svc.cluster.local:5000/ghcr-cache
-          "mirror.gcr.io": zot.registry-system.svc.cluster.local:5000/docker-hub-cache
-          "registry-1.docker.io": zot.registry-system.svc.cluster.local:5000/docker-hub-cache
-          "docker.io": zot.registry-system.svc.cluster.local:5000/docker-hub-cache
-          "quay.io": zot.registry-system.svc.cluster.local:5000/quay-cache
-          "registry.k8s.io": zot.registry-system.svc.cluster.local:5000/k8s-cache
+          "ghcr.io": zot.registry-system.svc.cluster.local:5000/ghcr.io
+          "mirror.gcr.io": zot.registry-system.svc.cluster.local:5000/mirror.gcr.io
+          "registry-1.docker.io": zot.registry-system.svc.cluster.local:5000/docker.io
+          "docker.io": zot.registry-system.svc.cluster.local:5000/docker.io
+          "quay.io": zot.registry-system.svc.cluster.local:5000/quay.io
+          "registry.k8s.io": zot.registry-system.svc.cluster.local:5000/registry.k8s.io
       storageSize: "${TRIVY_STORAGE_SIZE:=10Gi}"
       ignoreFileName: /etc/trivy/.trivyignore.yaml
       configFile:

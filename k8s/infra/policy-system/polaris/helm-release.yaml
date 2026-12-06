@@ -151,7 +151,7 @@ spec:
                             properties:
                               name:
                                 const: RetryOnFailure
-        # docs/registry-mirrors.md: Docker Hub images are written as mirror.gcr.io/<path>, which zot's docker-hub-cache serves
+        # docs/registry-mirrors.md: Docker Hub images are written as mirror.gcr.io/<path>, which zot serves as mirror.gcr.io
         imageRegistry:
           successMessage: Image names a registry other than Docker Hub
           failureMessage: 'Image must start with a registry host and not docker.io; write Docker Hub images as mirror.gcr.io/<path>'
@@ -1029,6 +1029,12 @@ spec:
           rules:
             - livenessProbeMissing
             - readinessProbeMissing
+        # Flux's own sync source: it delivers zot, so it cannot read through it (k8s/clusters/homelab/flux-instance.yaml)
+        - namespace: flux-system
+          controllerNames:
+            - flux-system
+          rules:
+            - ociRepositoryViaZot
         # The next exemptions are for files the CI audit reads from k8s/ that are not running pods.
         # zot: the audited rendered/ lacks the securityContext of the second postRenderers entry (the render script applies only
         # the first); the running StatefulSet is hardened.

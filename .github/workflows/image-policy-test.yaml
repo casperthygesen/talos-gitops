@@ -5,6 +5,7 @@ name: Image policy test
 on:
   workflow_dispatch:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     paths:
       - k8s/infra/image-policies/imagevalidatingpolicy-casperthygesen-images.yaml
       - cosign.pub
@@ -20,10 +21,11 @@ concurrency:
 env:
   KYVERNO_CHART: 3.10.0 # the chart in k8s/infra/kyverno
   POLICY: k8s/infra/image-policies/imagevalidatingpolicy-casperthygesen-images.yaml
-  IMAGE: ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter@sha256:2f16d85087851222603529ceda13b56084f40ff921b7f82e5f08e278049a9a9c
+  IMAGE: ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter@sha256:450786c19cb51ed331dac6e8cda0c9a5bd80413b728c1fb9f7d132eeeadddf45
 
 jobs:
   test:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

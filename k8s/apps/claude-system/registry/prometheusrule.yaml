@@ -1,0 +1,31 @@
+# There is no Alertmanager: alerts are read from Prometheus. The series come from the signature check in redpanda-connect.yaml.
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: zot-signature-alerts
+  namespace: kube-prometheus-stack-system
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: zot-signatures
+      rules:
+        # min over 3h: zot's two replicas keep their own search index, so a single reading from the one that is behind does not fire it.
+        # A mirror run copies an image and signs it minutes later; 3h is well past that.
+        - alert: ZotUntrustedImages
+          expr: min_over_time(zot_image_untrusted[3h]) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.image }} in zot has no signature that verifies against cosign.pub"
+            description: A mirror copy is unsigned or signed with another key, or zot has not verified it yet (it checks every 2 hours).
+        - alert: ZotSignatureCheckStale
+          expr: time() - max(zot_signature_check_timestamp_seconds) > 3600 or absent(zot_signature_check_timestamp_seconds)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: The zot signature check has not succeeded for an hour
+            description: claude-registry in claude-system asks zot's search API every 5 minutes; check its logs for "signature check failed". ZotUntrustedImages says nothing while this fires.

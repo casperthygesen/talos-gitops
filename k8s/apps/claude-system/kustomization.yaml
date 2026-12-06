@@ -30,6 +30,10 @@ resources:
   - volumes/deployment.yaml
   - volumes/service.yaml
   - volumes/podmonitor.yaml
+  - registry/deployment.yaml
+  - registry/service.yaml
+  - registry/podmonitor.yaml
+  - registry/prometheusrule.yaml
   - vm-upgrade/deployment.yaml
   - vm-upgrade/externalsecret.yaml
   - vm-upgrade/service.yaml
@@ -84,6 +88,14 @@ configMapGenerator:
     files:
       - volumes/redpanda-connect.yaml
       - volumes/index.html
+  - name: claude-registry-connect-config
+    namespace: claude-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - registry/redpanda-connect.yaml
+      - registry/index.html
   - name: claude-vm-upgrade-connect-config
     namespace: claude-system
     options:

@@ -19,9 +19,7 @@ spec:
   template:
     metadata:
       annotations:
-        configmap.reloader.stakater.com/reload: portableinfo-ca-bundle
         reloader.stakater.com/auto: "true"
-        trust.portableinfo.cloud/public: "true"
       labels:
         app.kubernetes.io/instance: zot
         app.kubernetes.io/name: zot
@@ -34,8 +32,6 @@ spec:
           value: "50"
         - name: GOMEMLIMIT
           value: 1600MiB
-        - name: ZOT_CREDENTIALS_FILE
-          value: /run/secrets/github_auth
         - name: AWS_ACCESS_KEY_ID
           valueFrom:
             secretKeyRef:
@@ -90,13 +86,15 @@ spec:
           name: zot-pvc
         - mountPath: /etc/zot
           name: zot-config
-        - mountPath: /etc/zot/sync
-          name: zot-sync-creds
         - mountPath: /tmp
           name: tmp
         - mountPath: /etc/zot/certs
           name: zot-certs
           readOnly: true
+        - mountPath: /var/lib/registry/_cosign/cosign.pub
+          name: cosign-key
+          readOnly: true
+          subPath: cosign.pub
       dnsPolicy: ClusterFirst
       securityContext:
         fsGroup: 1000
@@ -124,15 +122,15 @@ spec:
           sources:
           - configMap:
               name: zot-config
-      - name: zot-sync-creds
-        secret:
-          secretName: zot-sync-creds
       - emptyDir:
           sizeLimit: 1Gi
         name: tmp
       - name: zot-certs
         secret:
           secretName: zot-tls-cert
+      - configMap:
+          name: zot-cosign-key
+        name: cosign-key
   volumeClaimTemplates:
   - metadata:
       name: zot-pvc

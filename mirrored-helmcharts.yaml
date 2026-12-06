@@ -1,6 +1,6 @@
 ---
-# The Helm charts the OCIRepositories in k8s/ read, mirrored to zot (192.168.1.240:5000/<cache>/<path>,
-# scripts/ci/mirror-dest.sh) by .github/workflows/mirror-helmcharts.yaml. Format: skopeo sync yaml, one chart version (the OCIRepository's ref.tag) per line.
+# The Helm charts the OCIRepositories in k8s/ read, mirrored to zot (192.168.1.240:5000/<registry>/<path>)
+# by .github/workflows/mirror-helmcharts.yaml. Format: skopeo sync yaml, one chart version (the OCIRepository's ref.tag) per line.
 #
 # Tags only, no digests: every OCIRepository pins ref.digest, which Flux uses over ref.tag. The sync copies with --preserve-digests, so the
 # mirror serves the upstream digest, and a chart whose digest differs from the pin is never deployed. A digest here would only repeat the
@@ -19,6 +19,18 @@ ghcr.io:
     aquasecurity/helm-charts/trivy-operator:
       # renovate: datasource=docker depName=ghcr.io/aquasecurity/helm-charts/trivy-operator
       - "0.32.1"
+    casperthygesen/talos-gitops/charts/connect:
+      # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/charts/connect
+      - "3.2.37"
+    casperthygesen/talos-gitops/charts/juicefs-csi-driver:
+      # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/charts/juicefs-csi-driver
+      - "0.34.0"
+    casperthygesen/talos-gitops/charts/metrics-server:
+      # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/charts/metrics-server
+      - "3.14.0"
+    casperthygesen/talos-gitops/charts/polaris:
+      # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/charts/polaris
+      - "6.0.1"
     cloudnative-pg/charts/cloudnative-pg:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/charts/cloudnative-pg
       - "0.29.2"

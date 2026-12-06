@@ -101,6 +101,10 @@
   .panel:target { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   a.pill:focus-visible { outline-offset: 1px; border-radius: 999px; }
   .hdr-r { display: flex; align-items: center; gap: 12px; }
+  .panel-head h3 { display: flex; align-items: center; gap: 10px; }
+  .panel-head .icon { border-radius: 6px; flex: none; }
+  /* A panel with a page of its own has the service's filled tile; the rest get a plain outline glyph, so the tile means "opens somewhere". */
+  .panel-head .glyph { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .big { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.02em; line-height: 1; }
   .big small { font-size: var(--fs-md); font-weight: 500; color: var(--muted); letter-spacing: 0; }
@@ -150,6 +154,7 @@
   .hardware-table .hardware-history { color: var(--ink-2); }
   .hardware-table .hardware-node { padding: 8px 4px 3px; overflow-wrap: anywhere; white-space: normal; }
   .hardware-table tbody + tbody, .compute tr + tr { border-top: 1px solid var(--grid); }
+  .role-chip { display: inline-block; margin-left: 4px; padding: 0 5px; border: 1px solid var(--grid); border-radius: 4px; font: 600 12px/16px system-ui, sans-serif; color: var(--ink-2); vertical-align: 1px; white-space: nowrap; }
   .hardware-table .reading { display: inline-block; padding: 1px 4px; border-radius: 4px; }
   .hardware-table .reading.warn { background: var(--warn-bg); font-weight: 700; }
   .hardware-table .reading.bad { background: var(--bad-bg); font-weight: 700; }
@@ -208,7 +213,7 @@
     "@lit/reactive-element": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.1.2/reactive-element.js",
     "@lit/reactive-element/": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.1.2/",
     "croner": "https://cdn.jsdelivr.net/npm/croner@11.0.1/dist/croner.js",
-    "cronstrue": "https://cdn.jsdelivr.net/npm/cronstrue@3.53.0/+esm"
+    "cronstrue": "https://cdn.jsdelivr.net/npm/cronstrue@3.54.0/+esm"
   }
 }
 </script>
@@ -232,11 +237,29 @@ const OPEN = {
   "p-renovate-runs": ["Open Renovate", "renovate"],
   "p-share-urls": ["Open Share URLs", "claudeurlshare"],
   "p-claude-usage": ["Open Claude usage", "claudeusage"],
+  "p-registry": ["Open Registry", "clauderegistry"],
   "p-trivy-vulnerabilities": ["Open Trivy vulnerabilities", "claudetrivy"],
   "p-elevate-claude": ["Open Elevate Claude", "claudeelevate"],
   "p-scheduled-jobs": ["Open Run jobs", "claudejobs"],
   "p-volumes": ["Open Volumes", "claudevolumes"],
   "p-node-disks": ["Open Volumes", "claudevolumes", "#nodes"], // the page's Node capacity panel
+};
+
+// The Omni icon of each service (base64 SVG, the same one the service annotation carries), shown in the header of the panel that links to it.
+const ICONS = {
+  claudevmupgrade: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iNCIgeT0iNSIgd2lkdGg9IjE2IiBoZWlnaHQ9IjExIiByeD0iMiIvPjxwYXRoIGQ9Ik05IDIwaDZNMTIgMTZ2NCIvPjxwYXRoIGQ9Ik0xMiAxM1Y4LjVNMTAgMTAuNWwyLTIgMiAyIi8+PC9nPjwvc3ZnPg==",
+  hubble: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2I0NTMwOSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTMuNSAxMlM3IDYgMTIgNnM4LjUgNiA4LjUgNi0zLjUgNi04LjUgNlMzLjUgMTIgMy41IDEyeiIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjIuNSIvPjwvZz48L3N2Zz4=",
+  flux: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzRmNWJkNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE4IDlhNi41IDYuNSAwIDAgMC0xMS41LTEuNU02IDQuNXYzLjVoMy41Ii8+PHBhdGggZD0iTTYgMTVhNi41IDYuNSAwIDAgMCAxMS41IDEuNU0xOCAxOS41VjE2aC0zLjUiLz48L2c+PC9zdmc+",
+  polaris: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzdjM2FlZCIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsMi40IDUgNS42LjctNC4xIDMuOCAxLjEgNS41TDEyIDE2LjMgNyAxOWwxLjEtNS41TDQgOS43IDkuNiA5eiIvPjwvZz48L3N2Zz4=",
+  renovate: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzFhN2Y0YiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDE5VjZNNi41IDExLjVMMTIgNmw1LjUgNS41Ii8+PHBhdGggZD0iTTUgMTloMTQiLz48L2c+PC9zdmc+",
+  claudeurlshare: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEwIDE0YTQgNCAwIDAgMCA1LjcgMGwzLTNhNCA0IDAgMCAwLTUuNy01LjdsLTEgMSIvPjxwYXRoIGQ9Ik0xNCAxMGE0IDQgMCAwIDAtNS43IDBsLTMgM2E0IDQgMCAwIDAgNS43IDUuN2wxLTEiLz48L2c+PC9zdmc+",
+  zotui: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzFmNjNiNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsNyA0djhsLTcgNC03LTRWOHoiLz48cGF0aCBkPSJNNSA4bDcgNCA3LTRNMTIgMTJ2OCIvPjwvZz48L3N2Zz4=",
+  claudeusage: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTYgMTl2LTZNMTIgMTlWNk0xOCAxOXYtOSIvPjwvZz48L3N2Zz4=",
+  claudetrivy: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsNyAzdjVjMCA0LTMgNy03IDgtNC0xLTctNC03LThWN3oiLz48cGF0aCBkPSJNMTIgOXY0TTEyIDE2di4wMSIvPjwvZz48L3N2Zz4=",
+  claudeelevate: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTYuNSAxMi41TDEyIDdsNS41IDUuNU02LjUgMThMMTIgMTIuNSAxNy41IDE4Ii8+PC9nPjwvc3ZnPg==",
+  claudejobs: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxwYXRoIGQ9Ik05IDdsOCA1LTggNXoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=",
+  clauderegistry: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsOCA0LTggNC04LTR6Ii8+PHBhdGggZD0iTTQgMTJsOCA0IDgtNCIvPjxwYXRoIGQ9Ik00IDE2bDggNCA4LTQiLz48L2c+PC9zdmc+",
+  claudevolumes: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGVsbGlwc2UgY3g9IjEyIiBjeT0iNyIgcng9IjYiIHJ5PSIyLjUiLz48cGF0aCBkPSJNNiA3djEwYzAgMS40IDIuNyAyLjUgNiAyLjVzNi0xLjEwMCA2LTIuNTAwVjciLz48cGF0aCBkPSJNNiAxMmMwIDEuNDAwIDIuNzAwIDIuNTAwIDYgMi41MDBzNi0xLjEwMCA2LTIuNTAwIi8+PC9nPjwvc3ZnPg==",
 };
 
 // ---- Plain helpers: formatting, status levels and the data behind the panels ----
@@ -332,7 +355,7 @@ function usageBlock(s, now) {
 }
 
 // The chips of the strip: one per panel that has a verdict, worst first.
-function stripChips(d, hardwareWarning, environmentWarning) {
+function stripChips(d, hardwareWarning, environmentWarning, powerWarning) {
   const chips = [];
   const add = (state, text, panel) => chips.push({ state, text, href: panel });
   if (d.alerts) {
@@ -341,6 +364,7 @@ function stripChips(d, hardwareWarning, environmentWarning) {
   }
   if (hardwareWarning) add(hardwareWarning.state, hardwareWarning.text, "p-node-temperatures");
   if (environmentWarning) add(environmentWarning.state, environmentWarning.text, "p-environment");
+  if (powerWarning) add(powerWarning.state, powerWarning.text, "p-rack-power");
   if (d.flux_ks || d.flux_hr) {
     const t = fluxTotals(d);
     if (t.failed) add("bad", `Flux: ${t.failed} failed`, "p-flux-reconciliation");
@@ -349,6 +373,7 @@ function stripChips(d, hardwareWarning, environmentWarning) {
     else add("ok", "Flux ready", "p-flux-reconciliation");
   }
   if (d.polaris) add(polarisState(d.polaris.score), `Polaris ${d.polaris.score}/100`, "p-polaris-score");
+  if (d.zot) add(d.zot_errors ? "bad" : "ok", d.zot_errors ? `Registry: ${d.zot_errors} errors` : "Registry ok", "p-registry");
   const tv = trivyCounts(d);
   if (tv) add(tv.critical ? "bad" : tv.high ? "none" : "ok", tv.critical ? `Trivy: ${tv.critical} critical` : tv.high ? `Trivy: ${tv.high} high` : "Trivy clean", "p-trivy-vulnerabilities");
   // The worst of the fullest volume and every node row (/var and the volume groups), linked to the panel it comes from.
@@ -394,6 +419,17 @@ function trivyCounts(d) {
 // Critical is red, high is amber; medium and below are counted but never raise the panel.
 const trivyState = (c) => (c.critical ? "bad" : c.high ? "warn" : "ok");
 
+// Outline glyphs (24 px grid, drawn in the panel's muted ink) for the panels that have no page behind them.
+const GLYPHS = {
+  "p-firing-alerts": svg`<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>`,
+  "p-compute": svg`<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>`,
+  "p-node-temperatures": svg`<path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/>`,
+  "p-environment": svg`<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>`,
+  "p-rack-power": svg`<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>`,
+  "p-pull-requests": svg`<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 8v8M18 16v-6a3 3 0 0 0-3-3h-3M14 4l-3 3 3 3"/>`,
+  "p-renovate-pull-requests": svg`<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>`,
+  "p-open-issues": svg`<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/>`,
+};
 
 // ---- Building blocks. Text goes in as text, never as markup, so nothing in the data can inject HTML. ----
 // Components are plain functions that return a template. lit-html renders `nothing`, null and undefined as empty but prints `false`,
@@ -405,9 +441,12 @@ const Pill = (state, children) => html`<span class=${"pill " + state}>${children
 const Panel = ({ title, state, text, compact, d }, children) => {
   const id = slug(title);
   const open = openLink(id, d);
+  const icon = ICONS[OPEN[id]?.[1]];
+  const glyph = GLYPHS[id];
   return html`<div class=${compact ? "panel compact" : "panel"} id=${id}>
     <div class="panel-head" data-state=${state}>
-      <h3>${title}</h3>
+      <h3>${icon ? html`<img class="icon" src=${"data:image/svg+xml;base64," + icon} width="24" height="24" alt="" />`
+        : glyph ? html`<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">${glyph}</svg>` : nothing}${title}</h3>
       ${state !== "ok" ? Pill(state, text) : nothing}
     </div>
     ${children}
@@ -481,7 +520,7 @@ function temperatureViolation(value, stat, component) {
   return null;
 }
 function hardwareRows(d) {
-  return (d.hardware_temperatures || []).map(({ node, sensors }) => ({
+  return [...(d.hardware_temperatures || [])].sort((a, b) => byRack(a.node, b.node)).map(({ node, sensors }) => ({
     node,
     rows: HARDWARE_COMPONENTS.map((component) => {
       const stats = Object.fromEntries(sensors.filter((s) => s.component === component.driver).map((s) => [s.stat, s.value]));
@@ -598,7 +637,7 @@ const HardwarePanel = (d, nodes, warning) => {
       <table class="hardware-table" aria-label="Temperatures by node and sensor">
         <thead><tr><th scope="col">Sensor</th><th scope="col" class="hardware-now">Current</th><th scope="col">Min</th><th scope="col">Max</th></tr></thead>
         ${nodes.map(({ node, rows }) => html`<tbody>
-          <tr><th scope="rowgroup" colspan="4" class="mono hardware-node">${node}</th></tr>
+          <tr><th scope="rowgroup" colspan="4" class="mono hardware-node">${NodeName(node)}</th></tr>
           ${rows.map(({ name, cells, partial }) => !cells.some(({ value }) => Number.isFinite(value))
             ? html`<tr><th scope="row">${name}</th><td colspan="3" class="muted">not reported</td></tr>`
             : html`
@@ -632,6 +671,39 @@ const EnvironmentPanel = (d, rows, warning) => {
             </tr>`)}
         </tbody>
       </table>` : Muted("No readings from the room and rack sensors.")}
+  `);
+};
+
+// The rack's mains plug (shelly-mqtt "plug-1"): the whole rack runs through it, so a switched-off plug cannot be shown here (the cockpit is down
+// with it). Only a mains voltage outside 230 V +-10 % raises a warning; the voltage is otherwise not shown.
+const MAINS = { low: 207, high: 253 };
+const powerText = (value) => `${Math.round(value)} W`;
+const energyText = (value) => `${Number(value.toFixed(value < 10 ? 2 : 1))} kWh`;
+function powerStats(d) {
+  if (!d.power_stats) return null;
+  return Object.fromEntries(d.power_stats.map((s) => [s.stat, s.value]));
+}
+function powerWarnings(s) {
+  if (Number.isFinite(s.voltage) && (s.voltage < MAINS.low || s.voltage > MAINS.high)) return { state: "warn", text: `Mains at ${Math.round(s.voltage)} V` };
+  return null;
+}
+
+const PowerPanel = (d, stats, warning) => {
+  const title = "Rack power";
+  if (!stats) return Unavailable({ title, source: "Prometheus · Shelly plug metrics", d });
+  const win = d.hardware_window || hardwareWindow();
+  const [duration, step] = TEMPERATURE_RANGES[win] || TEMPERATURE_RANGES["24h"];
+  const cell = (value, className) => Number.isFinite(value)
+    ? html`<td class=${className}>${powerText(value)}</td>`
+    : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`;
+  return Panel({ title, state: warning?.state ?? "ok", text: warning?.text, d }, html`
+    ${d.power_trend?.length ? Trend({ title: "Power draw", data: d.power_trend, labels: [["power", "Rack"]], end: d.generated_at, duration, step, unit: "W", window: win }) : nothing}
+    ${Number.isFinite(stats.current) ? html`
+      <table class="hardware-table" aria-label="Rack power draw">
+        <thead><tr><th scope="col"></th><th scope="col" class="hardware-now">Now</th><th scope="col">Average</th><th scope="col">Peak</th><th scope="col">Energy</th></tr></thead>
+        <tbody><tr><th scope="row">Last ${win}</th>${cell(stats.current, "hardware-now")}${cell(stats.avg, "hardware-history")}${cell(stats.peak, "hardware-history")}
+          ${Number.isFinite(stats.energy_kwh) ? html`<td class="hardware-history">${energyText(stats.energy_kwh)}</td>` : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`}</tr></tbody>
+      </table>` : Muted("No readings from the rack plug.")}
   `);
 };
 
@@ -714,8 +786,34 @@ const TrivyPanel = (d) => {
     ${Muted(`${images === undefined ? "Images" : images + " images scanned"}; findings are per package, counted once per image digest`)}`);
 };
 
+// A registry's colour comes from its name, as on the Registry page (k8s/apps/claude-system/registry/index.html): keep the two in step.
+const REGISTRY_KNOWN = ["docker.io", "mirror.gcr.io", "ghcr.io", "gcr.io", "registry.k8s.io", "quay.io", "us-docker.pkg.dev", "buildcache", "pr", "ghcr-private"];
+const registryColor = (name) => {
+  const i = REGISTRY_KNOWN.indexOf(name);
+  let h = (i * 137.508) % 360;
+  if (i < 0) { h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360; }
+  return `light-dark(hsl(${Math.round(h)} 62% 40%), hsl(${Math.round(h)} 65% 64%))`;
+};
+const RegistryPanel = (d) => {
+  const title = "Registry";
+  const z = d.zot;
+  if (!z) return Unavailable({ title, source: "zot · /v2/_zot/ext/search", d });
+  const errors = d.zot_errors ?? 0;
+  const hits = d.spegel_hits ?? 0;
+  const state = errors ? "bad" : hits ? "ok" : "warn";
+  const num = (n) => Number(n).toLocaleString("en-US");
+  // size by registry, largest first
+  const regs = (z.registries || []).slice().sort((a, b) => b.size - a.size || compare(a.name, b.name));
+  const total = regs.reduce((t, r) => t + r.size, 0);
+  return Panel({ title, state, text: errors ? errors + " server errors" : "no node-to-node pulls in 7 days", d }, html`
+    <div class="big num">${num(z.images)}<small> images · ${sizeText(z.size_bytes)}</small></div>
+    ${regs.length ? html`
+      ${Bar({ label: regs.map((r) => `${r.name} ${sizeText(r.size)}`).join(", "), parts: regs.map((r) => ({ pct: total ? (r.size / total) * 100 : 0, color: registryColor(r.name) })) })}
+      ${Muted(`${regs.length} ${regs.length === 1 ? "registry" : "registries"}, largest ${regs[0].name} at ${sizeText(regs[0].size)}`)}` : nothing}`);
+};
+
 const GIB = 2 ** 30;
-const sizeText = (bytes) => (bytes >= 1024 * GIB ? (bytes / (1024 * GIB)).toFixed(1) + " TiB" : Math.round(bytes / GIB) + " GiB");
+const sizeText = (bytes) => (bytes >= 1024 * GIB ? (bytes / (1024 * GIB)).toFixed(1) + " TiB" : bytes < GIB ? Math.round(bytes / 2 ** 20) + " MiB" : Math.round(bytes / GIB) + " GiB");
 // A long name keeps its start and its end (the end tells volumes apart); the full name is the tooltip.
 const middle = (text, max = 30) => (text.length > max ? text.slice(0, max - 13) + "…" + text.slice(-12) : text);
 const UsedRow = (label, pct, detail) => html`<div class="limit-row"><span title=${label.length > 30 ? label : nothing}>${middle(label)}</span><span class="num"><strong>${Math.round(pct)}%</strong> ${detail}</span></div>${Bar({ label: `${label}, ${Math.round(pct)} percent`, parts: [{ pct, color: usedColor(pct, 85) }] })}`;
@@ -747,7 +845,7 @@ function nodeRows(d) {
   for (const x of d.var_size) if (avail.has(x.node)) row(x.node, "Ephemeral /var", avail.get(x.node), x.bytes);
   const free = new Map(d.vg_free.map((x) => [x.node + "/" + x.name, x.bytes]));
   for (const x of d.vg_total) if (free.has(x.node + "/" + x.name)) row(x.node, x.name, free.get(x.node + "/" + x.name), x.bytes);
-  return [...by].map(([node, rows]) => ({ node, rows, max: Math.max(...rows.map((r) => r.pct)) })).sort((a, b) => b.max - a.max || compare(a.node, b.node));
+  return [...by].map(([node, rows]) => ({ node, rows, max: Math.max(...rows.map((r) => r.pct)) })).sort((a, b) => byRack(a.node, b.node));
 }
 
 const NodesPanel = (d) => {
@@ -757,7 +855,7 @@ const NodesPanel = (d) => {
   const max = Math.max(0, ...nodes.map((n) => n.max));
   return Panel({ title, state: usedState(max, 85), text: max >= 85 ? "disk over 85% full" : "disk over 75% full", d }, html`
     ${nodes.map((n) => html`<div class="vm">
-      <div class="vm-head"><strong class="row-st" data-st=${usedState(n.max, 85)}>${n.node}</strong></div>
+      <div class="vm-head"><strong class="row-st" data-st=${usedState(n.max, 85)}>${NodeName(n.node)}</strong></div>
       <div class="limit" style="margin-top: 8px">${n.rows.map((r) => UsedRow(r.label, r.pct, html`<span class="muted">· ${sizeText(r.free)} free${r.label === "Ephemeral /var" ? "" : " of " + sizeText(r.total)}</span>`))}</div>
     </div>`)}
     ${Muted("Volume groups show allocated space (the sum of the PVC sizes), not data written.")}`);
@@ -775,7 +873,7 @@ const ComputePanel = (d) => {
     ${Trend({ title: "Highest utilization at each sample, across nodes", data: d.compute_trend, labels: [["cpu", "CPU"], ["memory", "Memory"]], end: d.generated_at, duration, step, unit: "%", window: win })}
     ${d.compute.length ? html`<table class="hardware-table compute">
       <thead><tr><th scope="col">Node</th><th scope="col">CPU</th><th scope="col">Memory</th></tr></thead>
-      <tbody>${d.compute.map((n) => html`<tr><th scope="row">${n.node}</th>${percent("CPU", n.cpu)}${percent("Memory", n.memory)}</tr>`)}</tbody>
+      <tbody>${[...d.compute].sort((a, b) => byRack(a.node, b.node)).map((n) => html`<tr><th scope="row">${NodeName(n.node)}</th>${percent("CPU", n.cpu)}${percent("Memory", n.memory)}</tr>`)}</tbody>
     </table><span class="hardware-note">CPU over 5 minutes · memory in use</span>` : Muted("No nodes reported by Prometheus.")}
   `);
 };
@@ -958,8 +1056,8 @@ const JobsPanel = (d) => {
 const Chip = ({ state, text, href }) =>
   href ? html`<a class=${"pill " + state} href=${"#" + href}>${text}</a>` : html`<span class=${"pill " + state}>${text}</span>`;
 
-const Strip = (d, hardwareWarning, environmentWarning) => {
-  const shown = stripChips(d, hardwareWarning, environmentWarning).filter((c) => c.state !== "ok");
+const Strip = (d, hardwareWarning, environmentWarning, powerWarning) => {
+  const shown = stripChips(d, hardwareWarning, environmentWarning, powerWarning).filter((c) => c.state !== "ok");
   // Healthy chips stay hidden; "All healthy" only keeps the strip from being empty when nothing needs a look.
   return html`<nav class="strip" aria-label="Overall status, each item jumps to its panel">${shown.length ? shown.map(Chip) : Chip({ state: "ok", text: "All healthy" })}</nav>`;
 };
@@ -973,27 +1071,36 @@ const Section = ({ id, title, layout = "cols", action }, columns) => html`<secti
 // Rack positions and hardware are from the Talos patches and docs/hardware.md. RAM is shown as installed capacity.
 const MACHINES = [
   {
-    rack: "rack-0", node: "talos-11a-esj", nickname: "elaphant", model: "ASUS NUC15CRHC3",
+    rack: "rack-0", role: "cp", node: "talos-11a-esj", nickname: "elaphant", model: "ASUS NUC15CRHC3",
     cpus: 8, ram: "64 GB", storage: "1 TB + 256 GB NVMe · 4 TB USB",
   },
   {
-    rack: "rack-1", node: "talos-vt2-qp8", nickname: "hackyourfuture", model: "Intel NUC NUC11ATKC2",
+    rack: "rack-1", role: "cp", node: "talos-vt2-qp8", nickname: "hackyourfuture", model: "Intel NUC NUC11ATKC2",
     cpus: 2, ram: "32 GB", storage: "512 GB NVMe · 4 TB USB",
   },
   {
-    rack: "rack-2", node: "talos-tba-msi", nickname: "nosticker", model: "Lenovo ThinkCentre M900x", thin: true,
+    rack: "rack-2", role: "cp", node: "talos-tba-msi", nickname: "nosticker", model: "Lenovo ThinkCentre M900x", thin: true,
     cpus: 4, ram: "16 GB", storage: "1 TB NVMe · 256 GB SATA · 1 TB USB",
   },
   {
-    rack: "rack-3", node: "talos-2jc-qux", nickname: "chainguard", model: "Lenovo ThinkCentre M900x", thin: true,
+    rack: "rack-3", role: "w", node: "talos-2jc-qux", nickname: "chainguard", model: "Lenovo ThinkCentre M900x", thin: true,
     cpus: 4, ram: "32 GB", storage: "1 TB NVMe · 256 GB SATA",
   },
 ].sort((a, b) => compare(a.rack, b.rack));
 
+// Every per-node list follows the rack panel's order; a node that is not in the rack goes last, by name.
+const rackIndex = (node) => { const i = MACHINES.findIndex((m) => m.node === node); return i < 0 ? MACHINES.length : i; };
+const byRack = (a, b) => rackIndex(a) - rackIndex(b) || compare(a, b);
+// cp = control plane, w = worker only. The control planes also run workloads, so only a node that is just a worker says w.
+const ROLE_NAMES = { cp: "control plane", w: "worker" };
+const RoleChip = (role) => role
+  ? html`<span class="role-chip" title=${ROLE_NAMES[role]} aria-label=${ROLE_NAMES[role]}>${role}</span>` : nothing;
+const NodeName = (node) => html`${node}${RoleChip(MACHINES.find((m) => m.node === node)?.role)}`;
+
 const Machines = () => html`<section aria-labelledby="h-machines">
   <h2 id="h-machines">Machines</h2>
   <ol class="machine-rack" role="list">
-    ${MACHINES.map(({ rack, node, nickname, model, thin, cpus, ram, storage }) => html`<li class="machine">
+    ${MACHINES.map(({ rack, role, node, nickname, model, thin, cpus, ram, storage }) => html`<li class="machine">
       <div class="machine-slot">
         <span class=${thin ? "machine-icon thin" : "machine-icon"} aria-hidden="true"></span>
         <span class="mono">${rack}</span>
@@ -1001,7 +1108,7 @@ const Machines = () => html`<section aria-labelledby="h-machines">
       <div class="machine-name"><strong>${nickname}</strong><span class="mono">${node}</span></div>
       <div class="machine-specs">
         <strong>${cpus} CPUs · ${ram} RAM</strong>
-        <span>${model}</span>
+        <span>${model} · ${ROLE_NAMES[role]}</span>
       </div>
       <span class="machine-storage">${storage}</span>
     </li>`)}
@@ -1083,6 +1190,8 @@ class CockpitApp extends LitElement {
     const hardwareWarning = hardwareWarnings(hardware, d?.hardware_window || "24h");
     const environment = d ? ambientRows(d) : [];
     const environmentWarning = environmentWarnings(environment, d?.hardware_window || "24h");
+    const power = d ? powerStats(d) : null;
+    const powerWarning = power ? powerWarnings(power) : null;
     // One history window for both temperature panels: its buttons sit at the top of the first of them that has data.
     const toggle = d ? WindowToggle(d, this.pendingHardwareWindow, (v) => this.setHardwareWindow(v)) : null;
     const failedSources = Object.keys(d?.meta?.workflow?.failed || {});
@@ -1101,7 +1210,7 @@ class CockpitApp extends LitElement {
         <div class="hdr-r">${updated}<button type="button" id="refresh" @click=${this.load}>Refresh</button></div>
       </header>
       <div id="banner" class="banner bad" role="alert" ?hidden=${!banner}>${banner}</div>
-      ${d ? html`${Strip(d, hardwareWarning, environmentWarning)}
+      ${d ? html`${Strip(d, hardwareWarning, environmentWarning, powerWarning)}
         ${Section({ id: "home", title: "Homelab" }, [
           [SharePanel(d)],
           [VersionsPanel(d), UsagePanel(d)],
@@ -1110,10 +1219,10 @@ class CockpitApp extends LitElement {
         ${Section({ id: "cluster", title: "Cluster" }, [
           [AlertsPanel(d), FluxPanel(d), PolarisPanel(d)],
           [DropsPanel(d), VolumesPanel(d)],
-          [TrivyPanel(d)],
+          [TrivyPanel(d), RegistryPanel(d)],
         ])}
         ${Section({ id: "hardware", title: "Cluster hardware", layout: "cols hardware-band", action: toggle }, [
-          [ComputePanel(d), EnvironmentPanel(d, environment, environmentWarning)],
+          [ComputePanel(d), EnvironmentPanel(d, environment, environmentWarning), PowerPanel(d, power, powerWarning)],
           [NodesPanel(d)],
           [HardwarePanel(d, hardware, hardwareWarning)],
         ])}

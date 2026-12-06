@@ -1,0 +1,186 @@
+---
+# Holds no data: the repository list comes from zot's search API, the request counts from Prometheus. No query parameters.
+# The page groups the repositories by registry (the first path segment of the name) and ranks them; a failed source is left out of the
+# answer and the page treats a missing field as "no data".
+# ${PROM_URL:default} is Redpanda Connect's own interpolation, not a Flux variable.
+http:
+  enabled: true
+  address: 0.0.0.0:4195
+  debug_endpoints: false
+
+input:
+  broker:
+    inputs:
+      - http_server:
+          address: 0.0.0.0:8080
+          path: /
+          allowed_verbs:
+            - GET
+          sync_response:
+            status: '${! @status.or("200") }'
+            headers:
+              Content-Type: '${! @content_type.or("application/json") }'
+              Cache-Control: no-store
+      # Not a page request: sets the signature gauges and ends here, so nothing reaches the pipeline.
+      - generate:
+          interval: 5m
+          mapping: 'root = ""'
+        processors:
+          - resource: signatures
+          - catch:
+              - log:
+                  level: ERROR
+                  message: 'signature check failed: ${! error() }'
+          - mapping: 'root = deleted()'
+
+metrics:
+  prometheus: {}
+
+pipeline:
+  processors:
+    - switch:
+        - check: '@http_server_request_path == "/" || @http_server_request_path == "/index.html"'
+          processors:
+            - mapping: |
+                meta content_type = "text/html; charset=utf-8"
+                root = file("/etc/connect/index.html")
+
+        - check: '@http_server_request_path == "/healthz"'
+          processors:
+            - mapping: |
+                meta content_type = "text/plain"
+                root = "ok"
+
+        # One row per repository (name, size, last update), its tag count and newest tag, and the requests zot served per repository in 7 days
+        - check: '@http_server_request_path == "/api/v1/registry"'
+          processors:
+            - resource: registry
+
+        - processors:
+            - mapping: |
+                meta status = "404"
+                root = {"error": "not found"}
+
+    - catch:
+        - mapping: |
+            meta status = "502"
+            meta content_type = "application/json"
+            root = {"error": "upstream unavailable"}
+
+output:
+  sync_response: {}
+
+processor_resources:
+  # zot verifies each cosign signature against the key in _cosign (k8s/infra/registry-system/zot) every 2 hours and when an image is pushed, and
+  # reports it per image. Prometheus has no such metric, so it is read from the search API here. Images with no signature that verifies against
+  # the key get zot_image_untrusted 1 (0 when trusted), one series per image; zot_checked_images says how many were looked at per registry. A failed call sets no gauge and leaves the
+  # timestamp where it was, which the ZotSignatureCheckStale alert watches. The cache repositories and the Trivy and VEX databases are copied
+  # without a signature and are left out.
+  - label: signatures
+    try:
+      - mapping: 'root.query = "{ ImageList(repo: \"\", requestedPage: {limit: 0, offset: 0}) { Results { RepoName Tag SignatureInfo { IsTrusted } } } }"'
+      - http:
+          url: https://zot.registry-system.svc:5000/v2/_zot/ext/search
+          verb: POST
+          headers:
+            Content-Type: application/json
+          timeout: 30s
+          tls:
+            enabled: true
+            skip_cert_verify: true
+      - mapping: |
+          let res = this.data.ImageList.Results.filter(r -> !r.Tag.or("").re_match("^sha256-[0-9a-f]{64}\\.[a-z0-9]+$") && !r.RepoName.re_match("^(buildcache|pr)/|trivy-db|trivy-java-db|vex-cache") && r.RepoName.split("/").index(0).contains("."))
+          root.images = $res.map_each(r -> {"image": r.RepoName + ":" + r.Tag.or(""), "untrusted": if r.SignatureInfo.or([]).any(s -> s.IsTrusted == true) { 0 } else { 1 }})
+          root.registries = $res.map_each(r -> r.RepoName.split("/").index(0)).unique().map_each(g -> {
+            "registry": g,
+            "checked": $res.filter(r -> r.RepoName.split("/").index(0) == g).length()
+          })
+      - metric:
+          type: gauge
+          name: zot_signature_check_timestamp_seconds
+          value: '${! timestamp_unix() }'
+      # No result_map: the branch only sets the per-image gauges and leaves the message as it is.
+      - branch:
+          request_map: 'root = this.images'
+          processors:
+            - unarchive:
+                format: json_array
+            - metric:
+                type: gauge
+                name: zot_image_untrusted
+                labels:
+                  image: '${! json("image") }'
+                value: '${! json("untrusted") }'
+      - mapping: 'root = this.registries'
+      - unarchive:
+          format: json_array
+      - metric:
+          type: gauge
+          name: zot_checked_images
+          labels:
+            registry: '${! json("registry") }'
+          value: '${! json("checked") }'
+
+  - label: prom_get
+    http:
+      url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}${! @path }'
+      verb: GET
+      timeout: 10s
+
+  - label: registry
+    processors:
+      - mapping: 'root = {"generated": now().ts_format("2006-01-02T15:04:05Z", "UTC")}'
+      - workflow:
+          branches:
+            # zot's own search API: the sizes are not in its Prometheus metrics (S3 storage). The limit is the largest page the cockpit asks for too;
+            # total says how many repositories zot has, so the page can warn when the list is cut short.
+            repos:
+              request_map: 'root.query = "{ GlobalSearch(query: \"\", requestedPage: {limit: 1000, offset: 0}) { Page { TotalCount } Repos { Name Size LastUpdated } } }"'
+              processors:
+                - http:
+                    url: https://zot.registry-system.svc:5000/v2/_zot/ext/search
+                    verb: POST
+                    headers:
+                      Content-Type: application/json
+                    timeout: 15s
+                    tls:
+                      enabled: true
+                      # the certificate names zot.registry-system.svc and there is no CA bundle here; the hop stays inside the cluster
+                      skip_cert_verify: true
+                - mapping: |
+                    root.total = this.data.GlobalSearch.Page.TotalCount
+                    root.repos = this.data.GlobalSearch.Repos.map_each(r -> {"name": r.Name, "size": r.Size.number().catch(0), "updated": r.LastUpdated.or("")})
+              result_map: |
+                root.total = this.total
+                root.repos = this.repos
+
+            # Tags per repository: ImageList with an empty repository returns every tag of every repository in one call; only the cheap fields are asked
+            # for, so zot skips its CVE lookups. A limit of 0 is no limit. Reduced here to a count and the most recently pushed tag per repository, cosign tags left out.
+            tags:
+              request_map: 'root.query = "{ ImageList(repo: \"\", requestedPage: {limit: 0, offset: 0}) { Results { RepoName Tag PushTimestamp } } }"'
+              processors:
+                - http:
+                    url: https://zot.registry-system.svc:5000/v2/_zot/ext/search
+                    verb: POST
+                    headers:
+                      Content-Type: application/json
+                    timeout: 15s
+                    tls:
+                      enabled: true
+                      skip_cert_verify: true
+                - mapping: |
+                    # cosign stores signatures, attestations and SBOMs as tags named sha256-<digest>.sig, .att and .sbom: not versions, so they are neither counted nor newest
+                    let res = this.data.ImageList.Results.filter(r -> !r.Tag.or("").re_match("^sha256-[0-9a-f]{64}\\.[a-z0-9]+$"))
+                    root = $res.map_each(r -> r.RepoName).unique().map_each(n -> {"name": n, "count": $res.filter(r -> r.RepoName == n).length(), "newest": $res.filter(r -> r.RepoName == n).sort_by(r -> r.PushTimestamp.or("")).index(-1).Tag.or("")})
+              result_map: 'root.tags = this'
+
+            # Every request zot answered for a repository (manifests and blobs, pulls and its own syncs). zot_repo_downloads_total is not used: it
+            # does not move for kubelet pulls through the mirror (docs/registry-mirrors.md). A repository nobody asked for has no series.
+            requests:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "sum by (repo) (increase(zot_http_repo_latency_seconds_count[7d]))".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.requests = this.data.result.map_each(r -> {"name": r.metric.repo, "v": r.value.index(1).number().round()}).catch([])

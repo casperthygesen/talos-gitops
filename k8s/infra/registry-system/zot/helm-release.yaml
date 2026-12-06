@@ -29,10 +29,6 @@ spec:
   values:
     podAnnotations:
       reloader.stakater.com/auto: "true"
-      # auto only sees volumes in the pod spec, not the bundle that Kyverno injects
-      configmap.reloader.stakater.com/reload: portableinfo-ca-bundle
-      # syncs from the public registries, so it needs the public CAs next to the internal root CA
-      trust.portableinfo.cloud/public: "true"
     podLabels:
       prometheus-scrape: "true"
     mountConfig: true
@@ -60,7 +56,7 @@ spec:
       repository: ghcr.io/project-zot/zot
       pullPolicy: IfNotPresent
       tag: "v2.1.23@sha256:9d3de83ac2099e6f4843045b4c9b65b7e8baf40f92d28f54906dee9d4d390fd7"
-    # The images are in Garage; the volume only holds the root directory and the sync staging area (downloadDir).
+    # The images are in Garage; the volume only holds the root directory.
     persistence: true
     pvc:
       create: true
@@ -82,8 +78,6 @@ spec:
       - name: GOMEMLIMIT
         # ~80% of the memory limit
         value: 1600MiB
-      - name: ZOT_CREDENTIALS_FILE
-        value: "/run/secrets/github_auth"
       # the S3 driver reads its Garage key from the AWS_* variables
       - name: AWS_ACCESS_KEY_ID
         valueFrom:
@@ -100,9 +94,6 @@ spec:
       # the chart's ServiceMonitor forces basicAuth and HTTP, but zot has no auth and serves TLS
       serviceMonitor:
         enabled: false
-    externalSecrets:
-      - secretName: zot-sync-creds
-        mountPath: /etc/zot/sync
     extraVolumes:
       - name: tmp
         emptyDir:
@@ -110,11 +101,19 @@ spec:
       - name: zot-certs
         secret:
           secretName: zot-tls-cert
+      - name: cosign-key
+        configMap:
+          name: zot-cosign-key
     extraVolumeMounts:
       - name: tmp
         mountPath: /tmp
       - name: zot-certs
         mountPath: /etc/zot/certs
+        readOnly: true
+      # zot reads every file in <rootDirectory>/_cosign as a public key. A single-file mount keeps the ConfigMap's ..data symlinks out of that directory.
+      - name: cosign-key
+        mountPath: /var/lib/registry/_cosign/cosign.pub
+        subPath: cosign.pub
         readOnly: true
     httpGet:
       scheme: HTTPS

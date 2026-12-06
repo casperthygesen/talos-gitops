@@ -82,7 +82,7 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
-    # DNS-over-HTTPS upstreams and the blocklists
+    # DNS-over-HTTPS upstreams and the blocklists: AdGuard looks them up through kube-dns (bootstrap_dns, a domain-specific upstream), so Cilium learns their IPs
     - toFQDNs:
         - matchName: dns.cloudflare.com
         - matchName: cloudflare-dns.com
@@ -92,16 +92,7 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
-    # DoH upstream IPs: AdGuard resolves them via the bootstrap resolvers, not kube-dns, so toFQDNs never learns them
-    - toCIDRSet:
-        - cidr: 162.159.61.8/32
-        - cidr: 172.64.41.8/32
-        - cidr: 8.8.4.4/32
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
-    # bootstrap and fallback resolvers
+    # fallback resolvers
     - toCIDRSet:
         - cidr: 1.1.1.1/32
         - cidr: 8.8.8.8/32

@@ -61,9 +61,9 @@ zot-up:
 zot-down:
 	$(ZOT_COMPOSE) down
 
-render-manifests-zot: export ZOT_MIRROR_GHCR := localhost:5000/ghcr-cache
-render-manifests-zot: export ZOT_MIRROR_QUAY := localhost:5000/quay-cache
-render-manifests-zot: export ZOT_MIRROR_K8S := localhost:5000/k8s-cache
+render-manifests-zot: export ZOT_MIRROR_GHCR := localhost:5000/ghcr.io
+render-manifests-zot: export ZOT_MIRROR_QUAY := localhost:5000/quay.io
+render-manifests-zot: export ZOT_MIRROR_K8S := localhost:5000/registry.k8s.io
 render-manifests-zot: zot-up
 	$(MAKE) render-manifests
 

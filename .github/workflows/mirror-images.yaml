@@ -1,9 +1,9 @@
 name: Mirror upstream images
 
-# Copies the images in mirrored-images.yaml and mirrored-images-talos.yaml to the zot of the LAN, under the cache names the nodes pull from
-# (scripts/ci/mirror-dest.sh), with the same digests, and signs each copy with the cosign key. A copy waits for a clean Trivy scan (no CRITICAL),
+# Copies the images in mirrored-images.yaml and mirrored-images-talos.yaml to the zot of the LAN, under the name of the source reference
+# (<zot>/<registry>/<path>), with the same digests, and signs each copy with the cosign key. A copy waits for a clean Trivy scan (no CRITICAL),
 # also on a pull request: a Renovate bump is in zot before it is merged. Every run first fails if an image in k8s/ or one that
-# Talos pulls is not in the list. mirror-helmcharts.yaml does the same for the charts, cleanup-mirror.yaml removes old versions.
+# Talos pulls is not in the list. mirror-helmcharts.yaml does the same for the charts.
 on:
   workflow_dispatch:
     inputs:
@@ -15,7 +15,12 @@ on:
         description: Scan and read the sources, but write nothing to zot
         type: boolean
         default: false
+      entry:
+        description: Only this image, written as in the list (registry/path:tag, for example quay.io/jetstack/trust-manager:v0.26.0); empty takes every entry. With force it copies that one again.
+        type: string
+        default: ""
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   push:
     branches:
       - main
@@ -27,19 +32,23 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  # a run of a single entry does not replace the pending run of another entry
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ inputs.entry }}
+  cancel-in-progress: ${{ github.event.action == 'closed' }}
 
 jobs:
   # check: the list, the Talos version and the images in k8s/ (a change there only counts when it adds or re-tags an image);
   # sync: a pull request copies when the list or the workflow change (nothing, if every entry is in zot); main copies only when the list changes. A schedule or manual run does both.
   changes:
+    if: github.event.action != 'closed'
     runs-on: arc-mirror
     timeout-minutes: 5
     env:
       PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
     outputs:
       check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.check_any_modified == 'true' || (steps.images.outputs.count || '0') != '0' }}
+      # {"<new reference>": "<reference it replaces>"} for the scan comparison (scripts/ci/old-refs.py)
+      old_refs: ${{ steps.images.outputs.old_refs || '{}' }}
       sync: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.sync_any_modified == 'true' || (github.event_name == 'pull_request' && steps.files.outputs.workflow_any_modified == 'true') }}
     steps:
       - name: Checkout
@@ -71,6 +80,10 @@ jobs:
             workflow:
               - .github/workflows/mirror-images.yaml
               - .github/workflows/mirror-list.yaml
+              - .github/actions/cosign-key-sign/action.yaml
+              - mirror-verify.yaml
+              - scripts/ci/pinned_digests.py
+              - scripts/ci/upstream_verify.py
             k8s:
               - k8s/**/*.{yaml,yml}
               - "!k8s/**/policies/tests/**"
@@ -104,6 +117,7 @@ jobs:
           count="$(jq -s 'add // [] | length' tuples.json)"
           echo "${count} changed images"
           echo "count=${count}" >> "${GITHUB_OUTPUT}"
+          echo "old_refs=$(python3 scripts/ci/old-refs.py tuples.json)" >> "${GITHUB_OUTPUT}"
 
   check:
     needs: changes
@@ -130,6 +144,22 @@ jobs:
       - name: Check that every image is in the mirror lists
         run: python3 scripts/ci/check-mirror-lists.py images
 
+  # The check above is skipped when nothing relevant changed, and a skipped job cannot be a required status check on its own:
+  # this job passes when it was skipped and fails when it failed, so the ruleset can require it.
+  list-gate:
+    name: Images are in the mirror lists
+    needs: [changes, check]
+    if: ${{ always() && github.event.action != 'closed' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      CHANGES: ${{ needs.changes.result }}
+      CHECK: ${{ needs.check.result }}
+    steps:
+      - run: |
+          echo "changes: ${CHANGES}, check: ${CHECK}"
+          [[ "${CHANGES}" == success && ( "${CHECK}" == success || "${CHECK}" == skipped ) ]]
+
   mirror:
     needs: [changes, check]
     if: ${{ !cancelled() && needs.changes.outputs.sync == 'true' && needs.check.result == 'success' }}
@@ -143,5 +173,7 @@ jobs:
       title: Mirror upstream images
       dry-run: ${{ inputs.dry-run || false }}
       force: ${{ inputs.force || false }}
+      only: ${{ inputs.entry || '' }}
       scan: true
+      old-refs: ${{ needs.changes.outputs.old_refs }}
     secrets: inherit

@@ -9,8 +9,8 @@ PREVIOUS=/work/previous   # vex/pkg/oci as it was on main
 DOCS=vex/pkg/oci          # <image>/oci.openvex.json: one OpenVEX document per image, <image>/oci.images.json: its digests
 GITHUB_TOKEN=$(cat /github/token 2>/dev/null || true)
 
-# zot sync destinations (k8s/infra/registry-system/zot/zot.json) -> the registry named in the pod spec
-UPSTREAM='{"docker-hub-cache":"mirror.gcr.io","ghcr-cache":"ghcr.io","ghcr-private":"ghcr.io","gcr-cache":"gcr.io","quay-cache":"quay.io","k8s-cache":"registry.k8s.io","google-ar-cache":"us-docker.pkg.dev"}'
+# the registry host that starts a repository in zot -> the registry named in the pod spec
+UPSTREAM='{"docker.io":"docker.io","mirror.gcr.io":"mirror.gcr.io","ghcr.io":"ghcr.io","gcr.io":"gcr.io","quay.io":"quay.io","registry.k8s.io":"registry.k8s.io","us-docker.pkg.dev":"us-docker.pkg.dev"}'
 
 dt_get() { local path=$1; shift; curl -fsS "$@" -H "X-Api-Key: $API_KEY" "$DT_URL/$path"; }
 github() { curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "$@"; }

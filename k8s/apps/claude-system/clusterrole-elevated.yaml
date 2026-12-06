@@ -30,6 +30,15 @@ rules:
       - get
       - list
       - delete
+  # a completed Job does not run again: deleting it lets Flux or the CronJob recreate it
+  - apiGroups:
+      - batch
+    resources:
+      - jobs
+    verbs:
+      - get
+      - list
+      - delete
   # Trivy operator reports: deleting one makes the operator scan the workload again (and sbom-hook upload a fresh SBOM)
   - apiGroups:
       - aquasecurity.github.io

@@ -85,8 +85,8 @@ runs:
         trivy-config: ${{ inputs.db-source == 'zot' && '.github/trivy-zot-lan.yaml' || (runner.environment == 'self-hosted' && '.github/trivy-zot.yaml' || '') }}
       env:
         # empty values are ignored: with the cache, Trivy keeps its default repositories
-        TRIVY_DB_REPOSITORY: ${{ inputs.db-source == 'zot' && '192.168.1.240:5000/ghcr-cache/aquasecurity/trivy-db' || '' }}
-        TRIVY_JAVA_DB_REPOSITORY: ${{ inputs.db-source == 'zot' && '192.168.1.240:5000/ghcr-cache/aquasecurity/trivy-java-db' || '' }}
+        TRIVY_DB_REPOSITORY: ${{ inputs.db-source == 'zot' && '192.168.1.240:5000/ghcr.io/aquasecurity/trivy-db' || '' }}
+        TRIVY_JAVA_DB_REPOSITORY: ${{ inputs.db-source == 'zot' && '192.168.1.240:5000/ghcr.io/aquasecurity/trivy-java-db' || '' }}
         TRIVY_VEX: ${{ inputs.vex }}
         TRIVY_SHOW_SUPPRESSED: ${{ inputs.vex != '' }}
         TRIVY_IMAGE_SRC: ${{ runner.environment == 'self-hosted' && 'remote' || 'docker,containerd,podman,remote' }}

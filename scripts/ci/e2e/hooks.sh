@@ -9,7 +9,7 @@ export POD_IP
 export OVERLAY=kind-ci # read by up.sh, which sources this file
 # the node shares the network namespace of the runner pod, where Cilium reaches zot by its service name
 export KIND_EXPERIMENTAL_DOCKER_NETWORK=host
-export CILIUM_CHART_URL="oci://${ZOT}/quay-cache/cilium/charts/cilium"
+export CILIUM_CHART_URL="oci://${ZOT}/quay.io/cilium/charts/cilium"
 
 prepare_kind_config() {
   local image repo
@@ -17,7 +17,7 @@ prepare_kind_config() {
   image="$(yq '.nodes[0].image' scripts/kind/kind.yaml)"
   repo="${image#mirror.gcr.io/}"
   repo="${repo%%:*}"
-  skopeo copy "docker://${ZOT}/docker-hub-cache/${repo}@${image#*@}" "docker-daemon:${image%@*}"
+  skopeo copy "docker://${ZOT}/mirror.gcr.io/${repo}@${image#*@}" "docker-daemon:${image%@*}"
   # shellcheck disable=SC2016,SC2154 # the variable is for envsubst; work is up.sh's
   envsubst '${POD_IP}' <scripts/ci/e2e/kind-patch.yaml >"${work}/kind-patch.yaml"
   # shellcheck disable=SC2016 # yq syntax
@@ -78,11 +78,11 @@ resolve_zot_in_coredns() {
   kubectl -n kube-system rollout status deployment/coredns --timeout=2m
 }
 
-# registry:3.1.2 holds the manifests artifact (scripts/kind/up.sh). On the host network of the runner pod it listens on the pod's address,
+# The registry container holds the manifests artifact (scripts/kind/up.sh). On the host network of the runner pod it listens on the pod's address,
 # which the node reaches too. The image comes through zot, like the kind node image.
 registry_run_args() { echo "--network host"; }
 registry_addr() { echo "${POD_IP}"; }
 registry_image() {
-  skopeo copy "docker://${ZOT}/docker-hub-cache/library/registry:3.1.2" "docker-daemon:registry:3.1.2" >&2
-  echo "registry:3.1.2"
+  skopeo copy "docker://${ZOT}/mirror.gcr.io/library/registry:${REGISTRY_VERSION}" "docker-daemon:registry:${REGISTRY_VERSION}" >&2
+  echo "registry:${REGISTRY_VERSION}"
 }

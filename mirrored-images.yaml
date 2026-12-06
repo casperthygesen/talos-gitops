@@ -1,5 +1,5 @@
 ---
-# The images mirrored to zot (192.168.1.240:5000/<cache>/<path>, scripts/ci/mirror-dest.sh) by .github/workflows/mirror-images.yaml.
+# The images mirrored to zot (192.168.1.240:5000/<registry>/<path>) by .github/workflows/mirror-images.yaml.
 # Format: skopeo sync yaml, one tag per line.
 #
 # Tags only, no digests: the manifests in k8s/ pin every image as tag@digest and nodes pull by that digest. The sync copies with
@@ -21,6 +21,30 @@ ghcr.io:
     aquasecurity/trivy:
       # renovate: datasource=docker depName=ghcr.io/aquasecurity/trivy
       - "0.77.0"
+    casperthygesen/harper-pad-admin:
+      # renovate: datasource=docker depName=ghcr.io/casperthygesen/harper-pad-admin
+      - "v4.5.0"
+    casperthygesen/harper-pad-sync:
+      # renovate: datasource=docker depName=ghcr.io/casperthygesen/harper-pad-sync
+      - "v4.5.0"
+    casperthygesen/talos-gitops/claude-runner:
+      # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/claude-runner versioning=semver
+      - "2.1.336-20261204.226"
+    casperthygesen/talos-gitops/fileserver:
+      # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/fileserver versioning=semver
+      - "0.0.0-20261202.171"
+    casperthygesen/talos-gitops/github-actions-runner:
+      # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
+      - "2.338.2-20261204.180"
+    casperthygesen/talos-gitops/mosquitto-exporter:
+      # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter versioning=semver
+      - "0.0.0-20261205.101"
+    casperthygesen/talos-gitops/patched/polaris:
+      # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/patched/polaris versioning=docker
+      - "10.1.8-patched"
+    casperthygesen/talos-gitops/tools:
+      # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
+      - "2.0.0-20261205.157"
     cloudnative-pg/cloudnative-pg:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/cloudnative-pg
       - "1.30.2"
@@ -96,6 +120,9 @@ mirror.gcr.io:
     juicedata/mount:
       # renovate: datasource=docker depName=mirror.gcr.io/juicedata/mount
       - "ce-v1.4.2"
+    kindest/node:
+      # renovate: datasource=docker depName=mirror.gcr.io/kindest/node
+      - "v1.37.0"
     library/alpine:
       # renovate: datasource=docker depName=mirror.gcr.io/library/alpine
       - "3.25"
@@ -119,6 +146,12 @@ mirror.gcr.io:
     library/traefik:
       # renovate: datasource=docker depName=mirror.gcr.io/library/traefik
       - "v3.8.0"
+    library/registry:
+      # renovate: datasource=docker depName=mirror.gcr.io/library/registry
+      - "3.1.2"
+    moby/buildkit:
+      # renovate: datasource=docker depName=moby/buildkit
+      - "v0.35.1"
     nginxinc/nginx-unprivileged:
       # renovate: datasource=docker depName=mirror.gcr.io/nginxinc/nginx-unprivileged
       - "1.31.7-alpine"
@@ -133,7 +166,7 @@ mirror.gcr.io:
       - "1.76.0"
     redpandadata/connect:
       # renovate: datasource=docker depName=mirror.gcr.io/redpandadata/connect
-      - "4.120.0"
+      - "4.121.0"
     valkey/valkey:
       # renovate: datasource=docker depName=mirror.gcr.io/valkey/valkey
       - "9.2.1"

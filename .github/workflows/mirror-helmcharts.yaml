@@ -1,9 +1,9 @@
 name: Mirror Helm charts
 
-# Copies the charts in mirrored-helmcharts.yaml (the OCIRepositories in k8s/) to the zot of the LAN, under the cache names the nodes pull from
-# (scripts/ci/mirror-dest.sh), with the same digests, and signs each copy with the cosign key. A pull request copies too, so a Renovate bump
+# Copies the charts in mirrored-helmcharts.yaml (the OCIRepositories in k8s/) to the zot of the LAN, under the name of the source reference
+# (<zot>/<registry>/<path>), with the same digests, and signs each copy with the cosign key. A pull request copies too, so a Renovate bump
 # is in zot before it is merged. Every run first fails if
-# the chart of an OCIRepository is not in the list. mirror-images.yaml does the same for the images, cleanup-mirror.yaml removes old versions.
+# the chart of an OCIRepository is not in the list. mirror-images.yaml does the same for the images.
 on:
   workflow_dispatch:
     inputs:
@@ -15,7 +15,12 @@ on:
         description: Scan and read the sources, but write nothing to zot
         type: boolean
         default: false
+      entry:
+        description: Only this chart, written as in the list (registry/path:version, for example ghcr.io/coredns/charts/coredns:1.50.8); empty takes every entry. With force it copies that one again.
+        type: string
+        default: ""
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   push:
     branches:
       - main
@@ -27,13 +32,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  # a run of a single entry does not replace the pending run of another entry
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ inputs.entry }}
+  cancel-in-progress: ${{ github.event.action == 'closed' }}
 
 jobs:
   # check: the list and the OCIRepositories in k8s/ (a change there only counts when a changed file holds an OCIRepository);
   # sync: a pull request copies when the list or the workflow change (nothing, if every entry is in zot); main copies only when the list changes. A schedule or manual run does both.
   changes:
+    if: github.event.action != 'closed'
     runs-on: arc-mirror
     timeout-minutes: 5
     outputs:
@@ -64,6 +71,10 @@ jobs:
             workflow:
               - .github/workflows/mirror-helmcharts.yaml
               - .github/workflows/mirror-list.yaml
+              - .github/actions/cosign-key-sign/action.yaml
+              - mirror-verify.yaml
+              - scripts/ci/pinned_digests.py
+              - scripts/ci/upstream_verify.py
             k8s:
               - k8s/**/*.{yaml,yml}
               - "!k8s/**/policies/tests/**"
@@ -108,6 +119,22 @@ jobs:
       - name: Check that every chart is in mirrored-helmcharts.yaml
         run: python3 scripts/ci/check-mirror-lists.py charts "${RUNNER_TEMP}/k8s"
 
+  # The check above is skipped when nothing relevant changed, and a skipped job cannot be a required status check on its own:
+  # this job passes when it was skipped and fails when it failed, so the ruleset can require it.
+  list-gate:
+    name: Charts are in the mirror list
+    needs: [changes, check]
+    if: ${{ always() && github.event.action != 'closed' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      CHANGES: ${{ needs.changes.result }}
+      CHECK: ${{ needs.check.result }}
+    steps:
+      - run: |
+          echo "changes: ${CHANGES}, check: ${CHECK}"
+          [[ "${CHANGES}" == success && ( "${CHECK}" == success || "${CHECK}" == skipped ) ]]
+
   mirror:
     needs: [changes, check]
     if: ${{ !cancelled() && needs.changes.outputs.sync == 'true' && needs.check.result == 'success' }}
@@ -121,5 +148,6 @@ jobs:
       title: Mirror Helm charts
       dry-run: ${{ inputs.dry-run || false }}
       force: ${{ inputs.force || false }}
+      only: ${{ inputs.entry || '' }}
       scan: false
     secrets: inherit

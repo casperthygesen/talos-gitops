@@ -3,19 +3,21 @@ name: Lint Redpanda Connect
 on:
   workflow_dispatch:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
 
 concurrency:
   group: lint-redpanda-connect-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 env:
-  CONNECT_VERSION: "4.120.0" # renovate: datasource=docker depName=docker.io/redpandadata/connect versioning=docker
+  CONNECT_VERSION: "4.121.0" # renovate: datasource=docker depName=mirror.gcr.io/redpandadata/connect versioning=docker
 
 permissions:
   contents: read
 
 jobs:
   changes:
+    if: github.event.action != 'closed'
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-slim' }}
     timeout-minutes: 3
     outputs:

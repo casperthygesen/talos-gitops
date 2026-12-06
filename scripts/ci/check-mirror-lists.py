@@ -17,8 +17,6 @@ from pathlib import Path
 import extract_images as extract
 import yaml
 
-OWN = "ghcr.io/casperthygesen/"
-
 
 def manifest_images() -> set[str]:
     refs: set[str] = set()
@@ -65,16 +63,6 @@ def mirrored(files: list[str]) -> set[str]:
     }
 
 
-def key(ref: str) -> str:
-    """The form used in mirrored-images.yaml: the tag, or the digest when there is no tag."""
-    name, _, digest = ref.partition("@")
-    first, slash, _ = name.partition("/")
-    if not (slash and ("." in first or ":" in first or first == "localhost")):  # no registry: Docker Hub
-        name = "docker.io/" + (name if "/" in name else "library/" + name)
-    has_tag = ":" in name.rpartition("/")[2]
-    return name if has_tag else f"{name}@{digest}"
-
-
 def summary(title: str, name: str, needed: int, missing: list[str]) -> None:
     """The step summary of the workflow run (GITHUB_STEP_SUMMARY), when there is one."""
     path = os.environ.get("GITHUB_STEP_SUMMARY")
@@ -99,7 +87,7 @@ def main() -> int:
     root = sys.argv[2] if len(sys.argv) == 3 else "k8s"
     title, files, collect = modes[sys.argv[1]]
     name = " and ".join(files)
-    wanted = {key(r) for r in collect() if not r.startswith(OWN)}
+    wanted = {extract.mirror_key(r) for r in collect()}
     missing = sorted(wanted - mirrored(files))
     for ref in missing:
         print(f"::error::not in {name}: {ref}")

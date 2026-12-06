@@ -8,6 +8,8 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 # shellcheck source=scripts/kind/lib.sh
 . scripts/kind/lib.sh
+# shellcheck source=scripts/kind/versions.env
+. scripts/kind/versions.env
 
 OVERLAY="${OVERLAY:-kind}"
 KIND_VARS=() # KEY=value entries of the kind-vars ConfigMap, the values that only exist at run time
@@ -27,9 +29,9 @@ api_host() { container inspect -f '{{(index .NetworkSettings.Networks "kind").IP
 
 before_flux() { :; }
 
-# The registry that holds the manifests artifact: a registry:3.1.2 container next to the node. The host pushes to localhost:5000; the
+# The registry that holds the manifests artifact: a registry container next to the node (REGISTRY_VERSION in versions.env). The host pushes to localhost:5000; the
 # cluster pulls from registry_addr (an address of a private range, which Flux reads over plain HTTP).
-registry_image() { echo "${REGISTRY_IMAGE:-mirror.gcr.io/library/registry:3.1.2}"; }
+registry_image() { echo "${REGISTRY_IMAGE:-mirror.gcr.io/library/registry:${REGISTRY_VERSION}}"; }
 registry_run_args() { echo "--network kind -p 5000:5000"; }
 registry_addr() { container inspect -f '{{(index .NetworkSettings.Networks "kind").IPAddress}}' kind-registry; }
 
@@ -49,7 +51,7 @@ create_cluster "${work}/kind.yaml"
 after_create
 kubectl get nodes
 
-echo "::: manifests artifact (registry:3.1.2)"
+echo "::: manifests artifact (registry:${REGISTRY_VERSION})"
 container rm -f kind-registry >/dev/null 2>&1 || true
 # shellcheck disable=SC2046 # the arguments are words
 container run -d --name kind-registry $(registry_run_args) "$(registry_image)" >/dev/null

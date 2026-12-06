@@ -32,7 +32,8 @@ spec:
     - toEntities:
         - kube-apiserver
 ---
-# The LAN reaches zot through zot-lb 192.168.1.240, which counts as world.
+# The LAN reaches zot through zot-lb 192.168.1.240, which counts as world. zot has no egress to the internet: it only serves what
+# the mirror workflows copied into it (docs/registry-mirrors.md).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -62,6 +63,16 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: flux-system
             k8s:app: source-controller
+        - matchLabels:
+            k8s:app.kubernetes.io/name: zot-ui-proxy
+        - matchLabels:
+            # the cockpit reads the search API
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-cockpit
+        - matchLabels:
+            # the Registry page reads the search API
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-registry
       toPorts:
         - ports:
             - port: "5000"
@@ -78,29 +89,6 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
-    # upstreams of the zot.json sync plus their blob redirect hosts: a new upstream needs its hosts here
-    - toFQDNs:
-        - matchName: docker.io
-        - matchName: registry-1.docker.io
-        - matchName: auth.docker.io
-        - matchName: production.cloudfront.docker.com
-        - matchName: production.cloudflare.docker.com
-        - matchName: mirror.gcr.io
-        - matchName: ghcr.io
-        - matchName: pkg-containers.githubusercontent.com
-        - matchName: gcr.io
-        - matchName: quay.io
-        - matchPattern: "cdn*.quay.io"
-        # cdn02.quay.io is served by CloudFront
-        - matchPattern: "*.cloudfront.net"
-        - matchName: registry.k8s.io
-        - matchName: cdn.registry.k8s.io
-        - matchPattern: "*.pkg.dev"
-        - matchPattern: "prod-registry-k8s-io-*.s3.dualstack.*.amazonaws.com"
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: trivy-system
@@ -251,3 +239,30 @@ spec:
     - toEndpoints:
         - matchLabels:
             k8s:app.kubernetes.io/name: spegel
+---
+# The Omni service exposer runs on the host network.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: zot-ui-proxy
+  namespace: registry-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: zot-ui-proxy
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/name: zot
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP

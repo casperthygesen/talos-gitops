@@ -5,6 +5,7 @@ name: Flux artifact verification
 on:
   workflow_dispatch:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     paths:
       - cosign.pub
       - k8s/clusters/homelab/flux-instance.yaml
@@ -24,6 +25,7 @@ env:
 
 jobs:
   verify:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

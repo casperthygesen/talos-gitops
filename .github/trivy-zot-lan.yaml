@@ -4,14 +4,14 @@
 registry:
   mirrors:
     mirror.gcr.io:
-      - 192.168.1.240:5000/docker-hub-cache
+      - 192.168.1.240:5000/mirror.gcr.io
     index.docker.io:
-      - 192.168.1.240:5000/docker-hub-cache
+      - 192.168.1.240:5000/docker.io
     ghcr.io:
-      - 192.168.1.240:5000/ghcr-cache
+      - 192.168.1.240:5000/ghcr.io
     quay.io:
-      - 192.168.1.240:5000/quay-cache
+      - 192.168.1.240:5000/quay.io
     gcr.io:
-      - 192.168.1.240:5000/gcr-cache
+      - 192.168.1.240:5000/gcr.io
     registry.k8s.io:
-      - 192.168.1.240:5000/k8s-cache
+      - 192.168.1.240:5000/registry.k8s.io

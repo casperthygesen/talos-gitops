@@ -401,6 +401,45 @@ processor_resources:
                   "points": r.values.map_each(v -> [v.index(0), v.index(1).number().catch(null)])
                 })
 
+            # The rack's mains plug (shelly-mqtt "plug-1"). Same 3h lookback as the ambient sensors; energy is the increase over the window in kWh.
+            power_stats:
+              request_map: |
+                let range = "[" + @hardware_window + "]"
+                let sel = "{sensor=\"plug-1\"}"
+                let stats = [
+                  {"stat": "current", "expr": "max(last_over_time(shelly_power_watts" + $sel + "[3h]))"},
+                  {"stat": "avg", "expr": "avg(avg_over_time(shelly_power_watts" + $sel + $range + "))"},
+                  {"stat": "peak", "expr": "max(max_over_time(shelly_power_watts" + $sel + $range + "))"},
+                  {"stat": "energy_kwh", "expr": "sum(increase(shelly_energy_watt_hours_total" + $sel + $range + ")) / 1000"},
+                  {"stat": "voltage", "expr": "max(last_over_time(shelly_voltage_volts" + $sel + "[3h]))"}
+                ].map_each(s -> "label_replace(" + s.expr + ", \"stat\", \"" + s.stat + "\", \"\", \"\")")
+                meta path = "/api/v1/query?query=" + $stats.join(" or ").escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.power_stats = this.data.result.map_each(r -> {
+                  "stat": r.metric.stat,
+                  "value": r.value.index(1).number().catch(null)
+                })
+
+            power_trend:
+              request_map: |
+                let end = this.generated_at
+                let window = @hardware_window
+                let duration = if $window == "7d" { 604800 } else if $window == "1h" { 3600 } else { 86400 }
+                let step = if $window == "7d" { 7200 } else if $window == "1h" { 60 } else { 900 }
+                let query = "label_replace(max(last_over_time(shelly_power_watts{sensor=\"plug-1\"}[3h])), \"place\", \"power\", \"\", \"\")"
+                meta path = "/api/v1/query_range?query=" + $query.escape_url_query() + "&start=" + ($end - $duration).string() + "&end=" + $end.string() + "&step=" + $step.string()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.power_trend = this.data.result.map_each(r -> {
+                  "key": r.metric.place,
+                  "points": r.values.map_each(v -> [v.index(0), v.index(1).number().catch(null)])
+                })
+
             compute_trend:
               request_map: |
                 let end = this.generated_at
@@ -482,6 +521,54 @@ processor_resources:
                     root.warning = $failing.filter(x -> x.severity == "warning").length()
                     root.top = $failing.filter(x -> x.severity == "danger" || x.severity == "warning").sort_by(x -> (if x.severity == "danger" { "0" } else { "1" }) + x.workload + x.check).slice(0, 5)
               result_map: 'root.polaris = this'
+
+            # zot's own search API: the repository count and the total size are not in its Prometheus metrics (S3 storage)
+            zot:
+              request_map: 'root.query = "{ GlobalSearch(query: \"\", requestedPage: {limit: 1000, offset: 0}) { Page { TotalCount } Repos { Name Size } } }"'
+              processors:
+                - http:
+                    url: https://zot.registry-system.svc:5000/v2/_zot/ext/search
+                    verb: POST
+                    headers:
+                      Content-Type: application/json
+                    timeout: 15s
+                    tls:
+                      enabled: true
+                      # the certificate names zot.registry-system.svc and there is no CA bundle here; the hop stays inside the cluster
+                      skip_cert_verify: true
+                - mapping: |
+                    # the registry of a repository is the first segment of its name, as on the Registry page
+                    map registry { root = if this.contains("/") { this.split("/").index(0) } else { "(top level)" } }
+                    let repos = this.data.GlobalSearch.Repos
+                    root.images = this.data.GlobalSearch.Page.TotalCount
+                    root.size_bytes = $repos.map_each(r -> r.Size.number().catch(0)).sum()
+                    root.registries = $repos.map_each(r -> r.Name.apply("registry")).unique().map_each(n -> {"name": n, "images": $repos.filter(r -> r.Name.apply("registry") == n).length(), "size": $repos.filter(r -> r.Name.apply("registry") == n).map_each(r -> r.Size.number().catch(0)).sum()})
+              result_map: 'root.zot = this'
+
+            zot_errors:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "sum(increase(zot_http_requests_total{code=~\"5..\"}[1h]))".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: 'root.zot_errors = this.data.result.index(0).value.index(1).number().round().catch(0)'
+
+            zot_pulled:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "count(sum by (repo) (increase(zot_repo_downloads_total[24h])) > 0)".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: 'root.zot_pulled = this.data.result.index(0).value.index(1).number().round().catch(0)'
+
+            # a hit is a pull a node served to another node (spegel_mirror_requests_total)
+            spegel_hits:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "sum(increase(spegel_mirror_requests_total{cache=\"hit\"}[7d]))".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: 'root.spegel_hits = this.data.result.index(0).value.index(1).number().round().catch(0)'
 
             # trivy-operator exposes one series per container, so images shared by several containers (and pods) are counted once by digest
             trivy_severity:
