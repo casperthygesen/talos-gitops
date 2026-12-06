@@ -44,6 +44,13 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
+    # the Update VMs page of the cluster (claude-system/vm-upgrade, MetalLB address), plain HTTP
+    - toCIDR:
+        - 192.168.1.244/32
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
     # NTP of chronyd (Fedora's pool)
     - toFQDNs:
         - matchPattern: "*.pool.ntp.org"

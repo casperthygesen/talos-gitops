@@ -110,7 +110,7 @@
 <script>
 (function () {
   var STALE_AFTER = 150;   // seconds without a poll before a VM counts as not responding (the timers run every 60 s)
-  var LABELS = { 'claude-vm': 'Claude VM', 'homeserver': 'Home server' };
+  var LABELS = { 'claude-vm': 'Claude VM', 'homeserver': 'Home server', 'bootc-mirror-runner': 'Mirror runner (bootc)' };
   var cards = {};          // vm name -> { el, pending, online, confirming }
 
   function ago(t, now) {

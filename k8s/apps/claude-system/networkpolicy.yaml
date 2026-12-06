@@ -420,6 +420,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: homeserver-vm
             k8s:kubevirt.io/vm: homeserver-vm
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: arc-runners-system
+            k8s:kubevirt.io/vm: bootc-mirror-runner-vm
       toPorts:
         - ports:
             - port: "8081"
@@ -460,6 +463,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: homeserver-vm
             k8s:kubevirt.io/vm: homeserver-vm
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: arc-runners-system
+            k8s:kubevirt.io/vm: bootc-mirror-runner-vm
     - toEntities:
         - host
         - remote-node

@@ -53,6 +53,11 @@ spec:
                 secretKeyRef:
                   name: vm-upgrade-tokens
                   key: homeserver
+            - name: VM_TOKEN_BOOTC_MIRROR_RUNNER
+              valueFrom:
+                secretKeyRef:
+                  name: vm-upgrade-tokens
+                  key: bootc-mirror-runner
           readinessProbe:
             httpGet:
               path: /ready
