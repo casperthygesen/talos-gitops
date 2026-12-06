@@ -7,8 +7,7 @@ different node than `talos-runner-vm` (pod anti-affinity).
 
 ## Bring-up
 
-1. The GitHub App values are the Secret `github-auth-bootc-files` of the bootc scale set (`k8s/apps/arc-runner/bootc-files-auth.enc.yaml`, the App of
-   `arc-files-bootc`; the other scale sets authenticate with a token, which the host cannot use). The VM is in the same namespace, so it attaches the Secret
+1. The GitHub App values are the Secret `github-app-auth` (`k8s/apps/arc-runner/github-app-auth.enc.yaml`), the GitHub App that every ARC scale set uses. The VM is in the same namespace, so it attaches the Secret
    as a read-only disk (a `secret` volume with a serial) and cloud-init reads `github_app_id`, `github_app_installation_id` and `github_app_private_key`
    from it; nothing is copied or removed afterwards. The App has to be installed on `casperthygesen/talos-gitops` with repository administration
    (runners of a repository scope), and the Secret's installation id has to be the one of that installation: it can differ from the one for
@@ -24,6 +23,10 @@ different node than `talos-runner-vm` (pod anti-affinity).
   user data is limited to 2048 bytes), cloud-init copies it to `/etc/github-runner/zot-ca.crt` and a drop-in mounts it into the runner container, where `RUNNER_UPDATE_CA_CERTS=1` adds it to the trust store for skopeo and the Go tools. zot has no authentication.
 - **Tools.** The host runs GitHub's stock runner image, which has no skopeo, jq or PyYAML. The mirror jobs install what is missing
   (`.github/actions/mirror-tools`, and a step in the two jobs that only copy); on the Talos VM runner the image has them and the step does nothing.
+- **Update VMs button:** the cloud-init command copies the poller of `vm-upgrade-poll/` (a ConfigMap attached as a disk) into the guest and enables
+  `vm-upgrade-poll.timer`. Every minute it reports the booted and staged deployment to the page (`claude-system/vm-upgrade`, 192.168.1.244, plain HTTP) and
+  claims; a click starts the image's `github-runner-update.service`, which waits for the running jobs, stages the update and reboots. The token
+  (`bootc-mirror-runner-vm-upgrade-token`) is a virtiofs share, so rotating it needs no restart. The image also updates itself nightly at 03:00.
 - **Egress** is the name allowlist of `networkpolicy.yaml`, enforced by the host's Cilium (DNS from the LAN router through Cilium's DNS proxy, as in
   `talos-runner-vm/`). It lists the registries, GitHub, the tool hosts of the mirror workflows, the Ubuntu package hosts and NTP.
 

@@ -58,6 +58,10 @@ spec:
             # use zot as cache when pulling images and charts
             k8s:io.kubernetes.pod.namespace: arc-runners-system
         - matchLabels:
+            # the DNS and trust test VM (k8s/virtualmachines/dns-spike/, when enabled)
+            k8s:io.kubernetes.pod.namespace: dns-spike
+            k8s:kubevirt.io/vm: dns-spike
+        - matchLabels:
             # uses zot as cache for scanning image
             k8s:io.kubernetes.pod.namespace: trivy-system
         - matchLabels:

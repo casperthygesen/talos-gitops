@@ -5,6 +5,7 @@ resources:
   - flux-instance.yaml
   - gitops-infra-bootstrap.yaml
   - gitops-infra-controllers.yaml
+  - gitops-infra-cert-issuers.yaml
   - gitops-infra-cilium.yaml
   - gitops-infra-openebs-system.yaml
   - gitops-infra-flux-system.yaml

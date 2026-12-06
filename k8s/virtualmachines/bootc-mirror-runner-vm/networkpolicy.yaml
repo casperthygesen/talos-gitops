@@ -37,16 +37,27 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
-    # zot, the registry mirror of the Talos nodes (its certificate names this address)
-    - toCIDR:
-        - 192.168.1.240/32
+    # zot, the registry mirror of the Talos nodes: the guest dials zot-lb 192.168.1.240, which Cilium translates to a zot pod
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: registry-system
+            k8s:app.kubernetes.io/name: zot
       toPorts:
         - ports:
             - port: "5000"
               protocol: TCP
+    # the Update VMs page (claude-system/vm-upgrade): the guest dials claude-vm-upgrade-lb, which Cilium translates to the pod
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-vm-upgrade
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
     # NTP of chronyd (Fedora's pool)
     - toFQDNs:
-        - matchPattern: "*.pool.ntp.org"
+        - matchPattern: "**.pool.ntp.org"
       toPorts:
         - ports:
             - port: "123"
@@ -79,6 +90,7 @@ spec:
         # the stock runner image has no skopeo, jq or PyYAML: the mirror jobs install them (.github/actions/mirror-tools)
         - matchName: archive.ubuntu.com
         - matchName: security.ubuntu.com
+        - matchName: ppa.launchpadcontent.net
         # tool downloads of mise (the Install steps of the mirror workflows) and the signature checks of its aqua backend
         - matchName: mise.jdx.dev
         - matchName: mise-versions.jdx.dev
@@ -91,6 +103,15 @@ spec:
       toPorts:
         - ports:
             - port: "443"
+              protocol: TCP
+    # apt fetches the package lists and packages over plain HTTP (signed by the archive keys)
+    - toFQDNs:
+        - matchName: archive.ubuntu.com
+        - matchName: security.ubuntu.com
+        - matchName: ppa.launchpadcontent.net
+      toPorts:
+        - ports:
+            - port: "80"
               protocol: TCP
 ---
 # CDI importer pod (pulls the containerDisk from ghcr.io; the CDI controller reads its progress)

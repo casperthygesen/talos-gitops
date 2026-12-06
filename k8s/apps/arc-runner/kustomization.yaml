@@ -13,6 +13,5 @@ resources:
   - helm-repository.yaml
   - namespace.yaml
   - networkpolicy.yaml
-  - secret.enc.yaml
-  - bootc-files-auth.enc.yaml
+  - github-app-auth.enc.yaml
   - certificate.yaml

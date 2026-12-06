@@ -51,7 +51,7 @@ The cluster runs the ARC controller and the scale set `arc-mirror-a` (everything
    flux install --components=source-controller,kustomize-controller,helm-controller --kubeconfig homelab-runner-a-kubeconfig.yaml
    kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml -n flux-system get pods   # three controllers Running
    ```
-3. The age key of the cluster, which decrypts `github-auth`:
+3. The age key of the cluster, which decrypts `github-app-auth`:
    ```sh
    kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml -n flux-system create secret generic sops-age --from-file=age.agekey=mirror-runner-a.agekey
    ```

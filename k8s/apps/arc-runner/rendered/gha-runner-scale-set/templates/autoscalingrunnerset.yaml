@@ -16,13 +16,13 @@ metadata:
     actions.github.com/scale-set-name: arc-ubuntu-podman
     actions.github.com/scale-set-namespace: arc-runners-system
   annotations:
-    actions.github.com/values-hash: 3728b195e97dd8e6e64092a585090fb76d884cdd5214230c76a97d398c0c1e6
+    actions.github.com/values-hash: 0ee26b86068a72a93ce636fb15e58977ac12ee75f282141179a12ccbf564295
     actions.github.com/cleanup-manager-role-binding: arc-ubuntu-podman-gha-rs-manager
     actions.github.com/cleanup-manager-role-name: arc-ubuntu-podman-gha-rs-manager
     actions.github.com/cleanup-no-permission-service-account-name: arc-ubuntu-podman-gha-rs-no-permission
 spec:
   githubConfigUrl: https://github.com/casperthygesen/homeserver-bootc
-  githubConfigSecret: github-auth
+  githubConfigSecret: github-app-auth
   runnerScaleSetName: arc-ubuntu-podman
   runnerScaleSetLabels:
     - arc-ubuntu
@@ -80,8 +80,6 @@ spec:
       annotations:
         trust.portableinfo.cloud/public: "true"
     spec:
-      imagePullSecrets:
-        - name: github-auth
       securityContext:
         seccompProfile:
           type: RuntimeDefault

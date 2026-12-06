@@ -68,13 +68,13 @@ patches:
         patches:
           - target:
               kind: Secret
-              name: github-auth
+              name: github-app-auth
             patch: |
               $patch: delete
               apiVersion: v1
               kind: Secret
               metadata:
-                name: github-auth
+                name: github-app-auth
           - target:
               kind: Secret
               name: flux-webhook-token
@@ -150,7 +150,8 @@ patches:
               value: true
 
   # No Kyverno and no apps: the apps tier is checked by a server-side dry-run (scripts/kind/verify.sh), these wait for CRDs
-  # that no suspended release creates.
+  # that no suspended release creates. gitops-virtualmachines needs the KubeVirt
+  # CRDs and depends on the suspended app-arc-runner, which is never Ready.
   - target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
@@ -165,7 +166,7 @@ patches:
   - target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
-      name: ^(app-controllers|renovate|gitops-infra-image-policies|gitops-infra-kyverno-policies)$
+      name: ^(app-controllers|renovate|gitops-infra-image-policies|gitops-infra-kyverno-policies|gitops-virtualmachines)$
     patch: |-
       apiVersion: kustomize.toolkit.fluxcd.io/v1
       kind: Kustomization
@@ -246,7 +247,7 @@ patches:
                 # no allow policies in a fresh cluster
                 policyEnforcementMode: default
                 policyAuditMode: true
-                # the ServiceMonitor CRDs and cert-manager's issuers arrive after Cilium (gitops-infra-post)
+                # the ServiceMonitor CRDs arrive after Cilium (gitops-infra-post)
                 prometheus:
                   serviceMonitor:
                     enabled: false
@@ -259,14 +260,6 @@ patches:
                   metrics:
                     serviceMonitor:
                       enabled: false
-                  tls:
-                    auto:
-                      method: helm
-                clustermesh:
-                  apiserver:
-                    tls:
-                      auto:
-                        method: helm
   - target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
@@ -290,3 +283,44 @@ patches:
                 service:
                   # the 10th address of the service subnet in scripts/kind/kind.yaml
                   clusterIP: 10.201.0.10
+
+  # The foundation comes up first: CoreDNS needs only bootstrap, Cilium also the controllers and the issuers (cert-manager signs its
+  # TLS certificates). Both report Ready only when their HelmRelease is. Everything else in the infra tier starts after them. The
+  # kubevirt patch above replaces its dependsOn, so this one comes last.
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: ^gitops-infra-(cilium|coredns)$
+    patch: |-
+      apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: not-used
+      spec:
+        wait: true
+        timeout: 5m
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: ^gitops-infra-coredns$
+    patch: |-
+      apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: not-used
+      spec:
+        dependsOn:
+          - name: gitops-infra-bootstrap
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      labelSelector: gitops.homelab/tier=infra,!kind.homelab/helm
+    patch: |-
+      - op: add
+        path: /spec/dependsOn/-
+        value:
+          name: gitops-infra-cilium
+      - op: add
+        path: /spec/dependsOn/-
+        value:
+          name: gitops-infra-coredns

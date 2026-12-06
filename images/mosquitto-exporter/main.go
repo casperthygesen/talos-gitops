@@ -246,7 +246,8 @@ func main() {
 	}
 	c := &collector{values: map[string]float64{}, readings: map[readingKey]reading{}, ttl: ttl}
 
-	opts := mqtt.NewClientOptions().AddBroker(endpoint).SetCleanSession(true).SetAutoReconnect(true)
+	opts := mqtt.NewClientOptions().AddBroker(endpoint).SetCleanSession(true).SetAutoReconnect(true).
+		SetMaxReconnectInterval(10 * time.Second) // /healthz gates the broker's readiness
 	if cert, key := os.Getenv("MQTT_CERT"), os.Getenv("MQTT_KEY"); cert != "" && key != "" {
 		pair, err := tls.LoadX509KeyPair(cert, key)
 		if err != nil {
@@ -298,5 +299,11 @@ func main() {
 		return 0
 	}))
 	http.Handle("/metrics", promhttp.HandlerFor(reg, promhttp.HandlerOpts{}))
+	// Probes the broker through this session: a kubelet TCP probe on the mTLS listener logs an OpenSSL error each time.
+	http.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) {
+		if !cl.IsConnectionOpen() {
+			http.Error(w, "not connected to the broker", http.StatusServiceUnavailable)
+		}
+	})
 	log.Fatal(http.ListenAndServe(bind, nil))
 }

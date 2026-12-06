@@ -1,0 +1,38 @@
+#!/usr/bin/bash
+# Run by vm-upgrade-poll.timer every minute (as root). Talks to the "Update VMs" page of the cluster (claude-system/vm-upgrade) as
+# bootc-mirror-runner: report the booted and staged deployment, then claim; an answer {"upgrade": true} starts the update unit of the image,
+# which waits for the running jobs, stages the update and reboots. Nothing from the answer is run or used as an argument.
+set -euo pipefail
+
+url="http://192.168.1.244/api/v1/vms/bootc-mirror-runner"
+token_file=/run/vmupgrade/token
+stamp="$STATE_DIRECTORY/last"
+min_interval=300
+
+# the token goes in on stdin, not the arguments
+poll_curl() {
+    { [ -r "$token_file" ] && printf 'header = "X-Upgrade-Token: %s"\n' "$(tr -d '[:space:]' <"$token_file")" || true; } | curl --config - "$@"
+}
+
+status="$(bootc status --json 2>/dev/null | jq -c '
+    {booted_version: (.status.booted.image.version // ""),
+     booted_digest: ((.status.booted.image.imageDigest // "") | ltrimstr("sha256:") | .[0:12]),
+     staged_version: (.status.staged.image.version // "")}' 2>/dev/null || true)"
+if ! poll_curl --fail --silent --show-error --max-time 10 --request POST --header 'Content-Type: application/json' \
+    --data "${status:-{\}}" "$url/report" >/dev/null; then
+    echo "update page unreachable at $url"
+    exit 0
+fi
+
+# no claim within five minutes of the last one: shorter than the 10 minutes a click lives on the page, so a click made inside the window is still there at the next
+# poll. The update unit is a no-op while it is already running, and a click is one use, so a stuck button cannot reboot-loop the host
+if [ -e "$stamp" ] && [ $(($(date +%s) - $(stat -c %Y "$stamp"))) -lt "$min_interval" ]; then
+    exit 0
+fi
+
+answer="$(poll_curl --fail --silent --show-error --max-time 10 --request POST "$url/claim")"
+if [ "$(jq -r '.upgrade // false' <<<"$answer")" = "true" ]; then
+    touch "$stamp"
+    echo "upgrade requested by the button"
+    systemctl start --no-block github-runner-update.service
+fi

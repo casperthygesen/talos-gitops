@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/quay.io/kubevirt/cdi-controller",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-05T16:48:46Z",
-  "version": 5,
+  "timestamp": "2026-12-06T20:49:03Z",
+  "version": 6,
   "statements": [
     {
       "vulnerability": {
@@ -13,14 +13,6 @@
       "products": [
         {
           "@id": "pkg:oci/cdi-controller?repository_url=quay.io%2Fkubevirt%2Fcdi-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/cdi-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fkubevirt%2Fcdi-controller",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib"

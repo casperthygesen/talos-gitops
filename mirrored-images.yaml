@@ -38,7 +38,7 @@ ghcr.io:
       - "2.338.2-20261204.180"
     casperthygesen/talos-gitops/mosquitto-exporter:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter versioning=semver
-      - "0.0.0-20261205.110"
+      - "0.0.0-20261206.113"
     casperthygesen/talos-gitops/patched/polaris:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/patched/polaris versioning=docker
       - "10.1.8-patched"
@@ -217,6 +217,9 @@ quay.io:
     jetstack/trust-pkg-debian-trixie:
       # renovate: datasource=docker depName=quay.io/jetstack/trust-pkg-debian-trixie
       - "20250419-deb13u1.1"
+    kubevirt/cdi-cloner:
+      # renovate: datasource=docker depName=quay.io/kubevirt/cdi-cloner
+      - "v1.67.0"
     kubevirt/cdi-apiserver:
       # renovate: datasource=docker depName=quay.io/kubevirt/cdi-apiserver
       - "v1.67.0"

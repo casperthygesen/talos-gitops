@@ -1,6 +1,6 @@
 # The second mirror runner (issue #1868): a github-runner-bootc host (ephemeral runners, one container per job) that carries the label
 # arc-mirror like the Talos VM runner. The disk is the containerDisk of github-runner-bootc (CDI imports it once; the guest then
-# updates itself with `bootc upgrade`); cloud-init seeds the GitHub App from the Secret github-auth-bootc-files, attached as a disk.
+# updates itself with `bootc upgrade`); cloud-init seeds the GitHub App from the Secret github-app-auth, attached as a disk.
 ---
 apiVersion: kubevirt.io/v1
 kind: VirtualMachine
@@ -57,6 +57,14 @@ spec:
               serial: ZOTCABUNDLE00001
               disk:
                 bus: virtio
+            - name: upgrade-poll
+              serial: UPGRADEPOLL00001
+              disk:
+                bus: virtio
+          # poll token of the Update VMs page, updated live (virtiofs), so rotating it needs no restart
+          filesystems:
+            - name: upgrade-token
+              virtiofs: {}
           interfaces:
             - name: default
               masquerade: {}
@@ -77,12 +85,19 @@ spec:
         # the files github_app_id, github_app_installation_id and github_app_private_key of the bootc scale set's App, read-only
         - name: app-secret
           secret:
-            secretName: github-auth-bootc-files
+            secretName: github-app-auth
         # the CA of zot's certificate (trust-manager bundle, file ca-bundle.crt): copied to /etc/github-runner/zot-ca.crt and mounted into the runner
         # container for skopeo. It is a disk because the user data of cloudInitNoCloud is limited to 2048 bytes.
         - name: zot-ca
           configMap:
             name: portableinfo-internal-ca-bundle
+        # the poller of the Update VMs page (a ConfigMap of this directory): copied into the guest by cloud-init
+        - name: upgrade-poll
+          configMap:
+            name: bootc-mirror-runner-vm-upgrade-poll
+        - name: upgrade-token
+          secret:
+            secretName: bootc-mirror-runner-vm-upgrade-token
         - name: cloudinitdisk
           cloudInitNoCloud:
             userData: |
@@ -93,7 +108,7 @@ spec:
                     [Container]
                     Volume=/etc/github-runner/zot-ca.crt:/usr/local/share/ca-certificates/zot-ca.crt:ro
               runcmd:
-                - ["sh", "-ec", "m() { mkdir -p /run/$1; mount -o ro /dev/$(lsblk --nodeps -no name,serial | grep $2 | cut -f1 -d' ') /run/$1; }; m app-secret GITHUBAPPSECRET001; m zot-ca ZOTCABUNDLE00001; mkdir -p /etc/github-runner; cp /run/zot-ca/ca-bundle.crt /etc/github-runner/zot-ca.crt; github-runner-seed-app --scope repo:casperthygesen/talos-gitops --app-id $(cat /run/app-secret/github_app_id) --installation-id $(cat /run/app-secret/github_app_installation_id) --instances 1 --labels self-hosted,Linux,X64,bootc,arc-mirror /run/app-secret/github_app_private_key; umount /run/app-secret /run/zot-ca"]
+                - ["sh", "-ec", "m() { mkdir -p /run/$1; mount -o ro /dev/$(lsblk --nodeps -no name,serial | grep $2 | cut -f1 -d' ') /run/$1; }; m app-secret GITHUBAPPSECRET001; m zot-ca ZOTCABUNDLE00001; mkdir -p /etc/github-runner; cp /run/zot-ca/ca-bundle.crt /etc/github-runner/zot-ca.crt; github-runner-seed-app --scope repo:casperthygesen/talos-gitops --app-id $(cat /run/app-secret/github_app_id) --installation-id $(cat /run/app-secret/github_app_installation_id) --instances 1 --labels self-hosted,Linux,X64,bootc,arc-mirror /run/app-secret/github_app_private_key; umount /run/app-secret /run/zot-ca; { m upgrade-poll UPGRADEPOLL00001; mkdir -p /etc/vm-upgrade-poll; cp /run/upgrade-poll/poll /etc/vm-upgrade-poll/poll; cp /run/upgrade-poll/vm-upgrade-poll.service /run/upgrade-poll/vm-upgrade-poll.timer /run/upgrade-poll/run-vmupgrade.mount /etc/systemd/system/; systemctl daemon-reload; systemctl enable --now run-vmupgrade.mount vm-upgrade-poll.timer; umount /run/upgrade-poll; } || true"]
   dataVolumeTemplates:
     - metadata:
         name: bootc-mirror-runner-vm-rootdisk

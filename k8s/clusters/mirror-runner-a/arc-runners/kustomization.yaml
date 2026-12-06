@@ -6,4 +6,4 @@ resources:
   - configmap.yaml
   - helm-repository.yaml
   - helm-release.yaml
-  - github-auth.enc.yaml
+  - github-app-auth.enc.yaml
