@@ -105,7 +105,7 @@
 
   // Croner parses the schedule and knows time zones; Kubernetes does not report the next run. Without it the page shows "unknown".
   var Cron = null;
-  import("https://cdn.jsdelivr.net/npm/croner@11.0.1/dist/croner.js").then(function (m) { Cron = m.Cron; tick(); }).catch(function () {});
+  import("https://cdn.jsdelivr.net/npm/croner@11.1.0/dist/croner.js").then(function (m) { Cron = m.Cron; tick(); }).catch(function () {});
   // the next run after now in the CronJob's time zone (the cluster's default is UTC); null when unknown
   function nextRun(expr, tz) {
     try { var t = Cron && new Cron(expr, { timezone: tz || "UTC" }).nextRun(); return t ? t.getTime() : null; } catch (e) { return null; }
