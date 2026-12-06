@@ -150,7 +150,8 @@ patches:
               value: true
 
   # No Kyverno and no apps: the apps tier is checked by a server-side dry-run (scripts/kind/verify.sh), these wait for CRDs
-  # that no suspended release creates.
+  # that no suspended release creates. gitops-virtualmachines needs the KubeVirt
+  # CRDs and depends on the suspended app-arc-runner, which is never Ready.
   - target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
@@ -165,7 +166,7 @@ patches:
   - target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
-      name: ^(app-controllers|renovate|gitops-infra-image-policies|gitops-infra-kyverno-policies)$
+      name: ^(app-controllers|renovate|gitops-infra-image-policies|gitops-infra-kyverno-policies|gitops-virtualmachines)$
     patch: |-
       apiVersion: kustomize.toolkit.fluxcd.io/v1
       kind: Kustomization
