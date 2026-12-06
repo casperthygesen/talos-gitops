@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/fluxcd/kustomize-controller",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-02T05:43:47Z",
-  "version": 4,
+  "timestamp": "2026-12-06T20:49:02Z",
+  "version": 5,
   "statements": [
     {
       "vulnerability": {
@@ -13,14 +13,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/pcre2"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/pcre2"
@@ -42,17 +34,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/git"
-            },
-            {
-              "@id": "pkg:apk/alpine/git-init-template"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/git"
@@ -90,17 +71,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/musl"
-            },
-            {
-              "@id": "pkg:apk/alpine/musl-utils"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/musl"
         },
         {
@@ -125,14 +95,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/brotli-libs"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/brotli-libs"
         }
       ],
@@ -147,17 +109,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/git"
-            },
-            {
-              "@id": "pkg:apk/alpine/git-init-template"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/git"
@@ -192,14 +143,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcurl"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libcurl"
         }
       ],
@@ -214,17 +157,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/git"
-            },
-            {
-              "@id": "pkg:apk/alpine/git-init-template"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/git"
@@ -259,14 +191,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libexpat"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libexpat"
         }
       ],
@@ -281,14 +205,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcurl"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcurl"
@@ -317,14 +233,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcurl"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libcurl"
         }
       ],
@@ -339,20 +247,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/openssh-client-common"
-            },
-            {
-              "@id": "pkg:apk/alpine/openssh-client-default"
-            },
-            {
-              "@id": "pkg:apk/alpine/openssh-keygen"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/openssh-client-common"
@@ -396,17 +290,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            },
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libcrypto3"
         },
         {
@@ -424,14 +307,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/net"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:golang/golang.org/x/net"
@@ -460,14 +335,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/zlib"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/zlib"
         }
       ],
@@ -481,14 +348,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/text"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:golang/golang.org/x/text"
@@ -517,14 +376,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/crypto"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/golang.org/x/crypto"
         }
       ],
@@ -545,14 +396,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/stdlib"
         }
       ],
@@ -566,14 +409,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libexpat"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libexpat"
@@ -602,14 +437,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libexpat"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libexpat"
         }
       ],
@@ -624,14 +451,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libexpat"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libexpat"
@@ -660,14 +479,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/net"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/golang.org/x/net"
         }
       ],
@@ -689,14 +500,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/stdlib"
         }
       ],
@@ -711,17 +514,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/net"
-            },
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:golang/golang.org/x/net"
@@ -756,14 +548,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcurl"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libcurl"
         }
       ],
@@ -778,14 +562,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/google.golang.org/grpc"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:golang/google.golang.org/grpc"
@@ -814,14 +590,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/google.golang.org/grpc"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/google.golang.org/grpc"
         }
       ],
@@ -836,14 +604,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcurl"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcurl"
@@ -872,14 +632,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/zlib"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/zlib"
         }
       ],
@@ -894,14 +646,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/pcre2"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/pcre2"
@@ -930,14 +674,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/pcre2"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/pcre2"
         }
       ],
@@ -952,14 +688,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcurl"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcurl"
@@ -988,14 +716,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcurl"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libcurl"
         }
       ],
@@ -1010,14 +730,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcurl"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcurl"
@@ -1046,14 +758,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libexpat"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libexpat"
         }
       ],
@@ -1068,14 +772,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcurl"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcurl"
@@ -1104,14 +800,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/stdlib"
         }
       ],
@@ -1126,14 +814,6 @@
       "products": [
         {
           "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/google.golang.org/grpc"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/kustomize-controller?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Ffluxcd%2Fkustomize-controller",
           "subcomponents": [
             {
               "@id": "pkg:golang/google.golang.org/grpc"

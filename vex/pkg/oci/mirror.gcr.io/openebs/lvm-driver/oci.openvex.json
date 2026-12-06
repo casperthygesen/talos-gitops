@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/mirror.gcr.io/openebs/lvm-driver",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-02T05:43:47Z",
-  "version": 3,
+  "timestamp": "2026-12-06T20:49:03Z",
+  "version": 4,
   "statements": [
     {
       "vulnerability": {
@@ -13,14 +13,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/pyc"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/pyc"
@@ -49,14 +41,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pyc"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/python3-pyc"
         }
       ],
@@ -71,14 +55,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pycache-pyc0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3-pycache-pyc0"
@@ -107,14 +83,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/python3"
         }
       ],
@@ -129,14 +97,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/busybox-binsh"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/busybox-binsh"
@@ -165,14 +125,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/busybox"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/busybox"
         }
       ],
@@ -187,14 +139,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/ssl_client"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/ssl_client"
@@ -223,14 +167,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libcrypto3"
         }
       ],
@@ -245,14 +181,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libssl3"
@@ -281,14 +209,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libcrypto3"
         }
       ],
@@ -303,14 +223,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libssl3"
@@ -339,14 +251,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/busybox-binsh"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/busybox-binsh"
         }
       ],
@@ -361,14 +265,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/busybox"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/busybox"
@@ -397,14 +293,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/ssl_client"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/ssl_client"
         }
       ],
@@ -419,14 +307,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -455,14 +335,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -477,14 +349,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -513,14 +377,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -535,14 +391,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -571,14 +419,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -593,14 +433,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -629,14 +461,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -651,14 +475,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/pyc"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/pyc"
@@ -687,14 +503,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pyc"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/python3-pyc"
         }
       ],
@@ -709,14 +517,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pycache-pyc0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3-pycache-pyc0"
@@ -745,14 +545,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/python3"
         }
       ],
@@ -767,14 +559,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libexpat"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libexpat"
@@ -803,14 +587,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/pyc"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/pyc"
         }
       ],
@@ -825,14 +601,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pyc"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3-pyc"
@@ -861,14 +629,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pycache-pyc0"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/python3-pycache-pyc0"
         }
       ],
@@ -883,14 +643,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3"
@@ -919,14 +671,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libexpat"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libexpat"
         }
       ],
@@ -941,14 +685,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/pyc"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/pyc"
@@ -977,14 +713,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pyc"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/python3-pyc"
         }
       ],
@@ -999,14 +727,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pycache-pyc0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3-pycache-pyc0"
@@ -1035,14 +755,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/python3"
         }
       ],
@@ -1057,14 +769,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libexpat"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libexpat"
@@ -1093,14 +797,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libcrypto3"
         }
       ],
@@ -1115,14 +811,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libssl3"
@@ -1151,14 +839,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libexpat"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libexpat"
         }
       ],
@@ -1173,14 +853,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libexpat"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libexpat"
@@ -1209,14 +881,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libcrypto3"
         }
       ],
@@ -1231,14 +895,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libssl3"
@@ -1267,14 +923,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/pyc"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/pyc"
         }
       ],
@@ -1289,14 +937,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pyc"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3-pyc"
@@ -1325,14 +965,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pycache-pyc0"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/python3-pycache-pyc0"
         }
       ],
@@ -1347,14 +979,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3"
@@ -1383,14 +1007,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/pyc"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/pyc"
         }
       ],
@@ -1405,14 +1021,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pyc"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3-pyc"
@@ -1441,14 +1049,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pycache-pyc0"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/python3-pycache-pyc0"
         }
       ],
@@ -1463,14 +1063,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3"
@@ -1499,14 +1091,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/pyc"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/pyc"
         }
       ],
@@ -1521,14 +1105,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pyc"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3-pyc"
@@ -1557,14 +1133,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pycache-pyc0"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/python3-pycache-pyc0"
         }
       ],
@@ -1579,14 +1147,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3"
@@ -1615,14 +1175,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/pyc"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/pyc"
         }
       ],
@@ -1637,14 +1189,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pyc"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3-pyc"
@@ -1673,14 +1217,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pycache-pyc0"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/python3-pycache-pyc0"
         }
       ],
@@ -1695,14 +1231,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3"
@@ -1731,14 +1259,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/pyc"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/pyc"
         }
       ],
@@ -1753,14 +1273,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pyc"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3-pyc"
@@ -1789,14 +1301,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pycache-pyc0"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/python3-pycache-pyc0"
         }
       ],
@@ -1811,14 +1315,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3"
@@ -1847,14 +1343,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/net"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/golang.org/x/net"
         }
       ],
@@ -1869,14 +1357,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -1905,14 +1385,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -1927,14 +1399,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/net"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:golang/golang.org/x/net"
@@ -1963,14 +1427,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/stdlib"
         }
       ],
@@ -1985,14 +1441,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -2021,14 +1469,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -2043,14 +1483,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -2079,14 +1511,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -2101,14 +1525,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -2137,14 +1553,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -2159,14 +1567,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -2195,14 +1595,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -2217,14 +1609,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -2253,14 +1637,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -2275,14 +1651,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -2311,14 +1679,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -2333,14 +1693,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib"
@@ -2369,14 +1721,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/stdlib"
         }
       ],
@@ -2391,14 +1735,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib"
@@ -2427,14 +1763,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/stdlib"
         }
       ],
@@ -2449,14 +1777,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/net"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:golang/golang.org/x/net"
@@ -2485,14 +1805,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/net"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/golang.org/x/net"
         }
       ],
@@ -2507,14 +1819,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -2543,14 +1847,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -2565,14 +1861,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -2601,14 +1889,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -2623,14 +1903,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -2659,14 +1931,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -2681,14 +1945,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -2717,14 +1973,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -2739,14 +1987,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -2775,14 +2015,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -2797,14 +2029,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/net"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:golang/golang.org/x/net"
@@ -2833,14 +2057,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/zlib"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/zlib"
         }
       ],
@@ -2854,14 +2070,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/text"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:golang/golang.org/x/text"
@@ -2890,14 +2098,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/text"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/golang.org/x/text"
         }
       ],
@@ -2919,14 +2119,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/stdlib"
         }
       ],
@@ -2940,14 +2132,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -2976,14 +2160,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -2998,14 +2174,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -3034,14 +2202,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -3056,14 +2216,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libexpat"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libexpat"
@@ -3092,14 +2244,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/net"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/golang.org/x/net"
         }
       ],
@@ -3114,14 +2258,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib"
@@ -3150,14 +2286,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/pyc"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/pyc"
         }
       ],
@@ -3172,14 +2300,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pyc"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3-pyc"
@@ -3208,14 +2328,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pycache-pyc0"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/python3-pycache-pyc0"
         }
       ],
@@ -3230,14 +2342,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3"
@@ -3266,14 +2370,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/google.golang.org/grpc"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/google.golang.org/grpc"
         }
       ],
@@ -3288,14 +2384,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/pyc"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/pyc"
@@ -3324,14 +2412,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pyc"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/python3-pyc"
         }
       ],
@@ -3346,14 +2426,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3-pycache-pyc0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/python3-pycache-pyc0"
@@ -3382,14 +2454,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/python3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/python3"
         }
       ],
@@ -3404,14 +2468,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -3440,14 +2496,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -3462,14 +2510,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libcrypto3"
@@ -3498,14 +2538,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -3520,14 +2552,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libexpat"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libexpat"
@@ -3556,14 +2580,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libcrypto3"
         }
       ],
@@ -3578,14 +2594,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/libssl3"
@@ -3614,14 +2622,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libcrypto3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libcrypto3"
         }
       ],
@@ -3643,14 +2643,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:apk/alpine/libssl3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:apk/alpine/libssl3"
         }
       ],
@@ -3665,14 +2657,6 @@
       "products": [
         {
           "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/net"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/lvm-driver?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fopenebs%2Flvm-driver",
           "subcomponents": [
             {
               "@id": "pkg:golang/golang.org/x/net"

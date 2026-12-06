@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/spegel-org/spegel",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-04T05:43:40Z",
-  "version": 1,
+  "timestamp": "2026-12-06T20:49:02Z",
+  "version": 2,
   "statements": [
     {
       "vulnerability": {
@@ -13,14 +13,6 @@
       "products": [
         {
           "@id": "pkg:oci/spegel?repository_url=ghcr.io%2Fspegel-org%2Fspegel",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/github.com/pion/dtls/v3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/spegel?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fspegel-org%2Fspegel",
           "subcomponents": [
             {
               "@id": "pkg:golang/github.com/pion/dtls/v3"
@@ -49,14 +41,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/spegel?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fspegel-org%2Fspegel",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/github.com/pion/dtls/v3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/github.com/pion/dtls/v3"
         }
       ],
@@ -78,14 +62,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/spegel?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fspegel-org%2Fspegel",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/github.com/pion/dtls/v3"
-            }
-          ]
-        },
-        {
           "@id": "pkg:golang/github.com/pion/dtls/v3"
         }
       ],
@@ -100,14 +76,6 @@
       "products": [
         {
           "@id": "pkg:oci/spegel?repository_url=ghcr.io%2Fspegel-org%2Fspegel",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/github.com/pion/dtls/v3"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/spegel?repository_url=zot.registry-system.svc.cluster.local:5000%2Fghcr-cache%2Fspegel-org%2Fspegel",
           "subcomponents": [
             {
               "@id": "pkg:golang/github.com/pion/dtls/v3"
