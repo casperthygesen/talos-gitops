@@ -59,13 +59,13 @@ export_findings() {
       product=$(jq -rn --arg p "$purl" '$p | sub("@sha256(%3A|:)[0-9a-f]+"; "") | sub("arch=[^&]*&?"; "") | sub("[?&]$"; "") | gsub("%3A"; ":")')
       image=$(jq -rn --arg p "$product" '$p | capture("repository_url=(?<u>[^&]*)").u | gsub("%2F"; "/")') || continue
       [ -n "$image" ] || continue
-      # Dependency-Track holds upstream names (sbom-hook strips zot); a project that still names zot is skipped
-      case "$image" in zot.*) echo "skipping $name:$version, its PURL names zot: $image" >&2; continue ;; esac
       upstream=$image
 
       statements=$(dt_get "api/v1/vex/cyclonedx/project/$uuid" | jq -c -f /scripts/vex-export.jq --arg product "$product")
       count=$(printf '%s' "$statements" | jq length)
       [ "$count" -gt 0 ] || continue
+      # sbom-hook strips zot from new uploads; a project not rescanned yet would drop its decisions from vex/, so stop before anything is written
+      case "$image" in zot.*) echo "$name:$version has decisions but its PURL still names zot ($image): wait for the next scan" >&2; exit 1 ;; esac
 
       echo "$name:$version -> $upstream: $count statements"
       mkdir -p "$FINDINGS/$upstream"
