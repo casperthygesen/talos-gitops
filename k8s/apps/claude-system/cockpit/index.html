@@ -229,8 +229,6 @@ const MAX_ROWS = 5; // longest list shown in any panel; the rest is a count
 // The pages behind a panel, served by the Omni service exposer. A panel with an entry gets an "Open" link at its foot.
 const OMNI = "https://%s-portableinfo.workload.eu-central-1.omni.siderolabs.io/";
 const GITHUB_PANELS = { "p-pull-requests": ["other", "Open pull requests"], "p-renovate-pull-requests": ["renovate", "Open pull requests"], "p-open-issues": ["issues", "Open issues"] };
-// A panel's second link, to the tool behind it.
-const ALSO = { "p-trivy-vulnerabilities": ["Open Dependency-Track", "https://dtrack.portableinfo.cloud/"] };
 const OPEN = {
   "p-running-versions": ["Open Update VMs", "claudevmupgrade"],
   "p-dropped-traffic": ["Open Hubble", "hubble"],
@@ -443,7 +441,6 @@ const Pill = (state, children) => html`<span class=${"pill " + state}>${children
 const Panel = ({ title, state, text, compact, d }, children) => {
   const id = slug(title);
   const open = openLink(id, d);
-  const also = ALSO[id];
   const icon = ICONS[OPEN[id]?.[1]];
   const glyph = GLYPHS[id];
   return html`<div class=${compact ? "panel compact" : "panel"} id=${id}>
@@ -454,7 +451,6 @@ const Panel = ({ title, state, text, compact, d }, children) => {
     </div>
     ${children}
     ${open ? html`<a class="open" href=${open.href} rel="noopener noreferrer" target="_blank">${open.label} →</a>` : nothing}
-    ${also ? html`<a class="open" href=${also[1]} rel="noopener noreferrer" target="_blank" style="margin-top: 0">${also[0]} →</a>` : nothing}
   </div>`;
 };
 // A failed source keeps its own visible line, because there the name is what the reader needs.
