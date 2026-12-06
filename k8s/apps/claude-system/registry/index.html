@@ -301,13 +301,16 @@ const registries = (d) => {
   }
   return [...by.values()].sort((a, b) => a.name.localeCompare(b.name)).map((x) => ({ ...x, color: colorOf(x.name) }));
 };
-// The order of the images inside each registry: the largest, A to Z, the most requested first. The least requested are at the end
+// The order of the images inside each registry: the largest, A to Z, the most requested first, the longest not updated first. The least requested are at the end
 // of the full list; ties fall back to the name.
 const byName = (a, b) => a.image.localeCompare(b.image);
+const updatedAt = (i) => { const t = Date.parse(i.updated); return Number.isFinite(t) && t > 0 ? t : Infinity; };
 const ORDERS = {
   size: { label: "Size", cmp: (a, b) => b.size - a.size },
   image: { label: "Image", cmp: byName },
   popularity: { label: "Popularity", cmp: (a, b) => b.requests - a.requests },
+  // the longest without a push first: retention deletes by age, so these lose their tags first; no date goes last
+  updated: { label: "Oldest update", cmp: (a, b) => updatedAt(a) - updatedAt(b) },
 };
 const sortImages = (images, key) => images.slice().sort((a, b) => ORDERS[key].cmp(a, b) || byName(a, b));
 
