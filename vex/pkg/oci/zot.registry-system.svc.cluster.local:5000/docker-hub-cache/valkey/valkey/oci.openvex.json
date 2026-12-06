@@ -1,0 +1,2856 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/zot.registry-system.svc.cluster.local:5000/docker-hub-cache/valkey/valkey",
+  "author": "Dependency-Track",
+  "role": "Automated export from Dependency-Track",
+  "timestamp": "2026-12-06T09:36:40Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2005-2541"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/tar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/tar"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Tar 1.15.1 does not properly warn the user when extracting setuid or setgid files, which may allow local users or remote attackers to gain privileges. The package tar 1.35+dfsg-3.1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain tar, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component tar 1.35+dfsg-3.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2007-5686"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login.defs"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/login.defs"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "initscripts in rPath Linux 1 sets insecure permissions for the /var/log/btmp file, which allows local users to obtain sensitive information regarding authentication attempts. NOTE: because sshd detects the insecure permissions The package login.defs 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain login.defs, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component login.defs 1:4.17.4-2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2007-5686"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/passwd"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/passwd"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "initscripts in rPath Linux 1 sets insecure permissions for the /var/log/btmp file, which allows local users to obtain sensitive information regarding authentication attempts. NOTE: because sshd detects the insecure permissions The package passwd 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain passwd, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component passwd 1:4.17.4-2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2010-4756"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc-bin"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "glibc glob() resource exhaustion with crafted patterns. The only importer that runs is valkey-server, which calls glob() only in src/config.c for a wildcard `include` directive of the config file at startup (valkey 9.2.1 source). The config /config/valkey.conf comes from the valkey ConfigMap and has no include directive, so no attacker-supplied pattern reaches glob(). Component libc-bin 2.41-12+deb13u5. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2010-4756"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc6"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "glibc glob() resource exhaustion with crafted patterns. The only importer that runs is valkey-server, which calls glob() only in src/config.c for a wildcard `include` directive of the config file at startup (valkey 9.2.1 source). The config /config/valkey.conf comes from the valkey ConfigMap and has no include directive, so no attacker-supplied pattern reaches glob(). Component libc6 2.41-12+deb13u5. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2011-3374"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/apt"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/apt"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "It was found that apt-key in apt, all versions, do not correctly validate gpg keys with the master keyring, leading to a potential man-in-the-middle attack. The package apt 3.0.4 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain apt, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component apt 3.0.4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2011-3374"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libapt-pkg7.0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libapt-pkg7.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "It was found that apt-key in apt, all versions, do not correctly validate gpg keys with the master keyring, leading to a potential man-in-the-middle attack. The package libapt-pkg7.0 3.0.4 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libapt-pkg7.0, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libapt-pkg7.0 3.0.4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2011-4116"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/perl-base"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "_is_safe in the File::Temp module for Perl does not properly handle symlinks. The package perl-base 5.40.1-6+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain perl-base, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component perl-base 5.40.1-6+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2013-4392"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsystemd0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsystemd0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in systemd programs (tmpfiles permission updates, journal sealing/verification, systemd-homed), see the DT description. The image holds only the libsystemd0 library: journalctl, systemd-tmpfiles and homed are absent (`image-files ls`). valkey-server imports a single libsystemd symbol, sd_notify (`image-files symbols '^sd_'`; src/server.c serverCommunicateSystemd), so no journal, homed or tmpfiles code runs. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2013-4392"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libudev1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libudev1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "systemd, when updating file permissions, allows local users to change the permissions and SELinux security contexts for arbitrary files via a symlink attack on unspecified files. The package libudev1 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libudev1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libudev1 257.13-1~deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2019-1010022"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin"
+            },
+            {
+              "@id": "pkg:deb/debian/libc6"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc-bin"
+        },
+        {
+          "@id": "pkg:deb/debian/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "impact_statement": "glibc stack-guard bypass disputed upstream, not a vulnerability by itself"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2021-45346"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsqlite3-0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A Memory Leak vulnerability exists in SQLite Project SQLite3 3.35.1 and 3.37.0 via maliciously crafted SQL Queries (made via editing the Database File), it is possible to query a record, and leak subsequent bytes of memory that The package libsqlite3-0 3.46.1-7+deb13u2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libsqlite3-0, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libsqlite3-0 3.46.1-7+deb13u2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-0563"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/bsdutils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/bsdutils"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in the util-linux chfn and chsh utilities when compiled with Readline support. The Readline library uses an \"INPUTRC\" environment variable to get a path to the library config file. When the library cannot parse The package bsdutils 1:2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain bsdutils, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component bsdutils 1:2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-0563"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libblkid1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libblkid1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in the util-linux chfn and chsh utilities when compiled with Readline support. The Readline library uses an \"INPUTRC\" environment variable to get a path to the library config file. When the library cannot parse The package libblkid1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libblkid1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libblkid1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-0563"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/liblastlog2-2"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/liblastlog2-2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in the util-linux chfn and chsh utilities when compiled with Readline support. The Readline library uses an \"INPUTRC\" environment variable to get a path to the library config file. When the library cannot parse The package liblastlog2-2 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain liblastlog2-2, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component liblastlog2-2 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-0563"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libmount1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libmount1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in the util-linux chfn and chsh utilities when compiled with Readline support. The Readline library uses an \"INPUTRC\" environment variable to get a path to the library config file. When the library cannot parse The package libmount1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libmount1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libmount1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-0563"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsmartcols1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsmartcols1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in the util-linux chfn and chsh utilities when compiled with Readline support. The Readline library uses an \"INPUTRC\" environment variable to get a path to the library config file. When the library cannot parse The package libsmartcols1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libsmartcols1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libsmartcols1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-0563"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libuuid1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libuuid1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in the util-linux chfn and chsh utilities when compiled with Readline support. The Readline library uses an \"INPUTRC\" environment variable to get a path to the library config file. When the library cannot parse The package libuuid1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libuuid1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libuuid1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-0563"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/login"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in the util-linux chfn and chsh utilities when compiled with Readline support. The Readline library uses an \"INPUTRC\" environment variable to get a path to the library config file. When the library cannot parse The package login 1:4.16.0-2+really2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain login, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component login 1:4.16.0-2+really2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-0563"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/mount"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/mount"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in the util-linux chfn and chsh utilities when compiled with Readline support. The Readline library uses an \"INPUTRC\" environment variable to get a path to the library config file. When the library cannot parse The package mount 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain mount, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component mount 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-0563"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/util-linux"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/util-linux"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in the util-linux chfn and chsh utilities when compiled with Readline support. The Readline library uses an \"INPUTRC\" environment variable to get a path to the library config file. When the library cannot parse The package util-linux 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain util-linux, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component util-linux 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-31437"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libudev1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libudev1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "An issue was discovered in systemd 253. An attacker can modify a sealed log file such that, in some views, not all existing and sealed log messages are displayed. NOTE: the vendor reportedly sent \"a reply denying that any of the The package libudev1 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libudev1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libudev1 257.13-1~deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-31437"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsystemd0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsystemd0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in systemd programs (tmpfiles permission updates, journal sealing/verification, systemd-homed), see the DT description. The image holds only the libsystemd0 library: journalctl, systemd-tmpfiles and homed are absent (`image-files ls`). valkey-server imports a single libsystemd symbol, sd_notify (`image-files symbols '^sd_'`; src/server.c serverCommunicateSystemd), so no journal, homed or tmpfiles code runs. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-31438"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libudev1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libudev1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "An issue was discovered in systemd 253. An attacker can truncate a sealed log file and then resume log sealing such that checking the integrity shows no error, despite modifications. NOTE: the vendor reportedly sent \"a reply The package libudev1 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libudev1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libudev1 257.13-1~deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-31438"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsystemd0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsystemd0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in systemd programs (tmpfiles permission updates, journal sealing/verification, systemd-homed), see the DT description. The image holds only the libsystemd0 library: journalctl, systemd-tmpfiles and homed are absent (`image-files ls`). valkey-server imports a single libsystemd symbol, sd_notify (`image-files symbols '^sd_'`; src/server.c serverCommunicateSystemd), so no journal, homed or tmpfiles code runs. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-31439"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libudev1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libudev1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "An issue was discovered in systemd 253. An attacker can modify the contents of past events in a sealed log file and then adjust the file such that checking the integrity shows no error, despite modifications. NOTE: the vendor The package libudev1 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libudev1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libudev1 257.13-1~deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-31439"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsystemd0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsystemd0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in systemd programs (tmpfiles permission updates, journal sealing/verification, systemd-homed), see the DT description. The image holds only the libsystemd0 library: journalctl, systemd-tmpfiles and homed are absent (`image-files ls`). valkey-server imports a single libsystemd symbol, sd_notify (`image-files symbols '^sd_'`; src/server.c serverCommunicateSystemd), so no journal, homed or tmpfiles code runs. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-56433"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login.defs"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/login.defs"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "shadow-utils (aka shadow) 4.4 through 4.17.0 establishes a default /etc/subuid behavior (e.g., uid 100000 through 165535 for the first user account) that can realistically conflict with the uids of users defined on locally The package login.defs 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain login.defs, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component login.defs 1:4.17.4-2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-56433"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/passwd"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/passwd"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "shadow-utils (aka shadow) 4.4 through 4.17.0 establishes a default /etc/subuid behavior (e.g., uid 100000 through 165535 for the first user account) that can realistically conflict with the uids of users defined on locally The package passwd 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain passwd, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component passwd 1:4.17.4-2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-5278"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/coreutils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/coreutils"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Heap under-read in the sort utility (begfield, traditional +POS key). sort ships in the image, but none of the scripts that run (liveness-check.sh, readiness-check.sh, primary-handoff.sh, init.sh in the valkey ConfigMap) or the pod commands call it; they use echo, head, awk, sed, tr, date, sleep, rm, find, kill, timeout via sh. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-69720"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libtinfo6"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libtinfo6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The infocmp command-line tool in ncurses before 6.5-20251213 has a stack-based buffer overflow in analyze_string in progs/infocmp.c. The package libtinfo6 6.5+20250216-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libtinfo6, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libtinfo6 6.5+20250216-2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-69720"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/ncurses-base"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/ncurses-base"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The infocmp command-line tool in ncurses before 6.5-20251213 has a stack-based buffer overflow in analyze_string in progs/infocmp.c. The package ncurses-base 6.5+20250216-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain ncurses-base, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component ncurses-base 6.5+20250216-2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-69720"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/ncurses-bin"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/ncurses-bin"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The infocmp command-line tool in ncurses before 6.5-20251213 has a stack-based buffer overflow in analyze_string in progs/infocmp.c. The package ncurses-bin 6.5+20250216-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain ncurses-bin, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component ncurses-bin 6.5+20250216-2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-70873"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsqlite3-0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "An information disclosure issue in the zipfileInflate function in the zipfile extension in SQLite v3.51.1 and earlier allows attackers to obtain heap memory via supplying a crafted ZIP file. The package libsqlite3-0 3.46.1-7+deb13u2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libsqlite3-0, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libsqlite3-0 3.46.1-7+deb13u2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-102010"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libstdc%2B%2B6"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libstdc%2B%2B6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in GCC. When an application calls the erase_if function on a binary heap priority queue in libstdc++, the library reallocates storage but fails to update its internal entry pointer. An attacker capable of The package libstdc++6 14.2.0-19 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libstdc++6, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libstdc++6 14.2.0-19."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-102010"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/gcc-14-base"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/gcc-14-base"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in libstdc++ C++ code (see the DT description). No program that runs links libstdc++.so.6 (`image-files needed` on valkey-server, valkey-cli and the shell-script utilities lists libc, libssl, libsystemd, libacl, libselinux, libpcre2 only), and valkey is C. The component here, gcc-14-base 14.2.0-19, is not the C++ library: gcc-14-base ships docs and libgcc-s1 the unwinder, so the vulnerable code is never executed. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-102010"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libgcc-s1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libgcc-s1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in libstdc++ C++ code (see the DT description). No program that runs links libstdc++.so.6 (`image-files needed` on valkey-server, valkey-cli and the shell-script utilities lists libc, libssl, libsystemd, libacl, libselinux, libpcre2 only), and valkey is C. The component here, libgcc-s1 14.2.0-19, is not the C++ library: gcc-14-base ships docs and libgcc-s1 the unwinder, so the vulnerable code is never executed. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115455"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libstdc%2B%2B6"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libstdc%2B%2B6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in GCC libstdc++. When an application extracts data into a bitset from a wide-character stream, internal stack memory allocation fails to properly account for character size and alignment. An attacker capable of The package libstdc++6 14.2.0-19 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libstdc++6, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libstdc++6 14.2.0-19."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115455"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/gcc-14-base"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/gcc-14-base"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in libstdc++ C++ code (see the DT description). No program that runs links libstdc++.so.6 (`image-files needed` on valkey-server, valkey-cli and the shell-script utilities lists libc, libssl, libsystemd, libacl, libselinux, libpcre2 only), and valkey is C. The component here, gcc-14-base 14.2.0-19, is not the C++ library: gcc-14-base ships docs and libgcc-s1 the unwinder, so the vulnerable code is never executed. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115455"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libgcc-s1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libgcc-s1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in libstdc++ C++ code (see the DT description). No program that runs links libstdc++.so.6 (`image-files needed` on valkey-server, valkey-cli and the shell-script utilities lists libc, libssl, libsystemd, libacl, libselinux, libpcre2 only), and valkey is C. The component here, libgcc-s1 14.2.0-19, is not the C++ library: gcc-14-base ships docs and libgcc-s1 the unwinder, so the vulnerable code is never executed. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115819"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc-bin"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "glibc wide scanf (wscanf family) with %s/%[ and no l modifier writes one null byte past the buffer. No ELF file in the image imports wscanf, swscanf, fwscanf, vswscanf, vfwscanf or vwscanf (`image-files symbols`), so no program that runs can call them. Component libc-bin 2.41-12+deb13u5. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115819"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc6"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "glibc wide scanf (wscanf family) with %s/%[ and no l modifier writes one null byte past the buffer. No ELF file in the image imports wscanf, swscanf, fwscanf, vswscanf, vfwscanf or vwscanf (`image-files symbols`), so no program that runs can call them. Component libc6 2.41-12+deb13u5. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119373"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsqlite3-0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "SQLite before 3.54.0 built with FTS5 contains a heap buffer overflow in fts5MergeRowidLists() that undersizes the output buffer when merging detail=none prefix doclists. Attackers who can populate a detail=none FTS5 table with The package libsqlite3-0 3.46.1-7+deb13u2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libsqlite3-0, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libsqlite3-0 3.46.1-7+deb13u2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119374"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsqlite3-0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "SQLite before 3.54.0 built with FTS5 contains a heap buffer overflow in fts5DoSecureDelete() that allows attackers to write past the leaf page buffer via crafted footer key offsets. Attackers can supply a database file with a The package libsqlite3-0 3.46.1-7+deb13u2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libsqlite3-0, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libsqlite3-0 3.46.1-7+deb13u2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119375"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsqlite3-0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "SQLite before 3.54.0 contains an information disclosure vulnerability that allows attackers to read uninitialized page-cache memory by supplying a WAL file with an undersized page size. Attackers can craft a database and WAL file The package libsqlite3-0 3.46.1-7+deb13u2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libsqlite3-0, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libsqlite3-0 3.46.1-7+deb13u2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119377"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsqlite3-0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "SQLite before 3.54.0 contains an authorization bypass vulnerability in lookupName() that invokes the authorizer only for the first joined table's USING column. Attackers able to submit SQL can query a shared USING column in a The package libsqlite3-0 3.46.1-7+deb13u2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libsqlite3-0, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libsqlite3-0 3.46.1-7+deb13u2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119379"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsqlite3-0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "SQLite before 3.54.0 built with the session extension contains a heap buffer overflow vulnerability in sqlite3changeset_apply() that allows attackers to corrupt heap memory by supplying crafted changesets. Attackers can repeat a The package libsqlite3-0 3.46.1-7+deb13u2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libsqlite3-0, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libsqlite3-0 3.46.1-7+deb13u2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121758"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc-bin"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Over-read in a glibc gconv converter (ISO-2022-CN-EXT / IBM1390/1399), loaded only through iconv_open. No program that runs imports iconv/iconv_open (`image-files symbols`: only bash, diffutils and similar tools do, and none of them runs; the scripts run under dash). Component libc-bin 2.41-12+deb13u5. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121758"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc6"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Over-read in a glibc gconv converter (ISO-2022-CN-EXT / IBM1390/1399), loaded only through iconv_open. No program that runs imports iconv/iconv_open (`image-files symbols`: only bash, diffutils and similar tools do, and none of them runs; the scripts run under dash). Component libc6 2.41-12+deb13u5. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124024"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc-bin"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Over-read in a glibc gconv converter (ISO-2022-CN-EXT / IBM1390/1399), loaded only through iconv_open. No program that runs imports iconv/iconv_open (`image-files symbols`: only bash, diffutils and similar tools do, and none of them runs; the scripts run under dash). Component libc-bin 2.41-12+deb13u5. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124024"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc6"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Over-read in a glibc gconv converter (ISO-2022-CN-EXT / IBM1390/1399), loaded only through iconv_open. No program that runs imports iconv/iconv_open (`image-files symbols`: only bash, diffutils and similar tools do, and none of them runs; the scripts run under dash). Component libc6 2.41-12+deb13u5. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124851"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libzstd1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libzstd1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Information disclosure when libzstd decompresses crafted data. The Debian libzstd1 is not linked by any running program (valkey-server and valkey-cli do not list it in `image-files needed`; libsystemd.so.0.40.0 lists only libcap and libc). Only libsystemd's journal reader would load it, and valkey calls just sd_notify. No process decompresses zstd data with this library. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-125709"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libstdc%2B%2B6"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libstdc%2B%2B6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in libstdc++. When a byte-by-byte write operation fails during file stream processing, the library may still append data into the internal memory buffer. An attacker capable of inducing repeated write failures in The package libstdc++6 14.2.0-19 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libstdc++6, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libstdc++6 14.2.0-19."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-125709"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/gcc-14-base"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/gcc-14-base"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in libstdc++ C++ code (see the DT description). No program that runs links libstdc++.so.6 (`image-files needed` on valkey-server, valkey-cli and the shell-script utilities lists libc, libssl, libsystemd, libacl, libselinux, libpcre2 only), and valkey is C. The component here, gcc-14-base 14.2.0-19, is not the C++ library: gcc-14-base ships docs and libgcc-s1 the unwinder, so the vulnerable code is never executed. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-125709"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libgcc-s1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libgcc-s1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in libstdc++ C++ code (see the DT description). No program that runs links libstdc++.so.6 (`image-files needed` on valkey-server, valkey-cli and the shell-script utilities lists libc, libssl, libsystemd, libacl, libselinux, libpcre2 only), and valkey is C. The component here, libgcc-s1 14.2.0-19, is not the C++ library: gcc-14-base ships docs and libgcc-s1 the unwinder, so the vulnerable code is never executed. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-135901"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login.defs"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/login.defs"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package login.defs 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain login.defs, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component login.defs 1:4.17.4-2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-135901"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/passwd"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/passwd"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package passwd 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain passwd, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component passwd 1:4.17.4-2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-15534"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/perl-base"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Perl versions through 5.45.1 have out-of-bounds heap reads and writes during regular expression matching via an undersized superlinear cache in S_regmatch. The regex engine's superlinear cache holds one bit per subject position The package perl-base 5.40.1-6+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain perl-base, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component perl-base 5.40.1-6+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-16742"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsystemd0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsystemd0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in systemd programs (tmpfiles permission updates, journal sealing/verification, systemd-homed), see the DT description. The image holds only the libsystemd0 library: journalctl, systemd-tmpfiles and homed are absent (`image-files ls`). valkey-server imports a single libsystemd symbol, sd_notify (`image-files symbols '^sd_'`; src/server.c serverCommunicateSystemd), so no journal, homed or tmpfiles code runs. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-16742"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libudev1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libudev1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "systemd-homed contains a local privilege escalation bug via arbitrary system group addition to a local, logged in, homed-managed user The package libudev1 257.13-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libudev1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libudev1 257.13-1~deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-18477"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/tar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/tar"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A TOCTOU (Time-of-Check Time-of-Use) vulnerability in GNU tar's incremental dumpdir 'X' rename handling allows a local attacker with write access to a directory being backed up to influence the restore process if the attacker has The package tar 1.35+dfsg-3.1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain tar, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component tar 1.35+dfsg-3.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-18508"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/tar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/tar"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in GNU tar. When extracting an archive with the --one-top-level option, hardlink targets are not confined to the designated top-level directory and may resolve relative to the extraction working directory. A The package tar 1.35+dfsg-3.1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain tar, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component tar 1.35+dfsg-3.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-3184"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/bsdutils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/bsdutils"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Improper hostname canonicalization in the `login(1)` utility, when invoked with the `-h` option, can modify the supplied remote hostname before setting `PAM_RHOST`. A remote attacker could exploit The package bsdutils 1:2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain bsdutils, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component bsdutils 1:2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-3184"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libblkid1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libblkid1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Improper hostname canonicalization in the `login(1)` utility, when invoked with the `-h` option, can modify the supplied remote hostname before setting `PAM_RHOST`. A remote attacker could exploit The package libblkid1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libblkid1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libblkid1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-3184"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/liblastlog2-2"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/liblastlog2-2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Improper hostname canonicalization in the `login(1)` utility, when invoked with the `-h` option, can modify the supplied remote hostname before setting `PAM_RHOST`. A remote attacker could exploit The package liblastlog2-2 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain liblastlog2-2, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component liblastlog2-2 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-3184"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libmount1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libmount1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Improper hostname canonicalization in the `login(1)` utility, when invoked with the `-h` option, can modify the supplied remote hostname before setting `PAM_RHOST`. A remote attacker could exploit The package libmount1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libmount1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libmount1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-3184"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsmartcols1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsmartcols1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Improper hostname canonicalization in the `login(1)` utility, when invoked with the `-h` option, can modify the supplied remote hostname before setting `PAM_RHOST`. A remote attacker could exploit The package libsmartcols1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libsmartcols1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libsmartcols1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-3184"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libuuid1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libuuid1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Improper hostname canonicalization in the `login(1)` utility, when invoked with the `-h` option, can modify the supplied remote hostname before setting `PAM_RHOST`. A remote attacker could exploit The package libuuid1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libuuid1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libuuid1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-3184"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/login"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Improper hostname canonicalization in the `login(1)` utility, when invoked with the `-h` option, can modify the supplied remote hostname before setting `PAM_RHOST`. A remote attacker could exploit The package login 1:4.16.0-2+really2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain login, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component login 1:4.16.0-2+really2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-3184"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/mount"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/mount"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Improper hostname canonicalization in the `login(1)` utility, when invoked with the `-h` option, can modify the supplied remote hostname before setting `PAM_RHOST`. A remote attacker could exploit The package mount 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain mount, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component mount 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-3184"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/util-linux"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/util-linux"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Improper hostname canonicalization in the `login(1)` utility, when invoked with the `-h` option, can modify the supplied remote hostname before setting `PAM_RHOST`. A remote attacker could exploit The package util-linux 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain util-linux, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component util-linux 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-40558"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/perl-base"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Description Not Available The package perl-base 5.40.1-6+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain perl-base, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component perl-base 5.40.1-6+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-50813"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsqlite3-0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "An issue in SQLite before Fossil check-in 869a51ae84df allows a local attacker to obtain sensitive information via the Session Extension changeset concat/changegroup merge path The package libsqlite3-0 3.46.1-7+deb13u2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libsqlite3-0, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libsqlite3-0 3.46.1-7+deb13u2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-53910"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/diffutils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/diffutils"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "diff3 tool from GNU diffutils is vulnerable to a heap‑based buffer overflow due to multiple signed integer overflows in line‑mapping calculations. Incorrect arithmetic in mapping line ranges can result in corrupted values being The package diffutils 1:3.10-4 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain diffutils, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component diffutils 1:3.10-4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-54369"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libacl1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libacl1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Local symlink traversal/TOCTOU in libacl pathname functions (acl_get_file, acl_set_file, acl_delete_def_file) that need an attacker controlling a path component. The only program that runs and imports them is sed (`image-files symbols`), which libacl is loaded for. The scripts (liveness/readiness/primary-handoff in the valkey ConfigMap) call only `sed -n 1p`/`sed -n 2p` on a temp file; sed calls these ACL functions only when it edits a file in place (-i), which no script does. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-54370"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libacl1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libacl1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Local symlink traversal/TOCTOU in libacl pathname functions (acl_get_file, acl_set_file, acl_delete_def_file) that need an attacker controlling a path component. The only program that runs and imports them is sed (`image-files symbols`), which libacl is loaded for. The scripts (liveness/readiness/primary-handoff in the valkey ConfigMap) call only `sed -n 1p`/`sed -n 2p` on a temp file; sed calls these ACL functions only when it edits a file in place (-i), which no script does. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-54371"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libattr1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libattr1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The flaw is in the getfattr and setfattr utilities of the attr package. Neither binary is in the image (`image-files ls` finds no getfattr/setfattr), only the libattr1 library, which does not contain the vulnerable directory traversal. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-54411"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libpam-modules"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libpam-modules"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Linux-PAM through 1.7.2 contains an observable timing discrepancy (CWE-208) in the pam_userdb module's plaintext-password comparison path in modules/pam_userdb/pam_userdb.c that allows a local or network-adjacent attacker able to The package libpam-modules 1.7.0-5 is PAM modules; no program of the image links libpam or authenticates through PAM. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libpam-modules, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libpam-modules 1.7.0-5."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-54411"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libpam-modules-bin"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libpam-modules-bin"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Linux-PAM through 1.7.2 contains an observable timing discrepancy (CWE-208) in the pam_userdb module's plaintext-password comparison path in modules/pam_userdb/pam_userdb.c that allows a local or network-adjacent attacker able to The package libpam-modules-bin 1.7.0-5 is PAM helper binaries; no PAM use. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libpam-modules-bin, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libpam-modules-bin 1.7.0-5."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-54411"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libpam-runtime"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libpam-runtime"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Linux-PAM through 1.7.2 contains an observable timing discrepancy (CWE-208) in the pam_userdb module's plaintext-password comparison path in modules/pam_userdb/pam_userdb.c that allows a local or network-adjacent attacker able to The package libpam-runtime 1.7.0-5 is PAM configuration tooling; not run. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libpam-runtime, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libpam-runtime 1.7.0-5."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-54411"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libpam0g"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libpam0g"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Linux-PAM through 1.7.2 contains an observable timing discrepancy (CWE-208) in the pam_userdb module's plaintext-password comparison path in modules/pam_userdb/pam_userdb.c that allows a local or network-adjacent attacker able to The package libpam0g 1.7.0-5 is the PAM library; valkey-server, valkey-cli and the script tools do not link it. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libpam0g, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libpam0g 1.7.0-5."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-76642"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/bsdutils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/bsdutils"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "util-linux versions through 2.41.5 and 2.42.2 fail to check mount helper exit status before running post-mount hooks, allowing unprivileged users to execute privileged operations on pre-existing filesystems. Attackers can exploit The package bsdutils 1:2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain bsdutils, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component bsdutils 1:2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-76642"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libblkid1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libblkid1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "util-linux versions through 2.41.5 and 2.42.2 fail to check mount helper exit status before running post-mount hooks, allowing unprivileged users to execute privileged operations on pre-existing filesystems. Attackers can exploit The package libblkid1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libblkid1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libblkid1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-76642"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/liblastlog2-2"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/liblastlog2-2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "util-linux versions through 2.41.5 and 2.42.2 fail to check mount helper exit status before running post-mount hooks, allowing unprivileged users to execute privileged operations on pre-existing filesystems. Attackers can exploit The package liblastlog2-2 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain liblastlog2-2, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component liblastlog2-2 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-76642"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libmount1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libmount1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "util-linux versions through 2.41.5 and 2.42.2 fail to check mount helper exit status before running post-mount hooks, allowing unprivileged users to execute privileged operations on pre-existing filesystems. Attackers can exploit The package libmount1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libmount1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libmount1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-76642"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsmartcols1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsmartcols1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "util-linux versions through 2.41.5 and 2.42.2 fail to check mount helper exit status before running post-mount hooks, allowing unprivileged users to execute privileged operations on pre-existing filesystems. Attackers can exploit The package libsmartcols1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libsmartcols1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libsmartcols1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-76642"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libuuid1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libuuid1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "util-linux versions through 2.41.5 and 2.42.2 fail to check mount helper exit status before running post-mount hooks, allowing unprivileged users to execute privileged operations on pre-existing filesystems. Attackers can exploit The package libuuid1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libuuid1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libuuid1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-76642"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/login"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "util-linux versions through 2.41.5 and 2.42.2 fail to check mount helper exit status before running post-mount hooks, allowing unprivileged users to execute privileged operations on pre-existing filesystems. Attackers can exploit The package login 1:4.16.0-2+really2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain login, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component login 1:4.16.0-2+really2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-76642"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/mount"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/mount"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "util-linux versions through 2.41.5 and 2.42.2 fail to check mount helper exit status before running post-mount hooks, allowing unprivileged users to execute privileged operations on pre-existing filesystems. Attackers can exploit The package mount 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain mount, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component mount 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-76642"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/util-linux"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/util-linux"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "util-linux versions through 2.41.5 and 2.42.2 fail to check mount helper exit status before running post-mount hooks, allowing unprivileged users to execute privileged operations on pre-existing filesystems. Attackers can exploit The package util-linux 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain util-linux, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component util-linux 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78408"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/bsdutils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/bsdutils"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The nsenter --join-cgroup option opens the target cgroup.procs file as root and leaves that file descriptor open across later namespace and credential changes and across execve(). Because the kernel checks later cgroup migrations The package bsdutils 1:2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain bsdutils, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component bsdutils 1:2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78408"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libblkid1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libblkid1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The nsenter --join-cgroup option opens the target cgroup.procs file as root and leaves that file descriptor open across later namespace and credential changes and across execve(). Because the kernel checks later cgroup migrations The package libblkid1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libblkid1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libblkid1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78408"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/liblastlog2-2"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/liblastlog2-2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The nsenter --join-cgroup option opens the target cgroup.procs file as root and leaves that file descriptor open across later namespace and credential changes and across execve(). Because the kernel checks later cgroup migrations The package liblastlog2-2 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain liblastlog2-2, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component liblastlog2-2 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78408"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libmount1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libmount1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The nsenter --join-cgroup option opens the target cgroup.procs file as root and leaves that file descriptor open across later namespace and credential changes and across execve(). Because the kernel checks later cgroup migrations The package libmount1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libmount1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libmount1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78408"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsmartcols1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsmartcols1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The nsenter --join-cgroup option opens the target cgroup.procs file as root and leaves that file descriptor open across later namespace and credential changes and across execve(). Because the kernel checks later cgroup migrations The package libsmartcols1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libsmartcols1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libsmartcols1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78408"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libuuid1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libuuid1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The nsenter --join-cgroup option opens the target cgroup.procs file as root and leaves that file descriptor open across later namespace and credential changes and across execve(). Because the kernel checks later cgroup migrations The package libuuid1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libuuid1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libuuid1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78408"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/login"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The nsenter --join-cgroup option opens the target cgroup.procs file as root and leaves that file descriptor open across later namespace and credential changes and across execve(). Because the kernel checks later cgroup migrations The package login 1:4.16.0-2+really2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain login, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component login 1:4.16.0-2+really2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78408"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/mount"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/mount"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The nsenter --join-cgroup option opens the target cgroup.procs file as root and leaves that file descriptor open across later namespace and credential changes and across execve(). Because the kernel checks later cgroup migrations The package mount 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain mount, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component mount 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78408"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/util-linux"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/util-linux"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The nsenter --join-cgroup option opens the target cgroup.procs file as root and leaves that file descriptor open across later namespace and credential changes and across execve(). Because the kernel checks later cgroup migrations The package util-linux 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain util-linux, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component util-linux 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78409"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/bsdutils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/bsdutils"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The X-mount.subdir option uses a detached-tree fast path on Linux 6.15 and later and passes the configured subdirectory to open_tree() with AT_SYMLINK_NOFOLLOW. That flag does not stop intermediate symlink traversal or keep The package bsdutils 1:2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain bsdutils, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component bsdutils 1:2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78409"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libblkid1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libblkid1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The X-mount.subdir option uses a detached-tree fast path on Linux 6.15 and later and passes the configured subdirectory to open_tree() with AT_SYMLINK_NOFOLLOW. That flag does not stop intermediate symlink traversal or keep The package libblkid1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libblkid1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libblkid1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78409"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/liblastlog2-2"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/liblastlog2-2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The X-mount.subdir option uses a detached-tree fast path on Linux 6.15 and later and passes the configured subdirectory to open_tree() with AT_SYMLINK_NOFOLLOW. That flag does not stop intermediate symlink traversal or keep The package liblastlog2-2 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain liblastlog2-2, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component liblastlog2-2 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78409"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libmount1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libmount1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The X-mount.subdir option uses a detached-tree fast path on Linux 6.15 and later and passes the configured subdirectory to open_tree() with AT_SYMLINK_NOFOLLOW. That flag does not stop intermediate symlink traversal or keep The package libmount1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libmount1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libmount1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78409"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsmartcols1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsmartcols1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The X-mount.subdir option uses a detached-tree fast path on Linux 6.15 and later and passes the configured subdirectory to open_tree() with AT_SYMLINK_NOFOLLOW. That flag does not stop intermediate symlink traversal or keep The package libsmartcols1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libsmartcols1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libsmartcols1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78409"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libuuid1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libuuid1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The X-mount.subdir option uses a detached-tree fast path on Linux 6.15 and later and passes the configured subdirectory to open_tree() with AT_SYMLINK_NOFOLLOW. That flag does not stop intermediate symlink traversal or keep The package libuuid1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libuuid1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libuuid1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78409"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/login"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The X-mount.subdir option uses a detached-tree fast path on Linux 6.15 and later and passes the configured subdirectory to open_tree() with AT_SYMLINK_NOFOLLOW. That flag does not stop intermediate symlink traversal or keep The package login 1:4.16.0-2+really2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain login, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component login 1:4.16.0-2+really2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78409"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/mount"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/mount"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The X-mount.subdir option uses a detached-tree fast path on Linux 6.15 and later and passes the configured subdirectory to open_tree() with AT_SYMLINK_NOFOLLOW. That flag does not stop intermediate symlink traversal or keep The package mount 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain mount, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component mount 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78409"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/util-linux"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/util-linux"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The X-mount.subdir option uses a detached-tree fast path on Linux 6.15 and later and passes the configured subdirectory to open_tree() with AT_SYMLINK_NOFOLLOW. That flag does not stop intermediate symlink traversal or keep The package util-linux 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain util-linux, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component util-linux 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78410"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/bsdutils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/bsdutils"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Restricted bind mounts take the source path from fstab but do not pin that source before the privileged mount. A local unprivileged user who can replace the authorized source or a writable ancestor The package bsdutils 1:2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain bsdutils, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component bsdutils 1:2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78410"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libblkid1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libblkid1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Restricted bind mounts take the source path from fstab but do not pin that source before the privileged mount. A local unprivileged user who can replace the authorized source or a writable ancestor The package libblkid1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libblkid1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libblkid1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78410"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/liblastlog2-2"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/liblastlog2-2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Restricted bind mounts take the source path from fstab but do not pin that source before the privileged mount. A local unprivileged user who can replace the authorized source or a writable ancestor The package liblastlog2-2 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain liblastlog2-2, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component liblastlog2-2 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78410"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libmount1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libmount1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Restricted bind mounts take the source path from fstab but do not pin that source before the privileged mount. A local unprivileged user who can replace the authorized source or a writable ancestor The package libmount1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libmount1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libmount1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78410"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsmartcols1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsmartcols1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Restricted bind mounts take the source path from fstab but do not pin that source before the privileged mount. A local unprivileged user who can replace the authorized source or a writable ancestor The package libsmartcols1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libsmartcols1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libsmartcols1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78410"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libuuid1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libuuid1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Restricted bind mounts take the source path from fstab but do not pin that source before the privileged mount. A local unprivileged user who can replace the authorized source or a writable ancestor The package libuuid1 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libuuid1, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libuuid1 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78410"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/login"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Restricted bind mounts take the source path from fstab but do not pin that source before the privileged mount. A local unprivileged user who can replace the authorized source or a writable ancestor The package login 1:4.16.0-2+really2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain login, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component login 1:4.16.0-2+really2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78410"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/mount"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/mount"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Restricted bind mounts take the source path from fstab but do not pin that source before the privileged mount. A local unprivileged user who can replace the authorized source or a writable ancestor The package mount 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain mount, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component mount 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78410"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/util-linux"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/util-linux"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in util-linux. Restricted bind mounts take the source path from fstab but do not pin that source before the privileged mount. A local unprivileged user who can replace the authorized source or a writable ancestor The package util-linux 2.41.5-0+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain util-linux, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component util-linux 2.41.5-0+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84243"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin"
+            },
+            {
+              "@id": "pkg:deb/debian/libc6"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc-bin"
+        },
+        {
+          "@id": "pkg:deb/debian/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "glibc gettext loads a message catalog from a path an attacker names in the LANGUAGE environment variable (entries with '/' or '..'). It needs control of the environment of a gettext program (the coreutils tools the scripts run call dcgettext) and a crafted catalog file. Neither the image config (Env: PATH, VALKEY_VERSION) nor the pod specs set LANG, LC_* or LANGUAGE, so the locale is C, and glibc ignores LANGUAGE when the locale is C. The pod environment is fixed by the StatefulSet and nobody can exec into it to set one. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-91094"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/dpkg"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/dpkg"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A directory traversal bug was discovered when unpacking 3.0 (quilt) source packages, where the packaging tarball could contain the quilt database directory (.pc) with attacker controlled symlinks, where that in combination with The package dpkg 1.22.22 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain dpkg, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component dpkg 1.22.22."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-9538"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/perl-base"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Archive::Tar versions before 3.10 for Perl allow memory exhaustion via attacker controlled entry size field in tar header. _read_tar() reads each entry's payload with $handle->read($$data, $block), where $block is derived from The package perl-base 5.40.1-6+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain perl-base, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component perl-base 5.40.1-6+deb13u1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95619"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libstdc%2B%2B6"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libstdc%2B%2B6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "A flaw was found in libstdc++. An integer overflow can occur when processing large inputs to the aligned operator new in the C++ library. This vulnerability could lead to an undersized memory allocation, potentially causing The package libstdc++6 14.2.0-19 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libstdc++6, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libstdc++6 14.2.0-19."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95619"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/gcc-14-base"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/gcc-14-base"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in libstdc++ C++ code (see the DT description). No program that runs links libstdc++.so.6 (`image-files needed` on valkey-server, valkey-cli and the shell-script utilities lists libc, libssl, libsystemd, libacl, libselinux, libpcre2 only), and valkey is C. The component here, gcc-14-base 14.2.0-19, is not the C++ library: gcc-14-base ships docs and libgcc-s1 the unwinder, so the vulnerable code is never executed. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95619"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libgcc-s1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libgcc-s1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in libstdc++ C++ code (see the DT description). No program that runs links libstdc++.so.6 (`image-files needed` on valkey-server, valkey-cli and the shell-script utilities lists libc, libssl, libsystemd, libacl, libselinux, libpcre2 only), and valkey is C. The component here, libgcc-s1 14.2.0-19, is not the C++ library: gcc-14-base ships docs and libgcc-s1 the unwinder, so the vulnerable code is never executed. Image mirror.gcr.io/valkey/valkey:9.2.1."
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-402D17"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libseccomp2"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libseccomp2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package libseccomp2 2.6.0-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libseccomp2, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libseccomp2 2.6.0-2."
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-414660"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libseccomp2"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libseccomp2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package libseccomp2 2.6.0-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libseccomp2, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libseccomp2 2.6.0-2."
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-43231F"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libseccomp2"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libseccomp2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package libseccomp2 2.6.0-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libseccomp2, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libseccomp2 2.6.0-2."
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-AE2C66"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libseccomp2"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libseccomp2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package libseccomp2 2.6.0-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libseccomp2, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libseccomp2 2.6.0-2."
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-ED49F3"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libseccomp2"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libseccomp2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package libseccomp2 2.6.0-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libseccomp2, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libseccomp2 2.6.0-2."
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-F88C7E"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libseccomp2"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libseccomp2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package libseccomp2 2.6.0-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libseccomp2, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libseccomp2 2.6.0-2."
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-FCA4C0"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libseccomp2"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libseccomp2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package libseccomp2 2.6.0-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain libseccomp2, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component libseccomp2 2.6.0-2."
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0290435-0B57B5"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/tar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/tar"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package tar 1.35+dfsg-3.1 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain tar, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component tar 1.35+dfsg-3.1."
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0517018-A83CE6"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/sysvinit-utils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/sysvinit-utils"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package sysvinit-utils 3.14-4 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain sysvinit-utils, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component sysvinit-utils 3.14-4."
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0628843-DBAD28"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login.defs"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/login.defs"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package login.defs 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain login.defs, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component login.defs 1:4.17.4-2."
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0628843-DBAD28"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/passwd"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/passwd"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package passwd 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain passwd, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component passwd 1:4.17.4-2."
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0841856-B18BAF"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/bash"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/bash"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package bash 5.2.37-2+b10 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain bash, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component bash 5.2.37-2+b10."
+    }
+  ]
+}
