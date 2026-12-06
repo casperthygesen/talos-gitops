@@ -68,13 +68,13 @@ patches:
         patches:
           - target:
               kind: Secret
-              name: github-auth
+              name: github-app-auth
             patch: |
               $patch: delete
               apiVersion: v1
               kind: Secret
               metadata:
-                name: github-auth
+                name: github-app-auth
           - target:
               kind: Secret
               name: flux-webhook-token
