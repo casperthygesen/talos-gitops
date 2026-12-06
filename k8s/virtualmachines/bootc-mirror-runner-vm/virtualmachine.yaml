@@ -92,6 +92,10 @@ spec:
                   content: |
                     [Container]
                     Volume=/etc/github-runner/zot-ca.crt:/usr/local/share/ca-certificates/zot-ca.crt:ro
+              # bootcmd runs at every boot: two minutes later the seeding state goes to the serial console (kubectl logs ... -c guest-console-log),
+              # because the image has no login and its kernel does not log to the serial port
+              bootcmd:
+                - ["systemd-run", "--on-active=120", "--unit=serial-diag", "sh", "-c", "exec >/dev/ttyS0 2>&1; echo '=== diag'; lsblk -o NAME,SERIAL,SIZE,FSTYPE; ls -l /run/app-secret /etc/github-runner; systemctl --no-pager status github-runner@1; journalctl -b --no-pager -u cloud-init -u cloud-final -u github-runner@1 | tail -80; echo '=== end diag'"]
               runcmd:
                 - ["sh", "-ec", "m() { mkdir -p /run/$1; mount -o ro /dev/$(lsblk --nodeps -no name,serial | grep $2 | cut -f1 -d' ') /run/$1; }; m app-secret GITHUBAPPSECRET001; m zot-ca ZOTCABUNDLE00001; mkdir -p /etc/github-runner; cp /run/zot-ca/ca-bundle.crt /etc/github-runner/zot-ca.crt; github-runner-seed-app --scope repo:casperthygesen/talos-gitops --app-id $(cat /run/app-secret/github_app_id) --installation-id $(cat /run/app-secret/github_app_installation_id) --instances 1 --labels self-hosted,Linux,X64,bootc,arc-mirror /run/app-secret/github_app_private_key; umount /run/app-secret /run/zot-ca"]
   dataVolumeTemplates:
