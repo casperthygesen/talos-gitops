@@ -9,9 +9,6 @@ PREVIOUS=/work/previous   # vex/pkg/oci as it was on main
 DOCS=vex/pkg/oci          # <image>/oci.openvex.json: one OpenVEX document per image, <image>/oci.images.json: its digests
 GITHUB_TOKEN=$(cat /github/token 2>/dev/null || true)
 
-# the registry host that starts a repository in zot -> the registry named in the pod spec
-UPSTREAM='{"docker.io":"docker.io","mirror.gcr.io":"mirror.gcr.io","ghcr.io":"ghcr.io","gcr.io":"gcr.io","quay.io":"quay.io","registry.k8s.io":"registry.k8s.io","us-docker.pkg.dev":"us-docker.pkg.dev"}'
-
 dt_get() { local path=$1; shift; curl -fsS "$@" -H "X-Api-Key: $API_KEY" "$DT_URL/$path"; }
 github() { curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "$@"; }
 
@@ -62,13 +59,13 @@ export_findings() {
       product=$(jq -rn --arg p "$purl" '$p | sub("@sha256(%3A|:)[0-9a-f]+"; "") | sub("arch=[^&]*&?"; "") | sub("[?&]$"; "") | gsub("%3A"; ":")')
       image=$(jq -rn --arg p "$product" '$p | capture("repository_url=(?<u>[^&]*)").u | gsub("%2F"; "/")') || continue
       [ -n "$image" ] || continue
-      # Trivy scans through the zot mirror (its PURLs name zot), the pod and CI use the upstream registry: both products
-      upstream=$(jq -rn --argjson m "$UPSTREAM" --arg i "$image" '$i | capture("^zot\\.registry-system\\.svc\\.cluster\\.local:5000/(?<c>[^/]+)/(?<r>.+)$") | if $m[.c] then "\($m[.c])/\(.r)" else $i end' || echo "$image")
-      alias=$(jq -rn --arg u "$upstream" '"pkg:oci/\($u | split("/") | last)?repository_url=\($u | gsub("/"; "%2F"))"')
+      upstream=$image
 
-      statements=$(dt_get "api/v1/vex/cyclonedx/project/$uuid" | jq -c -f /scripts/vex-export.jq --arg product "$product" --arg alias "$alias")
+      statements=$(dt_get "api/v1/vex/cyclonedx/project/$uuid" | jq -c -f /scripts/vex-export.jq --arg product "$product")
       count=$(printf '%s' "$statements" | jq length)
       [ "$count" -gt 0 ] || continue
+      # sbom-hook strips zot from new uploads; a project not rescanned yet would drop its decisions from vex/, so stop before anything is written
+      case "$image" in zot.*) echo "$name:$version has decisions but its PURL still names zot ($image): wait for the next scan" >&2; exit 1 ;; esac
 
       echo "$name:$version -> $upstream: $count statements"
       mkdir -p "$FINDINGS/$upstream"
