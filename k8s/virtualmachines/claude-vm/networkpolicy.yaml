@@ -32,15 +32,29 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-    # otel.portableinfo.cloud (LAN LoadBalancer address)
-    - toCIDRSet:
-        - cidr: 192.168.1.243/32
+    # The LoadBalancer addresses the VM dials are translated to their pods, so a CIDR rule does not match them:
+    # otel.portableinfo.cloud (prometheus-otlp-lb), urlshare (claude-urlshare-lb) and vm-upgrade.portableinfo.cloud (claude-vm-upgrade-lb).
+    # The poll authenticates itself with the token from the virtiofs share.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
+            k8s:app.kubernetes.io/name: prometheus
       toPorts:
         - ports:
-            - port: "80"
+            - port: "9090"
               protocol: TCP
-    # Everything else, including vm-upgrade.portableinfo.cloud; the VM's own gateway filters. The poll authenticates itself with
-    # the token from the virtiofs share.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-urlshare
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-vm-upgrade
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+    # Everything else; the VM's own gateway filters.
     - toCIDRSet:
         - cidr: 0.0.0.0/0
 ---
