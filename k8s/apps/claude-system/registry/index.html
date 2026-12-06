@@ -222,7 +222,12 @@
   a.img:hover { text-decoration: underline; text-underline-offset: 2px; }
   a.img:focus-visible { outline: 2px solid var(--env-rc); outline-offset: 2px; border-radius: 3px; }
   .tag { display: inline-block; max-width: 16ch; margin-left: 4px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--grid); color: var(--ink-2); font: var(--fs-sm)/1.5 var(--mono); vertical-align: -3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gcdue { color: var(--warn-ink); }
+  .gc { display: block; margin-top: 2px; font-size: var(--fs-sm); color: var(--muted); }
+  .gc::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; border: 1px solid var(--muted); vertical-align: 1px; box-sizing: border-box; }
+  .gc[data-st="soon"] { color: var(--ink-2); }
+  .gc[data-st="soon"]::before, .gc[data-st="due"]::before { background: var(--warn); border-color: var(--warn); }
+  .gc[data-st="due"] { color: var(--warn-ink); }
+  .gc .keeps { color: var(--muted); margin-left: 8px; }
   .n { text-align: right; font-variant-numeric: tabular-nums; }
   .none { color: var(--warn); font-weight: 650; }
   td.img { white-space: normal; min-width: 14rem; }
@@ -323,7 +328,7 @@ const globRe = (g) => new RegExp("^" + g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").r
 const patternHit = (patterns, tag) => !patterns?.length || patterns.some((p) => { try { return new RegExp(p).test(tag); } catch { return false; } });
 const gcOf = (repo, list, ret, now, every) => {
   const keep = (ret.policies || []).find((p) => (p.repositories || []).some((g) => globRe(g).test(repo)))?.keepTags;
-  if (!keep?.length) return null;
+  if (!keep?.length) return { due: [], soon: null, every, keeps: "No retention policy, every tag stays" };
   const due = [];
   const groups = keep.map(() => []);
   for (const [tag, pushed, tagged, pulled] of list) {
@@ -345,7 +350,19 @@ const gcOf = (repo, list, ret, now, every) => {
       if (at > now) { if (!soon || at < soon.at) soon = { tag: t.tag, at }; } else due.push(t.tag);
     }
   });
-  return { due, soon, every };
+  return { due, soon, every, keeps: keepsText(keep, groups) };
+};
+// the rules that keep the tags of a repository, in words ("Keeps newest 10 pushed")
+const keepsText = (keep, groups) => {
+  const parts = [];
+  keep.forEach((k, i) => {
+    if (!groups[i].length) return;
+    if (k.mostRecentlyPushedCount) parts.push("newest " + k.mostRecentlyPushedCount + " pushed");
+    if (k.mostRecentlyPulledCount) parts.push("newest " + k.mostRecentlyPulledCount + " pulled");
+    if (k.pushedWithin) parts.push("pushed within " + span(duration(k.pushedWithin)));
+    if (k.pulledWithin) parts.push("pulled within " + span(duration(k.pulledWithin)));
+  });
+  return parts.length ? "Keeps " + [...new Set(parts)].join(", ") : "Keeps every tag";
 };
 const whenText = (at) => "in " + span(at - Date.now()) + " (" + new Date(at).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) + ")";
 // due first (the most tags first), then the soonest deadline, then those with nothing scheduled
@@ -369,11 +386,13 @@ const Stack = (regs, total) => html`<div class="stack" role="img" aria-label=${r
 const Dot = (color) => html`<span class="dot" style="background: ${color}"></span>`;
 
 // The images of one registry: name with size and last update on the left, the requests on the right.
-const GcNote = (gc) => !gc ? nothing : gc.due.length
-  ? html` · <b class="gcdue" title=${"Deleted by the next GC run: " + gc.due.join(", ")}>${num(gc.due.length)} ${gc.due.length === 1 ? "tag" : "tags"} due for GC</b>`
-  : gc.soon ? html` · <span title=${"Time-based retention for " + gc.soon.tag + " runs out; the next GC run after that deletes it (every " + (gc.every || "?") + ")"}>next GC ${whenText(gc.soon.at)}</span>` : nothing;
+// One line under the image: due now, the next expiry, or the rule that keeps its tags
+const GcLine = (gc) => !gc ? nothing : gc.due.length
+  ? html`<span class="gc" data-st="due" title=${"Deleted by the next GC run: " + gc.due.join(", ")}><b>${num(gc.due.length)} ${gc.due.length === 1 ? "tag" : "tags"} due for GC</b><span class="keeps">${gc.keeps}</span></span>`
+  : gc.soon ? html`<span class="gc" data-st="soon" title=${"Time-based retention for " + gc.soon.tag + " runs out; the next GC run after that deletes it (every " + (gc.every || "?") + ")"}>Next GC ${whenText(gc.soon.at)}<span class="keeps">${gc.keeps}</span></span>`
+  : html`<span class="gc" data-st="kept">${gc.keeps}</span>`;
 const ImageList = (images, asked) => html`<ul class="rows rank">${images.map((i) => html`<li>
-  <span class="l"><a class="img" href=${ZOT_UI + "image/" + encodeURIComponent(i.name)} target="_blank" rel="noopener" title="Open in zot">${i.image}</a>${i.newest ? html` <span class="tag" title=${"Most recently pushed tag: " + i.newest}>${i.newest}</span>` : nothing}<span class="sub">${i.tags === null ? "" : `${num(i.tags)} ${i.tags === 1 ? "tag" : "tags"} · `}${sizeText(i.size)}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}${GcNote(i.gc)}</span></span>
+  <span class="l"><a class="img" href=${ZOT_UI + "image/" + encodeURIComponent(i.name)} target="_blank" rel="noopener" title="Open in zot">${i.image}</a>${i.newest ? html` <span class="tag" title=${"Most recently pushed tag: " + i.newest}>${i.newest}</span>` : nothing}<span class="sub">${i.tags === null ? "" : `${num(i.tags)} ${i.tags === 1 ? "tag" : "tags"} · `}${sizeText(i.size)}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}</span>${GcLine(i.gc)}</span>
   <span class=${"num n" + (asked && i.requests === 0 ? " none" : "")} title=${asked && i.requests === 0 ? "Not requested in 7 days" : nothing}>${asked ? num(i.requests) : "–"}</span>
 </li>`)}</ul>`;
 
