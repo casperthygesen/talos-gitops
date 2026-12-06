@@ -44,3 +44,10 @@ subjects:
   - kind: ServiceAccount
     name: secret-store
     namespace: secret-store
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: bootc-files-app-store
+  namespace: secret-store
+automountServiceAccountToken: false
