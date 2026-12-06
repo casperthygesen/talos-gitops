@@ -37,9 +37,11 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
-    # zot, the registry mirror of the Talos nodes (its certificate names this address)
-    - toCIDR:
-        - 192.168.1.240/32
+    # zot, the registry mirror of the Talos nodes: the guest dials zot-lb 192.168.1.240, which Cilium translates to a zot pod
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: registry-system
+            k8s:app.kubernetes.io/name: zot
       toPorts:
         - ports:
             - port: "5000"
