@@ -97,12 +97,41 @@ spec:
           - SYS_RESOURCE
     hubble:
       metrics:
-        enabled:
-          - drop:destinationContext=dns|workload-name;labelsContext=source_ip,source_namespace,source_workload,destination_ip,destination_namespace,destination_workload,traffic_direction
-          - tcp
-          - flow:sourceContext=workload-name|reserved-identity;destinationContext=workload-name|reserved-identity
-          # destination ports per workload pair: shows which port a denied flow needs (the drop metric has no port label)
-          - port-distribution:sourceContext=workload-name|reserved-identity;destinationContext=workload-name|reserved-identity
+        # dynamic, not enabled: only the dynamic exporter has per-metric filters, and the agent refuses both at once
+        dynamic:
+          enabled: true
+          config:
+            content:
+              - name: drop
+                contextOptions:
+                  - name: destinationContext
+                    values: [dns, workload-name]
+                  - name: labelsContext
+                    values: [source_ip, source_namespace, source_workload, destination_ip, destination_namespace, destination_workload, traffic_direction]
+              # TCP flags of LAN flows by workload or LAN address: a SYN to a LoadBalancer address without a SYN-ACK back shows a
+              # connection that leaves the pod network and gets no answer (VM traffic is not load-balanced in the node)
+              - name: tcp
+                contextOptions:
+                  - name: sourceContext
+                    values: [workload-name, ip]
+                  - name: destinationContext
+                    values: [workload-name, ip]
+                includeFilters:
+                  - source_ip: [192.168.1.0/24]
+                  - destination_ip: [192.168.1.0/24]
+              - name: flow
+                contextOptions:
+                  - name: sourceContext
+                    values: [workload-name, reserved-identity]
+                  - name: destinationContext
+                    values: [workload-name, reserved-identity]
+              # destination ports per workload pair: shows which port a denied flow needs (the drop metric has no port label)
+              - name: port-distribution
+                contextOptions:
+                  - name: sourceContext
+                    values: [workload-name, reserved-identity]
+                  - name: destinationContext
+                    values: [workload-name, reserved-identity]
         enableOpenMetrics: true
         serviceMonitor:
           enabled: true
