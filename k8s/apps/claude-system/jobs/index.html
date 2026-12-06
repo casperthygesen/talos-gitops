@@ -34,8 +34,8 @@
   .sub { margin: 0 0 16px; color: var(--ink-2); font-size: var(--fs-md); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; }
   ul { list-style: none; margin: 0; padding: 0; }
-  h2 { margin: 16px 0 0; font-size: var(--fs-sm); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
-  h2:first-child { margin-top: 12px; }
+  .card + .card, #jobs > .card { margin-bottom: 16px; }
+  h2 { margin: 12px 0 0; font-size: var(--fs-sm); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
   li.job { display: grid; gap: 6px 12px; grid-template-columns: minmax(0, 1fr) auto; align-items: start; padding: 14px 0; border-top: 1px solid var(--line); }
   li.job:first-child { border-top: 0; }
   .id { grid-column: 1; min-width: 0; }
@@ -72,6 +72,7 @@
   .stamp:empty { display: none; }
   .banner { margin: 0 0 16px; padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); font-size: var(--fs-md); white-space: pre-line; }
   .banner:empty { display: none; }
+  .status:not(:has(.none:not([hidden]))) { display: none; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -81,8 +82,8 @@
   <h1>Run jobs</h1>
   <p class="sub">Scheduled CronJobs and when they run next. Run now starts one from its own template.</p>
   <p id="error" class="banner" role="alert"></p>
-  <section class="card" aria-label="CronJobs">
-    <div id="jobs"></div>
+  <div id="jobs"></div>
+  <section class="card status" aria-label="Status">
     <p id="loading" class="none">Loading jobs&hellip;</p>
     <p id="none" class="none" hidden>No namespace allows running jobs.</p>
   </section>
@@ -169,12 +170,14 @@
     var root = $("jobs");
     while (root.firstChild) root.removeChild(root.firstChild);
     groups.forEach(function (g, i) {
+    var panel = el("section", undefined, "card");
     var heading = el("h2", g.name);
-    root.appendChild(heading);
-    var list = el("ul");
     heading.id = "group-" + i;
-    list.setAttribute("aria-labelledby", heading.id);
-    root.appendChild(list);
+    panel.setAttribute("aria-labelledby", heading.id);
+    panel.appendChild(heading);
+    var list = el("ul");
+    panel.appendChild(list);
+    root.appendChild(panel);
     g.jobs.forEach(function (j) {
       var li = el("li", undefined, "job");
       li.setAttribute("data-key", j.namespace + "/" + j.name);
