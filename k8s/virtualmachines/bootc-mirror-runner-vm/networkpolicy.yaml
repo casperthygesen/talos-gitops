@@ -8,9 +8,11 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: bootc-mirror-runner-vm-default-deny
-  namespace: bootc-mirror-runner-vm
+  namespace: arc-runners-system
 spec:
-  endpointSelector: {}
+  endpointSelector:
+    matchLabels:
+      kubevirt.io/vm: bootc-mirror-runner-vm
   ingress:
     - {}
   egress:
@@ -20,7 +22,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: bootc-mirror-runner-vm-egress
-  namespace: bootc-mirror-runner-vm
+  namespace: arc-runners-system
 spec:
   endpointSelector:
     matchLabels:
@@ -96,7 +98,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: bootc-mirror-runner-vm-cdi-importer-egress
-  namespace: bootc-mirror-runner-vm
+  namespace: arc-runners-system
 spec:
   endpointSelector:
     matchLabels:
