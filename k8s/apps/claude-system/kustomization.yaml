@@ -30,6 +30,7 @@ resources:
   - volumes/deployment.yaml
   - volumes/service.yaml
   - volumes/podmonitor.yaml
+  - registry/rbac.yaml
   - registry/deployment.yaml
   - registry/service.yaml
   - registry/podmonitor.yaml
