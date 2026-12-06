@@ -443,6 +443,7 @@ const Pill = (state, children) => html`<span class=${"pill " + state}>${children
 const Panel = ({ title, state, text, compact, d }, children) => {
   const id = slug(title);
   const open = openLink(id, d);
+  const also = ALSO[id];
   const icon = ICONS[OPEN[id]?.[1]];
   const glyph = GLYPHS[id];
   return html`<div class=${compact ? "panel compact" : "panel"} id=${id}>
