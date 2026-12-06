@@ -53,6 +53,10 @@ spec:
               serial: GITHUBAPPSECRET001
               disk:
                 bus: virtio
+            - name: zot-ca
+              serial: ZOTCABUNDLE00001
+              disk:
+                bus: virtio
           interfaces:
             - name: default
               masquerade: {}
@@ -74,51 +78,22 @@ spec:
         - name: app-secret
           secret:
             secretName: github-auth-bootc-files
-        # the CA of zot's certificate (portableinfo-root-ca, valid until 2036-11-07) is mounted into the runner container for skopeo
+        # the CA of zot's certificate (trust-manager bundle, file ca-bundle.crt): copied to /etc/github-runner/zot-ca.crt and mounted into the runner
+        # container for skopeo. It is a disk because the user data of cloudInitNoCloud is limited to 2048 bytes.
+        - name: zot-ca
+          configMap:
+            name: portableinfo-internal-ca-bundle
         - name: cloudinitdisk
           cloudInitNoCloud:
             userData: |
               #cloud-config
               write_files:
-                - path: /etc/github-runner/zot-ca.crt
-                  permissions: "0644"
-                  content: |
-                    -----BEGIN CERTIFICATE-----
-                    MIIFDjCCAvagAwIBAgIUazpmhiKxB4ElLh2wV6oItaj8HpMwDQYJKoZIhvcNAQEN
-                    BQAwHzEdMBsGA1UEAxMUcG9ydGFibGVpbmZvLXJvb3QtY2EwHhcNMjYxMTEwMDg1
-                    NzM0WhcNMzYxMTA3MDg1NzM0WjAfMR0wGwYDVQQDExRwb3J0YWJsZWluZm8tcm9v
-                    dC1jYTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBALd9yceq8M9TpShL
-                    +BnB1SjQxcM1r7ZsT1oiQoAMFwUB8rWctSxZWp+0QD3mDgW33OpElKHReFJ6GFk2
-                    74c8aVqI5s7IvU2PBWRD7V34cMBpzi3TXn2dRUXYiR0fsjspDheA/HN7z4j1xIzW
-                    W26+b+yanfJvSQYt1UWGhddIxqtJudwBVuJRYTXyQb4HwjOrdrM2I6Oy8vBpJdVn
-                    s/1924ajMIyTVAOnPOw9it0lK6sE9A/RXfeAjMvwY+9f5gQ/Whp/EYp6R4uMX2Am
-                    hyXp7gOmJeWLZzY0kbL3U+8XMD65e1If6fZjMP7ZrYOSpRCi+s+vgNn/mMtKUbXs
-                    pzUgP/sYAa4Y2q8SkJ9yh0ZbGnnMUNApO7oD/KfJBfkpORHvx4rUqqwhY+0V+S43
-                    nXZHmI2McPHl/GfMm0QkZT9FgjY5nbThzQEBRIgeFsCY28ZqbYbnVd35DGXxGufE
-                    WAlpMBaoFFiFwqD1cylXz0wjQH+kSvBXKkUpqLwBNu1bYLcxaZQDUAyQ4esb43YN
-                    o8YgPTNTObTFb4uE6JUWLfRFLW9zkh7Ar20uxuJTp2bjsgRwMVl3657qCUy3jTmX
-                    LIWK3RnJovoYsIpHmHb9jPE1PeyXlIBR3/Es31zhK3xbiQCbt83XAQVx6Ea3s59a
-                    iDPeGtPKfAjrvvRnManDsbmfBTdXAgMBAAGjQjBAMA4GA1UdDwEB/wQEAwICpDAP
-                    BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBRrUVpSh+O5fqZICzkG1gKDh6YA9DAN
-                    BgkqhkiG9w0BAQ0FAAOCAgEAYschEvpPz5RKnu2FjYRl5kl+Ahjyl+iwGk6KtU7h
-                    sxVxtVT7Ifm3NJiIKkWvd0HolISgNuoUoEWg6inyGwzVeC9KHd+yw5bV/p5UzLRU
-                    9ebJGbIrIDmrXRO6iGjwM7/cBEoBtO5+lUCp5AmLsznZYbVteiZC4NjxstYx2JaB
-                    djyE5vK2MJb4pkwnNDRtzK/xieQm0+tZCnLc/8kMdWD0dJLLx5E/FftF5Aec/RcW
-                    7QlbXn+n1vxNg46lqTTv7OIggbqBftkEtoBn0RUt1rGnW/GJG0pKku2+dGoEnAEw
-                    d/oUJO6GfUKWi4w/E/izEya8IDUpVz4Fp2B+rDoPCs6ysCSEG/0+zge5JdngRSac
-                    eMkonXVuIb7M9EmIMujuCw0VS+bc/Vq+WotvcOhDgUUkIQfk0PrP4Y2cqMk3BDMd
-                    u2//VlX7VdcarPOeA62Dj9NbwZj5uYsFrdrHDO77Yhx0L3QM9XtKW8ro+CTTg7sx
-                    XoDH6luoOHfRYVjcVh+qXO3CgDAHD18BmzfrJIhfNKkeOJLQOPzsB0t4T8XM6MPi
-                    GLJ9Mab6ISsocCMKDJD36HEkUxQr7C2uTo7f1cZXGfkfVbQMboZt+Hmp/qecqXJh
-                    fBAJYIv0luS474PwrDHelERVvwrQT3mUnUWJkcYzKI/g7snFImB7fbTn1ZL83lM6
-                    yx0=
-                    -----END CERTIFICATE-----
                 - path: /etc/containers/systemd/github-runner@.container.d/10-site.conf
                   content: |
                     [Container]
                     Volume=/etc/github-runner/zot-ca.crt:/usr/local/share/ca-certificates/zot-ca.crt:ro
               runcmd:
-                - ["sh", "-ec", "d=/dev/$(lsblk --nodeps -no name,serial | grep GITHUBAPPSECRET001 | cut -f1 -d' '); mkdir -p /run/app-secret; mount -o ro $d /run/app-secret; github-runner-seed-app --scope repo:casperthygesen/talos-gitops --app-id $(cat /run/app-secret/github_app_id) --installation-id $(cat /run/app-secret/github_app_installation_id) --instances 1 --labels self-hosted,Linux,X64,bootc,arc-mirror /run/app-secret/github_app_private_key; umount /run/app-secret"]
+                - ["sh", "-ec", "m() { mkdir -p /run/$1; mount -o ro /dev/$(lsblk --nodeps -no name,serial | grep $2 | cut -f1 -d' ') /run/$1; }; m app-secret GITHUBAPPSECRET001; m zot-ca ZOTCABUNDLE00001; mkdir -p /etc/github-runner; cp /run/zot-ca/ca-bundle.crt /etc/github-runner/zot-ca.crt; github-runner-seed-app --scope repo:casperthygesen/talos-gitops --app-id $(cat /run/app-secret/github_app_id) --installation-id $(cat /run/app-secret/github_app_installation_id) --instances 1 --labels self-hosted,Linux,X64,bootc,arc-mirror /run/app-secret/github_app_private_key; umount /run/app-secret /run/zot-ca"]
   dataVolumeTemplates:
     - metadata:
         name: bootc-mirror-runner-vm-rootdisk
