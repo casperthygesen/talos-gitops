@@ -25,12 +25,12 @@ if [ -n "${blocked}" ]; then
 fi
 
 echo "::: Kustomizations (the foundation first, so a break there fails early)"
-foundation="gitops-infra-bootstrap gitops-infra-controllers gitops-infra-cert-issuers gitops-infra-cilium gitops-infra-coredns"
+foundation=(gitops-infra-bootstrap gitops-infra-controllers gitops-infra-cert-issuers gitops-infra-cilium gitops-infra-coredns)
 {
-  printf '%s\n' ${foundation}
+  printf '%s\n' "${foundation[@]}"
   kubectl get kustomization -n flux-system -o yaml |
     yq '.items[] | select(.spec.suspend != true) | .metadata.name' |
-    grep -vxF "$(printf '%s\n' ${foundation})"
+    grep -vxF "$(printf '%s\n' "${foundation[@]}")"
 } |
   while read -r name; do
     kubectl wait --for=condition=Ready "kustomization/${name}" -n flux-system --timeout="${wait}"
