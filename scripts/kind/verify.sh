@@ -8,10 +8,21 @@ cd "$(git rev-parse --show-toplevel)"
 . scripts/kind/lib.sh
 
 wait="${WAIT:-10m}"
+# shellcheck disable=SC2016 # yq syntax
+BLOCKED_BY_SUSPENDED='[.items[] | select(.spec.suspend == true) | .metadata.name] as $s
+  | .items[] | select(.spec.suspend != true) | .metadata.name as $n
+  | .spec.dependsOn[]? | select(.name as $d | $s | contains([$d])) | $n + " depends on the suspended " + .name'
 
 echo "::: the flux-system Kustomization applies the cluster directory (the other Kustomizations)"
 kubectl wait --for=condition=Ready kustomization/flux-system -n flux-system --timeout="${wait}"
 kubectl get ocirepository flux-system -n flux-system -o jsonpath='Flux synced {.status.artifact.revision}{"\n"}'
+
+echo "::: no Kustomization depends on a suspended one (it would never be Ready)"
+blocked="$(kubectl get kustomization -n flux-system -o yaml | yq "${BLOCKED_BY_SUSPENDED}")"
+if [ -n "${blocked}" ]; then
+  echo "::error::${blocked}" >&2
+  exit 1
+fi
 
 echo "::: Kustomizations"
 kubectl get kustomization -n flux-system -o yaml |
