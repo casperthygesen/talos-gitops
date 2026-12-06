@@ -63,6 +63,7 @@
   .back:focus-visible { outline: 2px solid var(--env-rc); outline-offset: 2px; border-radius: 3px; }
   code, .src { font-family: var(--mono); font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
 
+  .topright { display: flex; align-items: center; gap: 12px; }
   .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .stamp { color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .stamp:empty { display: none; }
@@ -275,6 +276,7 @@ const Bar = (c, max) => html`<div class="sevbar" role="img" aria-label=${SEVERIT
 
 // Dependency-Track names a project "<namespace>/<repository>" (the version is the tag). Its project list reads ?searchText=, so the link needs no lookup.
 // Only some images are tracked there; the search then shows no result.
+const DTRACK_HOME = "https://dtrack.portableinfo.cloud/";
 const DTRACK = "https://dtrack.portableinfo.cloud/projects?searchText=";
 const dtrackLink = (r) => DTRACK + encodeURIComponent(r.ns + "/" + r.image.replace(/:[^:/]+$/, "").replace(/^[^/]+\.[^/]+\//, ""));
 
@@ -397,7 +399,7 @@ class TrivyApp extends LitElement {
     const { data, error } = this;
     const err = html`<p id="error" role="alert" ?hidden=${!error}>${error ? `Could not load Trivy data: ${error}.${data ? " Showing the last data received." : ""}` : nothing}</p>`;
     const back = html`<h1>Trivy vulnerabilities</h1>`;
-    const top = (stamp) => html`<div class="topline"><a class="back" href=${COCKPIT}>← Cockpit</a><span id="updated" class="stamp" role="status">${stamp}</span></div>`;
+    const top = (stamp) => html`<div class="topline"><a class="back" href=${COCKPIT}>← Cockpit</a><span class="topright"><a class="ext" href=${DTRACK_HOME} rel="noopener noreferrer" target="_blank">Dependency-Track ↗</a><span id="updated" class="stamp" role="status">${stamp}</span></span></div>`;
     if (!data) return html`<main>${top("")}<header>${back}<div class="sub">${error ? "" : "Loading…"}</div></header>${err}</main>`;
     const stamp = this.fetchedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     const c = Object.fromEntries(SEVERITIES.map(([k]) => [k, data.cves.filter((r) => r.sev === k).length]));
