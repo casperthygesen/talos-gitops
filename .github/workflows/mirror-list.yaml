@@ -372,7 +372,7 @@ jobs:
       # suppressed ones. The inputs are the files of this commit, which the provenance attestation names.
       - name: Build the scan attestation
         if: ${{ !inputs.dry-run && inputs.scan }}
-        run: trivy convert --format cosign-vuln --output out/vuln-attestation.json out/new.json
+        run: trivy convert --format cosign-vuln --output out/vuln-attestation.json out/*.trivy.json
 
       # one signature on the digest of the image or of the manifest list; the platform images under it are not signed. The signature carries where
       # the copy came from and whether upstream's own signature verified, the provenance names the source image, and an image also gets its scan.
