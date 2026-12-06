@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/quay.io/jetstack/cert-manager-webhook",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-02T05:43:47Z",
-  "version": 3,
+  "timestamp": "2026-12-06T20:49:03Z",
+  "version": 4,
   "statements": [
     {
       "vulnerability": {
@@ -13,14 +13,6 @@
       "products": [
         {
           "@id": "pkg:oci/cert-manager-webhook?repository_url=quay.io%2Fjetstack%2Fcert-manager-webhook",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/net"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/cert-manager-webhook?repository_url=zot.registry-system.svc.cluster.local:5000%2Fquay-cache%2Fjetstack%2Fcert-manager-webhook",
           "subcomponents": [
             {
               "@id": "pkg:golang/golang.org/x/net"

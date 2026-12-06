@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/mirror.gcr.io/valkey/valkey",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-05T16:48:46Z",
-  "version": 4,
+  "timestamp": "2026-12-06T20:49:03Z",
+  "version": 5,
   "statements": [
     {
       "vulnerability": {
@@ -13,14 +13,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/tar"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/tar"
@@ -49,14 +41,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login.defs"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/login.defs"
         }
       ],
@@ -71,14 +55,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/passwd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/passwd"
@@ -107,14 +83,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libc-bin"
         }
       ],
@@ -129,14 +97,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc6"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libc6"
@@ -165,14 +125,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/apt"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/apt"
         }
       ],
@@ -187,14 +139,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libapt-pkg7.0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libapt-pkg7.0"
@@ -223,14 +167,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/perl-base"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/perl-base"
         }
       ],
@@ -245,14 +181,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsystemd0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libsystemd0"
@@ -281,14 +209,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libudev1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libudev1"
         }
       ],
@@ -303,17 +223,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin"
-            },
-            {
-              "@id": "pkg:deb/debian/libc6"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libc-bin"
@@ -347,14 +256,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsqlite3-0"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libsqlite3-0"
         }
       ],
@@ -369,14 +270,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/bsdutils"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/bsdutils"
@@ -405,14 +298,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libblkid1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libblkid1"
         }
       ],
@@ -427,14 +312,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/liblastlog2-2"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/liblastlog2-2"
@@ -463,14 +340,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libmount1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libmount1"
         }
       ],
@@ -485,14 +354,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsmartcols1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libsmartcols1"
@@ -521,14 +382,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libuuid1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libuuid1"
         }
       ],
@@ -543,14 +396,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/login"
@@ -579,14 +424,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/mount"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/mount"
         }
       ],
@@ -601,14 +438,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/util-linux"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/util-linux"
@@ -637,14 +466,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libudev1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libudev1"
         }
       ],
@@ -666,14 +487,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsystemd0"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libsystemd0"
         }
       ],
@@ -688,14 +501,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libudev1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libudev1"
@@ -724,14 +529,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsystemd0"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libsystemd0"
         }
       ],
@@ -746,14 +543,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libudev1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libudev1"
@@ -782,14 +571,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsystemd0"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libsystemd0"
         }
       ],
@@ -804,14 +585,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login.defs"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/login.defs"
@@ -840,14 +613,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/passwd"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/passwd"
         }
       ],
@@ -862,14 +627,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/coreutils"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/coreutils"
@@ -898,14 +655,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libtinfo6"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libtinfo6"
         }
       ],
@@ -920,14 +669,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/ncurses-base"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/ncurses-base"
@@ -956,14 +697,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/ncurses-bin"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/ncurses-bin"
         }
       ],
@@ -978,14 +711,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsqlite3-0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libsqlite3-0"
@@ -1014,14 +739,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libstdc%2B%2B6"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libstdc%2B%2B6"
         }
       ],
@@ -1036,14 +753,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/gcc-14-base"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/gcc-14-base"
@@ -1072,14 +781,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libgcc-s1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libgcc-s1"
         }
       ],
@@ -1094,14 +795,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libstdc%2B%2B6"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libstdc%2B%2B6"
@@ -1130,14 +823,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/gcc-14-base"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/gcc-14-base"
         }
       ],
@@ -1159,14 +844,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libgcc-s1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libgcc-s1"
         }
       ],
@@ -1181,14 +858,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libc-bin"
@@ -1217,14 +886,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc6"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libc6"
         }
       ],
@@ -1239,14 +900,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsqlite3-0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libsqlite3-0"
@@ -1275,14 +928,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsqlite3-0"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libsqlite3-0"
         }
       ],
@@ -1297,14 +942,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsqlite3-0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libsqlite3-0"
@@ -1333,14 +970,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsqlite3-0"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libsqlite3-0"
         }
       ],
@@ -1355,14 +984,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsqlite3-0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libsqlite3-0"
@@ -1391,14 +1012,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libc-bin"
         }
       ],
@@ -1413,14 +1026,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc6"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libc6"
@@ -1449,14 +1054,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libc-bin"
         }
       ],
@@ -1471,14 +1068,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc6"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libc6"
@@ -1507,14 +1096,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libzstd1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libzstd1"
         }
       ],
@@ -1529,14 +1110,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libstdc%2B%2B6"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libstdc%2B%2B6"
@@ -1565,14 +1138,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/gcc-14-base"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/gcc-14-base"
         }
       ],
@@ -1587,14 +1152,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libgcc-s1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libgcc-s1"
@@ -1623,14 +1180,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login.defs"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/login.defs"
         }
       ],
@@ -1645,14 +1194,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/passwd"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/passwd"
@@ -1681,14 +1222,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/perl-base"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/perl-base"
         }
       ],
@@ -1703,14 +1236,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsystemd0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libsystemd0"
@@ -1739,14 +1264,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libudev1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libudev1"
         }
       ],
@@ -1761,14 +1278,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/tar"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/tar"
@@ -1797,14 +1306,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/tar"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/tar"
         }
       ],
@@ -1819,14 +1320,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/bsdutils"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/bsdutils"
@@ -1855,14 +1348,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libblkid1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libblkid1"
         }
       ],
@@ -1877,14 +1362,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/liblastlog2-2"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/liblastlog2-2"
@@ -1913,14 +1390,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libmount1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libmount1"
         }
       ],
@@ -1935,14 +1404,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsmartcols1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libsmartcols1"
@@ -1971,14 +1432,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libuuid1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libuuid1"
         }
       ],
@@ -1993,14 +1446,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/login"
@@ -2029,14 +1474,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/mount"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/mount"
         }
       ],
@@ -2051,14 +1488,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/util-linux"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/util-linux"
@@ -2087,14 +1516,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/perl-base"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/perl-base"
         }
       ],
@@ -2109,14 +1530,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsqlite3-0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libsqlite3-0"
@@ -2145,14 +1558,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/diffutils"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/diffutils"
         }
       ],
@@ -2167,14 +1572,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libacl1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libacl1"
@@ -2203,14 +1600,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libacl1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libacl1"
         }
       ],
@@ -2225,14 +1614,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libattr1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libattr1"
@@ -2261,14 +1642,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libpam-modules"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libpam-modules"
         }
       ],
@@ -2283,14 +1656,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libpam-modules-bin"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libpam-modules-bin"
@@ -2319,14 +1684,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libpam-runtime"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libpam-runtime"
         }
       ],
@@ -2341,14 +1698,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libpam0g"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libpam0g"
@@ -2377,14 +1726,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/bsdutils"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/bsdutils"
         }
       ],
@@ -2399,14 +1740,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libblkid1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libblkid1"
@@ -2435,14 +1768,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/liblastlog2-2"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/liblastlog2-2"
         }
       ],
@@ -2457,14 +1782,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libmount1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libmount1"
@@ -2493,14 +1810,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsmartcols1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libsmartcols1"
         }
       ],
@@ -2515,14 +1824,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libuuid1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libuuid1"
@@ -2551,14 +1852,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/login"
         }
       ],
@@ -2573,14 +1866,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/mount"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/mount"
@@ -2609,14 +1894,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/util-linux"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/util-linux"
         }
       ],
@@ -2631,14 +1908,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/bsdutils"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/bsdutils"
@@ -2667,14 +1936,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libblkid1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libblkid1"
         }
       ],
@@ -2689,14 +1950,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/liblastlog2-2"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/liblastlog2-2"
@@ -2725,14 +1978,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libmount1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libmount1"
         }
       ],
@@ -2747,14 +1992,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsmartcols1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libsmartcols1"
@@ -2783,14 +2020,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libuuid1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libuuid1"
         }
       ],
@@ -2805,14 +2034,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/login"
@@ -2841,14 +2062,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/mount"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/mount"
         }
       ],
@@ -2863,14 +2076,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/util-linux"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/util-linux"
@@ -2899,14 +2104,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/bsdutils"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/bsdutils"
         }
       ],
@@ -2921,14 +2118,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libblkid1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libblkid1"
@@ -2957,14 +2146,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/liblastlog2-2"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/liblastlog2-2"
         }
       ],
@@ -2979,14 +2160,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libmount1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libmount1"
@@ -3015,14 +2188,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsmartcols1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libsmartcols1"
         }
       ],
@@ -3037,14 +2202,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libuuid1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libuuid1"
@@ -3073,14 +2230,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/login"
         }
       ],
@@ -3095,14 +2244,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/mount"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/mount"
@@ -3131,14 +2272,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/util-linux"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/util-linux"
         }
       ],
@@ -3153,14 +2286,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/bsdutils"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/bsdutils"
@@ -3189,14 +2314,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libblkid1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libblkid1"
         }
       ],
@@ -3211,14 +2328,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/liblastlog2-2"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/liblastlog2-2"
@@ -3247,14 +2356,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libmount1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libmount1"
         }
       ],
@@ -3269,14 +2370,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsmartcols1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libsmartcols1"
@@ -3305,14 +2398,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libuuid1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libuuid1"
         }
       ],
@@ -3327,14 +2412,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/login"
@@ -3363,14 +2440,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/mount"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/mount"
         }
       ],
@@ -3392,14 +2461,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/util-linux"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/util-linux"
         }
       ],
@@ -3414,17 +2475,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin"
-            },
-            {
-              "@id": "pkg:deb/debian/libc6"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libc-bin"
@@ -3459,14 +2509,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/dpkg"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/dpkg"
         }
       ],
@@ -3481,14 +2523,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/perl-base"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/perl-base"
@@ -3517,14 +2551,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libstdc%2B%2B6"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libstdc%2B%2B6"
         }
       ],
@@ -3539,14 +2565,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/gcc-14-base"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/gcc-14-base"
@@ -3575,14 +2593,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libgcc-s1"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libgcc-s1"
         }
       ],
@@ -3597,14 +2607,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libseccomp2"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libseccomp2"
@@ -3633,14 +2635,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libseccomp2"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libseccomp2"
         }
       ],
@@ -3655,14 +2649,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libseccomp2"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libseccomp2"
@@ -3691,14 +2677,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libseccomp2"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libseccomp2"
         }
       ],
@@ -3713,14 +2691,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libseccomp2"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libseccomp2"
@@ -3749,14 +2719,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libseccomp2"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/libseccomp2"
         }
       ],
@@ -3771,14 +2733,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libseccomp2"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libseccomp2"
@@ -3807,14 +2761,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/tar"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/tar"
         }
       ],
@@ -3829,14 +2775,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/sysvinit-utils"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/sysvinit-utils"
@@ -3865,14 +2803,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/login.defs"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/login.defs"
         }
       ],
@@ -3894,14 +2824,6 @@
           ]
         },
         {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/passwd"
-            }
-          ]
-        },
-        {
           "@id": "pkg:deb/debian/passwd"
         }
       ],
@@ -3916,14 +2838,6 @@
       "products": [
         {
           "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/bash"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/valkey?repository_url=zot.registry-system.svc.cluster.local:5000%2Fdocker-hub-cache%2Fvalkey%2Fvalkey",
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/bash"
