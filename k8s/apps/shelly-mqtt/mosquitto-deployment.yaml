@@ -43,6 +43,14 @@ spec:
               path: /healthz
               port: 9234 # the exporter container's metrics port
             periodSeconds: 20
+          # a broker that accepts no session for 3 minutes is hung; the long window covers the exporter's reconnect backoff
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 9234
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            failureThreshold: 6
           resources:
             limits:
               memory: 64Mi
