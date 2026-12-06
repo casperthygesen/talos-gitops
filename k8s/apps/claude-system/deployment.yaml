@@ -81,8 +81,9 @@ spec:
               # copied, not linked: Claude Code also writes to ~/.claude/skills. The */ glob skips the ConfigMap's ..data directories.
               mkdir -p "$HOME/.claude/skills"
               cp -rfL /etc/claude-skills/*/ "$HOME/.claude/skills/"
-              until [ -s "$HOME/.claude/.credentials.json" ]; do
-                echo "not logged in: kubectl -n claude-system exec -it deploy/claude-rc -- claude"
+              # `auth status` exits non-zero when logged out; a bare file check let a stale login through and `remote-control` then crash-looped
+              until claude auth status >/dev/null 2>&1; do
+                echo "not logged in: kubectl -n claude-system exec -it deploy/claude-rc -- claude auth login"
                 sleep 30
               done
               # MCP servers are stored in ~/.claude.json on the PVC: remove first, `mcp add` fails if the name exists
