@@ -5,6 +5,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../homelab
+  - gitops-kind-issuers.yaml
 configMapGenerator:
   - name: cluster-vars
     namespace: flux-system
@@ -247,7 +248,7 @@ patches:
                 # no allow policies in a fresh cluster
                 policyEnforcementMode: default
                 policyAuditMode: true
-                # the ServiceMonitor CRDs and cert-manager's issuers arrive after Cilium (gitops-infra-post)
+                # the ServiceMonitor CRDs arrive after Cilium (gitops-infra-post); the TLS certificates come from the kind issuers
                 prometheus:
                   serviceMonitor:
                     enabled: false
@@ -262,12 +263,14 @@ patches:
                       enabled: false
                   tls:
                     auto:
-                      method: helm
+                      certManagerIssuerRef:
+                        name: kind-ca
                 clustermesh:
                   apiserver:
                     tls:
                       auto:
-                        method: helm
+                        certManagerIssuerRef:
+                          name: kind-ca
   - target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
@@ -292,9 +295,10 @@ patches:
                   # the 10th address of the service subnet in scripts/kind/kind.yaml
                   clusterIP: 10.201.0.10
 
-  # The foundation comes up first and in parallel: Cilium and CoreDNS need only bootstrap (kind has no cert-manager issuer for
-  # Cilium's TLS), and they report Ready only when their HelmRelease is. Everything else in the infra tier starts after them.
-  # The kubevirt patch above replaces its dependsOn, so this one comes last.
+  # The foundation comes up first: CoreDNS needs only bootstrap, Cilium also the controllers (cert-manager) and the kind
+  # issuers (gitops-kind-issuers; the homelab issuers are in gitops-infra-post, which waits for Cilium). Both report Ready only
+  # when their HelmRelease is. Everything else in the infra tier starts after them. The kubevirt patch above replaces its
+  # dependsOn, so this one comes last.
   - target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
@@ -307,8 +311,27 @@ patches:
       spec:
         wait: true
         timeout: 5m
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: ^gitops-infra-coredns$
+    patch: |-
+      apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: not-used
+      spec:
         dependsOn:
           - name: gitops-infra-bootstrap
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: ^gitops-infra-cilium$
+    patch: |-
+      - op: add
+        path: /spec/dependsOn/-
+        value:
+          name: gitops-kind-issuers
   - target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
