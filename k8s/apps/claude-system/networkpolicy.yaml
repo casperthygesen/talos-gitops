@@ -382,6 +382,9 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
+    # the zot-config ConfigMap (retention rules), read-only through the ServiceAccount's Role
+    - toEntities:
+        - kube-apiserver
 ---
 # Update-VMs buttons. The VMs poll 8081 and appear as their launcher pod or, across nodes, as host / remote-node, so ingress
 # cannot tell them apart. The listener authenticates them by the X-Upgrade-Token each VM sends from its virtiofs-shared Secret.
