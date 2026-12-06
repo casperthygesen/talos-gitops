@@ -34,6 +34,8 @@
   .sub { margin: 0 0 16px; color: var(--ink-2); font-size: var(--fs-md); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; }
   ul { list-style: none; margin: 0; padding: 0; }
+  h2 { margin: 16px 0 0; font-size: var(--fs-sm); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+  h2:first-child { margin-top: 12px; }
   li.job { display: grid; gap: 6px 12px; grid-template-columns: minmax(0, 1fr) auto; align-items: start; padding: 14px 0; border-top: 1px solid var(--line); }
   li.job:first-child { border-top: 0; }
   .id { grid-column: 1; min-width: 0; }
@@ -80,7 +82,7 @@
   <p class="sub">Scheduled CronJobs and when they run next. Run now starts one from its own template.</p>
   <p id="error" class="banner" role="alert"></p>
   <section class="card" aria-label="CronJobs">
-    <ul id="jobs"></ul>
+    <div id="jobs"></div>
     <p id="loading" class="none">Loading jobs&hellip;</p>
     <p id="none" class="none" hidden>No namespace allows running jobs.</p>
   </section>
@@ -135,24 +137,45 @@
     return isNaN(t) ? "never" : span(Date.now() - t) + " ago";
   }
 
-  // soonest next run first, suspended last, the same order as the cockpit panel
+  // fixed order: groups by their lowest claude-jobs/order, jobs by claude-jobs/order inside a group, then by name; jobs without a group or order come last
+  var NO_GROUP = "Other";
+  function orderOf(j) { var n = parseInt(j.order, 10); return isNaN(n) ? Infinity : n; }
+  function byName(a, b) { var x = a.namespace + "/" + a.name, y = b.namespace + "/" + b.name; return x < y ? -1 : x > y ? 1 : 0; }
   function sorted() {
     return (status.cronjobs || []).slice().sort(function (a, b) {
-      var na = a.suspended ? Infinity : nextOf(a) || Infinity, nb = b.suspended ? Infinity : nextOf(b) || Infinity;
-      return na === nb ? (a.namespace + a.name < b.namespace + b.name ? -1 : 1) : na < nb ? -1 : 1;
+      var oa = orderOf(a), ob = orderOf(b);
+      return oa === ob ? byName(a, b) : oa < ob ? -1 : 1;
     });
   }
+  function grouped() {
+    var groups = [], byGroup = {};
+    sorted().forEach(function (j) {
+      var g = j.group || NO_GROUP;
+      if (!byGroup.hasOwnProperty(g)) { byGroup[g] = { name: g, jobs: [] }; groups.push(byGroup[g]); }
+      byGroup[g].jobs.push(j);
+    });
+    // the ungrouped jobs stay last whatever their order
+    return groups.filter(function (g) { return g.name !== NO_GROUP; }).concat(groups.filter(function (g) { return g.name === NO_GROUP; }));
+  }
 
-  // the description comes from the CronJob's claude-jobs/description annotation
+  // the description, group and order come from the CronJob's claude-jobs/description, claude-jobs/group and claude-jobs/order annotations
   function build() {
-    var jobs = sorted();
-    var key = jobs.map(function (j) { return j.namespace + "/" + j.name + "|" + j.description + "|" + j.schedule + "|" + j.time_zone + "|" + j.suspended; }).join(",");
+    var groups = grouped(), jobs = [];
+    groups.forEach(function (g) { jobs = jobs.concat(g.jobs); });
+    var key = jobs.map(function (j) { return j.group + "|" + j.order + "|" + j.namespace + "/" + j.name + "|" + j.description + "|" + j.schedule + "|" + j.time_zone + "|" + j.suspended; }).join(",");
     $("none").hidden = jobs.length > 0;
     if (key === jobsKey) return;
     jobsKey = key;
-    var list = $("jobs");
-    while (list.firstChild) list.removeChild(list.firstChild);
-    jobs.forEach(function (j) {
+    var root = $("jobs");
+    while (root.firstChild) root.removeChild(root.firstChild);
+    groups.forEach(function (g, i) {
+    var heading = el("h2", g.name);
+    root.appendChild(heading);
+    var list = el("ul");
+    heading.id = "group-" + i;
+    list.setAttribute("aria-labelledby", heading.id);
+    root.appendChild(list);
+    g.jobs.forEach(function (j) {
       var li = el("li", undefined, "job");
       li.setAttribute("data-key", j.namespace + "/" + j.name);
       var id = el("div", undefined, "id");
@@ -193,6 +216,7 @@
         run(j, b, msg);
       });
       list.appendChild(li);
+    });
     });
   }
 
