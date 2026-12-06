@@ -15,5 +15,4 @@ resources:
   - networkpolicy.yaml
   - secret.enc.yaml
   - bootc-files-auth.enc.yaml
-  - rbac.yaml
   - certificate.yaml
