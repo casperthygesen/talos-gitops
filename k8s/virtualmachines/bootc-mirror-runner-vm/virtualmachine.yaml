@@ -1,0 +1,96 @@
+# The second mirror runner (issue #1868): a github-runner-bootc host (ephemeral runners, one container per job) that carries the label
+# arc-mirror like the Talos VM runner. The disk is the containerDisk of github-runner-bootc (CDI imports it once; the guest then
+# updates itself with `bootc upgrade`); cloud-init seeds the GitHub App from a Secret (externalsecret.yaml).
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: bootc-mirror-runner-vm
+  namespace: bootc-mirror-runner-vm
+spec:
+  runStrategy: Always
+  template:
+    metadata:
+      labels:
+        kubevirt.io/vm: bootc-mirror-runner-vm
+    spec:
+      # Only nodes with /dev/kvm (virt-handler labels them schedulable)
+      nodeSelector:
+        kubevirt.io/schedulable: "true"
+      # A different node than the Talos VM runner: one node down leaves one runner. The namespaces differ, so the term names it.
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  kubevirt.io/vm: talos-runner-vm
+              namespaces:
+                - talos-runner-vm
+              topologyKey: kubernetes.io/hostname
+      # The guest asks the LAN router for DNS; the network policy puts Cilium's DNS proxy in front of it. The kube-dns
+      # ClusterIP does not answer a guest.
+      dnsPolicy: None
+      dnsConfig:
+        nameservers:
+          - 192.168.1.1
+      domain:
+        firmware:
+          bootloader:
+            efi:
+              secureBoot: false
+        cpu:
+          cores: 4
+        memory:
+          guest: 10Gi
+        devices:
+          logSerialConsole: true
+          disks:
+            - name: rootdisk
+              disk:
+                bus: virtio
+            - name: cloudinitdisk
+              disk:
+                bus: virtio
+          interfaces:
+            - name: default
+              masquerade: {}
+              model: virtio
+              # the guest only makes outbound connections; the namespace policy admits no ingress
+        resources:
+          requests:
+            memory: 10Gi
+          limits:
+            memory: 11Gi
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: rootdisk
+          dataVolume:
+            name: bootc-mirror-runner-vm-rootdisk
+        # the user data holds the App key: Secret bootc-mirror-runner-vm-userdata (externalsecret.yaml)
+        - name: cloudinitdisk
+          cloudInitNoCloud:
+            secretRef:
+              name: bootc-mirror-runner-vm-userdata
+  dataVolumeTemplates:
+    - metadata:
+        name: bootc-mirror-runner-vm-rootdisk
+        labels:
+          # DataVolume label -> PVC -> importer pod: gives the importer the public CA bundle (policy inject-trust-bundle).
+          trust.portableinfo.cloud/public: "true"
+      spec:
+        source:
+          registry:
+            # published by publish-containerdisk.yaml of github-runner-bootc (weekly, `latest`); the virtual size of the disk is 80G
+            url: docker://ghcr.io/casperthygesen/github-runner-bootc/containerdisk:latest
+        storage:
+          accessModes:
+            - ReadWriteOnce
+          storageClassName: lvm-fast
+          # a filesystem volume: the CDI importer cannot open a raw block volume here (#1883)
+          volumeMode: Filesystem
+          resources:
+            requests:
+              # the root filesystem does not grow into a larger volume (github-runner-bootc docs/install.md): the size of the disk
+              storage: 80Gi

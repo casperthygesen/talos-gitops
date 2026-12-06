@@ -8,3 +8,4 @@ resources:
   # - dns-spike/
   - homeserver-vm/
   - talos-runner-vm/
+  - bootc-mirror-runner-vm/

@@ -124,6 +124,7 @@ spec:
                 - claude-vm
                 - homeserver-vm
                 - talos-runner-vm
+                - bootc-mirror-runner-vm
       toPorts:
         - ports:
             - port: "8443"
