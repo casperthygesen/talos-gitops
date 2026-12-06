@@ -15,13 +15,13 @@ different node than `talos-runner-vm` (pod anti-affinity).
    `github-runner-bootc` (Settings, Applications, the App, Configure).
 2. Flux creates the VM. CDI imports the containerDisk `ghcr.io/casperthygesen/github-runner-bootc/containerdisk:latest` (built by `publish-containerdisk.yaml`
    there; it has to exist first) into the volume.
-3. At the first boot cloud-init (`externalsecret.yaml` renders the user data) stores the App with `github-runner-seed-app`, writes the CA of zot's
+3. At the first boot cloud-init (the user data in `virtualmachine.yaml`) stores the App with `github-runner-seed-app`, copies the CA of zot's
    certificate and starts the instances. The runners appear in GitHub under the label `arc-mirror`.
 
 ## What the guest needs
 
-- **zot** at `192.168.1.240:5000`, by address, with the CA of its certificate: the user data writes it to `/etc/github-runner/zot-ca.crt` and a
-  drop-in mounts it into the runner container, where `RUNNER_UPDATE_CA_CERTS=1` adds it to the trust store for skopeo and the Go tools. zot has no authentication.
+- **zot** at `192.168.1.240:5000`, by address, with the CA of its certificate: the ConfigMap `portableinfo-internal-ca-bundle` is attached as a disk (the
+  user data is limited to 2048 bytes), cloud-init copies it to `/etc/github-runner/zot-ca.crt` and a drop-in mounts it into the runner container, where `RUNNER_UPDATE_CA_CERTS=1` adds it to the trust store for skopeo and the Go tools. zot has no authentication.
 - **Tools.** The host runs GitHub's stock runner image, which has no skopeo, jq or PyYAML. The mirror jobs install what is missing
   (`.github/actions/mirror-tools`, and a step in the two jobs that only copy); on the Talos VM runner the image has them and the step does nothing.
 - **Egress** is the name allowlist of `networkpolicy.yaml`, enforced by the host's Cilium (DNS from the LAN router through Cilium's DNS proxy, as in
