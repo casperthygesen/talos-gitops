@@ -1,0 +1,131 @@
+# Egress is an allowlist by name, enforced by the host's Cilium. The guest asks the LAN router for DNS
+# (virtualmachine.yaml), and the DNS rule below puts Cilium's DNS proxy in front of the router, which is how toFQDNs learns
+# the addresses. A guest that used the kube-dns ClusterIP would get no answers.
+# No ingress: nothing in the LAN needs to reach the VM.
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: bootc-mirror-runner-vm-default-deny
+  namespace: bootc-mirror-runner-vm
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: bootc-mirror-runner-vm-egress
+  namespace: bootc-mirror-runner-vm
+spec:
+  endpointSelector:
+    matchLabels:
+      kubevirt.io/vm: bootc-mirror-runner-vm
+  egress:
+    - toCIDR:
+        - 192.168.1.1/32
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    # zot, the registry mirror of the Talos nodes (its certificate names this address)
+    - toCIDR:
+        - 192.168.1.240/32
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP
+    # NTP of chronyd (Fedora's pool)
+    - toFQDNs:
+        - matchPattern: "*.pool.ntp.org"
+      toPorts:
+        - ports:
+            - port: "123"
+              protocol: UDP
+    # Upstream registries (the same list as zot's own egress) and GitHub: the runner image and the OS image (`bootc upgrade`) come
+    # from ghcr.io, the jobs reach zot by address
+    - toFQDNs:
+        - matchName: docker.io
+        - matchName: registry-1.docker.io
+        - matchName: auth.docker.io
+        - matchName: production.cloudfront.docker.com
+        - matchName: production.cloudflare.docker.com
+        - matchName: mirror.gcr.io
+        - matchName: ghcr.io
+        - matchName: pkg-containers.githubusercontent.com
+        - matchName: gcr.io
+        - matchName: quay.io
+        - matchPattern: "cdn*.quay.io"
+        - matchPattern: "*.cloudfront.net"
+        - matchName: registry.k8s.io
+        - matchName: cdn.registry.k8s.io
+        - matchPattern: "*.pkg.dev"
+        - matchPattern: "prod-registry-k8s-io-*.s3.dualstack.*.amazonaws.com"
+        - matchName: github.com
+        - matchPattern: "**.github.com"
+        - matchPattern: "**.githubusercontent.com"
+        # artifacts and caches of the runner
+        - matchPattern: "*.blob.core.windows.net"
+        - matchName: github-cloud.s3.amazonaws.com
+        # the stock runner image has no skopeo, jq or PyYAML: the mirror jobs install them (.github/actions/mirror-tools)
+        - matchName: archive.ubuntu.com
+        - matchName: security.ubuntu.com
+        # tool downloads of mise (the Install steps of the mirror workflows) and the signature checks of its aqua backend
+        - matchName: mise.jdx.dev
+        - matchName: mise-versions.jdx.dev
+        - matchName: get.helm.sh
+        - matchName: dl.k8s.io
+        - matchName: fulcio.sigstore.dev
+        - matchName: rekor.sigstore.dev
+        - matchName: tuf-repo-cdn.sigstore.dev
+        - matchName: timestamp.sigstore.dev
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+# CDI importer pod (pulls the containerDisk from ghcr.io; the CDI controller reads its progress)
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: bootc-mirror-runner-vm-cdi-importer-egress
+  namespace: bootc-mirror-runner-vm
+spec:
+  endpointSelector:
+    matchLabels:
+      app: containerized-data-importer
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cdi
+            k8s:cdi.kubevirt.io: cdi-deployment
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: ghcr.io
+        - matchName: pkg-containers.githubusercontent.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
