@@ -37,7 +37,12 @@ spec:
           ports:
             - name: mqtts
               containerPort: 8883
-          # no probes: a TCP probe on the mTLS listener logs an OpenSSL error on every check
+          # the exporter's broker session answers for the broker: a TCP probe on the mTLS listener logs an OpenSSL error on every check
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 9234 # the exporter container's metrics port
+            periodSeconds: 20
           resources:
             limits:
               memory: 64Mi
