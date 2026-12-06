@@ -85,6 +85,9 @@ ghcr.io:
     renovatebot/renovate:
       # renovate: datasource=docker depName=ghcr.io/renovatebot/renovate
       - "45.11.1"
+    siderolabs/kube-service-exposer:
+      # renovate: datasource=docker depName=ghcr.io/siderolabs/kube-service-exposer
+      - "v0.4.0"
     spegel-org/spegel:
       # renovate: datasource=docker depName=ghcr.io/spegel-org/spegel
       - "v0.8.2"
