@@ -2,8 +2,9 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: claude-vm
+  name: claude-vm-system
   annotations:
+    # also protected while the copied state is verified (see docs/namespace-migration.md)
     kustomize.toolkit.fluxcd.io/prune: disabled
   labels:
     # virt-launcher needs more than "restricted" allows (NET_BIND_SERVICE, /dev/kvm device)

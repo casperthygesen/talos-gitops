@@ -29,7 +29,7 @@ flowchart LR
 ```
 
 - Pull requests and the kind cluster (`docs/kind.md`) use a local registry and never publish.
-- Encrypted secrets are `*.enc.yaml` (SOPS, age). Random secrets are generated in the cluster by External Secrets into `secret-store`.
+- Encrypted secrets are `*.enc.yaml` (SOPS, age). Random secrets are generated in the cluster by External Secrets into `secret-store-system`.
 
 ### Reconcile order
 
@@ -40,7 +40,7 @@ flowchart LR
     boot["gitops-infra-bootstrap<br/>namespaces, Flux Operator chart,<br/>Prometheus Operator CRDs"] --> ctrl["gitops-infra-controllers<br/>cert-manager, trust-manager, CNPG,<br/>External Secrets, Traefik,<br/>MetalLB, Valkey operator"]
     ctrl --> cil["cilium"]
     ctrl --> leaf["openebs-system, flux-system, coredns,<br/>metrics-server, registry-system"]
-    ctrl --> ss["secret-store"]
+    ctrl --> ss["secret-store-system"]
     ctrl --> polsys["policy-system"]
     polsys --> kyv["kyverno"] --> imgp["image-policies"] --> kv["kubevirt"]
     ctrl --> free["reloader, kube-prometheus-stack,<br/>external-dns"]
@@ -83,7 +83,7 @@ There are three separate Garage clusters (registry images, JuiceFS blocks, app b
 
 | From | Path | Where it is defined |
 |---|---|---|
-| Internet | Cloudflare (Access) → outbound tunnel from the `cloudflared` sidecar → Traefik `:8000` → IngressRoutes (Dependency-Track, harper-pad sync, flux-hook) | `k8s/infra/controllers/ingress-system/`, `docs/security.md` |
+| Internet | Cloudflare (Access) → outbound tunnel from the `cloudflared` sidecar → Traefik `:8000` → IngressRoutes (Dependency-Track, harper-pad sync, flux-hook) | `k8s/infra/controllers/traefik-system/`, `docs/security.md` |
 | LAN | MetalLB L2 pool `192.168.1.221-254`, addresses assigned explicitly (zot `.240`, shelly-mqtt `.241`, Dependency-Track `.242`, Prometheus `.243`, upgrade listener `.244`, urlshare `.245`, VM SSH `.246` and `.247`, AdGuard `.253`) | `k8s/infra/post/metallb/` |
 | Operators | Omni service exposer (`claude-elevate`, break-glass RBAC) and `kubectl`/`talosctl` through Omni | `docs/security.md` |
 | Nodes pulling images | containerd → Spegel on the other nodes → zot `.240` → upstream registries | `docs/registry-mirrors.md` |

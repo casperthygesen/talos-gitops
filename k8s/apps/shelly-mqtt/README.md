@@ -21,3 +21,7 @@ The client certificate lasts 2 years and the device cannot renew it: repeat the 
 ## Adding metrics
 
 `readings.json` (ConfigMap `mosquitto-config`, read by the exporter through `CONFIG_FILE`) maps JSON messages to metrics: a `topic` filter, `labels` (label name to topic segment index; `topic` is always a label) and `fields` (`path` into the JSON, dotted for nested objects, `metric`, `help`, `type` gauge or counter; booleans become 0/1). The exporter's ACL user needs read access to the topic (`acl`).
+
+## Keeping the CA stable
+
+The devices trust this CA and hold a client certificate signed by it, and cannot be updated remotely. The CA key is the Secret `shelly-mqtt-ca`: never delete it, and when the namespace moves, copy it first (`docs/namespace-migration.md`). A new CA means redoing the upload on every device.

@@ -6,7 +6,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: dns-spike-default-deny
-  namespace: dns-spike
+  namespace: dns-spike-system
 spec:
   endpointSelector: {}
   ingress:
@@ -18,7 +18,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: dns-spike-egress
-  namespace: dns-spike
+  namespace: dns-spike-system
 spec:
   endpointSelector:
     matchLabels:

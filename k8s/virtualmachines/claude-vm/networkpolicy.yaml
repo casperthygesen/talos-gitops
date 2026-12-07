@@ -6,7 +6,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: claude-vm-default-deny
-  namespace: claude-vm
+  namespace: claude-vm-system
 spec:
   endpointSelector: {}
   ingress:
@@ -18,7 +18,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: claude-vm-egress
-  namespace: claude-vm
+  namespace: claude-vm-system
 spec:
   endpointSelector:
     matchLabels:
@@ -63,7 +63,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: claude-vm-cdi-importer-egress
-  namespace: claude-vm
+  namespace: claude-vm-system
 spec:
   endpointSelector:
     matchLabels:
@@ -85,7 +85,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: claude-vm-ssh
-  namespace: claude-vm
+  namespace: claude-vm-system
 spec:
   endpointSelector:
     matchLabels:

@@ -415,10 +415,10 @@ spec:
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-vm
+            k8s:io.kubernetes.pod.namespace: claude-vm-system
             k8s:kubevirt.io/vm: claude-vm
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: homeserver-vm
+            k8s:io.kubernetes.pod.namespace: homeserver-vm-system
             k8s:kubevirt.io/vm: homeserver-vm
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: arc-runners-system
@@ -458,10 +458,10 @@ spec:
     # replies to the VMs' polls (ephemeral client port); Cilium drops them when it loses the connection state
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-vm
+            k8s:io.kubernetes.pod.namespace: claude-vm-system
             k8s:kubevirt.io/vm: claude-vm
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: homeserver-vm
+            k8s:io.kubernetes.pod.namespace: homeserver-vm-system
             k8s:kubevirt.io/vm: homeserver-vm
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: arc-runners-system
@@ -599,7 +599,7 @@ spec:
             k8s:app: claude-rc
         # the Claude VM dials claude-urlshare-lb, which Cilium translates to this pod
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-vm
+            k8s:io.kubernetes.pod.namespace: claude-vm-system
             k8s:kubevirt.io/vm: claude-vm
       toPorts:
         - ports:

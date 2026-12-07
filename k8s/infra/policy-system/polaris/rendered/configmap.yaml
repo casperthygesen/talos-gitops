@@ -669,10 +669,10 @@ data:
         - omni-kube-service-exposer
         rules:
         - imageDigest
-      - namespace: claude-vm
+      - namespace: claude-vm-system
         rules:
         - worldEgressNetworkPolicy
-      - namespace: homeserver-vm
+      - namespace: homeserver-vm-system
         rules:
         - worldEgressNetworkPolicy
       - controllerNames:

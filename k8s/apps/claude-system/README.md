@@ -305,7 +305,7 @@ The poll listener has no way to queue an upgrade, and the page listener has no `
 
 ### Access and DNS
 
-Each VM has its own token (`claude-vm-upgrade-token`, `homeserver-vm-upgrade-token`), generated in `secret-store`. An ExternalSecret in the VM's namespace
+Each VM has its own token (`claude-vm-upgrade-token`, `homeserver-vm-upgrade-token`), generated in `secret-store-system`. An ExternalSecret in the VM's namespace
 (`vm-upgrade-token`) copies it, and `virtualmachine.yaml` shares that Secret into the guest over virtiofs (feature gate `EnableVirtioFsConfigVolumes`, tag
 `upgrade-token`). The guest mounts it (`mount -t virtiofs upgrade-token <dir>`, an `/etc/fstab` line) and the poll scripts send the `token` file as `X-Upgrade-Token`.
 The listener answers 401 unless the header equals the token of the VM in the path (and 401 for every VM when its token is unset), so a VM can only claim and report
@@ -315,7 +315,7 @@ an L7 rule on a LoadBalancer address backed by a pod sends the pod's replies aro
 Ingress lets in the two VM pods and, for traffic source-NATed to the node the VM runs on, `host` and `remote-node` (`CiliumNetworkPolicy/claude-vm-upgrade`);
 the token, not the source address, is the authentication. Limits: the poll is plain HTTP, so a host in the path could answer `{"upgrade": true}` (bounded by each
 VM's one-upgrade-per-hour limit); the token is readable by root in its VM; it is compared with `==`, not in constant time. Rotating a token: delete the key in the
-`secret-store` namespace Secret; External Secrets regenerates it, Reloader restarts the listener, and the VM's file follows within kubelet's sync delay (about a
+`secret-store-system` namespace Secret; External Secrets regenerates it, Reloader restarts the listener, and the VM's file follows within kubelet's sync delay (about a
 minute) with no VM restart. Polls fail with 401 until both sides have the new value.
 
 The VMs resolve `vm-upgrade.portableinfo.cloud` through the router (`dnsConfig` in `virtualmachine.yaml`), and both images poll `http://vm-upgrade.portableinfo.cloud`,
@@ -347,7 +347,7 @@ Kubernetes API with the pod's own token; the routes and steps are in the pipelin
 | `storage` | `claude-storage` | up to 15 min | delete PersistentVolumeClaims (both storage classes reclaim with `Delete`: a bound claim loses its data), CloudNativePG `Cluster`s and CDI `DataVolume`s (so Flux recreates them) |
 
 - **Opt-in.** A namespace opts in per tier with the label `claude-elevate/<tier>: "true"` in its own manifest (`grep -r claude-elevate/ k8s`). `debug` is only
-  set in `adguard-system` and `shelly-mqtt` (exec elsewhere could read secrets), and `external-dns-system` has `ops` only, since exec there could read the DNS API token.
+  set in `adguard-system` and `shelly-mqtt-system` (exec elsewhere could read secrets), and `external-dns-system` has `ops` only, since exec there could read the DNS API token.
   `flux-system` is managed by the flux-operator, so its labels (`ops`, `flux`) come from a patch in the `FluxInstance`.
 - **Expiry.** The token expires on the API server by itself and nothing cleans up afterwards: the ServiceAccount, RoleBinding and kubeconfig key left
   behind hold no valid token, and the next grant replaces them. A revoke deletes the ServiceAccount, which kills its tokens at once.

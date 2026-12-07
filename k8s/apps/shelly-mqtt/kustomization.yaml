@@ -12,7 +12,7 @@ resources:
   - prometheusrule.yaml
 configMapGenerator:
   - name: mosquitto-config
-    namespace: shelly-mqtt
+    namespace: shelly-mqtt-system
     files:
       - mosquitto.conf
       - acl

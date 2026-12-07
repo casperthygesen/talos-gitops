@@ -6,10 +6,9 @@ apiVersion: kubevirt.io/v1
 kind: VirtualMachine
 metadata:
   name: claude-vm
-  namespace: claude-vm
+  namespace: claude-vm-system
 spec:
-  # Halted while the disk is copied into the new namespace (k8s/infra/migration-seed); the cutover starts the VM there
-  runStrategy: Halted
+  runStrategy: Always
   template:
     metadata:
       labels:

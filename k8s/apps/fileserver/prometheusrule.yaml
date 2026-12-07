@@ -17,7 +17,7 @@ spec:
             severity: warning
           annotations:
             summary: The fileserver upload token has not rotated for over 32 days
-            description: "The PushSecret secret-store/fileserver-upload-token should rotate it every 30 days: kubectl -n secret-store describe pushsecret fileserver-upload-token"
+            description: "The PushSecret secret-store-system/fileserver-upload-token should rotate it every 30 days: kubectl -n secret-store-system describe pushsecret fileserver-upload-token"
         - alert: FileserverNoToken
           expr: max(fileserver_token_rotated_timestamp_seconds) == 0
           for: 1d

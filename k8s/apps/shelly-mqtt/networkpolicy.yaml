@@ -4,7 +4,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: shelly-mqtt-default-deny
-  namespace: shelly-mqtt
+  namespace: shelly-mqtt-system
 spec:
   endpointSelector: {}
   ingress:
@@ -16,7 +16,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: shelly-mqtt-allow-dns
-  namespace: shelly-mqtt
+  namespace: shelly-mqtt-system
 spec:
   endpointSelector: {}
   egress:
@@ -33,7 +33,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: mosquitto
-  namespace: shelly-mqtt
+  namespace: shelly-mqtt-system
 spec:
   endpointSelector:
     matchLabels:

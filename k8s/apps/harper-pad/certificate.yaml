@@ -6,7 +6,7 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: harper-pad-db-ca
-  namespace: harper-pad
+  namespace: harper-pad-system
 spec:
   isCA: true
   commonName: harper-pad-db-ca
@@ -22,21 +22,21 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: harper-pad-db-server
-  namespace: harper-pad
+  namespace: harper-pad-system
 spec:
   secretName: harper-pad-db-server
   usages:
     - server auth
   dnsNames:
     - harper-pad-db-rw
-    - harper-pad-db-rw.harper-pad
-    - harper-pad-db-rw.harper-pad.svc
+    - harper-pad-db-rw.harper-pad-system
+    - harper-pad-db-rw.harper-pad-system.svc
     - harper-pad-db-r
-    - harper-pad-db-r.harper-pad
-    - harper-pad-db-r.harper-pad.svc
+    - harper-pad-db-r.harper-pad-system
+    - harper-pad-db-r.harper-pad-system.svc
     - harper-pad-db-ro
-    - harper-pad-db-ro.harper-pad
-    - harper-pad-db-ro.harper-pad.svc
+    - harper-pad-db-ro.harper-pad-system
+    - harper-pad-db-ro.harper-pad-system.svc
   issuerRef:
     name: harper-pad-db-ca
     kind: Issuer
@@ -47,7 +47,7 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: harper-pad-db-replication
-  namespace: harper-pad
+  namespace: harper-pad-system
 spec:
   secretName: harper-pad-db-replication
   commonName: streaming_replica
@@ -62,7 +62,7 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: harper-pad-db-client-sync
-  namespace: harper-pad
+  namespace: harper-pad-system
 spec:
   secretName: harper-pad-db-client-sync
   commonName: harper_sync
@@ -80,7 +80,7 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: harper-pad-db-client-admin
-  namespace: harper-pad
+  namespace: harper-pad-system
 spec:
   secretName: harper-pad-db-client-admin
   commonName: harper_admin
