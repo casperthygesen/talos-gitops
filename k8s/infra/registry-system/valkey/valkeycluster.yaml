@@ -37,6 +37,7 @@ spec:
     size: 1Gi
     storageClassName: lvm-fast
   scheduling:
+    priorityClassName: system-cluster-critical
     tolerations:
       - key: node-role.kubernetes.io/control-plane
         operator: Exists

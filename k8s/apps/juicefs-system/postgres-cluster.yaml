@@ -15,6 +15,7 @@ spec:
     major: 18
   instances: 3
   enableSuperuserAccess: false
+  priorityClassName: platform
   affinity:
     enablePodAntiAffinity: true
     podAntiAffinityType: required

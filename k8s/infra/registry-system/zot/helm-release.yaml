@@ -43,6 +43,7 @@ spec:
     # replicas updating the same repository at once can lose a tag. Cache repositories just refetch it; only a direct
     # push to pr/** or buildcache/** needs a rerun. One replica would not survive a drain: its volume is pinned to a node.
     replicaCount: 2
+    priorityClassName: system-cluster-critical
     topologySpreadConstraints:
       - maxSkew: 1
         topologyKey: kubernetes.io/hostname

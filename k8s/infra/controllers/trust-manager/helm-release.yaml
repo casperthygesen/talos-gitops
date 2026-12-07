@@ -44,6 +44,7 @@ spec:
     defaultPackageImage:
       # renovate: datasource=docker depName=quay.io/jetstack/trust-pkg-debian-trixie versioning=docker
       tag: 20250419-deb13u1.1@sha256:477cc69ef6a026b90a6d67d4ac7114735c5f66edf1cc97e68b9da599adf231af
+    priorityClassName: platform
     resources:
       requests:
         cpu: 25m

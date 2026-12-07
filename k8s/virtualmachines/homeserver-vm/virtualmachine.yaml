@@ -14,6 +14,7 @@ spec:
       labels:
         kubevirt.io/vm: homeserver-vm
     spec:
+      priorityClassName: platform
       # Only nodes with /dev/kvm
       nodeSelector:
         kubevirt.io/schedulable: "true"

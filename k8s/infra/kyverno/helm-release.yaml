@@ -41,6 +41,7 @@ spec:
           imageVerifyCacheTTLDuration: 24h
       # the image policy fails closed: one pod would block creation of our pods while it restarts
       replicas: 2
+      priorityClassName: system-cluster-critical
       topologySpreadConstraints:
         - labelSelector:
             matchLabels:

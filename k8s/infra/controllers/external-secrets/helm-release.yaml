@@ -44,7 +44,9 @@ spec:
       enabled: true
     readinessProbe:
       enabled: true
+    priorityClassName: platform
     webhook:
+      priorityClassName: platform
       podLabels:
         prometheus-scrape: "true"
       image:
@@ -59,6 +61,7 @@ spec:
       livenessProbe:
         enabled: true
     certController:
+      priorityClassName: platform
       podLabels:
         prometheus-scrape: "true"
       image:
