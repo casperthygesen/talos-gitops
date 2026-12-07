@@ -7,3 +7,4 @@ resources:
   - helm-repository.yaml
   - helm-release.yaml
   - github-app-auth.enc.yaml
+  - zot-client.enc.yaml
