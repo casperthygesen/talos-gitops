@@ -48,6 +48,7 @@ spec:
           maxSkew: 1
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: ScheduleAnyway
+      priorityClassName: "system-cluster-critical"
       dnsPolicy: ClusterFirst
       affinity:
         podAntiAffinity:

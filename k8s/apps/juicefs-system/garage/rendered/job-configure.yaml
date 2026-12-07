@@ -1,35 +1,127 @@
----
-# Source: garage/templates/job-configure.yaml
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: garage-configure
-  labels:
-    app.kubernetes.io/name: garage
-    app.kubernetes.io/instance: garage
-    app.kubernetes.io/component: garage
-    app.kubernetes.io/version: "v2.6.0"
-    app.kubernetes.io/managed-by: Helm
-    prometheus-scrape: "true"
   annotations:
-    "helm.sh/hook": post-install,post-upgrade
-    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
-    "argocd.argoproj.io/hook": Sync
-    "argocd.argoproj.io/hook-delete-policy": BeforeHookCreation,HookSucceeded
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+  labels:
+    app.kubernetes.io/component: garage
+    app.kubernetes.io/instance: garage
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: garage
+    app.kubernetes.io/version: v2.6.0
+    prometheus-scrape: "true"
+  name: garage-configure
   namespace: juicefs-system
 spec:
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: garage
-        app.kubernetes.io/instance: garage
         app.kubernetes.io/component: garage
-        app.kubernetes.io/version: "v2.6.0"
+        app.kubernetes.io/instance: garage
         app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: garage
+        app.kubernetes.io/version: v2.6.0
         prometheus-scrape: "true"
     spec:
+      containers:
+      - command:
+        - /bin/sh
+        - /scripts/configure.sh
+        env:
+        - name: GARAGE_RPC_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: rpcSecret
+              name: juicefs-garage-secrets
+        - name: GARAGE_ADMIN_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: adminToken
+              name: juicefs-garage-secrets
+        - name: KEY_ID_JUICEFS
+          valueFrom:
+            secretKeyRef:
+              key: access-key-id
+              name: juicefs-s3-key
+        - name: SECRET_KEY_JUICEFS
+          valueFrom:
+            secretKeyRef:
+              key: secret-access-key
+              name: juicefs-s3-key
+        image: mirror.gcr.io/library/busybox:1.38@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+        imagePullPolicy: IfNotPresent
+        name: configure
+        resources:
+          limits:
+            memory: 128Mi
+          requests:
+            cpu: 20m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - mountPath: /shared
+          name: garage-bin
+        - mountPath: /scripts
+          name: configure-script
+      initContainers:
+      - command:
+        - /bin/sh
+        - -c
+        - cp /bin/busybox /tools/busybox && chmod +x /tools/busybox
+        image: mirror.gcr.io/library/busybox:1.38-musl@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6
+        imagePullPolicy: IfNotPresent
+        name: get-busybox-tools
+        resources:
+          limits:
+            cpu: 50m
+            memory: 50Mi
+          requests:
+            cpu: 50m
+            memory: 50Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - mountPath: /tools
+          name: tools
+      - command:
+        - /tools/busybox
+        - sh
+        - -c
+        - /tools/busybox cp /garage /shared/garage
+        image: mirror.gcr.io/dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
+        imagePullPolicy: IfNotPresent
+        name: get-garage-bin
+        resources:
+          limits:
+            cpu: 50m
+            memory: 100Mi
+          requests:
+            cpu: 50m
+            memory: 100Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - mountPath: /tools
+          name: tools
+        - mountPath: /shared
+          name: garage-bin
       restartPolicy: OnFailure
-      serviceAccountName: garage
       securityContext:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
@@ -38,98 +130,13 @@ spec:
         runAsUser: 1000
         seccompProfile:
           type: RuntimeDefault
-      initContainers:
-        - name: get-busybox-tools
-          image: "mirror.gcr.io/library/busybox:1.38-musl@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6"
-          imagePullPolicy: IfNotPresent
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-            readOnlyRootFilesystem: true
-          resources:
-            requests:
-              cpu: 50m
-              memory: 50Mi
-            limits:
-              cpu: 50m
-              memory: 50Mi
-          command: ["/bin/sh", "-c", "cp /bin/busybox /tools/busybox && chmod +x /tools/busybox"]
-          volumeMounts:
-            - name: tools
-              mountPath: /tools
-        - name: get-garage-bin
-          image: "mirror.gcr.io/dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013"
-          imagePullPolicy: IfNotPresent
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-            readOnlyRootFilesystem: true
-          resources:
-            requests:
-              cpu: 50m
-              memory: 100Mi
-            limits:
-              cpu: 50m
-              memory: 100Mi
-          command: ["/tools/busybox", "sh", "-c", "/tools/busybox cp /garage /shared/garage"]
-          volumeMounts:
-            - name: tools
-              mountPath: /tools
-            - name: garage-bin
-              mountPath: /shared
-      containers:
-        - name: configure
-          image: "mirror.gcr.io/library/busybox:1.38@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4"
-          imagePullPolicy: IfNotPresent
-          resources:
-            limits:
-              memory: 128Mi
-            requests:
-              cpu: 20m
-              memory: 64Mi
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-            readOnlyRootFilesystem: true
-          env:
-            - name: GARAGE_RPC_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: juicefs-garage-secrets
-                  key: rpcSecret
-            - name: GARAGE_ADMIN_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: juicefs-garage-secrets
-                  key: adminToken
-            - name: KEY_ID_JUICEFS
-              valueFrom:
-                secretKeyRef:
-                  name: juicefs-s3-key
-                  key: access-key-id
-            - name: SECRET_KEY_JUICEFS
-              valueFrom:
-                secretKeyRef:
-                  name: juicefs-s3-key
-                  key: secret-access-key
-          command: ["/bin/sh", "/scripts/configure.sh"]
-          volumeMounts:
-            - name: garage-bin
-              mountPath: /shared
-            - name: configure-script
-              mountPath: /scripts
+      serviceAccountName: garage
       volumes:
-        - name: tools
-          emptyDir: {}
-        - name: garage-bin
-          emptyDir: {}
-        - name: configure-script
-          secret:
-            secretName: garage-configure-script
-            defaultMode: 0755
+      - emptyDir: {}
+        name: tools
+      - emptyDir: {}
+        name: garage-bin
+      - name: configure-script
+        secret:
+          defaultMode: 493
+          secretName: garage-configure-script

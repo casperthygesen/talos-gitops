@@ -97,3 +97,4 @@ spec:
         - name: certs
           secret:
             secretName: external-secrets-webhook
+      priorityClassName: platform

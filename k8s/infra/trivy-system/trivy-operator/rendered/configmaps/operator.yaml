@@ -12,6 +12,7 @@ data:
   report.recordFailedChecksOnly: "true"
   scanJob.customVolumes: '[{"configMap":{"name":"vex-repository-config"},"name":"repository-config"},{"image":{"pullPolicy":"Always","reference":"ghcr.io/casperthygesen/talos-gitops/vex-cache:latest"},"name":"vex-cache"},{"configMap":{"name":"trivy-ignorefile"},"name":"ignore-file"},{"configMap":{"name":"trivy-ignorepolicy"},"name":"ignore-policy"},{"ephemeral":{"volumeClaimTemplate":{"metadata":{"labels":{"app":"trivy-operator-scanjob-cache"}},"spec":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"10Gi"}},"storageClassName":"lvm-fast"}}},"name":"trivy-cache"}]'
   scanJob.customVolumesMount: '[{"mountPath":"/tmp/trivy/.cache","name":"trivy-cache"},{"mountPath":"/.trivy/vex/repository.yaml","name":"repository-config","subPath":"repository.yaml"},{"mountPath":"/tmp/trivy/.cache/vex","name":"vex-cache","readOnly":true},{"mountPath":"/etc/trivy/.trivyignore.yaml","name":"ignore-file","subPath":".trivyignore.yaml"},{"mountPath":"/etc/trivy/ignore-policy.rego","name":"ignore-policy","subPath":"ignorePolicy"}]'
+  scanJob.podPriorityClassName: low
   scanJob.podTemplateContainerSecurityContext: '{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"privileged":false,"readOnlyRootFilesystem":true}'
   scanJob.podTemplatePodSecurityContext: '{"fsGroup":65534,"runAsGroup":65534,"runAsNonRoot":true,"runAsUser":65534,"seccompProfile":{"type":"RuntimeDefault"}}'
   scanJob.useGCRServiceAccount: "true"

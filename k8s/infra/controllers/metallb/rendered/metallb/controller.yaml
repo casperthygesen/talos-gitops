@@ -97,6 +97,7 @@ spec:
         - effect: NoSchedule
           key: node-role.kubernetes.io/control-plane
           operator: Exists
+      priorityClassName: "system-cluster-critical"
       volumes:
         - name: cert
           secret:

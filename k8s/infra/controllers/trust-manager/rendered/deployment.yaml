@@ -104,6 +104,7 @@ spec:
             runAsNonRoot: true
             seccompProfile:
               type: RuntimeDefault
+      priorityClassName: "platform"
       nodeSelector:
         kubernetes.io/os: linux
       volumes:

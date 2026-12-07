@@ -86,3 +86,4 @@ spec:
               cpu: 25m
               memory: 64Mi
       dnsPolicy: ClusterFirst
+      priorityClassName: platform

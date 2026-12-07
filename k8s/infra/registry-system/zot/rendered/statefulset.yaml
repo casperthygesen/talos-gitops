@@ -96,6 +96,7 @@ spec:
           readOnly: true
           subPath: cosign.pub
       dnsPolicy: ClusterFirst
+      priorityClassName: system-cluster-critical
       securityContext:
         fsGroup: 1000
         runAsGroup: 1000

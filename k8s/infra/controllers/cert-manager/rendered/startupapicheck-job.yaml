@@ -33,6 +33,7 @@ spec:
       restartPolicy: OnFailure
       serviceAccountName: cert-manager-startupapicheck
       enableServiceLinks: false
+      priorityClassName: "platform"
       securityContext:
         runAsNonRoot: true
         seccompProfile:

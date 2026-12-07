@@ -1,39 +1,101 @@
----
-# Source: garage/templates/workload.yaml
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: garage
   labels:
-    app.kubernetes.io/name: garage
-    app.kubernetes.io/instance: garage
     app.kubernetes.io/component: garage
-    app.kubernetes.io/version: "v2.6.0"
+    app.kubernetes.io/instance: garage
     app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: garage
+    app.kubernetes.io/version: v2.6.0
     prometheus-scrape: "true"
+  name: garage
   namespace: registry-system
 spec:
+  podManagementPolicy: Parallel
+  replicas: 3
   selector:
     matchLabels:
-      app.kubernetes.io/name: garage
-      app.kubernetes.io/instance: garage
       app.kubernetes.io/component: garage
-  replicas: 3
+      app.kubernetes.io/instance: garage
+      app.kubernetes.io/name: garage
   serviceName: garage-headless
-  podManagementPolicy: Parallel
   template:
     metadata:
       annotations:
         checksum/config: 78c5f125146f495b7e8038bb6c635a59bc1344bee42313b1b773d2d15d97c959
       labels:
-        app.kubernetes.io/name: garage
-        app.kubernetes.io/instance: garage
         app.kubernetes.io/component: garage
-        app.kubernetes.io/version: "v2.6.0"
+        app.kubernetes.io/instance: garage
         app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: garage
+        app.kubernetes.io/version: v2.6.0
         prometheus-scrape: "true"
     spec:
-      serviceAccountName: garage
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                app.kubernetes.io/instance: garage
+                app.kubernetes.io/name: garage
+            topologyKey: kubernetes.io/hostname
+      containers:
+      - env:
+        - name: GARAGE_RPC_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: rpcSecret
+              name: garage-secrets
+        - name: GARAGE_ADMIN_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: adminToken
+              name: garage-secrets
+        image: mirror.gcr.io/dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3903
+          initialDelaySeconds: 30
+          periodSeconds: 30
+        name: garage
+        ports:
+        - containerPort: 3900
+          name: s3-api
+        - containerPort: 3901
+          name: rpc
+        - containerPort: 3902
+          name: s3-web
+        - containerPort: 3903
+          name: admin
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3903
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        resources:
+          limits:
+            memory: 1Gi
+          requests:
+            cpu: 400m
+            memory: 256Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - mountPath: /mnt/meta
+          name: meta
+        - mountPath: /mnt/data
+          name: data
+        - mountPath: /etc/garage.toml
+          name: configmap
+          subPath: garage.toml
+      priorityClassName: system-cluster-critical
       securityContext:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
@@ -42,92 +104,31 @@ spec:
         runAsUser: 1000
         seccompProfile:
           type: RuntimeDefault
-      containers:
-        - name: garage
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-            readOnlyRootFilesystem: true
-          image: "mirror.gcr.io/dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013"
-          imagePullPolicy: IfNotPresent
-          ports:
-            - containerPort: 3900
-              name: s3-api
-            - containerPort: 3901
-              name: rpc
-            - containerPort: 3902
-              name: s3-web
-            - containerPort: 3903
-              name: admin
-          env:
-            - name: GARAGE_RPC_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: garage-secrets
-                  key: rpcSecret
-            - name: GARAGE_ADMIN_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: garage-secrets
-                  key: adminToken
-          volumeMounts:
-            - name: meta
-              mountPath: /mnt/meta
-            - name: data
-              mountPath: /mnt/data
-            - name: configmap
-              mountPath: /etc/garage.toml
-              subPath: garage.toml
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: 3903
-            initialDelaySeconds: 30
-            periodSeconds: 30
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: 3903
-            initialDelaySeconds: 10
-            periodSeconds: 15
-          resources:
-            limits:
-              memory: 1Gi
-            requests:
-              cpu: 400m
-              memory: 256Mi
-      volumes:
-        - name: configmap
-          configMap:
-            name: garage-config
-      affinity:
-        podAntiAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            - labelSelector:
-                matchLabels:
-                  app.kubernetes.io/instance: garage
-                  app.kubernetes.io/name: garage
-              topologyKey: kubernetes.io/hostname
+      serviceAccountName: garage
       tolerations:
-        - effect: NoSchedule
-          key: node-role.kubernetes.io/control-plane
-          operator: Exists
+      - effect: NoSchedule
+        key: node-role.kubernetes.io/control-plane
+        operator: Exists
+      volumes:
+      - configMap:
+          name: garage-config
+        name: configmap
   volumeClaimTemplates:
-    - metadata:
-        name: meta
-      spec:
-        accessModes: ["ReadWriteOnce"]
-        storageClassName: "lvm-fast"
-        resources:
-          requests:
-            storage: "2Gi"
-    - metadata:
-        name: data
-      spec:
-        accessModes: ["ReadWriteOnce"]
-        storageClassName: "lvm-fast"
-        resources:
-          requests:
-            storage: "120Gi"
+  - metadata:
+      name: meta
+    spec:
+      accessModes:
+      - ReadWriteOnce
+      resources:
+        requests:
+          storage: 2Gi
+      storageClassName: lvm-fast
+  - metadata:
+      name: data
+    spec:
+      accessModes:
+      - ReadWriteOnce
+      resources:
+        requests:
+          storage: 120Gi
+      storageClassName: lvm-fast
