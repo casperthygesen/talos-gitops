@@ -306,10 +306,12 @@
       "automerge": false
     },
     {
+      "description": "Each CDI image has about 1,960 date-style tags (20251020_<sha>) next to its vX.Y.Z releases; Renovate compares and logs every one of them in every run.",
       "matchPackageNames": [
         "kubevirt/containerized-data-importer",
         "quay.io/kubevirt/cdi-*"
       ],
+      "allowedVersions": "/^v\\d+\\.\\d+\\.\\d+$/",
       "groupName": "cdi",
       "groupSlug": "cdi",
       "automerge": false
