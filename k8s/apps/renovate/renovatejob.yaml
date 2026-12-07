@@ -65,6 +65,15 @@ spec:
           '^scripts/update-htmx\\.sh [0-9]+\\.[0-9]+\\.[0-9]+$',
           '^scripts/podman-checksums\\.sh$',
         ],
+        packageRules: [
+          {
+            // Most repositories pin this image, and it has over 16,000 tags. Only the tags like 45 and 45.19.0 from major 44 on
+            // are parsed; -full and the older majors are not.
+            matchDatasources: ['docker'],
+            matchPackageNames: ['ghcr.io/renovatebot/renovate'],
+            extractVersion: '^(?<version>(?:4[4-9]|[5-9]\\d|\\d{3,})(?:\\.\\d+\\.\\d+)?)$',
+          },
+        ],
       };
   resources:
     requests:
