@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write k8s/infra/registry-system/mirror-signer/mirror-lists.yaml: the mirror lists of .github/mirror/ as a ConfigMap.
+"""Write k8s/infra/registry-system/mirror-signer/configmap.yaml: the mirror lists of .github/mirror/ as a ConfigMap.
 
 The signer reads the lists from this ConfigMap, which Flux applies from the signed manifests of main, so only a merged list can be signed.
 The files are copied as they are; no dependency, the output is stable.
@@ -10,7 +10,7 @@ Run it again after a change in .github/mirror/ (`make mirror-signer-configmap`);
 """
 from pathlib import Path
 
-OUT = Path("k8s/infra/registry-system/mirror-signer/mirror-lists.yaml")
+OUT = Path("k8s/infra/registry-system/mirror-signer/configmap.yaml")
 FILES = [
     "mirrored-images.yaml",
     "mirrored-images-talos.yaml",
