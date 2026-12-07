@@ -8,7 +8,7 @@ on:
     types: [opened, synchronize, reopened, closed]
     paths:
       - k8s/infra/image-policies/imagevalidatingpolicy-casperthygesen-images.yaml
-      - cosign.pub
+      - cosign/images.pub
       - .github/workflows/image-policy-test.yaml
 
 permissions:

@@ -19,7 +19,7 @@ spec:
           labels:
             severity: warning
           annotations:
-            summary: "{{ $labels.image }} in zot has no signature that verifies against cosign.pub"
+            summary: "{{ $labels.image }} in zot has no signature that verifies against cosign/images.pub"
             description: A mirror copy is unsigned or signed with another key, or zot has not verified it yet (it checks every 2 hours).
         - alert: ZotSignatureCheckStale
           expr: time() - max(zot_signature_check_timestamp_seconds) > 3600 or absent(zot_signature_check_timestamp_seconds)
