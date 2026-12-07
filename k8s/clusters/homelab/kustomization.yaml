@@ -16,6 +16,7 @@ resources:
   - gitops-infra-kyverno.yaml
   - gitops-infra-image-policies.yaml
   - gitops-infra-registry-system.yaml
+  - gitops-infra-mirror-lists.yaml
   - gitops-infra-secret-store.yaml
   - gitops-infra-dependency-track-system.yaml
   - gitops-infra-trivy-system.yaml
