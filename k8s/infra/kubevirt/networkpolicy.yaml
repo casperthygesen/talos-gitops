@@ -4,7 +4,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kubevirt-default-deny
-  namespace: kubevirt
+  namespace: kubevirt-system
 spec:
   endpointSelector: {}
   ingress:
@@ -16,7 +16,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kubevirt-allow-base
-  namespace: kubevirt
+  namespace: kubevirt-system
 spec:
   endpointSelector: {}
   ingress:
@@ -26,7 +26,7 @@ spec:
         - remote-node
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kubevirt
+            k8s:io.kubernetes.pod.namespace: kubevirt-system
     # Prometheus scrape: the operator-made pods cannot carry the prometheus-scrape label
     - fromEndpoints:
         - matchLabels:
@@ -49,14 +49,14 @@ spec:
         - kube-apiserver
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kubevirt
+            k8s:io.kubernetes.pod.namespace: kubevirt-system
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: cdi-default-deny
-  namespace: cdi
+  namespace: cdi-system
 spec:
   endpointSelector: {}
   ingress:
@@ -68,7 +68,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: cdi-allow-base
-  namespace: cdi
+  namespace: cdi-system
 spec:
   endpointSelector: {}
   ingress:
@@ -78,7 +78,7 @@ spec:
         - remote-node
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cdi
+            k8s:io.kubernetes.pod.namespace: cdi-system
     # Prometheus scrape: the operator-made pods cannot carry the prometheus-scrape label
     - fromEndpoints:
         - matchLabels:
@@ -101,14 +101,14 @@ spec:
         - kube-apiserver
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cdi
+            k8s:io.kubernetes.pod.namespace: cdi-system
 ---
 # the CDI controller reads import progress from the importer pods' metrics; the ingress side is in the VM namespaces
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: cdi-controller-importer-egress
-  namespace: cdi
+  namespace: cdi-system
 spec:
   endpointSelector:
     matchLabels:

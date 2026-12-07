@@ -7,11 +7,8 @@ resources:
   #- cilium/cilium-l2-announcement-policy.yaml
   - cert-manager/
   - trust-manager/
-  # temporarily out: the KubeVirt and CDI resources are removed (prune) while their operators still run, so the old install
-  # uninstalls cleanly before the operators move to kubevirt-system and cdi-system; the next PR puts them back
-  # - kubevirt/kubevirt.yaml
-  # - kubevirt/cdi.yaml
-  - kubevirt/networkpolicy.yaml
+  - kubevirt/kubevirt.yaml
+  - kubevirt/cdi.yaml
   - kubevirt/servicemonitor.yaml
   - metallb/ipaddresspool.yaml
   - metallb/l2advertisement.yaml

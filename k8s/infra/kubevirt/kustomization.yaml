@@ -1,7 +1,8 @@
 ---
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-# no namespace override: the operator manifests set their own
+# no namespace override: the operator manifests are vendored with their namespace already set to kubevirt-system and cdi-system
+# (scripts/ci/update-kubevirt-operators.sh does that); both namespaces are created in ../bootstrap/kubevirt/namespace.yaml
 resources:
   - kubevirt-operator.yaml
   - cdi-operator.yaml
@@ -10,18 +11,6 @@ resources:
 # Inline patches on purpose: Polaris would audit a partial Deployment file as a complete one.
 patches:
   - target:
-      kind: Namespace
-      name: cdi
-    patch: |-
-      apiVersion: v1
-      kind: Namespace
-      metadata:
-        name: cdi
-        labels:
-          pod-security.kubernetes.io/enforce: baseline
-          pod-security.kubernetes.io/audit: restricted
-          pod-security.kubernetes.io/warn: restricted
-  - target:
       kind: Deployment
       name: virt-operator
     patch: |-
@@ -29,7 +18,7 @@ patches:
       kind: Deployment
       metadata:
         name: virt-operator
-        namespace: kubevirt
+        namespace: kubevirt-system
       spec:
         template:
           spec:
@@ -68,7 +57,7 @@ patches:
       kind: Deployment
       metadata:
         name: cdi-operator
-        namespace: cdi
+        namespace: cdi-system
       spec:
         template:
           spec:
