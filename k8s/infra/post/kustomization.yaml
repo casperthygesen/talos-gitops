@@ -14,4 +14,5 @@ resources:
   - metallb/l2advertisement.yaml
   - kube-system/ciliumnetworkpolicy.yaml
   - registry-system/zot-certificate.yaml
-  - registry-system/zot-client-ca.yaml
+  - registry-system/zot-client-ca-certificate.yaml
+  - registry-system/zot-client-issuer.yaml
