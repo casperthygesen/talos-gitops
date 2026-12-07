@@ -39,14 +39,18 @@ Run the commands from the repository root with `.envrc` loaded.
 
 The runners write to zot as the identity `mirror` with a client certificate. cert-manager issues it on the host (`k8s/infra/post/registry-system/zot-client-mirror-runner-a-certificate.yaml`,
 three years, renewed after two); this cluster has no cert-manager, so the Secret is exported once into `arc-runners/zot-client.enc.yaml`. Without that file the runners start and write anonymously.
-Run from the repository root with `.envrc` loaded and the host's kubeconfig:
+Run it after the Certificate exists on the host (the Secret appears once Flux has applied it), from the repository root with `.envrc` loaded and the host's kubeconfig; a failed step leaves no file behind:
 
 ```sh
-kubectl -n registry-system get secret zot-client-mirror-runner-a -o json \
-  | jq '{apiVersion:"v1",kind:"Secret",metadata:{name:"zot-client",namespace:"arc-runners-system"},type:"Opaque",data:{"tls.crt":.data["tls.crt"],"tls.key":.data["tls.key"]}}' \
-  | sops encrypt --filename-override k8s/clusters/mirror-runner-a/arc-runners/zot-client.enc.yaml --input-type json --output-type yaml /dev/stdin \
-  > k8s/clusters/mirror-runner-a/arc-runners/zot-client.enc.yaml
-yq -i '.resources += ["zot-client.enc.yaml"]' k8s/clusters/mirror-runner-a/arc-runners/kustomization.yaml
+(
+  set -eo pipefail
+  out=k8s/clusters/mirror-runner-a/arc-runners
+  kubectl -n registry-system get secret zot-client-mirror-runner-a -o json \
+    | jq '{apiVersion:"v1",kind:"Secret",metadata:{name:"zot-client",namespace:"arc-runners-system"},type:"Opaque",data:{"tls.crt":.data["tls.crt"],"tls.key":.data["tls.key"]}}' \
+    | sops encrypt --filename-override $out/zot-client.enc.yaml --input-type json --output-type yaml /dev/stdin > $out/zot-client.enc.yaml.new
+  mv $out/zot-client.enc.yaml.new $out/zot-client.enc.yaml
+  yq -i '.resources += ["zot-client.enc.yaml"]' $out/kustomization.yaml
+)
 ```
 
 Commit both files. After cert-manager renews the certificate (two years after it was issued), repeat the first command; the old copy is valid for another year.
