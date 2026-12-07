@@ -13,7 +13,7 @@ mounted through a generated ConfigMap: edit it there, not in the pod (pod change
 
 ## What you can do in the cluster
 
-- Read-only: get, list and watch pods (with logs), workloads, services, events, configmaps, nodes, PVCs, ClusterRoles and ClusterRoleBindings, and the CRDs
+- Read-only: get, list and watch pods (with logs), workloads, services, events, configmaps, nodes, PVCs, PriorityClasses, ClusterRoles and ClusterRoleBindings, and the CRDs
   this cluster uses. No Secrets, no write verbs, no `pods/exec`. Do not try to work around this.
 - Elevated access is a short-lived token a person grants on the "Elevate Claude" page (Omni), as one kubeconfig per tier and namespace:
   `/etc/elevated/<tier>-<namespace>.kubeconfig` (a new file can take about a minute to appear). `ops` deletes or evicts pods, `debug` execs and port-forwards, `storage` deletes PVCs
