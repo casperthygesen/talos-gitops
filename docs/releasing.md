@@ -37,8 +37,8 @@ versions, so a bump produces a new tagged image and release on merge. The releas
 commits that touched the image since the previous release of the same image, and a release is never marked as the
 repository's latest one. Deployments pin the tag plus digest, never `latest`.
 
-`.github/workflows/cleanup-images.yaml` deletes old versions of these packages weekly: it keeps the images of the last 30 days,
-the 5 newest older ones, `latest` and every tag the manifests under `k8s/` deploy.
+`.github/workflows/cleanup-images.yaml` deletes old versions of these packages weekly: it keeps the 5 newest tagged images and
+`latest`.
 
 ## Patched third-party images
 
