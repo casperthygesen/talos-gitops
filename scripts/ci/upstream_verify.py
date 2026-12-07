@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verifies the cosign signature that an upstream image carries, as far as mirror-verify.yaml says how.
+"""Verifies the cosign signature that an upstream image carries, as far as .github/mirror/mirror-verify.yaml says how.
 
 Usage: upstream_verify.py <registry/repository> <digest> [<rules file>]
 
@@ -85,14 +85,14 @@ def main() -> int:
     if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
     repo, digest = sys.argv[1], sys.argv[2]
-    rules = yaml.safe_load(Path(sys.argv[3] if len(sys.argv) == 4 else "mirror-verify.yaml").read_text()).get("rules") or []
+    rules = yaml.safe_load(Path(sys.argv[3] if len(sys.argv) == 4 else ".github/mirror/mirror-verify.yaml").read_text()).get("rules") or []
     rule = find_rule(rules, repo)
     if rule is None:
         print(f"No rule for {repo}: its upstream signature is not checked")
         output("none", "")
         return 0
     if rule.get("unsigned"):
-        print(f"{repo} publishes no signature (mirror-verify.yaml)")
+        print(f"{repo} publishes no signature (.github/mirror/mirror-verify.yaml)")
         output("unsigned", "")
         return 0
     result = subprocess.run(cosign_args(rule, f"{repo}@{digest}"), capture_output=True, text=True)

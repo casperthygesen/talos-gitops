@@ -5,10 +5,10 @@
 # Tags only, no digests: the manifests in k8s/ pin every image as tag@digest and nodes pull by that digest. The sync copies with
 # --preserve-digests, so the mirror serves the upstream digest, and a copy whose digest differs from the pin is never pulled. A digest
 # here would only repeat the manifest's pin; skopeo sync yaml cannot hold tag@digest anyway, so pinDigests is off for this file in
-# renovate.json5.
+# .github/renovate.json5.
 #
 # "# renovate:" lines follow a manifest: Renovate bumps them in the same pull request, using the depName of the manifest's own comment.
-# The images Talos pulls are in mirrored-images-talos.yaml, generated from talos.env (scripts/ci/update-mirror-talos.py); they are tags too.
+# The images Talos pulls are in .github/mirror/mirrored-images-talos.yaml, generated from .github/mirror/talos.env (scripts/ci/update-mirror-talos.py); they are tags too.
 # `scripts/ci/check-mirror-lists.py` fails when an image of a manifest or of Talos is in neither list.
 ghcr.io:
   images:

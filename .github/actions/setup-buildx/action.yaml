@@ -6,7 +6,7 @@ runs:
     - name: BuildKit image
       id: buildkit
       shell: bash
-      # The one place the BuildKit version lives, tracked by Renovate's "renovate comment" manager (monthly, see renovate.json5).
+      # The one place the BuildKit version lives, tracked by Renovate's "renovate comment" manager (monthly, see .github/renovate.json5).
       # Pinned by release tag and digest, so zot serves its cached copy without asking upstream whether a moving tag changed
       # (that check timed out).
       env:

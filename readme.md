@@ -4,6 +4,14 @@ GitOps configuration for a Talos Linux homelab Kubernetes cluster, managed with 
 
 See `docs/architecture.md` for the architecture diagrams.
 
+## Layout
+
+- `k8s/`: the Flux tree (clusters, infra, apps), `patches/`: Talos machine config patches, `images/`: CI-built images
+- `scripts/`, `docs/`, `vex/`: tooling, documentation, VEX statements
+- `config/`: client configs for Omni, `kubectl` and `talosctl`
+- `.github/mirror/`: the image and chart lists the mirror workflows copy to zot, with their signature rules
+- `.github/renovate.json5`: Renovate config
+
 ## Bootstrap
 
 Install Cilium before enabling Flux. This cluster uses Cilium in place of Flannel and kube-proxy. The chart version is the tag pinned in `k8s/infra/cilium/helm-repository.yaml`.
@@ -25,18 +33,18 @@ helm install cilium oci://quay.io/cilium/charts/cilium \
   --set enableIPv4Masquerade=true \
   --set ipMasqAgent.enabled=false \
   --set ipv4NativeRoutingCIDR=10.244.0.0/16 \
-  --kubeconfig ./kubeconfig.yaml
+  --kubeconfig ./config/kubeconfig.yaml
 
-kubectl --kubeconfig ./kubeconfig.yaml -n kube-system delete daemonset kube-proxy kube-flannel
-kubectl --kubeconfig ./kubeconfig.yaml -n kube-system delete configmap kube-flannel-cfg
+kubectl --kubeconfig ./config/kubeconfig.yaml -n kube-system delete daemonset kube-proxy kube-flannel
+kubectl --kubeconfig ./config/kubeconfig.yaml -n kube-system delete configmap kube-flannel-cfg
 
-kubectl --kubeconfig ./kubeconfig.yaml apply -f \
+kubectl --kubeconfig ./config/kubeconfig.yaml apply -f \
   https://github.com/controlplaneio-fluxcd/flux-operator/releases/latest/download/install.yaml
 
-kubectl --kubeconfig ./kubeconfig.yaml -n flux-system create secret generic sops-age \
+kubectl --kubeconfig ./config/kubeconfig.yaml -n flux-system create secret generic sops-age \
   --from-file=age.agekey="$HOME/sops/age/keys.txt"
 
-kubectl --kubeconfig ./kubeconfig.yaml apply -f k8s/clusters/homelab/flux-instance.yaml
+kubectl --kubeconfig ./config/kubeconfig.yaml apply -f k8s/clusters/homelab/flux-instance.yaml
 ```
 
 ## Secrets (SOPS)
@@ -88,4 +96,4 @@ bash scripts/ci/check-secrets-encrypted.sh
 
 - Rotate credentials with `sops edit` and update the corresponding external service as needed.
 - To rotate the age key, update `.sops.yaml`, re-encrypt all SOPS files and update `flux-system/sops-age` before removing the old key.
-- Use `kubectl --kubeconfig ./kubeconfig.yaml` and `talosctl --talosconfig ./talosconfig.yaml` for cluster diagnostics.
+- Use `kubectl --kubeconfig ./config/kubeconfig.yaml` and `talosctl --talosconfig ./config/talosconfig.yaml` for cluster diagnostics.

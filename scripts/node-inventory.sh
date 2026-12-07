@@ -2,7 +2,7 @@
 # Couples every Kubernetes node to the physical machine it runs on: model, serial, NIC MAC addresses and disks (from Talos),
 # plus CPU and memory (from Kubernetes, so a node that is down still shows them). Read-only; prints a Markdown table.
 # Look the MAC up in the router's DHCP lease list, or match the model/serial/disk serial against the sticker on the machine.
-# Needs kubectl, talosctl and jq. Usage: scripts/node-inventory.sh [talosconfig, default talosconfig.yaml]
+# Needs kubectl, talosctl and jq. Usage: scripts/node-inventory.sh [talosconfig, default config/talosconfig.yaml]
 set -euo pipefail
 
 talosconfig="${1:-talosconfig.yaml}"

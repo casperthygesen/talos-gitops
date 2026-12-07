@@ -62,7 +62,7 @@ def repository(ref):
 
 
 def mirror_key(ref):
-    """The form used in mirrored-images.yaml: registry/repository:tag, or registry/repository@digest when there is no tag."""
+    """The form used in .github/mirror/mirrored-images.yaml: registry/repository:tag, or registry/repository@digest when there is no tag."""
     name, _, digest = ref.partition("@")
     first, slash, _ = name.partition("/")
     if not (slash and ("." in first or ":" in first or first == "localhost")):  # no registry: Docker Hub

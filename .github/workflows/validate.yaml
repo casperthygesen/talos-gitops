@@ -36,7 +36,7 @@ jobs:
         uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         with:
           files: |
-            renovate.json5
+            .github/renovate.json5
             .github/workflows/validate.yaml
       - name: Files the lint checks read
         id: lint
@@ -82,7 +82,7 @@ jobs:
         with:
           node-version: lts/*
       - name: Validate renovate config
-        run: npx --yes --package "renovate@${RENOVATE_VERSION}" -- renovate-config-validator --strict renovate.json5
+        run: npx --yes --package "renovate@${RENOVATE_VERSION}" -- renovate-config-validator --strict .github/renovate.json5
 
   lint:
     needs: changes

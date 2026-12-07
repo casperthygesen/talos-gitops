@@ -82,7 +82,7 @@ categories:
   - title: Other changes
 
 # sync-labels also removes `dependencies` and `security`, which Renovate sets, so its PRs are titled to match
-# (`deps:`, `security:`; renovate.json5).
+# (`deps:`, `security:`; .github/renovate.json5).
 sync-labels: true
 
 autolabeler:

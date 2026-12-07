@@ -1,6 +1,6 @@
 name: Mirror upstream images
 
-# Copies the images in mirrored-images.yaml and mirrored-images-talos.yaml to the zot of the LAN, under the name of the source reference
+# Copies the images in .github/mirror/mirrored-images.yaml and .github/mirror/mirrored-images-talos.yaml to the zot of the LAN, under the name of the source reference
 # (<zot>/<registry>/<path>), with the same digests, and signs each copy with the cosign key. A copy waits for a clean Trivy scan (no CRITICAL),
 # also on a pull request: a Renovate bump is in zot before it is merged. Every run first fails if an image in k8s/ or one that
 # Talos pulls is not in the list. mirror-helmcharts.yaml does the same for the charts.
@@ -68,23 +68,23 @@ jobs:
           separator: "\n"
           files_yaml: |
             check:
-              - mirrored-images.yaml
-              - mirrored-images-talos.yaml
-              - talos.env
+              - .github/mirror/mirrored-images.yaml
+              - .github/mirror/mirrored-images-talos.yaml
+              - .github/mirror/talos.env
               - mise.toml
               - scripts/ci/check-mirror-lists.py
               - scripts/ci/extract_images.py
               - .github/workflows/mirror-images.yaml
               - .github/workflows/mirror-list.yaml
             sync:
-              - mirrored-images.yaml
-              - mirrored-images-talos.yaml
+              - .github/mirror/mirrored-images.yaml
+              - .github/mirror/mirrored-images-talos.yaml
             workflow:
               - .github/workflows/mirror-images.yaml
               - .github/workflows/mirror-list.yaml
               - .github/actions/cosign-key-sign/action.yaml
               - .github/actions/mirror-tools/action.yaml
-              - mirror-verify.yaml
+              - .github/mirror/mirror-verify.yaml
               - scripts/ci/pinned_digests.py
               - scripts/ci/upstream_verify.py
             k8s:
@@ -174,7 +174,7 @@ jobs:
       pull-requests: write # the scan comment
     uses: ./.github/workflows/mirror-list.yaml
     with:
-      list: mirrored-images.yaml mirrored-images-talos.yaml
+      list: .github/mirror/mirrored-images.yaml .github/mirror/mirrored-images-talos.yaml
       title: Mirror upstream images
       dry-run: ${{ inputs.dry-run || false }}
       force: ${{ inputs.force || false }}

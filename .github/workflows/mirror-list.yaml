@@ -10,7 +10,7 @@ on:
   workflow_call:
     inputs:
       list:
-        description: skopeo sync yaml file, or several separated by spaces (mirrored-images.yaml mirrored-images-talos.yaml, mirrored-helmcharts.yaml)
+        description: skopeo sync yaml file, or several separated by spaces (.github/mirror/mirrored-images.yaml .github/mirror/mirrored-images-talos.yaml, .github/mirror/mirrored-helmcharts.yaml)
         type: string
         required: true
       title:
@@ -354,7 +354,7 @@ jobs:
           done
           echo "The manifests pin ${REF} at ${DIGEST}"
 
-      # mirror-verify.yaml says which upstream images are checked and how; a failure only warns unless the rule enforces
+      # .github/mirror/mirror-verify.yaml says which upstream images are checked and how; a failure only warns unless the rule enforces
       - name: Verify the upstream signature
         id: verify
         env:

@@ -1,4 +1,4 @@
-# The mirror runner: copies the images and charts of mirrored-images.yaml and mirrored-helmcharts.yaml to zot (mirror-images.yaml). Same runner
+# The mirror runner: copies the images and charts of .github/mirror/mirrored-images.yaml and .github/mirror/mirrored-helmcharts.yaml to zot (mirror-images.yaml). Same runner
 # image as arc-light-talos-gitops (it ships skopeo), no Docker and no privileges. The label arc-mirror is shared with the second mirror runner
 # (the github-runner-bootc VM), so GitHub gives a job to whichever is up.
 ---

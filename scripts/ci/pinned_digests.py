@@ -3,7 +3,7 @@
 
 Usage: pinned_digests.py <registry/repository:tag> [<dir>]
 
-The entry is written as in mirrored-images.yaml. Every manifest that names the image as tag@digest (extract_images.py) contributes its
+The entry is written as in .github/mirror/mirrored-images.yaml. Every manifest that names the image as tag@digest (extract_images.py) contributes its
 digest; one per line, sorted, nothing when no manifest pins the entry (the images of Talos, charts). Needs PyYAML.
 """
 import sys

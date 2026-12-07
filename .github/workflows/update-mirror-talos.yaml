@@ -1,17 +1,17 @@
 name: Update the Talos mirror list
 
-# When talos.env (or the talosctl version in mise.toml) changes, asks `talosctl images k8s-bundle --k8s-version=<KUBERNETES_VERSION>`
-# which images Talos pulls and writes mirrored-images-talos.yaml (scripts/ci/update-mirror-talos.py). A Renovate PR
-# (the Kubernetes version in talos.env) gets the update as a commit, as render-manifests.yaml does for the charts; any other PR must
+# When .github/mirror/talos.env (or the talosctl version in mise.toml) changes, asks `talosctl images k8s-bundle --k8s-version=<KUBERNETES_VERSION>`
+# which images Talos pulls and writes .github/mirror/mirrored-images-talos.yaml (scripts/ci/update-mirror-talos.py). A Renovate PR
+# (the Kubernetes version in .github/mirror/talos.env) gets the update as a commit, as render-manifests.yaml does for the charts; any other PR must
 # already contain it. mirror-images.yaml checks the list on the new commit and dry-runs the copy.
 on:
   workflow_dispatch:
   pull_request:
     types: [opened, synchronize, reopened, closed]
     paths:
-      - "talos.env"
+      - ".github/mirror/talos.env"
       - "mise.toml"
-      - "mirrored-images-talos.yaml"
+      - ".github/mirror/mirrored-images-talos.yaml"
       - "scripts/ci/update-mirror-talos.py"
       - "scripts/ci/check-mirror-lists.py"
       - ".github/workflows/update-mirror-talos.yaml"
@@ -68,22 +68,22 @@ jobs:
       - name: Fail on an out-of-date list
         if: ${{ env.COMMIT_UPDATE != 'true' }}
         run: |
-          if [[ -n "$(git status --porcelain -- mirrored-images-talos.yaml)" ]]; then
-            git --no-pager diff mirrored-images-talos.yaml
-            echo "::error::mirrored-images-talos.yaml is out of date. Run 'make update-mirror-talos' and commit the result."
+          if [[ -n "$(git status --porcelain -- .github/mirror/mirrored-images-talos.yaml)" ]]; then
+            git --no-pager diff .github/mirror/mirrored-images-talos.yaml
+            echo "::error::.github/mirror/mirrored-images-talos.yaml is out of date. Run 'make update-mirror-talos' and commit the result."
             exit 1
           fi
 
       - name: Stage the changes
         if: ${{ env.COMMIT_UPDATE == 'true' }}
-        run: git add mirrored-images-talos.yaml
+        run: git add .github/mirror/mirrored-images-talos.yaml
 
       # via the GitHub API, so the commit is signed (Verified) and authored by the Renovate app
       - uses: qoomon/actions--create-commit@7102b1a8b3cb8716dc70dbeb6d774c375d779d2f # v1.2.5
         if: ${{ env.COMMIT_UPDATE == 'true' }}
         id: commit
         with:
-          message: "chore: update mirrored-images-talos.yaml"
+          message: "chore: update .github/mirror/mirrored-images-talos.yaml"
           skip-empty: true
           token: ${{ steps.app-token.outputs.token }}
 
