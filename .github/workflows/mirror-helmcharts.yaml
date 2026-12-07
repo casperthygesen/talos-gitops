@@ -1,7 +1,7 @@
 name: Mirror Helm charts
 
 # Copies the charts in .github/mirror/mirrored-helmcharts.yaml (the OCIRepositories in k8s/) to the zot of the LAN, under the name of the source reference
-# (<zot>/<registry>/<path>), with the same digests, and signs each copy with the cosign key. A pull request copies too, so a Renovate bump
+# (<zot>/<registry>/<path>), with the same digests; the mirror-signer in the cluster signs each copy. A pull request copies too, so a Renovate bump
 # is in zot before it is merged. Every run first fails if
 # the chart of an OCIRepository is not in the list. mirror-images.yaml does the same for the images.
 on:

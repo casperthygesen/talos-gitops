@@ -129,6 +129,24 @@ patches:
               kind: Secret
               metadata:
                 name: mirror-signer-key
+          - target:
+              kind: Secret
+              name: claude-github-app
+            patch: |
+              $patch: delete
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: claude-github-app
+          - target:
+              kind: Secret
+              name: ghcr-pull
+            patch: |
+              $patch: delete
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: ghcr-pull
 
   # The HelmReleases that Flux runs in kind. Every other one of the infra tier is suspended (the Kustomizations still apply);
   # bootstrap, controllers, post and post-workloads have no tier label and run all of theirs. Add a name here to run another.
