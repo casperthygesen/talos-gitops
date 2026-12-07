@@ -14,6 +14,7 @@ spec:
   # renovate: datasource=docker depName=ghcr.io/renovatebot/renovate versioning=docker
   image: ghcr.io/renovatebot/renovate:45.19.0@sha256:b67ab160f2a7644924de421240ab488f04d827b8fd2ebe56b5c0043755026bf4
   parallelism: 3
+  priorityClassName: low
   extraEnv:
     # The operator reads PR activity from Renovate's debug log
     - name: LOG_LEVEL
