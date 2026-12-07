@@ -48,7 +48,7 @@ data:
   trivy.resources.limits.cpu: 500m
   trivy.resources.limits.ephemeral-storage: 2Gi
   trivy.resources.limits.memory: 4Gi
-  trivy.resources.requests.cpu: 100m
+  trivy.resources.requests.cpu: 500m
   trivy.resources.requests.ephemeral-storage: 100Mi
   trivy.resources.requests.memory: 256Mi
   trivy.sbomSources: ""
