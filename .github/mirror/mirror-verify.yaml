@@ -37,10 +37,17 @@ rules:
     github: cilium/proxy
     workflow: build-envoy-images-release-base.yaml
     any-ref: true
+  # the chart is signed by the release workflow on main, the images by the release-tag workflow
+  - repos: quay.io/cilium/charts/cilium
+    github: cilium/cilium
+    workflow: release.yaml
+    any-ref: true
   - repos: "quay.io/cilium/*"
     github: cilium/cilium
     workflow: build-images-releases.yaml
 
+  - repos: quay.io/metallb/chart/metallb
+    unsigned: true
   - repos: "quay.io/metallb/*"
     github: metallb/metallb
     workflow: publish.yaml
