@@ -59,6 +59,8 @@ def upstream_verified(repo: str, digest: str, rules: Path) -> tuple[bool, str]:
         fields = dict(line.split("=", 1) for line in out.read().splitlines() if "=" in line)
     status, rule = fields.get("status", "failed"), fields.get("rule", "")
     value = {"verified": f"verified:{rule}", "none": "no-rule"}.get(status, status)
+    if result.returncode != 0:
+        value = f"{value}: {(result.stdout or result.stderr).decode(errors='replace').strip()[-400:]}"
     return result.returncode == 0, value
 
 
