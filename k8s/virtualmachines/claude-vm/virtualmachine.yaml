@@ -8,7 +8,8 @@ metadata:
   name: claude-vm
   namespace: claude-vm
 spec:
-  runStrategy: Always
+  # Halted while the disk is copied into the new namespace (k8s/infra/migration-seed); the cutover starts the VM there
+  runStrategy: Halted
   template:
     metadata:
       labels:

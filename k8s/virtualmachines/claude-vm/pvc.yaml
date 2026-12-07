@@ -7,6 +7,9 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: claude-vm-workspace-disk
+  annotations:
+    # kept when the cutover removes this file: the data lives here until the copy is verified
+    kustomize.toolkit.fluxcd.io/prune: disabled
   namespace: claude-vm
 spec:
   accessModes:
