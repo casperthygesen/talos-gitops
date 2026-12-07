@@ -1,7 +1,10 @@
-# Signs the mirror copies in zot that the lists of .github/mirror/ name (signer.py, README in docs/registry-mirrors.md). Runs the runner image,
-# which ships cosign, skopeo and python3 with PyYAML. Reloader restarts it when the lists, the code or the key change.
+# Signs the mirror copies in zot that the lists of .github/mirror/ name (README in docs/registry-mirrors.md). Two containers of the runner image, which
+# ships cosign, skopeo and python3 with PyYAML, share the directory /queue:
+#   checker  reads the registries and writes a task for every copy that lacks the signature or the provenance; it holds no key (checker.py)
+#   signer   holds the key, signs only tasks whose entry is in the lists and whose digest zot holds, and reads no upstream registry (signer.py)
+# Reloader restarts the pod when the lists, the code or the key change.
 # mirror-lists and mirror-signer-code are generated into the published artifact (scripts/ci/gen-mirror-signer-configmap.py).
-# Set DRY_RUN=1 to log what it would sign and sign nothing. Secret mirror-signer-key: cosign.key, cosign.password; the public key is the ConfigMap mirror-signer-pub.
+# Set DRY_RUN=1 on the checker to log what it would queue. Secret mirror-signer-key: cosign.key, cosign.password; the public key is the ConfigMap mirror-signer-pub.
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -34,13 +37,13 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: signer
+        - name: checker
           # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
           image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261207.214@sha256:b9f0dc6c6b4afd27671bdd65229d51013e02a6dbfc88a15e0af79770bc2d3930
           imagePullPolicy: IfNotPresent
           command:
             - python3
-            - /app/signer.py
+            - /app/checker.py
           workingDir: /work
           env:
             - name: ZOT
@@ -59,17 +62,7 @@ spec:
             # Go tools (cosign) trust the CA of zot's certificate next to the system certificates
             - name: SSL_CERT_DIR
               value: /etc/zot-ca:/etc/ssl/certs
-            # cosign presents this certificate when it writes a signature (zot identity "signer")
-            - name: ZOT_CLIENT_CERT
-              value: /etc/zot-client/tls.crt
-            - name: ZOT_CLIENT_KEY
-              value: /etc/zot-client/tls.key
-            - name: COSIGN_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: mirror-signer-key
-                  key: cosign.password
-          # signer.py writes /tmp/last-cycle when it is up and after every entry; liveness restarts a pod that finishes no entry in 2 hours.
+          # checker.py writes /tmp/last-cycle when it is up and after every entry; liveness restarts a pod that finishes no entry in 2 hours.
           # No probe calls zot or a registry, so their slowness never restarts the pod. Readiness exists for the Polaris check: no Service selects the pod.
           startupProbe:
             exec:
@@ -97,11 +90,109 @@ spec:
             periodSeconds: 300
             timeoutSeconds: 5
           resources:
+            # peak of the full pass after a restart: 4 requests at once used 114Mi and 0.37 cpu; 12 at once (3 per registry) need about three times that
             requests:
-              cpu: 50m
-              memory: 128Mi
+              cpu: 100m
+              memory: 256Mi
             limits:
-              memory: 512Mi
+              memory: 768Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: code
+              mountPath: /app
+              readOnly: true
+            - name: lists
+              mountPath: /lists
+              readOnly: true
+            # the public key only
+            - name: pub-key
+              mountPath: /keys
+              readOnly: true
+            # the public keys that mirror-verify.yaml names, at the relative path of the rules
+            - name: verify-keys
+              mountPath: /work
+              readOnly: true
+            # skopeo reads the CA of a registry from certs.d
+            - name: zot-ca
+              mountPath: /etc/containers/certs.d/192.168.1.240:5000
+              readOnly: true
+            - name: zot-ca
+              mountPath: /etc/zot-ca
+              readOnly: true
+            - name: queue
+              mountPath: /queue
+            - name: checker-tmp
+              mountPath: /tmp
+        - name: signer
+          # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
+          image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261207.214@sha256:b9f0dc6c6b4afd27671bdd65229d51013e02a6dbfc88a15e0af79770bc2d3930
+          imagePullPolicy: IfNotPresent
+          command:
+            - python3
+            - /app/signer.py
+          workingDir: /tmp
+          env:
+            - name: ZOT
+              value: 192.168.1.240:5000
+            - name: HOME
+              value: /tmp
+            - name: MISE_DATA_DIR
+              value: /home/runner/.local/share/mise
+            - name: MISE_CACHE_DIR
+              value: /tmp/mise-cache
+            - name: MISE_STATE_DIR
+              value: /tmp/mise-state
+            - name: XDG_RUNTIME_DIR
+              value: /tmp/xdg-runtime
+            - name: SSL_CERT_DIR
+              value: /etc/zot-ca:/etc/ssl/certs
+            # cosign presents this certificate when it writes a signature (zot identity "signer")
+            - name: ZOT_CLIENT_CERT
+              value: /etc/zot-client/tls.crt
+            - name: ZOT_CLIENT_KEY
+              value: /etc/zot-client/tls.key
+            - name: COSIGN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mirror-signer-key
+                  key: cosign.password
+          # signer.py writes /tmp/last-poll when it is up, every 5 seconds and after every task; one task takes at most a few cosign calls of 5 minutes.
+          startupProbe:
+            exec:
+              command:
+                - test
+                - -s
+                - /tmp/last-poll
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            exec:
+              command:
+                - test
+                - -s
+                - /tmp/last-poll
+            periodSeconds: 60
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - test $(( $(date +%s) - $(cat /tmp/last-poll) )) -lt 1800
+            periodSeconds: 300
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -118,10 +209,6 @@ spec:
             - name: key
               mountPath: /keys
               readOnly: true
-            # the public keys that mirror-verify.yaml names, at the relative path of the rules
-            - name: verify-keys
-              mountPath: /work
-              readOnly: true
             # skopeo reads the CA and the client certificate of a registry from certs.d
             - name: zot-certs-d
               mountPath: /etc/containers/certs.d/192.168.1.240:5000
@@ -132,7 +219,9 @@ spec:
             - name: zot-ca
               mountPath: /etc/zot-ca
               readOnly: true
-            - name: tmp
+            - name: queue
+              mountPath: /queue
+            - name: signer-tmp
               mountPath: /tmp
       volumes:
         - name: code
@@ -147,19 +236,15 @@ spec:
             items:
               - key: verify-key-cert-manager.pub
                 path: .github/mirror/mirror-verify-keys/cert-manager.pub
+        - name: pub-key
+          configMap:
+            name: mirror-signer-pub
         - name: key
-          projected:
-            sources:
-              - secret:
-                  name: mirror-signer-key
-                  items:
-                    - key: cosign.key
-                      path: cosign.key
-              - configMap:
-                  name: mirror-signer-pub
-                  items:
-                    - key: cosign.pub
-                      path: cosign.pub
+          secret:
+            secretName: mirror-signer-key
+            items:
+              - key: cosign.key
+                path: cosign.key
         - name: zot-ca
           configMap:
             name: zot-ca
@@ -178,6 +263,13 @@ spec:
                       path: client.cert
                     - key: tls.key
                       path: client.key
-        - name: tmp
+        # tasks of the checker for the signer; a task is a few hundred bytes
+        - name: queue
+          emptyDir:
+            sizeLimit: 16Mi
+        - name: checker-tmp
           emptyDir:
             sizeLimit: 256Mi
+        - name: signer-tmp
+          emptyDir:
+            sizeLimit: 64Mi
