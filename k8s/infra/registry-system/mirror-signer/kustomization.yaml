@@ -5,6 +5,7 @@ namespace: registry-system
 resources:
   - configmap.yaml
   - deployment.yaml
+  - secret.enc.yaml
 configMapGenerator:
   - name: mirror-signer-code
     files:
