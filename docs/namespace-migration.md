@@ -6,8 +6,8 @@ Every namespace we own ends in `-system`. Eight were renamed:
 |---|---|---|
 | `secret-store` | `secret-store-system` | generated Secrets: copied |
 | `shelly-mqtt` | `shelly-mqtt-system` | the CA and the device client certificate: copied, so the Shelly devices keep working |
-| `claude-vm` | `claude-vm-system` | `claude-vm-workspace-disk` (50Gi): cloned |
-| `homeserver-vm` | `homeserver-vm-system` | `homeserver-vm-home-disk` (10Gi): cloned |
+| `claude-vm` | `claude-vm-system` | `claude-vm-workspace-disk` (50Gi): **not migrated**, a new empty disk (the old one stays in `claude-vm` until you delete that namespace) |
+| `homeserver-vm` | `homeserver-vm-system` | `homeserver-vm-home-disk` (10Gi): **not migrated**, a new empty disk (the old one stays in `homeserver-vm` until you delete that namespace) |
 | `harper-pad` | `harper-pad-system` | none: "every device holds a full copy and Sync all repopulates an empty server" |
 | `dns-spike` | `dns-spike-system` | none (disabled test VM) |
 
@@ -40,7 +40,7 @@ If a clone stays pending, look at `kubectl -n <old> get pods` for the cloner pod
 ## 2. Cutover (the second PR, retargeted onto `main` after the seed merges)
 
 - Renames the namespaces in all manifests. The new namespaces keep `prune: disabled` and are now owned by their final Kustomizations (Flux hands over ownership on the next apply).
-- The two disk PVCs leave Git: the VMs use the clones (the same PVC names in the new namespaces). Both VMs are `Always` again.
+- The two disk PVCs are plain PVCs in Git again, in the new namespaces, empty: the CDI clones were dropped (a CDI clone of a Block PVC on `lvm-fast` fails with `Permission denied` unless containerd has `device_ownership_from_security_context`, see `patches/homelab/cluster/cri-device-ownership.yaml`). Before this merge, suspend the seed Kustomization and delete the two stuck `DataVolume`s by hand (see below). Both VMs are `Always` again.
 - The seed directory keeps only the temporary stores, ExternalSecrets, RBAC and policies; nothing is deleted yet.
 - **KubeVirt and CDI keep their namespaces (`kubevirt`, `cdi`) for now.** Moving the operators means two installs that share cluster-scoped CRDs, ClusterRoles and webhooks, and the old operator's uninstall deletes the CRDs, which deletes every VirtualMachine and DataVolume object. That needs its own staged, rehearsed change (kind first) and is not part of this migration.
 - `harper-pad-system` starts with an empty database; the devices repopulate it with "Sync all".
@@ -49,8 +49,8 @@ If a clone stays pending, look at `kubectl -n <old> get pods` for the cloner pod
 
 After the VMs, the Shelly devices and the secrets are verified:
 
-- Delete `k8s/clusters/homelab/gitops-infra-migration-seed.yaml`, its entry in `kustomization.yaml` and `k8s/infra/migration-seed/`. With `prune: true` Flux removes the temporary stores, RBAC and ExternalSecrets; the copied Secrets, namespaces and DataVolumes stay.
-- Delete the old namespaces `secret-store`, `shelly-mqtt`, `claude-vm`, `homeserver-vm` by hand (they carry `prune: disabled`), and the `DataVolume`s' `prune: disabled` annotations once nothing needs them.
+- Delete `k8s/clusters/homelab/gitops-infra-migration-seed.yaml`, its entry in `kustomization.yaml` and `k8s/infra/migration-seed/`. With `prune: true` Flux removes the temporary stores, RBAC and ExternalSecrets; the copied Secrets and namespaces stay.
+- Delete the old namespaces `secret-store`, `shelly-mqtt`, `claude-vm`, `homeserver-vm` by hand (they carry `prune: disabled`), and, once you no longer need the old disks, their PVCs go with them.
 
 ## Not covered
 
