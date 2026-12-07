@@ -315,6 +315,17 @@
       "automerge": false
     },
     {
+      "description": "These repositories hold CI tags (dates, build numbers, commit hashes) next to the releases. Docker versioning reads them as huge major versions and logs each one in every run; semver does not see them as versions. allowedVersions does not help: it is applied after that step.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "quay.io/kubevirt/virt-*",
+        "quay.io/kubevirt/cdi-*",
+        "quay.io/jetstack/cert-manager-*",
+        "quay.io/fairwinds/polaris"
+      ],
+      "versioning": "semver"
+    },
+    {
       "description": "The runner images built from images/ are tagged <tool version>-YYYYMMDD.<run>, a semver prerelease (docs/releasing.md): a newer build is a newer prerelease, so unstable versions must be allowed.",
       "matchDatasources": ["docker"],
       "matchPackageNames": [
