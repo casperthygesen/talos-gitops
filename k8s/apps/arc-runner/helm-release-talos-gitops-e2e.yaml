@@ -39,6 +39,17 @@ spec:
           # Internal + public CAs (jobs reach the allowlisted internet).
           trust.portableinfo.cloud/public: "true"
       spec:
+        # talos-vt2-qp8 has 2 cores and runs etcd and the apiserver: short CPU-heavy jobs go elsewhere when there is room
+        affinity:
+          nodeAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                preference:
+                  matchExpressions:
+                    - key: kubernetes.io/hostname
+                      operator: NotIn
+                      values:
+                        - talos-vt2-qp8
         # No runner is tied to a node (the cache server is not either): spread over the nodes when there is room
         topologySpreadConstraints:
           - maxSkew: 1

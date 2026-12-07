@@ -15,6 +15,17 @@ spec:
   image: ghcr.io/renovatebot/renovate:45.19.0@sha256:b67ab160f2a7644924de421240ab488f04d827b8fd2ebe56b5c0043755026bf4
   parallelism: 3
   priorityClassName: low
+  # talos-vt2-qp8 has 2 cores and runs etcd and the apiserver: runs go elsewhere when there is room
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values:
+                  - talos-vt2-qp8
   extraEnv:
     # The operator reads PR activity from Renovate's debug log
     - name: LOG_LEVEL
