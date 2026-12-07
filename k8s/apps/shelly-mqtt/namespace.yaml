@@ -3,6 +3,8 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: shelly-mqtt
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
   labels:
     claude-elevate/ops: "true"
     claude-elevate/debug: "true"
