@@ -33,7 +33,7 @@ create_cluster() {
   docker exec "${KIND_NODE}" cat /etc/kubernetes/admin.conf >"${KUBECONFIG}"
 }
 
-# containerd in the node pulls through the cluster's zot only, like the Talos nodes (patches/11-zot-mirrors.yaml)
+# containerd in the node pulls through the cluster's zot only, like the Talos nodes (patches/shared/zot-mirrors.yaml)
 after_create() { ./scripts/ci/e2e/zot-mirror.sh "${KIND_NODE}" /etc/ssl/certs/ca-certificates.crt; }
 
 api_host() { echo "${POD_IP}"; }

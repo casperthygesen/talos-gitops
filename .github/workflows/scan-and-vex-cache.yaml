@@ -312,7 +312,7 @@ jobs:
           echo "built ${DIGEST}, zot ${copy}"
           [[ "${DIGEST}" == "${copy}" ]] || { echo "::error::${dst} is ${copy} in zot, not ${DIGEST}"; exit 1; }
           echo "- \`${dst}\` at \`${copy}\`" >> "${GITHUB_STEP_SUMMARY}"
-      # Talos verifies the signature in zot (patches/24-image-verification.yaml); skopeo does not copy the one in ghcr.io
+      # Talos verifies the signature in zot (patches/homelab/cluster/image-verification.yaml); skopeo does not copy the one in ghcr.io
       - name: Sign the copy
         uses: ./.github/actions/cosign-key-sign
         with:
