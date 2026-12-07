@@ -1,0 +1,18 @@
+---
+# The CA certificate of the zot clients as a ConfigMap in registry-system, for zot's tls.cacert.
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/trust.cert-manager.io/bundle_v1alpha1.json
+apiVersion: trust.cert-manager.io/v1alpha1
+kind: Bundle
+metadata:
+  name: zot-client-ca
+spec:
+  sources:
+    - secret:
+        name: zot-client-ca
+        key: ca.crt
+  target:
+    configMap:
+      key: ca.crt
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: registry-system

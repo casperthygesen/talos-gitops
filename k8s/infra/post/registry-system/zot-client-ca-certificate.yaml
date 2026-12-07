@@ -1,11 +1,12 @@
 ---
-# One CA signs the client certificates of the zot writers; zot maps the certificate CN to its identity (zot.json auth.mtls).
+# One CA signs the client certificates of the zot writers; zot maps the certificate CN to its identity (zot.json auth.mtls). It lives in the
+# cert-manager namespace so that the ClusterIssuer zot-client can issue into any namespace.
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cert-manager.io/certificate_v1.json
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: zot-client-ca
-  namespace: registry-system
+  namespace: cert-manager-system
 spec:
   isCA: true
   commonName: zot-client-ca

@@ -106,11 +106,8 @@ spec:
         secret:
           secretName: zot-tls-cert
       - name: client-ca
-        secret:
-          secretName: zot-client-ca
-          items:
-            - key: tls.crt
-              path: ca.crt
+        configMap:
+          name: zot-client-ca
       - name: cosign-key
         configMap:
           name: zot-cosign-key

@@ -1,0 +1,21 @@
+---
+# Presented by the mirror runner VM when it copies images into zot (identity "mirror").
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: zot-client-mirror
+  namespace: arc-runners-system
+spec:
+  secretName: zot-client-mirror
+  commonName: mirror
+  duration: 8760h
+  renewBefore: 720h
+  usages:
+    - client auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: zot-client
+    kind: ClusterIssuer
