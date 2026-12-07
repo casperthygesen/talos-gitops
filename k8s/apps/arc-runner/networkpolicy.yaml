@@ -108,6 +108,7 @@ spec:
 
         # image builds: apk and pip in images/tools and images/claude-runner
         - matchName: dl-cdn.alpinelinux.org
+        - matchName: cdn.alpinelinux.org
         - matchName: pypi.org
         - matchName: files.pythonhosted.org
 
