@@ -181,4 +181,3 @@ jobs:
       only: ${{ inputs.entry || '' }}
       scan: true
       old-refs: ${{ needs.changes.outputs.old_refs }}
-    secrets: inherit

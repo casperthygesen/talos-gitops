@@ -155,4 +155,3 @@ jobs:
       force: ${{ inputs.force || false }}
       only: ${{ inputs.entry || '' }}
       scan: false
-    secrets: inherit
