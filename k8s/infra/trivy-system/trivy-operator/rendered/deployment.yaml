@@ -45,7 +45,7 @@ spec:
         envFrom:
         - configMapRef:
             name: trivy-operator-config
-        image: mirror.gcr.io/aquasec/trivy-operator:0.36.1@sha256:05191a514247ae644dd5cc71306a94f44faff0a6a3fa817235911b911ecebcb9
+        image: mirror.gcr.io/aquasec/trivy-operator:0.37.0@sha256:4dfe61ed257069e865b695f4bf9b7a03c858507aa14a281358902c7716048a46
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 10
