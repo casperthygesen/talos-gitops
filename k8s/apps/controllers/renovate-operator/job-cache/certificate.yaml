@@ -11,10 +11,12 @@ spec:
     kind: ClusterIssuer
     name: certificate-cluster-issuer
   dnsNames:
-    - renovate-job-cache.renovate-system.svc.cluster.local
+    - valkey-renovate-job-cache.renovate-system.svc.cluster.local
+    - "*.valkey-renovate-job-cache.renovate-system.svc.cluster.local"
   usages:
     - digital signature
     - key encipherment
     - server auth
+    - client auth
   privateKey:
     rotationPolicy: Always

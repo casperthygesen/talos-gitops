@@ -61,7 +61,7 @@ spec:
   renovateConfig:
     fileName: config.js
     inline: |
-      const cacheHost = 'renovate-job-cache.renovate-system.svc.cluster.local';
+      const cacheHost = 'valkey-renovate-job-cache.renovate-system.svc.cluster.local';
       const cachePassword = process.env.JOB_CACHE_PASSWORD;
 
       // Renovate retries a Valkey it cannot reach forever, so the cache is only configured when it answers

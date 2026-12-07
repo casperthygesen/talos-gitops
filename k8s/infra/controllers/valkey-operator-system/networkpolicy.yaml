@@ -57,6 +57,14 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
+            k8s:io.kubernetes.pod.namespace: renovate-system
+            valkey.io/cluster: renovate-job-cache
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
             k8s:io.kubernetes.pod.namespace: registry-system
             valkey.io/cluster: zot
       toPorts:

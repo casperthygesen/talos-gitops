@@ -136,7 +136,7 @@ spec:
     # Package lookup cache
     - toEndpoints:
         - matchLabels:
-            app: renovate-job-cache
+            valkey.io/cluster: renovate-job-cache
       toPorts:
         - ports:
             - port: "6379"
@@ -184,7 +184,7 @@ spec:
             - port: "16379"
               protocol: TCP
 ---
-# Only the job pods reach their package cache, and it reaches nothing
+# The job pods and the Valkey operator reach the package cache. It is a single node, so it has no peers.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -193,11 +193,15 @@ metadata:
 spec:
   endpointSelector:
     matchLabels:
-      app: renovate-job-cache
+      valkey.io/cluster: renovate-job-cache
   ingress:
     - fromEndpoints:
         - matchLabels:
             renovate-job: "true"
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: valkey-operator-system
+            app.kubernetes.io/name: valkey-operator
+            app.kubernetes.io/instance: valkey-operator
       toPorts:
         - ports:
             - port: "6379"
