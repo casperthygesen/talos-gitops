@@ -315,21 +315,6 @@
       "automerge": false
     },
     {
-      "description": "These repositories hold thousands of CI and variant tags next to the releases, and Renovate parses and sorts every tag it reads as a version. Only plain releases pass extractVersion, and semver is the cheaper parser. allowedVersions does not help: it is applied after that step. The Renovate image has its own rule in k8s/apps/renovate/renovatejob.yaml.",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": [
-        "quay.io/kubevirt/virt-*",
-        "quay.io/kubevirt/cdi-*",
-        "quay.io/jetstack/cert-manager-*",
-        "quay.io/fairwinds/polaris",
-        "ghcr.io/external-secrets/external-secrets",
-        "ghcr.io/kyverno/kyverno",
-        "ghcr.io/kyverno/kyvernopre"
-      ],
-      "extractVersion": "^(?<version>v?\\d+\\.\\d+\\.\\d+)$",
-      "versioning": "semver"
-    },
-    {
       "description": "The runner images built from images/ are tagged <tool version>-YYYYMMDD.<run>, a semver prerelease (docs/releasing.md): a newer build is a newer prerelease, so unstable versions must be allowed.",
       "matchDatasources": ["docker"],
       "matchPackageNames": [
