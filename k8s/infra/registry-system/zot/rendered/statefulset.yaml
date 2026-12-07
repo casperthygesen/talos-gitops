@@ -74,7 +74,7 @@ spec:
             - ALL
           readOnlyRootFilesystem: true
         startupProbe:
-          failureThreshold: 3
+          failureThreshold: 30
           httpGet:
             path: /startupz
             port: 5000
