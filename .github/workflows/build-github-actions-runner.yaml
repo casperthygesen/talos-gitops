@@ -5,24 +5,10 @@ on:
   push:
     branches:
       - main
-    paths:
-      - images/github-actions-runner/**
-      - mise.toml
-      - .github/workflows/build-github-actions-runner.yaml
-      - .github/workflows/build-release-image.yaml
-      - .github/actions/trivy-scan/**
-      - .github/actions/setup-buildx/**
   pull_request:
     types: [opened, synchronize, reopened, closed]
     branches:
       - main
-    paths:
-      - images/github-actions-runner/**
-      - mise.toml
-      - .github/workflows/build-github-actions-runner.yaml
-      - .github/workflows/build-release-image.yaml
-      - .github/actions/trivy-scan/**
-      - .github/actions/setup-buildx/**
   schedule:
     - cron: "23 3 * * 0"
   workflow_dispatch:
@@ -55,5 +41,6 @@ jobs:
       name: github-actions-runner
       tag-prefix: runner
       version-arg: RUNNER_VERSION
+      extra-paths: mise.toml
       build-contexts: |
         repo=.

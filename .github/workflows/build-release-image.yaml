@@ -18,6 +18,11 @@ on:
         required: false
         default: ""
         type: string
+      extra-paths:
+        description: "Files outside images/<name>/ that go into the image, one per line"
+        required: false
+        default: ""
+        type: string
       build-contexts:
         description: "Extra named build contexts, one name=path per line (docker build --build-context)"
         required: false
@@ -39,7 +44,121 @@ env:
   IMAGE: ghcr.io/${{ github.repository }}/${{ inputs.name }}
 
 jobs:
+  # Every input of an image is pinned, so a release is due only when they change. A push compares with the image's last
+  # release, not the previous push, so a run superseded in the concurrency group loses nothing.
+  changes:
+    name: Changes (${{ inputs.name }})
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
+    timeout-minutes: 3
+    outputs:
+      build: ${{ steps.image.outputs.any_changed == 'true' || (github.event_name == 'push' && steps.base.outputs.sha == '') || steps.workflow.outputs.any_changed == 'true' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Last release
+        id: base
+        if: github.event_name == 'push'
+        env:
+          PREFIX: ${{ inputs.tag-prefix }}
+        run: |
+          tag="$(git describe --tags --abbrev=0 --match "${PREFIX}-*" HEAD 2>/dev/null || true)"
+          echo "sha=${tag:+$(git rev-list -n 1 "${tag}")}" >> "$GITHUB_OUTPUT"
+          echo "Compared with ${tag:-nothing (first release)}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Changed image files
+        id: image
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+        with:
+          base_sha: ${{ steps.base.outputs.sha }}
+          files: |
+            images/${{ inputs.name }}/**
+            ${{ inputs.extra-paths }}
+      # a pull request also checks a change to how the image is built; on main that alone is no release
+      - name: Changed build files
+        id: workflow
+        if: github.event_name == 'pull_request'
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+        with:
+          files: |
+            .github/workflows/build-${{ inputs.name }}.yaml
+            .github/workflows/build-release-image.yaml
+            .github/actions/trivy-scan/**
+            .github/actions/setup-buildx/**
+
+  # The weekly rebuild exists for OS package fixes: it runs only when the released image has a fixable one.
+  stale:
+    name: Fixable OS findings (${{ inputs.name }})
+    needs: trivy-db
+    if: github.event_name == 'schedule'
+    runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    outputs:
+      build: ${{ steps.count.outputs.fixable != '0' }}
+    permissions:
+      contents: read
+      packages: read # pull the image
+    env:
+      TRIVY_SKIP_DB_UPDATE: true
+      TRIVY_SKIP_JAVA_DB_UPDATE: true
+      TRIVY_SKIP_VERSION_CHECK: true
+      TRIVY_DISABLE_TELEMETRY: true
+      TRIVY_IGNORE_STATUS: not_affected,will_not_fix
+      TRIVY_VULN_SEVERITY_SOURCE: redhat,auto
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Resolve the released image
+        id: released
+        # as in the scan job: zot can serve a stale :latest, the digest from ghcr.io is fresh
+        run: |
+          digest=$(crane digest "${IMAGE}:latest" 2>/dev/null || true)
+          echo "ref=${IMAGE}$([ -n "${digest}" ] && echo "@${digest}" || echo ":latest")" >> "$GITHUB_OUTPUT"
+      - name: Scan the released image
+        id: scan
+        uses: ./.github/actions/trivy-scan
+        with:
+          image: ${{ steps.released.outputs.ref }}
+          output: latest.json
+          version: ${{ needs.trivy-db.outputs.version }}
+          db-cache-key: ${{ needs.trivy-db.outputs.cache-key }}
+          severity: CRITICAL,HIGH
+          trivyignores: k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
+          ignore-policy: k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego
+      - name: Count fixable OS findings
+        id: count
+        env:
+          OUTCOME: ${{ steps.scan.outputs.outcome }}
+          REF: ${{ steps.released.outputs.ref }}
+        # language packages are pinned and move with Renovate; a rebuild only changes OS packages. A failed scan rebuilds.
+        run: |
+          # shellcheck disable=SC2016 # the backticks are markdown
+          if [[ "${OUTCOME}" != success || ! -s latest.json ]]; then
+            echo "fixable=unknown" >> "$GITHUB_OUTPUT"
+            printf '### %s\n\nScan of `%s` failed: rebuilding.\n' "${IMAGE##*/}" "${REF}" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          jq -c '[.Results[]? | select(.Class == "os-pkgs") | .Vulnerabilities[]? | select((.FixedVersion // "") != "")]' latest.json > fixable.json
+          fixable=$(jq length fixable.json)
+          echo "fixable=${fixable}" >> "$GITHUB_OUTPUT"
+          # shellcheck disable=SC2016 # markdown backticks and jq interpolation
+          {
+            printf '### %s\n\n`%s`: %s fixable HIGH/CRITICAL OS findings, %s.\n\n' "${IMAGE##*/}" "${REF}" "${fixable}" \
+              "$([ "${fixable}" = 0 ] && echo "no rebuild" || echo "rebuilding")"
+            if [ "${fixable}" != 0 ]; then
+              echo "| Vulnerability | Package | Installed | Fixed | Severity |"
+              echo "| --- | --- | --- | --- | --- |"
+              jq -r '.[] | "| \(.VulnerabilityID) | \(.PkgName) | \(.InstalledVersion) | \(.FixedVersion) | \(.Severity) |"' fixable.json
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
   build:
+    needs: [changes, stale]
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.build == 'true' || needs.stale.outputs.build == 'true') }}
     name: Build and publish (${{ inputs.name }})
     runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
     timeout-minutes: 30
@@ -287,7 +406,7 @@ jobs:
 
   trivy-db:
     name: Trivy database
-    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) }}
     uses: ./.github/workflows/update-trivy-db.yaml
     with:
       hosted_runners: ${{ inputs.hosted_runners == true }}
@@ -296,6 +415,7 @@ jobs:
   scan:
     name: Scan ${{ inputs.name }}
     needs: [build, trivy-db]
+    if: github.event_name == 'pull_request'
     runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
     timeout-minutes: 45 # zot's first sync of a large new image takes about 25 minutes
     env:
