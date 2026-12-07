@@ -44,3 +44,446 @@ subjects:
   - kind: ServiceAccount
     name: secret-store
     namespace: secret-store-system
+# Readers: one ServiceAccount, Role and RoleBinding per consuming namespace, used by the secret-store-<namespace> stores.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-claude-system
+  namespace: secret-store-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-claude-system
+  namespace: secret-store-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - urlshare-s3-key
+      - bootc-mirror-runner-vm-upgrade-token
+      - claude-vm-upgrade-token
+      - homeserver-vm-upgrade-token
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-claude-system
+  namespace: secret-store-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-claude-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-claude-system
+    namespace: secret-store-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-renovate-system
+  namespace: secret-store-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-renovate-system
+  namespace: secret-store-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - renovate-s3-key
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-renovate-system
+  namespace: secret-store-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-renovate-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-renovate-system
+    namespace: secret-store-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-fileserver-system
+  namespace: secret-store-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-fileserver-system
+  namespace: secret-store-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - fileserver-upload-token
+      - fileserver-s3-key
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-fileserver-system
+  namespace: secret-store-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-fileserver-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-fileserver-system
+    namespace: secret-store-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-arc-runners-system
+  namespace: secret-store-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-arc-runners-system
+  namespace: secret-store-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - fileserver-upload-token
+      - bootc-mirror-runner-vm-upgrade-token
+      - talos-runner-vm-join-config
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-arc-runners-system
+  namespace: secret-store-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-arc-runners-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-arc-runners-system
+    namespace: secret-store-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-garage-system
+  namespace: secret-store-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-garage-system
+  namespace: secret-store-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - garage-system-secrets
+      - renovate-s3-key
+      - urlshare-s3-key
+      - fileserver-s3-key
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-garage-system
+  namespace: secret-store-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-garage-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-garage-system
+    namespace: secret-store-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-juicefs-system
+  namespace: secret-store-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-juicefs-system
+  namespace: secret-store-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - juicefs-s3-key
+      - juicefs-garage-secrets
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-juicefs-system
+  namespace: secret-store-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-juicefs-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-juicefs-system
+    namespace: secret-store-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-dependency-track-system
+  namespace: secret-store-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-dependency-track-system
+  namespace: secret-store-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - dependency-track-admin
+      - dependency-track-kek
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-dependency-track-system
+  namespace: secret-store-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-dependency-track-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-dependency-track-system
+    namespace: secret-store-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-registry-system
+  namespace: secret-store-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-registry-system
+  namespace: secret-store-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - zot-garage-secrets
+      - zot-garage-s3-key
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-registry-system
+  namespace: secret-store-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-registry-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-registry-system
+    namespace: secret-store-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-claude-vm-system
+  namespace: secret-store-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-claude-vm-system
+  namespace: secret-store-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - claude-vm-upgrade-token
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-claude-vm-system
+  namespace: secret-store-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-claude-vm-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-claude-vm-system
+    namespace: secret-store-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-homeserver-vm-system
+  namespace: secret-store-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-homeserver-vm-system
+  namespace: secret-store-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - homeserver-vm-upgrade-token
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-homeserver-vm-system
+  namespace: secret-store-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-homeserver-vm-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-homeserver-vm-system
+    namespace: secret-store-system

@@ -5,7 +5,6 @@ resources:
   - namespace.yaml
   - rbac.yaml
   - clustersecretstore.yaml
-  - readers.yaml
   - password.yaml
   - pushsecret.yaml
   - networkpolicy.yaml
