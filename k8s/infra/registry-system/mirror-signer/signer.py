@@ -104,6 +104,10 @@ class Signer:
     def attested(self, ref: str) -> bool:
         return run(["cosign", "verify-attestation", "--key", self.pub, "--type", "slsaprovenance1", ref]).returncode == 0
 
+    def beat(self) -> None:
+        """The probes read this file: written when the process is up and after every entry."""
+        self.health.write_text(str(int(time.time())))
+
     def mark_verified(self, known: tuple[str, str]) -> None:
         with self.lock:
             self.verified.add(known)
@@ -159,7 +163,7 @@ class Signer:
                 result = f"error: {error}"
             bucket = result if result in ("signed", "newly signed", "not in zot", "would sign") else "refused"
             counts[bucket] = counts.get(bucket, 0) + 1
-            self.health.write_text(str(int(time.time())))  # the probes read this: an entry finished
+            self.beat()
             if bucket in ("refused", "newly signed", "would sign"):
                 log.info("%s: %s", ref, result)
             if done % PROGRESS_EVERY == 0 or done == len(refs):
@@ -184,6 +188,7 @@ class Signer:
 def main() -> None:
     logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(threadName)s %(message)s")
     signer = Signer(dict(os.environ))
+    signer.beat()
     interval = int(os.environ.get("INTERVAL", "600"))
     while True:
         log.info("cycle: %s", signer.cycle())
