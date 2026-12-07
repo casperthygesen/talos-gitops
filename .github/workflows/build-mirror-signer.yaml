@@ -1,0 +1,55 @@
+name: Build and release the mirror signer image
+
+# Caller of build-release-image.yaml. Our own code, so the version is 0.0.0. upstream_verify.py comes from scripts/ci as the build context `ci`.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - images/mirror-signer/**
+      - scripts/ci/upstream_verify.py
+      - .github/workflows/build-mirror-signer.yaml
+      - .github/workflows/build-release-image.yaml
+      - .github/actions/trivy-scan/**
+      - .github/actions/setup-buildx/**
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    branches:
+      - main
+    paths:
+      - images/mirror-signer/**
+      - scripts/ci/upstream_verify.py
+      - .github/workflows/build-mirror-signer.yaml
+      - .github/workflows/build-release-image.yaml
+      - .github/actions/trivy-scan/**
+      - .github/actions/setup-buildx/**
+  workflow_dispatch:
+    inputs:
+      hosted_runners:
+        description: "Build on GitHub-hosted runners instead of the private arc-* runners (use while the cluster runners are down)"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event.action != 'closed'
+    permissions:
+      contents: write # create the release and its tag
+      packages: write # push the image to ghcr.io
+      pull-requests: write # the scan comment on pull requests
+    uses: ./.github/workflows/build-release-image.yaml
+    secrets: inherit
+    with:
+      hosted_runners: ${{ inputs.hosted_runners == true }}
+      name: mirror-signer
+      tag-prefix: mirror-signer
+      build-contexts: |
+        ci=scripts/ci

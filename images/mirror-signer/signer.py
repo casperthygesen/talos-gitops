@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Signs the mirror copies in zot that the lists in LISTS_DIR name.
+
+For every entry of the mirror lists (skopeo sync yaml) it resolves the upstream digest, checks that zot holds the same digest, verifies
+the upstream signature as mirror-verify.yaml says, and signs the digest in zot with the cosign key, unless a signature of that key is
+already there. It never reads image content, only registry manifests and signatures. Repeats every INTERVAL seconds; ONCE=1 runs one
+pass. The signature carries the annotations source, source-digest and upstream-verified, and a SLSA provenance names the source image.
+
+Environment: ZOT (host:port), LISTS_DIR, COSIGN_KEY, COSIGN_PUB, COSIGN_PASSWORD, INTERVAL, ONCE, DRY_RUN, HEALTH_FILE, SIGNER_ID.
+"""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import yaml
+
+LIST_FILES = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml"]
+
+
+def entries(lists_dir: Path) -> list[str]:
+    """registry/repository:tag (registry/repository@digest for a digest entry) of every list entry, without duplicates."""
+    refs: dict[str, None] = {}
+    for name in LIST_FILES:
+        for registry, data in (yaml.safe_load((lists_dir / name).read_text()) or {}).items():
+            for repo, tags in (data.get("images") or {}).items():
+                for tag in tags:
+                    refs[f"{registry}/{repo}{'@' if str(tag).startswith('sha256:') else ':'}{tag}"] = None
+    return list(refs)
+
+
+def run(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, **(env or {})}, timeout=300)
+
+
+def digest_of(ref: str) -> str | None:
+    result = run(["crane", "digest", ref])
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def upstream_verified(repo: str, digest: str, rules: Path) -> tuple[bool, str]:
+    """(allowed, annotation value) from scripts/ci/upstream_verify.py, which fails an enforced rule that does not verify."""
+    with tempfile.NamedTemporaryFile("r") as out:
+        result = run([sys.executable, str(Path(__file__).with_name("upstream_verify.py")), repo, digest, str(rules)], {"GITHUB_OUTPUT": out.name})
+        fields = dict(line.split("=", 1) for line in out.read().splitlines() if "=" in line)
+    status, rule = fields.get("status", "failed"), fields.get("rule", "")
+    value = {"verified": f"verified:{rule}", "none": "no-rule"}.get(status, status)
+    return result.returncode == 0, value
+
+
+def provenance(source: str, source_digest: str, signer: str, lists_hash: str) -> dict:
+    return {
+        "buildDefinition": {
+            "buildType": "https://github.com/casperthygesen/talos-gitops/mirror-signer/v1",
+            "externalParameters": {"source": source},
+            "internalParameters": {"lists-sha256": lists_hash},
+            "resolvedDependencies": [{"uri": f"oci://{source}", "digest": {"sha256": source_digest.removeprefix("sha256:")}}],
+        },
+        "runDetails": {"builder": {"id": signer}},
+    }
+
+
+class Signer:
+    def __init__(self, env: dict[str, str]) -> None:
+        self.zot = env["ZOT"]
+        self.lists = Path(env.get("LISTS_DIR", "/lists"))
+        self.key = env.get("COSIGN_KEY", "/keys/cosign.key")
+        self.pub = env.get("COSIGN_PUB", "/keys/cosign.pub")
+        self.dry = env.get("DRY_RUN") == "1"
+        self.signer_id = env.get("SIGNER_ID", "mirror-signer")
+        self.lists_hash = hashlib.sha256(b"".join((self.lists / n).read_bytes() for n in LIST_FILES)).hexdigest()
+
+    def signed(self, ref: str) -> bool:
+        return run(["cosign", "verify", "--key", self.pub, ref]).returncode == 0
+
+    def handle(self, ref: str) -> str:
+        """One entry: skipped, signed, or why it was not."""
+        repo = ref.split("@")[0] if "@" in ref else ref.rsplit(":", 1)[0]
+        mirrored = digest_of(f"{self.zot}/{ref}")
+        if mirrored is None:
+            return "not in zot"
+        upstream = ref.split("@")[1] if "@" in ref else digest_of(ref)
+        if upstream is None:
+            return "upstream digest not found"
+        if upstream != mirrored:
+            return f"zot holds {mirrored}, upstream is {upstream}"
+        target = f"{self.zot}/{repo}@{mirrored}"
+        if self.signed(target):
+            return "signed"
+        allowed, status = upstream_verified(repo, upstream, self.lists / "mirror-verify.yaml")
+        if not allowed:
+            return f"upstream signature check failed ({status})"
+        if self.dry:
+            return "would sign"
+        env = {"COSIGN_PASSWORD": os.environ.get("COSIGN_PASSWORD", "")}
+        sign = run(["cosign", "sign", "--yes", "--key", self.key, "-a", f"source={ref}", "-a", f"source-digest={upstream}",
+                    "-a", f"upstream-verified={status}", target], env)
+        if sign.returncode != 0:
+            return f"cosign sign failed: {sign.stderr.strip().splitlines()[-1:]}"
+        with tempfile.NamedTemporaryFile("w", suffix=".json") as predicate:
+            json.dump(provenance(ref, upstream, self.signer_id, self.lists_hash), predicate)
+            predicate.flush()
+            attest = run(["cosign", "attest", "--yes", "--key", self.key, "--type", "slsaprovenance1", "--predicate", predicate.name, target], env)
+        if attest.returncode != 0:
+            return f"cosign attest failed: {attest.stderr.strip().splitlines()[-1:]}"
+        return "newly signed"
+
+    def cycle(self) -> dict[str, int]:
+        counts: dict[str, int] = {}
+        for ref in entries(self.lists):
+            result = self.handle(ref)
+            bucket = result if result in ("signed", "newly signed", "not in zot", "would sign") else "refused"
+            counts[bucket] = counts.get(bucket, 0) + 1
+            if bucket in ("refused", "newly signed", "would sign"):
+                print(f"{ref}: {result}", flush=True)
+        return counts
+
+
+def main() -> None:
+    signer = Signer(dict(os.environ))
+    health = Path(os.environ.get("HEALTH_FILE", "/tmp/last-cycle"))
+    interval = int(os.environ.get("INTERVAL", "600"))
+    while True:
+        print(f"cycle: {signer.cycle()}", flush=True)
+        health.write_text(str(int(time.time())))
+        if os.environ.get("ONCE") == "1":
+            return
+        time.sleep(interval)
+
+
+if __name__ == "__main__":
+    main()

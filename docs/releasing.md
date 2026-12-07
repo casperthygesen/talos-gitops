@@ -1,6 +1,6 @@
 # Releasing
 
-The images `github-actions-runner`, `claude-runner`, `tools`, `fileserver` and `mosquitto-exporter` in `images/` are built, signed and released
+The images `github-actions-runner`, `claude-runner`, `tools`, `fileserver`, `mosquitto-exporter` and `mirror-signer` in `images/` are built, signed and released
 automatically. There is no draft to publish and no repo-wide version.
 
 ## Write Conventional Commit PR titles
@@ -18,6 +18,7 @@ Each image has a small workflow that calls `.github/workflows/build-release-imag
 | `claude-runner`         | `build-claude-runner.yaml`         | merge to `images/claude-runner/**`, weekly, manual   |
 | `tools`                 | `build-tools.yaml`                 | merge to `images/tools/**`, weekly, manual           |
 | `fileserver`            | `build-fileserver.yaml`            | merge to `images/fileserver/**`, manual              |
+| `mirror-signer`         | `build-mirror-signer.yaml`         | merge to `images/mirror-signer/**` or `scripts/ci/upstream_verify.py`, manual |
 | `mosquitto-exporter`    | `build-mosquitto-exporter.yaml`    | merge to `images/mosquitto-exporter/**`, manual      |
 
 A build of `main` pushes `ghcr.io/casperthygesen/talos-gitops/<image>:<tag>` and `latest`, signs it (cosign), attests its
@@ -30,6 +31,7 @@ The weekly runs pick up new packages.
 | `claude-runner`         | Claude Code (`ARG CLAUDE_CODE_VERSION`)                             | `2.1.311-20261114.58`    | `claude-2.1.311-20261114.58`  |
 | `tools`                 | our own version (`ARG TOOLS_VERSION`, bumped by hand)               | `2.0.0-20261201.80`      | `tools-2.0.0-20261201.80`     |
 | `fileserver`            | none: our own code, so `0.0.0`                                      | `0.0.0-20261114.58`      | `fileserver-0.0.0-20261114.58` |
+| `mirror-signer`         | none: our own code, so `0.0.0`                                      | `0.0.0-20261207.1`       | `mirror-signer-0.0.0-20261207.1` |
 
 The image tag is valid [semver](https://semver.org): the tool's version, then the build date and run number as the
 prerelease, which compare numerically, so newer builds and newer tool versions sort higher. Renovate bumps the two tool
