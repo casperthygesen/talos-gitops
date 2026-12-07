@@ -57,6 +57,10 @@ spec:
               serial: ZOTCABUNDLE00001
               disk:
                 bus: virtio
+            - name: zot-client
+              serial: ZOTCLIENT0000001
+              disk:
+                bus: virtio
             - name: upgrade-poll
               serial: UPGRADEPOLL00001
               disk:
@@ -87,6 +91,11 @@ spec:
         - name: zot-ca
           configMap:
             name: portableinfo-internal-ca-bundle
+        # the client certificate of zot's identity "mirror" (cert-manager Secret zot-client-mirror: tls.crt, tls.key): copied to /etc/github-runner/zot-client
+        # and mounted into the runner container, where skopeo presents it to zot
+        - name: zot-client
+          secret:
+            secretName: zot-client-mirror
         # the poller of the Update VMs page (a ConfigMap of this directory): copied into the guest by cloud-init
         - name: upgrade-poll
           configMap:

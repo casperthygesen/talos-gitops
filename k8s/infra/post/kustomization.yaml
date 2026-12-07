@@ -16,4 +16,6 @@ resources:
   - registry-system/zot-certificate.yaml
   - registry-system/zot-client-ca-certificate.yaml
   - registry-system/zot-client-issuer.yaml
+  - registry-system/zot-client-ca-bundle.yaml
+  - registry-system/zot-client-mirror-certificate.yaml
   - registry-system/zot-client-signer-certificate.yaml

@@ -15,4 +15,4 @@ spec:
     size: 256
   issuerRef:
     name: zot-client
-    kind: Issuer
+    kind: ClusterIssuer
