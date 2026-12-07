@@ -14,6 +14,8 @@ Kubernetes capacity last captured 2026-11-24. Installed RAM is the physical capa
 
 The rack is also a node label, `topology.homelab/rack: rack-N`, set by `patches/homelab/nodes/<node>/rack.yaml` (one directory per node, with its LVM patch). Use it as `topologyKey` in pod anti-affinity or `topologySpreadConstraints`. Apply the patches to the matching machines in Omni; nothing is labelled in the cluster until then.
 
+`node.homelab/small-cpu: "true"` (`patches/homelab/nodes/<node>/cpu.yaml`) marks a node with little CPU next to the control plane; runner and Renovate pods prefer nodes without it.
+
 `talos-2jc-qux` (chainguard) is the worker; the other three are control-plane nodes. The control planes have no taints, so all four run workloads.
 
 Tick the last column once the label is on the machine. What to write on it: node name, IP and short disk summary, for example `talos-2jc-qux / .173 / NVMe + SATA`.
