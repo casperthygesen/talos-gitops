@@ -1,11 +1,4 @@
 ---
-apiVersion: v1
-kind: Namespace
-metadata:
-  labels:
-    cdi.kubevirt.io: ""
-  name: cdi
----
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
@@ -5259,7 +5252,7 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: cdi-operator
-    namespace: cdi
+    namespace: cdi-system
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -5267,7 +5260,7 @@ metadata:
   labels:
     operator.cdi.kubevirt.io: ""
   name: cdi-operator
-  namespace: cdi
+  namespace: cdi-system
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
@@ -5278,7 +5271,7 @@ metadata:
     app.kubernetes.io/managed-by: cdi-operator
     cdi.kubevirt.io: ""
   name: cdi-operator
-  namespace: cdi
+  namespace: cdi-system
 rules:
   - apiGroups:
       - rbac.authorization.k8s.io
@@ -5467,7 +5460,7 @@ metadata:
     app.kubernetes.io/managed-by: cdi-operator
     cdi.kubevirt.io: ""
   name: cdi-operator
-  namespace: cdi
+  namespace: cdi-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
@@ -5475,7 +5468,7 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: cdi-operator
-    namespace: cdi
+    namespace: cdi-system
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -5487,7 +5480,7 @@ metadata:
     operator.cdi.kubevirt.io: ""
     prometheus.cdi.kubevirt.io: "true"
   name: cdi-operator
-  namespace: cdi
+  namespace: cdi-system
 spec:
   replicas: 1
   selector:

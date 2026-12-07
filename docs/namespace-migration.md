@@ -1,6 +1,6 @@
 # Namespace rename: `-system` everywhere
 
-Every namespace we own ends in `-system`. These six were renamed, in Git only so far:
+Every namespace we own ends in `-system`. These eight were renamed, in Git only so far:
 
 | Old | New | State that must be carried over |
 |---|---|---|
@@ -10,8 +10,10 @@ Every namespace we own ends in `-system`. These six were renamed, in Git only so
 | `homeserver-vm` | `homeserver-vm-system` | its PVCs and root disk |
 | `shelly-mqtt` | `shelly-mqtt-system` | the Secrets `shelly-mqtt-ca` (the CA key) and `mqtt-client-shelly-ht` (the device client certificate): copy them so the CA does **not** change and the Shelly devices keep working |
 | `dns-spike` | `dns-spike-system` | none (disabled test VM) |
+| `kubevirt` | `kubevirt-system` | nothing of its own, but it runs every VM: see below |
+| `cdi` | `cdi-system` | nothing of its own, but importing and cloning disks needs it |
 
-Not renamed: `cdi` and `kubevirt` come from the upstream operator manifests, which hard-code them. Workload, VM, store and token names (`claude-vm`, `homeserver-vm-upgrade-token`, `harper-pad-db`, ...) are unchanged on purpose.
+`kubevirt` and `cdi` (the operators, upstream names) are renamed too, to `kubevirt-system` and `cdi-system`: see "KubeVirt and CDI" below. Workload, VM, store and token names (`claude-vm`, `homeserver-vm-upgrade-token`, `harper-pad-db`, ...) are unchanged on purpose.
 
 ## Why this is not just a merge
 
@@ -47,6 +49,21 @@ Flux prunes what leaves Git. The old namespaces' objects disappear, and the Stor
    - `harper-pad-db`: `kubectl -n harper-pad exec harper-pad-db-1 -c postgres -- pg_dump -Fc harper > dump` before the merge, and `pg_restore` into the new cluster after it is Ready (run the admin once so the roles and migrations exist).
    - VM disks: stop the VM, then clone each PVC with CDI (`DataVolume` with `spec.source.pvc: {namespace: claude-vm, name: claude-vm-workspace-disk}`) into the new namespace, then start the VM. Or bind the retained PV to a new PVC.
 6. **Verify**, then delete the old namespaces and the retained PVs.
+
+## KubeVirt and CDI
+
+The vendored operator manifests now carry `kubevirt-system` and `cdi-system` (`scripts/ci/update-kubevirt-operators.sh` applies the rename and drops the upstream Namespace objects when it regenerates them). Both namespaces are created in `k8s/infra/bootstrap/kubevirt/namespace.yaml`; the empty `kubevirt-system` namespace and its default-deny policies that used to sit in `infra/post/kubevirt/` are gone, since the operator now runs there.
+
+Two installations cannot run side by side (they share cluster-scoped CRDs, ClusterRoles and webhooks), so this is a cutover with every VM stopped. **Rehearse it in the kind cluster first**; this part is the least tested.
+
+1. Before merging, suspend `gitops-infra-bootstrap`, `gitops-infra-kubevirt`, `gitops-infra-post` and `gitops-virtualmachines`.
+2. Do steps 1 to 3 above for every VM namespace, including the disks that CDI created from `dataVolumeTemplates` (`claude-vm`, `homeserver-vm`, `bootc-mirror-runner-vm` and `talos-runner-vm` live in `arc-runners-system`, which keeps its name; check which PVs belong to which VM).
+3. Stop every VM (`runStrategy: Halted`) and wait until `kubectl get vmi -A` is empty.
+4. Delete the old `KubeVirt` and `CDI` custom resources. **Do not delete the CRDs**: that deletes every VirtualMachine and DataVolume object. If the CDI deletion is blocked by DataVolumes, set `spec.uninstallStrategy: RemoveWorkloads` first; the disks survive only because the PVs are `Retain`.
+5. Delete the old `kubevirt` and `cdi` namespaces.
+6. Resume the Flux Kustomizations and merge. The new operators start in `kubevirt-system` and `cdi-system`.
+7. Give each VM its disk back in its new namespace: create the PVC with the same name and `spec.volumeName: <retained pv>` (clear the PV's `claimRef` first), or clone it with CDI. Then start the VMs.
+8. Check `kubectl -n kubevirt-system get kubevirt,pods`, `kubectl get cdi`, that the CDI importer pods start (the VM network policies now name `cdi-system`), and that Prometheus scrapes `virt-*` (the ServiceMonitor now selects `kubevirt-system`).
 
 ## Check afterwards
 

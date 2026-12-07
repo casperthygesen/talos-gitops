@@ -3,7 +3,7 @@ apiVersion: kubevirt.io/v1
 kind: KubeVirt
 metadata:
   name: kubevirt
-  namespace: kubevirt
+  namespace: kubevirt-system
 spec:
   # memory limits (several times the usage seen on 2026-11-21) and liveness probes for Polaris
   customizeComponents:
