@@ -83,6 +83,13 @@ class SignerTest(unittest.TestCase):
         self.assertIn("upstream signature check failed", result)
         self.assertFalse(self.signs(calls))
 
+    def test_verified_digest_is_not_checked_again(self):
+        answers = {"skopeo": (0, ZOT_MANIFEST), "cosign verify": (0, b"")}
+        self.handle(answers)
+        result, calls = self.handle(answers)
+        self.assertEqual(result, "signed")
+        self.assertEqual([c[0] for c in calls], ["skopeo"])
+
     def test_digest_entry_skips_the_upstream_lookup(self):
         answers = {"skopeo": (0, ZOT_MANIFEST), "cosign verify": (0, b"")}
         result, _ = self.handle(answers, "ghcr.io/a/b@sha256:abc")
