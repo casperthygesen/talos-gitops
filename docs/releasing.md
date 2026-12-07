@@ -22,13 +22,13 @@ Each image has a small workflow that calls `.github/workflows/build-release-imag
 
 A build of `main` pushes `ghcr.io/casperthygesen/talos-gitops/<image>:<tag>` and `latest`, signs it (cosign), attests its
 provenance and creates a release. A pull request, or a manual run on another branch, builds the image to check it, pushes only its `pr-<n>` tag (same-repository PRs) and comments a Trivy scan against `latest`.
-Every input of an image is pinned (base digests, tool versions), so only a change to them is a new image:
+The inputs of an image are pinned (base digests, tool versions), except OS packages and the runner's Homebrew tools:
 
 - A push to `main` releases when the image's files changed since its last release (its newest `<tag-prefix>-*` tag). A
   change to the build workflow alone releases nothing; run the workflow by hand to republish (a new signing key, say).
 - A pull request builds and scans when the image's files or its build workflow changed.
 - The weekly run scans the released image and rebuilds without cache only when it has a fixable HIGH or CRITICAL finding
-  in its OS packages; the run summary lists them.
+  in what is not pinned (OS packages, the runner's Homebrew tools); the run summary lists them.
 
 | Image                   | Tool version                                                        | Image tag                | Release                       |
 | ----------------------- | ------------------------------------------------------------------- | ------------------------ | ----------------------------- |
