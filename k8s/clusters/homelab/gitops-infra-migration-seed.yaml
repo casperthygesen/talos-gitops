@@ -10,8 +10,9 @@ metadata:
 spec:
   interval: 30m
   retryInterval: 2m
-  # the copies must never be pruned
-  prune: false
+  # Safe to prune: the copied Secrets are orphaned (never deleted with their ExternalSecrets), and the namespaces and
+  # DataVolumes carry prune: disabled. Removing this directory later cleans up the temporary stores, RBAC and policies.
+  prune: true
   # the clones finish when the old VMs are stopped; do not block the rest on them
   wait: false
   timeout: 10m

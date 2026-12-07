@@ -7,3 +7,4 @@ resources:
   - clustersecretstore.yaml
   - externalsecret.yaml
   - datavolume.yaml
+  - networkpolicy.yaml
