@@ -7,7 +7,7 @@ metadata:
   name: dns-spike-5
   namespace: dns-spike-system
 spec:
-  runStrategy: Halted # temporary: the KubeVirt and CDI operators are moved to their -system namespaces
+  runStrategy: Always
   template:
     metadata:
       labels:
