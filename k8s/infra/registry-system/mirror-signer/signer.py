@@ -1,33 +1,78 @@
 #!/usr/bin/env python3
-"""Signs what the checker (checker.py) asks for. Holds the cosign key and reads no upstream registry.
+"""Signs the mirror copies in zot that the mirror lists name.
 
-It takes the tasks in QUEUE_DIR (tasks.py) and signs a task only if its entry is in the mirror lists and zot still holds the digest of
-the task. It then signs the digest in zot with the cosign key and attaches a SLSA provenance that names the source image. The signature
-carries the annotations source, source-digest and upstream-verified. A task is removed when handled; if it failed, the checker asks
-again in its next pass. It never reads image content, only registry manifests.
+For every entry, one after the other: zot must hold the digest upstream serves; if the copy lacks the signature or the provenance of
+our key, the upstream signature is checked as mirror-verify.yaml says (upstream_verify.py), and the copy is signed and attested.
+It reads manifests and signatures, never image content. Repeats every INTERVAL seconds; ONCE=1 runs one pass, DRY_RUN=1 signs nothing.
 
-Environment: ZOT (host:port), LISTS_DIR, QUEUE_DIR, COSIGN_KEY, COSIGN_PASSWORD, ZOT_CLIENT_CERT, ZOT_CLIENT_KEY, POLL, SIGNER_ID, HEALTH_FILE.
-Logs one line of key=value pairs per task (event=image reg=... image=... status=...) and per batch.
+Every line is level=... event=... key=value pairs, and every level is printed:
+  debug    the copy is already signed
+  info     something was signed, or a pass started or ended
+  warning  the copy is not in zot, or it was refused (digest differs, upstream signature not verified)
+  error    a command failed
+
+Environment: ZOT (host:port), LISTS_DIR, COSIGN_KEY, COSIGN_PUB, COSIGN_PASSWORD, ZOT_CLIENT_CERT, ZOT_CLIENT_KEY, SIGNER_ID, INTERVAL,
+ONCE, DRY_RUN, HEALTH_FILE.
 """
 import hashlib
 import json
 import logging
 import os
+import subprocess
+import sys
 import tempfile
 import time
 from collections import Counter
 from pathlib import Path
 
-import registry
-import tasks
+import yaml
 
 log = logging.getLogger("signer")
 
-LEVEL = {"refused": logging.WARNING, "error": logging.ERROR}  # anything else wrote to zot: info
+LIST_FILES = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml"]
+LEVEL = {"signed": logging.DEBUG, "not_in_zot": logging.WARNING, "refused": logging.WARNING, "error": logging.ERROR}  # anything else: info
 
 
-class Refused(Exception):
-    """The task asks for something the signer does not sign."""
+def entries(lists: Path) -> list[str]:
+    """registry/repository:tag (registry/repository@digest for a digest entry) of every list entry, without duplicates."""
+    refs: dict[str, None] = {}
+    for name in LIST_FILES:
+        for registry, data in (yaml.safe_load((lists / name).read_text()) or {}).items():
+            for repo, tags in (data.get("images") or {}).items():
+                for tag in tags:
+                    refs[f"{registry}/{repo}{'@' if str(tag).startswith('sha256:') else ':'}{tag}"] = None
+    return list(refs)
+
+
+def run(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
+    """Output as bytes: a manifest is hashed as served. A command that hangs ends as exit code 124."""
+    try:
+        return subprocess.run(cmd, capture_output=True, env={**os.environ, **(env or {})}, timeout=300)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(cmd, 124, b"", b"timed out")
+
+
+def last_line(result: subprocess.CompletedProcess) -> str:
+    lines = (result.stderr or result.stdout).decode(errors="replace").strip().splitlines()
+    return lines[-1] if lines else f"exit code {result.returncode}, no output"
+
+
+def digest_of(ref: str) -> str | None:
+    """The digest a registry serves for the reference: the hash of its manifest (skopeo --raw returns it unchanged)."""
+    result = run(["skopeo", "inspect", "--raw", f"docker://{ref}"])
+    return f"sha256:{hashlib.sha256(result.stdout).hexdigest()}" if result.returncode == 0 and result.stdout else None
+
+
+def upstream_verified(repo: str, digest: str, rules: Path) -> tuple[bool, str]:
+    """(allowed, annotation value) from upstream_verify.py, which fails an enforced rule that does not verify."""
+    with tempfile.NamedTemporaryFile("r") as out:
+        result = run([sys.executable, str(Path(__file__).with_name("upstream_verify.py")), repo, digest, str(rules)], {"GITHUB_OUTPUT": out.name})
+        fields = dict(line.split("=", 1) for line in out.read().splitlines() if "=" in line)
+    status, rule = fields.get("status", "failed"), fields.get("rule", "")
+    value = {"verified": f"verified:{rule}", "none": "no-rule"}.get(status, status)
+    if result.returncode != 0:
+        value = f"{value}: {(result.stdout or result.stderr).decode(errors='replace').strip()[-400:]}"
+    return result.returncode == 0, value
 
 
 def provenance(source: str, source_digest: str, signer: str, lists_hash: str) -> dict:
@@ -42,103 +87,108 @@ def provenance(source: str, source_digest: str, signer: str, lists_hash: str) ->
     }
 
 
+def logfmt(**fields: object) -> str:
+    """key=value pairs; a value with a space, a quote, an = or a control character is quoted, so it stays in its field and its line."""
+    def value(v: object) -> str:
+        text = str(v)
+        return json.dumps(text) if not text or any(c in ' "=' or not c.isprintable() for c in text) else text
+    return " ".join(f"{key}={value(v)}" for key, v in fields.items() if v is not None)
+
+
 class Signer:
     def __init__(self, env: dict[str, str]) -> None:
         self.zot = env["ZOT"]
         self.lists = Path(env.get("LISTS_DIR", "/lists"))
-        self.queue = Path(env.get("QUEUE_DIR", "/queue"))
         self.key = env.get("COSIGN_KEY", "/keys/cosign.key")
+        self.pub = env.get("COSIGN_PUB", "/keys/cosign.pub")
         self.cosign_env = {"COSIGN_PASSWORD": env.get("COSIGN_PASSWORD", "")}
         # the client certificate zot maps to the identity that may write signatures; unset, cosign writes anonymously
         cert, key = env.get("ZOT_CLIENT_CERT"), env.get("ZOT_CLIENT_KEY")
         self.registry_auth = ["--registry-client-cert", cert, "--registry-client-key", key] if cert and key else []
         self.signer_id = env.get("SIGNER_ID", "mirror-signer")
-        self.health = Path(env.get("HEALTH_FILE", "/tmp/last-poll"))
-        self.lists_hash = hashlib.sha256(b"".join((self.lists / n).read_bytes() for n in registry.LIST_FILES)).hexdigest()
+        self.dry = env.get("DRY_RUN") == "1"
+        self.health = Path(env.get("HEALTH_FILE", "/tmp/last-entry"))
+        self.signed: set[str] = set()  # repo@digest in zot seen with both signature and provenance (both live per repository); a restart empties it
 
-    def drain(self) -> list[tuple[str, str]]:
-        """Handles every waiting task, logs it and removes it; (entry, status) of each."""
-        waiting = tasks.pending(self.queue)
-        if not waiting:
-            return []
-        listed = set(registry.entries(self.lists))
-        results, counts, start = [], Counter(), time.monotonic()
-        for path in waiting:
+    def check(self, ref: str) -> tuple[str, dict[str, str]]:
+        """(status, the fields of its log line) of one entry; signs what is missing."""
+        repo = ref.split("@")[0] if "@" in ref else ref.rsplit(":", 1)[0]
+        mirrored = digest_of(f"{self.zot}/{ref}")
+        if mirrored is None:
+            return "not_in_zot", {}
+        target = f"{self.zot}/{repo}@{mirrored}"
+        if target in self.signed:
+            return "signed", {"digest": mirrored, "cached": "true"}
+
+        upstream = ref.split("@")[1] if "@" in ref else digest_of(ref)
+        if upstream != mirrored:
+            return "refused", {"digest": mirrored, "upstream_digest": upstream or "not found", "reason": "zot and upstream digests differ"}
+
+        missing = [name for name, cmd in (("signature", ["cosign", "verify", "--key", self.pub, target]),
+                                          ("provenance", ["cosign", "verify-attestation", "--key", self.pub, "--type", "slsaprovenance1", target]))
+                   if run(cmd).returncode != 0]
+        if not missing:
+            self.signed.add(target)
+            return "signed", {"digest": mirrored}
+
+        allowed, status = upstream_verified(repo, upstream, self.lists / "mirror-verify.yaml")
+        fields = {"digest": mirrored, "missing": ",".join(missing), "upstream": status}
+        if not allowed:
+            return "refused", {**fields, "reason": "upstream signature not verified"}
+        if self.dry:
+            return "would_sign", fields
+        if "signature" in missing:
+            annotations = {"source": ref, "source-digest": mirrored, "upstream-verified": status}
+            flags = [flag for key, value in annotations.items() for flag in ("-a", f"{key}={value}")]
+            result = run(["cosign", "sign", "--yes", "--key", self.key, *self.registry_auth, *flags, target], self.cosign_env)
+            if result.returncode != 0:
+                return "error", {**fields, "reason": f"cosign sign: {last_line(result)}"}
+        if "provenance" in missing:
+            with tempfile.NamedTemporaryFile("w", suffix=".json") as predicate:
+                json.dump(provenance(ref, mirrored, self.signer_id, self.lists_hash()), predicate)
+                predicate.flush()
+                result = run(["cosign", "attest", "--yes", "--key", self.key, *self.registry_auth, "--type", "slsaprovenance1",
+                              "--predicate", predicate.name, target], self.cosign_env)
+            if result.returncode != 0:
+                return "error", {**fields, "reason": f"cosign attest: {last_line(result)}"}
+        return "wrote", fields
+
+    def lists_hash(self) -> str:
+        return hashlib.sha256(b"".join((self.lists / name).read_bytes() for name in LIST_FILES)).hexdigest()
+
+    def cycle(self) -> Counter:
+        refs, counts, start = entries(self.lists), Counter(), time.monotonic()
+        log.info(logfmt(event="cycle_start", entries=len(refs)))
+        for ref in refs:
             began = time.monotonic()
-            entry, status, fields = self.process(path, listed)
-            where = {key: fields.pop(key) for key in ("reg", "image", "file") if key in fields}
-            log.log(LEVEL.get(status, logging.INFO), registry.logfmt(event="image", **where, status=status, **fields, secs=f"{time.monotonic() - began:.1f}"))
-            results.append((entry, status))
+            try:
+                status, fields = self.check(ref)
+            except Exception as error:  # one broken entry must not stop the others
+                status, fields = "error", {"reason": str(error)}
             counts[status] += 1
-            path.unlink(missing_ok=True)
-            self.beat()
-        log.info(registry.logfmt(event="batch", tasks=len(waiting), secs=f"{time.monotonic() - start:.1f}", **counts))
-        return results
-
-    def process(self, path: Path, listed: set[str]) -> tuple[str, str, dict[str, str]]:
-        """(entry, status, the fields of its log line) of one task file."""
-        try:
-            task = tasks.read(path)
-        except ValueError as error:
-            return path.name, "refused", {"file": path.name, "reason": str(error)}
-        fields = {**registry.split_registry(task.ref), "digest": task.digest, "upstream": task.upstream_status}
-        try:
-            return task.ref, "signed", {**fields, "wrote": self.handle(task, listed)}
-        except Refused as error:
-            return task.ref, "refused", {**fields, "reason": str(error)}
-        except Exception as error:  # one broken task must not stop the others
-            return task.ref, "error", {**fields, "reason": str(error)}
-
-    def handle(self, task: tasks.Task, listed: set[str]) -> str:
-        """What was written for the task: "signature", "provenance" or both. Raises on a refusal or failure."""
-        if task.ref not in listed:
-            raise Refused("not in the lists")
-        held = registry.digest_of(f"{self.zot}/{task.ref}")
-        if held != task.digest:
-            raise Refused(f"zot holds {held or 'nothing'}")
-        target = f"{self.zot}/{registry.split_ref(task.ref)[0]}@{task.digest}"
-        wanted = [name for name, missing in (("signature", task.missing_signature), ("provenance", task.missing_provenance)) if missing]
-        log.info(registry.logfmt(event="image", **registry.split_registry(task.ref), status="signing", digest=task.digest, writing=",".join(wanted) or "nothing"))
-        if task.missing_signature:
-            self.sign(task, target)
-        if task.missing_provenance:
-            self.attest(task, target)
-        return ",".join(wanted) or "nothing"
-
-    def sign(self, task: tasks.Task, target: str) -> None:
-        """Signs the digest in zot."""
-        annotations = {"source": task.ref, "source-digest": task.digest, "upstream-verified": task.upstream_status}
-        flags = [flag for key, value in annotations.items() for flag in ("-a", f"{key}={value}")]
-        result = registry.run(["cosign", "sign", "--yes", "--key", self.key, *self.registry_auth, *flags, target], self.cosign_env)
-        if result.returncode != 0:
-            raise RuntimeError(f"cosign sign failed: {registry.last_line(result)}")
-
-    def attest(self, task: tasks.Task, target: str) -> None:
-        """Attaches the provenance that names the source image."""
-        with tempfile.NamedTemporaryFile("w", suffix=".json") as predicate:
-            json.dump(provenance(task.ref, task.digest, self.signer_id, self.lists_hash), predicate)
-            predicate.flush()
-            result = registry.run(["cosign", "attest", "--yes", "--key", self.key, *self.registry_auth, "--type", "slsaprovenance1",
-                                   "--predicate", predicate.name, target], self.cosign_env)
-        if result.returncode != 0:
-            raise RuntimeError(f"cosign attest failed: {registry.last_line(result)}")
-
-    def beat(self) -> None:
-        """The probes read this file: written when the process is up, every poll and after every task."""
-        self.health.write_text(str(int(time.time())))
+            reg, _, image = ref.partition("/")
+            log.log(LEVEL.get(status, logging.INFO), logfmt(event="image", reg=reg, image=image, status=status, **fields,
+                                                            secs=f"{time.monotonic() - began:.1f}"))
+            self.health.write_text(str(int(time.time())))
+        log.info(logfmt(event="cycle_done", secs=round(time.monotonic() - start), **counts))
+        return counts
 
 
 def main() -> None:
-    registry.setup_logging()
+    for level in (logging.DEBUG, logging.INFO, logging.WARNING, logging.ERROR):
+        logging.addLevelName(level, logging.getLevelName(level).lower())
+    logging.basicConfig(stream=sys.stdout, level=logging.DEBUG, format="level=%(levelname)s %(message)s")  # nothing is filtered
     signer = Signer(dict(os.environ))
-    poll = int(os.environ.get("POLL", "5"))
-    log.info(registry.logfmt(event="start", signer=signer.signer_id, zot=signer.zot, queue=signer.queue, key=signer.key,
-                             auth="client-cert" if signer.registry_auth else "anonymous", poll=poll,
-                             lists_entries=len(registry.entries(signer.lists)), lists_sha256=signer.lists_hash[:12]))
+    signer.health.write_text(str(int(time.time())))
+    interval = int(os.environ.get("INTERVAL", "600"))
+    log.info(logfmt(event="start", zot=signer.zot, key=signer.key, auth="client-cert" if signer.registry_auth else "anonymous",
+                    interval=interval, dry_run=str(signer.dry).lower(), lists_sha256=signer.lists_hash()[:12]))
     while True:
-        signer.beat()
-        signer.drain()
-        time.sleep(poll)
+        signer.cycle()
+        if os.environ.get("ONCE") == "1":
+            return
+        log.debug(logfmt(event="sleep", secs=interval))
+        time.sleep(interval)
 
 
 if __name__ == "__main__":
