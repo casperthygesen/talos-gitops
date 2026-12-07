@@ -11,8 +11,6 @@ metadata:
     external-dns.alpha.kubernetes.io/cloudflare-proxied: "false"
 spec:
   type: LoadBalancer
-  # zot keeps blob upload state per process; a chunked blob push split across both replicas fails with 500.
-  sessionAffinity: ClientIP
   ports:
     - port: 5000
       targetPort: zot
