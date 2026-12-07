@@ -2,25 +2,25 @@ apiVersion: v1
 kind: Secret
 metadata:
   name: github-auth
-  namespace: harper-pad
+  namespace: harper-pad-system
   annotations:
     # Flux recreates the Secret when an immutable field (type) changes, instead of failing the whole app Kustomization
     kustomize.toolkit.fluxcd.io/force: enabled
 type: kubernetes.io/dockerconfigjson
 data:
-  .dockerconfigjson: ENC[AES256_GCM,data:MrUdEkyxkJGBZKtLFnipRFA1un3DkEgmqjabCc3c7+K8iqEYEsX55sKetUekBLKX+31lHyd6O8QZ9Fbbvcf/m/9CRSFQ29K8DRNVi/f2Y4L/Uaez2O+N8UR+rfvOOcYlPPmJLZsEDWQ+2Va842OUOfxvrMXm4tKEYeZ8uy52mF83Vtmd6Bvqma4ch5rbIroDyZNN4Tt/9MDGC5/w1SvDkE5B7TKxzGsBvm3lvP45z7EjIiyivuoXwHvzsHMLSmwqZR+y8NXmCo/NjW1FgbzksGvXdKLy1aGx8nTeCWbOhpkIsG939SM4vybIjKvLegwE,iv:y0dNf1qre0VrKDO6oKWYZ193mfJwe6H+5B3vqXF1TZ0=,tag:BYHc04QdHACJTKm/njH/2Q==,type:str]
+  .dockerconfigjson: ENC[AES256_GCM,data:ghbNbUlZn1QyG6zLkO0aIMVKVj5ryHK1hdfb2P+ZWnKFEr+0OtCU5KAhkJ7h0mu46wbMCi4KFYI9cfXlMrNN5uxubGurUKz7R81AaHLsADptYNJi/bhhsYd3jbIouZxxYqwHzcAlwlIBfaVyw+hF6liOMPPVjZpJ/SdC8eY3wgbC9kl3+aUj2y8+o1j1CCHXqTaCj+kAJXw7ctGuUiStR5W3ziVkzayQaoqLU0Ji2CCuZZQ3BPcDev3dVSNof0uOFCfNiJp4YGjIsBc1EcRwWJVH8kBGxjkAyyGoZ2fi8zi4rg6LM6mdNbVxHDaHQk1O,iv:wiBQTWO8lWWnIoVUSnIjBpf2jMUJ8GXXcMmc2OFlW3M=,tag:pYdsvXzOQioB8DWsGPYUSg==,type:str]
 sops:
   age:
     - enc: |
         -----BEGIN AGE ENCRYPTED FILE-----
-        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBvU0tQSldwcXhpazltaVJB
-        dldvNHEyNEtUcFovUzlROEVqekpzUjZOZ1dRCkgrUFppTWdyaFZ3L0JrMWFsaWdk
-        TlBaSXRDeW43b2hTMG9ZTlVKQ1FsczQKLS0tIEJJZjdVK3hKL0ZoRWc5bWpHbUNh
-        aERxSzBCNUVBRGp4SHA4NU53OGhIT0EKpO4Ec++Wlp4uWU2FDTucJBihz3fnMoY1
-        ipCQOYB/H2VxSmmcp/i7pKJBzF9ZIGpzTPIvDOuMHvtNaM9BxYO8Ug==
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBxd1l3QU5ra1VmbmlLSVBo
+        TU9TTTlzdmdJZk9WWE84R0FhQ3ZPdWdlSFRNCktRQnJHUlN4ZDRaemZaMkRBZjdE
+        QUZWN3k3alRWbG13SHBQYlluUUh0MGMKLS0tIFdwdC9lWjZqNzJVWVU2TTdRVW1t
+        dnoxWjhXUGovd0lNdmtSMStaOGNsM1UKoqk0tZidSA41Fl30OJPcEX+JmxFVH2TA
+        0RIQjgdn0R9johmQH8smvho7g/BJGg8CWn7wTUs9izgTSuUadJU2lA==
         -----END AGE ENCRYPTED FILE-----
       recipient: age1qth3nzg27zdmlzpjl2gedzmt0e5nly84q82knja3fcq365kw6u9qeecy6j
   encrypted_regex: ^(data|stringData)$
-  lastmodified: "2026-11-15T22:02:24Z"
-  mac: ENC[AES256_GCM,data:X4Mq7K6nIqS/fOQQ5rKufsR3ws1UrGpXBgdkZEbGes6wnXuBGG6F7Mg3hXW0ajyoNLJ6k/diLmh18+g7on4IWPGi6anT4JoZVQXaZlU+FOEnH7wcoW+STn1STTGTZhFJC45baBj93uM+OzfqLkng9/vi3ZJOsRZ+KGBW6O45y4Q=,iv:qaFW7/kPMwgRiGX+n7qA9aG7SkUDcGXnVdUAGksxA1w=,tag:3GVq/b3rFv0myXjyF8HQ5Q==,type:str]
+  lastmodified: "2026-12-07T10:14:25Z"
+  mac: ENC[AES256_GCM,data:T7rGI1KONuWnYzjOENAIhbttcdKrSnG4zOv1VSI1sLbagn09wMw8upCQgc1301bvP1UdXeF96GUkoy+xFtboeNXq0Bnx2IPY8ESC0sgJTE671sFow9hObqu7cs0YZWwI97ciVGH6ykOryypnHSSKgp/PND5Qkm3aKfFTJBpRxyQ=,iv:VfAWv4NErbz2ms88X/V2QzUse6puQN9tMLVssLIi+Ek=,tag:ZwGt2VUlprpisj642gOuOg==,type:str]
   version: 3.13.3
