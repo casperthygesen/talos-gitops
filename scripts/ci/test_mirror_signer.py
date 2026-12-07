@@ -90,6 +90,12 @@ class SignerTest(unittest.TestCase):
         self.assertEqual(result, "signed")
         self.assertEqual([c[0] for c in calls], ["skopeo"])
 
+    def test_cycle_counts_all_entries_across_registries(self):
+        (self.lists / "mirrored-images.yaml").write_text(IMAGES + "quay.io:\n  images:\n    c/d:\n      - \"2.0\"\n")
+        with mock.patch.object(self.signer, "handle", side_effect=["signed", "newly signed", "boom"]):
+            counts = self.signer.cycle()
+        self.assertEqual(sum(counts.values()), 3)
+
     def test_digest_entry_skips_the_upstream_lookup(self):
         answers = {"skopeo": (0, ZOT_MANIFEST), "cosign verify": (0, b"")}
         result, _ = self.handle(answers, "ghcr.io/a/b@sha256:abc")
