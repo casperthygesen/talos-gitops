@@ -1,6 +1,6 @@
 # Registry mirrors (nodes and Flux charts)
 
-Image pulls on a node go containerd, then Spegel, then zot. zot has no connection to the internet: the mirror workflows fill it, and nodes never pull from upstream (`skipFallback` in `patches/11-zot-mirrors.yaml`): an image that zot lacks fails to pull. Talos verifies the cosign signature of every pulled image (`patches/24-image-verification.yaml`).
+Image pulls on a node go containerd, then Spegel, then zot. zot has no connection to the internet: the mirror workflows fill it, and nodes never pull from upstream (`skipFallback` in `patches/shared/zot-mirrors.yaml`): an image that zot lacks fails to pull. Talos verifies the cosign signature of every pulled image (`patches/homelab/cluster/image-verification.yaml`).
 
 ```mermaid
 flowchart TB
@@ -18,7 +18,7 @@ flowchart TB
 
 After a Talos registry patch, and until the Spegel pods restart, containerd skips Spegel and goes to zot directly.
 
-- containerd reads `/etc/cri/conf.d/hosts/<registry>/hosts.toml`. Talos writes these files from `patches/11-zot-mirrors.yaml`: seven registries, each pointing at its zot cache over https, with the root CA pinned. Spegel's init container (`k8s/infra/registry-system/spegel/`) saves them once to `_backup` and rewrites each file as Spegel first, then the saved hosts.
+- containerd reads `/etc/cri/conf.d/hosts/<registry>/hosts.toml`. Talos writes these files from `patches/shared/zot-mirrors.yaml`: seven registries, each pointing at its zot cache over https, with the root CA pinned. Spegel's init container (`k8s/infra/registry-system/spegel/`) saves them once to `_backup` and rewrites each file as Spegel first, then the saved hosts.
 - Spegel answers from the other nodes. A miss goes to zot (`192.168.1.240:5000`), which serves what the mirror workflows copied into it and answers 404 for anything else. There is no fallback to upstream, so the pull fails.
 - Docker Hub images are written as `mirror.gcr.io/<path>`. The Polaris check `imageRegistry` fails CI for an image without a registry host or with `docker.io`.
 - zot's certificate comes from `certificate-cluster-issuer` and lists `192.168.1.240`. The CA in the patch is the public part of `portableinfo-root-ca` (valid until 2036-11-07). If the CA is re-issued, update the patch.
@@ -94,7 +94,7 @@ A node whose `hosts.toml` lost Spegel or zot is not detected: use "Checking each
 
 ## OCIRepositories (Flux charts)
 
-source-controller has no containerd, so it cannot fall back to upstream like the nodes. Every OCIRepository reads its chart through zot, under the registry host names of `patches/11-zot-mirrors.yaml`:
+source-controller has no containerd, so it cannot fall back to upstream like the nodes. Every OCIRepository reads its chart through zot, under the registry host names of `patches/shared/zot-mirrors.yaml`:
 
 ```yaml
 url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/traefik/helm/traefik   # ZOT_MIRROR_QUAY for quay.io, ZOT_MIRROR_K8S for registry.k8s.io

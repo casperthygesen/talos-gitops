@@ -1,5 +1,5 @@
 ---
-# Public certificate of portableinfo-root-ca, which signs the certificate of zot (192.168.1.240:5000). The same text as the ca of patches/11-zot-mirrors.yaml.
+# Public certificate of portableinfo-root-ca, which signs the certificate of zot (192.168.1.240:5000). The same text as the ca of patches/shared/zot-mirrors.yaml.
 # A public certificate, not a secret. The runner pods trust it for skopeo, podman and Go tools such as Trivy (helm-release.yaml).
 apiVersion: v1
 kind: ConfigMap
