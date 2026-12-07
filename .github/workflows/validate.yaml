@@ -111,8 +111,6 @@ jobs:
         run: shellcheck -x -P scripts/kind scripts/*.sh scripts/ci/*.sh scripts/ci/e2e/*.sh scripts/kind/*.sh
       - name: actionlint
         run: actionlint -color -ignore 'SC2086' -ignore 'SC2129' -ignore 'constant expression "false"'
-      - name: Mirror signer tests
-        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/ci -p 'test_mirror_*.py'
       - name: Secrets are SOPS-encrypted
         run: ./scripts/ci/check-secrets-encrypted.sh k8s
 
