@@ -40,18 +40,17 @@ If a clone stays pending, look at `kubectl -n <old> get pods` for the cloner pod
 ## 2. Cutover (the second PR, retargeted onto `main` after the seed merges)
 
 - Renames the namespaces in all manifests. The new namespaces keep `prune: disabled` and are now owned by their final Kustomizations (Flux hands over ownership on the next apply).
-- The two disk PVCs are plain PVCs in Git again, in the new namespaces, empty: the CDI clones were dropped (a CDI clone of a Block PVC on `lvm-fast` fails with `Permission denied` unless containerd has `device_ownership_from_security_context`, see `patches/homelab/cluster/cri-device-ownership.yaml`). Before this merge, suspend the seed Kustomization and delete the two stuck `DataVolume`s by hand (see below). Both VMs are `Always` again.
-- The seed directory keeps only the temporary stores, ExternalSecrets, RBAC and policies; nothing is deleted yet.
+- The two disk PVCs are plain PVCs in Git again, in the new namespaces, empty: the CDI clones were dropped (a CDI clone of a Block PVC on `lvm-fast` fails with `Permission denied` unless containerd has `device_ownership_from_security_context`, see `patches/homelab/cluster/cri-device-ownership.yaml`). Before this merge, suspend the seed Kustomization and delete the two stuck `DataVolume`s by hand. Both VMs are `Always` again.
+- The seed directory keeps only the temporary stores, ExternalSecrets, RBAC and policies until the cleanup below.
 - **KubeVirt and CDI keep their namespaces (`kubevirt`, `cdi`) for now.** Moving the operators means two installs that share cluster-scoped CRDs, ClusterRoles and webhooks, and the old operator's uninstall deletes the CRDs, which deletes every VirtualMachine and DataVolume object. That needs its own staged, rehearsed change (kind first) and is not part of this migration.
 - `harper-pad-system` starts with an empty database; the devices repopulate it with "Sync all".
 
-## 3. Cleanup (a third, later PR)
+## 3. Cleanup (done)
 
-After the VMs, the Shelly devices and the secrets are verified:
+The seed Kustomization, its `k8s/infra/migration-seed/` directory and the temporary stores, RBAC, ExternalSecrets and Cilium policies are gone from Git. The copied Secrets and the new namespaces stay (the namespaces carry `prune: disabled`).
 
-- Delete `k8s/clusters/homelab/gitops-infra-migration-seed.yaml`, its entry in `kustomization.yaml` and `k8s/infra/migration-seed/`. With `prune: true` Flux removes the temporary stores, RBAC and ExternalSecrets; the copied Secrets and namespaces stay.
-- Delete the old namespaces `secret-store`, `shelly-mqtt`, `claude-vm`, `homeserver-vm` by hand (they carry `prune: disabled`), and, once you no longer need the old disks, their PVCs go with them.
+By hand, once nothing in them is needed: delete the old namespaces `secret-store`, `shelly-mqtt`, `claude-vm` and `homeserver-vm`. The old disks in `claude-vm` and `homeserver-vm` were not migrated and go with them.
 
 ## Not covered
 
-Anything outside this repo that names a namespace by hand (Cloudflare tunnel services, the VM gateways, the Omni exposer) was not searched. `docs/architecture.svg` still shows the old names.
+Anything outside this repo that names a namespace by hand (Cloudflare tunnel services, the VM gateways, the Omni exposer) was not searched. `docs/architecture.svg` only names the VMs, which kept their names.
