@@ -11,7 +11,7 @@ spec:
   isCA: true
   commonName: portableinfo-root-ca
   secretName: portableinfo-root-ca
-  duration: 87600h # 10 years: the Talos nodes pin this CA to trust zot (patches/11-zot-mirrors.yaml)
+  duration: 87600h # 10 years: the Talos nodes pin this CA to trust zot (patches/shared/zot-mirrors.yaml)
   privateKey:
     algorithm: RSA
     size: 4096 # changing the key spec re-issues the CA; changing only the duration does not
