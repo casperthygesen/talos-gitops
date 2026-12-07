@@ -25,6 +25,7 @@ spec:
             app.kubernetes.io/name: dependency-track-retire # selected by the network policy
         spec:
           restartPolicy: Never
+          priorityClassName: low
           serviceAccountName: dependency-track-retire
           securityContext:
             runAsNonRoot: true

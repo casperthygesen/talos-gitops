@@ -28,6 +28,7 @@ spec:
             trust.portableinfo.cloud/public: "true" # github.com
         spec:
           restartPolicy: Never
+          priorityClassName: low
           automountServiceAccountToken: false
           securityContext:
             runAsNonRoot: true
