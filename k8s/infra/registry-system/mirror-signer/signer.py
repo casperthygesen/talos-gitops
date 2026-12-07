@@ -10,15 +10,19 @@ Environment: ZOT (host:port), LISTS_DIR, COSIGN_KEY, COSIGN_PUB, COSIGN_PASSWORD
 """
 import hashlib
 import json
+import logging
 import os
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
+
+log = logging.getLogger("signer")
 
 LIST_FILES = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml"]
 
@@ -87,6 +91,7 @@ class Signer:
         self.signer_id = env.get("SIGNER_ID", "mirror-signer")
         pub = Path(self.pub)
         self.key_id = hashlib.sha256(pub.read_bytes() if pub.exists() else b"").hexdigest()
+        self.lock = threading.Lock()
         self.verified: set[tuple[str, str]] = set()  # digests our own cosign verify accepted; a restart empties it
         self.lists_hash = hashlib.sha256(b"".join((self.lists / n).read_bytes() for n in LIST_FILES)).hexdigest()
 
@@ -96,6 +101,10 @@ class Signer:
     def attested(self, ref: str) -> bool:
         return run(["cosign", "verify-attestation", "--key", self.pub, "--type", "slsaprovenance1", ref]).returncode == 0
 
+    def mark_verified(self, known: tuple[str, str]) -> None:
+        with self.lock:
+            self.verified.add(known)
+
     def handle(self, ref: str) -> str:
         """One entry: skipped, signed, or why it was not."""
         repo = ref.split("@")[0] if "@" in ref else ref.rsplit(":", 1)[0]
@@ -103,7 +112,9 @@ class Signer:
         if mirrored is None:
             return "not in zot"
         known = (mirrored, self.key_id)
-        if known in self.verified:
+        with self.lock:
+            is_verified = known in self.verified
+        if is_verified:
             return "signed"
         upstream = ref.split("@")[1] if "@" in ref else digest_of(ref)
         if upstream is None:
@@ -113,7 +124,7 @@ class Signer:
         target = f"{self.zot}/{repo}@{mirrored}"
         has_signature, has_provenance = self.signed(target), self.attested(target)
         if has_signature and has_provenance:
-            self.verified.add(known)
+            self.mark_verified(known)
             return "signed"
         allowed, status = upstream_verified(repo, upstream, self.lists / "mirror-verify.yaml")
         if not allowed:
@@ -133,7 +144,7 @@ class Signer:
                 attest = run(["cosign", "attest", "--yes", "--key", self.key, "--type", "slsaprovenance1", "--predicate", predicate.name, target], env)
             if attest.returncode != 0:
                 return f"cosign attest failed: {last_line(attest)}"
-        self.verified.add(known)
+        self.mark_verified(known)
         return "newly signed"
 
     def cycle_entries(self, refs: list[str]) -> dict[str, int]:
@@ -146,7 +157,7 @@ class Signer:
             bucket = result if result in ("signed", "newly signed", "not in zot", "would sign") else "refused"
             counts[bucket] = counts.get(bucket, 0) + 1
             if bucket in ("refused", "newly signed", "would sign"):
-                print(f"{ref}: {result}", flush=True)
+                log.info("%s: %s", ref, result)
         return counts
 
     def cycle(self) -> dict[str, int]:
@@ -154,7 +165,7 @@ class Signer:
         by_registry: dict[str, list[str]] = {}
         for ref in entries(self.lists):
             by_registry.setdefault(ref.split("/")[0], []).append(ref)
-        with ThreadPoolExecutor(max(1, len(by_registry))) as pool:
+        with ThreadPoolExecutor(max(1, len(by_registry)), thread_name_prefix="registry") as pool:
             parts = list(pool.map(self.cycle_entries, by_registry.values()))
         counts: dict[str, int] = {}
         for part in parts:
@@ -164,11 +175,12 @@ class Signer:
 
 
 def main() -> None:
+    logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(threadName)s %(message)s")
     signer = Signer(dict(os.environ))
     health = Path(os.environ.get("HEALTH_FILE", "/tmp/last-cycle"))
     interval = int(os.environ.get("INTERVAL", "600"))
     while True:
-        print(f"cycle: {signer.cycle()}", flush=True)
+        log.info("cycle: %s", signer.cycle())
         health.write_text(str(int(time.time())))
         if os.environ.get("ONCE") == "1":
             return
