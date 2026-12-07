@@ -9,7 +9,7 @@ metadata:
   namespace: renovate-system
 spec:
   suspend: false
-  schedule: "7,37 * * * *"
+  schedule: "7 * * * *"
   # The default image is 427 MiB, -full 2.6 GB: tools (go for gomodTidy) are installed at run time into /opt/containerbase
   # renovate: datasource=docker depName=ghcr.io/renovatebot/renovate versioning=docker
   image: ghcr.io/renovatebot/renovate:45.19.0@sha256:b67ab160f2a7644924de421240ab488f04d827b8fd2ebe56b5c0043755026bf4
@@ -58,7 +58,8 @@ spec:
       };
   resources:
     requests:
-      cpu: 100m
+      # a run of talos-gitops uses 0.4 core for minutes; the request decides which node the scheduler picks (a request of 100m put three runs on the 2-core node)
+      cpu: 500m
       memory: 256Mi
     limits:
       memory: 2Gi
