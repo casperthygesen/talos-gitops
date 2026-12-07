@@ -19,14 +19,14 @@ different node than `talos-runner-vm` (pod anti-affinity).
 
 ## What the guest needs
 
-- **zot** at `192.168.1.240:5000`, by address, with the CA of its certificate: the ConfigMap `portableinfo-internal-ca-bundle` is attached as a disk (the
-  user data is limited to 2048 bytes), cloud-init copies it to `/etc/github-runner/zot-ca.crt` and a drop-in mounts it into the runner container, where `RUNNER_UPDATE_CA_CERTS=1` adds it to the trust store for skopeo and the Go tools. zot has no authentication.
+- **zot** at `192.168.1.240:5000`, by address, with the CA of its certificate: the ConfigMap `portableinfo-internal-ca-bundle` is attached as a disk (kept
+  current by trust-manager), cloud-init copies it to `/etc/github-runner/zot-ca.crt` and a drop-in mounts it into the runner container, where `RUNNER_UPDATE_CA_CERTS=1` adds it to the trust store for skopeo and the Go tools. zot has no authentication.
 - **Tools.** The host runs GitHub's stock runner image, which has no skopeo, jq or PyYAML. The mirror jobs install what is missing
   (`.github/actions/mirror-tools`, and a step in the two jobs that only copy); on the Talos VM runner the image has them and the step does nothing.
 - **Update VMs button:** the cloud-init command copies the poller of `vm-upgrade-poll/` (a ConfigMap attached as a disk) into the guest and enables
   `vm-upgrade-poll.timer`. Every minute it reports the booted and staged deployment to the page (`claude-system/vm-upgrade`, 192.168.1.244, plain HTTP) and
   claims; a click starts the image's `github-runner-update.service`, which waits for the running jobs, stages the update and reboots. The token
-  (`bootc-mirror-runner-vm-upgrade-token`) is a virtiofs share, so rotating it needs no restart. The image also updates itself nightly at 03:00.
+  (`bootc-mirror-runner-vm-upgrade-token`) is in the cloud-init Secret `bootc-mirror-runner-vm-cloud-init`, whose `bootcmd` writes it to `/run/vmupgrade/token` on every boot, so rotating it needs a restart. The image also updates itself nightly at 03:00.
 - **Egress** is the name allowlist of `networkpolicy.yaml`, enforced by the host's Cilium (DNS from the LAN router through Cilium's DNS proxy, as in
   `talos-runner-vm/`). It lists the registries, GitHub, the tool hosts of the mirror workflows, the Ubuntu package hosts and NTP.
 

@@ -96,7 +96,7 @@ Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`.
 
 - The VMs `claude-vm` and `homeserver-vm` (namespaces `claude-vm-system` and `homeserver-vm-system`) run in KubeVirt (masquerade; `claude-vm` forwards only port 22). Both namespaces opt in to the `ops` and `storage` elevate tiers.
 - `claude-vm` holds the same GitHub App credential as the `claude-rc` pod, via cloud-init.
-- The VMs poll `claude-vm-upgrade` over plain HTTP. Each VM sends its own `X-Upgrade-Token`, readable by root in that VM: `bootc-mirror-runner-vm` reads it from a virtiofs share of a per-VM Secret (rotated live); `claude-vm` and `homeserver-vm` get it from their cloud-init `bootcmd` on every boot (rotated by a restart). The listener rejects a token that does not match the VM in the path.
+- The VMs poll `claude-vm-upgrade` over plain HTTP. Each VM sends its own `X-Upgrade-Token`, written root-only by the VM's cloud-init `bootcmd` on every boot (from the VM's cloud-init Secret; a rotated token needs a restart). The listener rejects a token that does not match the VM in the path.
   On VM API paths the listener answers 401 unless the header matches the token of the VM in the path, so a VM acts only as itself. `/healthz` needs no token; sources the network policy rejects get no answer.
   Anything inside a VM can still make requests that get its token injected; a host in the path could answer `{"upgrade": true}`; the token is compared with `==` (`k8s/apps/claude-system/README.md`).
 
