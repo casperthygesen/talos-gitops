@@ -104,7 +104,7 @@ Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`.
 
 | Policy | Engine | On outage | Checks |
 |---|---|---|---|
-| `casperthygesen-images` | Kyverno | Blocks | Our images (`ghcr.io/casperthygesen/talos-gitops/**`, `harper-pad-*`) carry a cosign signature of `cosign/images.pub` or the legacy `cosign.pub`; the `talos-gitops` images also carry its SLSA provenance. No namespace exempt |
+| `casperthygesen-images` | Kyverno | Blocks | The `talos-gitops` images (`ghcr.io/casperthygesen/talos-gitops/**`) carry a SLSA provenance, signed with `cosign/images.pub` or the legacy `cosign.pub`, of a `build-*.yaml` run on main. Signatures are checked by Talos at pull. No namespace exempt |
 | `deny-world-egress` | Kyverno | Allows | Cilium policies may not allow `world` or `all`. Not applied in the VM namespaces. CIDR rules and Kubernetes NetworkPolicies not checked |
 | `inject-trust-bundle` | Kyverno (mutating) | Allows | Mounts the trust-manager CA bundle into new pods, see below |
 | `require-trust-bundle-reload` | Kyverno | Warns | A workload whose pod template has `public` or `java` must name its bundle for Reloader, see below |
