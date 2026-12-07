@@ -7,4 +7,5 @@ metadata:
     claude-elevate/ops: "true"
     claude-elevate/storage: "true" # zot is a cache: its PVC can be recreated
     claude-elevate/flux: "true"
+    claude-jobs/run: "true" # the mirror-signer CronJob
     pod-security.kubernetes.io/enforce: privileged
