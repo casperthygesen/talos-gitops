@@ -7,7 +7,8 @@ name: Update Trivy database cache
 #   yesterday's, and only download when there is none at all. A PR never waits on zot for a database that is a few hours old.
 # The key rolls over at 00:00 UTC, and GitHub delays scheduled runs by hours, so the schedule alone cannot keep today's entry
 # warm: taking the newest entry is what makes the cache almost always hot. The lookup downloads nothing.
-# The callers restore the entry named by the `cache-key` output (.github/actions/trivy-scan).
+# The callers restore the entry named by the `cache-key` output, else the newest entry, else download (.github/actions/trivy-scan):
+# a scan job can land on the other runner pool, whose cache (GitHub's or the cluster cache server) is a different one.
 on:
   schedule:
     # twice a day for the delays: the second run is a cheap lookup when the first one did the work
@@ -81,8 +82,11 @@ jobs:
             [[ -n "${MATCHED}" ]] && download=false || download=true
             key="${MATCHED:-${TODAY}}"
           fi
-          echo "download=${download}" >> "${GITHUB_OUTPUT}"
-          echo "key=${key}" >> "${GITHUB_OUTPUT}"
+          {
+            echo "producer=${producer}"
+            echo "download=${download}"
+            echo "key=${key}"
+          } >> "${GITHUB_OUTPUT}"
           echo "producer=${producer} today-hit=${EXACT:-false} newest=${MATCHED:-none} -> download=${download} key=${key}"
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -113,9 +117,9 @@ jobs:
           path: ${{ github.workspace }}/.cache/trivy
           key: ${{ steps.plan.outputs.key }}
       # actions/cache/save only warns when the cache server fails ("Internal Server Error"), so the job stays green with no entry.
-      # Look the key up again and fail when it is missing.
+      # Look the key up again and fail a producer when it is missing; a consumer's scans on a private runner download from the cluster zot.
       - name: Verify the databases were saved
-        if: steps.plan.outputs.download == 'true'
+        if: steps.plan.outputs.download == 'true' && steps.plan.outputs.producer == 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ github.workspace }}/.cache/trivy

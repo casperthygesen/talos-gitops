@@ -6,7 +6,7 @@ the upstream signature as mirror-verify.yaml says, and signs the digest in zot w
 already there. It never reads image content, only registry manifests and signatures. Repeats every INTERVAL seconds; ONCE=1 runs one
 pass. The signature carries the annotations source, source-digest and upstream-verified, and a SLSA provenance names the source image.
 
-Environment: ZOT (host:port), LISTS_DIR, COSIGN_KEY, COSIGN_PUB, COSIGN_PASSWORD, INTERVAL, ONCE, DRY_RUN, HEALTH_FILE, SIGNER_ID.
+Environment: ZOT (host:port), LISTS_DIR, COSIGN_KEY, COSIGN_PUB, COSIGN_PASSWORD, ZOT_CLIENT_CERT, ZOT_CLIENT_KEY, INTERVAL, ONCE, DRY_RUN, HEALTH_FILE, SIGNER_ID.
 """
 import hashlib
 import json
@@ -89,6 +89,9 @@ class Signer:
         self.lists = Path(env.get("LISTS_DIR", "/lists"))
         self.key = env.get("COSIGN_KEY", "/keys/cosign.key")
         self.pub = env.get("COSIGN_PUB", "/keys/cosign.pub")
+        # the client certificate zot maps to the identity that may write signatures; unset, cosign writes anonymously
+        cert, key = env.get("ZOT_CLIENT_CERT"), env.get("ZOT_CLIENT_KEY")
+        self.registry_auth = ["--registry-client-cert", cert, "--registry-client-key", key] if cert and key else []
         self.dry = env.get("DRY_RUN") == "1"
         self.signer_id = env.get("SIGNER_ID", "mirror-signer")
         self.health = Path(env.get("HEALTH_FILE", "/tmp/last-cycle"))
@@ -140,7 +143,7 @@ class Signer:
             return "would sign"
         env = {"COSIGN_PASSWORD": os.environ.get("COSIGN_PASSWORD", "")}
         if not has_signature:
-            sign = run(["cosign", "sign", "--yes", "--key", self.key, "-a", f"source={ref}", "-a", f"source-digest={upstream}",
+            sign = run(["cosign", "sign", "--yes", "--key", self.key, *self.registry_auth, "-a", f"source={ref}", "-a", f"source-digest={upstream}",
                         "-a", f"upstream-verified={status}", target], env)
             if sign.returncode != 0:
                 return f"cosign sign failed: {last_line(sign)}"
@@ -148,7 +151,7 @@ class Signer:
             with tempfile.NamedTemporaryFile("w", suffix=".json") as predicate:
                 json.dump(provenance(ref, upstream, self.signer_id, self.lists_hash), predicate)
                 predicate.flush()
-                attest = run(["cosign", "attest", "--yes", "--key", self.key, "--type", "slsaprovenance1", "--predicate", predicate.name, target], env)
+                attest = run(["cosign", "attest", "--yes", "--key", self.key, *self.registry_auth, "--type", "slsaprovenance1", "--predicate", predicate.name, target], env)
             if attest.returncode != 0:
                 return f"cosign attest failed: {last_line(attest)}"
         self.mark_verified(known)

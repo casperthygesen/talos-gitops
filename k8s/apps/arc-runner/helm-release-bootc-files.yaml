@@ -43,6 +43,15 @@ spec:
           # Public + internal CAs: the runner talks to github.com, and the default is the internal-only bundle.
           trust.portableinfo.cloud/public: "true"
       spec:
+        # small-cpu nodes (patches/homelab/nodes/*/cpu.yaml): short CPU-heavy jobs go elsewhere when there is room
+        affinity:
+          nodeAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                preference:
+                  matchExpressions:
+                    - key: node.homelab/small-cpu
+                      operator: DoesNotExist
         containers:
           - name: runner
             # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver

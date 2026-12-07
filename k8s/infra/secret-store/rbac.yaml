@@ -68,6 +68,8 @@ rules:
       - bootc-mirror-runner-vm-upgrade-token
       - claude-vm-upgrade-token
       - homeserver-vm-upgrade-token
+      - claude-github-app
+      - ghcr-pull
     verbs:
       - get
   # the store checks its own permissions when it is created
@@ -421,6 +423,8 @@ rules:
       - secrets
     resourceNames:
       - claude-vm-upgrade-token
+      - claude-github-app
+      - ghcr-pull
     verbs:
       - get
   # the store checks its own permissions when it is created
@@ -464,6 +468,7 @@ rules:
       - secrets
     resourceNames:
       - homeserver-vm-upgrade-token
+      - ghcr-pull
     verbs:
       - get
   # the store checks its own permissions when it is created

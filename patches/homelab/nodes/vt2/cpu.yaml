@@ -1,0 +1,5 @@
+---
+# talos-vt2-qp8 has 2 cores next to etcd and the apiserver: short CPU-heavy pods prefer nodes without this label.
+machine:
+  nodeLabels:
+    node.homelab/small-cpu: "true"

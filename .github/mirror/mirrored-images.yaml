@@ -29,22 +29,25 @@ ghcr.io:
       - "v4.5.0"
     casperthygesen/talos-gitops/claude-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/claude-runner versioning=semver
-      - "2.1.336-20261206.266"
+      - "2.1.336-20261207.280"
     casperthygesen/talos-gitops/fileserver:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/fileserver versioning=semver
-      - "0.0.0-20261207.235"
+      - "0.0.0-20261207.239"
     casperthygesen/talos-gitops/github-actions-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
       - "2.338.2-20261207.214"
     casperthygesen/talos-gitops/mosquitto-exporter:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter versioning=semver
-      - "0.0.0-20261207.121"
+      - "0.0.0-20261207.124"
     casperthygesen/talos-gitops/patched/polaris:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/patched/polaris versioning=docker
       - "10.1.8-patched"
     casperthygesen/talos-gitops/tools:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
-      - "2.0.0-20261206.161"
+      - "2.0.0-20261207.171"
+    # floating tag: scan-and-vex-cache.yaml copies it to zot itself (the lists pin no digest), and the signer signs the copy
+    casperthygesen/talos-gitops/vex-cache:
+      - "latest"
     cloudnative-pg/cloudnative-pg:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/cloudnative-pg
       - "1.30.2"
@@ -52,9 +55,9 @@ ghcr.io:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql versioning=regex:^(?<major>17)\.(?<minor>\d+)-(?<patch>\d+)-(?<compatibility>minimal-trixie)$
       - "17.12-202612070809-minimal-trixie"
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql versioning=regex:^(?<major>18)\.(?<minor>\d+)-(?<patch>\d+)-(?<compatibility>minimal-trixie)$
-      - "18.7-202611300810-minimal-trixie"
+      - "18.7-202612070809-minimal-trixie"
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql versioning=regex:^(?<major>19)\.(?<minor>\d+)-(?<patch>\d+)-(?<compatibility>minimal-trixie)$
-      - "19.0-202611300810-minimal-trixie"
+      - "19.0-202612070809-minimal-trixie"
     controlplaneio-fluxcd/flux-operator:
       # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/flux-operator
       - "v0.64.0"

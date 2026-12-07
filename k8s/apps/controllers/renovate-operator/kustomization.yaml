@@ -11,5 +11,8 @@ resources:
   - password.yaml
   - valkey-cluster/certificate.yaml
   - ui-service.yaml
+  - job-cache/certificate.yaml
+  - job-cache/podmonitor.yaml
+  - job-cache/valkeycluster.yaml
   - valkey-cluster/helm-repository.yaml
   - valkey-cluster/helm-release.yaml

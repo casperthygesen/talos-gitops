@@ -1,13 +1,13 @@
 name: Flux artifact verification
 
 # Source-controller of the cluster's Flux version must accept the cosign signature of the published manifests artifact
-# against cosign.pub, and refuse it against another key. Pulls the artifact that publish-manifests.yaml pushed last.
+# against cosign/flux.pub, and refuse it against another key. Pulls the artifact that publish-manifests.yaml pushed last.
 on:
   workflow_dispatch:
   pull_request:
     types: [opened, synchronize, reopened, closed]
     paths:
-      - cosign.pub
+      - cosign/flux.pub
       - k8s/clusters/homelab/flux-instance.yaml
       - .github/workflows/flux-verify.yaml
 
@@ -48,7 +48,7 @@ jobs:
 
       - name: Create the secrets
         run: |
-          kubectl -n flux-system create secret generic cosign-pub --from-file=cosign.pub=cosign.pub
+          kubectl -n flux-system create secret generic cosign-pub --from-file=flux.pub=cosign/flux.pub
           # another key pair, to prove that verification can fail
           COSIGN_PASSWORD="" cosign generate-key-pair --output-key-prefix other
           kubectl -n flux-system create secret generic cosign-other --from-file=cosign.pub=other.pub

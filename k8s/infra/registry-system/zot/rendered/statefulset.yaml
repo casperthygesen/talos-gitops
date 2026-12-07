@@ -6,7 +6,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: zot
     app.kubernetes.io/version: v2.1.24
-    helm.sh/chart: zot-0.1.138
+    helm.sh/chart: zot-0.1.139
   name: zot
   namespace: registry-system
 spec:
@@ -91,6 +91,9 @@ spec:
         - mountPath: /etc/zot/certs
           name: zot-certs
           readOnly: true
+        - mountPath: /etc/zot/client-ca
+          name: client-ca
+          readOnly: true
         - mountPath: /var/lib/registry/_cosign/cosign.pub
           name: cosign-key
           readOnly: true
@@ -129,6 +132,12 @@ spec:
       - name: zot-certs
         secret:
           secretName: zot-tls-cert
+      - name: client-ca
+        secret:
+          items:
+          - key: tls.crt
+            path: ca.crt
+          secretName: zot-client-ca
       - configMap:
           name: zot-cosign-key
         name: cosign-key

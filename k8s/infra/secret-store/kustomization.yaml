@@ -6,5 +6,7 @@ resources:
   - rbac.yaml
   - clustersecretstore.yaml
   - password.yaml
+  - claude-github-app.enc.yaml
+  - ghcr-pull.enc.yaml
   - pushsecret.yaml
   - networkpolicy.yaml

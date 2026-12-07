@@ -79,6 +79,17 @@ class SignerTest(unittest.TestCase):
         self.assertEqual(sign[-1], f"zot:5000/ghcr.io/a/b@{digest(ZOT_MANIFEST)}")
         self.assertIn("upstream-verified=no-rule", sign)
 
+    def test_signature_is_written_with_the_client_certificate(self):
+        self.signer.registry_auth = ["--registry-client-cert", "/c/tls.crt", "--registry-client-key", "/c/tls.key"]
+        answers = {"skopeo": (0, ZOT_MANIFEST), "cosign sign": (0, b""), "cosign attest": (0, b"")}
+        with mock.patch.object(signer, "upstream_verified", return_value=(True, "no-rule")):
+            _, calls = self.handle(answers)
+        for verb in ("sign", "attest"):
+            call = next(c for c in calls if c[:2] == ["cosign", verb])
+            self.assertEqual(call[call.index("--registry-client-cert") + 1], "/c/tls.crt")
+        verify = next(c for c in calls if c[:2] == ["cosign", "verify"])
+        self.assertNotIn("--registry-client-cert", verify)
+
     def test_failed_upstream_check_is_not_signed(self):
         with mock.patch.object(signer, "upstream_verified", return_value=(False, "failed")):
             result, calls = self.handle({"skopeo": (0, ZOT_MANIFEST)})

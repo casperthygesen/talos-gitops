@@ -28,8 +28,8 @@ Only one Secret is created by hand, in SOPS (`k8s/apps/renovate/github-app-crede
 External Secrets creates the rest once and never overwrites it (generated in the cluster store, `k8s/infra/secret-store/`, copied by
 `external-secrets.yaml`): `renovate-s3-key` (`access-key-id`, `secret-access-key`, the key of the `renovate` bucket in the shared Garage, used by the operator and the job pods).
 External Secrets generates `renovate-valkey-credentials` for the `renovate` Valkey ACL user. The Renovate controller
-validates the Valkey server certificate against the cluster CA. Jobs use a local package lookup cache and the shared
-repository cache in Garage. Private packages on ghcr.io need a token in `hostRules` in the `RenovateJob` global config.
+validates the Valkey server certificate against the cluster CA. Jobs use the package lookup cache in `job-cache/` (`ValkeyCluster/renovate-job-cache`,
+one pod with its own password, `renovate-job-cache-credentials`) and the shared repository cache in Garage. Private packages on ghcr.io need a token in `hostRules` in the `RenovateJob` global config.
 
 ## Operating notes
 
@@ -39,6 +39,8 @@ repository cache in Garage. Private packages on ghcr.io need a token in `hostRul
 - The cluster needs three eligible Talos hosts for the intended placement. Each of its three shards has a replica on a
   different host. Initial primaries are spread across the hosts. Check the placement and live roles again after failover.
 - Valkey uses ephemeral storage for cache, logs, and sessions.
+- Renovate waits forever for a Valkey it cannot reach, so the global config of the `RenovateJob` probes the job cache first
+  and leaves it out of the run when it does not answer. A restart of the pod only empties the cache.
 - The UI is exposed through the Omni service exposer (`Service/renovate-operator-ui`, port 50095, Omni login, LAN only).
 - Every repository in `discoveryFilters` loads its `renovate.json5` as repo config here, so a global-only option in one
   (`allowedCommands`, `platform`, `hostRules`, ...) is an error: those live in the inline global config of the `RenovateJob` and,
