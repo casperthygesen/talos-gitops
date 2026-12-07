@@ -10,6 +10,7 @@ resources:
   - prometheusrule-flux.yaml
   - prometheusrule-hardware.yaml
   - prometheusrule-jobs.yaml
+  - prometheusrule-kubevirt.yaml
   - prometheusrule-registry.yaml
   - prometheusrule-workloads.yaml
   - cilium-clusterwide-networkpolicy.yaml
