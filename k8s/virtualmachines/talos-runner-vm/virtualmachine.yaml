@@ -8,7 +8,7 @@ metadata:
   name: talos-runner-vm
   namespace: arc-runners-system
 spec:
-  runStrategy: Always
+  runStrategy: Halted # temporary: the KubeVirt and CDI operators are moved to their -system namespaces
   template:
     metadata:
       labels:
