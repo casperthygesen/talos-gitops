@@ -5,14 +5,15 @@ For every entry, one after the other: zot must hold the digest upstream serves; 
 our key, the upstream signature is checked as mirror-verify.yaml says (upstream_verify.py), and the copy is signed and attested.
 It reads manifests and signatures, never image content. Repeats every INTERVAL seconds; ONCE=1 runs one pass, DRY_RUN=1 signs nothing.
 
-Every line is level=... event=... key=value pairs, and every level is printed:
-  debug    the copy is already signed
-  info     something was signed, or a pass started or ended
-  warning  the copy is not in zot, or it was refused (digest differs, upstream signature not verified)
-  error    a command failed
+Every line is a level, then event=... key=value pairs, and every level is printed:
+  DEBUG  the copy is already signed
+  INFO   something was signed, or a pass started or ended
+  WARN   the copy is not in zot, or it was refused (digest differs, upstream signature not verified)
+  ERROR  a command failed
+The level is colored with ANSI codes, which k9s and kubectl in a terminal show; NO_COLOR=1 prints it plain.
 
 Environment: ZOT (host:port), LISTS_DIR, COSIGN_KEY, COSIGN_PUB, COSIGN_PASSWORD, ZOT_CLIENT_CERT, ZOT_CLIENT_KEY, SIGNER_ID, INTERVAL,
-ONCE, DRY_RUN, HEALTH_FILE.
+ONCE, DRY_RUN, HEALTH_FILE, NO_COLOR.
 """
 import hashlib
 import json
@@ -175,9 +176,10 @@ class Signer:
 
 
 def main() -> None:
-    for level in (logging.DEBUG, logging.INFO, logging.WARNING, logging.ERROR):
-        logging.addLevelName(level, logging.getLevelName(level).lower())
-    logging.basicConfig(stream=sys.stdout, level=logging.DEBUG, format="level=%(levelname)s %(message)s")  # nothing is filtered
+    plain = bool(os.environ.get("NO_COLOR"))
+    for level, (name, color) in {logging.DEBUG: ("DEBUG", 90), logging.INFO: ("INFO", 32), logging.WARNING: ("WARN", 33), logging.ERROR: ("ERROR", 31)}.items():
+        logging.addLevelName(level, name if plain else f"\x1b[{color}m{name}\x1b[0m")  # gray, green, yellow, red
+    logging.basicConfig(stream=sys.stdout, level=logging.DEBUG, format="%(levelname)s %(message)s")  # nothing is filtered
     signer = Signer(dict(os.environ))
     signer.health.write_text(str(int(time.time())))
     interval = int(os.environ.get("INTERVAL", "600"))
