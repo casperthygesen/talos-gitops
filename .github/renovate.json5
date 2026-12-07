@@ -327,6 +327,20 @@
       "ignoreUnstable": false
     },
     {
+      "description": "Every merge that touches images/ builds a new tag, and each pull request runs the full CI on the cluster's runners: the day's tags of all five images move in one pull request a night.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "ghcr.io/casperthygesen/talos-gitops/github-actions-runner",
+        "ghcr.io/casperthygesen/talos-gitops/claude-runner",
+        "ghcr.io/casperthygesen/talos-gitops/tools",
+        "ghcr.io/casperthygesen/talos-gitops/fileserver",
+        "ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter"
+      ],
+      "groupName": "talos-gitops images",
+      "groupSlug": "talos-gitops-images",
+      "schedule": ["* 0-5 * * *"]
+    },
+    {
       "description": "The fileserver image has two tag schemes: the old v0.x.y releases, which sort above everything and would read as an upgrade, and the current 0.0.0-<date>.<run>. Only the current one is offered.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/casperthygesen/talos-gitops/fileserver"],
