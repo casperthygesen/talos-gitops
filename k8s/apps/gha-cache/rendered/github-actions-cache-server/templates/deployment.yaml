@@ -93,6 +93,7 @@ spec:
           runAsUser: 1000
         volumeMounts:
         - mountPath: /data
+          mountPropagation: HostToContainer
           name: data
         - mountPath: /db-tls
           name: db-tls
