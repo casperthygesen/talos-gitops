@@ -42,26 +42,26 @@ In Omni, create a cluster with the machine as its only control plane node (no wo
 ## Workloads in the cluster
 
 The cluster runs the ARC controller and the scale set `arc-mirror-a` (everything in [`k8s/clusters/mirror-runner-a/`](../../../k8s/clusters/mirror-runner-a/), details in
-[`k8s/clusters/mirror-runner-a/README.md`](../../../k8s/clusters/mirror-runner-a/README.md)). A second Flux in the guest applies them from this repository. One-time bring-up, with the cluster's kubeconfig
-(Omni, the cluster, Download Kubeconfig) as `~/Downloads/mirror-runner-a-kubeconfig.yaml`. Run the commands from the repository root; the key and the kubeconfig stay outside it:
+[`k8s/clusters/mirror-runner-a/README.md`](../../../k8s/clusters/mirror-runner-a/README.md)). A second Flux in the guest applies them from this repository. One-time bring-up, from the repository root with `.envrc` loaded, with the kubeconfig of the Omni cluster `homelab-runners`
+([`config/homelab-runners-kubeconfig.yaml`](../../../config/homelab-runners-kubeconfig.yaml)):
 
 1. Age key of this cluster, backed up in Git: `age-keygen -o ~/mirror-runner-a.agekey`; its public key is in [`.sops.yaml`](../../../.sops.yaml); the backup is encrypted to the host's key
    ([`k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml`](../../../k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml), commands in [`k8s/clusters/mirror-runner-a/README.md`](../../../k8s/clusters/mirror-runner-a/README.md)).
 2. Install Flux. The CLI installs only its own version (`flux --version`; the host's Flux Operator runs the version of [`k8s/clusters/homelab/flux-instance.yaml`](../../../k8s/clusters/homelab/flux-instance.yaml), which can differ):
    ```sh
-   flux install --components=source-controller,kustomize-controller,helm-controller --kubeconfig ~/Downloads/mirror-runner-a-kubeconfig.yaml
-   kubectl --kubeconfig ~/Downloads/mirror-runner-a-kubeconfig.yaml -n flux-system get pods   # three controllers Running
+   flux install --components=source-controller,kustomize-controller,helm-controller --kubeconfig config/homelab-runners-kubeconfig.yaml
+   kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml -n flux-system get pods   # three controllers Running
    ```
 3. The age key of the cluster, which decrypts `github-app-auth`:
    ```sh
-   kubectl --kubeconfig ~/Downloads/mirror-runner-a-kubeconfig.yaml -n flux-system create secret generic sops-age --from-file=age.agekey=$HOME/mirror-runner-a.agekey
+   kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml -n flux-system create secret generic sops-age --from-file=age.agekey=$HOME/mirror-runner-a.agekey
    ```
 4. The Flux objects of the cluster:
    ```sh
-   kubectl --kubeconfig ~/Downloads/mirror-runner-a-kubeconfig.yaml apply -k k8s/clusters/mirror-runner-a   # once: gitops-bootstrap then applies the directory from Git
+   kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml apply -k k8s/clusters/mirror-runner-a   # once: gitops-bootstrap then applies the directory from Git
    ```
-5. Check: `kubectl --kubeconfig ~/Downloads/mirror-runner-a-kubeconfig.yaml get gitrepository,kustomization -n flux-system` and
-   `kubectl --kubeconfig ~/Downloads/mirror-runner-a-kubeconfig.yaml -n arc-runners-system get pods` (the runners) and `kubectl --kubeconfig ~/Downloads/mirror-runner-a-kubeconfig.yaml -n arc-controller-system get pods` (the controller and the scale set listener); the scale set shows up under Settings,
+5. Check: `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml get gitrepository,kustomization -n flux-system` and
+   `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml -n arc-runners-system get pods` (the runners) and `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml -n arc-controller-system get pods` (the controller and the scale set listener); the scale set shows up under Settings,
    Actions, Runners of the repository.
 
 Images and charts come through the VM's egress allowlist ([`networkpolicy.yaml`](networkpolicy.yaml)): a pod stuck pulling an image means a name is missing, and Hubble shows the drop.
