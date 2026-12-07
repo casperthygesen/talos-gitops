@@ -65,6 +65,8 @@ spec:
             # uses zot as cache for scanning image
             k8s:io.kubernetes.pod.namespace: trivy-system
         - matchLabels:
+            k8s:app.kubernetes.io/name: mirror-signer
+        - matchLabels:
             k8s:io.kubernetes.pod.namespace: flux-system
             k8s:app: source-controller
         - matchLabels:
@@ -269,4 +271,50 @@ spec:
       toPorts:
         - ports:
             - port: "5000"
+              protocol: TCP
+---
+# The mirror signer reads the manifests of the upstream registries and their cosign signatures (skopeo, cosign), verifies keyless
+# signatures against Sigstore, and reads and signs in zot. Find a missing host in the drop metrics (skill cilium-drops).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mirror-signer
+  namespace: registry-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: mirror-signer
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/name: zot
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: ghcr.io
+        - matchPattern: "**.githubusercontent.com"
+        - matchName: mirror.gcr.io
+        - matchName: quay.io
+        - matchPattern: "**.quay.io"
+        - matchName: registry.k8s.io
+        - matchPattern: "**.pkg.dev"
+        - matchName: gcr.io
+        - matchPattern: "**.sigstore.dev"
+        - matchName: storage.googleapis.com
+      toPorts:
+        - ports:
+            - port: "443"
               protocol: TCP
