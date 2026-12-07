@@ -11,7 +11,9 @@ on:
     types: [opened, synchronize, reopened, closed]
     paths:
       - "k8s/**"
+      - ".github/mirror/**"
       - "scripts/ci/render-manifests.sh"
+      - "scripts/ci/gen-mirror-signer-configmap.py"
       - "Makefile"
 
 permissions: {} # the job sets its own
@@ -125,6 +127,9 @@ jobs:
           command: make render-manifests RENDER_DIRS="${{ steps.select.outputs.dirs }}"
         env:
           GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Generate the mirror signer ConfigMap
+        run: make mirror-signer-configmap
 
       - name: Fail on out-of-date rendered manifests
         if: ${{ env.COMMIT_RENDER != 'true' }}
