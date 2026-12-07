@@ -19,6 +19,17 @@ spec:
   upgrade:
     remediation:
       retries: 3
+  # the chart has no priorityClassName value
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: StatefulSet
+              name: garage
+            patch: |
+              - op: add
+                path: /spec/template/spec/priorityClassName
+                value: platform
   # https://github.com/datahub-local/garage-helm/blob/main/charts/garage/values.yaml
   values:
     deployment:
