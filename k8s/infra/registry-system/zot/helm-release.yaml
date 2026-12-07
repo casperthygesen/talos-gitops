@@ -32,6 +32,9 @@ spec:
     podLabels:
       prometheus-scrape: "true"
     mountConfig: true
+    # zot lists its S3 repositories before it listens; the chart's 3 failures (35 s) kill a start that Garage slows down
+    startupProbe:
+      failureThreshold: 30
     service:
       type: ClusterIP
       port: 5000
