@@ -1,8 +1,9 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/imagevalidatingpolicy_v1.json
-# Our images must carry a cosign signature of the images key (cosign/images.pub) or of the legacy repository key (cosign.pub), and the
-# talos-gitops images a SLSA provenance of a build-*.yaml workflow run on main. No namespace is exempt.
-# Images built before the images key existed carry only the legacy signature; drop the legacy attestors once none is deployed.
+# The talos-gitops images must carry a SLSA provenance of a build-*.yaml workflow run on main, signed with the images key (cosign/images.pub)
+# or the legacy repository key (cosign.pub). Talos verifies the image signatures when a node pulls (patches/homelab/cluster/image-verification.yaml).
+# Images built before the images key existed carry only the legacy attestation; drop the legacy attestor once none is deployed.
+# No namespace is exempt.
 apiVersion: policies.kyverno.io/v1
 kind: ImageValidatingPolicy
 metadata:
@@ -23,7 +24,7 @@ spec:
       expression: >-
         (object.spec.containers + (has(object.spec.initContainers) ? object.spec.initContainers : []) +
         (has(object.spec.ephemeralContainers) ? object.spec.ephemeralContainers : []))
-        .exists(c, c.image.startsWith('ghcr.io/casperthygesen/talos-gitops/') || c.image.startsWith('ghcr.io/casperthygesen/harper-pad-'))
+        .exists(c, c.image.startsWith('ghcr.io/casperthygesen/talos-gitops/'))
   matchConstraints:
     resourceRules:
       - apiGroups:
@@ -37,20 +38,9 @@ spec:
           - pods
   matchImageReferences:
     - glob: ghcr.io/casperthygesen/talos-gitops/**
-    - glob: ghcr.io/casperthygesen/harper-pad-*
   attestors:
     # The key signs without Fulcio and rekor, so verifying needs no transparency log (insecureIgnoreTlog).
     - name: github
-      cosign:
-        key:
-          data: |-
-            -----BEGIN PUBLIC KEY-----
-            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIWPHM4EByr0zPl8bl6rzracXKc/s
-            TeRLEcc6mz3grbQFirgwMb3F/kgh0TjSZ+VCnNFKyku1/tPzv2Pq0KSlFA==
-            -----END PUBLIC KEY-----
-        ctlog:
-          insecureIgnoreTlog: true
-    - name: harperpad
       cosign:
         key:
           data: |-
@@ -75,11 +65,7 @@ spec:
       intoto:
         type: https://slsa.dev/provenance/v1
   validations:
-    - expression: >-
-        (images.containers + images.initContainers).map(image,
-        verifyImageSignatures(image, image.startsWith('ghcr.io/casperthygesen/harper-pad-') ? [attestors.harperpad, attestors.images] : [attestors.github, attestors.images])).all(e, e > 0)
-      message: image is not signed with the images key (cosign/images.pub) or the legacy cosign key (cosign.pub)
-    # The build attests SLSA v1 provenance with the key. harper-pad images carry none, so only our own images are checked.
+    # The build attests SLSA v1 provenance with the key.
     - expression: >-
         (images.containers + images.initContainers).filter(image, image.startsWith('ghcr.io/casperthygesen/talos-gitops/'))
         .map(image, verifyAttestationSignatures(image, attestations.slsaProvenance, [attestors.github, attestors.images])).all(e, e > 0)
