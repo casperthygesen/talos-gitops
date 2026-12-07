@@ -5,7 +5,7 @@ For every entry, one after the other: zot must hold the digest upstream serves; 
 our key, the upstream signature is checked as mirror-verify.yaml says (upstream_verify.py), and the copy is signed and attested.
 It reads manifests and signatures, never image content. Repeats every INTERVAL seconds; ONCE=1 runs one pass, DRY_RUN=1 signs nothing.
 
-Every line is a level, then event=... key=value pairs, and every level is printed:
+Every line is "<UTC timestamp> [<LEVEL>] [signer] event=... key=value ...", and every level is printed:
   DEBUG  the copy is already signed
   INFO   something was signed, or a pass started or ended
   WARN   the copy is not in zot, or it was refused (digest differs, upstream signature not verified)
@@ -178,8 +178,11 @@ class Signer:
 def main() -> None:
     plain = bool(os.environ.get("NO_COLOR"))
     for level, (name, color) in {logging.DEBUG: ("DEBUG", 90), logging.INFO: ("INFO", 32), logging.WARNING: ("WARN", 33), logging.ERROR: ("ERROR", 31)}.items():
-        logging.addLevelName(level, name if plain else f"\x1b[{color}m{name}\x1b[0m")  # gray, green, yellow, red
-    logging.basicConfig(stream=sys.stdout, level=logging.DEBUG, format="%(levelname)s %(message)s")  # nothing is filtered
+        logging.addLevelName(level, f"[{name}]" if plain else f"\x1b[{color}m[{name}]\x1b[0m")  # gray, green, yellow, red
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s [%(name)s] %(message)s", "%Y-%m-%dT%H:%M:%SZ"))
+    handler.formatter.converter = time.gmtime
+    logging.basicConfig(level=logging.DEBUG, handlers=[handler])  # nothing is filtered
     signer = Signer(dict(os.environ))
     signer.health.write_text(str(int(time.time())))
     interval = int(os.environ.get("INTERVAL", "600"))
