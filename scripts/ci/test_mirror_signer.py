@@ -124,6 +124,13 @@ class SignerTest(unittest.TestCase):
             counts = self.signer.cycle()
         self.assertEqual(counts, {"refused": 1, "signed": 1})
 
+    def test_slow_command_is_logged(self):
+        with mock.patch.object(signer.subprocess, "run", return_value=mock.Mock(returncode=0)), \
+                mock.patch.object(signer.time, "monotonic", side_effect=[0, signer.SLOW_COMMAND + 1]), \
+                self.assertLogs("signer", "INFO") as logs:
+            signer.run(["cosign", "sign", "--key", "k", "zot:5000/a@sha256:1"])
+        self.assertIn("slow: cosign sign zot:5000/a@sha256:1 took 11s", logs.output[0])
+
     def test_digest_entry_skips_the_upstream_lookup(self):
         answers = {"skopeo": (0, ZOT_MANIFEST), "cosign verify": (0, b"")}
         result, _ = self.handle(answers, "ghcr.io/a/b@sha256:abc")

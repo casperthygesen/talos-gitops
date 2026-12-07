@@ -37,13 +37,19 @@ def entries(lists_dir: Path) -> list[str]:
                     refs[f"{registry}/{repo}{'@' if str(tag).startswith('sha256:') else ':'}{tag}"] = None
     return list(refs)
 
+SLOW_COMMAND = 10  # seconds after which a command is logged
+
 
 def run(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
     """Output as bytes: a manifest is hashed as served. A command that hangs ends as exit code 124, not as an exception."""
+    start = time.monotonic()
     try:
-        return subprocess.run(cmd, capture_output=True, env={**os.environ, **(env or {})}, timeout=300)
+        result = subprocess.run(cmd, capture_output=True, env={**os.environ, **(env or {})}, timeout=300)
     except subprocess.TimeoutExpired:
-        return subprocess.CompletedProcess(cmd, 124, b"", b"timed out")
+        result = subprocess.CompletedProcess(cmd, 124, b"", b"timed out")
+    if (took := time.monotonic() - start) >= SLOW_COMMAND:
+        log.info("slow: %s %s %s took %.0fs (exit %s)", cmd[0], cmd[1], cmd[-1], took, result.returncode)
+    return result
 
 
 def last_line(result: subprocess.CompletedProcess) -> str:
