@@ -305,10 +305,8 @@ The poll listener has no way to queue an upgrade, and the page listener has no `
 ### Access and DNS
 
 Each VM has its own token (`claude-vm-upgrade-token`, `homeserver-vm-upgrade-token`, `bootc-mirror-runner-vm-upgrade-token`), generated in `secret-store-system`,
-and the poll scripts send the file `/run/vmupgrade/token` as `X-Upgrade-Token`. `bootc-mirror-runner-vm` gets it from an ExternalSecret in its namespace, shared into
-the guest over virtiofs (feature gate `EnableVirtioFsConfigVolumes`, tag `upgrade-token`, mounted by `run-vmupgrade.mount`), so a rotated token needs no restart.
-`claude-vm` and `homeserver-vm` cannot read such a share: their cloud-init Secret carries the token and a `bootcmd` writes the file on every boot, so a rotated
-token needs a restart.
+and the poll scripts send the file `/run/vmupgrade/token` as `X-Upgrade-Token`. Each VM's cloud-init Secret (an ExternalSecret in its namespace) carries the token
+and a `bootcmd` writes the file, root-only, on every boot, so a rotated token needs a restart of the VM.
 The listener answers 401 unless the header equals the token of the VM in the path (and 401 for every VM when its token is unset), so a VM can only claim and report
 for itself, and a LAN host, a node's host-network process or a pod that is not a VM has no token. The `/healthz` path is open. Cilium does not inject the header:
 an L7 rule on a LoadBalancer address backed by a pod sends the pod's replies around Envoy, and the VM resets them.
