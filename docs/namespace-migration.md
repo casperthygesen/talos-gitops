@@ -8,7 +8,7 @@ Every namespace we own ends in `-system`. These six were renamed, in Git only so
 | `harper-pad` | `harper-pad-system` | the CloudNativePG database `harper-pad-db` |
 | `claude-vm` | `claude-vm-system` | PVC `claude-vm-workspace-disk` (50Gi, block) and the root disk |
 | `homeserver-vm` | `homeserver-vm-system` | its PVCs and root disk |
-| `shelly-mqtt` | `shelly-mqtt-system` | none (the CA is re-issued; devices need the new CA, see its README) |
+| `shelly-mqtt` | `shelly-mqtt-system` | the Secrets `shelly-mqtt-ca` (the CA key) and `mqtt-client-shelly-ht` (the device client certificate): copy them so the CA does **not** change and the Shelly devices keep working |
 | `dns-spike` | `dns-spike-system` | none (disabled test VM) |
 
 Not renamed: `cdi` and `kubevirt` come from the upstream operator manifests, which hard-code them. Workload, VM, store and token names (`claude-vm`, `homeserver-vm-upgrade-token`, `harper-pad-db`, ...) are unchanged on purpose.
@@ -29,6 +29,16 @@ Flux prunes what leaves Git. The old namespaces' objects disappear, and the Stor
    done
    ```
    Includes the hand-made `talos-runner-vm-join-config`. Check `kubectl -n secret-store-system get secret` against the old list.
+   **Shelly CA (must stay the same).** The devices hold the CA (`ca.crt`) and a client certificate signed by it, and cannot be updated remotely. Copy the two Secrets, with their annotations, before the new namespace reconciles; cert-manager then adopts them instead of issuing a new CA:
+   ```sh
+   kubectl create namespace shelly-mqtt-system
+   for s in shelly-mqtt-ca mqtt-client-shelly-ht; do
+     kubectl -n shelly-mqtt get secret "$s" -o json \
+       | jq 'del(.metadata.uid,.metadata.resourceVersion,.metadata.creationTimestamp,.metadata.ownerReferences,.metadata.managedFields) | .metadata.namespace="shelly-mqtt-system"' \
+       | kubectl apply -f -
+   done
+   ```
+   Afterwards the CA fingerprint must be identical in both: `kubectl -n <ns> get secret shelly-mqtt-ca -o jsonpath='{.data.ca\.crt}' | base64 -d | openssl x509 -noout -fingerprint -sha256`. The `mosquitto-server` certificate is re-issued by the same CA with the same IP SAN (`192.168.1.241`) that the devices connect to, so they need no change. Do not delete `shelly-mqtt-ca` in the new namespace: that would make cert-manager create a new CA.
 3. **Stop the old namespaces being pruned until the data is moved:**
    `kubectl annotate ns harper-pad claude-vm homeserver-vm kustomize.toolkit.fluxcd.io/prune=disabled`
    (the objects inside are still pruned; the volumes survive through step 1).
@@ -43,5 +53,6 @@ Flux prunes what leaves Git. The old namespaces' objects disappear, and the Stor
 - `kubectl get externalsecret -A` all Ready (the stores are now `secret-store-<namespace>`).
 - `kubectl get clustersecretstore` all Valid.
 - Cilium policies that name a namespace (Traefik to harper-pad, claude-system to the VMs, Prometheus, KubeVirt) now select the new names; check `hubble observe --verdict DROPPED`.
+- The Shelly devices still connect and the `ca.crt` fingerprint is unchanged (see the Shelly step above).
 - Outside this repo: anything that names a namespace by hand (Cloudflare tunnel services, the VM gateways, the Omni exposer) was not searched.
 - `docs/architecture.svg` still shows the old names.
