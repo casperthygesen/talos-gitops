@@ -1,9 +1,20 @@
 ---
+# KubeVirt: virt-handler needs privileged (it runs the VMs: /dev/kvm, host paths).
 apiVersion: v1
 kind: Namespace
 metadata:
   name: kubevirt-system
   labels:
+    kubevirt.io: ""
+    pod-security.kubernetes.io/enforce: privileged
+---
+# CDI (disk import and clone)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cdi-system
+  labels:
+    cdi.kubevirt.io: ""
     pod-security.kubernetes.io/enforce: baseline
-    pod-security.kubernetes.io/audit: baseline
-    pod-security.kubernetes.io/warn: baseline
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

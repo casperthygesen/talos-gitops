@@ -968,17 +968,17 @@ data:
         - cdi-apiserver
         - cdi-deployment
         - cdi-uploadproxy
-        namespace: cdi
+        namespace: cdi-system
         rules:
         - notReadOnlyRootFilesystem
       - controllerNames:
         - cdi-deployment
-        namespace: cdi
+        namespace: cdi-system
         rules:
         - livenessProbeMissing
       - controllerNames:
         - virt-handler
-        namespace: kubevirt
+        namespace: kubevirt-system
         rules:
         - privilegeEscalationAllowed
         - runAsPrivileged

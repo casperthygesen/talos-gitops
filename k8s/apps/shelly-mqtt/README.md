@@ -24,4 +24,4 @@ The client certificate lasts 2 years and the device cannot renew it: repeat the 
 
 ## Keeping the CA stable
 
-The devices trust this CA and hold a client certificate signed by it, and cannot be updated remotely. The CA key is the Secret `shelly-mqtt-ca`: never delete it, and when the namespace moves, copy it first (`docs/namespace-migration.md`). A new CA means redoing the upload on every device.
+The devices trust this CA and hold a client certificate signed by it, and cannot be updated remotely. The CA key is the Secret `shelly-mqtt-ca`: never delete it, and when the namespace moves, copy it first (a Secret of type `kubernetes.io/tls` with the `cert-manager.io/*` annotations, so cert-manager adopts it). A new CA means redoing the upload on every device.

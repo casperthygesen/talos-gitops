@@ -174,6 +174,16 @@ jobs:
           password: ${{ secrets.COSIGN_PASSWORD }}
           required: "true"
 
+      - name: Sign and attest with the cosign key (image key)
+        if: ${{ env.PUBLISH == 'true' }}
+        uses: ./.github/actions/cosign-key-sign
+        with:
+          image: ${{ needs.plan.outputs.registry }}/${{ matrix.image.name }}
+          digest: ${{ steps.digest.outputs.digest }}
+          private-key: ${{ secrets.IMAGES_COSIGN_PRIVATE_KEY }}
+          password: ${{ secrets.IMAGES_COSIGN_PASSWORD }}
+          required: "true"
+
       # The findings before and after, in the PR comment. Not a gate: a manifest only uses the
       # patched image when a PR switches it to the digest.
       - name: Scan the source image
