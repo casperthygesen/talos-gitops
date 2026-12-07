@@ -750,7 +750,7 @@ spec:
         - namespace: homeserver-vm-system
           rules:
             - worldEgressNetworkPolicy
-        # The cdi namespace label comes from a kustomize patch in k8s/infra/kubevirt, which the audit does not apply
+        # The cdi-system namespace label is set in k8s/infra/bootstrap/kubevirt/namespace.yaml
         - controllerNames:
             - cdi
           rules:
@@ -1083,20 +1083,20 @@ spec:
             - notReadOnlyRootFilesystem
         # limits and probes are set via customizeComponents; the operator templates fix the writable root fs and
         # cdi-deployment's exec-only readiness probe (a liveness probe on its /tmp/ready file would cause restarts)
-        - namespace: cdi
+        - namespace: cdi-system
           controllerNames:
             - cdi-apiserver
             - cdi-deployment
             - cdi-uploadproxy
           rules:
             - notReadOnlyRootFilesystem
-        - namespace: cdi
+        - namespace: cdi-system
           controllerNames:
             - cdi-deployment
           rules:
             - livenessProbeMissing
         # runs the VMs: privileged, root, host PID and host paths (/dev/kvm, kubelet, device plugins)
-        - namespace: kubevirt
+        - namespace: kubevirt-system
           controllerNames:
             - virt-handler
           rules:
