@@ -5,19 +5,19 @@ apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: kubevirt-metrics
-  namespace: kubevirt-system
+  namespace: kubevirt
 spec:
   selector:
     matchLabels:
       prometheus.kubevirt.io: "true"
   namespaceSelector:
     matchNames:
-      - kubevirt-system
+      - kubevirt
   endpoints:
     - port: metrics
       interval: 30s
       scheme: https
-      # the series carry the namespace and name of the VM; Prometheus would overwrite them with the kubevirt-system namespace
+      # the series carry the namespace and name of the VM; Prometheus would overwrite them with the kubevirt namespace
       honorLabels: true
       # the certificate is not valid for the pod IPs
       tlsConfig:

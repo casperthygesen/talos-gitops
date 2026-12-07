@@ -128,7 +128,7 @@ spec:
   ingress:
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cdi-system
+            k8s:io.kubernetes.pod.namespace: cdi
             k8s:cdi.kubevirt.io: cdi-deployment
       toPorts:
         - ports:

@@ -10,8 +10,6 @@ Every namespace we own ends in `-system`. Eight were renamed:
 | `homeserver-vm` | `homeserver-vm-system` | `homeserver-vm-home-disk` (10Gi): cloned |
 | `harper-pad` | `harper-pad-system` | none: "every device holds a full copy and Sync all repopulates an empty server" |
 | `dns-spike` | `dns-spike-system` | none (disabled test VM) |
-| `kubevirt` | `kubevirt-system` | none, but it runs every VM: see below |
-| `cdi` | `cdi-system` | none |
 
 Workload, VM, store and token names (`claude-vm`, `homeserver-vm-upgrade-token`, `harper-pad-db`, ...) are unchanged on purpose.
 
@@ -44,7 +42,7 @@ If a clone stays pending, look at `kubectl -n <old> get pods` for the cloner pod
 - Renames the namespaces in all manifests. The new namespaces keep `prune: disabled` and are now owned by their final Kustomizations (Flux hands over ownership on the next apply).
 - The two disk PVCs leave Git: the VMs use the clones (the same PVC names in the new namespaces). Both VMs are `Always` again.
 - The seed directory keeps only the temporary stores, ExternalSecrets, RBAC and policies; nothing is deleted yet.
-- **KubeVirt and CDI:** the vendored operator manifests carry the new namespaces (`scripts/ci/update-kubevirt-operators.sh` applies the rename and drops the upstream Namespace objects); both namespaces are created in `infra/bootstrap/kubevirt/`. The old empty `kubevirt-system` namespace and its default-deny policies in `infra/post/kubevirt/` are gone, since the operator now runs there. Two installs cannot run side by side (they share cluster-scoped CRDs, ClusterRoles and webhooks), so the old `KubeVirt` and `CDI` resources go and the new ones come up in the same reconcile. The VMs are already stopped from the seed; **do not delete the CRDs**, that deletes every VirtualMachine and DataVolume object. Rehearse this part in the kind cluster first; it is the least tested.
+- **KubeVirt and CDI keep their namespaces (`kubevirt`, `cdi`) for now.** Moving the operators means two installs that share cluster-scoped CRDs, ClusterRoles and webhooks, and the old operator's uninstall deletes the CRDs, which deletes every VirtualMachine and DataVolume object. That needs its own staged, rehearsed change (kind first) and is not part of this migration.
 - `harper-pad-system` starts with an empty database; the devices repopulate it with "Sync all".
 
 ## 3. Cleanup (a third, later PR)

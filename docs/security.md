@@ -62,8 +62,8 @@ Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are pu
 
 Every namespace sets its level (`grep -r pod-security.kubernetes.io k8s`) except `kube-system` and `flux-system`, which get Talos's built-in default (enforce `baseline`, audit and warn `restricted`, `kube-system` exempt), set *outside the repo*. Not `restricted`:
 
-- `baseline`: `policy-system`, `dependency-track-system`, `arc-controller-system`, `cdi-system`, `adguard-system`, `trivy-system`, `claude-vm-system`, `homeserver-vm-system`.
-- `privileged`: `arc-runners-system`, `metallb-system`, `openebs-system`, `registry-system`, `juicefs-system`, `kubevirt-system`, `kube-prometheus-stack-system`.
+- `baseline`: `policy-system`, `dependency-track-system`, `arc-controller-system`, `cdi`, `adguard-system`, `trivy-system`, `kubevirt-system`, `claude-vm-system`, `homeserver-vm-system`.
+- `privileged`: `arc-runners-system`, `metallb-system`, `openebs-system`, `registry-system`, `juicefs-system`, `kubevirt`, `kube-prometheus-stack-system`.
 
 Pods created at runtime (CNPG, ARC, Kyverno, CDI, Trivy scan jobs) are not in the repo; their namespace's level applies.
 

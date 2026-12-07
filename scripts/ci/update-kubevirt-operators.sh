@@ -34,13 +34,9 @@ for target in "${TARGETS[@]}"; do
 
   curl -fsSL -o "$tmp" "https://github.com/${repo}/releases/download/${version}/${asset}"
   # Same formatting as the files in the repo (indented sequences, document start), pinned by digest like Renovate does
-  # The namespaces are renamed to kubevirt-system and cdi-system (upstream: kubevirt, cdi) and created in
-  # k8s/infra/bootstrap/kubevirt/namespace.yaml, so the Namespace document is dropped here.
   {
     echo '---'
-    yq e 'select(.kind != "Namespace")' "$tmp" \
-      | sed -E "s|^( +image: )${image}:.*|\1${image}:${version}@${digest}|" \
-      | sed -E "s|^( *namespace: )(kubevirt\|cdi)$|\1\2-system|"
+    yq e '.' "$tmp" | sed -E "s|^( +image: )${image}:.*|\1${image}:${version}@${digest}|"
   } >"$file"
 
   echo "${image##*/} ${current} -> ${version}"
