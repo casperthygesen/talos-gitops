@@ -1,5 +1,5 @@
-# The public half of the key the mirror workflows sign with (cosign.pub in the repository root, and the attestor in
-# k8s/infra/image-policies). Keep the three in step. Pods restart on a change (reloader).
+# The public half of the key the mirror-signer signs the copies with (cosign/images.pub, and the key in
+# patches/homelab/cluster/image-verification.yaml). Keep the two in step. Pods restart on a change (reloader).
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -9,6 +9,6 @@ metadata:
 data:
   cosign.pub: |
     -----BEGIN PUBLIC KEY-----
-    MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIWPHM4EByr0zPl8bl6rzracXKc/s
-    TeRLEcc6mz3grbQFirgwMb3F/kgh0TjSZ+VCnNFKyku1/tPzv2Pq0KSlFA==
+    MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE11zfeLTCmL83C/eoSDyB58IqsBL/
+    D1I9+uXH4xEU0iZoLMpj46jmOSRxnHfUfBqH69FIXfwt7fO5DBDVIj1BUw==
     -----END PUBLIC KEY-----

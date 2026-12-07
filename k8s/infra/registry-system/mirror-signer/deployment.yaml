@@ -12,8 +12,12 @@ metadata:
     reloader.stakater.com/auto: "true"
 spec:
   replicas: 1
+  # The signer's own image is signed by the signer: the old pod stays until the new one runs, so it can sign the new digest that the node must verify before the pull.
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
       app.kubernetes.io/name: mirror-signer
