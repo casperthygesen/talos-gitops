@@ -92,7 +92,7 @@ class SignerTest(unittest.TestCase):
 
     def test_cycle_counts_all_entries_across_registries(self):
         (self.lists / "mirrored-images.yaml").write_text(IMAGES + "quay.io:\n  images:\n    c/d:\n      - \"2.0\"\n")
-        with mock.patch.object(self.signer, "handle", side_effect=["signed", "newly signed", "boom"]):
+        with mock.patch.object(self.signer, "handle", side_effect=["signed", "newly signed", RuntimeError("boom")]):
             counts = self.signer.cycle()
         self.assertEqual(sum(counts.values()), 3)
 
