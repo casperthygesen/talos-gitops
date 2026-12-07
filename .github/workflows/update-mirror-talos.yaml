@@ -59,11 +59,13 @@ jobs:
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
           cache: ${{ runner.environment != 'self-hosted' }}
 
+      # the runner image has python3-yaml (and no pip)
       - name: Install PyYAML
+        if: runner.environment != 'self-hosted'
         run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
 
       - name: Update the Talos entries
-        run: python scripts/ci/update-mirror-talos.py
+        run: python3 scripts/ci/update-mirror-talos.py
 
       - name: Fail on an out-of-date list
         if: ${{ env.COMMIT_UPDATE != 'true' }}
