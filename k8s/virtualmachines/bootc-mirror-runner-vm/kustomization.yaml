@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - externalsecret.yaml
   - virtualmachine.yaml
+  - zot-client-certificate.yaml
   - networkpolicy.yaml
 # The VM refers to it by name (a disk of the VM), so no hash suffix
 configMapGenerator:

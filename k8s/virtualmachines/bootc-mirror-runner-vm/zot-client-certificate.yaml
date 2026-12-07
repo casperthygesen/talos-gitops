@@ -9,6 +9,8 @@ metadata:
 spec:
   secretName: zot-client-mirror
   commonName: mirror
+  duration: 8760h
+  renewBefore: 720h
   usages:
     - client auth
   privateKey:
