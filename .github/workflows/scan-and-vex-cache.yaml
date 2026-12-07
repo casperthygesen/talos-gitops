@@ -237,25 +237,6 @@ jobs:
           sbom: false
           provenance: false # keep a plain image manifest: it is mounted as a volume, not run
 
-      - name: Install cosign
-        if: ${{ env.PUBLISH == 'true' }}
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          install_args: "aqua:sigstore/cosign"
-          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
-          cache: ${{ runner.environment != 'self-hosted' }}
-
-      - name: Sign with the images key
-        if: ${{ env.PUBLISH == 'true' }}
-        uses: ./.github/actions/cosign-key-sign
-        with:
-          image: ${{ env.IMAGE }}
-          digest: ${{ steps.build-push.outputs.digest }}
-          private-key: ${{ secrets.IMAGES_COSIGN_PRIVATE_KEY }}
-          password: ${{ secrets.IMAGES_COSIGN_PASSWORD }}
-          required: "true"
-          provenance: "false"
-
       - name: Summarize build
         if: ${{ always() }}
         env:
@@ -291,12 +272,6 @@ jobs:
           persist-credentials: false
       - name: Mirror tools
         uses: ./.github/actions/mirror-tools
-      - name: Install cosign
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          install_args: "aqua:sigstore/cosign"
-          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
-          cache: ${{ runner.environment != 'self-hosted' }}
       - name: Login to ghcr.io
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -312,17 +287,6 @@ jobs:
           echo "built ${DIGEST}, zot ${copy}"
           [[ "${DIGEST}" == "${copy}" ]] || { echo "::error::${dst} is ${copy} in zot, not ${DIGEST}"; exit 1; }
           echo "- \`${dst}\` at \`${copy}\`" >> "${GITHUB_STEP_SUMMARY}"
-      # Talos verifies the signature in zot (patches/homelab/cluster/image-verification.yaml); skopeo does not copy the one in ghcr.io
-      - name: Sign the copy with the images key
-        uses: ./.github/actions/cosign-key-sign
-        with:
-          image: ${{ env.ZOT }}/${{ github.repository }}/vex-cache
-          digest: ${{ env.DIGEST }}
-          private-key: ${{ secrets.IMAGES_COSIGN_PRIVATE_KEY }}
-          password: ${{ secrets.IMAGES_COSIGN_PASSWORD }}
-          required: "true"
-          provenance: "false"
-
   complete:
     # the one check to require in branch protection
     name: Images complete
