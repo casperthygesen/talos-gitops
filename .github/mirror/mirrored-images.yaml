@@ -107,7 +107,7 @@ mirror.gcr.io:
   images:
     adguard/adguardhome:
       # renovate: datasource=docker depName=mirror.gcr.io/adguard/adguardhome
-      - "v1.0.1"
+      - "v1.0.2"
     aquasec/trivy-operator:
       # renovate: datasource=docker depName=mirror.gcr.io/aquasec/trivy-operator
       - "0.37.0"
