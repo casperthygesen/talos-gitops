@@ -59,6 +59,13 @@ spec:
                 - /tmp/last-cycle
             periodSeconds: 30
             failureThreshold: 60
+          readinessProbe:
+            exec:
+              command:
+                - test
+                - -s
+                - /tmp/last-cycle
+            periodSeconds: 60
           livenessProbe:
             exec:
               command:
