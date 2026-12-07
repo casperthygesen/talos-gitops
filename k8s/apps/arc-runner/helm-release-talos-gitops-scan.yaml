@@ -108,7 +108,7 @@ spec:
                 mountPath: /volumes/xdg-runtime
           - name: init-dind-externals
             # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
-            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261206.199@sha256:a7c7d2119778275dc480ba5a65972f294007c443e6c653b1ae9921f7b9d575fa
+            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261207.214@sha256:b9f0dc6c6b4afd27671bdd65229d51013e02a6dbfc88a15e0af79770bc2d3930
             imagePullPolicy: IfNotPresent
             command:
               - "cp"
@@ -173,7 +173,7 @@ spec:
         containers:
           - name: runner
             # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
-            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261206.199@sha256:a7c7d2119778275dc480ba5a65972f294007c443e6c653b1ae9921f7b9d575fa
+            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261207.214@sha256:b9f0dc6c6b4afd27671bdd65229d51013e02a6dbfc88a15e0af79770bc2d3930
             imagePullPolicy: IfNotPresent
             # Podman rejects an XDG_RUNTIME_DIR not owned by its user, and a fresh emptyDir is root-owned.
             command:
