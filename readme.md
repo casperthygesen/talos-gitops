@@ -6,7 +6,7 @@ See `docs/architecture.md` for the architecture diagrams.
 
 ## Layout
 
-- `k8s/`: the Flux tree (clusters, infra, apps), `patches/`: Talos machine config patches, `images/`: CI-built images
+- `k8s/`: the Flux tree (clusters, infra, apps), `patches/`: Talos machine config patches (one directory per Omni cluster, see `patches/README.md`), `images/`: CI-built images
 - `scripts/`, `docs/`, `vex/`: tooling, documentation, VEX statements
 - `config/`: client configs for Omni, `kubectl` and `talosctl`
 - `.github/mirror/`: the image and chart lists the mirror workflows copy to zot, with their signature rules

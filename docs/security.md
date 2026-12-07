@@ -5,7 +5,7 @@ Facts for judging whether a vulnerability is exploitable here (Dependency-Track 
 ## Cluster
 
 - Three control-plane nodes and one worker, `talos-2jc-qux` (`docs/hardware.md`); the control planes have no taints, so all four run workloads. Talos through Omni. Cilium replaces the CNI and kube-proxy; KubePrism and hostDNS are on.
-- `UserNamespacesSupport` is on (`patches/08-feature-gate.yaml`) but no pod sets `hostUsers: false` (Cilium sets `true`): container UIDs are host UIDs.
+- `UserNamespacesSupport` is on (`patches/homelab/cluster/feature-gate.yaml`) but no pod sets `hostUsers: false` (Cilium sets `true`): container UIDs are host UIDs.
 - Flux reconciles the signed manifests artifact that `main` publishes (`docs/architecture.md`), with cluster-admin (`cluster.multitenant: false`). `main` needs a PR with a code-owner approval (`docs/branch-protection.md`, *outside the repo*).
 
 ## Reachability
@@ -188,7 +188,7 @@ admitted unchanged.
 
 ### Node-level image verification
 
-Nodes pull only from zot (`skipFallback` in `patches/11-zot-mirrors.yaml`), and `patches/24-image-verification.yaml` makes Talos verify the cosign signature of every pulled image against `cosign.pub` before it uses it. One rule per mirrored registry; an image from another registry is pulled unverified.
+Nodes pull only from zot (`skipFallback` in `patches/shared/zot-mirrors.yaml`), and `patches/homelab/cluster/image-verification.yaml` makes Talos verify the cosign signature of every pulled image against `cosign.pub` before it uses it. One rule per mirrored registry; an image from another registry is pulled unverified.
 
 - The signature checked is the mirror workflows': a copy only exists in zot after the digest pin, the upstream signature check and the scan passed (`docs/registry-mirrors.md`).
 - Keep the key in the patch in step with `cosign.pub`.

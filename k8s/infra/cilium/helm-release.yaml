@@ -223,7 +223,7 @@ spec:
     encryption:
       enabled: true
       type: wireguard
-    k8sServiceHost: localhost # Talos KubePrism (patches/05-kubeprism.yaml)
+    k8sServiceHost: localhost # Talos KubePrism (patches/homelab/cluster/kubeprism.yaml)
     k8sServicePort: 7445
     routingMode: "native"
     autoDirectNodeRoutes: true

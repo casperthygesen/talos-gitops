@@ -35,8 +35,8 @@ Cluster recreated from the Omni cluster template: the machine stays in Omni, so 
 
 ## The Omni cluster
 
-In Omni, create a cluster with the machine as its only control plane node (no workers), Talos `1.14.6`, and these cluster patches: `patches/11-zot-mirrors.yaml`
-(registry mirrors and the CA for zot, as on the homelab nodes) and `patches/23-mirror-runner-single-node.yaml` (own pod and service ranges). Omni schedules workloads on the control plane of a cluster without workers by itself.
+In Omni, create a cluster with the machine as its only control plane node (no workers), Talos `1.14.6`, and these cluster patches: `patches/shared/zot-mirrors.yaml`
+(registry mirrors and the CA for zot, as on the homelab nodes) and `patches/homelab-runners/cluster/single-node.yaml` (own pod and service ranges). Omni schedules workloads on the control plane of a cluster without workers by itself.
 
 ## Workloads in the cluster
 

@@ -1,5 +1,5 @@
 ---
-# Nodes pull only from zot (patches/11-zot-mirrors.yaml, skipFallback), and every copy in zot is signed with cosign.pub by the mirror workflows.
+# Nodes pull only from zot (patches/shared/zot-mirrors.yaml, skipFallback), and every copy in zot is signed with cosign.pub by the mirror workflows.
 # Talos verifies that signature before it uses a pulled image; a failing rule rejects the pull. An image no rule matches is pulled unverified.
 # Keep the key in step with cosign.pub. Despite its name, `certificate` is parsed as a PEM public key (a real certificate would be refused).
 # Apply it in Omni as a patch of one machine first and check that its pulls and pods still start, then as a cluster patch. Remove the patch to go back.

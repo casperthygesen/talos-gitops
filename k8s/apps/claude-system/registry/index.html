@@ -258,7 +258,7 @@ const TOP = 10;                  // images shown per registry before the fold
 const GIB = 2 ** 30;
 // A registry's colour comes from its name, so it never changes when another registry comes or goes. The registries in use have a fixed hue each,
 // spread around the colour wheel by the golden angle so that neighbours in the list stay apart; they are the registries of
-// patches/11-zot-mirrors.yaml and the CI groups of the retention policies in k8s/infra/registry-system/zot/zot.json. Any other name (an old
+// patches/shared/zot-mirrors.yaml and the CI groups of the retention policies in k8s/infra/registry-system/zot/zot.json. Any other name (an old
 // repository left in zot) gets a hue from a hash of its name.
 const KNOWN = ["docker.io", "mirror.gcr.io", "ghcr.io", "gcr.io", "registry.k8s.io", "quay.io", "us-docker.pkg.dev", "buildcache", "pr", "ghcr-private"];
 const hueOf = (name) => {
