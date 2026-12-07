@@ -1,5 +1,6 @@
 """What the checker and the signer share: the mirror lists and questions to a registry."""
 import hashlib
+import json
 import logging
 import os
 import subprocess
@@ -8,20 +9,28 @@ from pathlib import Path
 
 import yaml
 
-# a ref or status from a task file or a registry answer must not start a log line of its own
-CONTROL = {c: f"\\x{c:02x}" for c in (*range(32), 127)}
-
-
-class OneLineFormatter(logging.Formatter):
-    def format(self, record: logging.LogRecord) -> str:
-        return super().format(record).translate(CONTROL)
-
-
 def setup_logging() -> None:
-    """LOG_LEVEL=DEBUG also logs every entry that needs nothing."""
-    handler = logging.StreamHandler(sys.stdout)
-    handler.setFormatter(OneLineFormatter("%(levelname)s %(message)s"))
-    logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO").upper(), handlers=[handler])
+    """Every level is logged, debug included: the level=... field says what needs attention, nothing is filtered."""
+    for level in (logging.DEBUG, logging.INFO, logging.WARNING, logging.ERROR):
+        logging.addLevelName(level, logging.getLevelName(level).lower())
+    logging.basicConfig(stream=sys.stdout, level=logging.DEBUG, format="level=%(levelname)s %(message)s")
+
+
+def logfmt(**fields: object) -> str:
+    """One log line of key=value pairs, e.g. `event=image reg=ghcr.io image=a/b:1.0 status=signed`; None values are left out.
+
+    A value with a space, a quote, an = or a control character is quoted, so a value from a task file or a registry stays in its field.
+    """
+    def value(v: object) -> str:
+        text = str(v)
+        return json.dumps(text) if not text or any(c in ' "=' or not c.isprintable() for c in text) else text
+    return " ".join(f"{key}={value(v)}" for key, v in fields.items() if v is not None)
+
+
+def split_registry(ref: str) -> dict[str, str]:
+    """{"reg": "ghcr.io", "image": "a/b:1.0"} of a list entry."""
+    reg, image = ref.split("/", 1)
+    return {"reg": reg, "image": image}
 
 
 LIST_FILES = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml"]
