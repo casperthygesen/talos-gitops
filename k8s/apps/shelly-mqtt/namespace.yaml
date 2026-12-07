@@ -4,7 +4,7 @@ kind: Namespace
 metadata:
   name: shelly-mqtt-system
   annotations:
-    # also protected while the copied state is verified (see docs/namespace-migration.md)
+    # never pruned: deleting the namespace deletes the CA key that the Shelly devices trust
     kustomize.toolkit.fluxcd.io/prune: disabled
   labels:
     claude-elevate/ops: "true"

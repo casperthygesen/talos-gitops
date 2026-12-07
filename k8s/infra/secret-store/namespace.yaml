@@ -4,7 +4,7 @@ kind: Namespace
 metadata:
   name: secret-store-system
   annotations:
-    # also protected while the copied state is verified (see docs/namespace-migration.md)
+    # never pruned: deleting the namespace deletes the generated secrets
     kustomize.toolkit.fluxcd.io/prune: disabled
   labels:
     pod-security.kubernetes.io/enforce: restricted
