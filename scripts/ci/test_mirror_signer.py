@@ -1,6 +1,8 @@
 import hashlib
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -90,11 +92,37 @@ class SignerTest(unittest.TestCase):
         self.assertEqual(result, "signed")
         self.assertEqual([c[0] for c in calls], ["skopeo"])
 
-    def test_cycle_counts_all_entries_across_registries(self):
-        (self.lists / "mirrored-images.yaml").write_text(IMAGES + "quay.io:\n  images:\n    c/d:\n      - \"2.0\"\n")
-        with mock.patch.object(self.signer, "handle", side_effect=["signed", "newly signed", RuntimeError("boom")]):
+    def test_cycle_overlaps_registries_and_serialises_each_one(self):
+        (self.lists / "mirrored-images.yaml").write_text(IMAGES + 'quay.io:\n  images:\n    c/d:\n      - "2.0"\n      - "3.0"\n')
+        answers = {"ghcr.io/a/b:1.0": "signed", "ghcr.io/a/b@sha256:abc": "newly signed", "quay.io/c/d:2.0": "not in zot", "quay.io/c/d:3.0": "zot holds x"}
+        first = {"ghcr.io/a/b:1.0", "quay.io/c/d:2.0"}
+        both_waiting = threading.Barrier(2, timeout=5)  # only passes if the two registries run at the same time
+        lock = threading.Lock()
+        active, most = {}, {}
+
+        def handle(ref):
+            registry = ref.split("/")[0]
+            with lock:
+                active[registry] = active.get(registry, 0) + 1
+                most[registry] = max(most.get(registry, 0), active[registry])
+            try:
+                if ref in first:
+                    both_waiting.wait()
+                time.sleep(0.01)
+                return answers[ref]
+            finally:
+                with lock:
+                    active[registry] -= 1
+
+        with mock.patch.object(self.signer, "handle", side_effect=handle):
             counts = self.signer.cycle()
-        self.assertEqual(sum(counts.values()), 3)
+        self.assertEqual(counts, {"signed": 1, "newly signed": 1, "not in zot": 1, "refused": 1})
+        self.assertEqual(most, {"ghcr.io": 1, "quay.io": 1})
+
+    def test_a_raising_entry_is_refused_and_the_cycle_goes_on(self):
+        with mock.patch.object(self.signer, "handle", side_effect=[RuntimeError("boom"), "signed"]):
+            counts = self.signer.cycle()
+        self.assertEqual(counts, {"refused": 1, "signed": 1})
 
     def test_digest_entry_skips_the_upstream_lookup(self):
         answers = {"skopeo": (0, ZOT_MANIFEST), "cosign verify": (0, b"")}
