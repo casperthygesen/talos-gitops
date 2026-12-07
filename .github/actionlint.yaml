@@ -5,3 +5,9 @@ self-hosted-runner:
     - arc-mirror
     - arc-mirror-a
     - arc-talos-gitops-build
+
+paths:
+  # actionlint 1.7.12 does not know the concurrency queue key yet (https://docs.github.com/en/actions/using-jobs/using-concurrency)
+  .github/workflows/update-trivy-db.yaml:
+    ignore:
+      - 'unexpected key "queue" for "concurrency" section'
