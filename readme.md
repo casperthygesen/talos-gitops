@@ -14,6 +14,8 @@ See `docs/architecture.md` for the architecture diagrams.
 
 ## Bootstrap
 
+The commands below assume `.envrc` is loaded (`direnv allow`): it points `kubectl`, `talosctl` and `omnictl` at `config/` and sets `SOPS_AGE_KEY_FILE`.
+
 Install Cilium before enabling Flux. This cluster uses Cilium in place of Flannel and kube-proxy. The chart version is the tag pinned in `k8s/infra/cilium/helm-repository.yaml`.
 
 ```sh
@@ -32,19 +34,18 @@ helm install cilium oci://quay.io/cilium/charts/cilium \
   --set autoDirectNodeRoutes=true \
   --set enableIPv4Masquerade=true \
   --set ipMasqAgent.enabled=false \
-  --set ipv4NativeRoutingCIDR=10.244.0.0/16 \
-  --kubeconfig ./config/kubeconfig.yaml
+  --set ipv4NativeRoutingCIDR=10.244.0.0/16
 
-kubectl --kubeconfig ./config/kubeconfig.yaml -n kube-system delete daemonset kube-proxy kube-flannel
-kubectl --kubeconfig ./config/kubeconfig.yaml -n kube-system delete configmap kube-flannel-cfg
+kubectl -n kube-system delete daemonset kube-proxy kube-flannel
+kubectl -n kube-system delete configmap kube-flannel-cfg
 
-kubectl --kubeconfig ./config/kubeconfig.yaml apply -f \
+kubectl apply -f \
   https://github.com/controlplaneio-fluxcd/flux-operator/releases/latest/download/install.yaml
 
-kubectl --kubeconfig ./config/kubeconfig.yaml -n flux-system create secret generic sops-age \
+kubectl -n flux-system create secret generic sops-age \
   --from-file=age.agekey="$HOME/sops/age/keys.txt"
 
-kubectl --kubeconfig ./config/kubeconfig.yaml apply -f k8s/clusters/homelab/flux-instance.yaml
+kubectl apply -f k8s/clusters/homelab/flux-instance.yaml
 ```
 
 ## Secrets (SOPS)
@@ -54,7 +55,6 @@ Kubernetes Secrets are stored in Git as SOPS-encrypted `*.enc.yaml` files. Encry
 To edit an existing encrypted Secret:
 
 ```sh
-export SOPS_AGE_KEY_FILE="$HOME/sops/age/keys.txt"
 sops edit k8s/apps/claude-system/claude-github-app.enc.yaml
 ```
 
@@ -96,4 +96,4 @@ bash scripts/ci/check-secrets-encrypted.sh
 
 - Rotate credentials with `sops edit` and update the corresponding external service as needed.
 - To rotate the age key, update `.sops.yaml`, re-encrypt all SOPS files and update `flux-system/sops-age` before removing the old key.
-- Use `kubectl --kubeconfig ./config/kubeconfig.yaml` and `talosctl --talosconfig ./config/talosconfig.yaml` for cluster diagnostics.
+- `kubectl`, `talosctl` and `omnictl` use the configs in `config/` through `.envrc`.
