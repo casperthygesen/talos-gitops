@@ -67,6 +67,17 @@ spec:
         ],
         packageRules: [
           {
+            // Thousands of tags of old releases: only Go 1.27 and up and Docker 29 and up are parsed, with any suffix
+            matchDatasources: ['docker'],
+            matchPackageNames: ['mirror.gcr.io/library/golang'],
+            extractVersion: '^(?<version>(?:1\\.(?:2[7-9]|[3-9]\\d)|[2-9]\\.\\d+)(?:[.-].+)?)$',
+          },
+          {
+            matchDatasources: ['docker'],
+            matchPackageNames: ['mirror.gcr.io/library/docker'],
+            extractVersion: '^(?<version>(?:29|[3-9]\\d|\\d{3,})(?:[.-].+)?)$',
+          },
+          {
             // Most repositories pin this image, and it has over 16,000 tags. Only the tags like 45 and 45.19.0 from major 44 on
             // are parsed; -full and the older majors are not.
             matchDatasources: ['docker'],
