@@ -44,10 +44,6 @@ spec:
             - name: cloudinitdisk
               disk:
                 bus: virtio
-          # Poll token, updated live (virtiofs), so rotating it needs no restart
-          filesystems:
-            - name: upgrade-token
-              virtiofs: {}
           interfaces:
             - name: default
               masquerade: {}
@@ -63,9 +59,6 @@ spec:
         - name: default
           pod: {}
       volumes:
-        - name: upgrade-token
-          secret:
-            secretName: vm-upgrade-token
         - name: rootdisk
           dataVolume:
             name: homeserver-vm-rootdisk
@@ -77,30 +70,9 @@ spec:
         # On an image without cloud-init the disk is ignored.
         - name: cloudinitdisk
           cloudInitNoCloud:
-            userData: |
-              #cloud-config
-              write_files:
-                - path: /etc/fstab
-                  append: true
-                  content: |
-                    /dev/disk/by-id/virtio-home  /var/home  xfs  defaults,nofail,x-systemd.growfs,x-systemd.device-timeout=10s  0 0
-                - path: /var/lib/homeserver-disks.sh
-                  permissions: "0755"
-                  content: |
-                    #!/bin/sh
-                    set -eu
-                    home=/dev/disk/by-id/virtio-home
-                    [ -b "$home" ] || { echo "$home is missing, skipped" >&2; exit 0; }
-                    blkid "$home" >/dev/null 2>&1 || mkfs.xfs -q "$home"
-                    mkdir -p /run/home-seed
-                    mount "$home" /run/home-seed
-                    cp -an /var/home/. /run/home-seed/
-                    umount /run/home-seed
-                    systemctl daemon-reload
-                    mount /var/home
-                    restorecon -RF /var/home || true
-              runcmd:
-                - [/var/lib/homeserver-disks.sh]
+            # Secret homeserver-vm-cloud-init (externalsecret.yaml); the pod waits in ContainerCreating until it exists.
+            secretRef:
+              name: homeserver-vm-cloud-init
   dataVolumeTemplates:
     - metadata:
         name: homeserver-vm-rootdisk
