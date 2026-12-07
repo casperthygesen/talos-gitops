@@ -6,7 +6,8 @@ the task. It then signs the digest in zot with the cosign key and attaches a SLS
 carries the annotations source, source-digest and upstream-verified. A task is removed when handled; if it failed, the checker asks
 again in its next pass. It never reads image content, only registry manifests.
 
-Environment: ZOT (host:port), LISTS_DIR, QUEUE_DIR, COSIGN_KEY, COSIGN_PASSWORD, ZOT_CLIENT_CERT, ZOT_CLIENT_KEY, POLL, SIGNER_ID, HEALTH_FILE, LOG_LEVEL.
+Environment: ZOT (host:port), LISTS_DIR, QUEUE_DIR, COSIGN_KEY, COSIGN_PASSWORD, ZOT_CLIENT_CERT, ZOT_CLIENT_KEY, POLL, SIGNER_ID, HEALTH_FILE.
+Logs one line of key=value pairs per task (event=image reg=... image=... status=...) and per batch.
 """
 import hashlib
 import json
@@ -54,56 +55,53 @@ class Signer:
         self.lists_hash = hashlib.sha256(b"".join((self.lists / n).read_bytes() for n in registry.LIST_FILES)).hexdigest()
 
     def drain(self) -> list[tuple[str, str]]:
-        """Handles every waiting task, logs it and removes it; (entry, result) of each."""
+        """Handles every waiting task, logs it and removes it; (entry, status) of each."""
         waiting = tasks.pending(self.queue)
         if not waiting:
             return []
-        log.info("%d tasks waiting", len(waiting))
         listed = set(registry.entries(self.lists))
-        results, outcomes, start = [], Counter(), time.monotonic()
+        results, counts, start = [], Counter(), time.monotonic()
         for path in waiting:
             began = time.monotonic()
-            entry, result, ok = self.process(path, listed)
-            log.log(logging.INFO if ok else logging.WARNING, "%s: %s (%.1fs)", entry, result, time.monotonic() - began)
-            results.append((entry, result))
-            outcomes["done" if ok else result.split(":")[0]] += 1
+            entry, status, fields = self.process(path, listed)
+            where = {key: fields.pop(key) for key in ("reg", "image", "file") if key in fields}
+            log.info(registry.logfmt(event="image", **where, status=status, **fields, secs=f"{time.monotonic() - began:.1f}"))
+            results.append((entry, status))
+            counts[status] += 1
             path.unlink(missing_ok=True)
             self.beat()
-        log.info("handled %d tasks in %.1fs: %s", len(waiting), time.monotonic() - start,
-                 ", ".join(f"{n} {outcome}" for outcome, n in outcomes.most_common()))
+        log.info(registry.logfmt(event="batch", tasks=len(waiting), secs=f"{time.monotonic() - start:.1f}", **counts))
         return results
 
-    def process(self, path: Path, listed: set[str]) -> tuple[str, str, bool]:
-        """(entry, result, whether it succeeded) of one task file."""
+    def process(self, path: Path, listed: set[str]) -> tuple[str, str, dict[str, str]]:
+        """(entry, status, the fields of its log line) of one task file."""
         try:
             task = tasks.read(path)
         except ValueError as error:
-            return path.name, f"refused: {error}", False
+            return path.name, "refused", {"file": path.name, "reason": str(error)}
+        fields = {**registry.split_registry(task.ref), "digest": task.digest, "upstream": task.upstream_status}
         try:
-            return task.ref, self.handle(task, listed), True
+            return task.ref, "signed", {**fields, "wrote": self.handle(task, listed)}
         except Refused as error:
-            return task.ref, f"refused: {error}", False
+            return task.ref, "refused", {**fields, "reason": str(error)}
         except Exception as error:  # one broken task must not stop the others
-            return task.ref, f"error: {error}", False
+            return task.ref, "error", {**fields, "reason": str(error)}
 
     def handle(self, task: tasks.Task, listed: set[str]) -> str:
-        """What was written for the task, e.g. "signed and attested sha256:… (upstream no-rule)". Raises on a refusal or failure."""
+        """What was written for the task: "signature", "provenance" or both. Raises on a refusal or failure."""
         if task.ref not in listed:
             raise Refused("not in the lists")
         held = registry.digest_of(f"{self.zot}/{task.ref}")
         if held != task.digest:
-            raise Refused(f"zot holds {held or 'nothing'}, the task names {task.digest}")
+            raise Refused(f"zot holds {held or 'nothing'}")
         target = f"{self.zot}/{registry.split_ref(task.ref)[0]}@{task.digest}"
-        wanted = " and ".join(name for name, missing in (("signature", task.missing_signature), ("provenance", task.missing_provenance)) if missing)
-        log.info("%s: writing the %s of %s (upstream %s)", task.ref, wanted or "nothing", task.digest, task.upstream_status)
-        done = []
+        wanted = [name for name, missing in (("signature", task.missing_signature), ("provenance", task.missing_provenance)) if missing]
+        log.info(registry.logfmt(event="image", **registry.split_registry(task.ref), status="signing", digest=task.digest, writing=",".join(wanted) or "nothing"))
         if task.missing_signature:
             self.sign(task, target)
-            done.append("signed")
         if task.missing_provenance:
             self.attest(task, target)
-            done.append("attested")
-        return f"{' and '.join(done) or 'nothing to write for'} {task.digest} (upstream {task.upstream_status})"
+        return ",".join(wanted) or "nothing"
 
     def sign(self, task: tasks.Task, target: str) -> None:
         """Signs the digest in zot."""
@@ -132,9 +130,9 @@ def main() -> None:
     registry.setup_logging()
     signer = Signer(dict(os.environ))
     poll = int(os.environ.get("POLL", "5"))
-    log.info("signer %s: signs what %s asks for in zot %s with %s, writing as %s; polls every %ds",
-             signer.signer_id, signer.queue, signer.zot, signer.key, "the client certificate" if signer.registry_auth else "anonymous", poll)
-    log.info("lists: %d entries, sha256 %s", len(registry.entries(signer.lists)), signer.lists_hash)
+    log.info(registry.logfmt(event="start", signer=signer.signer_id, zot=signer.zot, queue=signer.queue, key=signer.key,
+                             auth="client-cert" if signer.registry_auth else "anonymous", poll=poll,
+                             lists_entries=len(registry.entries(signer.lists)), lists_sha256=signer.lists_hash[:12]))
     while True:
         signer.beat()
         signer.drain()
