@@ -1,7 +1,7 @@
 # Signs the mirror copies in zot that the lists of .github/mirror/ name (signer.py, README in docs/registry-mirrors.md). Runs the runner image,
 # which ships cosign, skopeo and python3 with PyYAML. Reloader restarts it when the lists, the code or the key change.
 # mirror-lists and mirror-signer-code are generated into the published artifact (scripts/ci/gen-mirror-signer-configmap.py).
-# replicas stays 0 until the signer has been checked with DRY_RUN=1. Secret mirror-signer-key: cosign.key, cosign.password; the public key is the ConfigMap mirror-signer-pub.
+# DRY_RUN=1 logs what would be signed and signs nothing. Secret mirror-signer-key: cosign.key, cosign.password; the public key is the ConfigMap mirror-signer-pub.
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -11,7 +11,7 @@ metadata:
   annotations:
     reloader.stakater.com/auto: "true"
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -41,6 +41,8 @@ spec:
           env:
             - name: ZOT
               value: 192.168.1.240:5000
+            - name: DRY_RUN
+              value: "1"
             # HOME and the caches are writable; the mise shims of cosign and skopeo still find the tools of the image
             - name: HOME
               value: /tmp
