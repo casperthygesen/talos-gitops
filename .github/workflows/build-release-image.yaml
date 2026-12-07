@@ -52,7 +52,8 @@ jobs:
     runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
     timeout-minutes: 3
     outputs:
-      build: ${{ steps.image.outputs.any_changed == 'true' || (github.event_name == 'push' && steps.base.outputs.sha == '') || steps.workflow.outputs.any_changed == 'true' }}
+      # any_modified, not any_changed: a deleted file changes the image too
+      build: ${{ steps.image.outputs.any_modified == 'true' || (github.event_name == 'push' && steps.base.outputs.sha == '') || steps.workflow.outputs.any_modified == 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -66,10 +67,13 @@ jobs:
           PREFIX: ${{ inputs.tag-prefix }}
         run: |
           tag="$(git describe --tags --abbrev=0 --match "${PREFIX}-*" HEAD 2>/dev/null || true)"
-          echo "sha=${tag:+$(git rev-list -n 1 "${tag}")}" >> "$GITHUB_OUTPUT"
+          sha="${tag:+$(git rev-list -n 1 "${tag}")}"
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
           echo "Compared with ${tag:-nothing (first release)}" >> "$GITHUB_STEP_SUMMARY"
+      # a re-run of the push that made the release: changed-files would fall back to the push's before SHA and build again
       - name: Changed image files
         id: image
+        if: steps.base.outputs.sha != github.sha
         uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         with:
           base_sha: ${{ steps.base.outputs.sha }}
@@ -88,9 +92,10 @@ jobs:
             .github/actions/trivy-scan/**
             .github/actions/setup-buildx/**
 
-  # The weekly rebuild exists for OS package fixes: it runs only when the released image has a fixable one.
+  # The weekly rebuild exists for the unpinned packages (OS packages, the runner's Homebrew tools): it runs only when the released
+  # image has a fixable finding in one of them.
   stale:
-    name: Fixable OS findings (${{ inputs.name }})
+    name: Fixable unpinned findings (${{ inputs.name }})
     needs: trivy-db
     if: github.event_name == 'schedule'
     runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
@@ -129,12 +134,12 @@ jobs:
           severity: CRITICAL,HIGH
           trivyignores: k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
           ignore-policy: k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego
-      - name: Count fixable OS findings
+      - name: Count fixable unpinned findings
         id: count
         env:
           OUTCOME: ${{ steps.scan.outputs.outcome }}
           REF: ${{ steps.released.outputs.ref }}
-        # language packages are pinned and move with Renovate; a rebuild only changes OS packages. A failed scan rebuilds.
+        # everything else is pinned and moves with Renovate, a rebuild does not change it. A failed scan rebuilds.
         run: |
           # shellcheck disable=SC2016 # the backticks are markdown
           if [[ "${OUTCOME}" != success || ! -s latest.json ]]; then
@@ -142,12 +147,12 @@ jobs:
             printf '### %s\n\nScan of `%s` failed: rebuilding.\n' "${IMAGE##*/}" "${REF}" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          jq -c '[.Results[]? | select(.Class == "os-pkgs") | .Vulnerabilities[]? | select((.FixedVersion // "") != "")]' latest.json > fixable.json
+          jq -c '[.Results[]? | select(.Class == "os-pkgs" or (.Target | contains("/.linuxbrew/"))) | .Vulnerabilities[]? | select((.FixedVersion // "") != "")]' latest.json > fixable.json
           fixable=$(jq length fixable.json)
           echo "fixable=${fixable}" >> "$GITHUB_OUTPUT"
           # shellcheck disable=SC2016 # markdown backticks and jq interpolation
           {
-            printf '### %s\n\n`%s`: %s fixable HIGH/CRITICAL OS findings, %s.\n\n' "${IMAGE##*/}" "${REF}" "${fixable}" \
+            printf '### %s\n\n`%s`: %s fixable HIGH/CRITICAL findings in unpinned packages, %s.\n\n' "${IMAGE##*/}" "${REF}" "${fixable}" \
               "$([ "${fixable}" = 0 ] && echo "no rebuild" || echo "rebuilding")"
             if [ "${fixable}" != 0 ]; then
               echo "| Vulnerability | Package | Installed | Fixed | Severity |"
