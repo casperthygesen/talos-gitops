@@ -7,3 +7,4 @@ resources:
   - metallb/namespace.yaml
   - flux-system/
   - kube-prometheus-stack/
+  - priorityclasses/
