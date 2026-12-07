@@ -51,7 +51,7 @@ so scope it in the App's settings). `externalsecret.yaml` writes that short-live
 2. Generate a private key (downloads a `.pem`), install the App only on the repositories Claude should reach, and note the
    **App ID** (App settings page) and the **installation ID** (the number at the end of the installation's
    URL, `https://github.com/settings/installations/<id>`).
-3. Create the credentials Secret `claude-github-app` as a SOPS-encrypted file (command and key rotation: "Secrets (SOPS)" in the root `readme.md`).
+3. Create the credentials Secret `claude-github-app` as a SOPS-encrypted file in `k8s/infra/secret-store/` (command and key rotation: "Secrets (SOPS)" in the root `readme.md`); an ExternalSecret copies it into `claude-system`.
 
 4. The first token is created when External Secrets syncs (within a minute of the apps reconciling). Check it:
 
@@ -63,10 +63,10 @@ kubectl -n claude-system get secret claude-github-token
 If it is not ready, `kubectl -n claude-system describe externalsecret claude-github-token` shows the error (a wrong App ID,
 installation ID or key, or api.github.com blocked: see the `cilium-drops` skill). Git pushes fail until the Secret exists (the pod itself starts without it).
 
-### Pull token for private images (optional)
+### Pull token for private images
 
 `crane` in the pod reads private ghcr.io packages through a Docker config from the Secret `ghcr-pull`, mounted at
-`/etc/registry-auth/config.json` with `DOCKER_CONFIG=/etc/registry-auth`. Create it as a SOPS-encrypted file (command and rotation: "Secrets (SOPS)" in the root `readme.md`) from a token that has
+`/etc/registry-auth/config.json` with `DOCKER_CONFIG=/etc/registry-auth`. Create it as a SOPS-encrypted file in `k8s/infra/secret-store/` (command and rotation: "Secrets (SOPS)" in the root `readme.md`; an ExternalSecret copies it into `claude-system`) from a token that has
 **only `read:packages`**, so the pod can read but never push (the pod starts without it).
 
 ## 3. Sign in once

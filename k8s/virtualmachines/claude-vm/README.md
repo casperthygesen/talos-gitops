@@ -18,8 +18,8 @@ UEFI, pod network with an SSH LoadBalancer at 192.168.1.246.
 - **Images by digest:** the `require-image-digest` policy denies tag-only images, so `k8s/infra/kubevirt/kustomization.yaml` pins every image the
   operators start. Renovate bumps those pins together with `versions.env` (one `kubevirt` and one `cdi` PR), and the "Update KubeVirt operators"
   workflow regenerates the vendored manifests on that PR. `scripts/ci/update-kubevirt-operators.sh` fails if the pins and `versions.env` disagree.
-- **GitHub App:** the VM acts as the same GitHub App as the claude pod. `externalsecret.yaml` copies `claude-system/claude-github-app` into a cloud-init
-  user data Secret (through the `claude-vm-source` store, which can read only that Secret and `ghcr-pull`), and the first boot runs `claude-vm-seed-github-app` for both agent users (`claude` and `claude-rc-personal`) and enables `claude-remote-control-rc-personal`.
+- **GitHub App:** the VM acts as the same GitHub App as the claude pod. `externalsecret.yaml` copies `claude-github-app` from `secret-store-system` into a cloud-init
+  user data Secret (through the `secret-store-claude-vm-system` store, which can read only that Secret, `ghcr-pull` and the VM's poll token), and the first boot runs `claude-vm-seed-github-app` for both agent users (`claude` and `claude-rc-personal`) and enables `claude-remote-control-rc-personal`.
   cloud-init runs that once per rootdisk (the NoCloud instance-id is the VM's fixed firmware UUID), so a changed `runcmd` reaches only a re-imported disk.
   The disk image must contain cloud-init. The Claude login and the signing key (`claude-vm-signing-key`) are done by hand over SSH.
 - **Egress:** open to `world` at the pod level, because the VM's own egress gateway enforces the host allowlist. The `claude-vm` and `homeserver-vm`
