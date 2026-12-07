@@ -55,9 +55,10 @@ spec:
         - ports:
             - port: "8081"
               protocol: TCP
-    # NTP of chronyd (Fedora's pool)
+    # NTP of chronyd (Fedora's pool, and Cloudflare)
     - toFQDNs:
         - matchPattern: "**.pool.ntp.org"
+        - matchName: time.cloudflare.com
       toPorts:
         - ports:
             - port: "123"

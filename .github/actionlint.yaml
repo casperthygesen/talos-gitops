@@ -1,7 +1,7 @@
 self-hosted-runner:
   labels:
-    - arc-e2e-talos-gitops
-    - arc-light-talos-gitops
+    - arc-talos-gitops-e2e
+    - arc-talos-gitops-light
     - arc-mirror
     - arc-mirror-a
-    - arc-scan-talos-gitops
+    - arc-talos-gitops-build

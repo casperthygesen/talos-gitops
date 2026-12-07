@@ -3,16 +3,16 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: arc-ubuntu-podman-gha-rs-manager
+  name: arc-homeserver-bootc-build-gha-rs-manager
   namespace: arc-runners-system
   labels:
     helm.sh/chart: gha-rs-0.15.1
-    app.kubernetes.io/name: arc-ubuntu-podman
-    app.kubernetes.io/instance: arc-ubuntu-podman
+    app.kubernetes.io/name: arc-homeserver-bootc-build
+    app.kubernetes.io/instance: arc-homeserver-bootc-build
     app.kubernetes.io/version: "0.15.1"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: gha-rs
-    actions.github.com/scale-set-name: arc-ubuntu-podman
+    actions.github.com/scale-set-name: arc-homeserver-bootc-build
     actions.github.com/scale-set-namespace: arc-runners-system
     app.kubernetes.io/component: manager-role
   annotations:

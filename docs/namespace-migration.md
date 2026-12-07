@@ -1,75 +1,58 @@
 # Namespace rename: `-system` everywhere
 
-Every namespace we own ends in `-system`. These eight were renamed, in Git only so far:
+Every namespace we own ends in `-system`. Eight were renamed:
 
-| Old | New | State that must be carried over |
+| Old | New | State |
 |---|---|---|
-| `secret-store` | `secret-store-system` | the generated Secrets (a PushSecret with `IfNotExists` would **generate new values**) |
-| `harper-pad` | `harper-pad-system` | the CloudNativePG database `harper-pad-db` |
-| `claude-vm` | `claude-vm-system` | PVC `claude-vm-workspace-disk` (50Gi, block) and the root disk |
-| `homeserver-vm` | `homeserver-vm-system` | its PVCs and root disk |
-| `shelly-mqtt` | `shelly-mqtt-system` | the Secrets `shelly-mqtt-ca` (the CA key) and `mqtt-client-shelly-ht` (the device client certificate): copy them so the CA does **not** change and the Shelly devices keep working |
+| `secret-store` | `secret-store-system` | generated Secrets: copied |
+| `shelly-mqtt` | `shelly-mqtt-system` | the CA and the device client certificate: copied, so the Shelly devices keep working |
+| `claude-vm` | `claude-vm-system` | `claude-vm-workspace-disk` (50Gi): cloned |
+| `homeserver-vm` | `homeserver-vm-system` | `homeserver-vm-home-disk` (10Gi): cloned |
+| `harper-pad` | `harper-pad-system` | none: "every device holds a full copy and Sync all repopulates an empty server" |
 | `dns-spike` | `dns-spike-system` | none (disabled test VM) |
-| `kubevirt` | `kubevirt-system` | nothing of its own, but it runs every VM: see below |
-| `cdi` | `cdi-system` | nothing of its own, but importing and cloning disks needs it |
+| `kubevirt` | `kubevirt-system` | none, but it runs every VM: see below |
+| `cdi` | `cdi-system` | none |
 
-`kubevirt` and `cdi` (the operators, upstream names) are renamed too, to `kubevirt-system` and `cdi-system`: see "KubeVirt and CDI" below. Workload, VM, store and token names (`claude-vm`, `homeserver-vm-upgrade-token`, `harper-pad-db`, ...) are unchanged on purpose.
+Workload, VM, store and token names (`claude-vm`, `homeserver-vm-upgrade-token`, `harper-pad-db`, ...) are unchanged on purpose.
 
-## Why this is not just a merge
+Everything is done through Flux, in order, in two pull requests. No `kubectl` copy steps.
 
-Flux prunes what leaves Git. The old namespaces' objects disappear, and the StorageClasses use `reclaimPolicy: Delete`, so deleting a PVC deletes its disk. Do these steps **before** merging.
+## 1. Seed (merge first): `k8s/infra/migration-seed/`
 
-1. **Keep the volumes.** For every PV behind a PVC in `harper-pad`, `claude-vm`, `homeserver-vm`:
-   `kubectl patch pv <pv> -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'`
-2. **Copy the generated Secrets** (new values would break the Dependency-Track KEK, the Garage and JuiceFS keys):
-   ```sh
-   kubectl create namespace secret-store-system
-   for s in $(kubectl -n secret-store get secret -o name); do
-     kubectl -n secret-store get "$s" -o json \
-       | jq 'del(.metadata.uid,.metadata.resourceVersion,.metadata.creationTimestamp,.metadata.ownerReferences,.metadata.managedFields) | .metadata.namespace="secret-store-system"' \
-       | kubectl apply -f -
-   done
-   ```
-   Includes the hand-made `talos-runner-vm-join-config`. Check `kubectl -n secret-store-system get secret` against the old list.
-   **Shelly CA (must stay the same).** The devices hold the CA (`ca.crt`) and a client certificate signed by it, and cannot be updated remotely. Copy the two Secrets, with their annotations, before the new namespace reconciles; cert-manager then adopts them instead of issuing a new CA:
-   ```sh
-   kubectl create namespace shelly-mqtt-system
-   for s in shelly-mqtt-ca mqtt-client-shelly-ht; do
-     kubectl -n shelly-mqtt get secret "$s" -o json \
-       | jq 'del(.metadata.uid,.metadata.resourceVersion,.metadata.creationTimestamp,.metadata.ownerReferences,.metadata.managedFields) | .metadata.namespace="shelly-mqtt-system"' \
-       | kubectl apply -f -
-   done
-   ```
-   Afterwards the CA fingerprint must be identical in both: `kubectl -n <ns> get secret shelly-mqtt-ca -o jsonpath='{.data.ca\.crt}' | base64 -d | openssl x509 -noout -fingerprint -sha256`. The `mosquitto-server` certificate is re-issued by the same CA with the same IP SAN (`192.168.1.241`) that the devices connect to, so they need no change. Do not delete `shelly-mqtt-ca` in the new namespace: that would make cert-manager create a new CA.
-3. **Stop the old namespaces being pruned until the data is moved:**
-   `kubectl annotate ns harper-pad claude-vm homeserver-vm kustomize.toolkit.fluxcd.io/prune=disabled`
-   (the objects inside are still pruned; the volumes survive through step 1).
-4. **Merge**, let Flux reconcile `gitops-infra-secret-store` first, then the rest.
-5. **Move the data into the new namespaces:**
-   - `harper-pad-db`: `kubectl -n harper-pad exec harper-pad-db-1 -c postgres -- pg_dump -Fc harper > dump` before the merge, and `pg_restore` into the new cluster after it is Ready (run the admin once so the roles and migrations exist).
-   - VM disks: stop the VM, then clone each PVC with CDI (`DataVolume` with `spec.source.pvc: {namespace: claude-vm, name: claude-vm-workspace-disk}`) into the new namespace, then start the VM. Or bind the retained PV to a new PVC.
-6. **Verify**, then delete the old namespaces and the retained PVs.
+Reconciled by `gitops-infra-migration-seed` (`prune: false`) while the old namespaces still run:
 
-## KubeVirt and CDI
+- The new namespaces `secret-store-system`, `shelly-mqtt-system`, `claude-vm-system`, `homeserver-vm-system` are created with `kustomize.toolkit.fluxcd.io/prune: disabled`.
+- **Secrets:** temporary `ClusterSecretStore`s `migrate-from-secret-store` and `migrate-from-shelly-mqtt` (read-only, `get` on the named Secrets, usable only from the new namespace) and one `ExternalSecret` per Secret with `refreshPolicy: CreatedOnce`, `creationPolicy: Orphan`. They copy the 15 generated Secrets (including the hand-made `talos-runner-vm-join-config`), `shelly-mqtt-ca` and `mqtt-client-shelly-ht` under the same names. The two Shelly Secrets carry the cert-manager issuer annotations so that cert-manager adopts them instead of issuing a new CA: the devices hold the CA and a client certificate they cannot renew remotely.
+- **Disks:** CDI `DataVolume` clones of the two persistent disks into the new namespaces. `claude-vm` and `homeserver-vm` are set to `runStrategy: Halted` in the same change, because the source PVC must be free. **The VMs are down from this merge until the cutover.**
+- The old namespaces and the two old PVCs are annotated `prune: disabled`, so the cutover cannot delete them.
 
-The vendored operator manifests now carry `kubevirt-system` and `cdi-system` (`scripts/ci/update-kubevirt-operators.sh` applies the rename and drops the upstream Namespace objects when it regenerates them). Both namespaces are created in `k8s/infra/bootstrap/kubevirt/namespace.yaml`; the empty `kubevirt-system` namespace and its default-deny policies that used to sit in `infra/post/kubevirt/` are gone, since the operator now runs there.
+Before merging the cutover, check from the cluster that everything arrived:
 
-Two installations cannot run side by side (they share cluster-scoped CRDs, ClusterRoles and webhooks), so this is a cutover with every VM stopped. **Rehearse it in the kind cluster first**; this part is the least tested.
+```sh
+kubectl -n secret-store-system get secret                       # the 15 Secrets
+kubectl -n shelly-mqtt-system get secret shelly-mqtt-ca mqtt-client-shelly-ht
+kubectl get dv -A                                               # both Succeeded
+# the CA must be identical in the old and the new namespace
+for n in shelly-mqtt shelly-mqtt-system; do kubectl -n $n get secret shelly-mqtt-ca -o jsonpath='{.data.ca\.crt}' | base64 -d | openssl x509 -noout -fingerprint -sha256; done
+```
 
-1. Before merging, suspend `gitops-infra-bootstrap`, `gitops-infra-kubevirt`, `gitops-infra-post` and `gitops-virtualmachines`.
-2. Do steps 1 to 3 above for every VM namespace, including the disks that CDI created from `dataVolumeTemplates` (`claude-vm`, `homeserver-vm`, `bootc-mirror-runner-vm` and `talos-runner-vm` live in `arc-runners-system`, which keeps its name; check which PVs belong to which VM).
-3. Stop every VM (`runStrategy: Halted`) and wait until `kubectl get vmi -A` is empty.
-4. Delete the old `KubeVirt` and `CDI` custom resources. **Do not delete the CRDs**: that deletes every VirtualMachine and DataVolume object. If the CDI deletion is blocked by DataVolumes, set `spec.uninstallStrategy: RemoveWorkloads` first; the disks survive only because the PVs are `Retain`.
-5. Delete the old `kubevirt` and `cdi` namespaces.
-6. Resume the Flux Kustomizations and merge. The new operators start in `kubevirt-system` and `cdi-system`.
-7. Give each VM its disk back in its new namespace: create the PVC with the same name and `spec.volumeName: <retained pv>` (clear the PV's `claimRef` first), or clone it with CDI. Then start the VMs.
-8. Check `kubectl -n kubevirt-system get kubevirt,pods`, `kubectl get cdi`, that the CDI importer pods start (the VM network policies now name `cdi-system`), and that Prometheus scrapes `virt-*` (the ServiceMonitor now selects `kubevirt-system`).
+If a clone stays pending, look at `kubectl -n <old> get pods` for the cloner pod and the Cilium policies of the old VM namespaces (they default-deny; the CDI upload proxy lives in `cdi`).
 
-## Check afterwards
+## 2. Cutover (the second PR, retargeted onto `main` after the seed merges)
 
-- `kubectl get externalsecret -A` all Ready (the stores are now `secret-store-<namespace>`).
-- `kubectl get clustersecretstore` all Valid.
-- Cilium policies that name a namespace (Traefik to harper-pad, claude-system to the VMs, Prometheus, KubeVirt) now select the new names; check `hubble observe --verdict DROPPED`.
-- The Shelly devices still connect and the `ca.crt` fingerprint is unchanged (see the Shelly step above).
-- Outside this repo: anything that names a namespace by hand (Cloudflare tunnel services, the VM gateways, the Omni exposer) was not searched.
-- `docs/architecture.svg` still shows the old names.
+- Renames the namespaces in all manifests. The new namespaces keep `prune: disabled` and are now owned by their final Kustomizations (Flux hands over ownership on the next apply).
+- The two disk PVCs leave Git: the VMs use the clones (the same PVC names in the new namespaces). Both VMs are `Always` again.
+- `gitops-infra-migration-seed` flips to `prune: true`; nothing is deleted yet.
+- **KubeVirt and CDI:** the vendored operator manifests carry the new namespaces (`scripts/ci/update-kubevirt-operators.sh` applies the rename and drops the upstream Namespace objects); both namespaces are created in `infra/bootstrap/kubevirt/`. The old empty `kubevirt-system` namespace and its default-deny policies in `infra/post/kubevirt/` are gone, since the operator now runs there. Two installs cannot run side by side (they share cluster-scoped CRDs, ClusterRoles and webhooks), so the old `KubeVirt` and `CDI` resources go and the new ones come up in the same reconcile. The VMs are already stopped from the seed; **do not delete the CRDs**, that deletes every VirtualMachine and DataVolume object. Rehearse this part in the kind cluster first; it is the least tested.
+- `harper-pad-system` starts with an empty database; the devices repopulate it with "Sync all".
+
+## 3. Cleanup (a third, later PR)
+
+After the VMs, the Shelly devices and the secrets are verified:
+
+- Delete `k8s/clusters/homelab/gitops-infra-migration-seed.yaml`, its entry in `kustomization.yaml` and `k8s/infra/migration-seed/`. With `prune: true` Flux removes the temporary stores, RBAC and ExternalSecrets; the copied Secrets, namespaces and DataVolumes stay.
+- Delete the old namespaces `secret-store`, `shelly-mqtt`, `claude-vm`, `homeserver-vm` by hand (they carry `prune: disabled`), and the `DataVolume`s' `prune: disabled` annotations once nothing needs them.
+
+## Not covered
+
+Anything outside this repo that names a namespace by hand (Cloudflare tunnel services, the VM gateways, the Omni exposer) was not searched. `docs/architecture.svg` still shows the old names.

@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: gitops-infra-migration-seed
+  namespace: flux-system
+  labels:
+    gitops.homelab/tier: infra
+spec:
+  interval: 30m
+  retryInterval: 2m
+  # Only the temporary stores and ExternalSecrets are left here. The copied Secrets are orphaned (never deleted with them), and the
+  # namespaces and DataVolumes carry prune: disabled. Delete this file and k8s/infra/migration-seed/ once the copies are verified.
+  prune: true
+  # the clones finish when the old VMs are stopped; do not block the rest on them
+  wait: false
+  timeout: 10m
+  dependsOn:
+    - name: gitops-infra-controllers
+    - name: gitops-infra-secret-store
+    - name: gitops-infra-kubevirt
+  sourceRef:
+    kind: OCIRepository
+    name: flux-system
+  path: ../../k8s/infra/migration-seed

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The parts of the ARC runner (the e2e workflow, arc-e2e-talos-gitops) that scripts/kind/up.sh does not have on a laptop. Sourced by
+# The parts of the ARC runner (the e2e workflow, arc-talos-gitops-e2e) that scripts/kind/up.sh does not have on a laptop. Sourced by
 # up.sh when E2E_CI=true (lib.sh sets the runtime and the kubeconfig for it). The kind node shares the network namespace of the
 # runner pod, and the cluster's zot is reached by its service name (docs/registry-mirrors.md).
 ZOT="${ZOT:-zot.registry-system.svc.cluster.local:5000}"
