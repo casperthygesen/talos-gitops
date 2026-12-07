@@ -1,18 +1,13 @@
 """What the checker asks the signer to sign: one small JSON file per entry in a shared directory.
 
 The checker reads upstream registries and holds no key; the signer holds the key and reads nothing but these files, the lists and zot.
-A file is untrusted input for the signer: Task validates every field, and the signer checks the rest against the lists and zot.
+A file is untrusted input for the signer, which signs a task only if its ref is in the lists and zot holds its digest.
 """
 import hashlib
 import json
 import os
-import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
-
-DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
-PRINTABLE = re.compile(r"[\x21-\x7e]{1,200}")  # becomes the value of a signature annotation
-STATUS = re.compile(r"[ -~]{1,200}")  # a GitHub rule reads "verified:<repo> <workflow>"
 
 
 @dataclass(frozen=True)
@@ -22,12 +17,6 @@ class Task:
     upstream_status: str  # annotation of the signature: how the upstream signature was checked
     missing_signature: bool
     missing_provenance: bool
-
-    def __post_init__(self) -> None:
-        if not (PRINTABLE.fullmatch(self.ref) and DIGEST.fullmatch(self.digest) and STATUS.fullmatch(self.upstream_status)):
-            raise ValueError("a field is not what the checker writes")
-        if not (isinstance(self.missing_signature, bool) and isinstance(self.missing_provenance, bool)):
-            raise ValueError("a flag is not a boolean")
 
     @property
     def file_name(self) -> str:

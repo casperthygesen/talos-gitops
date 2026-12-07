@@ -23,6 +23,10 @@ import tasks
 log = logging.getLogger("signer")
 
 
+class Refused(Exception):
+    """The task asks for something the signer does not sign."""
+
+
 def provenance(source: str, source_digest: str, signer: str, lists_hash: str) -> dict:
     return {
         "buildDefinition": {
@@ -50,56 +54,65 @@ class Signer:
         self.lists_hash = hashlib.sha256(b"".join((self.lists / n).read_bytes() for n in registry.LIST_FILES)).hexdigest()
 
     def drain(self) -> list[tuple[str, str]]:
-        """Handles every waiting task and removes it; (entry, result) of each."""
+        """Handles every waiting task, logs it and removes it; (entry, result) of each."""
         listed = set(registry.entries(self.lists))
         results = []
         for path in tasks.pending(self.queue):
-            results.append(self.process(path, listed))
+            start = time.monotonic()
+            entry, result, ok = self.process(path, listed)
+            log.log(logging.INFO if ok else logging.WARNING, "%s: %s (%.1fs)", entry, result, time.monotonic() - start)
+            results.append((entry, result))
             path.unlink(missing_ok=True)
             self.beat()
         return results
 
-    def process(self, path: Path, listed: set[str]) -> tuple[str, str]:
+    def process(self, path: Path, listed: set[str]) -> tuple[str, str, bool]:
+        """(entry, result, whether it succeeded) of one task file."""
         try:
             task = tasks.read(path)
         except ValueError as error:
-            return path.name, f"refused: {error}"
+            return path.name, f"refused: {error}", False
         try:
-            return task.ref, self.handle(task, listed)
+            return task.ref, self.handle(task, listed), True
+        except Refused as error:
+            return task.ref, f"refused: {error}", False
         except Exception as error:  # one broken task must not stop the others
-            return task.ref, f"error: {error}"
+            return task.ref, f"error: {error}", False
 
     def handle(self, task: tasks.Task, listed: set[str]) -> str:
+        """What was written for the task, e.g. "signed and attested sha256:… (upstream no-rule)". Raises on a refusal or failure."""
         if task.ref not in listed:
-            return f"refused: {task.ref} is not in the lists"
-        if registry.digest_of(f"{self.zot}/{task.ref}") != task.digest:
-            return f"refused: zot does not hold {task.digest} for {task.ref}"
+            raise Refused("not in the lists")
+        held = registry.digest_of(f"{self.zot}/{task.ref}")
+        if held != task.digest:
+            raise Refused(f"zot holds {held or 'nothing'}, the task names {task.digest}")
         target = f"{self.zot}/{registry.split_ref(task.ref)[0]}@{task.digest}"
+        done = []
         if task.missing_signature:
-            error = self.sign(task, target)
-            if error:
-                return error
+            self.sign(task, target)
+            done.append("signed")
         if task.missing_provenance:
-            error = self.attest(task, target)
-            if error:
-                return error
-        return "signed"
+            self.attest(task, target)
+            done.append("attested")
+        return f"{' and '.join(done) or 'nothing to write for'} {task.digest} (upstream {task.upstream_status})"
 
-    def sign(self, task: tasks.Task, target: str) -> str | None:
-        """Signs the digest in zot. Returns the error, or None."""
+    def sign(self, task: tasks.Task, target: str) -> None:
+        """Signs the digest in zot."""
         annotations = {"source": task.ref, "source-digest": task.digest, "upstream-verified": task.upstream_status}
         flags = [flag for key, value in annotations.items() for flag in ("-a", f"{key}={value}")]
         result = registry.run(["cosign", "sign", "--yes", "--key", self.key, *self.registry_auth, *flags, target], self.cosign_env)
-        return None if result.returncode == 0 else f"cosign sign failed: {registry.last_line(result)}"
+        if result.returncode != 0:
+            raise RuntimeError(f"cosign sign failed: {registry.last_line(result)}")
 
-    def attest(self, task: tasks.Task, target: str) -> str | None:
-        """Attaches the provenance that names the source image. Returns the error, or None."""
+    def attest(self, task: tasks.Task, target: str) -> None:
+        """Attaches the provenance that names the source image."""
         with tempfile.NamedTemporaryFile("w", suffix=".json") as predicate:
             json.dump(provenance(task.ref, task.digest, self.signer_id, self.lists_hash), predicate)
             predicate.flush()
             result = registry.run(["cosign", "attest", "--yes", "--key", self.key, *self.registry_auth, "--type", "slsaprovenance1",
                                    "--predicate", predicate.name, target], self.cosign_env)
-        return None if result.returncode == 0 else f"cosign attest failed: {registry.last_line(result)}"
+        if result.returncode != 0:
+            raise RuntimeError(f"cosign attest failed: {registry.last_line(result)}")
 
     def beat(self) -> None:
         """The probes read this file: written when the process is up, every poll and after every task."""
@@ -107,13 +120,13 @@ class Signer:
 
 
 def main() -> None:
-    logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(message)s")
+    logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s")
     signer = Signer(dict(os.environ))
     poll = int(os.environ.get("POLL", "5"))
+    log.info("signing what %s asks for in zot %s, polling every %ds", signer.queue, signer.zot, poll)
     while True:
         signer.beat()
-        for entry, result in signer.drain():
-            log.info("%s: %s", entry, result)
+        signer.drain()
         time.sleep(poll)
 
 

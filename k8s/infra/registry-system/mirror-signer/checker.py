@@ -15,7 +15,7 @@ import tempfile
 import threading
 import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import registry
@@ -28,7 +28,12 @@ PROGRESS_EVERY = 10  # entries between two progress lines of a registry
 # What handle() returns for an entry that needs no attention. Any other result is a refusal with its reason.
 SIGNED, QUEUED, NOT_IN_ZOT, WOULD_SIGN = "signed", "queued", "not in zot", "would sign"
 REFUSED = "refused"
-LOGGED = (REFUSED, QUEUED, WOULD_SIGN)  # results that get a log line of their own
+LOGGED = (REFUSED, NOT_IN_ZOT)  # results cycle_entries() logs by entry; handle() logs what it queues
+
+
+def summary(counts: Counter) -> str:
+    """"135 signed, 2 not in zot, 1 queued": largest first."""
+    return ", ".join(f"{n} {result}" for result, n in counts.most_common()) or "no entries"
 
 
 def upstream_verified(repo: str, digest: str, rules: Path) -> tuple[bool, str]:
@@ -84,9 +89,14 @@ class Checker:
         allowed, status = upstream_verified(repo, upstream, self.lists / "mirror-verify.yaml")
         if not allowed:
             return f"upstream signature check failed ({status})"
+        missing = " and ".join(name for name, present in (("signature", has_signature), ("provenance", has_provenance)) if not present)
         if self.dry:
+            log.info("%s: would ask for the %s of %s (upstream %s)", ref, missing, mirrored, status)
             return WOULD_SIGN
-        tasks.write(self.queue, tasks.Task(ref, mirrored, status, not has_signature, not has_provenance))
+        if tasks.write(self.queue, tasks.Task(ref, mirrored, status, not has_signature, not has_provenance)):
+            log.info("%s: asked the signer for the %s of %s (upstream %s)", ref, missing, mirrored, status)
+        else:
+            log.info("%s: the %s of %s still waits for the signer", ref, missing, mirrored)
         return QUEUED
 
     def signed(self, target: str) -> bool:
@@ -110,25 +120,29 @@ class Checker:
         by_registry: dict[str, list[str]] = {}
         for ref in registry.entries(self.lists):
             by_registry.setdefault(ref.split("/")[0], []).append(ref)
+        start = time.monotonic()
         log.info("cycle starts: %d entries in %d registries", sum(map(len, by_registry.values())), len(by_registry))
         counts: Counter = Counter()
         with ThreadPoolExecutor(max(1, len(by_registry)), thread_name_prefix="registry") as pool:
             for part in pool.map(self.cycle_entries, by_registry.values()):
                 counts.update(part)
+        log.info("cycle done in %ds: %s", time.monotonic() - start, summary(counts))
         return dict(counts)
 
     def cycle_entries(self, refs: list[str]) -> Counter:
-        """The entries of one registry, `workers` at a time; results come back in list order."""
+        """The entries of one registry, `workers` at a time; each is logged when it finishes, not in list order."""
         counts: Counter = Counter()
         with ThreadPoolExecutor(self.workers, thread_name_prefix="entry") as pool:
-            for done, (ref, result) in enumerate(zip(refs, pool.map(self.handle_safely, refs)), 1):
+            futures = {pool.submit(self.handle_safely, ref): ref for ref in refs}
+            for done, future in enumerate(as_completed(futures), 1):
+                ref, result = futures[future], future.result()
                 bucket = result if result in (SIGNED, QUEUED, NOT_IN_ZOT, WOULD_SIGN) else REFUSED
                 counts[bucket] += 1
                 self.beat()
                 if bucket in LOGGED:
-                    log.info("%s: %s", ref, result)
+                    log.log(logging.WARNING if bucket == REFUSED else logging.INFO, "%s: %s", ref, result)
                 if done % PROGRESS_EVERY == 0 or done == len(refs):
-                    log.info("%s: %d of %d entries done %s", ref.split("/")[0], done, len(refs), dict(counts))
+                    log.info("%s: %d of %d entries done (%s)", ref.split("/")[0], done, len(refs), summary(counts))
         return counts
 
     def handle_safely(self, ref: str) -> str:
@@ -143,12 +157,12 @@ class Checker:
 
 
 def main() -> None:
-    logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(threadName)s %(message)s")
+    logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s")
     checker = Checker(dict(os.environ))
     checker.beat()
     interval = int(os.environ.get("INTERVAL", "600"))
     while True:
-        log.info("cycle: %s", checker.cycle())
+        checker.cycle()
         if os.environ.get("ONCE") == "1":
             return
         time.sleep(interval)
