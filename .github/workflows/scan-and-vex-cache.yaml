@@ -256,6 +256,17 @@ jobs:
           required: "true"
           provenance: "false"
 
+      - name: Sign with the cosign key (image key)
+        if: ${{ env.PUBLISH == 'true' }}
+        uses: ./.github/actions/cosign-key-sign
+        with:
+          image: ${{ env.IMAGE }}
+          digest: ${{ steps.build-push.outputs.digest }}
+          private-key: ${{ secrets.IMAGES_COSIGN_PRIVATE_KEY }}
+          password: ${{ secrets.IMAGES_COSIGN_PASSWORD }}
+          required: "true"
+          provenance: "false"
+
       - name: Summarize build
         if: ${{ always() }}
         env:
@@ -320,6 +331,16 @@ jobs:
           digest: ${{ env.DIGEST }}
           private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
           password: ${{ secrets.COSIGN_PASSWORD }}
+          required: "true"
+          provenance: "false"
+
+      - name: Sign the copy (image key)
+        uses: ./.github/actions/cosign-key-sign
+        with:
+          image: ${{ env.ZOT }}/${{ github.repository }}/vex-cache
+          digest: ${{ env.DIGEST }}
+          private-key: ${{ secrets.IMAGES_COSIGN_PRIVATE_KEY }}
+          password: ${{ secrets.IMAGES_COSIGN_PASSWORD }}
           required: "true"
           provenance: "false"
 
