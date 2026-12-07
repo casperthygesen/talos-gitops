@@ -2,10 +2,10 @@ name: Mirror a list
 
 # Called by mirror-images.yaml and mirror-helmcharts.yaml. Lists the entries of a skopeo sync list whose tag is not in the mirror yet. Each
 # gets a job of its own: scan with Trivy (images only; trivyignore, ignore policy and the image's VEX document applied; a PR comment, and the
-# job fails on a CRITICAL vulnerability), then copy to zot and sign. The mirror is the zot of the LAN, under the cache names the nodes pull
+# job fails on a CRITICAL vulnerability), then verify the upstream signature and copy to zot. The mirror is the zot of the LAN, under the cache names the nodes pull
 # from (<zot>/<source reference>), so a pull request that adds an image (a Renovate bump) copies it as soon as its scan is clean, and the
 # image is in zot before the merge. A dry run does the same without writing to the mirror. force takes every entry, also the ones in the
-# mirror, which signs a copy that has no signature.
+# mirror. The jobs hold no signing key: the mirror-signer in registry-system signs the copies that the lists name (docs/registry-mirrors.md).
 on:
   workflow_call:
     inputs:
@@ -18,7 +18,7 @@ on:
         type: string
         required: true
       dry-run:
-        description: Nothing is copied or signed
+        description: Nothing is copied
         type: boolean
         required: true
       force:
@@ -44,11 +44,6 @@ on:
       count:
         description: The number of entries that are not in the mirror
         value: ${{ jobs.pending.outputs.count }}
-    secrets:
-      COSIGN_PRIVATE_KEY:
-        required: false
-      COSIGN_PASSWORD:
-        required: false
 
 permissions:
   contents: read
@@ -151,7 +146,7 @@ jobs:
             echo "- Destination: zot \`${ZOT}/<registry>/<path>:<tag>\`"
             echo "- Entries: **${ENTRIES}**, not in the mirror: **$(jq length <<< "${MISSING}")**"
             if [[ "${MISSING}" != '[]' ]]; then
-              if [[ "${DRY_RUN}" == true ]]; then echo "- Dry run: nothing is written to the mirror"; else echo "- Each is copied and signed in its own job"; fi
+              if [[ "${DRY_RUN}" == true ]]; then echo "- Dry run: nothing is written to the mirror"; else echo "- Each is copied in its own job"; fi
               echo
               echo "| Repository | Tag |"
               echo "| --- | --- |"
@@ -207,7 +202,7 @@ jobs:
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
           cache: ${{ runner.environment != 'self-hosted' }}
 
-      # The digest this run works on: the checks, the copy (by digest, so skopeo fails if the registry serves another one) and the signature are all
+      # The digest this run works on: the checks, the copy (by digest, so skopeo fails if the registry serves another one) are all
       # of it. The scan reads the tag, a few seconds after this step.
       # Helm charts are OCI artifacts: skopeo inspect cannot read their config, so the digest is that of the raw manifest.
       - name: Resolve the upstream digest
@@ -366,7 +361,7 @@ jobs:
         if: ${{ inputs.dry-run }}
         run: |
           skopeo inspect --raw "docker://${REF}" > /dev/null
-          echo "Dry run: would copy and sign \`${REF}\` to \`${ZOT}/${REF}\`" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Dry run: would copy \`${REF}\` to \`${ZOT}/${REF}\`" >> "${GITHUB_STEP_SUMMARY}"
 
       # the digest of the check above, not the tag: --all: with --preserve-digests a manifest list is only copied whole, so its digest stays the one upstream (and in k8s/)
       - name: Copy
@@ -379,36 +374,9 @@ jobs:
           skopeo copy --all --preserve-digests --retry-times 3 --digestfile "${RUNNER_TEMP}/digest" "docker://${REPOSITORY}@${DIGEST}" "docker://${ZOT}/${REF}"
           echo "digest=$(cat "${RUNNER_TEMP}/digest")" >> "${GITHUB_OUTPUT}"
 
-      # Trivy's own cosign vuln predicate of the report of this run: the findings left after the VEX document and the ignore files, and the
-      # suppressed ones. The inputs are the files of this commit, which the provenance attestation names.
-      - name: Build the scan attestation
-        if: ${{ !inputs.dry-run && inputs.scan }}
-        run: trivy convert --format cosign-vuln --output out/vuln-attestation.json out/*.trivy.json
-
-      # one signature on the digest of the image or of the manifest list; the platform images under it are not signed. The signature carries where
-      # the copy came from and whether upstream's own signature verified, the provenance names the source image, and an image also gets its scan.
-      - name: Sign
-        if: ${{ !inputs.dry-run }}
-        uses: ./.github/actions/cosign-key-sign
-        with:
-          image: ${{ env.ZOT }}/${{ matrix.repo }}
-          digest: ${{ steps.copy.outputs.digest }}
-          private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          password: ${{ secrets.COSIGN_PASSWORD }}
-          required: "true"
-          provenance: "true"
-          source: ${{ env.REF }}
-          source-digest: ${{ steps.up.outputs.digest }}
-          annotations: |
-            source=${{ env.REF }}
-            source-digest=${{ steps.up.outputs.digest }}
-            workflow-run=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-            upstream-verified=${{ steps.verify.outputs.status == 'verified' && format('verified:{0}', steps.verify.outputs.rule) || (steps.verify.outputs.status == 'none' && 'no-rule' || steps.verify.outputs.status) }}
-          attestations: ${{ inputs.scan && 'vuln out/vuln-attestation.json' || '' }}
-
       - name: Summary
         if: ${{ !inputs.dry-run }}
         env:
           COPY_DIGEST: ${{ steps.copy.outputs.digest }}
           VERIFIED: ${{ steps.verify.outputs.status }}
-        run: echo "✅ copied and signed \`${REF}\` at \`${COPY_DIGEST}\` (upstream signature ${VERIFIED})" >> "${GITHUB_STEP_SUMMARY}"
+        run: echo "✅ copied \`${REF}\` at \`${COPY_DIGEST}\` (upstream signature ${VERIFIED}); the mirror-signer signs it" >> "${GITHUB_STEP_SUMMARY}"
