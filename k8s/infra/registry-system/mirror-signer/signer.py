@@ -89,6 +89,7 @@ class Signer:
         self.pub = env.get("COSIGN_PUB", "/keys/cosign.pub")
         self.dry = env.get("DRY_RUN") == "1"
         self.signer_id = env.get("SIGNER_ID", "mirror-signer")
+        self.health = Path(env.get("HEALTH_FILE", "/tmp/last-cycle"))
         pub = Path(self.pub)
         self.key_id = hashlib.sha256(pub.read_bytes() if pub.exists() else b"").hexdigest()
         self.lock = threading.Lock()
@@ -156,6 +157,7 @@ class Signer:
                 result = f"error: {error}"
             bucket = result if result in ("signed", "newly signed", "not in zot", "would sign") else "refused"
             counts[bucket] = counts.get(bucket, 0) + 1
+            self.health.write_text(str(int(time.time())))  # the probes read this: an entry finished
             if bucket in ("refused", "newly signed", "would sign"):
                 log.info("%s: %s", ref, result)
         return counts
@@ -177,11 +179,9 @@ class Signer:
 def main() -> None:
     logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(threadName)s %(message)s")
     signer = Signer(dict(os.environ))
-    health = Path(os.environ.get("HEALTH_FILE", "/tmp/last-cycle"))
     interval = int(os.environ.get("INTERVAL", "600"))
     while True:
         log.info("cycle: %s", signer.cycle())
-        health.write_text(str(int(time.time())))
         if os.environ.get("ONCE") == "1":
             return
         time.sleep(interval)

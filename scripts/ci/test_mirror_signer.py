@@ -124,6 +124,13 @@ class SignerTest(unittest.TestCase):
             counts = self.signer.cycle()
         self.assertEqual(counts, {"refused": 1, "signed": 1})
 
+    def test_every_entry_updates_the_health_file(self):
+        health = self.lists / "health"
+        self.signer.health = health
+        with mock.patch.object(self.signer, "handle", return_value="signed"):
+            self.signer.cycle_entries(["ghcr.io/a/b:1.0"])
+        self.assertTrue(health.read_text().isdigit())
+
     def test_digest_entry_skips_the_upstream_lookup(self):
         answers = {"skopeo": (0, ZOT_MANIFEST), "cosign verify": (0, b"")}
         result, _ = self.handle(answers, "ghcr.io/a/b@sha256:abc")
