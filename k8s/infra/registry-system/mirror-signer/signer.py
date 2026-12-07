@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
@@ -135,9 +136,9 @@ class Signer:
         self.verified.add(known)
         return "newly signed"
 
-    def cycle(self) -> dict[str, int]:
+    def cycle_entries(self, refs: list[str]) -> dict[str, int]:
         counts: dict[str, int] = {}
-        for ref in entries(self.lists):
+        for ref in refs:
             try:
                 result = self.handle(ref)
             except Exception as error:  # one broken entry must not stop the others
@@ -146,6 +147,19 @@ class Signer:
             counts[bucket] = counts.get(bucket, 0) + 1
             if bucket in ("refused", "newly signed", "would sign"):
                 print(f"{ref}: {result}", flush=True)
+        return counts
+
+    def cycle(self) -> dict[str, int]:
+        """One thread per registry: the entries of a registry go one after the other, so no registry sees parallel requests."""
+        by_registry: dict[str, list[str]] = {}
+        for ref in entries(self.lists):
+            by_registry.setdefault(ref.split("/")[0], []).append(ref)
+        with ThreadPoolExecutor(max(1, len(by_registry))) as pool:
+            parts = list(pool.map(self.cycle_entries, by_registry.values()))
+        counts: dict[str, int] = {}
+        for part in parts:
+            for bucket, n in part.items():
+                counts[bucket] = counts.get(bucket, 0) + n
         return counts
 
 
