@@ -33,9 +33,9 @@ spec:
       namespace: arc-controller-system
 
     githubConfigUrl: https://github.com/casperthygesen/github-runner-bootc
-    runnerScaleSetName: arc-iso-bootc
+    runnerScaleSetName: arc-github-runner-bootc-iso
     scaleSetLabels:
-      - arc-iso-bootc
+      - arc-github-runner-bootc-iso
 
     maxRunners: 1
     minRunners: 0
@@ -64,7 +64,7 @@ spec:
                 cpu: 500m
                 memory: 2Gi # median job 1.4Gi, p90 4Gi
               limits:
-                memory: 12Gi # observed peak over 14 days on arc-ubuntu: 6Gi. No CPU limit: dnf, buildah and rechunk burst
+                memory: 12Gi # observed peak over 14 days on the homeserver-bootc build set: 6Gi. No CPU limit: dnf, buildah and rechunk burst
 
             securityContext:
               seLinuxOptions:

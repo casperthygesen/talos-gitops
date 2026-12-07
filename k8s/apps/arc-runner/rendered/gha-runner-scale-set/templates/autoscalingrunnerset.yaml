@@ -3,30 +3,29 @@
 apiVersion: actions.github.com/v1alpha1
 kind: AutoscalingRunnerSet
 metadata:
-  name: arc-ubuntu-podman
+  name: arc-homeserver-bootc-build
   namespace: arc-runners-system
   labels:
     app.kubernetes.io/component: "autoscaling-runner-set"
     helm.sh/chart: gha-rs-0.15.1
-    app.kubernetes.io/name: arc-ubuntu-podman
-    app.kubernetes.io/instance: arc-ubuntu-podman
+    app.kubernetes.io/name: arc-homeserver-bootc-build
+    app.kubernetes.io/instance: arc-homeserver-bootc-build
     app.kubernetes.io/version: "0.15.1"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: gha-rs
-    actions.github.com/scale-set-name: arc-ubuntu-podman
+    actions.github.com/scale-set-name: arc-homeserver-bootc-build
     actions.github.com/scale-set-namespace: arc-runners-system
   annotations:
-    actions.github.com/values-hash: 41b114bf0d6ddec84f81f01a585db6253b20264db763ff56eab946f46cb13cd
-    actions.github.com/cleanup-manager-role-binding: arc-ubuntu-podman-gha-rs-manager
-    actions.github.com/cleanup-manager-role-name: arc-ubuntu-podman-gha-rs-manager
-    actions.github.com/cleanup-no-permission-service-account-name: arc-ubuntu-podman-gha-rs-no-permission
+    actions.github.com/values-hash: 70cb3c9e2759f0f2e7a7dfb980f9230a6314a1d090afaf33a2884f76f3e0cfe
+    actions.github.com/cleanup-manager-role-binding: arc-homeserver-bootc-build-gha-rs-manager
+    actions.github.com/cleanup-manager-role-name: arc-homeserver-bootc-build-gha-rs-manager
+    actions.github.com/cleanup-no-permission-service-account-name: arc-homeserver-bootc-build-gha-rs-no-permission
 spec:
   githubConfigUrl: https://github.com/casperthygesen/homeserver-bootc
   githubConfigSecret: github-app-auth
-  runnerScaleSetName: arc-ubuntu-podman
+  runnerScaleSetName: arc-homeserver-bootc-build
   runnerScaleSetLabels:
-    - arc-ubuntu
-    - arc-ubuntu-podman
+    - arc-homeserver-bootc-build
   maxRunners: 4
   minRunners: 0
   listenerTemplate:
@@ -86,12 +85,12 @@ spec:
       topologySpreadConstraints:
         - labelSelector:
             matchLabels:
-              actions.github.com/scale-set-name: arc-ubuntu-podman
+              actions.github.com/scale-set-name: arc-homeserver-bootc-build
           maxSkew: 1
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: ScheduleAnyway
       restartPolicy: Never
-      serviceAccountName: arc-ubuntu-podman-gha-rs-no-permission
+      serviceAccountName: arc-homeserver-bootc-build-gha-rs-no-permission
       initContainers:
         - command:
             - /bin/sh

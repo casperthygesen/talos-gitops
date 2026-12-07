@@ -823,35 +823,35 @@ data:
         rules:
         - hostPathSet
       - controllerNames:
-        - arc-ubuntu
-        - arc-iso-bootc
-        - arc-e2e-talos-gitops
-        - arc-scan-talos-gitops
+        - arc-homeserver-bootc-build
+        - arc-github-runner-bootc-iso
+        - arc-talos-gitops-e2e
+        - arc-talos-gitops-build
         namespace: arc-runners-system
         rules:
         - runAsPrivileged
         - privilegeEscalationAllowed
         - insecureCapabilities
       - controllerNames:
-        - arc-ubuntu
-        - arc-e2e-talos-gitops
-        - arc-scan-talos-gitops
+        - arc-homeserver-bootc-build
+        - arc-talos-gitops-e2e
+        - arc-talos-gitops-build
         namespace: arc-runners-system
         rules:
         - runAsRootAllowed
       - controllerNames:
-        - arc-ubuntu
-        - arc-iso-bootc
+        - arc-homeserver-bootc-build
+        - arc-github-runner-bootc-iso
         namespace: arc-runners-system
         rules:
         - hostPathSet
       - controllerNames:
-        - arc-ubuntu
-        - arc-iso-bootc
-        - arc-files-bootc
-        - arc-e2e-talos-gitops
-        - arc-scan-talos-gitops
-        - arc-light-talos-gitops
+        - arc-homeserver-bootc-build
+        - arc-github-runner-bootc-iso
+        - arc-github-runner-bootc-upload
+        - arc-talos-gitops-e2e
+        - arc-talos-gitops-build
+        - arc-talos-gitops-light
         - arc-mirror-a
         namespace: arc-runners-system
         rules:

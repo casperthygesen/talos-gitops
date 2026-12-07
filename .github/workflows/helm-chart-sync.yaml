@@ -29,7 +29,7 @@ env:
 jobs:
   changes:
     if: github.event.action != 'closed'
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-light-talos-gitops' || 'ubuntu-slim' }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-light' || 'ubuntu-slim' }}
     timeout-minutes: 3
     outputs:
       relevant: ${{ steps.changed.outputs.any_modified == 'true' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
@@ -52,7 +52,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.relevant == 'true'
     environment: dev
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
     permissions:
       contents: read
       packages: write

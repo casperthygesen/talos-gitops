@@ -921,38 +921,38 @@ spec:
         # privilege escalation and default capabilities so workflows can use sudo
         - namespace: arc-runners-system
           controllerNames:
-            - arc-ubuntu
-            - arc-iso-bootc
-            - arc-e2e-talos-gitops
-            - arc-scan-talos-gitops
+            - arc-homeserver-bootc-build
+            - arc-github-runner-bootc-iso
+            - arc-talos-gitops-e2e
+            - arc-talos-gitops-build
           rules:
             - runAsPrivileged
             - privilegeEscalationAllowed
             - insecureCapabilities
-        # dind runs as root; the tmp-perms init container chmods /tmp as root (arc-ubuntu also matches arc-ubuntu-podman)
+        # dind runs as root; the tmp-perms init container chmods /tmp as root
         - namespace: arc-runners-system
           controllerNames:
-            - arc-ubuntu
-            - arc-e2e-talos-gitops
-            - arc-scan-talos-gitops
+            - arc-homeserver-bootc-build
+            - arc-talos-gitops-e2e
+            - arc-talos-gitops-build
           rules:
             - runAsRootAllowed
         # host /dev and /run/udev for loopback partitions in bootc installs
         - namespace: arc-runners-system
           controllerNames:
-            - arc-ubuntu
-            - arc-iso-bootc
+            - arc-homeserver-bootc-build
+            - arc-github-runner-bootc-iso
           rules:
             - hostPathSet
         # the runner image writes to /etc and patches Runner.Worker.dll; the chart has no probe values for runner pods
         - namespace: arc-runners-system
           controllerNames:
-            - arc-ubuntu
-            - arc-iso-bootc
-            - arc-files-bootc
-            - arc-e2e-talos-gitops
-            - arc-scan-talos-gitops
-            - arc-light-talos-gitops
+            - arc-homeserver-bootc-build
+            - arc-github-runner-bootc-iso
+            - arc-github-runner-bootc-upload
+            - arc-talos-gitops-e2e
+            - arc-talos-gitops-build
+            - arc-talos-gitops-light
             - arc-mirror-a
           rules:
             - notReadOnlyRootFilesystem

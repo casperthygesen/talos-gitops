@@ -1,7 +1,7 @@
 ---
 # Jobs of casperthygesen/talos-gitops that need neither Docker nor podman (Trivy scans against the registry, linting, rendering, syncing):
 # the default runner of its workflows. No dind sidecar, no privileges and no image storage, so each runner takes 12 Gi of bulk
-# storage instead of 40 Gi of fast. Builds and container jobs use arc-light-talos-gitops. The workflows run fork PRs on GitHub-hosted runners.
+# storage instead of 40 Gi of fast. Builds and container jobs use arc-talos-gitops-light. The workflows run fork PRs on GitHub-hosted runners.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -32,10 +32,10 @@ spec:
       namespace: arc-controller-system
 
     githubConfigUrl: https://github.com/casperthygesen/talos-gitops
-    runnerScaleSetName: arc-light-talos-gitops
+    runnerScaleSetName: arc-talos-gitops-light
     # ubuntu-slim is shared with the GitHub-hosted runners: jobs with this label run on either
     scaleSetLabels:
-      - arc-light-talos-gitops
+      - arc-talos-gitops-light
       - ubuntu-slim
 
     maxRunners: 8
@@ -55,7 +55,7 @@ spec:
             whenUnsatisfiable: ScheduleAnyway
             labelSelector:
               matchLabels:
-                actions.github.com/scale-set-name: arc-light-talos-gitops
+                actions.github.com/scale-set-name: arc-talos-gitops-light
         containers:
           - name: runner
             # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
