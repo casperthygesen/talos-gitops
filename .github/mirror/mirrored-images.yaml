@@ -60,7 +60,7 @@ ghcr.io:
       - "19.0-202612070809-minimal-trixie"
     controlplaneio-fluxcd/flux-operator:
       # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/flux-operator
-      - "v0.64.0"
+      - "v0.64.1"
     external-secrets/external-secrets:
       # renovate: datasource=docker depName=ghcr.io/external-secrets/external-secrets
       - "v2.15.0"
