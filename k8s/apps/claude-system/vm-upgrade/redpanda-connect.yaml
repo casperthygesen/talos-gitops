@@ -61,7 +61,10 @@ pipeline:
         let token = if $vm == "" { "" } else { $tokens.get($vm).or("") }
         meta vm = $vm
         meta action = $m.action.or("")
-        meta authed = $token != "" && metadata("X-Upgrade-Token").or("") == $token
+        let sent = metadata("X-Upgrade-Token").or("")
+        meta authed = $token != "" && $sent == $token
+        meta auth_reason = if $vm == "" { "unknown vm" } else if $token == "" { "no token configured" } else if $sent == "" { "no token sent" } else if $sent != $token { "wrong token" } else { "" }
+        meta sent_length = $sent.length()
     - switch:
         - check: '@listener == "ui"'
           processors:
@@ -279,6 +282,14 @@ processor_resources:
 
       - check: '@authed != true'
         processors:
+          # the reason and the length of what was sent, never the token itself
+          - log:
+              level: WARN
+              message: poll rejected
+              fields_mapping: |
+                root.path = @http_server_request_path.slice(0, 80).catch("")
+                root.reason = @auth_reason
+                root.sent_length = @sent_length
           - mapping: |
               meta status = "401"
               root = {"error": "unauthorized"}
