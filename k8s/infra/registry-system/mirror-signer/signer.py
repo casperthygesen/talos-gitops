@@ -23,6 +23,8 @@ import tasks
 
 log = logging.getLogger("signer")
 
+LEVEL = {"refused": logging.WARNING, "error": logging.ERROR}  # anything else wrote to zot: info
+
 
 class Refused(Exception):
     """The task asks for something the signer does not sign."""
@@ -65,7 +67,7 @@ class Signer:
             began = time.monotonic()
             entry, status, fields = self.process(path, listed)
             where = {key: fields.pop(key) for key in ("reg", "image", "file") if key in fields}
-            log.info(registry.logfmt(event="image", **where, status=status, **fields, secs=f"{time.monotonic() - began:.1f}"))
+            log.log(LEVEL.get(status, logging.INFO), registry.logfmt(event="image", **where, status=status, **fields, secs=f"{time.monotonic() - began:.1f}"))
             results.append((entry, status))
             counts[status] += 1
             path.unlink(missing_ok=True)

@@ -132,12 +132,21 @@ class CheckerTest(unittest.TestCase):
 
     def test_one_line_per_image_and_one_per_registry(self):
         refs = ["ghcr.io/a/b:1.0", "ghcr.io/a/c:2.0"]
-        with mock.patch.object(self.checker, "handle", return_value=("signed", {"digest": "sha256:x"})), self.assertLogs("checker", "INFO") as logs:
+        with mock.patch.object(self.checker, "handle", return_value=("signed", {"digest": "sha256:x"})), self.assertLogs("checker", "DEBUG") as logs:
             self.checker.cycle_entries(refs)
         lines = [record.getMessage() for record in logs.records]
         self.assertEqual(sorted(line.rsplit(" secs=", 1)[0] for line in lines[:2]),
                          [f"event=image reg=ghcr.io image={image} status=signed digest=sha256:x" for image in ("a/b:1.0", "a/c:2.0")])
         self.assertRegex(lines[2], r"^event=registry reg=ghcr.io entries=2 secs=\d+ signed=2$")
+
+    def test_levels_say_what_needs_attention(self):
+        results = iter([("signed", {}), ("queued", {}), ("not_in_zot", {}), ("refused", {})])
+        refs = [f"ghcr.io/a/b:{n}" for n in range(4)]
+        with mock.patch.object(self.checker, "workers", 1), mock.patch.object(self.checker, "handle", side_effect=lambda ref: next(results)), \
+                self.assertLogs("checker", "DEBUG") as logs:
+            self.checker.cycle_entries(refs)
+        self.assertEqual([(r.levelname, r.getMessage().split(" status=")[1].split()[0]) for r in logs.records[:4]],
+                         [("DEBUG", "signed"), ("INFO", "queued"), ("WARNING", "not_in_zot"), ("WARNING", "refused")])
 
     def test_a_value_with_spaces_or_newlines_stays_in_its_field(self):
         self.assertEqual(registry.logfmt(a="x", b="two words", c="line\nforged=1", d=""), 'a=x b="two words" c="line\\nforged=1" d=""')

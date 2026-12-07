@@ -10,7 +10,10 @@ from pathlib import Path
 import yaml
 
 def setup_logging() -> None:
-    logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(message)s")
+    """Every level is logged, debug included: the level=... field says what needs attention, nothing is filtered."""
+    for level in (logging.DEBUG, logging.INFO, logging.WARNING, logging.ERROR):
+        logging.addLevelName(level, logging.getLevelName(level).lower())
+    logging.basicConfig(stream=sys.stdout, level=logging.DEBUG, format="level=%(levelname)s %(message)s")
 
 
 def logfmt(**fields: object) -> str:

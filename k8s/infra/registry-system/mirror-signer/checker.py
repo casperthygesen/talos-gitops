@@ -29,6 +29,9 @@ SIGNED, QUEUED, WAITING, NOT_IN_ZOT, WOULD_SIGN, REFUSED, ERROR = "signed", "que
 
 Result = tuple[str, dict[str, str]]  # (status, the fields of its log line)
 
+# debug: nothing to do; info: asks for a change; warning: needs a look
+LEVEL = {SIGNED: logging.DEBUG, NOT_IN_ZOT: logging.WARNING, REFUSED: logging.WARNING, ERROR: logging.ERROR}
+
 
 def upstream_verified(repo: str, digest: str, rules: Path) -> tuple[bool, str]:
     """(allowed, annotation value) from upstream_verify.py, which fails an enforced rule that does not verify."""
@@ -130,9 +133,10 @@ class Checker:
                 (ref, submitted), (status, fields) = futures[future], future.result()
                 counts[status] += 1
                 self.beat()
-                log.info(registry.logfmt(event="image", **registry.split_registry(ref), status=status, **fields,
+                log.log(LEVEL.get(status, logging.INFO), registry.logfmt(event="image", **registry.split_registry(ref), status=status, **fields,
                                          secs=f"{time.monotonic() - submitted:.1f}"))
-        log.info(registry.logfmt(event="registry", reg=refs[0].split("/")[0], entries=len(refs), secs=round(time.monotonic() - start), **counts))
+        log.log(logging.DEBUG if set(counts) <= {SIGNED} else logging.INFO,
+                registry.logfmt(event="registry", reg=refs[0].split("/")[0], entries=len(refs), secs=round(time.monotonic() - start), **counts))
         return counts
 
     def handle_safely(self, ref: str) -> Result:
@@ -157,7 +161,7 @@ def main() -> None:
         checker.cycle()
         if os.environ.get("ONCE") == "1":
             return
-        log.info(registry.logfmt(event="sleep", secs=interval))
+        log.debug(registry.logfmt(event="sleep", secs=interval))
         time.sleep(interval)
 
 
