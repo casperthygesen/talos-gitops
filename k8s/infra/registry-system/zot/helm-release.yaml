@@ -105,6 +105,12 @@ spec:
       - name: zot-certs
         secret:
           secretName: zot-tls-cert
+      - name: client-ca
+        secret:
+          secretName: zot-client-ca
+          items:
+            - key: tls.crt
+              path: ca.crt
       - name: cosign-key
         configMap:
           name: zot-cosign-key
@@ -113,6 +119,9 @@ spec:
         mountPath: /tmp
       - name: zot-certs
         mountPath: /etc/zot/certs
+        readOnly: true
+      - name: client-ca
+        mountPath: /etc/zot/client-ca
         readOnly: true
       # zot reads every file in <rootDirectory>/_cosign as a public key. A single-file mount keeps the ConfigMap's ..data symlinks out of that directory.
       - name: cosign-key

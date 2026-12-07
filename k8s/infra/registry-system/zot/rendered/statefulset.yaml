@@ -91,6 +91,9 @@ spec:
         - mountPath: /etc/zot/certs
           name: zot-certs
           readOnly: true
+        - mountPath: /etc/zot/client-ca
+          name: client-ca
+          readOnly: true
         - mountPath: /var/lib/registry/_cosign/cosign.pub
           name: cosign-key
           readOnly: true
@@ -129,6 +132,12 @@ spec:
       - name: zot-certs
         secret:
           secretName: zot-tls-cert
+      - name: client-ca
+        secret:
+          items:
+          - key: tls.crt
+            path: ca.crt
+          secretName: zot-client-ca
       - configMap:
           name: zot-cosign-key
         name: cosign-key
