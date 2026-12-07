@@ -37,6 +37,9 @@ versions, so a bump produces a new tagged image and release on merge. The releas
 commits that touched the image since the previous release of the same image, and a release is never marked as the
 repository's latest one. Deployments pin the tag plus digest, never `latest`.
 
+`.github/workflows/cleanup-images.yaml` deletes old versions of these packages weekly: it keeps the images of the last 30 days,
+the 5 newest older ones, `latest` and the tags `.github/mirror/mirrored-images.yaml` lists.
+
 ## Patched third-party images
 
 `images/patched/copa.yaml` lists upstream images that [Copacetic](https://project-copacetic.github.io/copacetic/) patches
