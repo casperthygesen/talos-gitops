@@ -5,7 +5,7 @@ Jobs of this repository run on the ARC scale sets in `arc-runners-system` or on 
 - `ubuntu-latest` is carried by `arc-talos-gitops-build`. Those runners have dind and privileges, so every job with this label can build, and none lands on a runner that cannot.
 - `ubuntu-slim` is carried by `arc-talos-gitops-light`, for jobs that need neither Docker nor podman.
 
-The repository variable `HOSTED_RUNNERS` selects the pool for every job that uses it (all except `image-policy-test` and `flux-verify`, which run on plain `ubuntu-latest`):
+The repository variable `HOSTED_RUNNERS` selects the pool for every job that uses it (all except `flux-verify`, which runs on plain `ubuntu-latest`):
 
 | `HOSTED_RUNNERS` | `ubuntu-latest` jobs | `ubuntu-slim` jobs | `e2e-test` (no shared label) |
 |---|---|---|---|
