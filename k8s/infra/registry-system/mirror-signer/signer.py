@@ -34,8 +34,11 @@ def entries(lists_dir: Path) -> list[str]:
 
 
 def run(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
-    """Output as bytes: a manifest is hashed as served."""
-    return subprocess.run(cmd, capture_output=True, env={**os.environ, **(env or {})}, timeout=300)
+    """Output as bytes: a manifest is hashed as served. A command that hangs ends as exit code 124, not as an exception."""
+    try:
+        return subprocess.run(cmd, capture_output=True, env={**os.environ, **(env or {})}, timeout=300)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(cmd, 124, b"", b"timed out")
 
 
 def last_line(result: subprocess.CompletedProcess) -> str:
@@ -84,6 +87,9 @@ class Signer:
     def signed(self, ref: str) -> bool:
         return run(["cosign", "verify", "--key", self.pub, ref]).returncode == 0
 
+    def attested(self, ref: str) -> bool:
+        return run(["cosign", "verify-attestation", "--key", self.pub, "--type", "slsaprovenance1", ref]).returncode == 0
+
     def handle(self, ref: str) -> str:
         """One entry: skipped, signed, or why it was not."""
         repo = ref.split("@")[0] if "@" in ref else ref.rsplit(":", 1)[0]
@@ -96,7 +102,8 @@ class Signer:
         if upstream != mirrored:
             return f"zot holds {mirrored}, upstream is {upstream}"
         target = f"{self.zot}/{repo}@{mirrored}"
-        if self.signed(target):
+        has_signature, has_provenance = self.signed(target), self.attested(target)
+        if has_signature and has_provenance:
             return "signed"
         allowed, status = upstream_verified(repo, upstream, self.lists / "mirror-verify.yaml")
         if not allowed:
@@ -104,22 +111,27 @@ class Signer:
         if self.dry:
             return "would sign"
         env = {"COSIGN_PASSWORD": os.environ.get("COSIGN_PASSWORD", "")}
-        sign = run(["cosign", "sign", "--yes", "--key", self.key, "-a", f"source={ref}", "-a", f"source-digest={upstream}",
-                    "-a", f"upstream-verified={status}", target], env)
-        if sign.returncode != 0:
-            return f"cosign sign failed: {last_line(sign)}"
-        with tempfile.NamedTemporaryFile("w", suffix=".json") as predicate:
-            json.dump(provenance(ref, upstream, self.signer_id, self.lists_hash), predicate)
-            predicate.flush()
-            attest = run(["cosign", "attest", "--yes", "--key", self.key, "--type", "slsaprovenance1", "--predicate", predicate.name, target], env)
-        if attest.returncode != 0:
-            return f"cosign attest failed: {last_line(attest)}"
+        if not has_signature:
+            sign = run(["cosign", "sign", "--yes", "--key", self.key, "-a", f"source={ref}", "-a", f"source-digest={upstream}",
+                        "-a", f"upstream-verified={status}", target], env)
+            if sign.returncode != 0:
+                return f"cosign sign failed: {last_line(sign)}"
+        if not has_provenance:
+            with tempfile.NamedTemporaryFile("w", suffix=".json") as predicate:
+                json.dump(provenance(ref, upstream, self.signer_id, self.lists_hash), predicate)
+                predicate.flush()
+                attest = run(["cosign", "attest", "--yes", "--key", self.key, "--type", "slsaprovenance1", "--predicate", predicate.name, target], env)
+            if attest.returncode != 0:
+                return f"cosign attest failed: {last_line(attest)}"
         return "newly signed"
 
     def cycle(self) -> dict[str, int]:
         counts: dict[str, int] = {}
         for ref in entries(self.lists):
-            result = self.handle(ref)
+            try:
+                result = self.handle(ref)
+            except Exception as error:  # one broken entry must not stop the others
+                result = f"error: {error}"
             bucket = result if result in ("signed", "newly signed", "not in zot", "would sign") else "refused"
             counts[bucket] = counts.get(bucket, 0) + 1
             if bucket in ("refused", "newly signed", "would sign"):

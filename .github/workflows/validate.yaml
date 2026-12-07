@@ -113,10 +113,6 @@ jobs:
         run: actionlint -color -ignore 'SC2086' -ignore 'SC2129' -ignore 'constant expression "false"'
       - name: Mirror signer tests
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/ci -p 'test_mirror_signer.py'
-      - name: Mirror signer ConfigMap is current
-        run: |
-          python3 scripts/ci/gen-mirror-signer-configmap.py
-          git diff --exit-code -- k8s/infra/registry-system/mirror-signer || { echo "::error::Run 'make mirror-signer-configmap' and commit the result"; exit 1; }
       - name: Secrets are SOPS-encrypted
         run: ./scripts/ci/check-secrets-encrypted.sh k8s
 
@@ -151,6 +147,11 @@ jobs:
           install_args: "yq github:fluxcd/flux-schema kustomize"
       - name: Build Flux Kustomization paths
         run: ./scripts/ci/build-flux-paths.sh k8s/clusters/homelab
+      - name: Build the mirror signer with its generated ConfigMaps
+        run: |
+          cp -r k8s/infra/registry-system/mirror-signer "${RUNNER_TEMP}/mirror-signer"
+          python3 scripts/ci/gen-mirror-signer-configmap.py "${RUNNER_TEMP}/mirror-signer"
+          kustomize build "${RUNNER_TEMP}/mirror-signer" > /dev/null
       - name: Build the kind overlays of the cluster
         # the patches of k8s/clusters/kind(-ci) only fail when Flux applies them; a build catches a selector that matches nothing
         run: |

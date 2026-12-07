@@ -7,6 +7,9 @@ on:
     branches: [main]
     paths:
       - k8s/**
+      - .github/mirror/**
+      - scripts/ci/gen-mirror-signer-configmap.py
+      - scripts/ci/upstream_verify.py
       - .github/workflows/publish-manifests.yaml
   workflow_dispatch:
 
@@ -53,6 +56,8 @@ jobs:
           # the Kustomizations refer to k8s/..., relative to the root of the artifact
           mkdir -p deploy
           cp -r k8s deploy/k8s
+          # the lists and the code of the mirror signer are ConfigMaps of the artifact, not files of the repository
+          python3 scripts/ci/gen-mirror-signer-configmap.py deploy/k8s/infra/registry-system/mirror-signer
           digest_url="$(flux push artifact "${OCI_REPO}:$(git rev-parse --short HEAD)" \
             --path="./deploy" \
             --source="$(git config --get remote.origin.url)" \
