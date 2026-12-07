@@ -13,5 +13,6 @@ configMapGenerator:
       - vm-upgrade-poll/poll
       - vm-upgrade-poll/vm-upgrade-poll.service
       - vm-upgrade-poll/vm-upgrade-poll.timer
+      - vm-upgrade-poll/run-vmupgrade.mount
 generatorOptions:
   disableNameSuffixHash: true

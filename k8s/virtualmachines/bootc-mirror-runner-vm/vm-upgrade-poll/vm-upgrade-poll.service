@@ -1,8 +1,8 @@
 [Unit]
 Description=Report to the Update VMs page and ask whether to update
 ConditionPathExists=/run/vmupgrade/token
-After=network-online.target
-Wants=network-online.target
+After=network-online.target run-vmupgrade.mount
+Wants=network-online.target run-vmupgrade.mount
 
 [Service]
 Type=oneshot

@@ -297,16 +297,17 @@ sequenceDiagram
 
 `<vm>` is `claude-vm`, `homeserver` or `bootc-mirror-runner` (the list is `vm_names` in `redpanda-connect.yaml`); anything else is a 404. A further VM needs its name there, two more lines in
 the `/api/v1/status` handler, its pod selector in `CiliumNetworkPolicy/claude-vm-upgrade` (ingress and egress), a label in `index.html`, a token (a `Password`
-generator and `PushSecret` in `k8s/infra/secret-store/`, an entry in `vm-upgrade/externalsecret.yaml` plus a way into the guest (below), an env var in `deployment.yaml`), and the `dnsConfig` in the VM's `virtualmachine.yaml`.
+generator and `PushSecret` in `k8s/infra/secret-store/`, an entry in `vm-upgrade/externalsecret.yaml` plus an `ExternalSecret` in the VM's namespace (`k8s/virtualmachines/<vm>/externalsecret.yaml`), an env var in `deployment.yaml`),
+and in the VM's `virtualmachine.yaml` the virtiofs `upgrade-token` share and the `dnsConfig`.
 
 The flag lives 10 minutes and is cleared by the first claim, so one click is at most one upgrade; a pod restart drops an unclaimed click.
 The poll listener has no way to queue an upgrade, and the page listener has no `claim`.
 
 ### Access and DNS
 
-Each VM has its own token (`claude-vm-upgrade-token`, `homeserver-vm-upgrade-token`, `bootc-mirror-runner-vm-upgrade-token`), generated in `secret-store-system`,
-and the poll scripts send the file `/run/vmupgrade/token` as `X-Upgrade-Token`. Each VM's cloud-init Secret (an ExternalSecret in its namespace) carries the token
-and a `bootcmd` writes the file, root-only, on every boot, so a rotated token needs a restart of the VM.
+Each VM has its own token (`claude-vm-upgrade-token`, `homeserver-vm-upgrade-token`), generated in `secret-store-system`. An ExternalSecret in the VM's namespace
+(`vm-upgrade-token`) copies it, and `virtualmachine.yaml` shares that Secret into the guest over virtiofs (feature gate `EnableVirtioFsConfigVolumes`, tag
+`upgrade-token`). The guest mounts it (`mount -t virtiofs upgrade-token <dir>`, an `/etc/fstab` line) and the poll scripts send the `token` file as `X-Upgrade-Token`.
 The listener answers 401 unless the header equals the token of the VM in the path (and 401 for every VM when its token is unset), so a VM can only claim and report
 for itself, and a LAN host, a node's host-network process or a pod that is not a VM has no token. The `/healthz` path is open. Cilium does not inject the header:
 an L7 rule on a LoadBalancer address backed by a pod sends the pod's replies around Envoy, and the VM resets them.

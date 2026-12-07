@@ -24,8 +24,8 @@ spec:
     matchLabels:
       kubevirt.io/vm: homeserver-vm
   egress:
-    # vm-upgrade.portableinfo.cloud (claude-vm-upgrade-lb), translated to the pod. The poll authenticates itself with the token
-    # cloud-init writes.
+    # vm-upgrade.portableinfo.cloud (claude-vm-upgrade-lb), translated to the pod. The poll authenticates itself with the token from
+    # the virtiofs share.
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: claude-system

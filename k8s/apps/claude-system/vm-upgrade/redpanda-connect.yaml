@@ -1,6 +1,6 @@
 ---
 # The poll listener (:8081) requires the X-Upgrade-Token of the VM named in the path. Each VM sends the token it reads from the
-# file its cloud-init writes from its own Secret (k8s/virtualmachines/*/externalsecret.yaml), so a VM can only act as itself.
+# virtiofs share of its own Secret (k8s/virtualmachines/*/virtualmachine.yaml), so a VM can only act as itself.
 # State is in memory; a click lives 10m and the first claim clears it.
 http:
   enabled: true
