@@ -84,6 +84,9 @@ spec:
     extraVolumeMounts:
       - name: data
         mountPath: /data
+        # the CSI driver binds the mount again when the JuiceFS mount pod restarts; without it /data stays "Socket not connected"
+        # https://juicefs.com/docs/csi/guide/configurations#automatic-mount-point-recovery
+        mountPropagation: HostToContainer
       - name: db-tls
         mountPath: /db-tls
         readOnly: true
