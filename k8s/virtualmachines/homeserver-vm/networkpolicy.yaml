@@ -34,6 +34,15 @@ spec:
         - ports:
             - port: "8081"
               protocol: TCP
+    # SSH to claude-vm (192.168.1.246, translated to the pod)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-vm-system
+            kubevirt.io/vm: claude-vm
+      toPorts:
+        - ports:
+            - port: "22"
+              protocol: TCP
     # Everything else
     - toCIDRSet:
         - cidr: 0.0.0.0/0
