@@ -6,7 +6,7 @@ the upstream signature as mirror-verify.yaml says, and signs the digest in zot w
 already there. It never reads image content, only registry manifests and signatures. Repeats every INTERVAL seconds; ONCE=1 runs one
 pass. The signature carries the annotations source, source-digest and upstream-verified, and a SLSA provenance names the source image.
 
-Environment: ZOT (host:port), LISTS_DIR, COSIGN_KEY, COSIGN_PUB, COSIGN_PASSWORD, ZOT_CLIENT_CERT, ZOT_CLIENT_KEY, INTERVAL, ONCE, DRY_RUN, HEALTH_FILE, SIGNER_ID.
+Environment: ZOT (host:port), LISTS_DIR, COSIGN_KEY, COSIGN_PUB, COSIGN_PASSWORD, ZOT_CLIENT_CERT, ZOT_CLIENT_KEY, WORKERS, INTERVAL, ONCE, DRY_RUN, HEALTH_FILE, SIGNER_ID.
 """
 import hashlib
 import json
@@ -92,6 +92,7 @@ class Signer:
         # the client certificate zot maps to the identity that may write signatures; unset, cosign writes anonymously
         cert, key = env.get("ZOT_CLIENT_CERT"), env.get("ZOT_CLIENT_KEY")
         self.registry_auth = ["--registry-client-cert", cert, "--registry-client-key", key] if cert and key else []
+        self.workers = int(env.get("WORKERS", "3"))  # entries of one registry checked at the same time
         self.dry = env.get("DRY_RUN") == "1"
         self.signer_id = env.get("SIGNER_ID", "mirror-signer")
         self.health = Path(env.get("HEALTH_FILE", "/tmp/last-cycle"))
@@ -157,24 +158,28 @@ class Signer:
         self.mark_verified(known)
         return "newly signed"
 
+    def handle_safely(self, ref: str) -> str:
+        try:
+            return self.handle(ref)
+        except Exception as error:  # one broken entry must not stop the others
+            return f"error: {error}"
+
     def cycle_entries(self, refs: list[str]) -> dict[str, int]:
+        """The entries of one registry, `workers` at a time; results come back in list order."""
         counts: dict[str, int] = {}
-        for done, ref in enumerate(refs, 1):
-            try:
-                result = self.handle(ref)
-            except Exception as error:  # one broken entry must not stop the others
-                result = f"error: {error}"
-            bucket = result if result in ("signed", "newly signed", "not in zot", "would sign") else "refused"
-            counts[bucket] = counts.get(bucket, 0) + 1
-            self.beat()
-            if bucket in ("refused", "newly signed", "would sign"):
-                log.info("%s: %s", ref, result)
-            if done % PROGRESS_EVERY == 0 or done == len(refs):
-                log.info("%s: %d of %d entries done %s", ref.split("/")[0], done, len(refs), counts)
+        with ThreadPoolExecutor(self.workers, thread_name_prefix="entry") as pool:
+            for done, (ref, result) in enumerate(zip(refs, pool.map(self.handle_safely, refs)), 1):
+                bucket = result if result in ("signed", "newly signed", "not in zot", "would sign") else "refused"
+                counts[bucket] = counts.get(bucket, 0) + 1
+                self.beat()
+                if bucket in ("refused", "newly signed", "would sign"):
+                    log.info("%s: %s", ref, result)
+                if done % PROGRESS_EVERY == 0 or done == len(refs):
+                    log.info("%s: %d of %d entries done %s", ref.split("/")[0], done, len(refs), counts)
         return counts
 
     def cycle(self) -> dict[str, int]:
-        """One thread per registry: the entries of a registry go one after the other, so no registry sees parallel requests."""
+        """One thread per registry, and each registry gets at most `workers` requests at a time."""
         by_registry: dict[str, list[str]] = {}
         for ref in entries(self.lists):
             by_registry.setdefault(ref.split("/")[0], []).append(ref)

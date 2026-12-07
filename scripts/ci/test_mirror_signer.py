@@ -103,11 +103,13 @@ class SignerTest(unittest.TestCase):
         self.assertEqual(result, "signed")
         self.assertEqual([c[0] for c in calls], ["skopeo"])
 
-    def test_cycle_overlaps_registries_and_serialises_each_one(self):
-        (self.lists / "mirrored-images.yaml").write_text(IMAGES + 'quay.io:\n  images:\n    c/d:\n      - "2.0"\n      - "3.0"\n')
-        answers = {"ghcr.io/a/b:1.0": "signed", "ghcr.io/a/b@sha256:abc": "newly signed", "quay.io/c/d:2.0": "not in zot", "quay.io/c/d:3.0": "zot holds x"}
-        first = {"ghcr.io/a/b:1.0", "quay.io/c/d:2.0"}
-        both_waiting = threading.Barrier(2, timeout=5)  # only passes if the two registries run at the same time
+    def test_cycle_overlaps_registries_and_limits_each_one_to_the_workers(self):
+        (self.lists / "mirrored-images.yaml").write_text(IMAGES + 'quay.io:\n  images:\n    c/d:\n      - "2.0"\n      - "3.0"\n      - "4.0"\n')
+        self.signer.workers = 2
+        answers = {"ghcr.io/a/b:1.0": "signed", "ghcr.io/a/b@sha256:abc": "newly signed",
+                   "quay.io/c/d:2.0": "not in zot", "quay.io/c/d:3.0": "zot holds x", "quay.io/c/d:4.0": "signed"}
+        first = {"ghcr.io/a/b:1.0", "ghcr.io/a/b@sha256:abc", "quay.io/c/d:2.0", "quay.io/c/d:3.0"}
+        all_waiting = threading.Barrier(4, timeout=5)  # only passes if two entries of each registry run at the same time
         lock = threading.Lock()
         active, most = {}, {}
 
@@ -118,7 +120,7 @@ class SignerTest(unittest.TestCase):
                 most[registry] = max(most.get(registry, 0), active[registry])
             try:
                 if ref in first:
-                    both_waiting.wait()
+                    all_waiting.wait()
                 time.sleep(0.01)
                 return answers[ref]
             finally:
@@ -127,8 +129,8 @@ class SignerTest(unittest.TestCase):
 
         with mock.patch.object(self.signer, "handle", side_effect=handle):
             counts = self.signer.cycle()
-        self.assertEqual(counts, {"signed": 1, "newly signed": 1, "not in zot": 1, "refused": 1})
-        self.assertEqual(most, {"ghcr.io": 1, "quay.io": 1})
+        self.assertEqual(counts, {"signed": 2, "newly signed": 1, "not in zot": 1, "refused": 1})
+        self.assertEqual(most, {"ghcr.io": 2, "quay.io": 2})
 
     def test_a_raising_entry_is_refused_and_the_cycle_goes_on(self):
         with mock.patch.object(self.signer, "handle", side_effect=[RuntimeError("boom"), "signed"]):

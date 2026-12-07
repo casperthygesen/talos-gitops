@@ -97,11 +97,12 @@ spec:
             periodSeconds: 300
             timeoutSeconds: 5
           resources:
+            # peak of the full pass after a restart: 4 requests at once used 114Mi and 0.37 cpu; 12 at once (3 per registry) need about three times that
             requests:
-              cpu: 50m
-              memory: 128Mi
+              cpu: 100m
+              memory: 256Mi
             limits:
-              memory: 512Mi
+              memory: 768Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
