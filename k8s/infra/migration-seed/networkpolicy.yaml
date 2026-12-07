@@ -1,5 +1,7 @@
-# Temporary, for the disk clones only (Cilium enforces default deny everywhere): each side may talk to the other and to the CDI
-# controller. The old namespaces' own default-deny policies stay; these only add allows. Removed with the rest of the seed.
+# Temporary, for the disk clones only (Cilium enforces default deny everywhere). CDI clones across namespaces through an upload pod
+# and a temporary PVC in the SOURCE namespace, then moves the volume to the target, so each namespace must allow traffic inside itself,
+# to its peer and to the CDI controller. The old namespaces' own default-deny policies stay; these only add allows.
+# Removed with the rest of the seed.
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -8,9 +10,11 @@ metadata:
   namespace: claude-vm
 spec:
   endpointSelector: {}
-  # the clone transfer: the source pod sends to the upload service in the target namespace, and the CDI controller reads progress
+  # the clone transfer: the source pod sends to the upload pod in the same namespace, and the CDI controller reads progress
   ingress:
     - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-vm
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: claude-vm-system
         - matchLabels:
@@ -25,6 +29,8 @@ spec:
             - port: "53"
               protocol: ANY
     - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-vm
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: claude-vm-system
         - matchLabels:
@@ -39,9 +45,11 @@ metadata:
   namespace: claude-vm-system
 spec:
   endpointSelector: {}
-  # the clone transfer: the source pod sends to the upload service in the target namespace, and the CDI controller reads progress
+  # the clone transfer: the source pod sends to the upload pod in the same namespace, and the CDI controller reads progress
   ingress:
     - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-vm-system
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: claude-vm
         - matchLabels:
@@ -56,6 +64,8 @@ spec:
             - port: "53"
               protocol: ANY
     - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-vm-system
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: claude-vm
         - matchLabels:
@@ -70,9 +80,11 @@ metadata:
   namespace: homeserver-vm
 spec:
   endpointSelector: {}
-  # the clone transfer: the source pod sends to the upload service in the target namespace, and the CDI controller reads progress
+  # the clone transfer: the source pod sends to the upload pod in the same namespace, and the CDI controller reads progress
   ingress:
     - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: homeserver-vm
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: homeserver-vm-system
         - matchLabels:
@@ -87,6 +99,8 @@ spec:
             - port: "53"
               protocol: ANY
     - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: homeserver-vm
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: homeserver-vm-system
         - matchLabels:
@@ -101,9 +115,11 @@ metadata:
   namespace: homeserver-vm-system
 spec:
   endpointSelector: {}
-  # the clone transfer: the source pod sends to the upload service in the target namespace, and the CDI controller reads progress
+  # the clone transfer: the source pod sends to the upload pod in the same namespace, and the CDI controller reads progress
   ingress:
     - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: homeserver-vm-system
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: homeserver-vm
         - matchLabels:
@@ -118,6 +134,8 @@ spec:
             - port: "53"
               protocol: ANY
     - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: homeserver-vm-system
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: homeserver-vm
         - matchLabels:
