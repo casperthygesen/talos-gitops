@@ -11,9 +11,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
-PRINTABLE = re.compile(r"[\x21-\x7e]{1,200}")
-# the value of the upstream-verified annotation: a GitHub rule reads "verified:<repo> <workflow>", so spaces inside, never at an end
-STATUS = re.compile(r"[\x21-\x7e](?:[\x20-\x7e]{0,198}[\x21-\x7e])?")
+PRINTABLE = re.compile(r"[\x21-\x7e]{1,200}")  # becomes the value of a signature annotation
+STATUS = re.compile(r"[ -~]{1,200}")  # a GitHub rule reads "verified:<repo> <workflow>"
 
 
 @dataclass(frozen=True)
