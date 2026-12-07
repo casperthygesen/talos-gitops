@@ -29,7 +29,7 @@ ghcr.io:
       - "v4.5.0"
     casperthygesen/talos-gitops/claude-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/claude-runner versioning=semver
-      - "2.1.336-20261206.266"
+      - "2.1.336-20261207.280"
     casperthygesen/talos-gitops/fileserver:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/fileserver versioning=semver
       - "0.0.0-20261207.239"
