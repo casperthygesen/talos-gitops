@@ -18,6 +18,12 @@
     "accessControl": {
       "repositories": {
         "**": {
+          "policies": [
+            {
+              "users": ["signer"],
+              "actions": ["read", "create", "update"]
+            }
+          ],
           "anonymousPolicy": ["read", "create", "update", "delete"]
         }
       },
