@@ -4,7 +4,7 @@ kind: Kustomization
 namespace: registry-system
 # configmap.yaml (mirror-signer-code) is generated into the published artifact: scripts/ci/gen-mirror-signer-configmap.py; mirror-lists is in ../mirror-lists
 resources:
-  - deployment.yaml
+  - cronjob.yaml
   - secret.enc.yaml
 configMapGenerator:
   # the public half of the key in the Secret mirror-signer-key (cosign.pub here is the public key of images.key); not secret

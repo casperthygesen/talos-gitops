@@ -423,6 +423,12 @@
       "description": "Garage v2.5.0 is a one-way upgrade (the data cannot be downgraded) and release notes change bucket permissions: the chart and the image are reviewed, not merged unseen.",
       "matchPackageNames": ["ghcr.io/datahub-local/garage/garage", "dxflrs/garage"],
       "automerge": false
+    },
+    {
+      "description": "The mirror-signer Job runs on a mirror copy, and nodes pull only signed copies. Its own image moves in a pull request of its own, apart from the mirror-list bump of the same image: that bump starts a Job on the old, signed image, which signs the new digest. The check of mirror-signer-image.yaml holds this pull request until the signature is there.",
+      "matchFileNames": ["k8s/infra/registry-system/mirror-signer/cronjob.yaml"],
+      "additionalBranchPrefix": "mirror-signer-",
+      "commitMessageSuffix": "(mirror-signer)"
     }
   ],
   "customManagers": [
