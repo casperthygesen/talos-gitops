@@ -15,7 +15,7 @@ spec:
       image: ghcr.io/cloudnative-pg/postgresql:17.12-202612070809-minimal-trixie@sha256:46ba69bb6b160e48bb5faaffa172d3025200e65737cf5c9196750206eaa4be1b
     - major: 18
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql versioning=regex:^(?<major>18)\.(?<minor>\d+)-(?<patch>\d+)-(?<compatibility>minimal-trixie)$
-      image: ghcr.io/cloudnative-pg/postgresql:18.7-202611300810-minimal-trixie@sha256:84dec7a9ef8f378ce785742f66dd5659ebcae8674c062298e74d8d3672dfebab
+      image: ghcr.io/cloudnative-pg/postgresql:18.7-202612070809-minimal-trixie@sha256:549fb90bb0f5ec531b2e26fb3181f94f616e57d3e9661437522f0532860672c9
     - major: 19
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql versioning=regex:^(?<major>19)\.(?<minor>\d+)-(?<patch>\d+)-(?<compatibility>minimal-trixie)$
-      image: ghcr.io/cloudnative-pg/postgresql:19.0-202611300810-minimal-trixie@sha256:e2c68e4775e1972c499bfc4facb44dc9aa4c27da08cac638f47076d81d05be76
+      image: ghcr.io/cloudnative-pg/postgresql:19.0-202612070809-minimal-trixie@sha256:e0e62f175db53e4aa6b019b83c3999bb3db6ff04feb9325b7e311b59873c0c23

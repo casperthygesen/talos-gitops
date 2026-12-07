@@ -80,7 +80,7 @@ spec:
     - toEntities:
         - world
 ---
-# SSH from the LAN only
+# SSH from the LAN and from homeserver-vm (whose traffic to the LoadBalancer address arrives from its pod)
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -93,6 +93,14 @@ spec:
   ingress:
     - fromCIDRSet:
         - cidr: 192.168.1.0/24
+      toPorts:
+        - ports:
+            - port: "22"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: homeserver-vm-system
+            kubevirt.io/vm: homeserver-vm
       toPorts:
         - ports:
             - port: "22"
