@@ -95,36 +95,35 @@ processor_resources:
             skip_cert_verify: true
       - mapping: |
           let res = this.data.ImageList.Results.filter(r -> !r.Tag.or("").re_match("^sha256-[0-9a-f]{64}\\.[a-z0-9]+$") && !r.RepoName.re_match("^(buildcache|pr)/|trivy-db|trivy-java-db|vex-cache") && r.RepoName.split("/").index(0).contains("."))
-          root.images = $res.map_each(r -> {"image": r.RepoName + ":" + r.Tag.or(""), "untrusted": if r.SignatureInfo.or([]).any(s -> s.IsTrusted == true) { 0 } else { 1 }})
-          root.registries = $res.map_each(r -> r.RepoName.split("/").index(0)).unique().map_each(g -> {
+          let images = $res.map_each(r -> {"image": r.RepoName + ":" + r.Tag.or(""), "untrusted": if r.SignatureInfo.or([]).any(s -> s.IsTrusted == true) { 0 } else { 1 }})
+          let registries = $res.map_each(r -> r.RepoName.split("/").index(0)).unique().map_each(g -> {
             "registry": g,
             "checked": $res.filter(r -> r.RepoName.split("/").index(0) == g).length()
           })
+          root = $images.concat($registries)
       - metric:
           type: gauge
           name: zot_signature_check_timestamp_seconds
           value: '${! timestamp_unix() }'
-      # No result_map: the branch only sets the per-image gauges and leaves the message as it is.
-      - branch:
-          request_map: 'root = this.images'
-          processors:
-            - unarchive:
-                format: json_array
-            - metric:
-                type: gauge
-                name: zot_image_untrusted
-                labels:
-                  image: '${! json("image") }'
-                value: '${! json("untrusted") }'
-      - mapping: 'root = this.registries'
+      # One message per gauge, split here and not in a branch: a branch must return as many messages as it was given.
       - unarchive:
           format: json_array
-      - metric:
-          type: gauge
-          name: zot_checked_images
-          labels:
-            registry: '${! json("registry") }'
-          value: '${! json("checked") }'
+      - switch:
+          - check: this.exists("image")
+            processors:
+              - metric:
+                  type: gauge
+                  name: zot_image_untrusted
+                  labels:
+                    image: '${! json("image") }'
+                  value: '${! json("untrusted") }'
+          - processors:
+              - metric:
+                  type: gauge
+                  name: zot_checked_images
+                  labels:
+                    registry: '${! json("registry") }'
+                  value: '${! json("checked") }'
 
   - label: login
     branch:
