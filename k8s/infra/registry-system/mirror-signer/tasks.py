@@ -11,7 +11,9 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
-PRINTABLE = re.compile(r"[\x21-\x7e]{1,200}")  # becomes the value of a signature annotation
+PRINTABLE = re.compile(r"[\x21-\x7e]{1,200}")
+# the value of the upstream-verified annotation: a GitHub rule reads "verified:<repo> <workflow>", so spaces inside, never at an end
+STATUS = re.compile(r"[\x21-\x7e](?:[\x20-\x7e]{0,198}[\x21-\x7e])?")
 
 
 @dataclass(frozen=True)
@@ -23,7 +25,7 @@ class Task:
     missing_provenance: bool
 
     def __post_init__(self) -> None:
-        if not (PRINTABLE.fullmatch(self.ref) and DIGEST.fullmatch(self.digest) and PRINTABLE.fullmatch(self.upstream_status)):
+        if not (PRINTABLE.fullmatch(self.ref) and DIGEST.fullmatch(self.digest) and STATUS.fullmatch(self.upstream_status)):
             raise ValueError("a field is not what the checker writes")
         if not (isinstance(self.missing_signature, bool) and isinstance(self.missing_provenance, bool)):
             raise ValueError("a flag is not a boolean")
