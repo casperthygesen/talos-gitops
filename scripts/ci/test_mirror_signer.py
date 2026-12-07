@@ -131,6 +131,14 @@ class SignerTest(unittest.TestCase):
             self.signer.cycle_entries(["ghcr.io/a/b:1.0"])
         self.assertTrue(health.read_text().isdigit())
 
+    def test_progress_is_logged_per_registry(self):
+        refs = [f"ghcr.io/a/b:{n}" for n in range(signer.PROGRESS_EVERY + 1)]
+        with mock.patch.object(self.signer, "handle", return_value="signed"), self.assertLogs("signer", "INFO") as logs:
+            self.signer.cycle_entries(refs)
+        self.assertEqual(len(logs.output), 2)
+        self.assertIn(f"ghcr.io: {signer.PROGRESS_EVERY} of {len(refs)} entries done", logs.output[0])
+        self.assertIn(f"ghcr.io: {len(refs)} of {len(refs)} entries done", logs.output[1])
+
     def test_digest_entry_skips_the_upstream_lookup(self):
         answers = {"skopeo": (0, ZOT_MANIFEST), "cosign verify": (0, b"")}
         result, _ = self.handle(answers, "ghcr.io/a/b@sha256:abc")
