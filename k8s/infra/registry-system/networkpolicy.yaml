@@ -310,6 +310,7 @@ spec:
         - matchName: quay.io
         - matchPattern: "**.quay.io"
         - matchName: registry.k8s.io
+        - matchName: cdn.registry.k8s.io
         - matchPattern: "**.pkg.dev"
         - matchName: gcr.io
         - matchPattern: "**.sigstore.dev"
