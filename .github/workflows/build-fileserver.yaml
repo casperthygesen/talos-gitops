@@ -5,22 +5,10 @@ on:
   push:
     branches:
       - main
-    paths:
-      - images/fileserver/**
-      - .github/workflows/build-fileserver.yaml
-      - .github/workflows/build-release-image.yaml
-      - .github/actions/trivy-scan/**
-      - .github/actions/setup-buildx/**
   pull_request:
     types: [opened, synchronize, reopened, closed]
     branches:
       - main
-    paths:
-      - images/fileserver/**
-      - .github/workflows/build-fileserver.yaml
-      - .github/workflows/build-release-image.yaml
-      - .github/actions/trivy-scan/**
-      - .github/actions/setup-buildx/**
   workflow_dispatch:
     inputs:
       hosted_runners:
