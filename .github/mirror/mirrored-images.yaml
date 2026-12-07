@@ -38,7 +38,7 @@ ghcr.io:
       - "2.338.2-20261207.214"
     casperthygesen/talos-gitops/mosquitto-exporter:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter versioning=semver
-      - "0.0.0-20261207.121"
+      - "0.0.0-20261207.124"
     casperthygesen/talos-gitops/patched/polaris:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/patched/polaris versioning=docker
       - "10.1.8-patched"
