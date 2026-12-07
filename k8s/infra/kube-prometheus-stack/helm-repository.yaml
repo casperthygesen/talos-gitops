@@ -9,8 +9,8 @@ spec:
   interval: 12h
   url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/prometheus-community/charts/kube-prometheus-stack
   ref:
-    tag: 94.4.0
-    digest: sha256:e7ca07e11caf1ff7db5196ca3b2472e87554eb3439721160716b34e66dc3a9d9
+    tag: 94.5.0
+    digest: sha256:611ba5d72fc0f2b83c1e2401c857d4da6262c5740612cb86712c12dd63fa2948
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: extract
