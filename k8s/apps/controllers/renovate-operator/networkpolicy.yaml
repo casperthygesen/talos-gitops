@@ -133,6 +133,14 @@ spec:
         - ports:
             - port: "3900"
               protocol: TCP
+    # Package lookup cache
+    - toEndpoints:
+        - matchLabels:
+            app: renovate-job-cache
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
 ---
 # Cluster clients follow redirects to individual pods. Keep the cluster bus peer-only.
 apiVersion: cilium.io/v2
@@ -174,4 +182,23 @@ spec:
             - port: "6379"
               protocol: TCP
             - port: "16379"
+              protocol: TCP
+---
+# Only the job pods reach their package cache, and it reaches nothing
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: renovate-job-cache
+  namespace: renovate-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: renovate-job-cache
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            renovate-job: "true"
+      toPorts:
+        - ports:
+            - port: "6379"
               protocol: TCP
