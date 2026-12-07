@@ -7,7 +7,29 @@
     "writeTimeout": "15m",
     "tls": {
       "cert": "/etc/zot/certs/tls.crt",
-      "key": "/etc/zot/certs/tls.key"
+      "key": "/etc/zot/certs/tls.key",
+      "cacert": "/etc/zot/client-ca/ca.crt"
+    },
+    "auth": {
+      "mtls": {
+        "identityAttributes": ["CommonName"]
+      }
+    },
+    "accessControl": {
+      "repositories": {
+        "**": {
+          "policies": [
+            {
+              "users": ["signer", "mirror"],
+              "actions": ["read", "create", "update"]
+            }
+          ],
+          "anonymousPolicy": ["read", "create", "update", "delete"]
+        }
+      },
+      "metrics": {
+        "anonymousPolicy": ["read"]
+      }
     }
   },
   "log": {

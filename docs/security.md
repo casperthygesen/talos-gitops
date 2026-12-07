@@ -104,7 +104,6 @@ Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`.
 
 | Policy | Engine | On outage | Checks |
 |---|---|---|---|
-| `casperthygesen-images` | Kyverno | Blocks | The `talos-gitops` images (`ghcr.io/casperthygesen/talos-gitops/**`) carry a SLSA provenance, signed with `cosign/images.pub`, of a `build-*.yaml` run on main. Signatures are checked by Talos at pull. No namespace exempt |
 | `deny-world-egress` | Kyverno | Allows | Cilium policies may not allow `world` or `all`. Not applied in the VM namespaces. CIDR rules and Kubernetes NetworkPolicies not checked |
 | `inject-trust-bundle` | Kyverno (mutating) | Allows | Mounts the trust-manager CA bundle into new pods, see below |
 | `require-trust-bundle-reload` | Kyverno | Warns | A workload whose pod template has `public` or `java` must name its bundle for Reloader, see below |
@@ -183,7 +182,7 @@ admitted unchanged.
 - Pull path: containerd, Spegel, zot, upstream (`docs/registry-mirrors.md`). Container images pin digests, so the mirror cannot change what runs. Pulled by tag instead: the VM disks (`*-containerdisk:latest`, imported by CDI) and the Trivy `vex-cache:latest` volume.
 - Every mirror copy is signed by the mirror-signer in the cluster, which holds the images key: the mirror workflows hold no signing key. The signer signs a digest only if zot holds the digest that upstream serves for the listed tag and, where `.github/mirror/mirror-verify.yaml` has a rule, the upstream signature verified; the signature records the source, and the copy carries provenance (`docs/registry-mirrors.md`).
 - zot verifies the signature of every mirror copy against `cosign/images.pub` and Prometheus alerts on copies that fail (`k8s/infra/registry-system/zot/README.md`, "Signatures"). That is a report: nothing blocks a pull of an unsigned copy.
-- Images built here are signed and attested with the images key and scanned with Trivy (`.github/workflows/`).
+- Images built here carry no signature. They are in the mirror lists, so the mirror-signer signs their zot copies, and they are scanned with Trivy (`.github/workflows/`).
 - Third-party images listed in `images/patched/copa.yaml` are patched with Copacetic and published under `ghcr.io/casperthygesen/talos-gitops/patched/`, signed like our own images (`docs/releasing.md`).
 
 ### Node-level image verification

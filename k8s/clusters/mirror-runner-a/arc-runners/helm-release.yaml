@@ -73,8 +73,8 @@ spec:
                 mountPath: /home/runner/_work
               - name: tmp
                 mountPath: /tmp
-              # skopeo and podman read the CA of a registry from certs.d
-              - name: zot-ca
+              # skopeo and podman read the CA and the client certificate of a registry from certs.d
+              - name: zot-certs-d
                 mountPath: /etc/containers/certs.d/192.168.1.240:5000
                 readOnly: true
               - name: zot-ca
@@ -95,6 +95,20 @@ spec:
           - name: zot-ca
             configMap:
               name: zot-ca
+          # the Secret zot-client (zot-client.enc.yaml) is optional so that the runners start before it is provisioned; they then write to zot anonymously
+          - name: zot-certs-d
+            projected:
+              sources:
+                - configMap:
+                    name: zot-ca
+                - secret:
+                    name: zot-client
+                    optional: true
+                    items:
+                      - key: tls.crt
+                        path: client.cert
+                      - key: tls.key
+                        path: client.key
     listenerTemplate:
       spec:
         securityContext:

@@ -1,0 +1,22 @@
+---
+# The client certificate of the mirror-runner-a runners (identity "mirror"). They run in another cluster, so the Secret is exported by hand into
+# k8s/clusters/mirror-runner-a/arc-runners/zot-client.enc.yaml (that README, "zot client certificate").
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: zot-client-mirror-runner-a
+  namespace: registry-system
+spec:
+  secretName: zot-client-mirror-runner-a
+  commonName: mirror
+  duration: 26280h
+  renewBefore: 8760h
+  usages:
+    - client auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: zot-client
+    kind: ClusterIssuer

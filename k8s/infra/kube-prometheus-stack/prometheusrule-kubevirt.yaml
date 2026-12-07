@@ -1,0 +1,31 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kubevirt-vm-alerts
+  namespace: kube-prometheus-stack-system
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: kubevirt-vm
+      rules:
+        - alert: VirtualMachineNotRunning
+          expr: kubevirt_vm_info{status_group!="running"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: The VM {{ $labels.namespace }}/{{ $labels.name }} is {{ $labels.status }}
+            description: kubectl -n {{ $labels.namespace }} describe vm {{ $labels.name }} and its virt-launcher pod show why.
+        # The guest copies the Secret disk at its first boot only (k8s/virtualmachines/bootc-mirror-runner-vm/README.md).
+        - alert: MirrorRunnerVMCertificateStale
+          expr: |
+            (certmanager_certificate_expiration_timestamp_seconds{namespace="arc-runners-system", name="zot-client-mirror"} - 8760 * 3600)
+              > scalar(kubevirt_vm_running_status_last_transition_timestamp_seconds{namespace="arc-runners-system", name="bootc-mirror-runner-vm"})
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: The mirror runner VM started before its current zot client certificate was issued
+            description: The guest still holds the older certificate, which zot rejects once it expires. Re-provision the VM (README of bootc-mirror-runner-vm).

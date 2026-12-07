@@ -1,0 +1,20 @@
+---
+# One CA signs the client certificates of the zot writers; zot maps the certificate CN to its identity (zot.json auth.mtls). It lives in the
+# cert-manager namespace so that the ClusterIssuer zot-client can issue into any namespace.
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: zot-client-ca
+  namespace: cert-manager-system
+spec:
+  isCA: true
+  duration: 87600h # outlives the client certificates it signs (3 years for mirror-runner-a); the key stays the same on renewal
+  commonName: zot-client-ca
+  secretName: zot-client-ca
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: portableinfo-pmx01-root-ca-bootstrap
+    kind: ClusterIssuer

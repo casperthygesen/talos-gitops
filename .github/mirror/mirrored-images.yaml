@@ -29,10 +29,10 @@ ghcr.io:
       - "v4.5.0"
     casperthygesen/talos-gitops/claude-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/claude-runner versioning=semver
-      - "2.1.336-20261207.280"
+      - "2.1.337-20261207.376"
     casperthygesen/talos-gitops/fileserver:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/fileserver versioning=semver
-      - "0.0.0-20261207.239"
+      - "0.0.0-20261207.351"
     casperthygesen/talos-gitops/github-actions-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
       - "2.338.2-20261207.214"
@@ -45,6 +45,9 @@ ghcr.io:
     casperthygesen/talos-gitops/tools:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
       - "2.0.0-20261207.171"
+    # floating tag: scan-and-vex-cache.yaml copies it to zot itself (the lists pin no digest), and the signer signs the copy
+    casperthygesen/talos-gitops/vex-cache:
+      - "latest"
     cloudnative-pg/cloudnative-pg:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/cloudnative-pg
       - "1.30.2"
@@ -57,7 +60,7 @@ ghcr.io:
       - "19.0-202612070809-minimal-trixie"
     controlplaneio-fluxcd/flux-operator:
       # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/flux-operator
-      - "v0.64.0"
+      - "v0.64.1"
     external-secrets/external-secrets:
       # renovate: datasource=docker depName=ghcr.io/external-secrets/external-secrets
       - "v2.15.0"

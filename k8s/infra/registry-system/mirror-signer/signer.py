@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
-"""Signs the mirror copies in zot that the lists in LISTS_DIR name.
+"""Signs the mirror copies in zot that the mirror lists name.
 
-For every entry of the mirror lists (skopeo sync yaml) it resolves the upstream digest, checks that zot holds the same digest, verifies
-the upstream signature as mirror-verify.yaml says, and signs the digest in zot with the cosign key, unless a signature of that key is
-already there. It never reads image content, only registry manifests and signatures. Repeats every INTERVAL seconds; ONCE=1 runs one
-pass. The signature carries the annotations source, source-digest and upstream-verified, and a SLSA provenance names the source image.
+For every entry, one after the other: zot must hold the digest upstream serves; if the copy lacks the signature or the provenance of
+our key, the upstream signature is checked as mirror-verify.yaml says (upstream_verify.py), and the copy is signed and attested.
+It reads manifests and signatures, never image content. Repeats every INTERVAL seconds; ONCE=1 runs one pass, DRY_RUN=1 signs nothing.
 
-Environment: ZOT (host:port), LISTS_DIR, COSIGN_KEY, COSIGN_PUB, COSIGN_PASSWORD, INTERVAL, ONCE, DRY_RUN, HEALTH_FILE, SIGNER_ID.
+Every line is "<UTC timestamp> [<LEVEL>] [signer] event=... key=value ...", and every level is printed:
+  DEBUG  the copy is already signed
+  INFO   something was signed, or a pass started or ended
+  WARN   the copy is not in zot, or it was refused (digest differs, upstream signature not verified)
+  ERROR  a command failed
+The level is colored with ANSI codes, which k9s and kubectl in a terminal show; NO_COLOR=1 prints it plain.
+
+Environment: ZOT (host:port), LISTS_DIR, COSIGN_KEY, COSIGN_PUB, COSIGN_PASSWORD, ZOT_CLIENT_CERT, ZOT_CLIENT_KEY, SIGNER_ID, INTERVAL,
+ONCE, DRY_RUN, HEALTH_FILE, NO_COLOR.
 """
 import hashlib
 import json
@@ -15,9 +22,8 @@ import os
 import subprocess
 import sys
 import tempfile
-import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -25,23 +31,22 @@ import yaml
 log = logging.getLogger("signer")
 
 LIST_FILES = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml"]
+LEVEL = {"signed": logging.DEBUG, "not_in_zot": logging.WARNING, "refused": logging.WARNING, "error": logging.ERROR}  # anything else: info
 
 
-def entries(lists_dir: Path) -> list[str]:
+def entries(lists: Path) -> list[str]:
     """registry/repository:tag (registry/repository@digest for a digest entry) of every list entry, without duplicates."""
     refs: dict[str, None] = {}
     for name in LIST_FILES:
-        for registry, data in (yaml.safe_load((lists_dir / name).read_text()) or {}).items():
+        for registry, data in (yaml.safe_load((lists / name).read_text()) or {}).items():
             for repo, tags in (data.get("images") or {}).items():
                 for tag in tags:
                     refs[f"{registry}/{repo}{'@' if str(tag).startswith('sha256:') else ':'}{tag}"] = None
     return list(refs)
 
-PROGRESS_EVERY = 10  # entries between two progress lines of a registry
-
 
 def run(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
-    """Output as bytes: a manifest is hashed as served. A command that hangs ends as exit code 124, not as an exception."""
+    """Output as bytes: a manifest is hashed as served. A command that hangs ends as exit code 124."""
     try:
         return subprocess.run(cmd, capture_output=True, env={**os.environ, **(env or {})}, timeout=300)
     except subprocess.TimeoutExpired:
@@ -50,7 +55,7 @@ def run(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.Complet
 
 def last_line(result: subprocess.CompletedProcess) -> str:
     lines = (result.stderr or result.stdout).decode(errors="replace").strip().splitlines()
-    return lines[-1] if lines else ""
+    return lines[-1] if lines else f"exit code {result.returncode}, no output"
 
 
 def digest_of(ref: str) -> str | None:
@@ -83,117 +88,111 @@ def provenance(source: str, source_digest: str, signer: str, lists_hash: str) ->
     }
 
 
+def logfmt(**fields: object) -> str:
+    """key=value pairs; a value with a space, a quote, an = or a control character is quoted, so it stays in its field and its line."""
+    def value(v: object) -> str:
+        text = str(v)
+        return json.dumps(text) if not text or any(c in ' "=' or not c.isprintable() for c in text) else text
+    return " ".join(f"{key}={value(v)}" for key, v in fields.items() if v is not None)
+
+
 class Signer:
     def __init__(self, env: dict[str, str]) -> None:
         self.zot = env["ZOT"]
         self.lists = Path(env.get("LISTS_DIR", "/lists"))
         self.key = env.get("COSIGN_KEY", "/keys/cosign.key")
         self.pub = env.get("COSIGN_PUB", "/keys/cosign.pub")
-        self.dry = env.get("DRY_RUN") == "1"
+        self.cosign_env = {"COSIGN_PASSWORD": env.get("COSIGN_PASSWORD", "")}
+        # the client certificate zot maps to the identity that may write signatures; unset, cosign writes anonymously
+        cert, key = env.get("ZOT_CLIENT_CERT"), env.get("ZOT_CLIENT_KEY")
+        self.registry_auth = ["--registry-client-cert", cert, "--registry-client-key", key] if cert and key else []
         self.signer_id = env.get("SIGNER_ID", "mirror-signer")
-        self.health = Path(env.get("HEALTH_FILE", "/tmp/last-cycle"))
-        pub = Path(self.pub)
-        self.key_id = hashlib.sha256(pub.read_bytes() if pub.exists() else b"").hexdigest()
-        self.lock = threading.Lock()
-        self.verified: set[tuple[str, str]] = set()  # digests our own cosign verify accepted; a restart empties it
-        self.lists_hash = hashlib.sha256(b"".join((self.lists / n).read_bytes() for n in LIST_FILES)).hexdigest()
+        self.dry = env.get("DRY_RUN") == "1"
+        self.health = Path(env.get("HEALTH_FILE", "/tmp/last-entry"))
+        self.signed: set[str] = set()  # repo@digest in zot seen with both signature and provenance (both live per repository); a restart empties it
 
-    def signed(self, ref: str) -> bool:
-        return run(["cosign", "verify", "--key", self.pub, ref]).returncode == 0
-
-    def attested(self, ref: str) -> bool:
-        return run(["cosign", "verify-attestation", "--key", self.pub, "--type", "slsaprovenance1", ref]).returncode == 0
-
-    def beat(self) -> None:
-        """The probes read this file: written when the process is up and after every entry."""
-        self.health.write_text(str(int(time.time())))
-
-    def mark_verified(self, known: tuple[str, str]) -> None:
-        with self.lock:
-            self.verified.add(known)
-
-    def handle(self, ref: str) -> str:
-        """One entry: skipped, signed, or why it was not."""
+    def check(self, ref: str) -> tuple[str, dict[str, str]]:
+        """(status, the fields of its log line) of one entry; signs what is missing."""
         repo = ref.split("@")[0] if "@" in ref else ref.rsplit(":", 1)[0]
         mirrored = digest_of(f"{self.zot}/{ref}")
         if mirrored is None:
-            return "not in zot"
-        known = (mirrored, self.key_id)
-        with self.lock:
-            is_verified = known in self.verified
-        if is_verified:
-            return "signed"
-        upstream = ref.split("@")[1] if "@" in ref else digest_of(ref)
-        if upstream is None:
-            return "upstream digest not found"
-        if upstream != mirrored:
-            return f"zot holds {mirrored}, upstream is {upstream}"
+            return "not_in_zot", {}
         target = f"{self.zot}/{repo}@{mirrored}"
-        has_signature, has_provenance = self.signed(target), self.attested(target)
-        if has_signature and has_provenance:
-            self.mark_verified(known)
-            return "signed"
+        if target in self.signed:
+            return "signed", {"digest": mirrored, "cached": "true"}
+
+        upstream = ref.split("@")[1] if "@" in ref else digest_of(ref)
+        if upstream != mirrored:
+            return "refused", {"digest": mirrored, "upstream_digest": upstream or "not found", "reason": "zot and upstream digests differ"}
+
+        missing = [name for name, cmd in (("signature", ["cosign", "verify", "--key", self.pub, target]),
+                                          ("provenance", ["cosign", "verify-attestation", "--key", self.pub, "--type", "slsaprovenance1", target]))
+                   if run(cmd).returncode != 0]
+        if not missing:
+            self.signed.add(target)
+            return "signed", {"digest": mirrored}
+
         allowed, status = upstream_verified(repo, upstream, self.lists / "mirror-verify.yaml")
+        fields = {"digest": mirrored, "missing": ",".join(missing), "upstream": status}
         if not allowed:
-            return f"upstream signature check failed ({status})"
+            return "refused", {**fields, "reason": "upstream signature not verified"}
         if self.dry:
-            return "would sign"
-        env = {"COSIGN_PASSWORD": os.environ.get("COSIGN_PASSWORD", "")}
-        if not has_signature:
-            sign = run(["cosign", "sign", "--yes", "--key", self.key, "-a", f"source={ref}", "-a", f"source-digest={upstream}",
-                        "-a", f"upstream-verified={status}", target], env)
-            if sign.returncode != 0:
-                return f"cosign sign failed: {last_line(sign)}"
-        if not has_provenance:
+            return "would_sign", fields
+        if "signature" in missing:
+            annotations = {"source": ref, "source-digest": mirrored, "upstream-verified": status}
+            flags = [flag for key, value in annotations.items() for flag in ("-a", f"{key}={value}")]
+            result = run(["cosign", "sign", "--yes", "--key", self.key, *self.registry_auth, *flags, target], self.cosign_env)
+            if result.returncode != 0:
+                return "error", {**fields, "reason": f"cosign sign: {last_line(result)}"}
+        if "provenance" in missing:
             with tempfile.NamedTemporaryFile("w", suffix=".json") as predicate:
-                json.dump(provenance(ref, upstream, self.signer_id, self.lists_hash), predicate)
+                json.dump(provenance(ref, mirrored, self.signer_id, self.lists_hash()), predicate)
                 predicate.flush()
-                attest = run(["cosign", "attest", "--yes", "--key", self.key, "--type", "slsaprovenance1", "--predicate", predicate.name, target], env)
-            if attest.returncode != 0:
-                return f"cosign attest failed: {last_line(attest)}"
-        self.mark_verified(known)
-        return "newly signed"
+                result = run(["cosign", "attest", "--yes", "--key", self.key, *self.registry_auth, "--type", "slsaprovenance1",
+                              "--predicate", predicate.name, target], self.cosign_env)
+            if result.returncode != 0:
+                return "error", {**fields, "reason": f"cosign attest: {last_line(result)}"}
+        return "wrote", fields
 
-    def cycle_entries(self, refs: list[str]) -> dict[str, int]:
-        counts: dict[str, int] = {}
-        for done, ref in enumerate(refs, 1):
+    def lists_hash(self) -> str:
+        return hashlib.sha256(b"".join((self.lists / name).read_bytes() for name in LIST_FILES)).hexdigest()
+
+    def cycle(self) -> Counter:
+        refs, counts, start = entries(self.lists), Counter(), time.monotonic()
+        log.info(logfmt(event="cycle_start", entries=len(refs)))
+        for ref in refs:
+            began = time.monotonic()
             try:
-                result = self.handle(ref)
+                status, fields = self.check(ref)
             except Exception as error:  # one broken entry must not stop the others
-                result = f"error: {error}"
-            bucket = result if result in ("signed", "newly signed", "not in zot", "would sign") else "refused"
-            counts[bucket] = counts.get(bucket, 0) + 1
-            self.beat()
-            if bucket in ("refused", "newly signed", "would sign"):
-                log.info("%s: %s", ref, result)
-            if done % PROGRESS_EVERY == 0 or done == len(refs):
-                log.info("%s: %d of %d entries done %s", ref.split("/")[0], done, len(refs), counts)
-        return counts
-
-    def cycle(self) -> dict[str, int]:
-        """One thread per registry: the entries of a registry go one after the other, so no registry sees parallel requests."""
-        by_registry: dict[str, list[str]] = {}
-        for ref in entries(self.lists):
-            by_registry.setdefault(ref.split("/")[0], []).append(ref)
-        log.info("cycle starts: %d entries in %d registries", sum(map(len, by_registry.values())), len(by_registry))
-        with ThreadPoolExecutor(max(1, len(by_registry)), thread_name_prefix="registry") as pool:
-            parts = list(pool.map(self.cycle_entries, by_registry.values()))
-        counts: dict[str, int] = {}
-        for part in parts:
-            for bucket, n in part.items():
-                counts[bucket] = counts.get(bucket, 0) + n
+                status, fields = "error", {"reason": str(error)}
+            counts[status] += 1
+            reg, _, image = ref.partition("/")
+            log.log(LEVEL.get(status, logging.INFO), logfmt(event="image", reg=reg, image=image, status=status, **fields,
+                                                            secs=f"{time.monotonic() - began:.1f}"))
+            self.health.write_text(str(int(time.time())))
+        log.info(logfmt(event="cycle_done", secs=round(time.monotonic() - start), **counts))
         return counts
 
 
 def main() -> None:
-    logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(threadName)s %(message)s")
+    plain = bool(os.environ.get("NO_COLOR"))
+    for level, (name, color) in {logging.DEBUG: ("DEBUG", 90), logging.INFO: ("INFO", 32), logging.WARNING: ("WARN", 33), logging.ERROR: ("ERROR", 31)}.items():
+        logging.addLevelName(level, f"[{name}]" if plain else f"\x1b[{color}m[{name}]\x1b[0m")  # gray, green, yellow, red
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s [%(name)s] %(message)s", "%Y-%m-%dT%H:%M:%SZ"))
+    handler.formatter.converter = time.gmtime
+    logging.basicConfig(level=logging.DEBUG, handlers=[handler])  # nothing is filtered
     signer = Signer(dict(os.environ))
-    signer.beat()
+    signer.health.write_text(str(int(time.time())))
     interval = int(os.environ.get("INTERVAL", "600"))
+    log.info(logfmt(event="start", zot=signer.zot, key=signer.key, auth="client-cert" if signer.registry_auth else "anonymous",
+                    interval=interval, dry_run=str(signer.dry).lower(), lists_sha256=signer.lists_hash()[:12]))
     while True:
-        log.info("cycle: %s", signer.cycle())
+        signer.cycle()
         if os.environ.get("ONCE") == "1":
             return
+        log.debug(logfmt(event="sleep", secs=interval))
         time.sleep(interval)
 
 

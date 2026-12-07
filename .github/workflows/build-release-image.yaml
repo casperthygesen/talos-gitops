@@ -341,23 +341,6 @@ jobs:
           path: govulncheck/govulncheck.json
           retention-days: 1
 
-      - name: Install cosign
-        if: ${{ env.PUBLISH == 'true' }}
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          install_args: "aqua:sigstore/cosign"
-          cache: ${{ runner.environment != 'self-hosted' }}
-
-      - name: Sign and attest with the images key
-        if: ${{ env.PUBLISH == 'true' }}
-        uses: ./.github/actions/cosign-key-sign
-        with:
-          image: ${{ env.IMAGE }}
-          digest: ${{ steps.build-push.outputs.digest }}
-          private-key: ${{ secrets.IMAGES_COSIGN_PRIVATE_KEY }}
-          password: ${{ secrets.IMAGES_COSIGN_PASSWORD }}
-          required: "true"
-
       - name: Summarize build
         if: ${{ always() }}
         env:

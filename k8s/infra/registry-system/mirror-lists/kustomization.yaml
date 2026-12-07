@@ -1,0 +1,6 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: registry-system
+# configmap.yaml (mirror-lists) is generated into the published artifact: scripts/ci/gen-mirror-signer-configmap.py
+resources:
