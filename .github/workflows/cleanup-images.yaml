@@ -1,8 +1,8 @@
 name: Clean up the image packages
 
 # Deletes old versions of the images built from images/ (docs/releasing.md): keeps every image younger than 30 days, the 5 newest
-# older ones, latest, and the tags .github/mirror/mirrored-images.yaml lists (the ones the manifests pin). A kept image keeps its
-# platform images, signatures and attestations; those of a deleted image go with it.
+# older ones, latest, and every tag the manifests under k8s/ deploy. A kept image keeps its platform images, signatures and
+# attestations; those of a deleted image go with it.
 # A manual run only lists what it would delete unless "delete" is ticked; the weekly run deletes.
 # GITHUB_TOKEN deletes only where the package grants this repository the Admin role (Package settings, Manage Actions access).
 on:
@@ -35,15 +35,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: List the tags to keep
+      - name: List the deployed tags
         id: tags
-        env:
-          PACKAGES: claude-runner|github-actions-runner|tools|fileserver|mosquitto-exporter
         run: |
-          tags="$(yq -r '.. | select(tag == "!!map") | to_entries[]
-            | select(.key | test("^casperthygesen/talos-gitops/(" + strenv(PACKAGES) + ")$")) | .value[]' \
-            .github/mirror/mirrored-images.yaml | sort -u | paste -sd,)"
-          [[ -n "${tags}" ]] || { echo "::error::no tags found in mirrored-images.yaml, refusing to delete anything"; exit 1; }
+          tags="$(grep -rhoE 'ghcr\.io/casperthygesen/talos-gitops/(claude-runner|github-actions-runner|tools|fileserver|mosquitto-exporter):[0-9][^@[:space:]"]*' k8s \
+            | sed 's/.*://' | sort -u | paste -sd,)"
+          [[ -n "${tags}" ]] || { echo "::error::no deployed tags found under k8s/, refusing to delete anything"; exit 1; }
           echo "tags=latest,${tags}" >> "${GITHUB_OUTPUT}"
 
       - name: Delete the old versions
