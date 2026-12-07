@@ -39,8 +39,9 @@ spec:
         operator: Exists
         effect: NoSchedule
     resources:
+      # the CPU request is the share under contention: garage-2 runs on the 2-core talos-vt2-qp8, which has about 400m unrequested
       requests:
-        cpu: 100m
+        cpu: 400m
         memory: 256Mi
       limits:
         memory: 1Gi

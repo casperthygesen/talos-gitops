@@ -23,6 +23,7 @@
       "region": "garage",
       "regionendpoint": "garage.registry-system.svc.cluster.local:3900",
       "bucket": "zot",
+      "multipartcopymaxconcurrency": 8,
       "secure": false,
       "forcepathstyle": true
     },
