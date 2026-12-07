@@ -5,3 +5,4 @@ resources:
   - rbac.yaml
   - clustersecretstore.yaml
   - externalsecret.yaml
+  - networkpolicy.yaml
