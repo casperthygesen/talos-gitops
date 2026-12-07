@@ -59,9 +59,17 @@ def last_line(result: subprocess.CompletedProcess) -> str:
 
 
 def digest_of(ref: str) -> str | None:
-    """The digest a registry serves for the reference: the hash of its manifest (skopeo --raw returns it unchanged)."""
+    """The digest a registry serves for the reference: the hash of its manifest (skopeo --raw returns it unchanged).
+
+    None if the registry has no such image; any other failure (timeout, TLS, an unreachable registry) raises, so it counts as an error.
+    """
     result = run(["skopeo", "inspect", "--raw", f"docker://{ref}"])
-    return f"sha256:{hashlib.sha256(result.stdout).hexdigest()}" if result.returncode == 0 and result.stdout else None
+    if result.returncode == 0 and result.stdout:
+        return f"sha256:{hashlib.sha256(result.stdout).hexdigest()}"
+    error = last_line(result)
+    if any(text in error.lower() for text in ("manifest unknown", "name unknown", "not known to registry")):
+        return None
+    raise RuntimeError(f"skopeo inspect {ref}: {error}")
 
 
 def upstream_verified(repo: str, digest: str, rules: Path) -> tuple[bool, str]:

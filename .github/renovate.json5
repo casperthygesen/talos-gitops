@@ -425,10 +425,16 @@
       "automerge": false
     },
     {
-      "description": "The mirror-signer Job runs on a mirror copy, and nodes pull only signed copies. Its own image moves in a pull request of its own, apart from the mirror-list bump of the same image: that bump starts a Job on the old, signed image, which signs the new digest. The check of mirror-signer-image.yaml fails until the signature is there; re-run it after the list bump.",
+      "description": "The mirror-signer Job runs on a mirror copy, and nodes pull only signed copies. Its own image moves in a pull request of its own, together with its own entry of the mirror list (depName mirror-signer-runner), apart from the bump of the same image everywhere else: that bump starts a Job on the old, signed image, which signs the new digest, and the old tag stays listed until this pull request. The check of mirror-signer-image.yaml fails until the signature is there; re-run it after the other bump.",
       "matchFileNames": ["k8s/infra/registry-system/mirror-signer/cronjob.yaml"],
-      "additionalBranchPrefix": "mirror-signer-",
-      "commitMessageSuffix": "(mirror-signer)"
+      "groupName": "mirror-signer image",
+      "groupSlug": "mirror-signer-image"
+    },
+    {
+      "description": "The mirror-signer's own entry of the mirror list moves with its CronJob (the rule above).",
+      "matchDepNames": ["mirror-signer-runner"],
+      "groupName": "mirror-signer image",
+      "groupSlug": "mirror-signer-image"
     }
   ],
   "customManagers": [
@@ -450,7 +456,7 @@
         ".github/mirror/mirrored-helmcharts.yaml"
       ],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?\\s+- \"(?<currentValue>[^\"]+)\""
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?\\s+- \"(?<currentValue>[^\"]+)\""
       ]
     },
     {
