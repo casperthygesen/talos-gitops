@@ -20,12 +20,12 @@ Each image has a small workflow that calls `.github/workflows/build-release-imag
 | `fileserver`            | `build-fileserver.yaml`            | change to `images/fileserver/**`, manual             |
 | `mosquitto-exporter`    | `build-mosquitto-exporter.yaml`    | change to `images/mosquitto-exporter/**`, manual     |
 
-A build of `main` pushes `ghcr.io/casperthygesen/talos-gitops/<image>:<tag>` and `latest`, signs it (cosign), attests its
-provenance and creates a release. A pull request, or a manual run on another branch, builds the image to check it, pushes only its `pr-<n>` tag (same-repository PRs) and comments a Trivy scan against `latest`.
+A build of `main` pushes `ghcr.io/casperthygesen/talos-gitops/<image>:<tag>` and `latest` and creates a release. It carries no
+signature: the image is in the mirror lists, and the mirror-signer signs its zot copy. A pull request, or a manual run on another branch, builds the image to check it, pushes only its `pr-<n>` tag (same-repository PRs) and comments a Trivy scan against `latest`.
 The inputs of an image are pinned (base digests, tool versions), except OS packages and the runner's Homebrew tools:
 
 - A push to `main` releases when the image's files changed since its last release (its newest `<tag-prefix>-*` tag). A
-  change to the build workflow alone releases nothing; run the workflow by hand to republish (a new signing key, say).
+  change to the build workflow alone releases nothing; run the workflow by hand to republish.
 - A pull request builds and scans when the image's files or its build workflow changed.
 - The weekly run scans the released image and rebuilds without cache only when it has a fixable HIGH or CRITICAL finding
   in what is not pinned (OS packages, the runner's Homebrew tools); the run summary lists them.
@@ -50,8 +50,7 @@ repository's latest one. Deployments pin the tag plus digest, never `latest`.
 
 `images/patched/copa.yaml` lists upstream images that [Copacetic](https://project-copacetic.github.io/copacetic/) patches
 (OS packages, comprehensive update, `linux/amd64`). `.github/workflows/build-patched-images.yaml` runs on a change to that
-directory, weekly and by hand, and pushes `ghcr.io/casperthygesen/talos-gitops/patched/<name>:<tag>-patched`. A build of `main`
-signs it (cosign) and attests its provenance, so the `casperthygesen-images` policy admits it; the summary shows the fixable
+directory, weekly and by hand, and pushes `ghcr.io/casperthygesen/talos-gitops/patched/<name>:<tag>-patched`. The summary shows the fixable
 HIGH/CRITICAL findings before and after. A pull request from this repository pushes `<tag>-patched-pr<number>` (unsigned,
 so it cannot run in the cluster) and scans it; delete the test tags in GHCR when done. Manifests pin the digest of the
 patched image, and Renovate bumps it. See `images/patched/README.md`.

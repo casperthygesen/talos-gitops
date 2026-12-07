@@ -157,25 +157,6 @@ jobs:
           echo "ref=${ref}" >> "${GITHUB_OUTPUT}"
           echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
 
-      - name: Install cosign
-        if: ${{ env.PUBLISH == 'true' }}
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          install_args: "aqua:sigstore/cosign"
-          cache: ${{ runner.environment != 'self-hosted' }}
-
-      - name: Sign and attest with the images key
-        if: ${{ env.PUBLISH == 'true' }}
-        uses: ./.github/actions/cosign-key-sign
-        with:
-          image: ${{ needs.plan.outputs.registry }}/${{ matrix.image.name }}
-          digest: ${{ steps.digest.outputs.digest }}
-          private-key: ${{ secrets.IMAGES_COSIGN_PRIVATE_KEY }}
-          password: ${{ secrets.IMAGES_COSIGN_PASSWORD }}
-          required: "true"
-
-      # The findings before and after, in the PR comment. Not a gate: a manifest only uses the
-      # patched image when a PR switches it to the digest.
       - name: Scan the source image
         id: scan-source
         if: ${{ env.PUSH == 'true' }}
