@@ -9,6 +9,7 @@ metadata:
   namespace: cert-manager-system
 spec:
   isCA: true
+  duration: 87600h # outlives the client certificates it signs (3 years for mirror-runner-a); the key stays the same on renewal
   commonName: zot-client-ca
   secretName: zot-client-ca
   privateKey:
