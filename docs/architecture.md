@@ -29,7 +29,7 @@ flowchart LR
 ```
 
 - Pull requests and the kind cluster (`docs/kind.md`) use a local registry and never publish.
-- Encrypted secrets are `*.enc.yaml` (SOPS, age). Random secrets are generated in the cluster by External Secrets into `secret-store`.
+- Encrypted secrets are `*.enc.yaml` (SOPS, age). Random secrets are generated in the cluster by External Secrets into `secret-store-system`.
 
 ### Reconcile order
 
@@ -40,7 +40,7 @@ flowchart LR
     boot["gitops-infra-bootstrap<br/>namespaces, Flux Operator chart,<br/>Prometheus Operator CRDs"] --> ctrl["gitops-infra-controllers<br/>cert-manager, trust-manager, CNPG,<br/>External Secrets, Traefik,<br/>MetalLB, Valkey operator"]
     ctrl --> cil["cilium"]
     ctrl --> leaf["openebs-system, flux-system, coredns,<br/>metrics-server, registry-system"]
-    ctrl --> ss["secret-store"]
+    ctrl --> ss["secret-store-system"]
     ctrl --> polsys["policy-system"]
     polsys --> kyv["kyverno"] --> imgp["image-policies"] --> kv["kubevirt"]
     ctrl --> free["reloader, kube-prometheus-stack,<br/>external-dns"]

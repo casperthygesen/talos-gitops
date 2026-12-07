@@ -744,10 +744,10 @@ spec:
           rules:
             - imageDigest
         # Cilium policies in these namespaces may allow world egress: claude-vm has its own egress gateway, homeserver-vm has no fixed host list
-        - namespace: claude-vm
+        - namespace: claude-vm-system
           rules:
             - worldEgressNetworkPolicy
-        - namespace: homeserver-vm
+        - namespace: homeserver-vm-system
           rules:
             - worldEgressNetworkPolicy
         # The cdi namespace label comes from a kustomize patch in k8s/infra/kubevirt, which the audit does not apply

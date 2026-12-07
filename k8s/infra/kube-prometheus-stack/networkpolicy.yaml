@@ -61,7 +61,7 @@ spec:
     # the Claude VM pushes OTLP to prometheus-otlp-lb, which Cilium translates to this pod
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-vm
+            k8s:io.kubernetes.pod.namespace: claude-vm-system
             k8s:kubevirt.io/vm: claude-vm
       toPorts:
         - ports:

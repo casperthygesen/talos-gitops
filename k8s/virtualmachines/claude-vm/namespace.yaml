@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: claude-vm
+  name: claude-vm-system
   labels:
     # virt-launcher needs more than "restricted" allows (NET_BIND_SERVICE, /dev/kvm device)
     pod-security.kubernetes.io/enforce: baseline

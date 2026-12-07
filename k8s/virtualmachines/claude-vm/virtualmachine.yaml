@@ -6,7 +6,7 @@ apiVersion: kubevirt.io/v1
 kind: VirtualMachine
 metadata:
   name: claude-vm
-  namespace: claude-vm
+  namespace: claude-vm-system
 spec:
   runStrategy: Always
   template:

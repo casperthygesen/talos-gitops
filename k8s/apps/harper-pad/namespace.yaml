@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: harper-pad
+  name: harper-pad-system
   labels:
     claude-elevate/ops: "true"
     claude-elevate/storage: "true"

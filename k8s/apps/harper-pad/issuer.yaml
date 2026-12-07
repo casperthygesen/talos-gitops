@@ -4,7 +4,7 @@ apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
   name: harper-pad-db-ca
-  namespace: harper-pad
+  namespace: harper-pad-system
 spec:
   ca:
     secretName: harper-pad-db-ca

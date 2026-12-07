@@ -3,7 +3,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: harper-pad-sync
-  namespace: harper-pad
+  namespace: harper-pad-system
 spec:
   type: ClusterIP
   selector:

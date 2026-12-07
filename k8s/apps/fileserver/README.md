@@ -26,12 +26,12 @@ the pod or Garage. It stays idle until the Secret `fileserver-r2` exists.
 ## Upload token
 
 External Secrets generates the token (`k8s/infra/secret-store/password.yaml` and `pushsecret.yaml`, a Password generator and a PushSecret
-that replaces it every 30 days) in the namespace `secret-store`. An ExternalSecret in `fileserver-system` and one in
+that replaces it every 30 days) in the namespace `secret-store-system`. An ExternalSecret in `fileserver-system` and one in
 `arc-runners-system` (`external-secrets.yaml`) copy it into the Secret `fileserver-upload-token` within 15 minutes, and Reloader
 restarts the fileserver. The runners read `FILESERVER_TOKEN` when they start; an upload that is running during
 a rotation fails and is retried. The admin page shows the token.
 
-To rotate the token now, delete the key `current` in the Secret `secret-store/fileserver-upload-token`, or wait for the next 30 days.
+To rotate the token now, delete the key `current` in the Secret `secret-store-system/fileserver-upload-token`, or wait for the next 30 days.
 
 ## Upload from a workflow
 

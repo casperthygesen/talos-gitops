@@ -6,13 +6,13 @@ a 50Gi `lvm-fast` disk (a filesystem volume, like claude-vm: the CDI importer ca
 ## Bring-up
 
 1. The disk is the Image Factory `nocloud` image of a schematic with the `siderolabs/qemu-guest-agent` extension (`virtualmachine.yaml`). A new schematic: `POST https://factory.talos.dev/schematics` with the schematic YAML returns its ID. Keep the Talos version in step with the one Omni installs for the cluster.
-2. Create the Secret `talos-runner-vm-join-config` in the `secret-store` namespace (see "Join token" below). It holds the join token, so it never goes into Git.
+2. Create the Secret `talos-runner-vm-join-config` in the `secret-store-system` namespace (see "Join token" below). It holds the join token, so it never goes into Git.
 3. Flux creates the VM. CDI imports the disk, the guest reads the join config from cloud-init and the machine registers in Omni.
 
 ## Join token
 
 The guest joins Omni with a Machine Join Config, passed as cloud-init user data from Secret `talos-runner-vm-join-config` (an ExternalSecret copies it from
-`secret-store`). It is read on the first boot of a fresh disk only: a machine that already registered in Omni does not need it again, but a recreated disk does.
+`secret-store-system`). It is read on the first boot of a fresh disk only: a machine that already registered in Omni does not need it again, but a recreated disk does.
 
 Create or replace it:
 
@@ -23,7 +23,7 @@ Create or replace it:
 3. Load it, then delete the local file:
 
    ```sh
-   kubectl -n secret-store create secret generic talos-runner-vm-join-config --from-file=machine-config.yaml=machine-config.yaml \
+   kubectl -n secret-store-system create secret generic talos-runner-vm-join-config --from-file=machine-config.yaml=machine-config.yaml \
      --dry-run=client -o yaml | kubectl apply -f -
    ```
 

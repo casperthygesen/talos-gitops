@@ -2,7 +2,7 @@ apiVersion: v1
 kind: Secret
 metadata:
   name: harper-pad-admin-tunnel
-  namespace: harper-pad
+  namespace: harper-pad-system
 type: Opaque
 data:
   token: ENC[AES256_GCM,data:qxDvnCR7a9/3mskoG8dbcotmuneS5vu/Z1uoFr6tPdiARo4zbPHat8kTIWfESQxXuPEics95P3bi6OgNVGKb5RfXS32gIbaHVHSvY5bZ0Y2SerEtKzo+VArhtk91+PQjmiAbTl4o7RGmHJazOlr0/zI/zUyz69Mb07zMzV+sBGDGwsKg0mIAw+wgFE/rvoqhOMKMDO41G3tj/DGy+m0D3Oob2IK3c2IdHj7GJwOok8T3bnT0daD15RA4vpRFgZxLaJveEtSIJQ4+S4xu7Z9Tr7VVpOMTkOR34W5M1OTxqkIsQtT4zXy+/36aCa0pD/0avenAYCplvwo=,iv:+coG9DWVFyAxibhrRDXKcmoSVzr6B6PqjykIV76QDxY=,tag:yR8Xzguywxqw4PhDYei0ww==,type:str]

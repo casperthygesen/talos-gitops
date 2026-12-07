@@ -56,7 +56,7 @@ The admin Deployment runs with `replicas: 1` and starts once this Secret exists.
 
 ```sh
 kubectl -n traefik-system logs deploy/traefik -c cloudflared | grep -i 'registered tunnel connection'
-kubectl -n harper-pad logs deploy/harper-pad-admin -c cloudflared | grep -i 'registered tunnel connection'
+kubectl -n harper-pad-system logs deploy/harper-pad-admin -c cloudflared | grep -i 'registered tunnel connection'
 ```
 
 ## Also in Cloudflare
@@ -67,7 +67,7 @@ Turn on **Always Use HTTPS** for the zone.
 
 ```sh
 curl -i https://harper-sync.portableinfo.cloud/docs   # 401: the API answers and wants a DPoP proof
-kubectl -n harper-pad port-forward deploy/harper-pad-sync 9102 &
+kubectl -n harper-pad-system port-forward deploy/harper-pad-sync 9102 &
 curl -i http://127.0.0.1:9102/readyz                   # 200 when PostgreSQL is reachable; /healthz and /metrics are there too
 ```
 
@@ -82,7 +82,7 @@ The desktop app's window presents its own origin. Run the app once against the s
 logged once per origin) and add it to the list:
 
 ```sh
-kubectl -n harper-pad logs deploy/harper-pad-sync | grep -i cors
+kubectl -n harper-pad-system logs deploy/harper-pad-sync | grep -i cors
 ```
 
 ## Database owner
@@ -98,17 +98,17 @@ CloudNativePG manages the database, not its content (its documentation: "it does
 To check, as the postgres user inside the pod (superuser access from outside is off):
 
 ```sh
-kubectl -n harper-pad get database harper-pad-db-harper        # APPLIED should be true
-kubectl -n harper-pad exec harper-pad-db-1 -c postgres -- psql -d harper -c "select schemaname, tablename, tableowner from pg_tables where schemaname = 'public'"
+kubectl -n harper-pad-system get database harper-pad-db-harper        # APPLIED should be true
+kubectl -n harper-pad-system exec harper-pad-db-1 -c postgres -- psql -d harper -c "select schemaname, tablename, tableowner from pg_tables where schemaname = 'public'"
 ```
 
 If some tables are owned by `harper_sync`, move them:
 
 ```sh
-kubectl -n harper-pad exec harper-pad-db-1 -c postgres -- psql -d harper -c "REASSIGN OWNED BY harper_sync TO harper_admin"
+kubectl -n harper-pad-system exec harper-pad-db-1 -c postgres -- psql -d harper -c "REASSIGN OWNED BY harper_sync TO harper_admin"
 ```
 
-then check that `harper-pad-admin` starts without a migration error (`kubectl -n harper-pad logs deploy/harper-pad-admin -c admin`) and that
+then check that `harper-pad-admin` starts without a migration error (`kubectl -n harper-pad-system logs deploy/harper-pad-admin -c admin`) and that
 `harper-pad-sync` becomes ready. A database you do not need to keep can instead be deleted and left for the controller to create again: there
 are no backups on purpose, because every device keeps a full copy of its drafts and Sync all repopulates an empty server, but every device
 token goes with it and each device has to enroll again.

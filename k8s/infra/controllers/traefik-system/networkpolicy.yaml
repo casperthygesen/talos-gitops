@@ -67,7 +67,7 @@ spec:
               protocol: ANY
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: harper-pad
+            k8s:io.kubernetes.pod.namespace: harper-pad-system
             k8s:app: harper-pad-sync
       toPorts:
         - ports:

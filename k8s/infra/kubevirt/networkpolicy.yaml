@@ -121,8 +121,8 @@ spec:
             - key: k8s:io.kubernetes.pod.namespace
               operator: In
               values:
-                - claude-vm
-                - homeserver-vm
+                - claude-vm-system
+                - homeserver-vm-system
                 - arc-runners-system
       toPorts:
         - ports:

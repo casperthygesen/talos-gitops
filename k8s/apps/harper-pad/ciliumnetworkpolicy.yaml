@@ -5,7 +5,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: db-egress
-  namespace: harper-pad
+  namespace: harper-pad-system
 spec:
   endpointSelector:
     matchLabels:

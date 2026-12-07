@@ -6,7 +6,7 @@ apiVersion: kubevirt.io/v1
 kind: VirtualMachine
 metadata:
   name: homeserver-vm
-  namespace: homeserver-vm
+  namespace: homeserver-vm-system
 spec:
   runStrategy: Always
   template:

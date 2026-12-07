@@ -61,7 +61,7 @@ spec:
                       --data-urlencode username=admin --data-urlencode password=admin \
                       --data-urlencode "newPassword=$pw" --data-urlencode "confirmPassword=$pw")
                     if [ "$code" != 200 ]; then
-                      echo "cannot log in as admin and the default password is not accepted ($code): put the current admin password in the Secret dependency-track-admin of the namespace secret-store" >&2
+                      echo "cannot log in as admin and the default password is not accepted ($code): put the current admin password in the Secret dependency-track-admin of the namespace secret-store-system" >&2
                       exit 1
                     fi
                     [ "$(login "$pw")" = 200 ] || { echo "login as admin failed after the password change" >&2; exit 1; }

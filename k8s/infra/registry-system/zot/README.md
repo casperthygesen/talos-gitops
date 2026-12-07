@@ -18,7 +18,7 @@ flowchart LR
 | Garage, the object store | `../garage/` |
 | `ValkeyCluster/zot` | `../valkey/valkeycluster.yaml` |
 | The Valkey operator | `k8s/infra/controllers/valkey-operator-system/` (must watch `registry-system`) |
-| Secrets `garage-secrets`, `garage-s3-key` | External Secrets from `secret-store` (`zot-garage-*`) |
+| Secrets `garage-secrets`, `garage-s3-key` | External Secrets from `secret-store-system` (`zot-garage-*`) |
 | Network policies | `../networkpolicy.yaml` |
 
 ## Things to know

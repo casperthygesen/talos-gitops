@@ -5,7 +5,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: secret-store-default-deny
-  namespace: secret-store
+  namespace: secret-store-system
 spec:
   endpointSelector: {}
   ingress:
@@ -17,7 +17,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: secret-store-allow-dns-apiserver
-  namespace: secret-store
+  namespace: secret-store-system
 spec:
   endpointSelector: {}
   egress:

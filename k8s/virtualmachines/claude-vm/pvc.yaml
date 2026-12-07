@@ -7,7 +7,7 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: claude-vm-workspace-disk
-  namespace: claude-vm
+  namespace: claude-vm-system
 spec:
   accessModes:
     - ReadWriteOnce

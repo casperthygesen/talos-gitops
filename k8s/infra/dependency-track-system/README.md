@@ -87,14 +87,14 @@ it only seeds a fresh install. Dependency-Track has no declarative provisioning 
 External Secrets generates the admin password once (`k8s/infra/secret-store/`) and `external-secret-admin.yaml` copies it into
 `dependency-track-admin`, so it exists before the Job first runs. On the first run `config-cronjob.yaml` changes the built-in
 `admin/admin` to it, creates the teams, stores their API keys and applies the settings above. To use your own password, change
-the key `password` in the Secret `dependency-track-admin` of the namespace `secret-store`. An existing installation just logs in
+the key `password` in the Secret `dependency-track-admin` of the namespace `secret-store-system`. An existing installation just logs in
 with the Secret; the password is never reset. If the password was already changed by hand, the Job fails with a clear message:
-put the current admin password in the `secret-store` Secret.
+put the current admin password in the `secret-store-system` Secret.
 
 | Secret | Keys | Created by | Used by |
 |---|---|---|---|
-| `dependency-track-kek` | `kek` | `external-secret-kek.yaml` (generated in `secret-store`) | api-server |
-| `dependency-track-admin` | `username`, `password` | `external-secret-admin.yaml` (generated in `secret-store`) | `config-cronjob.yaml` |
+| `dependency-track-kek` | `kek` | `external-secret-kek.yaml` (generated in `secret-store-system`) | api-server |
+| `dependency-track-admin` | `username`, `password` | `external-secret-admin.yaml` (generated in `secret-store-system`) | `config-cronjob.yaml` |
 | `dependency-track-api-key` | `api-key` (team `sbom-uploader`) | `config-cronjob.yaml` | `sbom-hook` |
 | `dependency-track-vex-api-key` | `api-key` (team `vex-exporter`) | `config-cronjob.yaml` | `vex-export-cronjob.yaml` |
 | `dependency-track-retire-api-key` | `api-key` (team `project-retirer`) | `config-cronjob.yaml` | `retire-cronjob.yaml` |

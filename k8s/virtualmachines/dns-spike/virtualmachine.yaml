@@ -1,11 +1,11 @@
 # Throwaway VM: what the host's Cilium sees of a guest's DNS and traffic, and whether a guest can reach and trust zot.
-# The result is on the guest's serial console: kubectl -n dns-spike logs -l kubevirt.io/vm=dns-spike -c guest-console-log
+# The result is on the guest's serial console: kubectl -n dns-spike-system logs -l kubevirt.io/vm=dns-spike -c guest-console-log
 ---
 apiVersion: kubevirt.io/v1
 kind: VirtualMachine
 metadata:
   name: dns-spike-5
-  namespace: dns-spike
+  namespace: dns-spike-system
 spec:
   runStrategy: Always
   template:

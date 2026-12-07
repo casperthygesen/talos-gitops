@@ -5,7 +5,7 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: shelly-mqtt-ca
-  namespace: shelly-mqtt
+  namespace: shelly-mqtt-system
 spec:
   isCA: true
   commonName: shelly-mqtt-ca
@@ -21,7 +21,7 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: mosquitto-server
-  namespace: shelly-mqtt
+  namespace: shelly-mqtt-system
 spec:
   secretName: mosquitto-server
   usages:
@@ -31,8 +31,8 @@ spec:
     size: 256
   dnsNames:
     - mosquitto
-    - mosquitto.shelly-mqtt
-    - mosquitto.shelly-mqtt.svc
+    - mosquitto.shelly-mqtt-system
+    - mosquitto.shelly-mqtt-system.svc
   ipAddresses:
     - 192.168.1.241
     - 127.0.0.1 # the exporter sidecar in the Mosquitto pod
@@ -45,7 +45,7 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: mqtt-client-mosquitto-exporter
-  namespace: shelly-mqtt
+  namespace: shelly-mqtt-system
 spec:
   secretName: mqtt-client-mosquitto-exporter
   commonName: mosquitto-exporter
@@ -64,7 +64,7 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: mqtt-client-shelly-ht
-  namespace: shelly-mqtt
+  namespace: shelly-mqtt-system
 spec:
   secretName: mqtt-client-shelly-ht
   commonName: shelly-ht
