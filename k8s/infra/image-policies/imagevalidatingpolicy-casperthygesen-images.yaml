@@ -1,7 +1,8 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/imagevalidatingpolicy_v1.json
-# Our images must carry a cosign signature of the repository key (cosign.pub), and the talos-gitops images a SLSA provenance of a build-*.yaml
-# workflow run on main. No namespace is exempt.
+# Our images must carry a cosign signature of the images key (cosign/images.pub) or of the legacy repository key (cosign.pub), and the
+# talos-gitops images a SLSA provenance of a build-*.yaml workflow run on main. No namespace is exempt.
+# Images built before the images key existed carry only the legacy signature; drop the legacy attestors once none is deployed.
 apiVersion: policies.kyverno.io/v1
 kind: ImageValidatingPolicy
 metadata:
@@ -59,6 +60,16 @@ spec:
             -----END PUBLIC KEY-----
         ctlog:
           insecureIgnoreTlog: true
+    - name: images
+      cosign:
+        key:
+          data: |-
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE11zfeLTCmL83C/eoSDyB58IqsBL/
+            D1I9+uXH4xEU0iZoLMpj46jmOSRxnHfUfBqH69FIXfwt7fO5DBDVIj1BUw==
+            -----END PUBLIC KEY-----
+        ctlog:
+          insecureIgnoreTlog: true
   attestations:
     - name: slsaProvenance
       intoto:
@@ -66,12 +77,12 @@ spec:
   validations:
     - expression: >-
         (images.containers + images.initContainers).map(image,
-        verifyImageSignatures(image, image.startsWith('ghcr.io/casperthygesen/harper-pad-') ? [attestors.harperpad] : [attestors.github])).all(e, e > 0)
-      message: image is not signed with the cosign key (cosign.pub)
+        verifyImageSignatures(image, image.startsWith('ghcr.io/casperthygesen/harper-pad-') ? [attestors.harperpad, attestors.images] : [attestors.github, attestors.images])).all(e, e > 0)
+      message: image is not signed with the images key (cosign/images.pub) or the legacy cosign key (cosign.pub)
     # The build attests SLSA v1 provenance with the key. harper-pad images carry none, so only our own images are checked.
     - expression: >-
         (images.containers + images.initContainers).filter(image, image.startsWith('ghcr.io/casperthygesen/talos-gitops/'))
-        .map(image, verifyAttestationSignatures(image, attestations.slsaProvenance, [attestors.github])).all(e, e > 0)
+        .map(image, verifyAttestationSignatures(image, attestations.slsaProvenance, [attestors.github, attestors.images])).all(e, e > 0)
       message: image has no SLSA provenance attestation signed by its build workflow
     - expression: >-
         (images.containers + images.initContainers).filter(image, image.startsWith('ghcr.io/casperthygesen/talos-gitops/'))
