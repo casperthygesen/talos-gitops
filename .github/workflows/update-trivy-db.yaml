@@ -117,7 +117,7 @@ jobs:
           path: ${{ github.workspace }}/.cache/trivy
           key: ${{ steps.plan.outputs.key }}
       # actions/cache/save only warns when the cache server fails ("Internal Server Error"), so the job stays green with no entry.
-      # Look the key up again and fail a producer when it is missing; a consumer's scans download the databases themselves.
+      # Look the key up again and fail a producer when it is missing; a consumer's scans on a private runner download from the cluster zot.
       - name: Verify the databases were saved
         if: steps.plan.outputs.download == 'true' && steps.plan.outputs.producer == 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
