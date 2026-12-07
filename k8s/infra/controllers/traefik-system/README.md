@@ -1,4 +1,4 @@
-# ingress-system
+# traefik-system
 
 Traefik with a cloudflared sidecar: public traffic arrives through a Cloudflare tunnel and reaches Traefik on `localhost:8000` (plain HTTP).
 

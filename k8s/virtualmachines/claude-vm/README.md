@@ -8,7 +8,7 @@ UEFI, pod network with an SSH LoadBalancer at 192.168.1.246.
 1. Run the homeserver-bootc workflow "Publish claude-vm containerDisk" (input `tag`). The `claude-vm-containerdisk` package is public today;
    the `ghcr-pull-cdi` Secret keeps the import working if it goes private.
 2. Flux then installs the operators (`gitops-infra-kubevirt`), the `KubeVirt` and `CDI` resources (`gitops-infra-post`) and this VM
-   (`gitops-virtualmachines`). CDI imports the disk once; `kubectl -n claude-vm get dv,vm,vmi` shows progress.
+   (`gitops-virtualmachines`). CDI imports the disk once; `kubectl -n claude-vm-system get dv,vm,vmi` shows progress.
 3. First-boot setup over SSH (signing key, Claude login; the GitHub App is seeded by cloud-init, see below): see "First-boot setup" in the homeserver-bootc docs.
 
 ## Things to know

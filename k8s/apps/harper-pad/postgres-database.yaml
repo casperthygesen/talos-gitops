@@ -6,7 +6,7 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
   name: harper-pad-db-harper
-  namespace: harper-pad
+  namespace: harper-pad-system
 spec:
   cluster:
     name: harper-pad-db

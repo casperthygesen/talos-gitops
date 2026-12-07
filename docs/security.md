@@ -48,7 +48,7 @@ Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are pu
 
 - Cilium enforces policy on every endpoint, with WireGuard. No `hostFirewall`, no `egressGateway`.
 - Not endpoints, so no policy: Cilium, MetalLB speaker, node-exporter, Omni exposer, control-plane static pods.
-- Namespaces start from default deny (`endpointSelector: {}`) plus per-workload allows. Own shapes: `kube-system`, `flux-system`, `harper-pad`.
+- Namespaces start from default deny (`endpointSelector: {}`) plus per-workload allows. Own shapes: `kube-system`, `flux-system`, `harper-pad-system`.
 - Egress is an allowlist (kube-dns, the API where needed, `toFQDNs`), except:
   - `claude-vm`, `homeserver-vm`, CDI importer pods: any destination. `claude-vm`'s own gateway (*outside the repo*) limits the agent users to a host list; `homeserver-vm` has none.
   - `talos-runner-vm` has `toFQDNs` only: its guest asks the LAN router for DNS and Cilium's DNS proxy sits in front of it (a guest on the kube-dns ClusterIP gets no answers).
@@ -62,7 +62,7 @@ Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are pu
 
 Every namespace sets its level (`grep -r pod-security.kubernetes.io k8s`) except `kube-system` and `flux-system`, which get Talos's built-in default (enforce `baseline`, audit and warn `restricted`, `kube-system` exempt), set *outside the repo*. Not `restricted`:
 
-- `baseline`: `policy-system`, `dependency-track-system`, `arc-controller-system`, `cdi`, `adguard-system`, `trivy-system`, `kubevirt-system`, `claude-vm`, `homeserver-vm`.
+- `baseline`: `policy-system`, `dependency-track-system`, `arc-controller-system`, `cdi`, `adguard-system`, `trivy-system`, `kubevirt-system`, `claude-vm-system`, `homeserver-vm-system`.
 - `privileged`: `arc-runners-system`, `metallb-system`, `openebs-system`, `registry-system`, `juicefs-system`, `kubevirt`, `kube-prometheus-stack-system`.
 
 Pods created at runtime (CNPG, ARC, Kyverno, CDI, Trivy scan jobs) are not in the repo; their namespace's level applies.
@@ -94,7 +94,7 @@ Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`.
 
 ### Virtual machines
 
-- `claude-vm` and `homeserver-vm` run in KubeVirt (masquerade; `claude-vm` forwards only port 22). Both namespaces opt in to the `ops` and `storage` elevate tiers.
+- The VMs `claude-vm` and `homeserver-vm` (namespaces `claude-vm-system` and `homeserver-vm-system`) run in KubeVirt (masquerade; `claude-vm` forwards only port 22). Both namespaces opt in to the `ops` and `storage` elevate tiers.
 - `claude-vm` holds the same GitHub App credential as the `claude-rc` pod, via cloud-init.
 - The VMs poll `claude-vm-upgrade` over plain HTTP. Each VM sends its own `X-Upgrade-Token`, read from a virtiofs share of a per-VM Secret (rotated live, readable by root in that VM). The listener rejects a token that does not match the VM in the path.
   On VM API paths the listener answers 401 unless the header matches the token of the VM in the path, so a VM acts only as itself. `/healthz` needs no token; sources the network policy rejects get no answer.
@@ -173,7 +173,7 @@ admitted unchanged.
 ## Secrets
 
 - Committed secrets are SOPS/age encrypted (`.sops.yaml`), checked in CI. Flux decrypts with `flux-system/sops-age`; the age key is outside Git.
-- Generated secrets never enter Git (Dependency-Track KEK and admin password, fileserver upload token, per-VM poll tokens, Garage keys). They come from External Secrets in `secret-store`, a ClusterSecretStore usable only from `secret-store`, `renovate-system`, `juicefs-system`, `garage-system`, `registry-system`, `dependency-track-system`, `fileserver-system`, `arc-runners-system`, `claude-system`, `claude-vm`, `homeserver-vm`; its ServiceAccount reads and writes Secrets in `secret-store` only.
+- Generated secrets never enter Git (Dependency-Track KEK and admin password, fileserver upload token, per-VM poll tokens, Garage keys). They come from External Secrets in `secret-store-system`. Each consuming namespace has its own read-only ClusterSecretStore (`secret-store-<namespace>`, usable only from that namespace), backed by a ServiceAccount whose Role can `get` only the named Secrets it needs; the writer store `secret-store` is usable only from `secret-store-system` itself, for the PushSecrets.
 - Losing the Dependency-Track KEK makes its encrypted content unreadable.
 - Certificates: internal CA (`portableinfo-root-ca`) for zot, Hubble and the runners' trust bundle; Let's Encrypt DNS-01 through Cloudflare for AdGuard. harper-pad's database uses client certificates.
 
@@ -223,6 +223,6 @@ flowchart TB
 | A connection out to an attacker host | FQDN allowlist, except the VMs, `claude-urlshare`, `harper-pad-admin`; broad list for runners (*Network*) |
 | A writable root filesystem, root, capabilities, privileged container, node access | Only the *Exceptions* and the runners; volumes can still be writable (*Container baseline*) |
 | A service account token | Not mounted on listed pods; otherwise check the pod's ServiceAccount |
-| Reading Secrets across namespaces | `claude` cannot read Secrets; `secret-store` reads only its own namespace; `renovate-operator` reads Secrets by name only in `renovate-system` (Role, `rbac.ownNamespaceOnly`) |
+| Reading Secrets across namespaces | `claude` cannot read Secrets; the `secret-store*` stores read only their own namespace, and each reader only the Secrets named in its Role; `renovate-operator` reads Secrets by name only in `renovate-system` (Role, `rbac.ownNamespaceOnly`) |
 | A shell in a pod | `pods/exec` holders in *Identity and RBAC* |
 | A changed image or tag | Digest required by a native VAP; our own images also need a cosign signature (*Admission control*) |

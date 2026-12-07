@@ -6,7 +6,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: homeserver-vm-default-deny
-  namespace: homeserver-vm
+  namespace: homeserver-vm-system
 spec:
   endpointSelector: {}
   ingress:
@@ -18,7 +18,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: homeserver-vm-egress
-  namespace: homeserver-vm
+  namespace: homeserver-vm-system
 spec:
   endpointSelector:
     matchLabels:
@@ -43,7 +43,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: homeserver-vm-cdi-importer-egress
-  namespace: homeserver-vm
+  namespace: homeserver-vm-system
 spec:
   endpointSelector:
     matchLabels:
@@ -74,7 +74,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: homeserver-vm-ssh
-  namespace: homeserver-vm
+  namespace: homeserver-vm-system
 spec:
   endpointSelector:
     matchLabels:

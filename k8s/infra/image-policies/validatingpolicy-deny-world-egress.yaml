@@ -23,8 +23,8 @@ spec:
         - key: kubernetes.io/metadata.name
           operator: NotIn
           values:
-            - claude-vm
-            - homeserver-vm
+            - claude-vm-system
+            - homeserver-vm-system
     resourceRules:
       - apiGroups:
           - cilium.io
