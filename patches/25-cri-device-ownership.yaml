@@ -1,0 +1,14 @@
+# CDI runs its importer, upload and cloner pods as uid 107. Without this containerd setting a block-mode PVC (lvm-fast, volumeMode: Block)
+# is root-owned inside such a pod and CDI fails with "blockdev: cannot open /dev/cdi-block-volume: Permission denied".
+# With it, containerd gives the device the pod's runAsUser/runAsGroup. Existing pods keep their old device ownership: recreate them.
+# https://github.com/kubevirt/containerized-data-importer/blob/main/doc/block_cri_ownership_config.md
+# https://kubernetes.io/blog/2021/11/09/non-root-containers-and-devices/
+---
+machine:
+  files:
+    - path: /etc/cri/conf.d/20-customization.part
+      op: create
+      permissions: 0o644
+      content: |
+        [plugins."io.containerd.cri.v1.runtime"]
+          device_ownership_from_security_context = true
