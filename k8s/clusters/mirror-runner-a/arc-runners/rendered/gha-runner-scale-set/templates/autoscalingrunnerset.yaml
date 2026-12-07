@@ -16,7 +16,7 @@ metadata:
     actions.github.com/scale-set-name: arc-mirror-a
     actions.github.com/scale-set-namespace: arc-runners-system
   annotations:
-    actions.github.com/values-hash: 8aea80ee0844a3dbd2bfaba518db9fbac5806d145b124660b6158f6975ce6dc
+    actions.github.com/values-hash: 0a89483edb55b4a1f92764e6abe9f48d4a523523a5ec8ced231e1b81b366528
     actions.github.com/cleanup-manager-role-binding: arc-mirror-a-gha-rs-manager
     actions.github.com/cleanup-manager-role-name: arc-mirror-a-gha-rs-manager
     actions.github.com/cleanup-no-permission-service-account-name: arc-mirror-a-gha-rs-no-permission
@@ -89,7 +89,7 @@ spec:
             - mountPath: /tmp
               name: tmp
             - mountPath: /etc/containers/certs.d/192.168.1.240:5000
-              name: zot-ca
+              name: zot-certs-d
               readOnly: true
             - mountPath: /etc/zot-ca
               name: zot-ca
@@ -104,3 +104,16 @@ spec:
         - configMap:
             name: zot-ca
           name: zot-ca
+        - name: zot-certs-d
+          projected:
+            sources:
+              - configMap:
+                  name: zot-ca
+              - secret:
+                  items:
+                    - key: tls.crt
+                      path: client.cert
+                    - key: tls.key
+                      path: client.key
+                  name: zot-client
+                  optional: true

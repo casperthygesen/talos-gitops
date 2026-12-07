@@ -34,3 +34,19 @@ Run the commands from the repository root with `.envrc` loaded.
 - **Memory and disk:** the VM has 4 vCPU, 10 GiB and a 50 GiB disk. Talos, Kubernetes, Flux and ARC take about 2.5 GiB, so a runner is limited to 1 GiB, `maxRunners` is 6 and `minRunners` is 2 (two warm runners). The `emptyDir` volumes of six runners (4 GiB `work`, 1 GiB `tmp`) take at most 30 GiB of the disk.
 - **Egress:** all pod egress goes through the VM's name allowlist (`k8s/virtualmachines/talos-runner-vm/networkpolicy.yaml`); a missing name shows as a drop in Hubble.
 - **Charts:** source-controller pulls them from `ghcr.io` directly (no mirror fallback).
+
+## zot client certificate
+
+The runners write to zot as the identity `mirror` with a client certificate. cert-manager issues it on the host (`k8s/infra/post/registry-system/zot-client-mirror-runner-a-certificate.yaml`,
+three years, renewed after two); this cluster has no cert-manager, so the Secret is exported once into `arc-runners/zot-client.enc.yaml`. Without that file the runners start and write anonymously.
+Run from the repository root with `.envrc` loaded and the host's kubeconfig:
+
+```sh
+kubectl -n registry-system get secret zot-client-mirror-runner-a -o json \
+  | jq '{apiVersion:"v1",kind:"Secret",metadata:{name:"zot-client",namespace:"arc-runners-system"},type:"Opaque",data:{"tls.crt":.data["tls.crt"],"tls.key":.data["tls.key"]}}' \
+  | sops encrypt --filename-override k8s/clusters/mirror-runner-a/arc-runners/zot-client.enc.yaml --input-type json --output-type yaml /dev/stdin \
+  > k8s/clusters/mirror-runner-a/arc-runners/zot-client.enc.yaml
+yq -i '.resources += ["zot-client.enc.yaml"]' k8s/clusters/mirror-runner-a/arc-runners/kustomization.yaml
+```
+
+Commit both files. After cert-manager renews the certificate (two years after it was issued), repeat the first command; the old copy is valid for another year.
