@@ -49,6 +49,15 @@ spec:
           # Internal + public CAs (jobs reach the allowlisted internet).
           trust.portableinfo.cloud/public: "true"
       spec:
+        # small-cpu nodes (patches/homelab/nodes/*/cpu.yaml): short CPU-heavy jobs go elsewhere when there is room
+        affinity:
+          nodeAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                preference:
+                  matchExpressions:
+                    - key: node.homelab/small-cpu
+                      operator: DoesNotExist
         topologySpreadConstraints:
           - maxSkew: 1
             topologyKey: kubernetes.io/hostname

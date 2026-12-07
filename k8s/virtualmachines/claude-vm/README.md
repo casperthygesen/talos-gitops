@@ -9,7 +9,7 @@ UEFI, pod network with an SSH LoadBalancer at 192.168.1.246.
    the `ghcr-pull-cdi` Secret keeps the import working if it goes private.
 2. Flux then installs the operators (`gitops-infra-kubevirt`), the `KubeVirt` and `CDI` resources (`gitops-infra-post`) and this VM
    (`gitops-virtualmachines`). CDI imports the disk once; `kubectl -n claude-vm-system get dv,vm,vmi` shows progress.
-3. First-boot setup over SSH (signing key, Claude login; the GitHub App is seeded by cloud-init, see below): see "First-boot setup" in the homeserver-bootc docs.
+3. First-boot setup over SSH (signing key for `claude`, Claude login for each agent user; the GitHub App is seeded by cloud-init, see below): see "First-boot setup" in the homeserver-bootc docs.
 
 ## Things to know
 
@@ -19,7 +19,8 @@ UEFI, pod network with an SSH LoadBalancer at 192.168.1.246.
   operators start. Renovate bumps those pins together with `versions.env` (one `kubevirt` and one `cdi` PR), and the "Update KubeVirt operators"
   workflow regenerates the vendored manifests on that PR. `scripts/ci/update-kubevirt-operators.sh` fails if the pins and `versions.env` disagree.
 - **GitHub App:** the VM acts as the same GitHub App as the claude pod. `externalsecret.yaml` copies `claude-github-app` from `secret-store-system` into a cloud-init
-  user data Secret (through the `secret-store-claude-vm-system` store, which can read only that Secret, `ghcr-pull` and the VM's poll token), and the first boot runs `claude-vm-seed-github-app`.
+  user data Secret (through the `secret-store-claude-vm-system` store, which can read only that Secret, `ghcr-pull` and the VM's poll token), and the first boot runs `claude-vm-seed-github-app` for both agent users (`claude` and `claude-rc-personal`) and enables `claude-remote-control-rc-personal`.
+  cloud-init runs that once per rootdisk (the NoCloud instance-id is the VM's fixed firmware UUID), so a changed `runcmd` reaches only a re-imported disk.
   The disk image must contain cloud-init. The Claude login and the signing key (`claude-vm-signing-key`) are done by hand over SSH.
 - **Egress:** open to `world` at the pod level, because the VM's own egress gateway enforces the host allowlist. The `claude-vm` and `homeserver-vm`
   namespaces are exempt from the `deny-world-egress` Kyverno policy (`k8s/infra/image-policies/`); every other namespace is still checked.

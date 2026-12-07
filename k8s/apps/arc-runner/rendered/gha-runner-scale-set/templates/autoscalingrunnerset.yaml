@@ -16,7 +16,7 @@ metadata:
     actions.github.com/scale-set-name: arc-homeserver-bootc-build
     actions.github.com/scale-set-namespace: arc-runners-system
   annotations:
-    actions.github.com/values-hash: dde19e3a3b26e73255384ececf20f745ade560ac4c729e3a85064932ec8f287
+    actions.github.com/values-hash: 9a36f05377c2b5d41cbbf18528ae69f95bc6e7bc1463ae5a18885198e028cdf
     actions.github.com/cleanup-manager-role-binding: arc-homeserver-bootc-build-gha-rs-manager
     actions.github.com/cleanup-manager-role-name: arc-homeserver-bootc-build-gha-rs-manager
     actions.github.com/cleanup-no-permission-service-account-name: arc-homeserver-bootc-build-gha-rs-no-permission
@@ -79,6 +79,14 @@ spec:
       annotations:
         trust.portableinfo.cloud/public: "true"
     spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - preference:
+                matchExpressions:
+                  - key: node.homelab/small-cpu
+                    operator: DoesNotExist
+              weight: 100
       securityContext:
         seccompProfile:
           type: RuntimeDefault

@@ -49,6 +49,15 @@ spec:
           # Internal + public CAs (jobs reach the allowlisted internet).
           trust.portableinfo.cloud/public: "true"
       spec:
+        # small-cpu nodes (patches/homelab/nodes/*/cpu.yaml): short CPU-heavy jobs go elsewhere when there is room
+        affinity:
+          nodeAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                preference:
+                  matchExpressions:
+                    - key: node.homelab/small-cpu
+                      operator: DoesNotExist
         # No runner is tied to a node (the cache server is not either): spread over the nodes when there is room
         topologySpreadConstraints:
           - maxSkew: 1
