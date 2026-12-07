@@ -1,0 +1,14 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: renovate-job-cache
+  namespace: renovate-system
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      valkey.io/cluster: renovate-job-cache
+  podMetricsEndpoints:
+    - port: metrics
