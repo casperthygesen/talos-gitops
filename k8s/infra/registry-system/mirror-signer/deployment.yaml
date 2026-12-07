@@ -60,14 +60,17 @@ spec:
                 secretKeyRef:
                   name: mirror-signer-key
                   key: cosign.password
+          # signer.py writes /tmp/last-cycle when it is up and after every entry; liveness restarts a pod that finishes no entry in 2 hours.
+          # No probe calls zot or a registry, so their slowness never restarts the pod. Readiness exists for the Polaris check: no Service selects the pod.
           startupProbe:
             exec:
               command:
                 - test
                 - -s
                 - /tmp/last-cycle
-            periodSeconds: 30
-            failureThreshold: 60
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
           readinessProbe:
             exec:
               command:
@@ -75,6 +78,7 @@ spec:
                 - -s
                 - /tmp/last-cycle
             periodSeconds: 60
+            timeoutSeconds: 5
           livenessProbe:
             exec:
               command:
@@ -82,6 +86,7 @@ spec:
                 - -c
                 - test $(( $(date +%s) - $(cat /tmp/last-cycle) )) -lt 7200
             periodSeconds: 300
+            timeoutSeconds: 5
           resources:
             requests:
               cpu: 50m
