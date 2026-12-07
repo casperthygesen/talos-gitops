@@ -37,6 +37,8 @@ def entries(lists_dir: Path) -> list[str]:
                     refs[f"{registry}/{repo}{'@' if str(tag).startswith('sha256:') else ':'}{tag}"] = None
     return list(refs)
 
+PROGRESS_EVERY = 10  # entries between two progress lines of a registry
+
 
 def run(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
     """Output as bytes: a manifest is hashed as served. A command that hangs ends as exit code 124, not as an exception."""
@@ -150,7 +152,7 @@ class Signer:
 
     def cycle_entries(self, refs: list[str]) -> dict[str, int]:
         counts: dict[str, int] = {}
-        for ref in refs:
+        for done, ref in enumerate(refs, 1):
             try:
                 result = self.handle(ref)
             except Exception as error:  # one broken entry must not stop the others
@@ -160,6 +162,8 @@ class Signer:
             self.health.write_text(str(int(time.time())))  # the probes read this: an entry finished
             if bucket in ("refused", "newly signed", "would sign"):
                 log.info("%s: %s", ref, result)
+            if done % PROGRESS_EVERY == 0 or done == len(refs):
+                log.info("%s: %d of %d entries done %s", ref.split("/")[0], done, len(refs), counts)
         return counts
 
     def cycle(self) -> dict[str, int]:
@@ -167,6 +171,7 @@ class Signer:
         by_registry: dict[str, list[str]] = {}
         for ref in entries(self.lists):
             by_registry.setdefault(ref.split("/")[0], []).append(ref)
+        log.info("cycle starts: %d entries in %d registries", sum(map(len, by_registry.values())), len(by_registry))
         with ThreadPoolExecutor(max(1, len(by_registry)), thread_name_prefix="registry") as pool:
             parts = list(pool.map(self.cycle_entries, by_registry.values()))
         counts: dict[str, int] = {}
