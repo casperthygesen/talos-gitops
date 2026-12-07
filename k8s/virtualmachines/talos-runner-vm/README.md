@@ -1,17 +1,17 @@
 # talos-runner-vm on KubeVirt
 
-A single-node Talos cluster managed by Omni (SaaS), intended as the mirror runner that pushes to zot (issue #1868): 4 vCPU, 10 GiB,
-a 50Gi `lvm-fast` disk (a filesystem volume, like claude-vm: the CDI importer cannot open a raw block volume here), UEFI, pod network with no ingress and no Service, in `arc-runners-system` next to the ARC runners (the namespace policies of `k8s/apps/arc-runner/` skip the VM pods and their CDI importers, which have their own allowlists).
+A single-node Talos cluster managed by Omni (SaaS), intended as the mirror runner that pushes to zot ([issue #1868](https://github.com/casperthygesen/talos-gitops/issues/1868)): 4 vCPU, 10 GiB,
+a 50Gi `lvm-fast` disk (a filesystem volume, like claude-vm: the CDI importer cannot open a raw block volume here), UEFI, pod network with no ingress and no Service, in `arc-runners-system` next to the ARC runners (the namespace policies of [`k8s/apps/arc-runner/`](../../../k8s/apps/arc-runner/) skip the VM pods and their CDI importers, which have their own allowlists).
 
 ## Bring-up
 
-1. The disk is the Image Factory `nocloud` image of a schematic with the `siderolabs/qemu-guest-agent` extension (`virtualmachine.yaml`). A new schematic: `POST https://factory.talos.dev/schematics` with the schematic YAML returns its ID. Keep the Talos version in step with the one Omni installs for the cluster.
+1. The disk is the Image Factory `nocloud` image of a schematic with the `siderolabs/qemu-guest-agent` extension ([`virtualmachine.yaml`](virtualmachine.yaml)). A new schematic: `POST https://factory.talos.dev/schematics` with the schematic YAML returns its ID. Keep the Talos version in step with the one Omni installs for the cluster.
 2. Create the Secret `talos-runner-vm-join-config` in the `secret-store-system` namespace (see "Join token" below). It holds the join token, so it never goes into Git.
 3. Flux creates the VM. CDI imports the disk, the guest reads the join config from cloud-init and the machine registers in Omni.
 
 ## Join token
 
-The guest joins Omni with a Machine Join Config, passed as cloud-init user data from Secret `talos-runner-vm-join-config` (an ExternalSecret copies it from
+The guest joins Omni with a Machine Join Config, passed as cloud-init user data from Secret `talos-runner-vm-join-config` (an [ExternalSecret](externalsecret.yaml) copies it from
 `secret-store-system`). It is read on the first boot of a fresh disk only: a machine that already registered in Omni does not need it again, but a recreated disk does.
 
 Create or replace it:
@@ -35,18 +35,18 @@ Cluster recreated from the Omni cluster template: the machine stays in Omni, so 
 
 ## The Omni cluster
 
-In Omni, create a cluster with the machine as its only control plane node (no workers), Talos `1.14.6`, and these cluster patches: `patches/shared/zot-mirrors.yaml`
-(registry mirrors and the CA for zot, as on the homelab nodes) and `patches/homelab-runners/cluster/single-node.yaml` (own pod and service ranges). Omni schedules workloads on the control plane of a cluster without workers by itself.
+In Omni, create a cluster with the machine as its only control plane node (no workers), Talos `1.14.6`, and these cluster patches: [`patches/shared/zot-mirrors.yaml`](../../../patches/shared/zot-mirrors.yaml)
+(registry mirrors and the CA for zot, as on the homelab nodes) and [`patches/homelab-runners/cluster/single-node.yaml`](../../../patches/homelab-runners/cluster/single-node.yaml) (own pod and service ranges). Omni schedules workloads on the control plane of a cluster without workers by itself.
 
 ## Workloads in the cluster
 
-The cluster runs the ARC controller and the scale set `arc-mirror-a` (everything in `k8s/clusters/mirror-runner-a/`, details in
-`k8s/clusters/mirror-runner-a/README.md`). A second Flux in the guest applies them from this repository. One-time bring-up, with the cluster's kubeconfig
+The cluster runs the ARC controller and the scale set `arc-mirror-a` (everything in [`k8s/clusters/mirror-runner-a/`](../../../k8s/clusters/mirror-runner-a/), details in
+[`k8s/clusters/mirror-runner-a/README.md`](../../../k8s/clusters/mirror-runner-a/README.md)). A second Flux in the guest applies them from this repository. One-time bring-up, with the cluster's kubeconfig
 (Omni, the cluster, Download Kubeconfig) as `homelab-runner-a-kubeconfig.yaml`:
 
-1. Age key of this cluster, backed up in Git: `age-keygen -o mirror-runner-a.agekey`; its public key is in `.sops.yaml`; the backup is encrypted to the host's key
-   (`k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml`, commands in `k8s/clusters/mirror-runner-a/README.md`).
-2. Install Flux. The CLI installs only its own version (`flux --version`; the host's Flux Operator runs the version of `k8s/clusters/homelab/flux-instance.yaml`, which can differ):
+1. Age key of this cluster, backed up in Git: `age-keygen -o mirror-runner-a.agekey`; its public key is in [`.sops.yaml`](../../../.sops.yaml); the backup is encrypted to the host's key
+   ([`k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml`](../../../k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml), commands in [`k8s/clusters/mirror-runner-a/README.md`](../../../k8s/clusters/mirror-runner-a/README.md)).
+2. Install Flux. The CLI installs only its own version (`flux --version`; the host's Flux Operator runs the version of [`k8s/clusters/homelab/flux-instance.yaml`](../../../k8s/clusters/homelab/flux-instance.yaml), which can differ):
    ```sh
    flux install --components=source-controller,kustomize-controller,helm-controller --kubeconfig homelab-runner-a-kubeconfig.yaml
    kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml -n flux-system get pods   # three controllers Running
@@ -63,7 +63,7 @@ The cluster runs the ARC controller and the scale set `arc-mirror-a` (everything
    `kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml -n arc-runners-system get pods` (the scale set listener runs); the scale set shows up under Settings,
    Actions, Runners of the repository.
 
-Images and charts come through the VM's egress allowlist (`networkpolicy.yaml`): a pod stuck pulling an image means a name is missing, and Hubble shows the drop.
+Images and charts come through the VM's egress allowlist ([`networkpolicy.yaml`](networkpolicy.yaml)): a pod stuck pulling an image means a name is missing, and Hubble shows the drop.
 
 ## Looking at the guest
 
@@ -74,7 +74,7 @@ After the machine has joined, Omni (Machines, the machine) is the supported way 
 
 - **Node selection:** pinned to `kubevirt.io/schedulable` nodes. `lvm-fast` ties the disk to the node it was first scheduled on, so the VM cannot migrate.
 - **Machine identity:** `firmware.uuid` is fixed so Omni can recognise the machine after the VM is recreated.
-- **Egress:** an allowlist by name on the VM pod (`networkpolicy.yaml`), enforced by the host's Cilium, so the namespace needs no `deny-world-egress` or Polaris exemption.
+- **Egress:** an allowlist by name on the VM pod ([`networkpolicy.yaml`](networkpolicy.yaml)), enforced by the host's Cilium, so the namespace needs no `deny-world-egress` or Polaris exemption.
   The guest asks the LAN router for DNS (`dnsPolicy: None`) and the policy sends that DNS through Cilium's DNS proxy, which is how `toFQDNs` learns addresses; a guest on the kube-dns ClusterIP gets no answers.
   The SideroLink host of the Omni account is the one name allowed for the Omni connection; a name that is missing shows up as a machine that never registers.
 - **Recreate:** delete the DataVolume and PVC (Elevate page); the VM recreates the DataVolume from its template and CDI imports the image again. A change to the DataVolume template does not reach an existing DataVolume, so delete it too.
