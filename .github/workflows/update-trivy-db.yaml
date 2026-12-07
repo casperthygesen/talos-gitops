@@ -112,10 +112,24 @@ jobs:
         with:
           path: ${{ github.workspace }}/.cache/trivy
           key: ${{ steps.plan.outputs.key }}
-      # actions/cache/save only warns when the cache server fails ("Internal Server Error"), so the job stays green with no entry.
-      # Look the key up again and fail when it is missing.
+      # actions/cache/save only warns when the cache server fails ("Internal Server Error") or another job holds the key (the
+      # callers of one pull request all miss together), so the job stays green with no entry of its own.
+      # Look the key up, give a concurrent saver a minute to finish, and fail when it is still missing.
       - name: Verify the databases were saved
+        id: verify
         if: steps.plan.outputs.download == 'true'
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ github.workspace }}/.cache/trivy
+          key: ${{ steps.plan.outputs.key }}
+          lookup-only: true
+          fail-on-cache-miss: true
+      - name: Wait for a concurrent save
+        if: steps.verify.outcome == 'failure'
+        run: sleep 60
+      - name: Verify again
+        if: steps.verify.outcome == 'failure'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ github.workspace }}/.cache/trivy
