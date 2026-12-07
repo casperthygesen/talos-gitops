@@ -1,8 +1,7 @@
 name: Clean up the image packages
 
-# Deletes old versions of the images built from images/ (docs/releasing.md): keeps every image younger than 30 days, the 5 newest
-# older ones, latest, and every tag the manifests under k8s/ deploy. A kept image keeps its platform images, signatures and
-# attestations; those of a deleted image go with it.
+# Deletes old versions of the images built from images/ (docs/releasing.md): keeps the 5 newest tagged images and latest. A kept
+# image keeps its platform images, signatures and attestations; those of a deleted image go with it.
 # A manual run only lists what it would delete unless "delete" is ticked; the weekly run deletes.
 # GITHUB_TOKEN deletes only where the package grants this repository the Admin role (Package settings, Manage Actions access).
 on:
@@ -27,30 +26,15 @@ jobs:
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
     timeout-minutes: 30
     permissions:
-      contents: read
       packages: write # delete package versions
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: List the deployed tags
-        id: tags
-        run: |
-          tags="$(grep -rhoE 'ghcr\.io/casperthygesen/talos-gitops/(claude-runner|github-actions-runner|tools|fileserver|mosquitto-exporter):[0-9][^@[:space:]"]*' k8s \
-            | sed 's/.*://' | sort -u | paste -sd,)"
-          [[ -n "${tags}" ]] || { echo "::error::no deployed tags found under k8s/, refusing to delete anything"; exit 1; }
-          echo "tags=latest,${tags}" >> "${GITHUB_OUTPUT}"
-
       - name: Delete the old versions
         uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         with:
           owner: ${{ github.repository_owner }}
           packages: talos-gitops/claude-runner,talos-gitops/github-actions-runner,talos-gitops/tools,talos-gitops/fileserver,talos-gitops/mosquitto-exporter
-          older-than: 30 days
           keep-n-tagged: 5
-          exclude-tags: ${{ steps.tags.outputs.tags }}
+          exclude-tags: latest
           delete-untagged: true
           delete-orphaned-images: true
           validate: true
