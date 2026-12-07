@@ -173,7 +173,7 @@ admitted unchanged.
 ## Secrets
 
 - Committed secrets are SOPS/age encrypted (`.sops.yaml`), checked in CI. Flux decrypts with `flux-system/sops-age`; the age key is outside Git.
-- Generated secrets never enter Git (Dependency-Track KEK and admin password, fileserver upload token, per-VM poll tokens, Garage keys). They come from External Secrets in `secret-store`, a ClusterSecretStore usable only from `secret-store`, `renovate-system`, `juicefs-system`, `garage-system`, `registry-system`, `dependency-track-system`, `fileserver-system`, `arc-runners-system`, `claude-system`, `claude-vm`, `homeserver-vm`; its ServiceAccount reads and writes Secrets in `secret-store` only.
+- Generated secrets never enter Git (Dependency-Track KEK and admin password, fileserver upload token, per-VM poll tokens, Garage keys). They come from External Secrets in `secret-store`. Each consuming namespace has its own read-only ClusterSecretStore (`secret-store-<namespace>`, usable only from that namespace), backed by a ServiceAccount whose Role can `get` only the named Secrets it needs; the writer store `secret-store` is usable only from `secret-store` itself, for the PushSecrets.
 - Losing the Dependency-Track KEK makes its encrypted content unreadable.
 - Certificates: internal CA (`portableinfo-root-ca`) for zot, Hubble and the runners' trust bundle; Let's Encrypt DNS-01 through Cloudflare for AdGuard. harper-pad's database uses client certificates.
 
@@ -223,6 +223,6 @@ flowchart TB
 | A connection out to an attacker host | FQDN allowlist, except the VMs, `claude-urlshare`, `harper-pad-admin`; broad list for runners (*Network*) |
 | A writable root filesystem, root, capabilities, privileged container, node access | Only the *Exceptions* and the runners; volumes can still be writable (*Container baseline*) |
 | A service account token | Not mounted on listed pods; otherwise check the pod's ServiceAccount |
-| Reading Secrets across namespaces | `claude` cannot read Secrets; `secret-store` reads only its own namespace; `renovate-operator` reads Secrets by name only in `renovate-system` (Role, `rbac.ownNamespaceOnly`) |
+| Reading Secrets across namespaces | `claude` cannot read Secrets; the `secret-store` stores read only their own namespace, and each reader only the Secrets named in its Role; `renovate-operator` reads Secrets by name only in `renovate-system` (Role, `rbac.ownNamespaceOnly`) |
 | A shell in a pod | `pods/exec` holders in *Identity and RBAC* |
 | A changed image or tag | Digest required by a native VAP; our own images also need a cosign signature (*Admission control*) |

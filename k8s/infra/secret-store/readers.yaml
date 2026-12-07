@@ -1,0 +1,675 @@
+# One read-only store per consuming namespace. Each has its own ServiceAccount whose Role may `get` only the
+# Secrets the namespace needs (resourceNames), so a namespace cannot read another's keys. The writer store
+# `secret-store` (clustersecretstore.yaml) is used by the PushSecrets in this namespace only.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-claude-system
+  namespace: secret-store
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-claude-system
+  namespace: secret-store
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - urlshare-s3-key
+      - bootc-mirror-runner-vm-upgrade-token
+      - claude-vm-upgrade-token
+      - homeserver-vm-upgrade-token
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-claude-system
+  namespace: secret-store
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-claude-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-claude-system
+    namespace: secret-store
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/external-secrets.io/clustersecretstore_v1.json
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: secret-store-claude-system
+spec:
+  conditions:
+    - namespaces:
+        - claude-system
+  provider:
+    kubernetes:
+      remoteNamespace: secret-store
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          namespace: secret-store
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: reader-claude-system
+          namespace: secret-store
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-renovate-system
+  namespace: secret-store
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-renovate-system
+  namespace: secret-store
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - renovate-s3-key
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-renovate-system
+  namespace: secret-store
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-renovate-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-renovate-system
+    namespace: secret-store
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/external-secrets.io/clustersecretstore_v1.json
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: secret-store-renovate-system
+spec:
+  conditions:
+    - namespaces:
+        - renovate-system
+  provider:
+    kubernetes:
+      remoteNamespace: secret-store
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          namespace: secret-store
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: reader-renovate-system
+          namespace: secret-store
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-fileserver-system
+  namespace: secret-store
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-fileserver-system
+  namespace: secret-store
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - fileserver-upload-token
+      - fileserver-s3-key
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-fileserver-system
+  namespace: secret-store
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-fileserver-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-fileserver-system
+    namespace: secret-store
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/external-secrets.io/clustersecretstore_v1.json
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: secret-store-fileserver-system
+spec:
+  conditions:
+    - namespaces:
+        - fileserver-system
+  provider:
+    kubernetes:
+      remoteNamespace: secret-store
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          namespace: secret-store
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: reader-fileserver-system
+          namespace: secret-store
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-arc-runners-system
+  namespace: secret-store
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-arc-runners-system
+  namespace: secret-store
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - fileserver-upload-token
+      - bootc-mirror-runner-vm-upgrade-token
+      - talos-runner-vm-join-config
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-arc-runners-system
+  namespace: secret-store
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-arc-runners-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-arc-runners-system
+    namespace: secret-store
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/external-secrets.io/clustersecretstore_v1.json
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: secret-store-arc-runners-system
+spec:
+  conditions:
+    - namespaces:
+        - arc-runners-system
+  provider:
+    kubernetes:
+      remoteNamespace: secret-store
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          namespace: secret-store
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: reader-arc-runners-system
+          namespace: secret-store
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-garage-system
+  namespace: secret-store
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-garage-system
+  namespace: secret-store
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - garage-system-secrets
+      - renovate-s3-key
+      - urlshare-s3-key
+      - fileserver-s3-key
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-garage-system
+  namespace: secret-store
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-garage-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-garage-system
+    namespace: secret-store
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/external-secrets.io/clustersecretstore_v1.json
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: secret-store-garage-system
+spec:
+  conditions:
+    - namespaces:
+        - garage-system
+  provider:
+    kubernetes:
+      remoteNamespace: secret-store
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          namespace: secret-store
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: reader-garage-system
+          namespace: secret-store
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-juicefs-system
+  namespace: secret-store
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-juicefs-system
+  namespace: secret-store
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - juicefs-s3-key
+      - juicefs-garage-secrets
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-juicefs-system
+  namespace: secret-store
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-juicefs-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-juicefs-system
+    namespace: secret-store
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/external-secrets.io/clustersecretstore_v1.json
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: secret-store-juicefs-system
+spec:
+  conditions:
+    - namespaces:
+        - juicefs-system
+  provider:
+    kubernetes:
+      remoteNamespace: secret-store
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          namespace: secret-store
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: reader-juicefs-system
+          namespace: secret-store
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-dependency-track-system
+  namespace: secret-store
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-dependency-track-system
+  namespace: secret-store
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - dependency-track-admin
+      - dependency-track-kek
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-dependency-track-system
+  namespace: secret-store
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-dependency-track-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-dependency-track-system
+    namespace: secret-store
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/external-secrets.io/clustersecretstore_v1.json
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: secret-store-dependency-track-system
+spec:
+  conditions:
+    - namespaces:
+        - dependency-track-system
+  provider:
+    kubernetes:
+      remoteNamespace: secret-store
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          namespace: secret-store
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: reader-dependency-track-system
+          namespace: secret-store
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-registry-system
+  namespace: secret-store
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-registry-system
+  namespace: secret-store
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - zot-garage-secrets
+      - zot-garage-s3-key
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-registry-system
+  namespace: secret-store
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-registry-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-registry-system
+    namespace: secret-store
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/external-secrets.io/clustersecretstore_v1.json
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: secret-store-registry-system
+spec:
+  conditions:
+    - namespaces:
+        - registry-system
+  provider:
+    kubernetes:
+      remoteNamespace: secret-store
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          namespace: secret-store
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: reader-registry-system
+          namespace: secret-store
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-claude-vm
+  namespace: secret-store
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-claude-vm
+  namespace: secret-store
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - claude-vm-upgrade-token
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-claude-vm
+  namespace: secret-store
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-claude-vm
+subjects:
+  - kind: ServiceAccount
+    name: reader-claude-vm
+    namespace: secret-store
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/external-secrets.io/clustersecretstore_v1.json
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: secret-store-claude-vm
+spec:
+  conditions:
+    - namespaces:
+        - claude-vm
+  provider:
+    kubernetes:
+      remoteNamespace: secret-store
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          namespace: secret-store
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: reader-claude-vm
+          namespace: secret-store
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-homeserver-vm
+  namespace: secret-store
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-homeserver-vm
+  namespace: secret-store
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - homeserver-vm-upgrade-token
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-homeserver-vm
+  namespace: secret-store
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-homeserver-vm
+subjects:
+  - kind: ServiceAccount
+    name: reader-homeserver-vm
+    namespace: secret-store
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/external-secrets.io/clustersecretstore_v1.json
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: secret-store-homeserver-vm
+spec:
+  conditions:
+    - namespaces:
+        - homeserver-vm
+  provider:
+    kubernetes:
+      remoteNamespace: secret-store
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          namespace: secret-store
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: reader-homeserver-vm
+          namespace: secret-store

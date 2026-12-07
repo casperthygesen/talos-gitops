@@ -3,7 +3,7 @@ kind: Secret
 metadata:
   name: claude-cloudflare
   namespace: claude-system
-type: null
+type: Opaque
 data:
   CLOUDFLARE_API_TOKEN: ENC[AES256_GCM,data:54/ecI5GeuWVIcdKl9QEFX53RasYYibXx6Br3EOgPjaKKXuqC4VjoRZ2SwLnYgVO/AwDNK2ZEVyKkx3KNUy198+w57XA/T8d,iv:1XJv2Rprq7VHXNoUZ4zBkKOupGbSLRn4nnbeyhlqHbo=,tag:4lFCuXSNV+BReEAGlcP1mg==,type:str]
 sops:
