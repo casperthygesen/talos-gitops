@@ -1,161 +1,103 @@
-import hashlib
-import sys
+import json
 import tempfile
-import threading
-import time
 import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "k8s/infra/registry-system/mirror-signer"))
-import signer  # noqa: E402
+import mirror_fakes as fakes
+from mirror_fakes import ZOT_MANIFEST, digest
 
-IMAGES = """\
-ghcr.io:
-  images:
-    a/b:
-      - "1.0"
-      - "sha256:abc"
-"""
-ZOT_MANIFEST, UP_MANIFEST = b"zot manifest", b"upstream manifest"
+import registry
+import signer
+import tasks
+
+REF = "ghcr.io/a/b:1.0"
 
 
-def digest(data: bytes) -> str:
-    return f"sha256:{hashlib.sha256(data).hexdigest()}"
+class TaskTest(unittest.TestCase):
+    def test_a_task_survives_the_queue(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            task = tasks.Task(REF, digest(ZOT_MANIFEST), "no-rule", True, False)
+            self.assertTrue(tasks.write(Path(tmp), task))
+            self.assertFalse(tasks.write(Path(tmp), task))
+            [path] = tasks.pending(Path(tmp))
+            self.assertEqual(tasks.read(path), task)
 
-
-def fake_run(calls, answers):
-    """answers: command prefix -> (exit code, stdout bytes); the first prefix that matches wins."""
-    def run(cmd, env=None):
-        calls.append(cmd)
-        for prefix, (code, out) in answers.items():
-            if " ".join(cmd).startswith(prefix):
-                return mock.Mock(returncode=code, stdout=out, stderr=out)
-        return mock.Mock(returncode=1, stdout=b"", stderr=b"")
-    return run
+    def test_fields_the_checker_never_writes_are_refused(self):
+        good = {"ref": REF, "digest": digest(ZOT_MANIFEST), "upstream_status": "no-rule", "missing_signature": True, "missing_provenance": True}
+        for change in ({"digest": "sha256:abc"}, {"ref": "a b"}, {"upstream_status": "x\ny"}, {"missing_signature": "yes"}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                tasks.Task(**{**good, **change})
 
 
 class SignerTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        lists = Path(tmp.name)
-        for name in signer.LIST_FILES:
-            (lists / name).write_text(IMAGES if name == "mirrored-images.yaml" else "{}\n")
-        (lists / "mirror-verify.yaml").write_text("rules: []\n")
-        self.signer = signer.Signer({"ZOT": "zot:5000", "LISTS_DIR": tmp.name})
-        self.lists = lists
+        self.lists, self.queue = Path(tmp.name) / "lists", Path(tmp.name) / "queue"
+        self.lists.mkdir()
+        self.queue.mkdir()
+        fakes.write_lists(self.lists)
+        self.signer = signer.Signer({"ZOT": "zot:5000", "LISTS_DIR": str(self.lists), "QUEUE_DIR": str(self.queue), "HEALTH_FILE": str(self.queue / "beat")})
+        self.digest = digest(ZOT_MANIFEST)
 
-    def handle(self, answers, ref="ghcr.io/a/b:1.0"):
+    def drain(self, task, answers=None):
+        """The result of one queued task, and the commands that ran."""
         calls = []
-        with mock.patch.object(signer, "run", fake_run(calls, answers)):
-            return self.signer.handle(ref), calls
+        answers = {"skopeo": (0, ZOT_MANIFEST), "cosign": (0, b"")} if answers is None else answers
+        tasks.write(self.queue, task)
+        with mock.patch.object(registry, "run", fakes.fake_run(calls, answers)):
+            [(_, result)] = self.signer.drain()
+        return result, calls
 
-    def signs(self, calls):
-        return any(c[:2] == ["cosign", "sign"] for c in calls)
+    def task(self, **change):
+        return tasks.Task(**{"ref": REF, "digest": self.digest, "upstream_status": "no-rule", "missing_signature": True, "missing_provenance": True, **change})
 
-    def test_entries(self):
-        self.assertEqual(signer.entries(self.lists), ["ghcr.io/a/b:1.0", "ghcr.io/a/b@sha256:abc"])
-
-    def test_not_in_zot(self):
-        self.assertEqual(self.handle({})[0], "not in zot")
-
-    def test_digest_mismatch_is_refused(self):
-        result, calls = self.handle({"skopeo inspect --raw docker://zot:5000/": (0, ZOT_MANIFEST), "skopeo inspect --raw docker://ghcr.io/": (0, UP_MANIFEST)})
-        self.assertIn(f"upstream is {digest(UP_MANIFEST)}", result)
-        self.assertFalse(self.signs(calls))
-
-    def test_already_signed(self):
-        result, calls = self.handle({"skopeo": (0, ZOT_MANIFEST), "cosign verify": (0, b"")})
+    def test_signs_the_zot_digest_and_attests_it(self):
+        result, calls = self.drain(self.task())
         self.assertEqual(result, "signed")
-        self.assertFalse(self.signs(calls))
-
-    def test_signs_the_zot_digest(self):
-        answers = {"skopeo": (0, ZOT_MANIFEST), "cosign sign": (0, b""), "cosign attest": (0, b"")}
-        with mock.patch.object(signer, "upstream_verified", return_value=(True, "no-rule")):
-            result, calls = self.handle(answers)
-        self.assertEqual(result, "newly signed")
         sign = next(c for c in calls if c[:2] == ["cosign", "sign"])
-        self.assertEqual(sign[-1], f"zot:5000/ghcr.io/a/b@{digest(ZOT_MANIFEST)}")
+        self.assertEqual(sign[-1], f"zot:5000/ghcr.io/a/b@{self.digest}")
         self.assertIn("upstream-verified=no-rule", sign)
+        self.assertIn(f"source-digest={self.digest}", sign)
+        self.assertTrue(any(c[:2] == ["cosign", "attest"] for c in calls))
+        self.assertEqual(tasks.pending(self.queue), [])
 
-    def test_signature_is_written_with_the_client_certificate(self):
+    def test_only_what_is_missing_is_written(self):
+        _, calls = self.drain(self.task(missing_signature=False))
+        self.assertFalse(any(c[:2] == ["cosign", "sign"] for c in calls))
+        self.assertTrue(any(c[:2] == ["cosign", "attest"] for c in calls))
+
+    def test_signature_and_provenance_are_written_with_the_client_certificate(self):
         self.signer.registry_auth = ["--registry-client-cert", "/c/tls.crt", "--registry-client-key", "/c/tls.key"]
-        answers = {"skopeo": (0, ZOT_MANIFEST), "cosign sign": (0, b""), "cosign attest": (0, b"")}
-        with mock.patch.object(signer, "upstream_verified", return_value=(True, "no-rule")):
-            _, calls = self.handle(answers)
+        _, calls = self.drain(self.task())
         for verb in ("sign", "attest"):
             call = next(c for c in calls if c[:2] == ["cosign", verb])
             self.assertEqual(call[call.index("--registry-client-cert") + 1], "/c/tls.crt")
-        verify = next(c for c in calls if c[:2] == ["cosign", "verify"])
-        self.assertNotIn("--registry-client-cert", verify)
 
-    def test_failed_upstream_check_is_not_signed(self):
-        with mock.patch.object(signer, "upstream_verified", return_value=(False, "failed")):
-            result, calls = self.handle({"skopeo": (0, ZOT_MANIFEST)})
-        self.assertIn("upstream signature check failed", result)
-        self.assertFalse(self.signs(calls))
+    def test_an_entry_that_is_not_in_the_lists_is_refused(self):
+        result, calls = self.drain(self.task(ref="ghcr.io/evil/image:1.0"))
+        self.assertIn("not in the lists", result)
+        self.assertFalse(any(c[0] == "cosign" for c in calls))
 
-    def test_verified_digest_is_not_checked_again(self):
-        answers = {"skopeo": (0, ZOT_MANIFEST), "cosign verify": (0, b"")}
-        self.handle(answers)
-        result, calls = self.handle(answers)
-        self.assertEqual(result, "signed")
-        self.assertEqual([c[0] for c in calls], ["skopeo"])
+    def test_a_digest_zot_does_not_hold_is_refused(self):
+        result, calls = self.drain(self.task(digest=digest(b"another manifest")))
+        self.assertIn("zot does not hold", result)
+        self.assertFalse(any(c[0] == "cosign" for c in calls))
 
-    def test_cycle_overlaps_registries_and_limits_each_one_to_the_workers(self):
-        (self.lists / "mirrored-images.yaml").write_text(IMAGES + 'quay.io:\n  images:\n    c/d:\n      - "2.0"\n      - "3.0"\n      - "4.0"\n')
-        self.signer.workers = 2
-        answers = {"ghcr.io/a/b:1.0": "signed", "ghcr.io/a/b@sha256:abc": "newly signed",
-                   "quay.io/c/d:2.0": "not in zot", "quay.io/c/d:3.0": "zot holds x", "quay.io/c/d:4.0": "signed"}
-        first = {"ghcr.io/a/b:1.0", "ghcr.io/a/b@sha256:abc", "quay.io/c/d:2.0", "quay.io/c/d:3.0"}
-        all_waiting = threading.Barrier(4, timeout=5)  # only passes if two entries of each registry run at the same time
-        lock = threading.Lock()
-        active, most = {}, {}
+    def test_a_malformed_task_file_is_refused_and_removed(self):
+        (self.queue / "x.json").write_text(json.dumps({"ref": REF, "digest": "sha256:abc"}))
+        self.assertEqual(self.signer.drain(), [("x.json", mock.ANY)])
+        self.assertEqual(tasks.pending(self.queue), [])
 
-        def handle(ref):
-            registry = ref.split("/")[0]
-            with lock:
-                active[registry] = active.get(registry, 0) + 1
-                most[registry] = max(most.get(registry, 0), active[registry])
-            try:
-                if ref in first:
-                    all_waiting.wait()
-                time.sleep(0.01)
-                return answers[ref]
-            finally:
-                with lock:
-                    active[registry] -= 1
+    def test_a_failed_signature_is_reported_and_the_task_removed(self):
+        result, _ = self.drain(self.task(), {"skopeo": (0, ZOT_MANIFEST)})
+        self.assertIn("cosign sign failed", result)
+        self.assertEqual(tasks.pending(self.queue), [])
 
-        with mock.patch.object(self.signer, "handle", side_effect=handle):
-            counts = self.signer.cycle()
-        self.assertEqual(counts, {"signed": 2, "newly signed": 1, "not in zot": 1, "refused": 1})
-        self.assertEqual(most, {"ghcr.io": 2, "quay.io": 2})
-
-    def test_a_raising_entry_is_refused_and_the_cycle_goes_on(self):
-        with mock.patch.object(self.signer, "handle", side_effect=[RuntimeError("boom"), "signed"]):
-            counts = self.signer.cycle()
-        self.assertEqual(counts, {"refused": 1, "signed": 1})
-
-    def test_every_entry_updates_the_health_file(self):
-        health = self.lists / "health"
-        self.signer.health = health
-        with mock.patch.object(self.signer, "handle", return_value="signed"):
-            self.signer.cycle_entries(["ghcr.io/a/b:1.0"])
-        self.assertTrue(health.read_text().isdigit())
-
-    def test_progress_is_logged_per_registry(self):
-        refs = [f"ghcr.io/a/b:{n}" for n in range(signer.PROGRESS_EVERY + 1)]
-        with mock.patch.object(self.signer, "handle", return_value="signed"), self.assertLogs("signer", "INFO") as logs:
-            self.signer.cycle_entries(refs)
-        self.assertEqual(len(logs.output), 2)
-        self.assertIn(f"ghcr.io: {signer.PROGRESS_EVERY} of {len(refs)} entries done", logs.output[0])
-        self.assertIn(f"ghcr.io: {len(refs)} of {len(refs)} entries done", logs.output[1])
-
-    def test_digest_entry_skips_the_upstream_lookup(self):
-        answers = {"skopeo": (0, ZOT_MANIFEST), "cosign verify": (0, b"")}
-        result, _ = self.handle(answers, "ghcr.io/a/b@sha256:abc")
-        self.assertIn("zot holds", result)
+    def test_every_task_updates_the_health_file(self):
+        self.drain(self.task())
+        self.assertTrue(self.signer.health.read_text().isdigit())
 
 
 if __name__ == "__main__":
