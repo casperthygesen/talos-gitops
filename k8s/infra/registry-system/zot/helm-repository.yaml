@@ -9,8 +9,8 @@ spec:
   interval: 12h
   url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/project-zot/helm-charts/zot
   ref:
-    tag: 0.1.138
-    digest: sha256:aa57f5f97285d79c8841f8e72a3fd0d51fb1f3211cf41dcf6f7e5f84c294b6ac
+    tag: 0.1.139
+    digest: sha256:aead38823a759d471d2fadc9bf2cd63c03d31ae86b6daa718e758c012707f85b
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: extract
