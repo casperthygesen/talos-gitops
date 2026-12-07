@@ -32,13 +32,13 @@ spec:
       namespace: arc-controller-system
 
     githubConfigUrl: https://github.com/casperthygesen/talos-gitops
-    runnerScaleSetName: arc-scan-talos-gitops
+    runnerScaleSetName: arc-talos-gitops-build
     # ubuntu-latest is shared with the GitHub-hosted runners: jobs with this label run on either, so they can build
     scaleSetLabels:
-      - arc-scan-talos-gitops
+      - arc-talos-gitops-build
       - ubuntu-latest
 
-    maxRunners: 4 # builds in parallel; each runner needs 50Gi lvm-fast, the other jobs use arc-light-talos-gitops
+    maxRunners: 4 # builds in parallel; each runner needs 50Gi lvm-fast, the other jobs use arc-talos-gitops-light
     minRunners: 0
 
     githubConfigSecret: github-app-auth
@@ -56,7 +56,7 @@ spec:
             whenUnsatisfiable: ScheduleAnyway
             labelSelector:
               matchLabels:
-                actions.github.com/scale-set-name: arc-scan-talos-gitops
+                actions.github.com/scale-set-name: arc-talos-gitops-build
         initContainers:
           # Initialize volume permissions without recursively modifying
           # Podman/Buildah image-layer ownership or permissions.

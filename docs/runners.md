@@ -2,23 +2,23 @@
 
 Jobs of this repository run on the ARC scale sets in `arc-runners-system` or on GitHub-hosted runners. Two labels are shared with GitHub-hosted runners, so GitHub assigns a job with one of them to either pool:
 
-- `ubuntu-latest` is carried by `arc-scan-talos-gitops`. Those runners have dind and privileges, so every job with this label can build, and none lands on a runner that cannot.
-- `ubuntu-slim` is carried by `arc-light-talos-gitops`, for jobs that need neither Docker nor podman.
+- `ubuntu-latest` is carried by `arc-talos-gitops-build`. Those runners have dind and privileges, so every job with this label can build, and none lands on a runner that cannot.
+- `ubuntu-slim` is carried by `arc-talos-gitops-light`, for jobs that need neither Docker nor podman.
 
 The repository variable `HOSTED_RUNNERS` selects the pool for every job that uses it (all except `image-policy-test` and `flux-verify`, which run on plain `ubuntu-latest`):
 
 | `HOSTED_RUNNERS` | `ubuntu-latest` jobs | `ubuntu-slim` jobs | `e2e-test` (no shared label) |
 |---|---|---|---|
-| unset or `both` | hosted or `arc-scan-talos-gitops` | hosted or `arc-light-talos-gitops` | `arc-e2e-talos-gitops` |
+| unset or `both` | hosted or `arc-talos-gitops-build` | hosted or `arc-talos-gitops-light` | `arc-talos-gitops-e2e` |
 | `true` | `ubuntu-26.04` (hosted only) | `ubuntu-26.04` | `ubuntu-26.04` |
-| `false` | `arc-scan-talos-gitops` | `arc-light-talos-gitops` | `arc-e2e-talos-gitops` |
+| `false` | `arc-talos-gitops-build` | `arc-talos-gitops-light` | `arc-talos-gitops-e2e` |
 
-- `e2e-test` shares no label: it runs on `arc-e2e-talos-gitops` unless `HOSTED_RUNNERS=true`, and `false` and `both` are the same for it. Its scale set is sized for the kind cluster (a 10 Gi Docker sidecar), which the scan set is not.
+- `e2e-test` shares no label: it runs on `arc-talos-gitops-e2e` unless `HOSTED_RUNNERS=true`, and `false` and `both` are the same for it. Its scale set is sized for the kind cluster (a 10 Gi Docker sidecar), which the build set is not.
 - `ubuntu-26.04` is a hosted-only label that no scale set carries.
 - The in-cluster zot, the cache server and the runner pod network are used only when `runner.environment` is `self-hosted` (Trivy DB update, `render-manifests`, kind e2e); on a hosted runner the jobs take the upstream registries.
 - Reusable workflows that take `hosted_runners` treat it as `HOSTED_RUNNERS=true`.
 - `ubuntu-slim` jobs run on `ubuntu-26.04` when `HOSTED_RUNNERS=true`, because `ubuntu-slim` is also carried by the light set.
-- `arc-scan-talos-gitops` runs at most 4 runners at 50 Gi `lvm-fast` each, shared by the builds and by every `ubuntu-latest` job it picks up.
+- `arc-talos-gitops-build` runs at most 4 runners at 50 Gi `lvm-fast` each, shared by the builds and by every `ubuntu-latest` job it picks up.
 - The mirror workflows (`mirror-images`, `mirror-helmcharts`, `mirror-list` and `update-trivy-db-zot`) run on `arc-mirror`, the label of the mirror runners: scale set `arc-mirror-a` in the Talos VM (`k8s/clusters/mirror-runner-a/`) and a `github-runner-bootc` VM (`k8s/virtualmachines/bootc-mirror-runner-vm/`; it runs GitHub's stock runner image, so the mirror jobs install skopeo, jq and PyYAML there with `.github/actions/mirror-tools`); They always use it, whatever `HOSTED_RUNNERS` says (the hosted runners cannot reach zot on the LAN). Their egress is the name allowlist of the VM (`k8s/virtualmachines/talos-runner-vm/networkpolicy.yaml`) and they reach zot by `192.168.1.240:5000`, not by the cluster service. The Trivy scans of the mirror jobs download the databases from zot (`db-source: zot` in `.github/actions/trivy-scan`), which `update-trivy-db-zot.yaml` keeps current; they do not use the cache server of the cluster.
 - Fork PRs are disabled for the repository, so the jobs have no fork guard.
 - The `arc-*` labels are listed in `.github/actionlint.yaml`.

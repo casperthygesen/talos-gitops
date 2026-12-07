@@ -15,5 +15,5 @@ description: Read the Polaris cluster audit score and findings from polaris-dash
   `.PodResult.ContainerResults[].Results`; a failing check has `Success: false`. Group by check ID and severity with a few
   lines of Python (`python3 -I`).
 - Checks, exemptions and ignored rules are in `k8s/infra/policy-system/polaris/helm-release.yaml` (each exemption has a
-  comment). `controllerNames` match by prefix, so `arc-ubuntu` also covers the generated listener and runner pods.
+  comment). `controllerNames` match by prefix, so `arc-homeserver-bootc-build` also covers the generated listener and runner pods.
 - Do not trust a finding without looking: `sensitiveContainerEnvVar` and `sensitiveConfigmapContent` are keyword matches on names.

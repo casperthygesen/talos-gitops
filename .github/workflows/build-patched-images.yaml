@@ -44,7 +44,7 @@ jobs:
   plan:
     if: github.event.action != 'closed'
     name: Plan
-    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
     timeout-minutes: 5
     outputs:
       images: ${{ steps.plan.outputs.images }}
@@ -79,7 +79,7 @@ jobs:
     name: Patch ${{ matrix.image.name }}:${{ matrix.image.tag }}
     needs: [plan, trivy-db]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.trivy-db.result == 'success' && needs.plan.outputs.count != '0' }}
-    runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-scan-talos-gitops' || 'ubuntu-latest' }}
+    runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false

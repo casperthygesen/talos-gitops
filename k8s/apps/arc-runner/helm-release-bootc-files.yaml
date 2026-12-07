@@ -27,9 +27,9 @@ spec:
       namespace: arc-controller-system
 
     githubConfigUrl: https://github.com/casperthygesen/github-runner-bootc
-    runnerScaleSetName: arc-files-bootc
+    runnerScaleSetName: arc-github-runner-bootc-upload
     scaleSetLabels:
-      - arc-files-bootc
+      - arc-github-runner-bootc-upload
 
     maxRunners: 1
     minRunners: 0

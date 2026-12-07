@@ -1,5 +1,5 @@
 ---
-# The homeserver-bootc runners (buildah and podman only, no Docker-in-Docker), and the only set behind the label arc-ubuntu.
+# The homeserver-bootc runners (buildah and podman only, no Docker-in-Docker).
 # Builds run in parallel and two builds on one containers storage corrupt it, so every pod gets its own ephemeral
 # volumes: every build starts cold, softened by pulls going through the zot caches (ConfigMap podman-registries) and by the
 # layer cache in zot that the build workflow of homeserver-bootc uses.
@@ -33,11 +33,9 @@ spec:
       namespace: arc-controller-system
 
     githubConfigUrl: https://github.com/casperthygesen/homeserver-bootc
-    runnerScaleSetName: arc-ubuntu-podman
-    # arc-ubuntu matches both scale sets; arc-ubuntu-podman selects this one
+    runnerScaleSetName: arc-homeserver-bootc-build
     scaleSetLabels:
-      - arc-ubuntu
-      - arc-ubuntu-podman
+      - arc-homeserver-bootc-build
 
     maxRunners: 4 # CPU and lvm-fast capacity allow about 3 to 4 builds; the two sets this replaces had 4 together
     minRunners: 0
@@ -57,7 +55,7 @@ spec:
             whenUnsatisfiable: ScheduleAnyway
             labelSelector:
               matchLabels:
-                actions.github.com/scale-set-name: arc-ubuntu-podman
+                actions.github.com/scale-set-name: arc-homeserver-bootc-build
         initContainers:
           # Initialize volume permissions without recursively modifying
           # Podman/Buildah image-layer ownership or permissions.
@@ -163,7 +161,7 @@ spec:
                 cpu: 500m
                 memory: 2Gi # median job 1.4Gi, p90 4Gi
               limits:
-                memory: 12Gi # observed peak over 14 days on arc-ubuntu: 6Gi. No CPU limit: dnf, buildah and rechunk burst
+                memory: 12Gi # observed peak over 14 days on this set: 6Gi. No CPU limit: dnf, buildah and rechunk burst
 
             securityContext:
               seLinuxOptions:

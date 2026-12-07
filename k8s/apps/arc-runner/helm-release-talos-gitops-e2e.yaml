@@ -26,7 +26,7 @@ spec:
       namespace: arc-controller-system
 
     githubConfigUrl: https://github.com/casperthygesen/talos-gitops
-    runnerScaleSetName: arc-e2e-talos-gitops
+    runnerScaleSetName: arc-talos-gitops-e2e
 
     maxRunners: 3 # a Talos-in-Docker cluster with Cilium and Flux takes about 4 GiB
     minRunners: 0
@@ -46,7 +46,7 @@ spec:
             whenUnsatisfiable: ScheduleAnyway
             labelSelector:
               matchLabels:
-                actions.github.com/scale-set-name: arc-e2e-talos-gitops
+                actions.github.com/scale-set-name: arc-talos-gitops-e2e
         initContainers:
           - name: init-dind-externals
             # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
