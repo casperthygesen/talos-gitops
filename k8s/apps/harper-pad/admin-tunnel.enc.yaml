@@ -18,6 +18,6 @@ sops:
         -----END AGE ENCRYPTED FILE-----
       recipient: age1qth3nzg27zdmlzpjl2gedzmt0e5nly84q82knja3fcq365kw6u9qeecy6j
   encrypted_regex: ^(data|stringData)$
-  lastmodified: "2026-11-15T18:35:11Z"
-  mac: ENC[AES256_GCM,data:u3rGeZNHXslkDUAGv5WeWpWuGf8ffZQHHVXSfyEC2nRnTq4ihK+mRxZ5DVubsiLYARnN8ZKKitr5+JpyMQ4eSU8MIVW7SwG9tT/mYXJJ/nwXd7G16pdToHcnndu+wXW0cH3lnfdjXDb3aclPzIcHhU/K7YYEDe2uyXISl/9Tboo=,iv:HuLljaalJGp4TMwhqOToTqT32wwlEa0CUaJIftz4Mpc=,tag:3daZlpRwbBK2I7egz65iUg==,type:str]
+  lastmodified: "2026-12-07T09:24:30Z"
+  mac: ENC[AES256_GCM,data:RwdhJzSH09OrQnWsKIWdif1qEJbwcZob2VlWaYPB8QucL4It5fLSm4OU2FWKOcaTEmQeKlzuum+VhDBJErTGWTxFucbcoZmW7cPahiMMGZTzr4T/HiuGqM7DtFGX8HGeLLEw6T1CM0qNl5JFY8w0ioFsX4/lIO5UZpOV/sFOED8=,iv:nmkN2FpAWd25w+7InQ4MVt1XbmWBB5ZmFLexhQPJqX8=,tag:b72gaelZcrNxiJeklb8X+g==,type:str]
   version: 3.13.3

@@ -2,7 +2,7 @@ apiVersion: v1
 kind: Secret
 metadata:
   name: github-auth
-  namespace: harper-pad-system
+  namespace: harper-pad
   annotations:
     # Flux recreates the Secret when an immutable field (type) changes, instead of failing the whole app Kustomization
     kustomize.toolkit.fluxcd.io/force: enabled
