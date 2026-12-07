@@ -11,7 +11,7 @@ inputs:
     description: Trivy version
     required: true
   db-cache-key:
-    description: The cache-key output of update-trivy-db.yaml, the database entry to restore (not needed with skip-setup or db-source zot)
+    description: The cache-key output of update-trivy-db.yaml, the database entry to restore first (not needed with skip-setup or db-source zot)
     default: ""
   db-source:
     description: |
@@ -55,14 +55,17 @@ runs:
         # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
         cache: ${{ runner.environment != 'self-hosted' }}
     # restore only: trivy-action would save an entry of its own from every job when the key is not today's. The key is the one
-    # update-trivy-db.yaml found or saved; a miss fails the step, a scan without a database could not run.
+    # update-trivy-db.yaml found or saved, but in the cache of its own runner: ubuntu-latest jobs land on the hosted runners
+    # (GitHub's cache) or the private ones (the cache server of the cluster), so a miss or a cache server error is expected.
+    # Then the scan downloads the databases itself.
     - name: Restore the Trivy database
+      id: restore
       if: inputs.skip-setup != 'true' && inputs.db-source != 'zot'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ github.workspace }}/.cache/trivy
         key: ${{ inputs.db-cache-key }}
-        fail-on-cache-miss: true
+        restore-keys: cache-trivy-
     # an empty TRIVY_VEX is ignored
     - name: Scan
       id: scan
@@ -84,9 +87,13 @@ runs:
         hide-progress: true
         trivy-config: ${{ inputs.db-source == 'zot' && '.github/trivy-zot-lan.yaml' || (runner.environment == 'self-hosted' && '.github/trivy-zot.yaml' || '') }}
       env:
-        # empty values are ignored: with the cache, Trivy keeps its default repositories
-        TRIVY_DB_REPOSITORY: ${{ inputs.db-source == 'zot' && '192.168.1.240:5000/ghcr.io/aquasecurity/trivy-db' || '' }}
-        TRIVY_JAVA_DB_REPOSITORY: ${{ inputs.db-source == 'zot' && '192.168.1.240:5000/ghcr.io/aquasecurity/trivy-java-db' || '' }}
+        # where a missing or stale database comes from: the zot of the LAN, the cluster zot on a private runner (as in
+        # update-trivy-db.yaml), else Trivy's defaults (an empty value is ignored)
+        TRIVY_DB_REPOSITORY: ${{ inputs.db-source == 'zot' && '192.168.1.240:5000/ghcr.io/aquasecurity/trivy-db' || (runner.environment == 'self-hosted' && 'zot.registry-system.svc.cluster.local:5000/ghcr.io/aquasecurity/trivy-db' || '') }}
+        TRIVY_JAVA_DB_REPOSITORY: ${{ inputs.db-source == 'zot' && '192.168.1.240:5000/ghcr.io/aquasecurity/trivy-java-db' || (runner.environment == 'self-hosted' && 'zot.registry-system.svc.cluster.local:5000/ghcr.io/aquasecurity/trivy-java-db' || '') }}
+        # the callers skip the database update; with nothing restored the scan has to download
+        TRIVY_SKIP_DB_UPDATE: ${{ steps.restore.outcome == 'success' && steps.restore.outputs.cache-matched-key == '' && 'false' || env.TRIVY_SKIP_DB_UPDATE }}
+        TRIVY_SKIP_JAVA_DB_UPDATE: ${{ steps.restore.outcome == 'success' && steps.restore.outputs.cache-matched-key == '' && 'false' || env.TRIVY_SKIP_JAVA_DB_UPDATE }}
         TRIVY_VEX: ${{ inputs.vex }}
         TRIVY_SHOW_SUPPRESSED: ${{ inputs.vex != '' }}
         TRIVY_IMAGE_SRC: ${{ runner.environment == 'self-hosted' && 'remote' || 'docker,containerd,podman,remote' }}
