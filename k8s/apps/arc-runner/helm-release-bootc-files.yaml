@@ -43,6 +43,17 @@ spec:
           # Public + internal CAs: the runner talks to github.com, and the default is the internal-only bundle.
           trust.portableinfo.cloud/public: "true"
       spec:
+        # talos-vt2-qp8 has 2 cores and runs etcd and the apiserver: short CPU-heavy jobs go elsewhere when there is room
+        affinity:
+          nodeAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                preference:
+                  matchExpressions:
+                    - key: kubernetes.io/hostname
+                      operator: NotIn
+                      values:
+                        - talos-vt2-qp8
         containers:
           - name: runner
             # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
