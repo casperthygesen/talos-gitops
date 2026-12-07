@@ -34,6 +34,7 @@ spec:
     spec:
       serviceAccountName: cert-manager-webhook
       enableServiceLinks: false
+      priorityClassName: "platform"
       securityContext:
         runAsNonRoot: true
         seccompProfile:

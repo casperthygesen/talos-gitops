@@ -1,39 +1,37 @@
----
-# Source: garage/templates/service-headless.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: garage-headless
   labels:
-    app.kubernetes.io/name: garage
-    app.kubernetes.io/instance: garage
     app.kubernetes.io/component: garage
-    app.kubernetes.io/version: "v2.6.0"
+    app.kubernetes.io/instance: garage
     app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: garage
+    app.kubernetes.io/version: v2.6.0
     prometheus-scrape: "true"
+  name: garage-headless
   namespace: juicefs-system
 spec:
-  type: ClusterIP
   clusterIP: None
-  publishNotReadyAddresses: true
   ports:
-    - port: 3900
-      targetPort: s3-api
-      protocol: TCP
-      name: s3-api
-    - port: 3902
-      targetPort: s3-web
-      protocol: TCP
-      name: s3-web
-    - port: 3901
-      targetPort: rpc
-      protocol: TCP
-      name: rpc
-    - port: 3903
-      targetPort: admin
-      protocol: TCP
-      name: admin
+  - name: s3-api
+    port: 3900
+    protocol: TCP
+    targetPort: s3-api
+  - name: s3-web
+    port: 3902
+    protocol: TCP
+    targetPort: s3-web
+  - name: rpc
+    port: 3901
+    protocol: TCP
+    targetPort: rpc
+  - name: admin
+    port: 3903
+    protocol: TCP
+    targetPort: admin
+  publishNotReadyAddresses: true
   selector:
-    app.kubernetes.io/name: garage
-    app.kubernetes.io/instance: garage
     app.kubernetes.io/component: garage
+    app.kubernetes.io/instance: garage
+    app.kubernetes.io/name: garage
+  type: ClusterIP
