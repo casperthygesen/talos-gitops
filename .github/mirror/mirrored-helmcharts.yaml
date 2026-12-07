@@ -57,7 +57,7 @@ ghcr.io:
       - "3.10.0"
     mogenius/helm-charts/renovate-operator:
       # renovate: datasource=docker depName=ghcr.io/mogenius/helm-charts/renovate-operator
-      - "7.0.0"
+      - "7.1.0"
     openebs/charts/lvm-localpv:
       # renovate: datasource=docker depName=ghcr.io/openebs/charts/lvm-localpv
       - "1.10.1"
