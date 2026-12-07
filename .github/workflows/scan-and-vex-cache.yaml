@@ -245,18 +245,7 @@ jobs:
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
           cache: ${{ runner.environment != 'self-hosted' }}
 
-      - name: Sign with the cosign key
-        if: ${{ env.PUBLISH == 'true' }}
-        uses: ./.github/actions/cosign-key-sign
-        with:
-          image: ${{ env.IMAGE }}
-          digest: ${{ steps.build-push.outputs.digest }}
-          private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          password: ${{ secrets.COSIGN_PASSWORD }}
-          required: "true"
-          provenance: "false"
-
-      - name: Sign with the cosign key (image key)
+      - name: Sign with the images key
         if: ${{ env.PUBLISH == 'true' }}
         uses: ./.github/actions/cosign-key-sign
         with:
@@ -324,17 +313,7 @@ jobs:
           [[ "${DIGEST}" == "${copy}" ]] || { echo "::error::${dst} is ${copy} in zot, not ${DIGEST}"; exit 1; }
           echo "- \`${dst}\` at \`${copy}\`" >> "${GITHUB_STEP_SUMMARY}"
       # Talos verifies the signature in zot (patches/homelab/cluster/image-verification.yaml); skopeo does not copy the one in ghcr.io
-      - name: Sign the copy
-        uses: ./.github/actions/cosign-key-sign
-        with:
-          image: ${{ env.ZOT }}/${{ github.repository }}/vex-cache
-          digest: ${{ env.DIGEST }}
-          private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          password: ${{ secrets.COSIGN_PASSWORD }}
-          required: "true"
-          provenance: "false"
-
-      - name: Sign the copy (image key)
+      - name: Sign the copy with the images key
         uses: ./.github/actions/cosign-key-sign
         with:
           image: ${{ env.ZOT }}/${{ github.repository }}/vex-cache

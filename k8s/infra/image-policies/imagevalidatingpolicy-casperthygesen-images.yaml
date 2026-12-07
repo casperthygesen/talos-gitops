@@ -1,8 +1,7 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/imagevalidatingpolicy_v1.json
-# The talos-gitops images must carry a SLSA provenance of a build-*.yaml workflow run on main, signed with the images key (cosign/images.pub)
-# or the legacy repository key (cosign.pub). Talos verifies the image signatures when a node pulls (patches/homelab/cluster/image-verification.yaml).
-# Images built before the images key existed carry only the legacy attestation; drop the legacy attestor once none is deployed.
+# The talos-gitops images must carry a SLSA provenance of a build-*.yaml workflow run on main, signed with the images key (cosign/images.pub).
+# Talos verifies the image signatures when a node pulls (patches/homelab/cluster/image-verification.yaml).
 # No namespace is exempt.
 apiVersion: policies.kyverno.io/v1
 kind: ImageValidatingPolicy
@@ -40,16 +39,6 @@ spec:
     - glob: ghcr.io/casperthygesen/talos-gitops/**
   attestors:
     # The key signs without Fulcio and rekor, so verifying needs no transparency log (insecureIgnoreTlog).
-    - name: github
-      cosign:
-        key:
-          data: |-
-            -----BEGIN PUBLIC KEY-----
-            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIWPHM4EByr0zPl8bl6rzracXKc/s
-            TeRLEcc6mz3grbQFirgwMb3F/kgh0TjSZ+VCnNFKyku1/tPzv2Pq0KSlFA==
-            -----END PUBLIC KEY-----
-        ctlog:
-          insecureIgnoreTlog: true
     - name: images
       cosign:
         key:
@@ -68,7 +57,7 @@ spec:
     # The build attests SLSA v1 provenance with the key.
     - expression: >-
         (images.containers + images.initContainers).filter(image, image.startsWith('ghcr.io/casperthygesen/talos-gitops/'))
-        .map(image, verifyAttestationSignatures(image, attestations.slsaProvenance, [attestors.github, attestors.images])).all(e, e > 0)
+        .map(image, verifyAttestationSignatures(image, attestations.slsaProvenance, [attestors.images])).all(e, e > 0)
       message: image has no SLSA provenance attestation signed by its build workflow
     - expression: >-
         (images.containers + images.initContainers).filter(image, image.startsWith('ghcr.io/casperthygesen/talos-gitops/'))
