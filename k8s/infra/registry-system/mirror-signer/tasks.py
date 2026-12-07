@@ -18,6 +18,10 @@ class Task:
     missing_signature: bool
     missing_provenance: bool
 
+    def __post_init__(self) -> None:
+        if not (isinstance(self.missing_signature, bool) and isinstance(self.missing_provenance, bool)):
+            raise ValueError("a flag is not a boolean")  # the string "false" would read as true
+
     @property
     def file_name(self) -> str:
         return hashlib.sha256(f"{self.ref} {self.digest}".encode()).hexdigest()[:32] + ".json"

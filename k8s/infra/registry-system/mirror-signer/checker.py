@@ -5,7 +5,7 @@ For every entry of the mirror lists it resolves the upstream digest, checks that
 the provenance of the images key. When one is missing it verifies the upstream signature as mirror-verify.yaml says and writes a task
 (tasks.py) to QUEUE_DIR. Repeats every INTERVAL seconds; ONCE=1 runs one pass.
 
-Environment: ZOT (host:port), LISTS_DIR, QUEUE_DIR, COSIGN_PUB, WORKERS, INTERVAL, ONCE, DRY_RUN, HEALTH_FILE.
+Environment: ZOT (host:port), LISTS_DIR, QUEUE_DIR, COSIGN_PUB, WORKERS, INTERVAL, ONCE, DRY_RUN, HEALTH_FILE, LOG_LEVEL.
 """
 import hashlib
 import logging
@@ -72,6 +72,7 @@ class Checker:
             return NOT_IN_ZOT
         known = (mirrored, self.key_id)
         if self.is_verified(known):
+            log.debug("%s: %s already seen signed and attested", ref, mirrored)
             return SIGNED
 
         upstream = pinned or registry.digest_of(ref)
@@ -84,6 +85,7 @@ class Checker:
         has_signature, has_provenance = self.signed(target), self.attested(target)
         if has_signature and has_provenance:
             self.mark_verified(known)
+            log.debug("%s: %s is signed and attested", ref, mirrored)
             return SIGNED
 
         allowed, status = upstream_verified(repo, upstream, self.lists / "mirror-verify.yaml")
@@ -157,14 +159,17 @@ class Checker:
 
 
 def main() -> None:
-    logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s")
+    registry.setup_logging()
     checker = Checker(dict(os.environ))
     checker.beat()
     interval = int(os.environ.get("INTERVAL", "600"))
+    log.info("checker: zot %s, key %s (sha256 %s), %d workers per registry, every %ds%s",
+             checker.zot, checker.pub, checker.key_id[:12], checker.workers, interval, ", dry run" if checker.dry else "")
     while True:
         checker.cycle()
         if os.environ.get("ONCE") == "1":
             return
+        log.info("next cycle in %ds", interval)
         time.sleep(interval)
 
 

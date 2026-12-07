@@ -1,10 +1,28 @@
 """What the checker and the signer share: the mirror lists and questions to a registry."""
 import hashlib
+import logging
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import yaml
+
+# a ref or status from a task file or a registry answer must not start a log line of its own
+CONTROL = {c: f"\\x{c:02x}" for c in (*range(32), 127)}
+
+
+class OneLineFormatter(logging.Formatter):
+    def format(self, record: logging.LogRecord) -> str:
+        return super().format(record).translate(CONTROL)
+
+
+def setup_logging() -> None:
+    """LOG_LEVEL=DEBUG also logs every entry that needs nothing."""
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(OneLineFormatter("%(levelname)s %(message)s"))
+    logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO").upper(), handlers=[handler])
+
 
 LIST_FILES = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml"]
 
@@ -38,7 +56,7 @@ def run(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.Complet
 
 def last_line(result: subprocess.CompletedProcess) -> str:
     lines = (result.stderr or result.stdout).decode(errors="replace").strip().splitlines()
-    return lines[-1] if lines else ""
+    return lines[-1] if lines else f"exit code {result.returncode}, no output"
 
 
 def digest_of(ref: str) -> str | None:

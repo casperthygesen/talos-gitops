@@ -6,15 +6,15 @@ the task. It then signs the digest in zot with the cosign key and attaches a SLS
 carries the annotations source, source-digest and upstream-verified. A task is removed when handled; if it failed, the checker asks
 again in its next pass. It never reads image content, only registry manifests.
 
-Environment: ZOT (host:port), LISTS_DIR, QUEUE_DIR, COSIGN_KEY, COSIGN_PASSWORD, ZOT_CLIENT_CERT, ZOT_CLIENT_KEY, POLL, SIGNER_ID, HEALTH_FILE.
+Environment: ZOT (host:port), LISTS_DIR, QUEUE_DIR, COSIGN_KEY, COSIGN_PASSWORD, ZOT_CLIENT_CERT, ZOT_CLIENT_KEY, POLL, SIGNER_ID, HEALTH_FILE, LOG_LEVEL.
 """
 import hashlib
 import json
 import logging
 import os
-import sys
 import tempfile
 import time
+from collections import Counter
 from pathlib import Path
 
 import registry
@@ -55,15 +55,22 @@ class Signer:
 
     def drain(self) -> list[tuple[str, str]]:
         """Handles every waiting task, logs it and removes it; (entry, result) of each."""
+        waiting = tasks.pending(self.queue)
+        if not waiting:
+            return []
+        log.info("%d tasks waiting", len(waiting))
         listed = set(registry.entries(self.lists))
-        results = []
-        for path in tasks.pending(self.queue):
-            start = time.monotonic()
+        results, outcomes, start = [], Counter(), time.monotonic()
+        for path in waiting:
+            began = time.monotonic()
             entry, result, ok = self.process(path, listed)
-            log.log(logging.INFO if ok else logging.WARNING, "%s: %s (%.1fs)", entry, result, time.monotonic() - start)
+            log.log(logging.INFO if ok else logging.WARNING, "%s: %s (%.1fs)", entry, result, time.monotonic() - began)
             results.append((entry, result))
+            outcomes["done" if ok else result.split(":")[0]] += 1
             path.unlink(missing_ok=True)
             self.beat()
+        log.info("handled %d tasks in %.1fs: %s", len(waiting), time.monotonic() - start,
+                 ", ".join(f"{n} {outcome}" for outcome, n in outcomes.most_common()))
         return results
 
     def process(self, path: Path, listed: set[str]) -> tuple[str, str, bool]:
@@ -87,6 +94,8 @@ class Signer:
         if held != task.digest:
             raise Refused(f"zot holds {held or 'nothing'}, the task names {task.digest}")
         target = f"{self.zot}/{registry.split_ref(task.ref)[0]}@{task.digest}"
+        wanted = " and ".join(name for name, missing in (("signature", task.missing_signature), ("provenance", task.missing_provenance)) if missing)
+        log.info("%s: writing the %s of %s (upstream %s)", task.ref, wanted or "nothing", task.digest, task.upstream_status)
         done = []
         if task.missing_signature:
             self.sign(task, target)
@@ -120,10 +129,12 @@ class Signer:
 
 
 def main() -> None:
-    logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s")
+    registry.setup_logging()
     signer = Signer(dict(os.environ))
     poll = int(os.environ.get("POLL", "5"))
-    log.info("signing what %s asks for in zot %s, polling every %ds", signer.queue, signer.zot, poll)
+    log.info("signer %s: signs what %s asks for in zot %s with %s, writing as %s; polls every %ds",
+             signer.signer_id, signer.queue, signer.zot, signer.key, "the client certificate" if signer.registry_auth else "anonymous", poll)
+    log.info("lists: %d entries, sha256 %s", len(registry.entries(signer.lists)), signer.lists_hash)
     while True:
         signer.beat()
         signer.drain()
