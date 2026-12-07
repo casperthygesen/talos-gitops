@@ -33,9 +33,6 @@ def entries(lists_dir: Path) -> list[str]:
     return list(refs)
 
 
-VERIFIED_TTL = 24 * 3600  # seconds a digest counts as signed after our own cosign verify
-
-
 def run(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
     """Output as bytes: a manifest is hashed as served. A command that hangs ends as exit code 124, not as an exception."""
     try:
@@ -87,9 +84,6 @@ class Signer:
         self.pub = env.get("COSIGN_PUB", "/keys/cosign.pub")
         self.dry = env.get("DRY_RUN") == "1"
         self.signer_id = env.get("SIGNER_ID", "mirror-signer")
-        pub = Path(self.pub)
-        self.key_id = hashlib.sha256(pub.read_bytes() if pub.exists() else b"").hexdigest()
-        self.verified: dict[tuple[str, str], float] = {}  # (zot digest, key id) -> time of our own cosign verify
         self.lists_hash = hashlib.sha256(b"".join((self.lists / n).read_bytes() for n in LIST_FILES)).hexdigest()
 
     def signed(self, ref: str) -> bool:
@@ -104,9 +98,6 @@ class Signer:
         mirrored = digest_of(f"{self.zot}/{ref}")
         if mirrored is None:
             return "not in zot"
-        known = (mirrored, self.key_id)
-        if time.time() - self.verified.get(known, 0) < VERIFIED_TTL:
-            return "signed"
         upstream = ref.split("@")[1] if "@" in ref else digest_of(ref)
         if upstream is None:
             return "upstream digest not found"
@@ -115,7 +106,6 @@ class Signer:
         target = f"{self.zot}/{repo}@{mirrored}"
         has_signature, has_provenance = self.signed(target), self.attested(target)
         if has_signature and has_provenance:
-            self.verified[known] = time.time()
             return "signed"
         allowed, status = upstream_verified(repo, upstream, self.lists / "mirror-verify.yaml")
         if not allowed:
@@ -135,7 +125,6 @@ class Signer:
                 attest = run(["cosign", "attest", "--yes", "--key", self.key, "--type", "slsaprovenance1", "--predicate", predicate.name, target], env)
             if attest.returncode != 0:
                 return f"cosign attest failed: {last_line(attest)}"
-        self.verified[known] = time.time()
         return "newly signed"
 
     def cycle(self) -> dict[str, int]:
