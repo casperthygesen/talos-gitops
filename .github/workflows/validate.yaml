@@ -149,9 +149,10 @@ jobs:
         run: ./scripts/ci/build-flux-paths.sh k8s/clusters/homelab
       - name: Build the mirror signer with its generated ConfigMaps
         run: |
-          cp -r k8s/infra/registry-system/mirror-signer "${RUNNER_TEMP}/mirror-signer"
-          python3 scripts/ci/gen-mirror-signer-configmap.py "${RUNNER_TEMP}/mirror-signer"
+          cp -r k8s/infra/registry-system/mirror-signer k8s/infra/registry-system/mirror-lists "${RUNNER_TEMP}/"
+          python3 scripts/ci/gen-mirror-signer-configmap.py "${RUNNER_TEMP}/mirror-signer" "${RUNNER_TEMP}/mirror-lists"
           kustomize build "${RUNNER_TEMP}/mirror-signer" > /dev/null
+          kustomize build "${RUNNER_TEMP}/mirror-lists" > /dev/null
       - name: Build the kind overlays of the cluster
         # the patches of k8s/clusters/kind(-ci) only fail when Flux applies them; a build catches a selector that matches nothing
         run: |

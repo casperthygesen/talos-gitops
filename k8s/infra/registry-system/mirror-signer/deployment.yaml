@@ -3,7 +3,7 @@
 #   checker  reads the registries and writes a task for every copy that lacks the signature or the provenance; it holds no key (checker.py)
 #   signer   holds the key, signs only tasks whose entry is in the lists and whose digest zot holds, and reads no upstream registry (signer.py)
 # Reloader restarts the pod when the lists, the code or the key change.
-# mirror-lists and mirror-signer-code are generated into the published artifact (scripts/ci/gen-mirror-signer-configmap.py).
+# mirror-lists (../mirror-lists, its own Flux Kustomization) and mirror-signer-code are generated into the published artifact (scripts/ci/gen-mirror-signer-configmap.py).
 # Set DRY_RUN=1 on the checker to log what it would queue. Secret mirror-signer-key: cosign.key, cosign.password; the public key is the ConfigMap mirror-signer-pub.
 ---
 apiVersion: apps/v1
