@@ -19,12 +19,14 @@ The cluster has its own age key, not the host's. Files under `k8s/clusters/mirro
 
 ## Bring-up
 
-1. Age key: `age-keygen -o mirror-runner-a.agekey`; its public key is in `.sops.yaml`. Back it up:
-   `kubectl create secret generic mirror-runner-a-sops-age -n arc-runners-system --from-file=age.agekey=mirror-runner-a.agekey --dry-run=client -o yaml > k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml`,
+Run the commands from the repository root.
+
+1. Age key: `age-keygen -o ~/mirror-runner-a.agekey`; its public key is in `.sops.yaml`. Back it up:
+   `kubectl create secret generic mirror-runner-a-sops-age -n arc-runners-system --from-file=age.agekey=$HOME/mirror-runner-a.agekey --dry-run=client -o yaml > k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml`,
    then `sops -e -i k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml`.
 2. Kubeconfig of the cluster: Omni, the cluster, Download Kubeconfig. Install Flux (the CLI installs only its own version):
    `flux install --components=source-controller,kustomize-controller,helm-controller --kubeconfig <file>`.
-3. `kubectl --kubeconfig <file> -n flux-system create secret generic sops-age --from-file=age.agekey=mirror-runner-a.agekey`.
+3. `kubectl --kubeconfig <file> -n flux-system create secret generic sops-age --from-file=age.agekey=$HOME/mirror-runner-a.agekey`.
 4. `kubectl --kubeconfig <file> apply -k k8s/clusters/mirror-runner-a` (once: `gitops-bootstrap` then applies this directory from Git).
 5. GitHub credential of the scale set: Secret `github-app-auth` (keys `github_app_id`, `github_app_installation_id`, `github_app_private_key`; the GitHub App the homelab scale sets use, namespace `arc-runners-system`) in
    `arc-runners/github-app-auth.enc.yaml`, encrypted to this cluster's key, and listed in `arc-runners/kustomization.yaml`.

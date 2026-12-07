@@ -17,14 +17,15 @@ The guest joins Omni with a Machine Join Config, passed as cloud-init user data 
 Create or replace it:
 
 1. In Omni, **Machine Management, Join Tokens**: create a token for this VM (and revoke the old one if it was exposed).
-2. On the **Home** page, click **Download Machine Join Config**. It saves `machine-config.yaml` (a `SideroLinkConfig` with the account's `siderolink` host and the token).
+2. On the **Home** page, click **Download Machine Join Config**. It saves `~/Downloads/machine-config.yaml` (a `SideroLinkConfig` with the account's `siderolink` host and the token).
    **Enable the gRPC tunnel:** append `&grpc_tunnel=true` to the end of the `apiUrl:` line (what `omnictl jointoken machine-config --use-grpc-tunnel` generates).
    The network policy allows only the SideroLink hostname on TCP 443, and without the tunnel the guest needs UDP to WireGuard peer addresses that the policy does not allow.
 3. Load it, then delete the local file:
 
    ```sh
-   kubectl -n secret-store-system create secret generic talos-runner-vm-join-config --from-file=machine-config.yaml=machine-config.yaml \
+   kubectl -n secret-store-system create secret generic talos-runner-vm-join-config --from-file=machine-config.yaml=$HOME/Downloads/machine-config.yaml \
      --dry-run=client -o yaml | kubectl apply -f -
+   rm ~/Downloads/machine-config.yaml
    ```
 
 4. Make External Secrets copy it now (otherwise within the hour):
@@ -42,25 +43,25 @@ In Omni, create a cluster with the machine as its only control plane node (no wo
 
 The cluster runs the ARC controller and the scale set `arc-mirror-a` (everything in [`k8s/clusters/mirror-runner-a/`](../../../k8s/clusters/mirror-runner-a/), details in
 [`k8s/clusters/mirror-runner-a/README.md`](../../../k8s/clusters/mirror-runner-a/README.md)). A second Flux in the guest applies them from this repository. One-time bring-up, with the cluster's kubeconfig
-(Omni, the cluster, Download Kubeconfig) as `homelab-runner-a-kubeconfig.yaml`:
+(Omni, the cluster, Download Kubeconfig) as `~/Downloads/mirror-runner-a-kubeconfig.yaml`. Run the commands from the repository root; the key and the kubeconfig stay outside it:
 
-1. Age key of this cluster, backed up in Git: `age-keygen -o mirror-runner-a.agekey`; its public key is in [`.sops.yaml`](../../../.sops.yaml); the backup is encrypted to the host's key
+1. Age key of this cluster, backed up in Git: `age-keygen -o ~/mirror-runner-a.agekey`; its public key is in [`.sops.yaml`](../../../.sops.yaml); the backup is encrypted to the host's key
    ([`k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml`](../../../k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml), commands in [`k8s/clusters/mirror-runner-a/README.md`](../../../k8s/clusters/mirror-runner-a/README.md)).
 2. Install Flux. The CLI installs only its own version (`flux --version`; the host's Flux Operator runs the version of [`k8s/clusters/homelab/flux-instance.yaml`](../../../k8s/clusters/homelab/flux-instance.yaml), which can differ):
    ```sh
-   flux install --components=source-controller,kustomize-controller,helm-controller --kubeconfig homelab-runner-a-kubeconfig.yaml
-   kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml -n flux-system get pods   # three controllers Running
+   flux install --components=source-controller,kustomize-controller,helm-controller --kubeconfig ~/Downloads/mirror-runner-a-kubeconfig.yaml
+   kubectl --kubeconfig ~/Downloads/mirror-runner-a-kubeconfig.yaml -n flux-system get pods   # three controllers Running
    ```
 3. The age key of the cluster, which decrypts `github-app-auth`:
    ```sh
-   kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml -n flux-system create secret generic sops-age --from-file=age.agekey=mirror-runner-a.agekey
+   kubectl --kubeconfig ~/Downloads/mirror-runner-a-kubeconfig.yaml -n flux-system create secret generic sops-age --from-file=age.agekey=$HOME/mirror-runner-a.agekey
    ```
 4. The Flux objects of the cluster:
    ```sh
-   kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml apply -k k8s/clusters/mirror-runner-a   # once: gitops-bootstrap then applies the directory from Git
+   kubectl --kubeconfig ~/Downloads/mirror-runner-a-kubeconfig.yaml apply -k k8s/clusters/mirror-runner-a   # once: gitops-bootstrap then applies the directory from Git
    ```
-5. Check: `kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml get gitrepository,kustomization -n flux-system` and
-   `kubectl --kubeconfig homelab-runner-a-kubeconfig.yaml -n arc-runners-system get pods` (the scale set listener runs); the scale set shows up under Settings,
+5. Check: `kubectl --kubeconfig ~/Downloads/mirror-runner-a-kubeconfig.yaml get gitrepository,kustomization -n flux-system` and
+   `kubectl --kubeconfig ~/Downloads/mirror-runner-a-kubeconfig.yaml -n arc-runners-system get pods` (the runners) and `kubectl --kubeconfig ~/Downloads/mirror-runner-a-kubeconfig.yaml -n arc-controller-system get pods` (the controller and the scale set listener); the scale set shows up under Settings,
    Actions, Runners of the repository.
 
 Images and charts come through the VM's egress allowlist ([`networkpolicy.yaml`](networkpolicy.yaml)): a pod stuck pulling an image means a name is missing, and Hubble shows the drop.
