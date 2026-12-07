@@ -104,7 +104,7 @@ mirror.gcr.io:
       - "v1.0.1"
     aquasec/trivy-operator:
       # renovate: datasource=docker depName=mirror.gcr.io/aquasec/trivy-operator
-      - "0.36.1"
+      - "0.37.0"
     cloudflare/cloudflared:
       # renovate: datasource=docker depName=mirror.gcr.io/cloudflare/cloudflared
       - "2026.12.0"
