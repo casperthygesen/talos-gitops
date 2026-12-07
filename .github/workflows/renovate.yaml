@@ -1,11 +1,11 @@
 name: Run Renovate
 
-# Self-hosted Renovate as a GitHub App, so its PRs trigger CI. Config: renovate.json5, renovate-config.js.
+# Self-hosted Renovate as a GitHub App, so its PRs trigger CI. Config: .github/renovate.json5, renovate-config.js.
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
     paths:
-      - renovate.json5
+      - .github/renovate.json5
       - .github/workflows/renovate-config.js
       - .github/workflows/renovate.yaml
   schedule:

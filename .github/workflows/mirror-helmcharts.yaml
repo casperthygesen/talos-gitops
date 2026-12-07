@@ -1,6 +1,6 @@
 name: Mirror Helm charts
 
-# Copies the charts in mirrored-helmcharts.yaml (the OCIRepositories in k8s/) to the zot of the LAN, under the name of the source reference
+# Copies the charts in .github/mirror/mirrored-helmcharts.yaml (the OCIRepositories in k8s/) to the zot of the LAN, under the name of the source reference
 # (<zot>/<registry>/<path>), with the same digests, and signs each copy with the cosign key. A pull request copies too, so a Renovate bump
 # is in zot before it is merged. Every run first fails if
 # the chart of an OCIRepository is not in the list. mirror-images.yaml does the same for the images.
@@ -63,19 +63,19 @@ jobs:
           separator: "\n"
           files_yaml: |
             check:
-              - mirrored-helmcharts.yaml
+              - .github/mirror/mirrored-helmcharts.yaml
               - scripts/ci/check-mirror-lists.py
               - scripts/ci/extract_images.py
               - .github/workflows/mirror-helmcharts.yaml
               - .github/workflows/mirror-list.yaml
             sync:
-              - mirrored-helmcharts.yaml
+              - .github/mirror/mirrored-helmcharts.yaml
             workflow:
               - .github/workflows/mirror-helmcharts.yaml
               - .github/workflows/mirror-list.yaml
               - .github/actions/cosign-key-sign/action.yaml
               - .github/actions/mirror-tools/action.yaml
-              - mirror-verify.yaml
+              - .github/mirror/mirror-verify.yaml
               - scripts/ci/pinned_digests.py
               - scripts/ci/upstream_verify.py
             k8s:
@@ -121,7 +121,7 @@ jobs:
           # a file flux cannot parse (the ${! ...} interpolations of Redpanda Connect) stays as it is: it has no OCIRepository
           # shellcheck disable=SC2016 # a literal ${ and an sh -c script, not expansions
           grep -rlF '${' "${RUNNER_TEMP}/k8s" --include='*.y*ml' | xargs -r -P4 -n1 sh -c 'flux envsubst < "$0" > "$0.tmp" 2> /dev/null && mv "$0.tmp" "$0" || rm -f "$0.tmp"'
-      - name: Check that every chart is in mirrored-helmcharts.yaml
+      - name: Check that every chart is in .github/mirror/mirrored-helmcharts.yaml
         run: python3 scripts/ci/check-mirror-lists.py charts "${RUNNER_TEMP}/k8s"
 
   # The check above is skipped when nothing relevant changed, and a skipped job cannot be a required status check on its own:
@@ -149,7 +149,7 @@ jobs:
       pull-requests: write # the scan comment
     uses: ./.github/workflows/mirror-list.yaml
     with:
-      list: mirrored-helmcharts.yaml
+      list: .github/mirror/mirrored-helmcharts.yaml
       title: Mirror Helm charts
       dry-run: ${{ inputs.dry-run || false }}
       force: ${{ inputs.force || false }}

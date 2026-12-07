@@ -4,7 +4,7 @@
 #
 # Tags only, no digests: every OCIRepository pins ref.digest, which Flux uses over ref.tag. The sync copies with --preserve-digests, so the
 # mirror serves the upstream digest, and a chart whose digest differs from the pin is never deployed. A digest here would only repeat the
-# pin; skopeo sync yaml cannot hold tag@digest anyway, so pinDigests is off for this file in renovate.json5.
+# pin; skopeo sync yaml cannot hold tag@digest anyway, so pinDigests is off for this file in .github/renovate.json5.
 #
 # The "# renovate:" comment lets Renovate bump the line in the same pull request as the OCIRepository.
 # `scripts/ci/check-mirror-lists.py` fails when an OCIRepository chart is missing here.

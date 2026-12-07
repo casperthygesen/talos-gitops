@@ -99,8 +99,8 @@
       "pinDigests": false
     },
     {
-      "description": "mirrored-images.yaml and mirrored-helmcharts.yaml list bare tags for the mirror workflows; the regex manager has no digest to write, so a pinDigest update there fails with 'update failure' and blocks its whole group",
-      "matchFileNames": ["mirrored-images.yaml", "mirrored-helmcharts.yaml"],
+      "description": ".github/mirror/mirrored-images.yaml and .github/mirror/mirrored-helmcharts.yaml list bare tags for the mirror workflows; the regex manager has no digest to write, so a pinDigest update there fails with 'update failure' and blocks its whole group",
+      "matchFileNames": [".github/mirror/mirrored-images.yaml", ".github/mirror/mirrored-helmcharts.yaml"],
       "pinDigests": false
     },
     {
@@ -138,12 +138,12 @@
       "branchTopic": "{{{replace '[^a-z0-9.]+' '-' packageName}}}-{{{newMajor}}}.x"
     },
     {
-      "description": "The flux manager names an OCIRepository chart ${ZOT_MIRROR_*:=...}/<path> and the regex manager names the same chart in mirrored-helmcharts.yaml <registry>/<path>, so the default branch (built from the dependency name) differs and Renovate opens two pull requests. Both branches are built from the resolved package name instead, so one pull request bumps the OCIRepository and its mirror list entry. Same template as the rule above.",
+      "description": "The flux manager names an OCIRepository chart ${ZOT_MIRROR_*:=...}/<path> and the regex manager names the same chart in .github/mirror/mirrored-helmcharts.yaml <registry>/<path>, so the default branch (built from the dependency name) differs and Renovate opens two pull requests. Both branches are built from the resolved package name instead, so one pull request bumps the OCIRepository and its mirror list entry. Same template as the rule above.",
       "matchManagers": [
         "custom.regex"
       ],
       "matchFileNames": [
-        "mirrored-helmcharts.yaml"
+        ".github/mirror/mirrored-helmcharts.yaml"
       ],
       "branchTopic": "{{{replace '[^a-z0-9.]+' '-' packageName}}}-{{{newMajor}}}.x"
     },
@@ -398,9 +398,9 @@
       "automerge": false
     },
     {
-      "description": "The Kubernetes version of talos.env only decides which Talos images are mirrored (update-mirror-talos.yaml adds the list to the pull request); the cluster itself is upgraded separately, so a bump is reviewed, not merged unseen.",
+      "description": "The Kubernetes version of .github/mirror/talos.env only decides which Talos images are mirrored (update-mirror-talos.yaml adds the list to the pull request); the cluster itself is upgraded separately, so a bump is reviewed, not merged unseen.",
       "matchPackageNames": ["kubernetes/kubernetes"],
-      "matchFileNames": ["talos.env"],
+      "matchFileNames": [".github/mirror/talos.env"],
       "commitMessageTopic": "Kubernetes",
       "automerge": false
     },
@@ -423,10 +423,10 @@
     },
     {
       "customType": "regex",
-      "description": "The tags in mirrored-images.yaml and mirrored-helmcharts.yaml, one per line. Renovate matches them to the manifests that pin the same image by depName, so both change in one pull request. The postgresql tags carry the same per-major versioning regex as the CNPG image catalog, so 17 and 18 are not bumped to 19",
+      "description": "The tags in .github/mirror/mirrored-images.yaml and .github/mirror/mirrored-helmcharts.yaml, one per line. Renovate matches them to the manifests that pin the same image by depName, so both change in one pull request. The postgresql tags carry the same per-major versioning regex as the CNPG image catalog, so 17 and 18 are not bumped to 19",
       "managerFilePatterns": [
-        "mirrored-images.yaml",
-        "mirrored-helmcharts.yaml"
+        ".github/mirror/mirrored-images.yaml",
+        ".github/mirror/mirrored-helmcharts.yaml"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?\\s+- \"(?<currentValue>[^\"]+)\""
@@ -500,10 +500,10 @@
     },
     {
       "customType": "regex",
-      "description": "Pinned upstream release versions in versions.env files, and the Kubernetes version in talos.env",
+      "description": "Pinned upstream release versions in versions.env files, and the Kubernetes version in .github/mirror/talos.env",
       "managerFilePatterns": [
         "**/versions.env",
-        "talos.env"
+        ".github/mirror/talos.env"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[A-Z_]+=(?<currentValue>\\S+)"

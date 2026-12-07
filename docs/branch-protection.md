@@ -15,6 +15,6 @@ The ruleset is configured in the repository settings (**Settings → Rules → R
 - The Claude App token has Pull requests read/write, which GitHub does not split into "open" and "merge". The ruleset is
   what stops the merge. Never add the Claude App (or its installation) to the ruleset's bypass list or to the repo's
   admin/maintain roles.
-- Renovate automerges patch and digest updates (`"automergeType": "pr"`, `"platformAutomerge": false` in `renovate.json5`): it opens a PR
+- Renovate automerges patch and digest updates (`"automergeType": "pr"`, `"platformAutomerge": false` in `.github/renovate.json5`): it opens a PR
   and merges it through the API as the Renovate App, which is why that App is the bypass actor. Without the bypass those merges
   would be rejected and need the code owner approval, so they would become manual.
