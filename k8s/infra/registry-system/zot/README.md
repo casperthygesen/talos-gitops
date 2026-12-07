@@ -49,7 +49,7 @@ flowchart LR
 
 ## Signatures
 
-The mirror workflows sign every copy with the key in `cosign.pub`. zot's `trust` extension verifies those signatures against the key in
+The mirror-signer signs every copy with the key in `cosign/images.pub`. zot's `trust` extension verifies those signatures against the key in
 `zot-cosign-key` (`configmap.yaml`, mounted as `<rootDirectory>/_cosign/cosign.pub`) when an image is pushed and every 2 hours, and the
 search API reports the result per image. It reports only: zot rejects no push or pull for a missing or bad signature. The alerts are
 `ZotUntrustedImages` and `ZotSignatureCheckStale` (`k8s/apps/claude-system/registry/prometheusrule.yaml`), fed by the signature check in

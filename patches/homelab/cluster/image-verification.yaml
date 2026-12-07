@@ -1,7 +1,7 @@
 ---
-# Nodes pull only from zot (patches/shared/zot-mirrors.yaml, skipFallback), and every copy in zot is signed with cosign.pub by the mirror workflows.
+# Nodes pull only from zot (patches/shared/zot-mirrors.yaml, skipFallback), and every copy in zot is signed with cosign/images.pub by the mirror-signer.
 # Talos verifies that signature before it uses a pulled image; a failing rule rejects the pull. An image no rule matches is pulled unverified.
-# Keep the key in step with cosign.pub. Despite its name, `certificate` is parsed as a PEM public key (a real certificate would be refused).
+# Keep the key in step with cosign/images.pub. Despite its name, `certificate` is parsed as a PEM public key (a real certificate would be refused).
 # Apply it in Omni as a patch of one machine first and check that its pulls and pods still start, then as a cluster patch. Remove the patch to go back.
 # https://docs.siderolabs.com/talos/v1.15/reference/configuration/security/imageverificationconfig
 apiVersion: v1alpha1
@@ -11,48 +11,48 @@ rules:
     publicKey:
       certificate: |-
         -----BEGIN PUBLIC KEY-----
-        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIWPHM4EByr0zPl8bl6rzracXKc/s
-        TeRLEcc6mz3grbQFirgwMb3F/kgh0TjSZ+VCnNFKyku1/tPzv2Pq0KSlFA==
+        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE11zfeLTCmL83C/eoSDyB58IqsBL/
+        D1I9+uXH4xEU0iZoLMpj46jmOSRxnHfUfBqH69FIXfwt7fO5DBDVIj1BUw==
         -----END PUBLIC KEY-----
   - image: mirror.gcr.io/*
     publicKey:
       certificate: |-
         -----BEGIN PUBLIC KEY-----
-        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIWPHM4EByr0zPl8bl6rzracXKc/s
-        TeRLEcc6mz3grbQFirgwMb3F/kgh0TjSZ+VCnNFKyku1/tPzv2Pq0KSlFA==
+        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE11zfeLTCmL83C/eoSDyB58IqsBL/
+        D1I9+uXH4xEU0iZoLMpj46jmOSRxnHfUfBqH69FIXfwt7fO5DBDVIj1BUw==
         -----END PUBLIC KEY-----
   - image: ghcr.io/*
     publicKey:
       certificate: |-
         -----BEGIN PUBLIC KEY-----
-        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIWPHM4EByr0zPl8bl6rzracXKc/s
-        TeRLEcc6mz3grbQFirgwMb3F/kgh0TjSZ+VCnNFKyku1/tPzv2Pq0KSlFA==
+        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE11zfeLTCmL83C/eoSDyB58IqsBL/
+        D1I9+uXH4xEU0iZoLMpj46jmOSRxnHfUfBqH69FIXfwt7fO5DBDVIj1BUw==
         -----END PUBLIC KEY-----
   - image: gcr.io/*
     publicKey:
       certificate: |-
         -----BEGIN PUBLIC KEY-----
-        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIWPHM4EByr0zPl8bl6rzracXKc/s
-        TeRLEcc6mz3grbQFirgwMb3F/kgh0TjSZ+VCnNFKyku1/tPzv2Pq0KSlFA==
+        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE11zfeLTCmL83C/eoSDyB58IqsBL/
+        D1I9+uXH4xEU0iZoLMpj46jmOSRxnHfUfBqH69FIXfwt7fO5DBDVIj1BUw==
         -----END PUBLIC KEY-----
   - image: registry.k8s.io/*
     publicKey:
       certificate: |-
         -----BEGIN PUBLIC KEY-----
-        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIWPHM4EByr0zPl8bl6rzracXKc/s
-        TeRLEcc6mz3grbQFirgwMb3F/kgh0TjSZ+VCnNFKyku1/tPzv2Pq0KSlFA==
+        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE11zfeLTCmL83C/eoSDyB58IqsBL/
+        D1I9+uXH4xEU0iZoLMpj46jmOSRxnHfUfBqH69FIXfwt7fO5DBDVIj1BUw==
         -----END PUBLIC KEY-----
   - image: quay.io/*
     publicKey:
       certificate: |-
         -----BEGIN PUBLIC KEY-----
-        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIWPHM4EByr0zPl8bl6rzracXKc/s
-        TeRLEcc6mz3grbQFirgwMb3F/kgh0TjSZ+VCnNFKyku1/tPzv2Pq0KSlFA==
+        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE11zfeLTCmL83C/eoSDyB58IqsBL/
+        D1I9+uXH4xEU0iZoLMpj46jmOSRxnHfUfBqH69FIXfwt7fO5DBDVIj1BUw==
         -----END PUBLIC KEY-----
   - image: us-docker.pkg.dev/*
     publicKey:
       certificate: |-
         -----BEGIN PUBLIC KEY-----
-        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIWPHM4EByr0zPl8bl6rzracXKc/s
-        TeRLEcc6mz3grbQFirgwMb3F/kgh0TjSZ+VCnNFKyku1/tPzv2Pq0KSlFA==
+        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE11zfeLTCmL83C/eoSDyB58IqsBL/
+        D1I9+uXH4xEU0iZoLMpj46jmOSRxnHfUfBqH69FIXfwt7fO5DBDVIj1BUw==
         -----END PUBLIC KEY-----
