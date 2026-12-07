@@ -15,6 +15,15 @@ spec:
   image: ghcr.io/renovatebot/renovate:45.19.0@sha256:b67ab160f2a7644924de421240ab488f04d827b8fd2ebe56b5c0043755026bf4
   parallelism: 3
   priorityClassName: low
+  # small-cpu nodes (patches/homelab/nodes/*/cpu.yaml): runs go elsewhere when there is room
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: node.homelab/small-cpu
+                operator: DoesNotExist
   extraEnv:
     # The operator reads PR activity from Renovate's debug log
     - name: LOG_LEVEL
@@ -24,6 +33,12 @@ spec:
     # read-only root filesystem: tool caches (npm, go, pip) go to the scratch volume
     - name: HOME
       value: /tmp
+    - name: JOB_CACHE_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: renovate-job-cache-credentials
+          key: password
+          optional: true
   provider:
     name: github
   skipForks: true
@@ -46,7 +61,27 @@ spec:
   renovateConfig:
     fileName: config.js
     inline: |
-      module.exports = {
+      const cacheHost = 'valkey-renovate-job-cache.renovate-system.svc.cluster.local';
+      const cachePassword = process.env.JOB_CACHE_PASSWORD;
+
+      // Renovate retries a Valkey it cannot reach forever, so the cache is only configured when it answers
+      const cacheAnswers = () =>
+        new Promise((resolve) => {
+          const socket = require('node:tls').connect({ host: cacheHost, port: 6379, servername: cacheHost });
+          const done = (up) => {
+            clearTimeout(timer);
+            socket.destroy();
+            resolve(up);
+          };
+          const timer = setTimeout(done, 5000, false);
+          socket.on('secureConnect', () => socket.write('AUTH renovate ' + cachePassword + '\r\n'));
+          socket.on('data', (reply) => done(reply.toString().startsWith('+OK')));
+          socket.on('error', () => done(false));
+          socket.on('end', () => done(false));
+        });
+
+      module.exports = async () => ({
+        ...(cachePassword && (await cacheAnswers()) && { redisUrl: 'rediss://renovate:' + cachePassword + '@' + cacheHost + ':6379' }),
         onboarding: false,
         requireConfig: 'required',
         cachePrivatePackages: true,
@@ -56,7 +91,16 @@ spec:
           '^scripts/update-htmx\\.sh [0-9]+\\.[0-9]+\\.[0-9]+$',
           '^scripts/podman-checksums\\.sh$',
         ],
-      };
+        packageRules: [
+          {
+            // Most repositories pin this image, and it has over 16,000 tags. Only the tags like 45 and 45.19.0 from major 44 on
+            // are parsed; -full and the older majors are not.
+            matchDatasources: ['docker'],
+            matchPackageNames: ['ghcr.io/renovatebot/renovate'],
+            extractVersion: '^(?<version>(?:4[4-9]|[5-9]\\d|\\d{3,})(?:\\.\\d+\\.\\d+)?)$',
+          },
+        ],
+      });
   resources:
     requests:
       # a run of talos-gitops uses 0.4 core for minutes; the request decides which node the scheduler picks (a request of 100m put three runs on the 2-core node)

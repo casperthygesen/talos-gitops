@@ -59,6 +59,11 @@ spec:
             # Go tools (cosign) trust the CA of zot's certificate next to the system certificates
             - name: SSL_CERT_DIR
               value: /etc/zot-ca:/etc/ssl/certs
+            # cosign presents this certificate when it writes a signature (zot identity "signer")
+            - name: ZOT_CLIENT_CERT
+              value: /etc/zot-client/tls.crt
+            - name: ZOT_CLIENT_KEY
+              value: /etc/zot-client/tls.key
             - name: COSIGN_PASSWORD
               valueFrom:
                 secretKeyRef:
@@ -117,9 +122,12 @@ spec:
             - name: verify-keys
               mountPath: /work
               readOnly: true
-            # skopeo reads the CA of a registry from certs.d
-            - name: zot-ca
+            # skopeo reads the CA and the client certificate of a registry from certs.d
+            - name: zot-certs-d
               mountPath: /etc/containers/certs.d/192.168.1.240:5000
+              readOnly: true
+            - name: zot-client
+              mountPath: /etc/zot-client
               readOnly: true
             - name: zot-ca
               mountPath: /etc/zot-ca
@@ -155,6 +163,21 @@ spec:
         - name: zot-ca
           configMap:
             name: zot-ca
+        - name: zot-client
+          secret:
+            secretName: zot-client-signer
+        - name: zot-certs-d
+          projected:
+            sources:
+              - configMap:
+                  name: zot-ca
+              - secret:
+                  name: zot-client-signer
+                  items:
+                    - key: tls.crt
+                      path: client.cert
+                    - key: tls.key
+                      path: client.key
         - name: tmp
           emptyDir:
             sizeLimit: 256Mi

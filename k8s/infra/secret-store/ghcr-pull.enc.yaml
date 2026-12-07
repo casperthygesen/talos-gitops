@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ghcr-pull
+  namespace: secret-store-system
+type: kubernetes.io/dockerconfigjson
+data:
+  .dockerconfigjson: ENC[AES256_GCM,data:UdHrQ9q19+MdM/WtJRw1+dKUTLpuFiY2htyuT2fu5XDI0ZdqrfTRqA1DqUyc5u/groybCyCxVMEpaDVDiAaz9LzxNr5+e7NXj1CYZUXyz2NrBzvtJlxLAVxNoqWq9Ptz9Z/T8NqiNaFA0Cq50/FfIdwlO3AEFXJsJtVjq1VXIq6p40mjTd1ERYOeJWznfQXo3pZ2faL7M2RUcSzgTc7GstiD42KSUxUnhPCUkoa8rPzgcx0ovYRlIQXptIyQQFa5J8qzbzAp9EVMji15heSsBpy3LEyxFZqiJaZWN3NkXGFLAEHh/MylcNQUwoeWdkGP,iv:tQqp0TKJrDScrdxlJuAciPD8soH73xuD0bv686LVaA8=,tag:/nzTHQXLA7J8hLBQo3NXfg==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBNbVMwUlUyQkFzQzVwUU5P
+        WU9PMzRxSitKS2dBQjVtNE5MTWtKN1dmVms4Ck9pOE1Cd0dlSlMzeDlYdmhtbS9S
+        am9TajcrN2t3dUloTUhObnRwYlhqQmcKLS0tIHFBNUk1cGJHZjZjUkdzbFVpckFJ
+        SE5obzk1T094SWp3by9kNUNxNnllaU0KH66Hf8WhnL8/Hbt6q7avht1+fG8yM4rZ
+        Od3oYlbuoJaf0oM8Kxmr55qfen7yi4dMjfzMV9/Hac95ev/zJPTz6g==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1qth3nzg27zdmlzpjl2gedzmt0e5nly84q82knja3fcq365kw6u9qeecy6j
+  encrypted_regex: ^(data|stringData)$
+  lastmodified: "2026-12-07T16:37:09Z"
+  mac: ENC[AES256_GCM,data:H/skljxQtSWFYtEaPQitFiUm0Q9l4SNgukbmf2i5hV2X0Rr3N1reMAYxEvHZqv/WwpVs/lT57XN/taE7jEJGJyscsgNHIi3TcWM2l0GmpB17qgvHMsxa2ZbZ+MH6JQPvUJmY1EtrhuiXzU/S1JKbm+Sm95aljgTQxzQbeb5O8Pw=,iv:FqTPVjYzImszOHZHnAnnm6FQmJaVvTueJXiVJeTAkrM=,tag:TBeUVlYmR/iqtnSNGENkGg==,type:str]
+  version: 3.13.3

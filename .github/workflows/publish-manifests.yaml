@@ -67,16 +67,6 @@ jobs:
             --output=json | jq -r '.repository + "@" + .digest')"
           echo "image=${digest_url%@*}" >> "${GITHUB_OUTPUT}"
           echo "digest=${digest_url#*@}" >> "${GITHUB_OUTPUT}"
-      - name: Sign with the cosign key
-        uses: ./.github/actions/cosign-key-sign
-        with:
-          image: ${{ steps.push.outputs.image }}
-          digest: ${{ steps.push.outputs.digest }}
-          private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          password: ${{ secrets.COSIGN_PASSWORD }}
-          provenance: "false"
-          # Flux verifies this signature: an unsigned artifact stops the cluster from pulling
-          required: "true"
       - name: Sign with the Flux key
         uses: ./.github/actions/cosign-key-sign
         with:
