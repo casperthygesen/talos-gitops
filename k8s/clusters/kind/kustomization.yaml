@@ -120,6 +120,15 @@ patches:
               kind: Secret
               metadata:
                 name: dependency-track-vulncheck
+          - target:
+              kind: Secret
+              name: mirror-signer-key
+            patch: |
+              $patch: delete
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: mirror-signer-key
 
   # The HelmReleases that Flux runs in kind. Every other one of the infra tier is suspended (the Kustomizations still apply);
   # bootstrap, controllers, post and post-workloads have no tier label and run all of theirs. Add a name here to run another.
