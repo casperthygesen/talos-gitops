@@ -17,6 +17,7 @@ import sys
 import tempfile
 import threading
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -25,6 +26,12 @@ import yaml
 log = logging.getLogger("signer")
 
 LIST_FILES = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml"]
+PROGRESS_EVERY = 10  # entries between two progress lines of a registry
+
+# What handle() returns for an entry that needs no attention. Any other result is a refusal with its reason.
+SIGNED, NEWLY_SIGNED, NOT_IN_ZOT, WOULD_SIGN = "signed", "newly signed", "not in zot", "would sign"
+REFUSED = "refused"
+LOGGED = (REFUSED, NEWLY_SIGNED, WOULD_SIGN)  # results that get a log line of their own
 
 
 def entries(lists_dir: Path) -> list[str]:
@@ -37,7 +44,13 @@ def entries(lists_dir: Path) -> list[str]:
                     refs[f"{registry}/{repo}{'@' if str(tag).startswith('sha256:') else ':'}{tag}"] = None
     return list(refs)
 
-PROGRESS_EVERY = 10  # entries between two progress lines of a registry
+
+def split_ref(ref: str) -> tuple[str, str | None]:
+    """(repository, digest) of a digest entry, (repository, None) of a tag entry."""
+    if "@" in ref:
+        repo, digest = ref.split("@")
+        return repo, digest
+    return ref.rsplit(":", 1)[0], None
 
 
 def run(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
@@ -89,6 +102,7 @@ class Signer:
         self.lists = Path(env.get("LISTS_DIR", "/lists"))
         self.key = env.get("COSIGN_KEY", "/keys/cosign.key")
         self.pub = env.get("COSIGN_PUB", "/keys/cosign.pub")
+        self.cosign_env = {"COSIGN_PASSWORD": env.get("COSIGN_PASSWORD", "")}
         # the client certificate zot maps to the identity that may write signatures; unset, cosign writes anonymously
         cert, key = env.get("ZOT_CLIENT_CERT"), env.get("ZOT_CLIENT_KEY")
         self.registry_auth = ["--registry-client-cert", cert, "--registry-client-key", key] if cert and key else []
@@ -98,85 +112,82 @@ class Signer:
         self.health = Path(env.get("HEALTH_FILE", "/tmp/last-cycle"))
         pub = Path(self.pub)
         self.key_id = hashlib.sha256(pub.read_bytes() if pub.exists() else b"").hexdigest()
-        self.lock = threading.Lock()
-        self.verified: set[tuple[str, str]] = set()  # digests our own cosign verify accepted; a restart empties it
         self.lists_hash = hashlib.sha256(b"".join((self.lists / n).read_bytes() for n in LIST_FILES)).hexdigest()
+        self.lock = threading.Lock()
+        self.verified: set[tuple[str, str]] = set()  # (zot digest, key id) our own cosign verify accepted; a restart empties it
 
-    def signed(self, ref: str) -> bool:
-        return run(["cosign", "verify", "--key", self.pub, ref]).returncode == 0
+    # --- one entry -------------------------------------------------------------------------------------------------------
 
-    def attested(self, ref: str) -> bool:
-        return run(["cosign", "verify-attestation", "--key", self.pub, "--type", "slsaprovenance1", ref]).returncode == 0
+    def handle(self, ref: str) -> str:
+        """One entry: skipped, signed, or why it was not."""
+        repo, pinned = split_ref(ref)
+        mirrored = digest_of(f"{self.zot}/{ref}")
+        if mirrored is None:
+            return NOT_IN_ZOT
+        known = (mirrored, self.key_id)
+        if self.is_verified(known):
+            return SIGNED
 
-    def beat(self) -> None:
-        """The probes read this file: written when the process is up and after every entry."""
-        self.health.write_text(str(int(time.time())))
+        upstream = pinned or digest_of(ref)
+        if upstream is None:
+            return "upstream digest not found"
+        if upstream != mirrored:
+            return f"zot holds {mirrored}, upstream is {upstream}"
+
+        target = f"{self.zot}/{repo}@{mirrored}"
+        has_signature, has_provenance = self.signed(target), self.attested(target)
+        if has_signature and has_provenance:
+            self.mark_verified(known)
+            return SIGNED
+
+        allowed, status = upstream_verified(repo, upstream, self.lists / "mirror-verify.yaml")
+        if not allowed:
+            return f"upstream signature check failed ({status})"
+        if self.dry:
+            return WOULD_SIGN
+
+        if not has_signature:
+            error = self.sign(ref, target, upstream, status)
+            if error:
+                return error
+        if not has_provenance:
+            error = self.attest(ref, target, upstream)
+            if error:
+                return error
+        self.mark_verified(known)
+        return NEWLY_SIGNED
+
+    def signed(self, target: str) -> bool:
+        return run(["cosign", "verify", "--key", self.pub, target]).returncode == 0
+
+    def attested(self, target: str) -> bool:
+        return run(["cosign", "verify-attestation", "--key", self.pub, "--type", "slsaprovenance1", target]).returncode == 0
+
+    def sign(self, ref: str, target: str, upstream: str, upstream_status: str) -> str | None:
+        """Signs the digest in zot. Returns the error, or None."""
+        annotations = {"source": ref, "source-digest": upstream, "upstream-verified": upstream_status}
+        flags = [flag for key, value in annotations.items() for flag in ("-a", f"{key}={value}")]
+        result = run(["cosign", "sign", "--yes", "--key", self.key, *self.registry_auth, *flags, target], self.cosign_env)
+        return None if result.returncode == 0 else f"cosign sign failed: {last_line(result)}"
+
+    def attest(self, ref: str, target: str, upstream: str) -> str | None:
+        """Attaches the provenance that names the source image. Returns the error, or None."""
+        with tempfile.NamedTemporaryFile("w", suffix=".json") as predicate:
+            json.dump(provenance(ref, upstream, self.signer_id, self.lists_hash), predicate)
+            predicate.flush()
+            result = run(["cosign", "attest", "--yes", "--key", self.key, *self.registry_auth, "--type", "slsaprovenance1",
+                          "--predicate", predicate.name, target], self.cosign_env)
+        return None if result.returncode == 0 else f"cosign attest failed: {last_line(result)}"
+
+    def is_verified(self, known: tuple[str, str]) -> bool:
+        with self.lock:
+            return known in self.verified
 
     def mark_verified(self, known: tuple[str, str]) -> None:
         with self.lock:
             self.verified.add(known)
 
-    def handle(self, ref: str) -> str:
-        """One entry: skipped, signed, or why it was not."""
-        repo = ref.split("@")[0] if "@" in ref else ref.rsplit(":", 1)[0]
-        mirrored = digest_of(f"{self.zot}/{ref}")
-        if mirrored is None:
-            return "not in zot"
-        known = (mirrored, self.key_id)
-        with self.lock:
-            is_verified = known in self.verified
-        if is_verified:
-            return "signed"
-        upstream = ref.split("@")[1] if "@" in ref else digest_of(ref)
-        if upstream is None:
-            return "upstream digest not found"
-        if upstream != mirrored:
-            return f"zot holds {mirrored}, upstream is {upstream}"
-        target = f"{self.zot}/{repo}@{mirrored}"
-        has_signature, has_provenance = self.signed(target), self.attested(target)
-        if has_signature and has_provenance:
-            self.mark_verified(known)
-            return "signed"
-        allowed, status = upstream_verified(repo, upstream, self.lists / "mirror-verify.yaml")
-        if not allowed:
-            return f"upstream signature check failed ({status})"
-        if self.dry:
-            return "would sign"
-        env = {"COSIGN_PASSWORD": os.environ.get("COSIGN_PASSWORD", "")}
-        if not has_signature:
-            sign = run(["cosign", "sign", "--yes", "--key", self.key, *self.registry_auth, "-a", f"source={ref}", "-a", f"source-digest={upstream}",
-                        "-a", f"upstream-verified={status}", target], env)
-            if sign.returncode != 0:
-                return f"cosign sign failed: {last_line(sign)}"
-        if not has_provenance:
-            with tempfile.NamedTemporaryFile("w", suffix=".json") as predicate:
-                json.dump(provenance(ref, upstream, self.signer_id, self.lists_hash), predicate)
-                predicate.flush()
-                attest = run(["cosign", "attest", "--yes", "--key", self.key, *self.registry_auth, "--type", "slsaprovenance1", "--predicate", predicate.name, target], env)
-            if attest.returncode != 0:
-                return f"cosign attest failed: {last_line(attest)}"
-        self.mark_verified(known)
-        return "newly signed"
-
-    def handle_safely(self, ref: str) -> str:
-        try:
-            return self.handle(ref)
-        except Exception as error:  # one broken entry must not stop the others
-            return f"error: {error}"
-
-    def cycle_entries(self, refs: list[str]) -> dict[str, int]:
-        """The entries of one registry, `workers` at a time; results come back in list order."""
-        counts: dict[str, int] = {}
-        with ThreadPoolExecutor(self.workers, thread_name_prefix="entry") as pool:
-            for done, (ref, result) in enumerate(zip(refs, pool.map(self.handle_safely, refs)), 1):
-                bucket = result if result in ("signed", "newly signed", "not in zot", "would sign") else "refused"
-                counts[bucket] = counts.get(bucket, 0) + 1
-                self.beat()
-                if bucket in ("refused", "newly signed", "would sign"):
-                    log.info("%s: %s", ref, result)
-                if done % PROGRESS_EVERY == 0 or done == len(refs):
-                    log.info("%s: %d of %d entries done %s", ref.split("/")[0], done, len(refs), counts)
-        return counts
+    # --- a pass over all entries -----------------------------------------------------------------------------------------
 
     def cycle(self) -> dict[str, int]:
         """One thread per registry, and each registry gets at most `workers` requests at a time."""
@@ -184,13 +195,35 @@ class Signer:
         for ref in entries(self.lists):
             by_registry.setdefault(ref.split("/")[0], []).append(ref)
         log.info("cycle starts: %d entries in %d registries", sum(map(len, by_registry.values())), len(by_registry))
+        counts: Counter = Counter()
         with ThreadPoolExecutor(max(1, len(by_registry)), thread_name_prefix="registry") as pool:
-            parts = list(pool.map(self.cycle_entries, by_registry.values()))
-        counts: dict[str, int] = {}
-        for part in parts:
-            for bucket, n in part.items():
-                counts[bucket] = counts.get(bucket, 0) + n
+            for part in pool.map(self.cycle_entries, by_registry.values()):
+                counts.update(part)
+        return dict(counts)
+
+    def cycle_entries(self, refs: list[str]) -> Counter:
+        """The entries of one registry, `workers` at a time; results come back in list order."""
+        counts: Counter = Counter()
+        with ThreadPoolExecutor(self.workers, thread_name_prefix="entry") as pool:
+            for done, (ref, result) in enumerate(zip(refs, pool.map(self.handle_safely, refs)), 1):
+                bucket = result if result in (SIGNED, NEWLY_SIGNED, NOT_IN_ZOT, WOULD_SIGN) else REFUSED
+                counts[bucket] += 1
+                self.beat()
+                if bucket in LOGGED:
+                    log.info("%s: %s", ref, result)
+                if done % PROGRESS_EVERY == 0 or done == len(refs):
+                    log.info("%s: %d of %d entries done %s", ref.split("/")[0], done, len(refs), dict(counts))
         return counts
+
+    def handle_safely(self, ref: str) -> str:
+        try:
+            return self.handle(ref)
+        except Exception as error:  # one broken entry must not stop the others
+            return f"error: {error}"
+
+    def beat(self) -> None:
+        """The probes read this file: written when the process is up and after every entry."""
+        self.health.write_text(str(int(time.time())))
 
 
 def main() -> None:
