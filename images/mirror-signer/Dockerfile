@@ -13,12 +13,12 @@ RUN CGO_ENABLED=0 GOBIN=/out go install -trimpath \
 
 FROM mirror.gcr.io/ubuntu/python:3.12-24.04@sha256:a5d62cd654c7e51cccba6796022406e9fd81e1290ac18a773d9f0f97e8e0df1e AS base
 
-FROM mirror.gcr.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS fetch
+FROM mirror.gcr.io/library/python:3.15-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS fetch
 # the tool version of the image tag
 # renovate: datasource=github-releases depName=sigstore/cosign
 ARG COSIGN_VERSION=3.1.6
 # renovate: datasource=pypi depName=PyYAML
-ARG PYYAML_VERSION=6.0.3
+ARG PYYAML_VERSION=6.0.4
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && rm -rf /var/lib/apt/lists/*
