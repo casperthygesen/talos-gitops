@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Signs the mirror copies in zot that the mirror lists name.
 
-Entries whose copy lacks the sha256-<hex>.sig or .att tag that cosign writes next to a signed digest go first, so a new copy does not
-wait for the cosign checks of all the others; every entry is still checked. Within each of the two groups, one worker per registry goes
+Entries whose copy in zot has no signature or no provenance, as an OCI referrer (cosign 3 bundles) or a sha256-<hex>.sig or .att tag
+(older cosign), go first, so a new copy does not wait for the cosign checks of all the others; every entry is still checked. Within each of the two groups, one worker per registry goes
 through its entries one after the other. A copy in zot that carries the signature and the provenance of
 our key is done. Otherwise zot must hold the digest upstream serves, the upstream signature is checked as mirror-verify.yaml says
 (upstream_verify.py), and what is missing is signed and attested.
@@ -14,16 +14,18 @@ Every line is "<UTC timestamp> [<LEVEL>] [signer] event=... key=value ...", and 
   WARN   the copy is not in zot, or it was refused (digest differs, upstream signature not verified)
   ERROR  a command failed
 
-Environment: ZOT (host:port), LISTS_DIR, COSIGN_KEY, COSIGN_PUB, COSIGN_PASSWORD, ZOT_CLIENT_CERT, ZOT_CLIENT_KEY, SIGNER_ID, DRY_RUN.
+Environment: ZOT (host:port), ZOT_CA, LISTS_DIR, COSIGN_KEY, COSIGN_PUB, COSIGN_PASSWORD, ZOT_CLIENT_CERT, ZOT_CLIENT_KEY, SIGNER_ID, DRY_RUN.
 """
 import hashlib
 import json
 import logging
 import os
+import ssl
 import subprocess
 import sys
 import tempfile
 import time
+import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -33,6 +35,8 @@ import yaml
 log = logging.getLogger("signer")
 
 LIST_FILES = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml"]
+# dev.sigstore.bundle.predicateType of the bundles cosign 3 writes as OCI referrers
+SIGNATURE_TYPE, PROVENANCE_TYPE = "https://sigstore.dev/cosign/sign/v1", "https://slsa.dev/provenance/v1"
 LEVEL = {"signed": logging.DEBUG, "not_in_zot": logging.WARNING, "refused": logging.WARNING, "error": logging.ERROR}  # anything else: info
 
 
@@ -121,6 +125,9 @@ class Signer:
         cert, key = env.get("ZOT_CLIENT_CERT"), env.get("ZOT_CLIENT_KEY")
         self.registry_auth = ["--registry-client-cert", cert, "--registry-client-key", key] if cert and key else []
         self.signer_id = env.get("SIGNER_ID", "mirror-signer")
+        self.tls = ssl.create_default_context(cafile=env.get("ZOT_CA", "/etc/zot-ca/ca.crt"))
+        if cert and key:
+            self.tls.load_cert_chain(cert, key)
         self.dry = env.get("DRY_RUN") == "1"
 
     def check(self, ref: str) -> tuple[str, dict[str, str]]:
@@ -168,12 +175,22 @@ class Signer:
         return hashlib.sha256(b"".join((self.lists / name).read_bytes() for name in LIST_FILES)).hexdigest()
 
     def looks_signed(self, ref: str, tags: set[str]) -> bool:
-        """Only orders the entries: a tag that is there can still hold a signature that does not verify."""
+        """A signature and a provenance as bundle referrers (cosign 3) or as .sig and .att tags (older cosign).
+
+        Only orders the entries: what is there can still fail to verify.
+        """
         try:
             digest = digest_of(f"{self.zot}/{ref}")
-        except RuntimeError:
+            if digest is None:
+                return False
+            url = f"https://{self.zot}/v2/{repo_of(ref)}/referrers/{digest}"
+            with urllib.request.urlopen(url, context=self.tls, timeout=60) as response:
+                index = json.load(response)
+        except Exception:  # an entry that cannot be triaged goes first
             return False
-        return digest is not None and {f"{digest.replace(':', '-')}.{kind}" for kind in ("sig", "att")} <= tags
+        types = {(m.get("annotations") or {}).get("dev.sigstore.bundle.predicateType") for m in index.get("manifests") or []}
+        legacy = digest.replace(":", "-")
+        return ((SIGNATURE_TYPE in types or f"{legacy}.sig" in tags) and (PROVENANCE_TYPE in types or f"{legacy}.att" in tags))
 
     def tags(self, repo: str) -> set[str]:
         """Empty if zot cannot list them: its entries then go first, which costs nothing but order."""
@@ -183,7 +200,7 @@ class Signer:
     def run(self) -> Counter:
         refs, start = entries(self.lists), time.monotonic()
         repos = list(dict.fromkeys(map(repo_of, refs)))
-        # zot only: list tags and read manifests, no cosign and no upstream
+        # zot only: tags, manifests and referrers, no cosign and no upstream
         with ThreadPoolExecutor(4) as pool:  # four tools at a time fit the memory limit
             tags = dict(zip(repos, pool.map(self.tags, repos)))
             signed = list(pool.map(lambda ref: self.looks_signed(ref, tags[repo_of(ref)]), refs))
