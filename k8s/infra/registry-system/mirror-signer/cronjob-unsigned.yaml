@@ -1,0 +1,151 @@
+# cronjob.yaml with UNSIGNED_ONLY, every 10 minutes; README.md in this directory
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: mirror-signer-unsigned
+  namespace: registry-system
+  annotations:
+    claude-jobs/description: Signs and attests the mirror copies in zot that look unsigned, without verifying the signed ones. Safe to repeat.
+    claude-jobs/group: Registry
+    claude-jobs/order: "61"
+spec:
+  schedule: "*/10 * * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      # a failed run is not retried: the next one comes with the schedule
+      backoffLimit: 0
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: mirror-signer
+          annotations:
+            # upstream registries and Sigstore: the injected bundle replaces the image's, which is its only CA file
+            trust.portableinfo.cloud/public: "true"
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: signer
+              # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mirror-signer versioning=semver
+              image: ghcr.io/casperthygesen/talos-gitops/mirror-signer:3.1.6-20261208.15@sha256:c588e810d073f2370e22976648033edbda1ea620463d3ab15c6ac5bdc8885788
+              imagePullPolicy: IfNotPresent
+              command:
+                - python3
+                - /app/signer.py
+              workingDir: /work
+              env:
+                - name: ZOT
+                  value: 192.168.1.240:5000
+                - name: UNSIGNED_ONLY
+                  value: "1"
+                # the root filesystem is read-only: cosign and skopeo keep their caches under HOME
+                - name: HOME
+                  value: /tmp
+                # Go tools (cosign) trust the CA of zot's certificate next to the system certificates
+                - name: SSL_CERT_DIR
+                  value: /etc/zot-ca:/etc/ssl/certs
+                # cosign presents this certificate when it writes a signature (zot identity "signer")
+                - name: ZOT_CLIENT_CERT
+                  value: /etc/zot-client/tls.crt
+                - name: ZOT_CLIENT_KEY
+                  value: /etc/zot-client/tls.key
+                - name: COSIGN_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: mirror-signer-key
+                      key: cosign.password
+              resources:
+                requests:
+                  cpu: 200m
+                  memory: 128Mi
+                limits:
+                  memory: 384Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: code
+                  mountPath: /app
+                  readOnly: true
+                - name: lists
+                  mountPath: /lists
+                  readOnly: true
+                - name: keys
+                  mountPath: /keys
+                  readOnly: true
+                # the public keys that mirror-verify.yaml names, at the relative path of the rules
+                - name: verify-keys
+                  mountPath: /work
+                  readOnly: true
+                # skopeo reads the CA and the client certificate of a registry from certs.d
+                - name: zot-certs-d
+                  mountPath: /etc/containers/certs.d/192.168.1.240:5000
+                  readOnly: true
+                - name: zot-client
+                  mountPath: /etc/zot-client
+                  readOnly: true
+                - name: zot-ca
+                  mountPath: /etc/zot-ca
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: code
+              configMap:
+                name: mirror-signer-code
+            - name: lists
+              configMap:
+                name: mirror-lists
+            - name: verify-keys
+              configMap:
+                name: mirror-lists
+                items:
+                  - key: verify-key-cert-manager.pub
+                    path: .github/mirror/mirror-verify-keys/cert-manager.pub
+            - name: keys
+              projected:
+                sources:
+                  - secret:
+                      name: mirror-signer-key
+                      items:
+                        - key: cosign.key
+                          path: cosign.key
+                  - configMap:
+                      name: mirror-signer-pub
+            - name: zot-ca
+              configMap:
+                name: zot-ca
+            - name: zot-client
+              secret:
+                secretName: zot-client-signer
+            - name: zot-certs-d
+              projected:
+                sources:
+                  - configMap:
+                      name: zot-ca
+                  - secret:
+                      name: zot-client-signer
+                      items:
+                        - key: tls.crt
+                          path: client.cert
+                        - key: tls.key
+                          path: client.key
+            - name: tmp
+              emptyDir:
+                sizeLimit: 256Mi

@@ -59,6 +59,7 @@ the same way, with the key alone, and so does zot's `trust` extension behind `Zo
 |---|---|
 | `signer.py` | The signer. Its ConfigMap `mirror-signer-code` is generated at publish by `scripts/ci/gen-mirror-signer-configmap.py`, together with `scripts/ci/upstream_verify.py`, which the mirror workflows share. |
 | `cronjob.yaml` | Runs `signer.py` in the `mirror-signer` image (chiselled Python with cosign, skopeo and PyYAML; no shell). |
+| `cronjob-unsigned.yaml` | The same with `UNSIGNED_ONLY=1`, every 10 minutes. |
 | `secret.enc.yaml` | `mirror-signer-key`: `cosign.key`, `cosign.password` (SOPS). |
 | `cosign.pub` | Public half of `cosign.key`, ConfigMap `mirror-signer-pub`. |
 | `zot-ca.crt` | CA of zot's certificate. The client certificate is `zot-client-signer` (`../../post/registry-system/`), which zot maps to the identity allowed to write signatures. |
@@ -68,6 +69,9 @@ The lists are the ConfigMap `mirror-lists` (`../mirror-lists`, its own Flux Kust
 ## Running it
 
 - Daily at 02:17 UTC, and whenever the lists, the code or the key change (Reloader creates a Job from the CronJob).
+- `mirror-signer-unsigned` every 10 minutes with `UNSIGNED_ONLY=1`: it stops after the entries that triage finds unsigned, so a
+  copy that changes in zot without a list change (`vex-cache:latest`, a digest bump on an unchanged tag) is signed before
+  Talos refuses its pulls for long. Triage only reads zot; upstream is verified only for an entry it signs.
 - By hand: the Run jobs page, or `kubectl create job --from=cronjob/mirror-signer <name>`.
 - `DRY_RUN=1` logs `would_sign` instead of signing.
 - A failed run is not retried; the next schedule or change runs it again. The Job fails when a command failed; refusals and

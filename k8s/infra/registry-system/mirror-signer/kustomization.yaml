@@ -5,6 +5,7 @@ namespace: registry-system
 # mirror-signer-code (configmap.yaml) is generated at publish; README.md in this directory
 resources:
   - cronjob.yaml
+  - cronjob-unsigned.yaml
   - secret.enc.yaml
 configMapGenerator:
   # public half of cosign.key in mirror-signer-key

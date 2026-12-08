@@ -112,6 +112,8 @@ class Signer:
         if cert and key:
             self.tls.load_cert_chain(cert, key)
         self.dry = env.get("DRY_RUN") == "1"
+        # skips the entries triage finds signed: a quick run that signs new copies without the full verification
+        self.unsigned_only = env.get("UNSIGNED_ONLY") == "1"
         signing_config = Path(tempfile.mkdtemp()) / "signing-config.json"
         signing_config.write_text(OFFLINE_SIGNING_CONFIG)
         self.offline_signing = ["--signing-config", str(signing_config)]
@@ -195,7 +197,7 @@ class Signer:
         log.info(logfmt(event="run_start", entries=len(refs), registries=len({ref.partition("/")[0] for ref in refs}),
                         unsigned_first=len(first), untriaged=len(pending), triage_secs=round(time.monotonic() - start)))
         counts = Counter()
-        for group in (first, rest):
+        for group in (first,) if self.unsigned_only else (first, rest):
             counts.update(self.run_group(group))
         log.info(logfmt(event="run_done", secs=round(time.monotonic() - start), **counts))
         return counts
@@ -233,7 +235,8 @@ def main() -> None:
     logging.basicConfig(level=logging.DEBUG, handlers=[handler])  # nothing is filtered
     signer = Signer(dict(os.environ))
     log.info(logfmt(event="start", zot=signer.zot, key=signer.key, auth="client-cert" if signer.registry_auth else "anonymous",
-                    dry_run=str(signer.dry).lower(), lists_sha256=signer.lists_hash()[:12]))
+                    dry_run=str(signer.dry).lower(),
+                    unsigned_only=str(signer.unsigned_only).lower(), lists_sha256=signer.lists_hash()[:12]))
     counts = signer.run()
     sys.exit(1 if counts["error"] else 0)  # the Job shows as failed; refusals and missing copies are warnings
 
