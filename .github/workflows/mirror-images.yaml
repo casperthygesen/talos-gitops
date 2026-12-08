@@ -38,7 +38,8 @@ concurrency:
 
 jobs:
   # check: the list, the Talos version and the images in k8s/ (a change there only counts when it adds or re-tags an image);
-  # sync: a pull request copies when the list or the workflow change (nothing, if every entry is in zot); main copies only when the list changes. A schedule or manual run does both.
+  # sync: a pull request copies when the list, the workflow or an image reference in k8s/ (a digest bump) change (nothing, if every entry is in zot
+  # at its pinned digest); main copies only when the list changes. A schedule or manual run does both.
   changes:
     if: github.event.action != 'closed'
     runs-on: arc-mirror
@@ -49,7 +50,7 @@ jobs:
       check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.check_any_modified == 'true' || (steps.images.outputs.count || '0') != '0' }}
       # {"<new reference>": "<reference it replaces>"} for the scan comparison (scripts/ci/old-refs.py)
       old_refs: ${{ steps.images.outputs.old_refs || '{}' }}
-      sync: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.sync_any_modified == 'true' || (github.event_name == 'pull_request' && steps.files.outputs.workflow_any_modified == 'true') }}
+      sync: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.sync_any_modified == 'true' || (github.event_name == 'pull_request' && (steps.files.outputs.workflow_any_modified == 'true' || (steps.images.outputs.count || '0') != '0')) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

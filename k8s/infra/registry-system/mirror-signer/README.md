@@ -67,7 +67,8 @@ The lists are the ConfigMap `mirror-lists` (`../mirror-lists`, its own Flux Kust
 
 ## Running it
 
-- Daily at 02:17 UTC, and whenever the lists, the code or the key change (Reloader creates a Job from the CronJob).
+- Daily at 02:17 UTC, and whenever the lists, a digest the manifests pin (`pinned-digests.txt` in `mirror-lists`), the code or the key
+  change (Reloader creates a Job from the CronJob).
 - By hand: the Run jobs page, or `kubectl create job --from=cronjob/mirror-signer <name>`.
 - `DRY_RUN=1` logs `would_sign` instead of signing.
 - A failed run is not retried; the next schedule or change runs it again. The Job fails when a command failed; refusals and

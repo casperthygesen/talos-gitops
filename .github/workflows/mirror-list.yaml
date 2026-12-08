@@ -120,12 +120,28 @@ jobs:
           done | sort -u > mirror.txt
           echo "$(wc -l < mirror.txt) tags in the mirror"
 
+      # A digest bump keeps the tag: the tag is in the mirror, but at a digest no manifest pins, and nodes pull the pin
+      - name: Find copies at another digest than the pin
+        shell: bash
+        run: |
+          python3 scripts/ci/pinned_digests.py --all > pins.txt
+          comm -12 wanted.txt mirror.txt | awk '$2 !~ /^sha256-/' | while read -r repo tag; do
+            want="$(awk -v k="${repo}:${tag}" '$1 == k {print $2}' pins.txt)"
+            [[ -n "${want}" ]] || continue
+            have="sha256:$(skopeo --command-timeout 30s inspect --raw --retry-times 2 "docker://${ZOT}/${repo}:${tag}" < /dev/null | sha256sum | cut -d' ' -f1)"
+            if ! grep -qxF -- "${have}" <<< "${want}"; then
+              echo "::notice::${repo}:${tag} is ${have} in the mirror, the manifests pin ${want//$'\n'/ }" >&2
+              echo "${repo} ${tag}"
+            fi
+          done | sort -u > stale.txt
+          echo "$(wc -l < stale.txt) copies at another digest than the pin"
+
       - name: Find the missing images
         id: missing
         env:
           FORCE: ${{ inputs.force }}
         run: |
-          if [[ "${FORCE}" == true ]]; then cp wanted.txt missing.txt; else comm -23 wanted.txt mirror.txt > missing.txt; fi
+          if [[ "${FORCE}" == true ]]; then cp wanted.txt missing.txt; else comm -23 wanted.txt mirror.txt | sort -u - stale.txt > missing.txt; fi
           # shellcheck disable=SC2016 # a jq filter, not shell
           matrix="$(jq -R 'split(" ") | {repo: .[0], tag: (.[1] | if startswith("sha256-") then "sha256:" + ltrimstr("sha256-") else . end)}' missing.txt | jq -sc .)"
           {

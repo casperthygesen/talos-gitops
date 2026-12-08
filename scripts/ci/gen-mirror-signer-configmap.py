@@ -7,6 +7,7 @@ The mirror-signer directory gets `mirror-signer-code` (its .py files and scripts
 `mirror-lists` (the files of .github/mirror/ and the public keys of mirror-verify-keys/, as verify-key-<name>). Each kustomization gets
 configmap.yaml as a resource. publish-manifests.yaml runs it on the artifact only, so no generated file is committed; the files are copied as they are.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -36,11 +37,18 @@ def write(out: Path, lines: list[str]) -> None:
     kustomization.write_text(text.replace("resources:\n", "resources:\n  - configmap.yaml\n"))
 
 
+def pinned_references(root: Path) -> str:
+    refs = {m for path in root.rglob("*.y*ml") for m in re.findall(r"[\w./:-]+@sha256:[0-9a-f]{64}", path.read_text())}
+    return "".join(f"{ref}\n" for ref in sorted(refs))
+
+
 def main() -> None:
     signer, lists_dir = Path(sys.argv[1]), Path(sys.argv[2])
     mirror = Path(".github/mirror")
     lists = {name: (mirror / name).read_text() for name in LISTS}
     lists |= {f"verify-key-{key.name}": key.read_text() for key in sorted((mirror / "mirror-verify-keys").iterdir())}
+    # only a trigger: a digest bump keeps the lists as they are, but changes this, so Reloader starts the signer for the new digest
+    lists["pinned-digests.txt"] = pinned_references(Path("k8s"))
     code = {path.name: path.read_text() for path in sorted(signer.glob("*.py"))}
     code["upstream_verify.py"] = Path("scripts/ci/upstream_verify.py").read_text()
     write(signer, configmap("mirror-signer-code", code))
