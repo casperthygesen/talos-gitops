@@ -51,7 +51,7 @@ hash of the lists.
 
 Signing and checking with the images key need no Sigstore service: verify runs with `--insecure-ignore-tlog`, and sign and attest
 use a signing config that names no service, so there is no TUF refresh per call and no Rekor entry. Talos checks a `publicKey` rule
-the same way, with the key alone. The egress policy is `mirror-signer` in `../networkpolicy.yaml`.
+the same way, with the key alone, and so does zot's `trust` extension behind `ZotUntrustedImages`. Check our signatures by hand with `cosign verify --key cosign/images.pub --insecure-ignore-tlog`; without the flag cosign asks for a Rekor entry they do not have. The egress policy is `mirror-signer` in `../networkpolicy.yaml`.
 
 ## Files
 
@@ -84,7 +84,7 @@ One line per event: `<UTC timestamp> [<LEVEL>] [signer] event=... key=value ...`
 | `WARN` | `not_in_zot`, `refused` (digests differ, upstream not verified) |
 | `ERROR` | `error`: a command failed |
 
-`run_start` reports `unsigned_first` (entries in the first group) and `triage_secs`; on a quiet day `unsigned_first` is 0 or close.
+`run_start` reports `unsigned_first` (entries in the first group), `untriaged` and `triage_secs`; on a quiet day `unsigned_first` is 0 or close. The triage stops after 60 s (30 s per command), and an entry it did not finish goes first, so a slow zot delays signing by a minute at most.
 
 ## The signer's own image
 

@@ -11,7 +11,7 @@ import tempfile
 import time
 import urllib.request
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 from pathlib import Path
 
 import yaml
@@ -24,6 +24,8 @@ SIGNATURE_TYPE, PROVENANCE_TYPE = "https://sigstore.dev/cosign/sign/v1", "https:
 # own key without Sigstore services: no TUF refresh per call, no Rekor (Talos checks publicKey rules without a tlog too)
 OFFLINE_VERIFY = ["--insecure-ignore-tlog"]
 OFFLINE_SIGNING_CONFIG = '{"mediaType": "application/vnd.dev.sigstore.signingconfig.v0.2+json", "rekorTlogConfig": {}, "tsaConfig": {}}'
+# a slow zot must not hold up signing: untriaged entries go first
+TRIAGE_DEADLINE, TRIAGE_TIMEOUT = 60, 30
 LEVEL = {"signed": logging.DEBUG, "not_in_zot": logging.WARNING, "refused": logging.WARNING, "error": logging.ERROR}  # anything else: info
 
 
@@ -41,10 +43,10 @@ def repo_of(ref: str) -> str:
     return ref.split("@")[0] if "@" in ref else ref.rsplit(":", 1)[0]
 
 
-def run(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
+def run(cmd: list[str], env: dict[str, str] | None = None, timeout: int = 300) -> subprocess.CompletedProcess:
     # bytes: a manifest is hashed as served
     try:
-        return subprocess.run(cmd, capture_output=True, env={**os.environ, **(env or {})}, timeout=300)
+        return subprocess.run(cmd, capture_output=True, env={**os.environ, **(env or {})}, timeout=timeout)
     except subprocess.TimeoutExpired:
         return subprocess.CompletedProcess(cmd, 124, b"", b"timed out")
 
@@ -54,9 +56,9 @@ def last_line(result: subprocess.CompletedProcess) -> str:
     return lines[-1] if lines else f"exit code {result.returncode}, no output"
 
 
-def digest_of(ref: str) -> str | None:
+def digest_of(ref: str, timeout: int = 300) -> str | None:
     # None only when the image is missing; any other failure raises and counts as an error
-    result = run(["skopeo", "inspect", "--raw", f"docker://{ref}"])
+    result = run(["skopeo", "inspect", "--raw", f"docker://{ref}"], timeout=timeout)
     if result.returncode == 0 and result.stdout:
         return f"sha256:{hashlib.sha256(result.stdout).hexdigest()}"
     error = last_line(result)
@@ -159,15 +161,16 @@ class Signer:
     def lists_hash(self) -> str:
         return hashlib.sha256(b"".join((self.lists / name).read_bytes() for name in LIST_FILES)).hexdigest()
 
-    def looks_signed(self, ref: str, tags: set[str]) -> bool:
+    def looks_signed(self, ref: str, tags_of_repo: Future) -> bool:
         # only orders the entries: check() still verifies
         try:
-            digest = digest_of(f"{self.zot}/{ref}")
+            digest = digest_of(f"{self.zot}/{ref}", TRIAGE_TIMEOUT)
             if digest is None:
                 return False
             url = f"https://{self.zot}/v2/{repo_of(ref)}/referrers/{digest}"
-            with urllib.request.urlopen(url, context=self.tls, timeout=60) as response:
+            with urllib.request.urlopen(url, context=self.tls, timeout=TRIAGE_TIMEOUT) as response:
                 index = json.load(response)
+            tags = tags_of_repo.result()
         except Exception:  # an entry that cannot be triaged goes first
             return False
         types = {(m.get("annotations") or {}).get("dev.sigstore.bundle.predicateType") for m in index.get("manifests") or []}
@@ -175,19 +178,22 @@ class Signer:
         return ((SIGNATURE_TYPE in types or f"{legacy}.sig" in tags) and (PROVENANCE_TYPE in types or f"{legacy}.att" in tags))
 
     def tags(self, repo: str) -> set[str]:
-        result = run(["skopeo", "list-tags", f"docker://{self.zot}/{repo}"])
+        result = run(["skopeo", "list-tags", f"docker://{self.zot}/{repo}"], timeout=TRIAGE_TIMEOUT)
         return set(json.loads(result.stdout).get("Tags") or []) if result.returncode == 0 else set()
 
     def run(self) -> Counter:
         refs, start = entries(self.lists), time.monotonic()
-        repos = list(dict.fromkeys(map(repo_of, refs)))
-        with ThreadPoolExecutor(4) as pool:  # four tools at a time fit the memory limit
-            tags = dict(zip(repos, pool.map(self.tags, repos)))
-            signed = list(pool.map(lambda ref: self.looks_signed(ref, tags[repo_of(ref)]), refs))
-        first = [ref for ref, ok in zip(refs, signed) if not ok]
-        rest = [ref for ref, ok in zip(refs, signed) if ok]
+        pool = ThreadPoolExecutor(4)  # four tools at a time fit the memory limit
+        # all tag listings are queued before any entry, so an entry never waits on a listing queued behind it
+        tags = {repo: pool.submit(self.tags, repo) for repo in dict.fromkeys(map(repo_of, refs))}
+        triage = {pool.submit(self.looks_signed, ref, tags[repo_of(ref)]): ref for ref in refs}
+        done, pending = wait(triage, timeout=TRIAGE_DEADLINE)
+        pool.shutdown(wait=False, cancel_futures=True)
+        signed = {triage[future] for future in done if future.result()}
+        first = [ref for ref in refs if ref not in signed]
+        rest = [ref for ref in refs if ref in signed]
         log.info(logfmt(event="run_start", entries=len(refs), registries=len({ref.partition("/")[0] for ref in refs}),
-                        unsigned_first=len(first), triage_secs=round(time.monotonic() - start)))
+                        unsigned_first=len(first), untriaged=len(pending), triage_secs=round(time.monotonic() - start)))
         counts = Counter()
         for group in (first, rest):
             counts.update(self.run_group(group))
