@@ -23,6 +23,7 @@ different node than `talos-runner-vm` (pod anti-affinity).
   current by trust-manager), cloud-init copies it to `/etc/github-runner/zot-ca.crt` and a drop-in mounts it into the runner container, where `RUNNER_UPDATE_CA_CERTS=1` adds it to the trust store for skopeo and the Go tools. The Secret `zot-client-mirror` (cert-manager, ClusterIssuer `zot-client`, CN `mirror`, valid one year, renewed 30 days before) is attached as a disk. The `bootcmd` of the cloud-init user data copies it to `/etc/github-runner/zot-client` and writes a drop-in that mounts it into the runner container under `/etc/containers/certs.d/192.168.1.240:5000/`, where skopeo presents it as zot's identity `mirror`. It runs on every boot (`write_files` and `runcmd` run once per instance, and KubeVirt keeps the instance id of a VM), so restarting the VM picks up a new or renewed certificate; the alert `MirrorRunnerVMCertificateStale` fires while the VM is older than its certificate. The key file is world-readable inside the guest because the runner container's user is not fixed.
 - **Tools.** The host runs GitHub's stock runner image, which has no skopeo, jq or PyYAML. The mirror jobs install what is missing
   (`.github/actions/mirror-tools`, and a step in the two jobs that only copy); on the Talos VM runner the image has them and the step does nothing.
+  Every job starts in a fresh container with an empty home, so apt and mise download their packages and tools in each job.
 - **Update VMs button:** the cloud-init command copies the poller of `vm-upgrade-poll/` (a ConfigMap attached as a disk) into the guest and enables
   `vm-upgrade-poll.timer`. Every minute it reports the booted and staged deployment to the page (`claude-system/vm-upgrade`, 192.168.1.244, plain HTTP) and
   claims; a click starts the image's `github-runner-update.service`, which waits for the running jobs, stages the update and reboots. The token
@@ -37,5 +38,5 @@ in GitHub if they are still listed.
 
 ## Not verified
 
-None of this has run: the VM, the import of the containerDisk, the user data, the CA mount, a mirror job on the host (and the packages it installs),
-and the label sharing with the Talos VM runner. The first boot's serial log is `kubectl -n arc-runners-system logs -l kubevirt.io/vm=bootc-mirror-runner-vm -c guest-console-log`.
+The VM boots from the imported containerDisk, the user data seeds the runner, and it takes `arc-mirror` jobs next to the Talos VM runner.
+No mirror job has completed on it yet, so the CA mount, the zot client certificate and the tool installs are unverified. The first boot's serial log is `kubectl -n arc-runners-system logs -l kubevirt.io/vm=bootc-mirror-runner-vm -c guest-console-log`.
