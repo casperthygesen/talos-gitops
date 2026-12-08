@@ -18,9 +18,18 @@ rules:
     resourceNames:
       - trivy-ignorefile
       - trivy-ignorepolicy
+      - trivy-operator
       - vex-cache-state
     verbs:
       - get
+  # its own pod (the pinned vex-cache reference) and the operator pods
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - get
+      - list
   - apiGroups:
       - ""
     resources:

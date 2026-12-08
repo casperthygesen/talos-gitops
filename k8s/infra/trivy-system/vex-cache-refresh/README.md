@@ -26,7 +26,9 @@ flowchart TB
     first -->|"no: first run"| record
     first -->|yes| newer{"artifact newer than<br/>the stored one?"}
     newer -->|no| done["Exit"]
-    newer -->|yes| scope{"ignore file or policy<br/>hash changed?"}
+    newer -->|yes| op{"operator config mounts this build<br/>and its pods started after it?"}
+    op -->|"no: next run"| done
+    op -->|yes| scope{"ignore file or policy<br/>hash changed?"}
     scope -->|"no: only VEX"| some["Delete the reports of images<br/>with a homelab-vexhub statement"]
     scope -->|yes| guard{"live ConfigMap hashes ==<br/>hashes in the artifact?"}
     guard -->|"no: Flux is behind,<br/>retry next run"| done

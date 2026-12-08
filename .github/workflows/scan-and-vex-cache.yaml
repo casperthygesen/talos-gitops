@@ -206,8 +206,8 @@ jobs:
 
       - name: Compute build tag
         id: prep
-        # a semver prerelease like the other images built here, so Renovate sorts the builds
-        run: echo "BUILD_TAG=0.0.0-$(date -u +'%Y%m%d').${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+        # a semver prerelease like the other images built here, so Renovate sorts the builds; a rerun (no layer cache, new digest) gets its own tag
+        run: echo "BUILD_TAG=0.0.0-$(date -u +'%Y%m%d').${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         uses: ./.github/actions/setup-buildx
