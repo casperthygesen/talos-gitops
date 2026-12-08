@@ -163,7 +163,7 @@ mirror.gcr.io:
       - "3.15-alpine"
     library/traefik:
       # renovate: datasource=docker depName=mirror.gcr.io/library/traefik
-      - "v3.8.0"
+      - "v3.8.1"
     library/registry:
       # renovate: datasource=docker depName=mirror.gcr.io/library/registry
       - "3.1.3"
