@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Signs the mirror copies in zot that the mirror lists name.
 
-One worker per registry goes through its entries one after the other. A copy in zot that carries the signature and the provenance of
+Entries whose copy lacks the sha256-<hex>.sig or .att tag that cosign writes next to a signed digest go first, so a new copy does not
+wait for the cosign checks of all the others; every entry is still checked. Within each of the two groups, one worker per registry goes
+through its entries one after the other. A copy in zot that carries the signature and the provenance of
 our key is done. Otherwise zot must hold the digest upstream serves, the upstream signature is checked as mirror-verify.yaml says
 (upstream_verify.py), and what is missing is signed and attested.
 It reads manifests and signatures, never image content. One run is one pass; it exits 1 if a command failed. DRY_RUN=1 signs nothing.
@@ -43,6 +45,10 @@ def entries(lists: Path) -> list[str]:
                 for tag in tags:
                     refs[f"{registry}/{repo}{'@' if str(tag).startswith('sha256:') else ':'}{tag}"] = None
     return list(refs)
+
+
+def repo_of(ref: str) -> str:
+    return ref.split("@")[0] if "@" in ref else ref.rsplit(":", 1)[0]
 
 
 def run(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
@@ -119,7 +125,7 @@ class Signer:
 
     def check(self, ref: str) -> tuple[str, dict[str, str]]:
         """(status, the fields of its log line) of one entry; signs what is missing."""
-        repo = ref.split("@")[0] if "@" in ref else ref.rsplit(":", 1)[0]
+        repo = repo_of(ref)
         mirrored = digest_of(f"{self.zot}/{ref}")
         if mirrored is None:
             return "not_in_zot", {}
@@ -161,17 +167,45 @@ class Signer:
     def lists_hash(self) -> str:
         return hashlib.sha256(b"".join((self.lists / name).read_bytes() for name in LIST_FILES)).hexdigest()
 
+    def looks_signed(self, ref: str, tags: set[str]) -> bool:
+        """Only orders the entries: a tag that is there can still hold a signature that does not verify."""
+        try:
+            digest = digest_of(f"{self.zot}/{ref}")
+        except RuntimeError:
+            return False
+        return digest is not None and {f"{digest.replace(':', '-')}.{kind}" for kind in ("sig", "att")} <= tags
+
+    def tags(self, repo: str) -> set[str]:
+        """Empty if zot cannot list them: its entries then go first, which costs nothing but order."""
+        result = run(["skopeo", "list-tags", f"docker://{self.zot}/{repo}"])
+        return set(json.loads(result.stdout).get("Tags") or []) if result.returncode == 0 else set()
+
     def run(self) -> Counter:
+        refs, start = entries(self.lists), time.monotonic()
+        repos = list(dict.fromkeys(map(repo_of, refs)))
+        # zot only: list tags and read manifests, no cosign and no upstream
+        with ThreadPoolExecutor(4) as pool:  # four tools at a time fit the memory limit
+            tags = dict(zip(repos, pool.map(self.tags, repos)))
+            signed = list(pool.map(lambda ref: self.looks_signed(ref, tags[repo_of(ref)]), refs))
+        first = [ref for ref, ok in zip(refs, signed) if not ok]
+        rest = [ref for ref, ok in zip(refs, signed) if ok]
+        log.info(logfmt(event="run_start", entries=len(refs), registries=len({ref.partition("/")[0] for ref in refs}),
+                        unsigned_first=len(first), triage_secs=round(time.monotonic() - start)))
+        counts = Counter()
+        for group in (first, rest):
+            counts.update(self.run_group(group))
+        log.info(logfmt(event="run_done", secs=round(time.monotonic() - start), **counts))
+        return counts
+
+    def run_group(self, refs: list[str]) -> Counter:
         """One worker per registry, so a slow registry does not hold up the others; each goes through its entries one after the other."""
         by_registry: dict[str, list[str]] = {}
-        for ref in entries(self.lists):
+        for ref in refs:
             by_registry.setdefault(ref.partition("/")[0], []).append(ref)
-        counts, start = Counter(), time.monotonic()
-        log.info(logfmt(event="run_start", entries=sum(map(len, by_registry.values())), registries=len(by_registry)))
+        counts = Counter()
         with ThreadPoolExecutor(max(1, len(by_registry))) as pool:
             for part in pool.map(self.run_registry, by_registry.values()):
                 counts.update(part)
-        log.info(logfmt(event="run_done", secs=round(time.monotonic() - start), **counts))
         return counts
 
     def run_registry(self, refs: list[str]) -> Counter:
