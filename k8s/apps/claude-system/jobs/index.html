@@ -184,16 +184,20 @@
 
     function show(text, empty) { var atEnd = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 8; pre.textContent = text; pre.className = "log" + (empty ? " empty" : ""); if (atEnd) pre.scrollTop = pre.scrollHeight; }
     function fetchLog() {
+      // the cards are rebuilt when the CronJobs change; a detached panel stops asking
+      if (!box.isConnected) { stopPolling(); return Promise.resolve(); }
       var url = "api/v1/logs?namespace=" + encodeURIComponent(j.namespace) + "&cronjob=" + encodeURIComponent(j.name);
       return fetch(url, { cache: "no-store" })
         .then(function (r) { return r.json().then(function (x) { if (!r.ok) throw new Error(x.error || "status " + r.status); return x; }); })
         .then(function (x) {
+          if (!open) return;
           var started = Date.parse(x.started);
           meta.textContent = x.job + (x.manual ? " (manual)" : "") + " \u00b7 " + (x.result || "running") + (isNaN(started) ? "" : " \u00b7 started " + span(Date.now() - started) + " ago");
           if (x.log) show(x.log, false);
           else show(x.pod ? "No log output yet (pod " + x.pod + ", " + (x.pod_phase || "unknown") + ")." : "The Job has no pod yet.", true);
-          // a finished run does not change; stop polling it
+          // poll while the newest run is unfinished (also after Refresh finds a newer one); a finished run does not change
           if (x.result === "complete" || x.result === "failed") stopPolling();
+          else if (!timer) timer = setInterval(fetchLog, 5000);
         })
         .catch(function (e) { meta.textContent = ""; show("Could not read the log: " + e.message, true); stopPolling(); });
     }
@@ -202,7 +206,7 @@
       open = v; pre.hidden = !v; refresh.hidden = !v;
       toggle.textContent = v ? "Hide logs" : "Show logs"; toggle.setAttribute("aria-expanded", String(v)); toggle.setAttribute("aria-label", (v ? "Hide logs: " : "Show logs: ") + label);
       stopPolling();
-      if (v) { show("Loading\u2026", true); fetchLog().then(function () { if (open && !timer && !/complete|failed/.test(meta.textContent)) timer = setInterval(fetchLog, 5000); }); }
+      if (v) { show("Loading\u2026", true); fetchLog(); }
     }
     toggle.addEventListener("click", function () { setOpen(!open); });
     refresh.addEventListener("click", function () { fetchLog(); });

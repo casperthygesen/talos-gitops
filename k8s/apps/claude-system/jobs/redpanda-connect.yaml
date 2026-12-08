@@ -226,7 +226,7 @@ processor_resources:
             let mine = this.items.filter(j -> j.metadata.ownerReferences.or([]).filter(o -> o.uid == metadata("cronjob_uid")).length() > 0).sort_by(j -> j.metadata.creationTimestamp)
             meta job = if $mine.length() == 0 { throw("no run yet: the CronJob has not started a Job") } else { $mine.index(-1).metadata.name }
             meta job_started = $mine.index(-1).metadata.creationTimestamp
-            meta job_manual = $mine.index(-1).metadata.annotations.or({}).get("cronjob.kubernetes.io/instantiate").or("") == "manual"
+            meta job_manual = $mine.index(-1).metadata.annotations.or({})."cronjob.kubernetes.io/instantiate".or("") == "manual"
             meta job_result = $mine.index(-1).status.conditions.or([]).filter(x -> (x.type == "Complete" || x.type == "Failed") && x.status == "True").map_each(x -> x.type.lowercase()).index(0).catch("running")
       - branch:
           request_map: |
@@ -244,7 +244,7 @@ processor_resources:
             root = ""
             meta path = if metadata("pod") == "" { "" } else { "/api/v1/namespaces/" + this.namespace + "/pods/" + metadata("pod") + "/log?tailLines=300&container=" + metadata("container") }
           processors:
-            # a pod that never started (Pending, image pull) has no log; the phase says why
+            # a pod whose container has not started (the API answers 400) has no log; the phase says why. Any other failure (403, 5xx) is an error.
             - switch:
                 - check: '@path == ""'
                   processors:
@@ -252,7 +252,9 @@ processor_resources:
                 - processors:
                     - resource: get
                     - catch:
-                        - mapping: 'root = ""'
+                        - mapping: |
+                            let code = error().re_find_object("Error: (?P<json>\\{.*\\})").json.parse_json().code.catch(0)
+                            root = if $code == 400 { "" } else { throw(error()) }
           result_map: 'meta log = content().string()'
       - metric:
           type: counter
