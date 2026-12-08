@@ -110,23 +110,22 @@ rules:
     workflow: build.yml
     any-ref: true
 
-  # Rules below this line were added for the repositories that had none. A signature identity was read from the certificate of the .sig tag of the
-  # mirrored digest; cosign was not run, so every rule that checks something starts with enforce: false.
+  # Rules below this line were added for the repositories that had none. The ones that check something were run with cosign 3.1.6 against the
+  # mirrored digest of the lists and verify.
   - repos: mirror.gcr.io/aquasec/trivy-operator
     github: aquasecurity/trivy-operator
     workflow: release.yaml
-    enforce: false
   - repos: ghcr.io/external-secrets/charts/external-secrets
     github: external-secrets/external-secrets
     workflow: helm.yml
     any-ref: true
-    enforce: false
+    # the signature is a legacy .sig tag with a certificate; cosign 3 finds it only without the new bundle format
+    new-bundle-format: false
   # the chart has a .sig tag without a certificate, so a key signed it; cert-manager signs images and charts with the same KMS key
   - repos: quay.io/jetstack/charts/cert-manager
     key: .github/mirror/mirror-verify-keys/cert-manager.pub
     signature-digest-algorithm: sha512
     insecure-ignore-tlog: true
-    enforce: false
   # Kyverno has no .sig tag, but a .att tag with a SLSA v0.2 provenance attestation signed by the SLSA container generator; its predicate
   # names kyverno/kyverno (git+https://github.com/kyverno/kyverno@refs/tags/<tag>) as the source
   - repos:
@@ -138,7 +137,6 @@ rules:
       type: slsaprovenance
       repo: kyverno/kyverno
     attestation-only: true
-    enforce: false
   # Kubernetes SIG images are promoted and signed by the release team (https://kubernetes.io/docs/tasks/administer-cluster/verify-signed-artifacts/).
   # Not confirmed for these: registry.k8s.io redirects to a host that could not be reached when the rule was written
   - repos:
