@@ -38,11 +38,6 @@ on:
         required: false
         default: ""
         type: string
-      copa:
-        description: "Patch the pushed image with Copa when it has fixable OS package findings (apt-based images; not for distroless)"
-        required: false
-        default: false
-        type: boolean
       hosted_runners:
         description: "Run on GitHub-hosted runners instead of the private arc-* runners"
         required: false
@@ -132,6 +127,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # crane resolves the released digest and reads the image sizes; a hosted runner does not have it (the private runner image does)
+      - name: Install crane
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: "aqua:google/go-containerregistry"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
       - name: Resolve the released image
         id: released
         # as in the scan job: zot can serve a stale :latest, the digest from ghcr.io is fresh
@@ -177,14 +179,13 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   build:
-    needs: [changes, stale, trivy-db]
+    needs: [changes, stale]
     if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.build == 'true' || needs.stale.outputs.build == 'true') }}
     name: Build and publish (${{ inputs.image || inputs.name }})
     runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
     timeout-minutes: 30
     outputs:
-      # the patched image when Copa made one
-      digest: ${{ steps.copa-patch.outputs.digest || steps.build-push.outputs.digest }}
+      digest: ${{ steps.build-push.outputs.digest }}
       govulncheck: ${{ steps.govuln-upload.outcome == 'success' }}
     permissions:
       contents: write # create the release and its tag
@@ -352,60 +353,6 @@ jobs:
           build-args: |
             VERSION=${{ steps.meta.outputs.version }}
 
-      # Copa: a rebuild already runs apt-get upgrade; this catches what a fixed package still leaves (a base layer or a package the
-      # upgrade did not move). Only when the scan finds a fixable OS package, so most builds keep the attestations of the build above:
-      # the patched image is a single amd64 manifest and carries none.
-      - name: Scan for Copa
-        id: copa-scan
-        if: ${{ inputs.copa && env.PUSH == 'true' }}
-        uses: ./.github/actions/trivy-scan
-        with:
-          image: ${{ env.IMAGE }}:${{ steps.meta.outputs.version }}
-          output: copa-scan.json
-          version: ${{ needs.trivy-db.outputs.version }}
-          db-cache-key: ${{ needs.trivy-db.outputs.cache-key }}
-
-      - name: Fixable OS findings
-        id: copa-plan
-        if: ${{ steps.copa-scan.outputs.outcome == 'success' }}
-        run: |
-          fixable="$(jq '[.Results[]? | select(.Class == "os-pkgs") | .Vulnerabilities[]? | select((.FixedVersion // "") != "")] | length' copa-scan.json)"
-          echo "fixable=${fixable}" >> "$GITHUB_OUTPUT"
-          echo "Copa: ${fixable} fixable OS package findings" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Install Copa
-        if: ${{ steps.copa-plan.outputs.fixable != '' && steps.copa-plan.outputs.fixable != '0' }}
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
-        with:
-          install_args: "github:project-copacetic/copacetic"
-          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
-          cache: ${{ runner.environment != 'self-hosted' }}
-
-      - name: Patch with Copa
-        id: copa-patch
-        if: ${{ steps.copa-plan.outputs.fixable != '' && steps.copa-plan.outputs.fixable != '0' }}
-        env:
-          VERSION: ${{ steps.meta.outputs.version }}
-          TAGS: ${{ steps.meta.outputs.tags }}
-        run: |
-          copa patch --image "${IMAGE}:${VERSION}" --report copa-scan.json --tag "${VERSION}-copa" --platform linux/amd64 \
-            --addr buildx:// --push --timeout 20m
-          # Copa pushes the patched platform as <tag>-amd64 (and an index with the unpatched platforms of the source, which
-          # the cluster does not use); take whichever of the two tags is a single image
-          src=""
-          for candidate in "${IMAGE}:${VERSION}-copa-amd64" "${IMAGE}:${VERSION}-copa"; do
-            if docker buildx imagetools inspect "${candidate}" > /dev/null 2>&1; then src="${candidate}"; break; fi
-          done
-          [[ -n "${src}" ]] || { echo "::error::Copa pushed no tag ${IMAGE}:${VERSION}-copa[-amd64]"; exit 1; }
-          while IFS= read -r tag; do
-            [[ -n "${tag}" ]] || continue
-            docker buildx imagetools create -t "${tag}" "${src}"
-          done <<< "${TAGS}"
-          digest="$(docker buildx imagetools inspect "${IMAGE}:${VERSION}" --format '{{json .Manifest}}' | jq -r .digest)"
-          [[ "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for ${IMAGE}:${VERSION}"; exit 1; }
-          echo "digest=${digest}" >> "$GITHUB_OUTPUT"
-          echo "Copa patched ${IMAGE}:${VERSION}: \`${digest}\`" >> "$GITHUB_STEP_SUMMARY"
-
       - name: Check for a govulncheck stage
         id: govuln-stage
         env:
@@ -447,7 +394,7 @@ jobs:
         if: ${{ always() }}
         env:
           TAG: ${{ steps.meta.outputs.version }}
-          DIGEST: ${{ steps.copa-patch.outputs.digest || steps.build-push.outputs.digest }}
+          DIGEST: ${{ steps.build-push.outputs.digest }}
         run: |
           {
             echo "### ${{ inputs.image || inputs.name }}"
@@ -486,7 +433,7 @@ jobs:
 
   trivy-db:
     name: Trivy database
-    if: ${{ inputs.copa || github.event_name == 'schedule' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) }}
     uses: ./.github/workflows/update-trivy-db.yaml
     with:
       hosted_runners: ${{ inputs.hosted_runners == true }}
@@ -529,6 +476,13 @@ jobs:
           severity: CRITICAL,HIGH
           trivyignores: k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
           ignore-policy: k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego
+      # crane resolves the released digest and reads the image sizes; a hosted runner does not have it (the private runner image does)
+      - name: Install crane
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: "aqua:google/go-containerregistry"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
       - name: Resolve the released image
         id: released
         # zot serves a stale cached :latest whose manifests it can no longer read (the pull resets); the digest from ghcr.io is synced fresh

@@ -81,8 +81,12 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # One layer, upgraded first: the base is rebuilt by Microsoft every few weeks, the OS packages in it can be older than noble-updates.
 # libatomic1: Node 25+ binaries (actions/setup-node) link against it, the base does not have it (actions/runner#4591).
 # Not installed: software-properties-common and the git PPA (git of noble-updates is enough) and build-essential (nothing here compiles).
+# No man pages, docs (the copyright files stay), info or locales from any package installed below, in this and the stages built on it:
+# git-man alone is the man pages of git, and nothing in a CI image reads them.
 # hadolint ignore=DL3008
-RUN apt-get update \
+RUN printf '%s\n' 'path-exclude=/usr/share/doc/*' 'path-include=/usr/share/doc/*/copyright' 'path-exclude=/usr/share/man/*' \
+    'path-exclude=/usr/share/info/*' 'path-exclude=/usr/share/locale/*' > /etc/dpkg/dpkg.cfg.d/01-slim \
+  && apt-get update \
   && apt-get upgrade -y \
   && apt-get install -y --no-install-recommends \
   adduser sudo lsb-release gpg-agent curl jq unzip libatomic1 ca-certificates git procps \

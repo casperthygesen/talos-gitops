@@ -27,7 +27,6 @@ A build of `main` pushes `ghcr.io/casperthygesen/talos-gitops/<image>:<tag>` and
 signature: the image is in the mirror lists, and the mirror-signer signs its zot copy. A pull request, or a manual run on another branch, builds the image to check it, pushes only its `pr-<n>` tag (same-repository PRs) and comments a Trivy scan against `latest`.
 An image whose Dockerfile has a stage `smoke` (`smoke-<target>` when the caller sets `target`) is tested before it is pushed: the workflow builds that stage first, and a failing
 check stops the job (`images/github-actions-runner/smoke-test.sh <variant>` runs every tool of a runner variant, `images/mirror-signer/smoke_test.py` the signer's). Each image has its own Trivy scan and pull request comment.
-The runner variants set `copa: true`: after the push a Trivy scan looks for fixable OS package findings, and only then Copa patches the image and the tags move to the patched amd64 image (it carries no build attestations).
 The inputs of an image are pinned (base digests, tool versions), except OS packages:
 
 - A push to `main` releases when the image's files changed since its last release (its newest `<tag-prefix>-*` tag). A

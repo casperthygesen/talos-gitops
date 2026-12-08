@@ -40,7 +40,6 @@ jobs:
       hosted_runners: ${{ inputs.hosted_runners == true }}
       name: github-actions-runner
       target: ci
-      copa: true
       tag-prefix: runner
       version-arg: RUNNER_VERSION
       extra-paths: |

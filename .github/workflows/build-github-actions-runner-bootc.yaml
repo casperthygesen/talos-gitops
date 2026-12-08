@@ -41,7 +41,6 @@ jobs:
       name: github-actions-runner
       image: github-actions-runner-bootc
       target: bootc
-      copa: true
       tag-prefix: bootc-runner
       version-arg: RUNNER_VERSION
       extra-paths: |
