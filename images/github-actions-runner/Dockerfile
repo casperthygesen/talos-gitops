@@ -1,11 +1,11 @@
 # The runner images (targets light, bootc and ci), built on Microsoft's runtime-deps base (Ubuntu 24.04) instead of
 # ghcr.io/actions/actions-runner, which is rebuilt only on a runner release. The runner install follows
 # https://github.com/actions/runner/blob/main/images/Dockerfile.
-FROM mcr.microsoft.com/dotnet/runtime-deps:10.0.15-noble@sha256:29940fa004965aebb98cf9629ecc139be9115c9469601111ed0a7830cb61b3d0 AS base
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0.16-noble@sha256:b1a0b1e8116082810ca5962a25a5fbbbc5c1254562305454f6747122dbf25545 AS base
 
 # ---- skopeo: no release binaries, and the apt one (1.13.3) cannot copy an OCI index whose entries carry an artifactType with
 # --preserve-digests (kyverno, jetstack). A static build: CGO off, so no libgpgme, btrfs or devicemapper.
-FROM mirror.gcr.io/library/golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS skopeo
+FROM mirror.gcr.io/library/golang:1.27-alpine@sha256:d2a2953d97dbb8118f3cb2bb1e6984f85449b4439aca1be3a0882f2df21af8c3 AS skopeo
 # renovate: datasource=go depName=go.podman.io/skopeo
 ARG SKOPEO_VERSION=1.25.2
 # hadolint ignore=DL3062 # pinned by the ARG above

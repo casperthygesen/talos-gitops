@@ -3,7 +3,7 @@
 # a ConfigMap, the CronJob sets the command.
 
 # skopeo has no release binaries: a static build (CGO off, so no libgpgme, btrfs or devicemapper).
-FROM mirror.gcr.io/library/golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS skopeo
+FROM mirror.gcr.io/library/golang:1.27-alpine@sha256:d2a2953d97dbb8118f3cb2bb1e6984f85449b4439aca1be3a0882f2df21af8c3 AS skopeo
 # renovate: datasource=go depName=go.podman.io/skopeo
 ARG SKOPEO_VERSION=1.25.2
 # hadolint ignore=DL3062 # pinned by the ARG above
