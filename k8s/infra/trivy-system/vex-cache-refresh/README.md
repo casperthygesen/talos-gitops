@@ -9,7 +9,8 @@ ignore file or ignore policy. The CronJob runs every 10 minutes in `trivy-system
 flowchart LR
     change["Merge to main:<br/>vex/, trivyignore.yaml<br/>or ignore-policy.rego"] --> ci["scan-and-vex-cache.yaml publishes<br/>the vex-cache artifact"]
     change --> flux["Flux applies the ConfigMaps<br/>trivy-ignorefile, trivy-ignorepolicy"]
-    ci --> job["CronJob vex-cache-refresh<br/>(every 10 min)"]
+    ci --> pin["Renovate pins the new tag<br/>(mirrored, signed, automerged)"]
+    pin --> job["CronJob vex-cache-refresh<br/>(every 10 min)"]
     flux -.->|"guard: live hashes"| job
     job -->|"deletes reports"| operator["trivy-operator scans<br/>those workloads again"]
     operator --> reports["New VulnerabilityReports,<br/>sent to Dependency-Track by sbom-hook"]
@@ -25,7 +26,9 @@ flowchart TB
     first -->|"no: first run"| record
     first -->|yes| newer{"artifact newer than<br/>the stored one?"}
     newer -->|no| done["Exit"]
-    newer -->|yes| scope{"ignore file or policy<br/>hash changed?"}
+    newer -->|yes| op{"operator config mounts this build<br/>and its pods started after it?"}
+    op -->|"no: next run"| done
+    op -->|yes| scope{"ignore file or policy<br/>hash changed?"}
     scope -->|"no: only VEX"| some["Delete the reports of images<br/>with a homelab-vexhub statement"]
     scope -->|yes| guard{"live ConfigMap hashes ==<br/>hashes in the artifact?"}
     guard -->|"no: Flux is behind,<br/>retry next run"| done

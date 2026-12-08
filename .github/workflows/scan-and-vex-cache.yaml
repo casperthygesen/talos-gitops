@@ -206,7 +206,8 @@ jobs:
 
       - name: Compute build tag
         id: prep
-        run: echo "BUILD_TAG=$(date -u +'%Y%m%d-%H%M')" >> "$GITHUB_OUTPUT"
+        # a semver prerelease like the other images built here, so Renovate sorts the builds; a rerun (no layer cache, new digest) gets its own tag
+        run: echo "BUILD_TAG=0.0.0-$(date -u +'%Y%m%d').${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         uses: ./.github/actions/setup-buildx
@@ -228,9 +229,7 @@ jobs:
           file: ./images/vex-cache/Dockerfile
           platforms: linux/amd64
           push: ${{ env.PUBLISH == 'true' }}
-          tags: |
-            ${{ env.IMAGE }}:latest
-            ${{ env.IMAGE }}:${{ steps.prep.outputs.BUILD_TAG }}
+          tags: ${{ env.IMAGE }}:${{ steps.prep.outputs.BUILD_TAG }}
           no-cache: true
           secrets: |
             github_token=${{ secrets.GITHUB_TOKEN }}
@@ -245,52 +244,15 @@ jobs:
         run: |
           {
             echo "### vex-cache"
-            echo "- Reference: \`${IMAGE}:latest\`, \`${IMAGE}:${BUILD_TAG}\`"
+            echo "- Reference: \`${IMAGE}:${BUILD_TAG}\`"
             echo "- Digest: \`${DIGEST:-n/a}\`"
             echo "- Published: ${PUBLISH}"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # The scan jobs pull vex-cache:latest (a floating tag, so no mirror list entry pins it) through zot, which does not sync from ghcr.io.
-  # The build job may run on a GitHub-hosted runner that cannot reach the zot of the LAN, so the copy is a job of the mirror runner.
-  publish-zot:
-    name: Copy vex-cache to zot
-    needs: [build-and-publish]
-    if: ${{ github.event_name != 'pull_request' && needs.build-and-publish.result == 'success' }}
-    runs-on: arc-mirror
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      packages: read
-    env:
-      SRC: ghcr.io/${{ github.repository }}/vex-cache
-      DIGEST: ${{ needs.build-and-publish.outputs.digest }}
-      ZOT: 192.168.1.240:5000/ghcr.io
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Mirror tools
-        uses: ./.github/actions/mirror-tools
-      - name: Login to ghcr.io
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ github.token }}
-      # the CA of zot's certificate is in the pod of the mirror runner (certs.d)
-      - name: Copy to zot
-        run: |
-          dst="${ZOT}/${GITHUB_REPOSITORY}/vex-cache:latest"
-          skopeo copy --all --preserve-digests --retry-times 3 "docker://${SRC}@${DIGEST}" "docker://${dst}"
-          copy="sha256:$(skopeo inspect --raw "docker://${dst}" | sha256sum | cut -d' ' -f1)"
-          echo "built ${DIGEST}, zot ${copy}"
-          [[ "${DIGEST}" == "${copy}" ]] || { echo "::error::${dst} is ${copy} in zot, not ${DIGEST}"; exit 1; }
-          echo "- \`${dst}\` at \`${copy}\`" >> "${GITHUB_STEP_SUMMARY}"
   complete:
     # the one check to require in branch protection
     name: Images complete
-    needs: [changes, trivy-db, lint, scan-vex, build-and-publish, publish-zot]
+    needs: [changes, trivy-db, lint, scan-vex, build-and-publish]
     if: always() && github.event.action != 'closed'
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-light' || 'ubuntu-slim' }}
     timeout-minutes: 5

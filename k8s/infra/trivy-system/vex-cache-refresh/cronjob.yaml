@@ -44,6 +44,10 @@ spec:
                   valueFrom:
                     fieldRef:
                       fieldPath: metadata.labels['job-name']
+                - name: POD_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.name
               volumeMounts:
                 - name: scripts
                   mountPath: /scripts
@@ -71,8 +75,9 @@ spec:
                 name: vex-cache-refresh
             - name: vex-cache
               image:
-                reference: ghcr.io/casperthygesen/talos-gitops/vex-cache:latest
-                pullPolicy: Always
+                # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vex-cache versioning=semver
+                reference: ghcr.io/casperthygesen/talos-gitops/vex-cache:0.0.0-20261208.742@sha256:f17e63ba42bbfd03577b4ff118fe2ea724a96b536baac9b87e111ca6614ad6b8
+                pullPolicy: IfNotPresent
             - name: work
               emptyDir:
                 sizeLimit: 64Mi

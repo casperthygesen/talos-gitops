@@ -94,7 +94,7 @@ processor_resources:
             enabled: true
             skip_cert_verify: true
       - mapping: |
-          let res = this.data.ImageList.Results.filter(r -> !r.Tag.or("").re_match("^sha256-[0-9a-f]{64}\\.[a-z0-9]+$") && !r.RepoName.re_match("^(buildcache|pr)/|trivy-db|trivy-java-db|vex-cache") && r.RepoName.split("/").index(0).contains("."))
+          let res = this.data.ImageList.Results.filter(r -> !r.Tag.or("").re_match("^sha256-[0-9a-f]{64}\\.[a-z0-9]+$") && !r.RepoName.re_match("^(buildcache|pr)/|trivy-db|trivy-java-db") && r.RepoName.split("/").index(0).contains("."))
           let images = $res.map_each(r -> {"image": r.RepoName + ":" + r.Tag.or(""), "untrusted": if r.SignatureInfo.or([]).any(s -> s.IsTrusted == true) { 0 } else { 1 }})
           let registries = $res.map_each(r -> r.RepoName.split("/").index(0)).unique().map_each(g -> {
             "registry": g,

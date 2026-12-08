@@ -27,6 +27,20 @@ record() {
 if [[ -z "${last}" ]]; then echo "first run, recording ${built}"; record; exit 0; fi
 if (( built <= last )); then echo "artifact ${built} is not newer than ${last}"; exit 0; fi
 
+# the operator must already mount this build: scan jobs it starts before Reloader restarts it would report with the
+# previous VEX data, and the recorded timestamp would keep those reports until they expire
+ref=$(kubectl -n "${ns}" get pod "${POD_NAME}" -o jsonpath='{.spec.volumes[?(@.name=="vex-cache")].image.reference}')
+if [[ -z "${ref}" ]] || ! kubectl -n "${ns}" get configmap trivy-operator -o jsonpath='{.data.scanJob\.customVolumes}' | grep -qF "\"${ref}\""; then
+  echo "the operator config does not mount ${ref} yet, retrying next run"
+  exit 0
+fi
+applied=$(kubectl -n "${ns}" get configmap trivy-operator -o json --show-managed-fields | jq -r '[.metadata.managedFields[]?.time] | max // ""')
+oldest=$(kubectl -n "${ns}" get pods -l app.kubernetes.io/name=trivy-operator -o json | jq -r '[.items[].status.startTime // ""] | min // ""')
+if [[ -z "${applied}" || -z "${oldest}" || "${oldest}" < "${applied}" ]]; then
+  echo "an operator pod started before its config changed (${applied}), retrying next run"
+  exit 0
+fi
+
 # a missing stored hash (state from before this check) counts as changed
 if [[ "$(state ignore-sha256)" != "${art_ignore}" || "$(state policy-sha256)" != "${art_policy}" ]]; then
   # Flux may not have applied the ignore files of this build yet: wait for the next run
