@@ -84,7 +84,7 @@ ghcr.io:
       - "v1.20.0"
     mogenius/renovate-operator:
       # renovate: datasource=docker depName=ghcr.io/mogenius/renovate-operator
-      - "7.0.0"
+      - "7.1.0"
     project-zot/zot:
       # renovate: datasource=docker depName=ghcr.io/project-zot/zot
       - "v2.1.24"
