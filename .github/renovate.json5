@@ -81,6 +81,12 @@
       "allowedVersions": "<12"
     },
     {
+      "description": "The runner is a .NET 8 application: the runtime-deps base of images/github-actions-runner stays on 8.0.x (noble).",
+      "matchPackageNames": ["mcr.microsoft.com/dotnet/runtime-deps"],
+      "matchFileNames": ["images/github-actions-runner/Dockerfile"],
+      "allowedVersions": "/^8\\.0\\.[0-9]+-noble$/"
+    },
+    {
       "description": "BuildKit releases patches often and the image only builds our images: one update a month, all three workflows in one pull request.",
       "matchPackageNames": ["moby/buildkit"],
       "schedule": ["* * 1 * *"],

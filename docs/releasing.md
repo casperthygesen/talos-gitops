@@ -22,17 +22,19 @@ Each image has a small workflow that calls `.github/workflows/build-release-imag
 
 A build of `main` pushes `ghcr.io/casperthygesen/talos-gitops/<image>:<tag>` and `latest` and creates a release. It carries no
 signature: the image is in the mirror lists, and the mirror-signer signs its zot copy. A pull request, or a manual run on another branch, builds the image to check it, pushes only its `pr-<n>` tag (same-repository PRs) and comments a Trivy scan against `latest`.
-The inputs of an image are pinned (base digests, tool versions), except OS packages and the runner's Homebrew tools:
+An image whose Dockerfile has a final-but-one stage `AS smoke` is tested before it is pushed: the workflow builds that stage first, and a failing
+check stops the job (`images/github-actions-runner/smoke-test.sh` runs every tool of the runner image and a skopeo copy of an OCI index).
+The inputs of an image are pinned (base digests, tool versions), except OS packages:
 
 - A push to `main` releases when the image's files changed since its last release (its newest `<tag-prefix>-*` tag). A
   change to the build workflow alone releases nothing; run the workflow by hand to republish.
 - A pull request builds and scans when the image's files or its build workflow changed.
 - The weekly run scans the released image and rebuilds without cache only when it has a fixable HIGH or CRITICAL finding
-  in what is not pinned (OS packages, the runner's Homebrew tools); the run summary lists them.
+  in what is not pinned (OS packages); the run summary lists them.
 
 | Image                   | Tool version                                                        | Image tag                | Release                       |
 | ----------------------- | ------------------------------------------------------------------- | ------------------------ | ----------------------------- |
-| `github-actions-runner` | actions/runner of the base image (`ARG RUNNER_VERSION`)             | `2.338.2-20261114.58`    | `runner-2.338.2-20261114.58`  |
+| `github-actions-runner` | actions/runner (`ARG RUNNER_VERSION`)                               | `2.338.2-20261114.58`    | `runner-2.338.2-20261114.58`  |
 | `claude-runner`         | Claude Code (`ARG CLAUDE_CODE_VERSION`)                             | `2.1.311-20261114.58`    | `claude-2.1.311-20261114.58`  |
 | `tools`                 | our own version (`ARG TOOLS_VERSION`, bumped by hand)               | `2.0.0-20261201.80`      | `tools-2.0.0-20261201.80`     |
 | `fileserver`            | none: our own code, so `0.0.0`                                      | `0.0.0-20261114.58`      | `fileserver-0.0.0-20261114.58` |

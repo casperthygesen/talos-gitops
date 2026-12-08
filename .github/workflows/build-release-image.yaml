@@ -92,7 +92,7 @@ jobs:
             .github/actions/trivy-scan/**
             .github/actions/setup-buildx/**
 
-  # The weekly rebuild exists for the unpinned packages (OS packages, the runner's Homebrew tools): it runs only when the released
+  # The weekly rebuild exists for the unpinned packages (OS packages): it runs only when the released
   # image has a fixable finding in one of them.
   stale:
     name: Fixable unpinned findings (${{ inputs.name }})
@@ -147,7 +147,7 @@ jobs:
             printf '### %s\n\nScan of `%s` failed: rebuilding.\n' "${IMAGE##*/}" "${REF}" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          jq -c '[.Results[]? | select(.Class == "os-pkgs" or (.Target | contains("/.linuxbrew/"))) | .Vulnerabilities[]? | select((.FixedVersion // "") != "")]' latest.json > fixable.json
+          jq -c '[.Results[]? | select(.Class == "os-pkgs") | .Vulnerabilities[]? | select((.FixedVersion // "") != "")]' latest.json > fixable.json
           fixable=$(jq length fixable.json)
           echo "fixable=${fixable}" >> "$GITHUB_OUTPUT"
           # shellcheck disable=SC2016 # markdown backticks and jq interpolation
@@ -280,6 +280,35 @@ jobs:
         with:
           cache-map: '{"mise-cache": "/mise-cache"}'
           skip-extraction: ${{ env.PUBLISH != 'true' }}
+
+      # A Dockerfile with a `smoke` stage runs its tests while BuildKit builds that stage; a failure stops the job before the push.
+      # The stage shares the layers of the build below, so the cache serves the image build.
+      - name: Check for a smoke stage
+        id: smoke-stage
+        env:
+          NAME: ${{ inputs.name }}
+        run: |
+          if grep -q '^FROM .* AS smoke$' "images/${NAME}/Dockerfile"; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Smoke test
+        if: steps.smoke-stage.outputs.present == 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ./images/${{ inputs.name }}
+          file: ./images/${{ inputs.name }}/Dockerfile
+          build-contexts: ${{ inputs.build-contexts }}
+          platforms: linux/amd64
+          target: smoke
+          # the test output (every ok and FAIL line) is the log of the stage
+          outputs: type=cacheonly
+          no-cache: ${{ github.event_name == 'schedule' }}
+          cache-from: ${{ steps.cache.outputs.from }}
+          secrets: |
+            github_token=${{ secrets.GITHUB_TOKEN }}
+          build-args: |
+            VERSION=${{ steps.meta.outputs.version }}
 
       - name: Build image${{ env.PUBLISH == 'true' && ' and push to GHCR' || (env.PUSH == 'true' && ' (pr tag only)' || ' (not pushed)') }}
         id: build-push
