@@ -55,10 +55,11 @@ spec:
         - ports:
             - port: "8081"
               protocol: TCP
-    # NTP of chronyd (Fedora's pool, and Cloudflare)
-    - toFQDNs:
-        - matchPattern: "**.pool.ntp.org"
-        - matchName: time.cloudflare.com
+    # NTP of chronyd: Cloudflare's fixed anycast addresses (developers.cloudflare.com/time-services/ntp/usage), set in the cloud-init
+    # bootcmd. By CIDR because chronyd keeps polling an address long after Cilium forgets its DNS answer, which toFQDNs then drops.
+    - toCIDR:
+        - 162.159.200.1/32
+        - 162.159.200.123/32
       toPorts:
         - ports:
             - port: "123"

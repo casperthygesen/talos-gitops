@@ -28,7 +28,7 @@ different node than `talos-runner-vm` (pod anti-affinity).
   claims; a click starts the image's `github-runner-update.service`, which waits for the running jobs, stages the update and reboots. The token
   (`bootc-mirror-runner-vm-upgrade-token`) is in the cloud-init Secret `bootc-mirror-runner-vm-cloud-init`, whose `bootcmd` writes it to `/run/vmupgrade/token` on every boot, so rotating it needs a restart. The image also updates itself nightly at 03:00.
 - **Egress** is the name allowlist of `networkpolicy.yaml`, enforced by the host's Cilium (DNS from the LAN router through Cilium's DNS proxy, as in
-  `talos-runner-vm/`). It lists the registries, GitHub, the tool hosts of the mirror workflows, the Ubuntu package hosts and NTP.
+  `talos-runner-vm/`). It lists the registries, GitHub, the tool hosts of the mirror workflows, the Ubuntu package hosts, and NTP to Cloudflare's two fixed addresses by CIDR (the cloud-init `bootcmd` points chronyd at them).
 
 ## Recreate
 
