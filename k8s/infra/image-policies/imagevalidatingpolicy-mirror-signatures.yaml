@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/imagevalidatingpolicy_v1.json
+# Checks what Talos cannot: the annotations the mirror-signer puts on the signature of a mirror copy
+# (k8s/infra/registry-system/mirror-signer/README.md). Talos only checks that a signature by cosign/images.pub exists.
+#
+# Audit only. Promote to Deny with validationActions [Deny] once the Audit results (the AdmissionPolicyFailed alert, the
+# kyverno_image_validating_policy_results_total metric) are clean for every running workload.
+#
+# The signatures live in zot under <zot>/<registry>/<path>, not at the registry the pod names, so the image handed to
+# verifyImageSignatures is prefixed with zot. matchImageReferences must list both forms: the pod's own images select what
+# `images` holds, and verifyImageSignatures skips any string that matches no rule. The signature check is by digest, and zot
+# serves the upstream manifests unchanged, so the digest of the pod's image is the one that was signed.
+# zot answers reads anonymously; Kyverno trusts its certificate through the trust bundle injected into its pods (docs/security.md).
+---
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: mirror-signatures
+spec:
+  validationActions:
+    - Audit
+  # an outage must not block pod admission
+  failurePolicy: Ignore
+  evaluation:
+    background:
+      enabled: false
+  webhookConfiguration:
+    timeoutSeconds: 30
+  # Pods only: a controller's template is not what runs
+  autogen:
+    podControllers:
+      controllers: []
+  # the namespaces policy-system and kube-system are already left out by the webhook configuration (config.webhooks of the chart)
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - ""
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+        resources:
+          - pods
+  matchImageReferences:
+    - glob: docker.io/*
+    - glob: mirror.gcr.io/*
+    - glob: ghcr.io/*
+    - glob: gcr.io/*
+    - glob: quay.io/*
+    - glob: registry.k8s.io/*
+    - glob: us-docker.pkg.dev/*
+    - glob: zot.registry-system.svc.cluster.local:5000/*
+  validationConfigurations:
+    # pods are already pinned (require-image-digest) and a mutation here would only touch the pod's own reference
+    mutateDigest: false
+    verifyDigest: false
+    # counts only the images matchImageReferences selected in the pod, not the zot-prefixed strings that are verified
+    required: false
+  # The attestor annotations match exact values, and upstream-verified carries the verifying identity (verified:<identity>),
+  # so the policy rejects the two values that must not exist (failed, no-rule) instead of listing the accepted ones.
+  # A copy that was re-signed keeps its old signature too, so a stale one with such a value is reported until it is removed.
+  attestors:
+    - name: images
+      cosign:
+        # signed offline, without a Rekor entry
+        key:
+          data: |
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE11zfeLTCmL83C/eoSDyB58IqsBL/
+            D1I9+uXH4xEU0iZoLMpj46jmOSRxnHfUfBqH69FIXfwt7fO5DBDVIj1BUw==
+            -----END PUBLIC KEY-----
+        ctlog:
+          insecureIgnoreTlog: true
+    - name: failed
+      cosign:
+        key:
+          data: |
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE11zfeLTCmL83C/eoSDyB58IqsBL/
+            D1I9+uXH4xEU0iZoLMpj46jmOSRxnHfUfBqH69FIXfwt7fO5DBDVIj1BUw==
+            -----END PUBLIC KEY-----
+        ctlog:
+          insecureIgnoreTlog: true
+        annotations:
+          upstream-verified: failed
+    - name: noRule
+      cosign:
+        key:
+          data: |
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE11zfeLTCmL83C/eoSDyB58IqsBL/
+            D1I9+uXH4xEU0iZoLMpj46jmOSRxnHfUfBqH69FIXfwt7fO5DBDVIj1BUw==
+            -----END PUBLIC KEY-----
+        ctlog:
+          insecureIgnoreTlog: true
+        annotations:
+          upstream-verified: no-rule
+  variables:
+    - name: zotImages
+      expression: >-
+        (images.?containers.orValue([]) + images.?initContainers.orValue([]) + images.?ephemeralContainers.orValue([])).map(i,
+        "zot.registry-system.svc.cluster.local:5000/" + i)
+  validations:
+    - expression: variables.zotImages.all(i, verifyImageSignatures(i, [attestors.images]) > 0)
+      message: every mirrored image needs a signature by cosign/images.pub in zot
+    - expression: >-
+        variables.zotImages.all(i, verifyImageSignatures(i, [attestors.failed]) == 0 && verifyImageSignatures(i, [attestors.noRule]) == 0)
+      message: the signature of a mirrored image says upstream-verified=failed or no-rule

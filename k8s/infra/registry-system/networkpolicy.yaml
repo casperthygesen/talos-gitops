@@ -79,6 +79,11 @@ spec:
             # the Registry page reads the search API
             k8s:io.kubernetes.pod.namespace: claude-system
             k8s:app: claude-registry
+        - matchLabels:
+            # the ImageValidatingPolicy mirror-signatures reads the signatures
+            k8s:io.kubernetes.pod.namespace: policy-system
+            k8s:app.kubernetes.io/component: admission-controller
+            k8s:app.kubernetes.io/part-of: kyverno
       toPorts:
         - ports:
             - port: "5000"

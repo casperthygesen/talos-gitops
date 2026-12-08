@@ -107,6 +107,7 @@ Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`.
 | `deny-world-egress` | Kyverno | Allows | Cilium policies may not allow `world` or `all`. Not applied in the VM namespaces. CIDR rules and Kubernetes NetworkPolicies not checked |
 | `inject-trust-bundle` | Kyverno (mutating) | Allows | Mounts the trust-manager CA bundle into new pods, see below |
 | `require-trust-bundle-reload` | Kyverno | Warns | A workload whose pod template has `public` or `java` must name its bundle for Reloader, see below |
+| `mirror-signatures` | Kyverno (image) | Allows | Audit only. A pod image of a mirrored registry has a signature by `cosign/images.pub` in zot whose `upstream-verified` annotation is not `failed` or `no-rule` (the annotations are exact matches, so the accepted `unsigned` and `verified:<identity>` are not listed). Reads zot as `zot.registry-system.svc.cluster.local:5000/<image>`; Talos checks only that the signature exists. Promote: `validationActions: [Deny]` in `k8s/infra/image-policies/imagevalidatingpolicy-mirror-signatures.yaml` |
 | `require-namespace-psa-enforce` | Native VAP | Blocks | Every Namespace sets a PSA enforce level. Exempt: system namespaces, `flux-system` |
 | `require-image-digest` | Native VAP | Blocks | Every container, init and ephemeral image has `@sha256:`. Exempt in `kube-system`: Talos and Omni generated pods |
 

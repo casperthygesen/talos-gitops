@@ -1,5 +1,5 @@
 ---
-# Add a registry here when an ImageValidatingPolicy covers images from it.
+# An ImageValidatingPolicy that reads signatures from another registry than zot needs that registry in the toFQDNs rule.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -32,6 +32,16 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
+    # the signatures of the mirror copies (ImageValidatingPolicy mirror-signatures, k8s/infra/image-policies); zot admits Kyverno in
+    # k8s/infra/registry-system/networkpolicy.yaml
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: registry-system
+            k8s:app.kubernetes.io/name: zot
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP
     - toFQDNs:
         # registry of the images in the ImageValidatingPolicy (token, manifests, signature bundles)
         - matchName: ghcr.io
