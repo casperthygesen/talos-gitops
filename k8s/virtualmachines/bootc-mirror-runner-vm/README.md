@@ -24,7 +24,7 @@ different node than `talos-runner-vm` (pod anti-affinity).
 - **Tools.** The host runs GitHub's stock runner image, which has no skopeo, jq or PyYAML. The mirror jobs install what is missing
   (`.github/actions/mirror-tools`, and a step in the two jobs that only copy); on the Talos VM runner the image has them and the step does nothing.
   Every job starts in a fresh container with an empty home, so apt and mise download their packages and tools in each job.
-- **Update VMs button:** the cloud-init `bootcmd` copies the poller of `vm-upgrade-poll/` (a ConfigMap attached as a disk) into the guest on every boot and enables
+- **Update VMs button:** the cloud-init `bootcmd` copies the shared poller of `../vm-upgrade-poll/` and this VM's `vm-upgrade-poll.conf` (one ConfigMap attached as a disk) into the guest on every boot and enables
   `vm-upgrade-poll.timer`, so a restart of the VM picks up a changed poller. The poller reads the deployments with `rpm-ostree status`, because `bootc status` runs `mount`, which SELinux denies under the unit's `NoNewPrivileges`.
   Every minute it reports the booted and staged deployment to the page (`claude-system/vm-upgrade`, 192.168.1.244, plain HTTP) and
   claims; a click starts the image's `github-runner-update.service`, which waits for the running jobs, stages the update and reboots. The token

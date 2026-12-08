@@ -1,0 +1,13 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# The poller of the Update VMs page, shared by the bootc VMs. A VM adds its settings (vm-upgrade-poll.conf) to this ConfigMap with
+# `behavior: merge` and sets the namespace. The VM refers to the ConfigMap by name (a disk of the VM), so no hash suffix.
+configMapGenerator:
+  - name: vm-upgrade-poll
+    files:
+      - poll
+      - vm-upgrade-poll.service
+      - vm-upgrade-poll.timer
+generatorOptions:
+  disableNameSuffixHash: true

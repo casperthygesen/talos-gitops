@@ -1,11 +1,13 @@
 [Unit]
 Description=Report to the Update VMs page and ask whether to update
 ConditionPathExists=/run/vmupgrade/token
+ConditionPathExists=/etc/vm-upgrade-poll/vm.conf
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=oneshot
+EnvironmentFile=/etc/vm-upgrade-poll/vm.conf
 ExecStart=/usr/bin/bash /etc/vm-upgrade-poll/poll
 TimeoutStartSec=30
 StateDirectory=vm-upgrade
