@@ -6,10 +6,10 @@ metadata:
   name: spegel
   namespace: registry-system
   labels:
-    helm.sh/chart: spegel-0.8.2
+    helm.sh/chart: spegel-0.8.3
     app.kubernetes.io/name: spegel
     app.kubernetes.io/instance: spegel
-    app.kubernetes.io/version: "v0.8.2"
+    app.kubernetes.io/version: "v0.8.3"
     app.kubernetes.io/managed-by: Helm
 spec:
   selector:
