@@ -68,6 +68,8 @@ spec:
               value: "true"
             - name: JOB_TTL_SECONDS_AFTER_FINISHED
               value: "3600"
+            - name: OPENSHIFT
+              value: "false"
             - name: IMAGE_PULL_SECRETS
               value: "[]"
             - name: SERVER_PORT
