@@ -561,6 +561,23 @@ processor_resources:
                 - resource: prom_get
               result_map: 'root.zot_pulled = this.data.result.index(0).value.index(1).number().round().catch(0)'
 
+            # images pods use (image_spec without its @digest, which is zot's <repo>:<tag>), and how many of them zot holds
+            images_in_use:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "count(group by (image) (label_replace(kube_pod_container_info or kube_pod_init_container_info, \"image\", \"$1\", \"image_spec\", \"([^@]+)(@.*)?\")))".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: 'root.images_in_use = this.data.result.index(0).value.index(1).number().round().catch(null)'
+
+            zot_in_use:
+              request_map: |
+                meta path = "/api/v1/query?query=" + "count(group by (image) (zot_image_untrusted) and on (image) group by (image) (label_replace(kube_pod_container_info or kube_pod_init_container_info, \"image\", \"$1\", \"image_spec\", \"([^@]+)(@.*)?\")))".escape_url_query()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: 'root.zot_in_use = this.data.result.index(0).value.index(1).number().round().catch(null)'
+
             # a hit is a pull a node served to another node (spegel_mirror_requests_total)
             spegel_hits:
               request_map: |
