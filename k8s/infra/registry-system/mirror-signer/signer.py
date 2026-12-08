@@ -1,29 +1,17 @@
 #!/usr/bin/env python3
-"""Signs the mirror copies in zot that the mirror lists name.
-
-One worker per registry goes through its entries one after the other. A copy in zot that carries the signature and the provenance of
-our key is done. Otherwise zot must hold the digest upstream serves, the upstream signature is checked as mirror-verify.yaml says
-(upstream_verify.py), and what is missing is signed and attested.
-It reads manifests and signatures, never image content. One run is one pass; it exits 1 if a command failed. DRY_RUN=1 signs nothing.
-
-Every line is "<UTC timestamp> [<LEVEL>] [signer] event=... key=value ...", and every level is printed:
-  DEBUG  the copy is already signed
-  INFO   something was signed, or the run started or ended
-  WARN   the copy is not in zot, or it was refused (digest differs, upstream signature not verified)
-  ERROR  a command failed
-
-Environment: ZOT (host:port), LISTS_DIR, COSIGN_KEY, COSIGN_PUB, COSIGN_PASSWORD, ZOT_CLIENT_CERT, ZOT_CLIENT_KEY, SIGNER_ID, DRY_RUN.
-"""
+# README.md in this directory
 import hashlib
 import json
 import logging
 import os
+import ssl
 import subprocess
 import sys
 import tempfile
 import time
+import urllib.request
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 from pathlib import Path
 
 import yaml
@@ -31,11 +19,17 @@ import yaml
 log = logging.getLogger("signer")
 
 LIST_FILES = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml"]
+# dev.sigstore.bundle.predicateType of the bundles cosign 3 writes as OCI referrers
+SIGNATURE_TYPE, PROVENANCE_TYPE = "https://sigstore.dev/cosign/sign/v1", "https://slsa.dev/provenance/v1"
+# own key without Sigstore services: no TUF refresh per call, no Rekor (Talos checks publicKey rules without a tlog too)
+OFFLINE_VERIFY = ["--insecure-ignore-tlog"]
+OFFLINE_SIGNING_CONFIG = '{"mediaType": "application/vnd.dev.sigstore.signingconfig.v0.2+json", "rekorTlogConfig": {}, "tsaConfig": {}}'
+# a slow zot must not hold up signing: untriaged entries go first
+TRIAGE_DEADLINE, TRIAGE_TIMEOUT = 60, 30
 LEVEL = {"signed": logging.DEBUG, "not_in_zot": logging.WARNING, "refused": logging.WARNING, "error": logging.ERROR}  # anything else: info
 
 
 def entries(lists: Path) -> list[str]:
-    """registry/repository:tag (registry/repository@digest for a digest entry) of every list entry, without duplicates."""
     refs: dict[str, None] = {}
     for name in LIST_FILES:
         for registry, data in (yaml.safe_load((lists / name).read_text()) or {}).items():
@@ -45,10 +39,14 @@ def entries(lists: Path) -> list[str]:
     return list(refs)
 
 
-def run(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
-    """Output as bytes: a manifest is hashed as served. A command that hangs ends as exit code 124."""
+def repo_of(ref: str) -> str:
+    return ref.split("@")[0] if "@" in ref else ref.rsplit(":", 1)[0]
+
+
+def run(cmd: list[str], env: dict[str, str] | None = None, timeout: int = 300) -> subprocess.CompletedProcess:
+    # bytes: a manifest is hashed as served
     try:
-        return subprocess.run(cmd, capture_output=True, env={**os.environ, **(env or {})}, timeout=300)
+        return subprocess.run(cmd, capture_output=True, env={**os.environ, **(env or {})}, timeout=timeout)
     except subprocess.TimeoutExpired:
         return subprocess.CompletedProcess(cmd, 124, b"", b"timed out")
 
@@ -58,12 +56,9 @@ def last_line(result: subprocess.CompletedProcess) -> str:
     return lines[-1] if lines else f"exit code {result.returncode}, no output"
 
 
-def digest_of(ref: str) -> str | None:
-    """The digest a registry serves for the reference: the hash of its manifest (skopeo --raw returns it unchanged).
-
-    None if the registry has no such image; any other failure (timeout, TLS, an unreachable registry) raises, so it counts as an error.
-    """
-    result = run(["skopeo", "inspect", "--raw", f"docker://{ref}"])
+def digest_of(ref: str, timeout: int = 300) -> str | None:
+    # None only when the image is missing; any other failure raises and counts as an error
+    result = run(["skopeo", "inspect", "--raw", f"docker://{ref}"], timeout=timeout)
     if result.returncode == 0 and result.stdout:
         return f"sha256:{hashlib.sha256(result.stdout).hexdigest()}"
     error = last_line(result)
@@ -73,7 +68,6 @@ def digest_of(ref: str) -> str | None:
 
 
 def upstream_verified(repo: str, digest: str, rules: Path) -> tuple[bool, str]:
-    """(allowed, annotation value) from upstream_verify.py, which fails an enforced rule that does not verify."""
     with tempfile.NamedTemporaryFile("r") as out:
         result = run([sys.executable, str(Path(__file__).with_name("upstream_verify.py")), repo, digest, str(rules)], {"GITHUB_OUTPUT": out.name})
         fields = dict(line.split("=", 1) for line in out.read().splitlines() if "=" in line)
@@ -97,7 +91,6 @@ def provenance(source: str, source_digest: str, signer: str, lists_hash: str) ->
 
 
 def logfmt(**fields: object) -> str:
-    """key=value pairs; a value with a space, a quote, an = or a control character is quoted, so it stays in its field and its line."""
     def value(v: object) -> str:
         text = str(v)
         return json.dumps(text) if not text or any(c in ' "=' or not c.isprintable() for c in text) else text
@@ -115,17 +108,23 @@ class Signer:
         cert, key = env.get("ZOT_CLIENT_CERT"), env.get("ZOT_CLIENT_KEY")
         self.registry_auth = ["--registry-client-cert", cert, "--registry-client-key", key] if cert and key else []
         self.signer_id = env.get("SIGNER_ID", "mirror-signer")
+        self.tls = ssl.create_default_context(cafile=env.get("ZOT_CA", "/etc/zot-ca/ca.crt"))
+        if cert and key:
+            self.tls.load_cert_chain(cert, key)
         self.dry = env.get("DRY_RUN") == "1"
+        signing_config = Path(tempfile.mkdtemp()) / "signing-config.json"
+        signing_config.write_text(OFFLINE_SIGNING_CONFIG)
+        self.offline_signing = ["--signing-config", str(signing_config)]
 
     def check(self, ref: str) -> tuple[str, dict[str, str]]:
-        """(status, the fields of its log line) of one entry; signs what is missing."""
-        repo = ref.split("@")[0] if "@" in ref else ref.rsplit(":", 1)[0]
+        repo = repo_of(ref)
         mirrored = digest_of(f"{self.zot}/{ref}")
         if mirrored is None:
             return "not_in_zot", {}
         target = f"{self.zot}/{repo}@{mirrored}"
-        missing = [name for name, cmd in (("signature", ["cosign", "verify", "--key", self.pub, target]),
-                                          ("provenance", ["cosign", "verify-attestation", "--key", self.pub, "--type", "slsaprovenance1", target]))
+        missing = [name for name, cmd in (("signature", ["cosign", "verify", "--key", self.pub, *OFFLINE_VERIFY, target]),
+                                          ("provenance", ["cosign", "verify-attestation", "--key", self.pub, *OFFLINE_VERIFY,
+                                                          "--type", "slsaprovenance1", target]))
                    if run(cmd).returncode != 0]
         if not missing:
             return "signed", {"digest": mirrored}
@@ -145,15 +144,16 @@ class Signer:
         if "signature" in missing:
             annotations = {"source": ref, "source-digest": mirrored, "upstream-verified": status}
             flags = [flag for key, value in annotations.items() for flag in ("-a", f"{key}={value}")]
-            result = run(["cosign", "sign", "--yes", "--key", self.key, *self.registry_auth, *flags, target], self.cosign_env)
+            result = run(["cosign", "sign", "--yes", "--key", self.key, *self.offline_signing, *self.registry_auth, *flags, target],
+                         self.cosign_env)
             if result.returncode != 0:
                 return "error", {**fields, "reason": f"cosign sign: {last_line(result)}"}
         if "provenance" in missing:
             with tempfile.NamedTemporaryFile("w", suffix=".json") as predicate:
                 json.dump(provenance(ref, mirrored, self.signer_id, self.lists_hash()), predicate)
                 predicate.flush()
-                result = run(["cosign", "attest", "--yes", "--key", self.key, *self.registry_auth, "--type", "slsaprovenance1",
-                              "--predicate", predicate.name, target], self.cosign_env)
+                result = run(["cosign", "attest", "--yes", "--key", self.key, *self.offline_signing, *self.registry_auth,
+                              "--type", "slsaprovenance1", "--predicate", predicate.name, target], self.cosign_env)
             if result.returncode != 0:
                 return "error", {**fields, "reason": f"cosign attest: {last_line(result)}"}
         return "wrote", fields
@@ -161,17 +161,53 @@ class Signer:
     def lists_hash(self) -> str:
         return hashlib.sha256(b"".join((self.lists / name).read_bytes() for name in LIST_FILES)).hexdigest()
 
+    def looks_signed(self, ref: str, tags_of_repo: Future) -> bool:
+        # only orders the entries: check() still verifies
+        try:
+            digest = digest_of(f"{self.zot}/{ref}", TRIAGE_TIMEOUT)
+            if digest is None:
+                return False
+            url = f"https://{self.zot}/v2/{repo_of(ref)}/referrers/{digest}"
+            with urllib.request.urlopen(url, context=self.tls, timeout=TRIAGE_TIMEOUT) as response:
+                index = json.load(response)
+            tags = tags_of_repo.result()
+        except Exception:  # an entry that cannot be triaged goes first
+            return False
+        types = {(m.get("annotations") or {}).get("dev.sigstore.bundle.predicateType") for m in index.get("manifests") or []}
+        legacy = digest.replace(":", "-")
+        return ((SIGNATURE_TYPE in types or f"{legacy}.sig" in tags) and (PROVENANCE_TYPE in types or f"{legacy}.att" in tags))
+
+    def tags(self, repo: str) -> set[str]:
+        result = run(["skopeo", "list-tags", f"docker://{self.zot}/{repo}"], timeout=TRIAGE_TIMEOUT)
+        return set(json.loads(result.stdout).get("Tags") or []) if result.returncode == 0 else set()
+
     def run(self) -> Counter:
-        """One worker per registry, so a slow registry does not hold up the others; each goes through its entries one after the other."""
+        refs, start = entries(self.lists), time.monotonic()
+        pool = ThreadPoolExecutor(4)  # four tools at a time fit the memory limit
+        # all tag listings are queued before any entry, so an entry never waits on a listing queued behind it
+        tags = {repo: pool.submit(self.tags, repo) for repo in dict.fromkeys(map(repo_of, refs))}
+        triage = {pool.submit(self.looks_signed, ref, tags[repo_of(ref)]): ref for ref in refs}
+        done, pending = wait(triage, timeout=TRIAGE_DEADLINE)
+        pool.shutdown(wait=False, cancel_futures=True)
+        signed = {triage[future] for future in done if future.result()}
+        first = [ref for ref in refs if ref not in signed]
+        rest = [ref for ref in refs if ref in signed]
+        log.info(logfmt(event="run_start", entries=len(refs), registries=len({ref.partition("/")[0] for ref in refs}),
+                        unsigned_first=len(first), untriaged=len(pending), triage_secs=round(time.monotonic() - start)))
+        counts = Counter()
+        for group in (first, rest):
+            counts.update(self.run_group(group))
+        log.info(logfmt(event="run_done", secs=round(time.monotonic() - start), **counts))
+        return counts
+
+    def run_group(self, refs: list[str]) -> Counter:
         by_registry: dict[str, list[str]] = {}
-        for ref in entries(self.lists):
+        for ref in refs:
             by_registry.setdefault(ref.partition("/")[0], []).append(ref)
-        counts, start = Counter(), time.monotonic()
-        log.info(logfmt(event="run_start", entries=sum(map(len, by_registry.values())), registries=len(by_registry)))
+        counts = Counter()
         with ThreadPoolExecutor(max(1, len(by_registry))) as pool:
             for part in pool.map(self.run_registry, by_registry.values()):
                 counts.update(part)
-        log.info(logfmt(event="run_done", secs=round(time.monotonic() - start), **counts))
         return counts
 
     def run_registry(self, refs: list[str]) -> Counter:

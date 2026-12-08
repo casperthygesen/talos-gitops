@@ -49,7 +49,7 @@ jobs:
           fi
           name="${image%@*}"
           ref="${ZOT}/${name%:*}@${image#*@}"
-          if ! cosign verify --key cosign/images.pub "${ref}" > /dev/null 2> "${RUNNER_TEMP}/err.txt"; then
+          if ! cosign verify --key cosign/images.pub --insecure-ignore-tlog "${ref}" > /dev/null 2> "${RUNNER_TEMP}/err.txt"; then
             echo "::error::${ref} is not signed ($(tail -n 1 "${RUNNER_TEMP}/err.txt")): merge the mirror-list bump of this image first, or start the signer by hand (kubectl create job --from=cronjob/mirror-signer <name>), then re-run this check"
             exit 1
           fi
