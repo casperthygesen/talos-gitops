@@ -35,10 +35,10 @@ ghcr.io:
       - "0.0.0-20261207.351"
     casperthygesen/talos-gitops/github-actions-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
-      - "2.338.2-20261208.491"
+      - "2.338.2-20261208.544"
     casperthygesen/talos-gitops/github-actions-runner-bootc:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc versioning=semver
-      - "2.338.2-20261208.13"
+      - "2.338.2-20261208.65"
     casperthygesen/talos-gitops/github-actions-runner-light:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light versioning=semver
       - "2.338.2-20261208.65"
@@ -59,7 +59,7 @@ ghcr.io:
       - "2.0.0-20261207.374"
     casperthygesen/talos-gitops/vex-cache:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vex-cache versioning=semver
-      - "0.0.0-20261208.742"
+      - "0.0.0-20261208.751.1"
     cloudnative-pg/cloudnative-pg:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/cloudnative-pg
       - "1.30.2"

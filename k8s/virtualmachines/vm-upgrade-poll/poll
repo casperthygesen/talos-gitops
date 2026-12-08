@@ -1,0 +1,55 @@
+#!/usr/bin/bash
+# Run by vm-upgrade-poll.timer every minute (as root). Talks to the "Update VMs" page of the cluster (claude-system/vm-upgrade) as the VM
+# named in /etc/vm-upgrade-poll/vm.conf: report the booted and staged deployment, then claim; an answer {"upgrade": true} starts the
+# update unit of the image, which stages the update and reboots. Nothing from the answer is run or used as an argument.
+# Settings (the unit loads vm.conf as an EnvironmentFile; it is data, not code): VM_NAME, PAGE_URL (without /api/v1/...), UPDATE_UNIT,
+# MIN_INTERVAL (seconds between claims), ERROR_UNITS (space-separated units whose failure feeds last_error).
+set -euo pipefail
+
+: "${VM_NAME:?}" "${PAGE_URL:?}" "${UPDATE_UNIT:?}" "${MIN_INTERVAL:?}"
+url="$PAGE_URL/api/v1/vms/$VM_NAME"
+token_file=/run/vmupgrade/token
+stamp="$STATE_DIRECTORY/last"
+
+# the token goes in on stdin, not the arguments
+poll_curl() {
+    { [ -r "$token_file" ] && printf 'header = "X-Upgrade-Token: %s"\n' "$(tr -d '[:space:]' <"$token_file")" || true; } | curl --config - "$@"
+}
+
+# rpm-ostree asks its daemon over D-Bus; `bootc status` execs mount, which SELinux denies under NoNewPrivileges (nnp_transition)
+status="$(rpm-ostree status --json 2>/dev/null | jq -c '
+    ([.deployments[]? | select(.booted)] | first // {}) as $b
+    | ([.deployments[]? | select(.staged)] | first // {}) as $s
+    | {booted_version: ($b.version // ""),
+       booted_digest: (($b["container-image-reference-digest"] // "") | ltrimstr("sha256:") | .[0:12]),
+       staged_version: ($s.version // "")}' 2>/dev/null || true)"
+
+# last_error: the "error: ..." line (e.g. "Insufficient free space ...") from whichever unit of ERROR_UNITS is currently failed, empty
+# otherwise so the page clears it once an update works. Only a string for the page to show; nothing here is run.
+err=""
+for u in ${ERROR_UNITS:-}; do
+    if systemctl is-failed --quiet "$u"; then
+        err+="$(journalctl -u "$u" -n 30 -o cat 2>/dev/null | grep '^error:' | tail -n 1 || true)"$'\n'
+    fi
+done
+err="$(tail -c 400 <<<"${err%$'\n'}")"
+status="$(jq -c --arg e "$err" '. + {last_error: $e}' <<<"${status:-{\}}" 2>/dev/null || echo "${status:-{\}}")"
+
+if ! poll_curl --fail --silent --show-error --max-time 10 --request POST --header 'Content-Type: application/json' \
+    --data "${status:-{\}}" "$url/report" >/dev/null; then
+    echo "update page unreachable at $url"
+    exit 0
+fi
+
+# No claim within MIN_INTERVAL of the last update: checked before claiming, so a click made inside the window is kept (it lives 10 minutes
+# on the page). The update unit is a no-op while it is already running, and a click is one use, so a stuck button cannot reboot-loop the host
+if [ -e "$stamp" ] && [ $(($(date +%s) - $(stat -c %Y "$stamp"))) -lt "$MIN_INTERVAL" ]; then
+    exit 0
+fi
+
+answer="$(poll_curl --fail --silent --show-error --max-time 10 --request POST "$url/claim")"
+if [ "$(jq -r '.upgrade // false' <<<"$answer")" = "true" ]; then
+    touch "$stamp"
+    echo "upgrade requested by the button"
+    systemctl start --no-block "$UPDATE_UNIT"
+fi

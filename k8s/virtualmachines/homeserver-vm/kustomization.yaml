@@ -1,10 +1,20 @@
 ---
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+namespace: homeserver-vm-system
 resources:
+  - ../vm-upgrade-poll
   - namespace.yaml
   - externalsecret.yaml
   - pvc.yaml
   - virtualmachine.yaml
   - service.yaml
   - networkpolicy.yaml
+# the settings of this VM join the shared poller's ConfigMap
+configMapGenerator:
+  - name: vm-upgrade-poll
+    behavior: merge
+    files:
+      - vm.conf=vm-upgrade-poll.conf
+generatorOptions:
+  disableNameSuffixHash: true

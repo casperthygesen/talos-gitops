@@ -36,6 +36,11 @@ spec:
             - name: rootdisk
               disk:
                 bus: virtio
+            # the poller of the Update VMs page (shared ConfigMap), copied into the guest by cloud-init
+            - name: upgrade-poll
+              serial: UPGRADEPOLL00001
+              disk:
+                bus: virtio
             # shows up as /dev/disk/by-id/virtio-workspace (mounted by externalsecret.yaml)
             - name: workspace
               disk:
@@ -63,6 +68,9 @@ spec:
         - name: rootdisk
           dataVolume:
             name: claude-vm-rootdisk
+        - name: upgrade-poll
+          configMap:
+            name: vm-upgrade-poll
         - name: workspace
           persistentVolumeClaim:
             claimName: claude-vm-workspace-disk

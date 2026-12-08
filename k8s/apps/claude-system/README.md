@@ -317,9 +317,9 @@ VM's one-upgrade-per-hour limit); the token is readable by root in its VM; it is
 `secret-store-system` namespace Secret; External Secrets regenerates it, Reloader restarts the listener, and the VM's file follows within kubelet's sync delay (about a
 minute) with no VM restart. Polls fail with 401 until both sides have the new value.
 
-The VMs resolve `vm-upgrade.portableinfo.cloud` through the router (`dnsConfig` in `virtualmachine.yaml`), and both images poll `http://vm-upgrade.portableinfo.cloud`,
-hardcoded. The one manual step is the Cloudflare record (DNS only, like `otel.portableinfo.cloud`): an `A` record `vm-upgrade` -> `192.168.1.244`. Until it exists the
-VMs log that the page is unreachable and try again a minute later. The name is in both images (`poll-upgrade` and `vm-upgrade-poll`); changing it means rebuilding them.
+The VMs resolve `vm-upgrade.portableinfo.cloud` through the router (`dnsConfig` in `virtualmachine.yaml`), and claude-vm and homeserver poll `http://vm-upgrade.portableinfo.cloud`
+(`PAGE_URL` in their `vm-upgrade-poll.conf`). The one manual step is the Cloudflare record (DNS only, like `otel.portableinfo.cloud`): an `A` record `vm-upgrade` -> `192.168.1.244`. Until it exists the
+VMs log that the page is unreachable and try again a minute later. Changing the name means editing those two files and restarting the VMs.
 
 Check from a VM: `curl -s -XPOST http://vm-upgrade.portableinfo.cloud/api/v1/vms/claude-vm/claim` answers `{"upgrade":false}` while nothing is queued. From any
 other address it answers 401. To confirm the injection, request the claim path of the other VM from a VM: 401.
