@@ -161,7 +161,7 @@ FROM container-tools AS bootc
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
   python3 python3-yaml rsync gettext dnsutils \
-  socat sqlite3 qemu-system-x86 qemu-utils imagemagick \
+  socat sqlite3 qemu-system-x86 qemu-utils \
   && rm -rf /var/lib/apt/lists/*
 USER runner
 # gh, crane and trivy: the jobs use them without installing

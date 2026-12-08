@@ -105,7 +105,7 @@ fi
 
 # --- apt tools of the variants
 if is bootc; then
-  for tool in python3 rsync envsubst dig socat sqlite3 convert qemu-img qemu-system-x86_64; do version "${tool}"; done
+  for tool in python3 rsync envsubst dig socat sqlite3 qemu-img qemu-system-x86_64; do version "${tool}"; done
   check "python3 has PyYAML" python3 -c 'import yaml'
 fi
 if is ci; then
