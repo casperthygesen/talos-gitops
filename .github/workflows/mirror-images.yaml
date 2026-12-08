@@ -73,6 +73,8 @@ jobs:
               - .github/mirror/talos.env
               - mise.toml
               - scripts/ci/check-mirror-lists.py
+              - .github/mirror/mirror-verify.yaml
+              - scripts/ci/upstream_verify.py
               - scripts/ci/extract_images.py
               - .github/workflows/mirror-images.yaml
               - .github/workflows/mirror-list.yaml

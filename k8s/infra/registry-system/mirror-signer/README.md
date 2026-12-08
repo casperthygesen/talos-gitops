@@ -20,7 +20,7 @@ flowchart TD
         check -->|missing| upstream["Resolve upstream digest<br/>(skopeo inspect)"]
         upstream -->|differs from zot| refused([refused])
         upstream -->|same| verify["upstream_verify.py<br/>mirror-verify.yaml rules"]
-        verify -->|enforced rule fails| refused
+        verify -->|no rule, or an enforced rule fails| refused
         verify -->|ok| write["cosign sign / attest<br/>images key, offline"]
         write --> wrote([wrote])
     end
@@ -36,8 +36,9 @@ told apart by `dev.sigstore.bundle.predicateType`) or as `sha256-<hex>.sig` / `.
 in seconds instead of waiting for the checks of all the others. The triage only sets the order: every entry is still verified with
 cosign. Within a group there is one worker per registry, each going through its entries in order.
 
-A copy is signed only when zot holds the digest upstream serves and the upstream check allows it. The signature carries the
-annotations `source`, `source-digest` and `upstream-verified`. The provenance is a SLSA v1 attestation naming the source image and the
+A copy is signed only when zot holds the digest upstream serves and the upstream check allows it: every repository needs a rule in
+`mirror-verify.yaml` (a signature check, a provenance check, or `unsigned: true`), and one without a rule is refused. The signature carries the
+annotations `source`, `source-digest` and `upstream-verified` (`verified:<identity>` or `unsigned`). The provenance is a SLSA v1 attestation naming the source image and the
 hash of the lists.
 
 ## What needs the internet
@@ -47,7 +48,7 @@ hash of the lists.
 | Triage, own-key verify | zot | no |
 | Sign, attest | zot | no |
 | Upstream digest | upstream registries | yes, only for entries about to be signed |
-| Upstream signature check | upstream registries, Sigstore | yes, same entries |
+| Upstream signature and provenance check | upstream registries, Sigstore | yes, same entries (the provenance attestation is read from the same registry and checked against the same Sigstore services) |
 
 Signing and checking with the images key need no Sigstore service: verify runs with `--insecure-ignore-tlog`, and sign and attest
 use a signing config that names no service, so there is no TUF refresh per call and no Rekor entry. Talos checks a `publicKey` rule
@@ -81,7 +82,7 @@ One line per event: `<UTC timestamp> [<LEVEL>] [signer] event=... key=value ...`
 |---|---|
 | `DEBUG` | `signed`: already signed |
 | `INFO` | `wrote`, `would_sign`, and `start`, `run_start`, `run_done` |
-| `WARN` | `not_in_zot`, `refused` (digests differ, upstream not verified) |
+| `WARN` | `not_in_zot`, `refused` (digests differ, upstream not verified, or no rule) |
 | `ERROR` | `error`: a command failed |
 
 `run_start` reports `unsigned_first` (entries in the first group), `untriaged` and `triage_secs`; on a quiet day `unsigned_first` is 0 or close. The triage stops after 60 s (30 s per command), and an entry it did not finish goes first, so a slow zot delays signing by a minute at most.
