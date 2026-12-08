@@ -1,4 +1,4 @@
-# The runner image, built on Microsoft's runtime-deps base (Ubuntu 24.04) instead of ghcr.io/actions/actions-runner, which is rebuilt
+# The runner images (targets light, bootc and ci), built on Microsoft's runtime-deps base (Ubuntu 24.04) instead of ghcr.io/actions/actions-runner, which is rebuilt
 # only on a runner release. The runner install follows https://github.com/actions/runner/blob/main/images/Dockerfile.
 FROM mcr.microsoft.com/dotnet/runtime-deps:8.0.34-noble@sha256:7745316518f2abec3e133889558c2e8d4b616d3ca138db4c5b8c0914a0af3919 AS base
 
@@ -64,12 +64,19 @@ RUN rm -rf externals/node20/lib/node_modules externals/node24/lib/node_modules \
   externals/node20/bin/npm externals/node20/bin/npx externals/node20/bin/corepack \
   externals/node24/bin/npm externals/node24/bin/npx externals/node24/bin/corepack
 
-FROM base AS runner
+# One stage for what every variant has: the runner, its hooks, the runner user and the wrapper of the cache server. The variants add
+# their tools below; each ends with USER runner.
+FROM base AS runner-root
 
 ENV DEBIAN_FRONTEND=noninteractive \
   RUNNER_MANUALLY_TRAP_SIG=1 \
   ACTIONS_RUNNER_PRINT_LOG_TO_STDOUT=1 \
-  ImageOS=ubuntu24
+  ImageOS=ubuntu24 \
+  DOCKER_BUILDKIT=1 \
+  HOME=/home/runner \
+  XDG_RUNTIME_DIR=/run/user/1001 \
+  MISE_YES=1 \
+  PATH="/home/runner/.local/share/mise/shims:/home/runner/.local/bin:${PATH}"
 
 # One layer, upgraded first: the base is rebuilt by Microsoft every few weeks, the OS packages in it can be older than noble-updates.
 # libatomic1: Node 25+ binaries (actions/setup-node) link against it, the base does not have it (actions/runner#4591).
@@ -78,11 +85,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 RUN apt-get update \
   && apt-get upgrade -y \
   && apt-get install -y --no-install-recommends \
-  sudo lsb-release gpg-agent curl jq unzip libatomic1 ca-certificates \
-  procps file git tree wget make \
-  podman uidmap fuse-overlayfs iptables buildah slirp4netns netavark dnsutils \
-  gettext rsync socat sqlite3 qemu-system-x86 qemu-utils \
-  python3 python3-yaml shellcheck imagemagick \
+  sudo lsb-release gpg-agent curl jq unzip libatomic1 ca-certificates git procps \
   && rm -rf /var/lib/apt/lists/*
 
 RUN adduser --disabled-password --gecos "" --uid 1001 runner \
@@ -92,6 +95,43 @@ RUN adduser --disabled-password --gecos "" --uid 1001 runner \
   && echo "%sudo   ALL=(ALL:ALL) NOPASSWD:ALL" > /etc/sudoers \
   && echo "Defaults env_keep += \"DEBIAN_FRONTEND\"" >> /etc/sudoers \
   && chmod 777 /home/runner
+
+WORKDIR /home/runner
+COPY --chown=runner:docker --from=fetch /actions-runner .
+COPY --from=fetch /usr/local/bin/mise /usr/local/bin/mise
+
+# The cache-server wrapper (see the script) patches the runner binary when a scale set starts the runner through it
+COPY --chmod=0755 use-cache-server /usr/local/bin/use-cache-server
+RUN chown runner /home/runner/bin/Runner.Worker.dll
+
+# The home tree, owned by the runner. .local/share/containers/storage is the podman storage mount point: without it kubelet creates the
+# parents as root.
+RUN mkdir -p /home/runner/.local/bin /home/runner/.local/share/containers/storage /home/runner/.cache /home/runner/.config /home/runner/.docker \
+  && echo '{ "auths": {} }' > /home/runner/.docker/config.json \
+  && chown -R runner:runner /home/runner/.local /home/runner/.cache /home/runner/.config /home/runner/.docker
+
+# The repository's mise.toml (named build context "repo"): every variant preloads the tools it needs from it, and jdx/mise-action finds
+# them installed. "repo" is a named build context, passed by the workflow.
+# hadolint ignore=DL3022
+COPY --from=repo mise.toml /etc/mise/config.toml
+
+# ---- light: the runner and git, jq, curl; for the jobs that only filter paths, check titles and gate (arc-talos-gitops-light)
+FROM runner-root AS light
+USER runner
+# The token (optional build secret) keeps mise's GitHub release lookups off the unauthenticated rate limit of shared runner IPs.
+RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN,required=false \
+    mise install gh && mise cache clear
+
+FROM light AS smoke-light
+COPY --chmod=0755 smoke-test.sh /tmp/smoke-test.sh
+RUN /tmp/smoke-test.sh light
+
+# ---- container tools: rootful podman and buildah, for the jobs that build or run containers
+FROM runner-root AS container-tools
+# hadolint ignore=DL3008
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends podman uidmap fuse-overlayfs iptables buildah slirp4netns netavark \
+  && rm -rf /var/lib/apt/lists/*
 
 # Rootful storage config – no userns
 RUN mkdir -p /etc/containers /var/lib/containers /run/containers/storage && \
@@ -113,40 +153,45 @@ RUN mkdir -p /var/lib/shared && chmod -R a+rx /var/lib/shared
 RUN echo runner:100000:65536 | tee /etc/subuid; \
   echo runner:100000:65536 | tee /etc/subgid;
 
-WORKDIR /home/runner
-COPY --chown=runner:docker --from=fetch /actions-runner .
-COPY --from=fetch /usr/local/bin/docker /usr/local/bin/mise /usr/local/bin/
-COPY --from=fetch /usr/local/lib/docker/cli-plugins/docker-buildx /usr/local/lib/docker/cli-plugins/docker-buildx
 COPY --from=skopeo /out/skopeo /usr/local/bin/skopeo
 
-# The cache-server wrapper (see the script) patches the runner binary when a scale set starts the runner through it
-COPY --chmod=0755 use-cache-server /usr/local/bin/use-cache-server
-RUN chown runner /home/runner/bin/Runner.Worker.dll
-
+# ---- bootc: the bootc image builds and VM tests (arc-homeserver-bootc-build, arc-github-runner-bootc-*)
+FROM container-tools AS bootc
+# hadolint ignore=DL3008
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+  python3 python3-yaml rsync gettext dnsutils \
+  socat sqlite3 qemu-system-x86 qemu-utils imagemagick \
+  && rm -rf /var/lib/apt/lists/*
 USER runner
-ENV DOCKER_BUILDKIT=1 \
-  HOME=/home/runner \
-  XDG_RUNTIME_DIR=/run/user/1001 \
-  PATH="/home/runner/.local/bin:${PATH}"
+# gh, crane and trivy: the jobs use them without installing
+RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN,required=false \
+    mise install gh aqua:google/go-containerregistry aqua:aquasecurity/trivy && mise cache clear
 
-# Ensure the home tree exists and is owned by the runner
-# .local/share/containers/storage is the podman storage mount point: without it kubelet creates the parents as root
-RUN mkdir -p /home/runner/.local/bin /home/runner/.local/share/containers/storage /home/runner/.cache /home/runner/.config /home/runner/.docker \
-  && echo '{ "auths": {} }' > /home/runner/.docker/config.json
+FROM bootc AS smoke-bootc
+COPY --chmod=0755 smoke-test.sh /tmp/smoke-test.sh
+RUN /tmp/smoke-test.sh bootc
 
-# Preload the repository's mise tools (root mise.toml, named build context "repo"): jdx/mise-action finds them installed.
-# uv first: the pipx backend (yamllint) needs it. "repo" is a named build context, passed by the workflow.
-# hadolint ignore=DL3022
-COPY --from=repo mise.toml /etc/mise/config.toml
+# ---- ci: the talos-gitops jobs (arc-talos-gitops-build, -e2e): the Docker client and buildx, podman and every tool of mise.toml
+FROM container-tools AS ci
+# hadolint ignore=DL3008
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+  file tree wget make rsync gettext dnsutils python3 python3-yaml shellcheck \
+  && rm -rf /var/lib/apt/lists/*
+# only the docker client: there is no daemon in the image, `docker buildx` talks to a remote BuildKit
+COPY --from=fetch /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=fetch /usr/local/lib/docker/cli-plugins/docker-buildx /usr/local/lib/docker/cli-plugins/docker-buildx
+USER runner
+# uv first: the pipx backend (yamllint) needs it.
 # The token (optional build secret) keeps mise's GitHub release lookups off the unauthenticated rate limit of shared runner IPs.
 RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN,required=false \
     mise install uv && mise install && mise cache clear
-# shims put the preloaded tools on PATH for steps that do not run mise-action
-ENV PATH="/home/runner/.local/share/mise/shims:${PATH}"
 
-# The tests run during the build (workflow target smoke) and never reach the image.
-FROM runner AS smoke
+# The tests run during the build (workflow stage smoke-<target>) and never reach the image.
+FROM ci AS smoke-ci
 COPY --chmod=0755 smoke-test.sh /tmp/smoke-test.sh
-RUN /tmp/smoke-test.sh
+RUN /tmp/smoke-test.sh ci
 
-FROM runner
+# the last stage is the default target
+FROM ci

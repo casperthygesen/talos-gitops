@@ -28,6 +28,16 @@ on:
         required: false
         default: ""
         type: string
+      image:
+        description: "Image name when it differs from the directory name: several images of one Dockerfile (targets) each keep their own tags, cache, releases and scan comment"
+        required: false
+        default: ""
+        type: string
+      target:
+        description: "Dockerfile target to build (the default stage when empty). Its tests are the stage smoke-<target> (smoke when empty)"
+        required: false
+        default: ""
+        type: string
       hosted_runners:
         description: "Run on GitHub-hosted runners instead of the private arc-* runners"
         required: false
@@ -41,13 +51,13 @@ env:
   PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
   # a pull request from this repository pushes its pr-<n> tag, so the scan job can pull it
   PUSH: ${{ (github.event_name != 'pull_request' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) }}
-  IMAGE: ghcr.io/${{ github.repository }}/${{ inputs.name }}
+  IMAGE: ghcr.io/${{ github.repository }}/${{ inputs.image || inputs.name }}
 
 jobs:
   # Every input of an image is pinned, so a release is due only when they change. A push compares with the image's last
   # release, not the previous push, so a run superseded in the concurrency group loses nothing.
   changes:
-    name: Changes (${{ inputs.name }})
+    name: Changes (${{ inputs.image || inputs.name }})
     if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
     timeout-minutes: 3
@@ -87,7 +97,7 @@ jobs:
         uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         with:
           files: |
-            .github/workflows/build-${{ inputs.name }}.yaml
+            .github/workflows/build-${{ inputs.image || inputs.name }}.yaml
             .github/workflows/build-release-image.yaml
             .github/actions/trivy-scan/**
             .github/actions/setup-buildx/**
@@ -95,7 +105,7 @@ jobs:
   # The weekly rebuild exists for the unpinned packages (OS packages): it runs only when the released
   # image has a fixable finding in one of them.
   stale:
-    name: Fixable unpinned findings (${{ inputs.name }})
+    name: Fixable unpinned findings (${{ inputs.image || inputs.name }})
     needs: trivy-db
     if: github.event_name == 'schedule'
     runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
@@ -164,7 +174,7 @@ jobs:
   build:
     needs: [changes, stale]
     if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.build == 'true' || needs.stale.outputs.build == 'true') }}
-    name: Build and publish (${{ inputs.name }})
+    name: Build and publish (${{ inputs.image || inputs.name }})
     runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
     timeout-minutes: 30
     outputs:
@@ -222,7 +232,7 @@ jobs:
         id: cache
         # zot on the private runner, as the homeserver-gui build does (buildcache/** is kept 72 hours); the GitHub cache for fork pull requests
         env:
-          NAME: ${{ inputs.name }}
+          NAME: ${{ inputs.image || inputs.name }}
           PR: ${{ github.event.pull_request.number }}
         run: |
           if [[ "${RUNNER_ENVIRONMENT}" != self-hosted ]]; then
@@ -281,15 +291,17 @@ jobs:
           cache-map: '{"mise-cache": "/mise-cache"}'
           skip-extraction: ${{ env.PUBLISH != 'true' }}
 
-      # A Dockerfile with a `smoke` stage runs its tests while BuildKit builds that stage; a failure stops the job before the push.
+      # A Dockerfile with a `smoke` stage (`smoke-<target>` for a target) runs its tests while BuildKit builds that stage; a failure stops the job before the push.
       # The stage shares the layers of the build below, so the cache serves the image build.
       - name: Check for a smoke stage
         id: smoke-stage
         env:
           NAME: ${{ inputs.name }}
+          STAGE: smoke${{ inputs.target && format('-{0}', inputs.target) || '' }}
         run: |
-          if grep -q '^FROM .* AS smoke$' "images/${NAME}/Dockerfile"; then
+          if grep -q "^FROM .* AS ${STAGE}\$" "images/${NAME}/Dockerfile"; then
             echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "stage=${STAGE}" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Smoke test
@@ -300,7 +312,7 @@ jobs:
           file: ./images/${{ inputs.name }}/Dockerfile
           build-contexts: ${{ inputs.build-contexts }}
           platforms: linux/amd64
-          target: smoke
+          target: ${{ steps.smoke-stage.outputs.stage }}
           # the test output (every ok and FAIL line) is the log of the stage
           outputs: type=cacheonly
           no-cache: ${{ github.event_name == 'schedule' }}
@@ -318,6 +330,7 @@ jobs:
           file: ./images/${{ inputs.name }}/Dockerfile
           build-contexts: ${{ inputs.build-contexts }}
           platforms: linux/amd64
+          target: ${{ inputs.target }}
           push: ${{ env.PUSH == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
@@ -377,7 +390,7 @@ jobs:
           DIGEST: ${{ steps.build-push.outputs.digest }}
         run: |
           {
-            echo "### ${{ inputs.name }}"
+            echo "### ${{ inputs.image || inputs.name }}"
             echo "- Reference: \`${IMAGE}:${TAG}\`"
             echo "- Digest: \`${DIGEST:-n/a}\`"
             echo "- Published: ${PUBLISH}"
@@ -420,7 +433,7 @@ jobs:
 
   # the Renovate bump PR gets this comparison too (scan-and-vex-cache.yaml), but only after the merge
   scan:
-    name: Scan ${{ inputs.name }}
+    name: Scan ${{ inputs.image || inputs.name }}
     needs: [build, trivy-db]
     # stale is always skipped on a pull request, and a skipped ancestor skips this job unless the result is checked here
     if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.build.result == 'success' && needs.trivy-db.result == 'success' }}
@@ -521,7 +534,7 @@ jobs:
                 [ "${count}" -le 25 ] || { echo "…and $((count - 25)) more in the full report."; echo; }
                 echo "</details>"; echo; } >> out/comment.md
             fi
-            mv out/new.json "out/${{ inputs.name }}.trivy.json"
+            mv out/new.json "out/${{ inputs.image || inputs.name }}.trivy.json"
           fi
           if [ -s govulncheck/govulncheck.json ]; then
             jq -rs -f scripts/ci/govulncheck-comment.jq govulncheck/govulncheck.json >> out/comment.md
@@ -531,4 +544,4 @@ jobs:
         with:
           comment: out/comment.md
           report: out/*.trivy.json
-          header: scan-images ${{ inputs.name }}
+          header: scan-images ${{ inputs.image || inputs.name }}

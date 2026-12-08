@@ -1,9 +1,25 @@
 #!/usr/bin/env bash
-# Smoke tests of the runner image: every tool the workflows call starts, the runner is complete, and skopeo copies what the
-# mirror needs. Runs as the runner user during the image build (Dockerfile stage smoke). It needs no network and no container
-# runtime. Prints every failure, then exits non-zero.
+# Smoke tests of a runner image variant (light, bootc or ci): every tool the workflows call starts, the runner is complete, and
+# skopeo copies what the mirror needs. Runs as the runner user during the image build (Dockerfile stages smoke-<variant>). It
+# needs no network and no container runtime. Prints every failure, then exits non-zero.
+# Usage: smoke-test.sh light|bootc|ci
 # shellcheck disable=SC2016,SC2086 # bash -c scripts are single-quoted on purpose; the version flags are split on purpose
 set -uo pipefail
+
+variant="${1:?usage: smoke-test.sh light|bootc|ci}"
+case "${variant}" in
+  light | bootc | ci) ;;
+  *)
+    echo "unknown variant ${variant}" >&2
+    exit 2
+    ;;
+esac
+# is <variant>...: the image under test is one of them
+is() {
+  local v
+  for v in "$@"; do [[ "${v}" == "${variant}" ]] && return 0; done
+  return 1
+}
 
 failed=0
 fail() {
@@ -60,37 +76,61 @@ check "Runner.Worker.dll is writable by runner (use-cache-server)" test -w /home
 check "use-cache-server is executable" test -x /usr/local/bin/use-cache-server
 check "libatomic1 for Node 25+" bash -c 'ldconfig -p | grep -q libatomic.so.1'
 
-# --- the Docker client (no daemon here)
-version docker
-check "docker buildx" docker buildx version
 check "docker config" jq -e '.auths' /home/runner/.docker/config.json
+if is ci; then
+  # the Docker client (no daemon here)
+  version docker
+  check "docker buildx" docker buildx version
+else
+  check "no docker client in ${variant}" test ! -e /usr/local/bin/docker
+fi
 
-# --- apt tools
-for tool in git curl jq make wget tree rsync socat sqlite3 envsubst dig shellcheck convert qemu-img qemu-system-x86_64 \
-  podman buildah unzip file ps; do
+# --- tools of the common layer
+for tool in git curl jq unzip ps sudo; do
   version "${tool}"
 done
 check "git is not older than 2.40" bash -c '[[ "$(printf "%s\n2.40.0\n" "$(git version | cut -d" " -f3)" | sort -V | head -n 1)" == 2.40.0 ]]'
-check "python3 has PyYAML" python3 -c 'import yaml'
-check "podman storage config" grep -q mount_program /etc/containers/storage.conf
-check "subuid of runner" grep -q '^runner:100000:65536$' /etc/subuid
 check "sudo apt-get works (workflows install packages)" sudo apt-get --version
 
-# --- tools without a mise entry
-version skopeo
-version mise
+# --- podman and the tools around it
+if is bootc ci; then
+  version podman
+  version buildah
+  version skopeo
+  check "podman storage config" grep -q mount_program /etc/containers/storage.conf
+  check "subuid of runner" grep -q '^runner:100000:65536$' /etc/subuid
+else
+  check "no podman in ${variant}" test ! -e /usr/bin/podman
+fi
 
-# --- every tool of the repository's mise.toml is installed and has a working shim
-check "mise: every tool installed" bash -c "mise ls --json | jq -e '[.[][]] | length > 0 and all(.installed)'"
-# the binary of each tool, by the name of its package
-for tool in yq kubeconform flux-schema kustomize kubectl helm flux flux-operator cilium actionlint yamllint talosctl kind sops \
-  hadolint crane cosign oras polaris trivy copa charts-syncer gh uv; do
-  version "${tool}"
-done
-check "yamllint runs" bash -c 'echo "a: 1" | yamllint -d relaxed -'
-check "yq runs" bash -c 'echo "a: 1" | yq ".a" | grep -qx 1'
-check "kustomize builds" bash -c 'd="$(mktemp -d)" && printf "resources: []\n" > "${d}/kustomization.yaml" && kustomize build "${d}" > /dev/null'
-check "helm templates" bash -c 'd="$(mktemp -d)" && helm create "${d}/c" > /dev/null && helm template "${d}/c" | grep -q "kind: Deployment"'
+# --- apt tools of the variants
+if is bootc; then
+  for tool in python3 rsync envsubst dig socat sqlite3 convert qemu-img qemu-system-x86_64; do version "${tool}"; done
+  check "python3 has PyYAML" python3 -c 'import yaml'
+fi
+if is ci; then
+  for tool in python3 make wget tree rsync envsubst dig shellcheck file; do version "${tool}"; done
+  check "python3 has PyYAML" python3 -c 'import yaml'
+fi
+
+# --- mise and its tools
+version mise
+version gh
+if is bootc; then
+  for tool in crane trivy; do version "${tool}"; done
+fi
+if is ci; then
+  check "mise: every tool installed" bash -c "mise ls --json | jq -e '[.[][]] | length > 0 and all(.installed)'"
+  # the binary of each tool, by the name of its package
+  for tool in yq kubeconform flux-schema kustomize kubectl helm flux flux-operator cilium actionlint yamllint talosctl kind sops \
+    hadolint crane cosign oras polaris trivy copa charts-syncer uv; do
+    version "${tool}"
+  done
+  check "yamllint runs" bash -c 'echo "a: 1" | yamllint -d relaxed -'
+  check "yq runs" bash -c 'echo "a: 1" | yq ".a" | grep -qx 1'
+  check "kustomize builds" bash -c 'd="$(mktemp -d)" && printf "resources: []\n" > "${d}/kustomization.yaml" && kustomize build "${d}" > /dev/null'
+  check "helm templates" bash -c 'd="$(mktemp -d)" && helm create "${d}/c" > /dev/null && helm template "${d}/c" | grep -q "kind: Deployment"'
+fi
 
 # --- skopeo copies an OCI index with an artifactType (the apt skopeo 1.13.3 cannot): the mirror relies on it
 oci="$(mktemp -d)"
@@ -121,7 +161,9 @@ skopeo_oci() {
   skopeo copy --all --preserve-digests "oci:${src}:t" "oci:${oci}/dst:t" &&
     [[ "$(jq -r '.manifests[0].digest' "${oci}/dst/index.json")" == "sha256:${idx}" ]]
 }
-check "skopeo copies an OCI index with an artifactType, digests preserved" skopeo_oci
+if is bootc ci; then
+  check "skopeo copies an OCI index with an artifactType, digests preserved" skopeo_oci
+fi
 
 if ((failed)); then
   echo "smoke tests failed" >&2

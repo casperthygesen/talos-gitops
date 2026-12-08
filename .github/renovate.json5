@@ -341,6 +341,9 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": [
         "ghcr.io/casperthygesen/talos-gitops/github-actions-runner",
+        "ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light",
+        "ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc",
+        "ghcr.io/casperthygesen/talos-gitops/mirror-signer",
         "ghcr.io/casperthygesen/talos-gitops/claude-runner",
         "ghcr.io/casperthygesen/talos-gitops/tools",
         "ghcr.io/casperthygesen/talos-gitops/fileserver",

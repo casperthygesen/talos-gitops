@@ -1,0 +1,49 @@
+name: Build and release the GitHub Actions runner image (bootc)
+
+# Caller of build-release-image.yaml.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    branches:
+      - main
+  schedule:
+    - cron: "23 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      hosted_runners:
+        description: "Build on GitHub-hosted runners instead of the private arc-* runners (use while the cluster runners are down)"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # only PR builds are superseded; the latest push to main covers a pending one
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event.action != 'closed'
+    permissions:
+      contents: write # create the release and its tag
+      packages: write # push the image to ghcr.io
+      pull-requests: write # the scan comment on pull requests
+    uses: ./.github/workflows/build-release-image.yaml
+    secrets: inherit
+    with:
+      hosted_runners: ${{ inputs.hosted_runners == true }}
+      name: github-actions-runner
+      image: github-actions-runner-bootc
+      target: bootc
+      tag-prefix: bootc-runner
+      version-arg: RUNNER_VERSION
+      extra-paths: |
+        mise.toml
+      build-contexts: |
+        repo=.
