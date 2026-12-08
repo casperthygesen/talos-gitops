@@ -182,9 +182,10 @@
     }
     // The registry's latest image: "" when the registry did not answer. Staged means it is already downloaded, so only the rest is news.
     var latest = s.latest_digest || '', lat = el.querySelector('.latest');
-    var behind = known && !!latest && !!vm.booted_digest && latest.indexOf(vm.booted_digest.slice(0, 12)) !== 0 && !vm.staged_version;
-    lat.textContent = !latest ? 'unknown' : (behind ? 'Newer image' : 'Up to date');
-    lat.className = 'latest ' + (behind ? 'behind' : (latest ? 'current' : ''));
+    var comparable = known && !!latest && !!vm.booted_digest;
+    var behind = comparable && latest.indexOf(vm.booted_digest.slice(0, 12)) !== 0 && !vm.staged_version;
+    lat.textContent = !comparable ? 'unknown' : (behind ? 'Newer image' : 'Up to date');
+    lat.className = 'latest ' + (behind ? 'behind' : (comparable ? 'current' : ''));
     if (latest) {
       var ld = document.createElement('span');
       ld.className = 'mono'; ld.textContent = ' ' + latest;

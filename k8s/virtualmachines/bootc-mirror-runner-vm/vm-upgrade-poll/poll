@@ -14,10 +14,13 @@ poll_curl() {
     { [ -r "$token_file" ] && printf 'header = "X-Upgrade-Token: %s"\n' "$(tr -d '[:space:]' <"$token_file")" || true; } | curl --config - "$@"
 }
 
-status="$(bootc status --json 2>/dev/null | jq -c '
-    {booted_version: (.status.booted.image.version // ""),
-     booted_digest: ((.status.booted.image.imageDigest // "") | ltrimstr("sha256:") | .[0:12]),
-     staged_version: (.status.staged.image.version // "")}' 2>/dev/null || true)"
+# rpm-ostree asks its daemon over D-Bus; `bootc status` execs mount, which SELinux denies under NoNewPrivileges (nnp_transition)
+status="$(rpm-ostree status --json 2>/dev/null | jq -c '
+    ([.deployments[]? | select(.booted)] | first // {}) as $b
+    | ([.deployments[]? | select(.staged)] | first // {}) as $s
+    | {booted_version: ($b.version // ""),
+       booted_digest: (($b["container-image-reference-digest"] // "") | ltrimstr("sha256:") | .[0:12]),
+       staged_version: ($s.version // "")}' 2>/dev/null || true)"
 if ! poll_curl --fail --silent --show-error --max-time 10 --request POST --header 'Content-Type: application/json' \
     --data "${status:-{\}}" "$url/report" >/dev/null; then
     echo "update page unreachable at $url"
