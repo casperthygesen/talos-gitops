@@ -85,7 +85,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 RUN apt-get update \
   && apt-get upgrade -y \
   && apt-get install -y --no-install-recommends \
-  sudo lsb-release gpg-agent curl jq unzip libatomic1 ca-certificates git procps \
+  adduser sudo lsb-release gpg-agent curl jq unzip libatomic1 ca-certificates git procps \
   && rm -rf /var/lib/apt/lists/*
 
 RUN adduser --disabled-password --gecos "" --uid 1001 runner \
