@@ -45,6 +45,12 @@ pipeline:
           processors:
             - resource: status
 
+        - check: '@http_server_verb == "GET" && @http_server_request_path == "/api/v1/logs"'
+          processors:
+            - mapping: |
+                root = {"namespace": @namespace.or("").string(), "cronjob": @cronjob.or("").string()}
+            - resource: logs
+
         - check: '@http_server_verb == "POST" && @http_server_request_path == "/api/v1/jobs"'
           processors:
             - mapping: |
@@ -188,3 +194,81 @@ processor_resources:
           labels:
             action: run_job
       - mapping: 'root = {"started": true, "job": metadata("job_name")}'
+
+  # The log of the newest Job a CronJob owns (manual ones included): its newest pod, the last 300 lines. Read only; the namespace must have opted in.
+  - label: logs
+    try:
+      - resource: login
+      - mapping: |
+          root = if !this.namespace.re_match("^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$") || !this.cronjob.re_match("^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$") { throw("bad namespace or cronjob name") } else { this }
+      - branch:
+          request_map: |
+            meta path = "/api/v1/namespaces/" + this.namespace
+            root = ""
+          processors:
+            - resource: get
+          result_map: 'meta opted_in = this.metadata.labels.or({}).get("claude-jobs/run").or("") == "true"'
+      - mapping: 'root = if !metadata("opted_in").bool() { throw("the namespace has not opted in (label claude-jobs/run)") } else { this }'
+      - branch:
+          request_map: |
+            meta path = "/apis/batch/v1/namespaces/" + this.namespace + "/cronjobs/" + this.cronjob
+            root = ""
+          processors:
+            - resource: get
+          result_map: 'meta cronjob_uid = this.metadata.uid'
+      - branch:
+          request_map: |
+            meta path = "/apis/batch/v1/namespaces/" + this.namespace + "/jobs"
+            root = ""
+          processors:
+            - resource: get
+          result_map: |
+            let mine = this.items.filter(j -> j.metadata.ownerReferences.or([]).filter(o -> o.uid == metadata("cronjob_uid")).length() > 0).sort_by(j -> j.metadata.creationTimestamp)
+            meta job = if $mine.length() == 0 { throw("no run yet: the CronJob has not started a Job") } else { $mine.index(-1).metadata.name }
+            meta job_started = $mine.index(-1).metadata.creationTimestamp
+            meta job_manual = $mine.index(-1).metadata.annotations.or({})."cronjob.kubernetes.io/instantiate".or("") == "manual"
+            meta job_result = $mine.index(-1).status.conditions.or([]).filter(x -> (x.type == "Complete" || x.type == "Failed") && x.status == "True").map_each(x -> x.type.lowercase()).index(0).catch("running")
+      - branch:
+          request_map: |
+            meta path = "/api/v1/namespaces/" + this.namespace + "/pods?labelSelector=" + ("job-name=" + metadata("job")).escape_url_query()
+            root = ""
+          processors:
+            - resource: get
+          result_map: |
+            let pods = this.items.sort_by(p -> p.metadata.creationTimestamp)
+            meta pod = if $pods.length() == 0 { "" } else { $pods.index(-1).metadata.name }
+            meta pod_phase = if $pods.length() == 0 { "" } else { $pods.index(-1).status.phase.or("") }
+            meta container = if $pods.length() == 0 { "" } else { $pods.index(-1).spec.containers.index(0).name }
+      - branch:
+          request_map: |
+            root = ""
+            meta path = if metadata("pod") == "" { "" } else { "/api/v1/namespaces/" + this.namespace + "/pods/" + metadata("pod") + "/log?tailLines=300&container=" + metadata("container") }
+          processors:
+            # a pod whose container has not started (the API answers 400) has no log; the phase says why. Any other failure (403, 5xx) is an error.
+            - switch:
+                - check: '@path == ""'
+                  processors:
+                    - mapping: 'root = ""'
+                - processors:
+                    - resource: get
+                    - catch:
+                        - mapping: |
+                            let code = error().re_find_object("Error: (?P<json>\\{.*\\})").json.parse_json().code.catch(0)
+                            root = if $code == 400 { "" } else { throw(error()) }
+          result_map: 'meta log = content().string()'
+      - metric:
+          type: counter
+          name: jobs_requests
+          labels:
+            action: logs
+      - mapping: |
+          meta content_type = "application/json"
+          root = {
+            "job": metadata("job"),
+            "pod": metadata("pod"),
+            "pod_phase": metadata("pod_phase"),
+            "result": metadata("job_result"),
+            "manual": metadata("job_manual"),
+            "started": metadata("job_started"),
+            "log": metadata("log")
+          }

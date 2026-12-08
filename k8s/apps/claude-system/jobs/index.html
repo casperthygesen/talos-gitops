@@ -66,6 +66,16 @@
   button.confirm { background: var(--warn-bg); color: var(--warn); box-shadow: inset 0 0 0 2px var(--warn); }
   button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   button:disabled { opacity: .5; cursor: default; }
+  /* last run's log: a toggle under the facts opens a monospace panel with the newest Job's pod log */
+  .logs { grid-column: 1 / -1; }
+  button.linklike { grid-row: auto; grid-column: auto; min-width: 0; min-height: 44px; padding: 4px 0; background: transparent; color: var(--accent); border-radius: 6px; }
+  button.linklike:hover { text-decoration: underline; }
+  .logbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  .logbar .meta { color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .logbar .refresh { margin-left: auto; }
+  pre.log { margin: 4px 0 6px; padding: 10px 12px; max-height: 22em; overflow: auto; border-radius: 10px; background: var(--chip); border: 1px solid var(--line);
+            font: var(--fs-sm)/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre.log.empty { color: var(--ink-2); font-style: italic; }
   .none { margin: 0; padding: 14px 0; color: var(--ink-2); font-size: var(--fs-md); }
   .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .stamp { color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -80,7 +90,7 @@
 <main>
   <div class="topline"><a class="back" href="https://claudecockpit-portableinfo.workload.eu-central-1.omni.siderolabs.io/">← Cockpit</a><span id="updated" class="stamp" role="status"></span></div>
   <h1>Run jobs</h1>
-  <p class="sub">Scheduled CronJobs and when they run next. Run now starts one from its own template.</p>
+  <p class="sub">Scheduled CronJobs and when they run next. Run now starts one from its own template; Show logs reads the newest run's log.</p>
   <p id="error" class="banner" role="alert"></p>
   <div id="jobs"></div>
   <section class="card status" aria-label="Status">
@@ -159,6 +169,50 @@
     return groups.filter(function (g) { return g.name !== NO_GROUP; }).concat(groups.filter(function (g) { return g.name === NO_GROUP; }));
   }
 
+  // "Show logs" fetches the log of the CronJob's newest Job (manual runs included) and refreshes it every 5 s while the panel is open
+  function logsPanel(j) {
+    var box = el("div", undefined, "logs"), label = j.namespace + "/" + j.name, timer = null, open = false;
+    var bar = el("div", undefined, "logbar");
+    var toggle = el("button", "Show logs", "linklike");
+    toggle.type = "button"; toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-label", "Show logs: " + label);
+    var meta = el("span", "", "meta"); meta.setAttribute("role", "status");
+    var refresh = el("button", "Refresh", "linklike refresh"); refresh.type = "button"; refresh.hidden = true;
+    refresh.setAttribute("aria-label", "Refresh logs: " + label);
+    bar.appendChild(toggle); bar.appendChild(meta); bar.appendChild(refresh);
+    var pre = el("pre", "", "log"); pre.hidden = true; pre.tabIndex = 0; pre.setAttribute("aria-label", "Log of " + label);
+    box.appendChild(bar); box.appendChild(pre);
+
+    function show(text, empty) { var atEnd = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 8; pre.textContent = text; pre.className = "log" + (empty ? " empty" : ""); if (atEnd) pre.scrollTop = pre.scrollHeight; }
+    function fetchLog() {
+      // the cards are rebuilt when the CronJobs change; a detached panel stops asking
+      if (!box.isConnected) { stopPolling(); return Promise.resolve(); }
+      var url = "api/v1/logs?namespace=" + encodeURIComponent(j.namespace) + "&cronjob=" + encodeURIComponent(j.name);
+      return fetch(url, { cache: "no-store" })
+        .then(function (r) { return r.json().then(function (x) { if (!r.ok) throw new Error(x.error || "status " + r.status); return x; }); })
+        .then(function (x) {
+          if (!open) return;
+          var started = Date.parse(x.started);
+          meta.textContent = x.job + (x.manual ? " (manual)" : "") + " \u00b7 " + (x.result || "running") + (isNaN(started) ? "" : " \u00b7 started " + span(Date.now() - started) + " ago");
+          if (x.log) show(x.log, false);
+          else show(x.pod ? "No log output yet (pod " + x.pod + ", " + (x.pod_phase || "unknown") + ")." : "The Job has no pod yet.", true);
+          // poll while the newest run is unfinished (also after Refresh finds a newer one); a finished run does not change
+          if (x.result === "complete" || x.result === "failed") stopPolling();
+          else if (!timer) timer = setInterval(fetchLog, 5000);
+        })
+        .catch(function (e) { meta.textContent = ""; show("Could not read the log: " + e.message, true); stopPolling(); });
+    }
+    function stopPolling() { if (timer) { clearInterval(timer); timer = null; } }
+    function setOpen(v) {
+      open = v; pre.hidden = !v; refresh.hidden = !v;
+      toggle.textContent = v ? "Hide logs" : "Show logs"; toggle.setAttribute("aria-expanded", String(v)); toggle.setAttribute("aria-label", (v ? "Hide logs: " : "Show logs: ") + label);
+      stopPolling();
+      if (v) { show("Loading\u2026", true); fetchLog(); }
+    }
+    toggle.addEventListener("click", function () { setOpen(!open); });
+    refresh.addEventListener("click", function () { fetchLog(); });
+    return box;
+  }
+
   // the description, group and order come from the CronJob's claude-jobs/description, claude-jobs/group and claude-jobs/order annotations
   function build() {
     var groups = grouped(), jobs = [];
@@ -207,6 +261,7 @@
       var msg = el("p", "", "msg");
       msg.setAttribute("role", "status");
       li.appendChild(msg);
+      li.appendChild(logsPanel(j));
       // a first tap arms the button for four seconds; the second one starts the job
       var armed = null;
       b.addEventListener("click", function () {
