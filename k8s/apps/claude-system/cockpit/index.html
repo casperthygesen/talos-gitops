@@ -807,6 +807,7 @@ const RegistryPanel = (d) => {
   const total = regs.reduce((t, r) => t + r.size, 0);
   return Panel({ title, state, text: errors ? errors + " server errors" : "no node-to-node pulls in 7 days", d }, html`
     <div class="big num">${num(z.images)}<small> images · ${sizeText(z.size_bytes)}</small></div>
+    ${d.zot_in_use != null ? Muted(`${num(d.zot_in_use)} in use by pods${d.images_in_use > d.zot_in_use ? `, ${num(d.images_in_use - d.zot_in_use)} more not in zot` : ""}`) : nothing}
     ${regs.length ? html`
       ${Bar({ label: regs.map((r) => `${r.name} ${sizeText(r.size)}`).join(", "), parts: regs.map((r) => ({ pct: total ? (r.size / total) * 100 : 0, color: registryColor(r.name) })) })}
       ${Muted(`${regs.length} ${regs.length === 1 ? "registry" : "registries"}, largest ${regs[0].name} at ${sizeText(regs[0].size)}`)}` : nothing}`);
