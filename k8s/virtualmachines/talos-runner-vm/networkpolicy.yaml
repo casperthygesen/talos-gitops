@@ -65,13 +65,20 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
-    # Talos default time server: NTS key exchange (TCP) and NTP (UDP)
+    # Talos default time server time.cloudflare.com: NTS key exchange (TCP) by name
     - toFQDNs:
         - matchName: time.cloudflare.com
       toPorts:
         - ports:
             - port: "4460"
               protocol: TCP
+    # NTP (UDP) to its fixed anycast addresses (developers.cloudflare.com/time-services/ntp/usage), by CIDR because Talos keeps
+    # polling an address long after Cilium forgets its DNS answer, which toFQDNs then drops.
+    - toCIDR:
+        - 162.159.200.1/32
+        - 162.159.200.123/32
+      toPorts:
+        - ports:
             - port: "123"
               protocol: UDP
     # Upstream registries (the same list as zot's own egress) and GitHub, for images that zot does not hold and for the runner
