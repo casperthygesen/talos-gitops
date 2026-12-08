@@ -387,6 +387,26 @@
       "automergeType": "pr"
     },
     {
+      "description": "The tools and bases of the runner and signer images move in one pull request, so one image build and its smoke tests cover them; minor and patch updates automerge (the build, the smoke stage and the scan comment are the check), majors stay manual.",
+      "matchFileNames": ["images/github-actions-runner/Dockerfile", "images/mirror-signer/Dockerfile"],
+      "groupName": "runner and signer image inputs",
+      "groupSlug": "runner-signer-image-inputs",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
+      "description": "skopeo is built from source in both images and cosign sits in mise.toml and the signer image: one pull request each, so the copies never differ.",
+      "matchPackageNames": ["go.podman.io/skopeo"],
+      "groupName": "skopeo",
+      "groupSlug": "skopeo"
+    },
+    {
+      "matchPackageNames": ["aqua:sigstore/cosign", "sigstore/cosign"],
+      "groupName": "cosign",
+      "groupSlug": "cosign"
+    },
+    {
       "description": "cli/cli is the GitHub CLI; say so in the title.",
       "matchFileNames": ["images/claude-runner/Dockerfile", "images/claude-runner/mise.toml"],
       "matchPackageNames": ["cli/cli"],

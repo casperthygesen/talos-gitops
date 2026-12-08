@@ -41,6 +41,7 @@ jobs:
       name: github-actions-runner
       image: github-actions-runner-light
       target: light
+      copa: true
       tag-prefix: light-runner
       version-arg: RUNNER_VERSION
       extra-paths: |
