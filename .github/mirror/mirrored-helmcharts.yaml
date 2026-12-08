@@ -72,7 +72,7 @@ ghcr.io:
       - "33.0.2"
     spegel-org/helm-charts/spegel:
       # renovate: datasource=docker depName=ghcr.io/spegel-org/helm-charts/spegel
-      - "0.8.2"
+      - "0.8.3"
     stakater/charts/reloader:
       # renovate: datasource=docker depName=ghcr.io/stakater/charts/reloader
       - "2.2.21"
