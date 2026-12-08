@@ -92,7 +92,7 @@ jobs:
               - "!k8s/**/policies/tests/**"
       - name: Install flux
         if: steps.files.outputs.k8s_any_changed == 'true'
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install_args: "flux2"
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
@@ -137,7 +137,7 @@ jobs:
       - name: Mirror tools
         uses: ./.github/actions/mirror-tools
       - name: Install talosctl
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install_args: "talosctl"
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
