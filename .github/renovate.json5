@@ -163,6 +163,12 @@
       ]
     },
     {
+      "description": "No digest-only bumps of images (same tag, new digest). Every image is pinned tag@digest and moves with a tag bump, which the mirror copies and signs as a new tag; a digest change under a tag that is already in zot is never copied or signed, and a re-pushed upstream tag would reach the manifests unreviewed. Our own images use a new tag per build.",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["digest"],
+      "enabled": false
+    },
+    {
       "description": "The OpenVEX schema is tracked as a spec-repo commit: monthly, automerged if the VEX lint passes.",
       "matchPackageNames": [
         "https://github.com/openvex/spec"
