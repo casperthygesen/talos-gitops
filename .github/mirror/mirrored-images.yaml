@@ -59,7 +59,7 @@ ghcr.io:
       - "2.0.0-20261207.374"
     casperthygesen/talos-gitops/vex-cache:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vex-cache versioning=semver
-      - "TAG_PLACEHOLDER"
+      - "0.0.0-20261208.742"
     cloudnative-pg/cloudnative-pg:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/cloudnative-pg
       - "1.30.2"

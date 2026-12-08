@@ -72,7 +72,7 @@ spec:
             - name: vex-cache
               image:
                 # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vex-cache versioning=semver
-                reference: ghcr.io/casperthygesen/talos-gitops/vex-cache:TAG_PLACEHOLDER@sha256:DIGEST_PLACEHOLDER
+                reference: ghcr.io/casperthygesen/talos-gitops/vex-cache:0.0.0-20261208.742@sha256:f17e63ba42bbfd03577b4ff118fe2ea724a96b536baac9b87e111ca6614ad6b8
                 pullPolicy: IfNotPresent
             - name: work
               emptyDir:

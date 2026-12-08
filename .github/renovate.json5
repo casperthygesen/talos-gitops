@@ -352,6 +352,13 @@
       "ignoreUnstable": false
     },
     {
+      "description": "A new vex-cache build only carries changed VEX documents or ignore rules that were already reviewed on main: its pin automerges, so the scans pick it up without a manual merge.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/casperthygesen/talos-gitops/vex-cache"],
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
       "description": "The fileserver image has two tag schemes: the old v0.x.y releases, which sort above everything and would read as an upgrade, and the current 0.0.0-<date>.<run>. Only the current one is offered.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/casperthygesen/talos-gitops/fileserver"],
