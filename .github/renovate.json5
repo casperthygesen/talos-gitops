@@ -81,6 +81,12 @@
       "allowedVersions": "<12"
     },
     {
+      "description": "The runtime-deps base of images/github-actions-runner: only the full noble tags (x.y.z-noble); the chiseled and other variants have no shell or apt, the runner image needs both. The regex is the whole filter: allowedVersions would have to match it too, and a semver range such as >=8.0.0 matches no tag and blocks every update.",
+      "matchPackageNames": ["mcr.microsoft.com/dotnet/runtime-deps"],
+      "matchFileNames": ["images/github-actions-runner/Dockerfile"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-noble$"
+    },
+    {
       "description": "BuildKit releases patches often and the image only builds our images: one update a month, all three workflows in one pull request.",
       "matchPackageNames": ["moby/buildkit"],
       "schedule": ["* * 1 * *"],
@@ -334,6 +340,9 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": [
         "ghcr.io/casperthygesen/talos-gitops/github-actions-runner",
+        "ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light",
+        "ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc",
+        "ghcr.io/casperthygesen/talos-gitops/mirror-signer",
         "ghcr.io/casperthygesen/talos-gitops/claude-runner",
         "ghcr.io/casperthygesen/talos-gitops/tools",
         "ghcr.io/casperthygesen/talos-gitops/fileserver",
@@ -348,11 +357,12 @@
       "allowedVersions": "/^0\\.0\\.0-/"
     },
     {
-      "description": "The tools in the Claude runner image move in one pull request, so one image build covers them. Claude Code itself stays out: its patch releases automerge, and the new image tag then reaches the pod through the claude-runner rule above.",
+      "description": "The tools in the Claude runner image move in one pull request, so one image build covers them. A group's name only titles a pull request that carries several updates; with one, Renovate falls back to the bare package name, so the topic names the image and a lone tool bump still reads as a runner change. Claude Code itself stays out: its patch releases automerge, and the new image tag then reaches the pod through the claude-runner rule above.",
       "matchFileNames": ["images/claude-runner/Dockerfile", "images/claude-runner/mise.toml"],
       "matchPackageNames": ["!@anthropic-ai/claude-code"],
       "groupName": "claude-runner tools",
-      "groupSlug": "claude-runner-tools"
+      "groupSlug": "claude-runner-tools",
+      "commitMessageTopic": "claude-runner tool {{{depName}}}"
     },
     {
       "description": "Minor and patch updates of the runner tools automerge (the image build is the check); majors stay manual. Also wins over the fluxcd rule above for the flux tools in the Dockerfile.",
@@ -363,18 +373,32 @@
       "automergeType": "pr"
     },
     {
-      "description": "A group's name only titles a pull request that carries several updates; with one, Renovate falls back to the bare package name (\"update dependency cli/cli\"). Name the image in the topic so a lone tool bump still reads as a runner change.",
-      "matchFileNames": ["images/claude-runner/Dockerfile", "images/claude-runner/mise.toml"],
-      "matchPackageNames": ["!@anthropic-ai/claude-code"],
-      "commitMessageTopic": "claude-runner tool {{{depName}}}"
-    },
-    {
       "description": "yq in the tools image: minor and patch updates automerge (the image build is the check); majors stay manual.",
       "matchFileNames": ["images/tools/Dockerfile"],
       "matchUpdateTypes": ["minor", "patch"],
       "commitMessageTopic": "tools image tool {{{depName}}}",
       "automerge": true,
       "automergeType": "pr"
+    },
+    {
+      "description": "The tools and bases of the runner and signer images move in one pull request, so one image build and its smoke tests cover them; minor and patch updates automerge (the build, the smoke stage and the scan comment are the check), majors stay manual.",
+      "matchFileNames": ["images/github-actions-runner/Dockerfile", "images/mirror-signer/Dockerfile"],
+      "groupName": "runner and signer image inputs",
+      "groupSlug": "runner-signer-image-inputs",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
+      "description": "skopeo is built from source in both images and cosign sits in mise.toml and the signer image: one pull request each, so the copies never differ.",
+      "matchPackageNames": ["go.podman.io/skopeo"],
+      "groupName": "skopeo",
+      "groupSlug": "skopeo"
+    },
+    {
+      "matchPackageNames": ["aqua:sigstore/cosign", "sigstore/cosign"],
+      "groupName": "cosign",
+      "groupSlug": "cosign"
     },
     {
       "description": "cli/cli is the GitHub CLI; say so in the title.",
@@ -539,7 +563,7 @@
     },
     {
       "customType": "regex",
-      "description": "Tool versions in the images/ Dockerfiles: an ARG under a renovate comment (the dockerfile manager only reads FROM lines). The ARGs are bare versions and the download URLs add the v, so a v prefix on the release tag is dropped.",
+      "description": "Tool versions in the images/ Dockerfiles: an ARG under a renovate comment (the dockerfile manager only reads FROM lines). The ARGs are bare versions and the download URLs and module versions add the v, so a v prefix on the release tag is dropped.",
       "managerFilePatterns": [
         "images/*/Dockerfile"
       ],

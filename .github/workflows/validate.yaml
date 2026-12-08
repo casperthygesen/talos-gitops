@@ -96,7 +96,7 @@ jobs:
       - name: Install tools
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          install_args: "yq pipx:yamllint actionlint aqua:hadolint/hadolint"
+          install_args: "yq uv pipx:yamllint actionlint aqua:hadolint/hadolint"
       - name: yamllint
         run: yamllint --strict -c .yamllint.yaml k8s scripts bootstrap.yaml images .github/dependabot.yml
       - name: Manifest filenames

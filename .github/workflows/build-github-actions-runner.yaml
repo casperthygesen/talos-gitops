@@ -1,4 +1,4 @@
-name: Build and release the GitHub Actions runner image
+name: Build and release the GitHub Actions runner image (ci)
 
 # Caller of build-release-image.yaml.
 on:
@@ -39,8 +39,10 @@ jobs:
     with:
       hosted_runners: ${{ inputs.hosted_runners == true }}
       name: github-actions-runner
+      target: ci
       tag-prefix: runner
       version-arg: RUNNER_VERSION
-      extra-paths: mise.toml
+      extra-paths: |
+        mise.toml
       build-contexts: |
         repo=.

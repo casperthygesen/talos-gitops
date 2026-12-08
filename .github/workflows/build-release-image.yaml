@@ -28,6 +28,16 @@ on:
         required: false
         default: ""
         type: string
+      image:
+        description: "Image name when it differs from the directory name: several images of one Dockerfile (targets) each keep their own tags, cache, releases and scan comment"
+        required: false
+        default: ""
+        type: string
+      target:
+        description: "Dockerfile target to build (the default stage when empty). Its tests are the stage smoke-<target> (smoke when empty)"
+        required: false
+        default: ""
+        type: string
       hosted_runners:
         description: "Run on GitHub-hosted runners instead of the private arc-* runners"
         required: false
@@ -41,13 +51,13 @@ env:
   PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
   # a pull request from this repository pushes its pr-<n> tag, so the scan job can pull it
   PUSH: ${{ (github.event_name != 'pull_request' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) }}
-  IMAGE: ghcr.io/${{ github.repository }}/${{ inputs.name }}
+  IMAGE: ghcr.io/${{ github.repository }}/${{ inputs.image || inputs.name }}
 
 jobs:
   # Every input of an image is pinned, so a release is due only when they change. A push compares with the image's last
   # release, not the previous push, so a run superseded in the concurrency group loses nothing.
   changes:
-    name: Changes (${{ inputs.name }})
+    name: Changes (${{ inputs.image || inputs.name }})
     if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
     timeout-minutes: 3
@@ -87,15 +97,15 @@ jobs:
         uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         with:
           files: |
-            .github/workflows/build-${{ inputs.name }}.yaml
+            .github/workflows/build-${{ inputs.image || inputs.name }}.yaml
             .github/workflows/build-release-image.yaml
             .github/actions/trivy-scan/**
             .github/actions/setup-buildx/**
 
-  # The weekly rebuild exists for the unpinned packages (OS packages, the runner's Homebrew tools): it runs only when the released
+  # The weekly rebuild exists for the unpinned packages (OS packages): it runs only when the released
   # image has a fixable finding in one of them.
   stale:
-    name: Fixable unpinned findings (${{ inputs.name }})
+    name: Fixable unpinned findings (${{ inputs.image || inputs.name }})
     needs: trivy-db
     if: github.event_name == 'schedule'
     runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
@@ -117,6 +127,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # crane resolves the released digest and reads the image sizes; a hosted runner does not have it (the private runner image does)
+      - name: Install crane
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: "aqua:google/go-containerregistry"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
       - name: Resolve the released image
         id: released
         # as in the scan job: zot can serve a stale :latest, the digest from ghcr.io is fresh
@@ -147,7 +164,7 @@ jobs:
             printf '### %s\n\nScan of `%s` failed: rebuilding.\n' "${IMAGE##*/}" "${REF}" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          jq -c '[.Results[]? | select(.Class == "os-pkgs" or (.Target | contains("/.linuxbrew/"))) | .Vulnerabilities[]? | select((.FixedVersion // "") != "")]' latest.json > fixable.json
+          jq -c '[.Results[]? | select(.Class == "os-pkgs") | .Vulnerabilities[]? | select((.FixedVersion // "") != "")]' latest.json > fixable.json
           fixable=$(jq length fixable.json)
           echo "fixable=${fixable}" >> "$GITHUB_OUTPUT"
           # shellcheck disable=SC2016 # markdown backticks and jq interpolation
@@ -164,7 +181,7 @@ jobs:
   build:
     needs: [changes, stale]
     if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.build == 'true' || needs.stale.outputs.build == 'true') }}
-    name: Build and publish (${{ inputs.name }})
+    name: Build and publish (${{ inputs.image || inputs.name }})
     runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
     timeout-minutes: 30
     outputs:
@@ -222,7 +239,7 @@ jobs:
         id: cache
         # zot on the private runner, as the homeserver-gui build does (buildcache/** is kept 72 hours); the GitHub cache for fork pull requests
         env:
-          NAME: ${{ inputs.name }}
+          NAME: ${{ inputs.image || inputs.name }}
           PR: ${{ github.event.pull_request.number }}
         run: |
           if [[ "${RUNNER_ENVIRONMENT}" != self-hosted ]]; then
@@ -281,6 +298,37 @@ jobs:
           cache-map: '{"mise-cache": "/mise-cache"}'
           skip-extraction: ${{ env.PUBLISH != 'true' }}
 
+      # A Dockerfile with a `smoke` stage (`smoke-<target>` for a target) runs its tests while BuildKit builds that stage; a failure stops the job before the push.
+      # The stage shares the layers of the build below, so the cache serves the image build.
+      - name: Check for a smoke stage
+        id: smoke-stage
+        env:
+          NAME: ${{ inputs.name }}
+          STAGE: smoke${{ inputs.target && format('-{0}', inputs.target) || '' }}
+        run: |
+          if grep -q "^FROM .* AS ${STAGE}\$" "images/${NAME}/Dockerfile"; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "stage=${STAGE}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Smoke test
+        if: steps.smoke-stage.outputs.present == 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ./images/${{ inputs.name }}
+          file: ./images/${{ inputs.name }}/Dockerfile
+          build-contexts: ${{ inputs.build-contexts }}
+          platforms: linux/amd64
+          target: ${{ steps.smoke-stage.outputs.stage }}
+          # the test output (every ok and FAIL line) is the log of the stage
+          outputs: type=cacheonly
+          no-cache: ${{ github.event_name == 'schedule' }}
+          cache-from: ${{ steps.cache.outputs.from }}
+          secrets: |
+            github_token=${{ secrets.GITHUB_TOKEN }}
+          build-args: |
+            VERSION=${{ steps.meta.outputs.version }}
+
       - name: Build image${{ env.PUBLISH == 'true' && ' and push to GHCR' || (env.PUSH == 'true' && ' (pr tag only)' || ' (not pushed)') }}
         id: build-push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -289,12 +337,14 @@ jobs:
           file: ./images/${{ inputs.name }}/Dockerfile
           build-contexts: ${{ inputs.build-contexts }}
           platforms: linux/amd64
+          target: ${{ inputs.target }}
           push: ${{ env.PUSH == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          # the weekly run picks up new packages; a warm cache would reuse the old install layers
-          no-cache: ${{ github.event_name == 'schedule' }}
-          cache-from: ${{ steps.cache.outputs.from }}
+          # the weekly run picks up new packages; a warm cache would reuse the old install layers. With a smoke stage, that stage's
+          # fresh build is already in this builder's cache, so the push reuses the tested layers instead of building them a second time
+          no-cache: ${{ github.event_name == 'schedule' && steps.smoke-stage.outputs.present != 'true' }}
+          cache-from: ${{ (github.event_name != 'schedule' || steps.smoke-stage.outputs.present != 'true') && steps.cache.outputs.from || '' }}
           cache-to: ${{ steps.cache.outputs.to }}
           sbom: ${{ env.PUBLISH == 'true' }}
           provenance: ${{ env.PUBLISH == 'true' && 'mode=max' || 'false' }}
@@ -348,7 +398,7 @@ jobs:
           DIGEST: ${{ steps.build-push.outputs.digest }}
         run: |
           {
-            echo "### ${{ inputs.name }}"
+            echo "### ${{ inputs.image || inputs.name }}"
             echo "- Reference: \`${IMAGE}:${TAG}\`"
             echo "- Digest: \`${DIGEST:-n/a}\`"
             echo "- Published: ${PUBLISH}"
@@ -391,7 +441,7 @@ jobs:
 
   # the Renovate bump PR gets this comparison too (scan-and-vex-cache.yaml), but only after the merge
   scan:
-    name: Scan ${{ inputs.name }}
+    name: Scan ${{ inputs.image || inputs.name }}
     needs: [build, trivy-db]
     # stale is always skipped on a pull request, and a skipped ancestor skips this job unless the result is checked here
     if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.build.result == 'success' && needs.trivy-db.result == 'success' }}
@@ -427,6 +477,13 @@ jobs:
           severity: CRITICAL,HIGH
           trivyignores: k8s/infra/trivy-system/trivy-operator/ignore/trivyignore.yaml
           ignore-policy: k8s/infra/trivy-system/trivy-operator/ignore/ignore-policy.rego
+      # crane resolves the released digest and reads the image sizes; a hosted runner does not have it (the private runner image does)
+      - name: Install crane
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: "aqua:google/go-containerregistry"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
       - name: Resolve the released image
         id: released
         # zot serves a stale cached :latest whose manifests it can no longer read (the pull resets); the digest from ghcr.io is synced fresh
@@ -492,7 +549,7 @@ jobs:
                 [ "${count}" -le 25 ] || { echo "…and $((count - 25)) more in the full report."; echo; }
                 echo "</details>"; echo; } >> out/comment.md
             fi
-            mv out/new.json "out/${{ inputs.name }}.trivy.json"
+            mv out/new.json "out/${{ inputs.image || inputs.name }}.trivy.json"
           fi
           if [ -s govulncheck/govulncheck.json ]; then
             jq -rs -f scripts/ci/govulncheck-comment.jq govulncheck/govulncheck.json >> out/comment.md
@@ -502,4 +559,4 @@ jobs:
         with:
           comment: out/comment.md
           report: out/*.trivy.json
-          header: scan-images ${{ inputs.name }}
+          header: scan-images ${{ inputs.image || inputs.name }}
