@@ -36,13 +36,34 @@ spec:
             summary: "{{ $labels.namespace }}/{{ $labels.daemonset }} has pods unavailable for 15m"
             description: "kubectl -n {{ $labels.namespace }} describe daemonset {{ $labels.daemonset }}"
         - alert: PodContainerFailing
-          expr: kube_pod_container_status_waiting_reason{reason=~"CrashLoopBackOff|ImagePullBackOff|ErrImagePull|CreateContainerConfigError"} == 1
+          expr: kube_pod_container_status_waiting_reason{reason=~"CrashLoopBackOff|CreateContainerConfigError"} == 1
           for: 10m
           labels:
             severity: warning
           annotations:
             summary: "{{ $labels.namespace }}/{{ $labels.pod }} container {{ $labels.container }} is waiting with {{ $labels.reason }}"
             description: "kubectl -n {{ $labels.namespace }} describe pod {{ $labels.pod }}"
+        - alert: ImagePullFailing
+          # By image, not by pod: a controller that replaces a stuck pod (ARC runners) would restart a per-pod for: every few minutes.
+          # Init containers too. Nodes pull pinned digests from zot and Talos refuses one without the images key's signature.
+          expr: |
+            max by (namespace, container, image_spec) (
+              max_over_time(
+                (
+                  (kube_pod_container_status_waiting_reason{reason=~"ErrImagePull|ImagePullBackOff"}
+                    * on (namespace, pod, container) group_left (image_spec) kube_pod_container_info)
+                  or
+                  (kube_pod_init_container_status_waiting_reason{reason=~"ErrImagePull|ImagePullBackOff"}
+                    * on (namespace, pod, container) group_left (image_spec) kube_pod_init_container_info)
+                )[5m:1m]
+              )
+            ) == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }} cannot pull {{ $labels.image_spec }} ({{ $labels.container }}) for 15m"
+            description: "kubectl -n {{ $labels.namespace }} get events --field-selector reason=Failed. \"no valid signature found\": the pinned digest is not in zot or not signed (docs/registry-mirrors.md)."
         - alert: PodContainerRestarting
           # a container that restarts and recovers each time never stays in CrashLoopBackOff for the 10m PodContainerFailing needs
           expr: increase(kube_pod_container_status_restarts_total[30m]) >= 3
