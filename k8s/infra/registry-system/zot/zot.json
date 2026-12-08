@@ -56,7 +56,7 @@
     },
     "gc": true,
     "gcDelay": "1h",
-    "gcInterval": "1h",
+    "gcInterval": "24h",
     "retention": {
       "dryRun": false,
       "delay": "24h",

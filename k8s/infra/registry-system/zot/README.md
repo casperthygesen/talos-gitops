@@ -29,6 +29,9 @@ flowchart LR
 - **Known race.** zot's store lock is per process, so two replicas updating the same repository at the same time can overwrite
   each other's `index.json` and lose a tag. In the cache repositories that is a later cache miss. A direct push to `pr/**` or
   `buildcache/**` has to be rerun. The ARC runners fall back to the origin registry if zot is unavailable.
+- **GC once a day.** zot's store has one write lock for every repository, and garbage collection takes it for each repository in
+  turn (seconds each on Garage), stalling every push and the pulls queued behind it on that replica. Retention windows are 72h or
+  longer, so `gcInterval` is `24h`.
 - **zot does not sync from the internet.** It has no `sync` extension and no egress to the registries. Everything in it was copied there
   by the mirror workflows (`mirror-images.yaml`, `mirror-helmcharts.yaml`, `helm-chart-sync.yaml`), and the Trivy databases and the
   `vex-cache` image by `update-trivy-db-zot.yaml` and `scan-and-vex-cache.yaml`. A pull of something that is not there fails, which is
