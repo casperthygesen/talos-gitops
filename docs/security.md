@@ -179,7 +179,7 @@ admitted unchanged.
 ## Supply chain
 
 - Renovate pins digests and automerges patch and digest updates, except components listed in `.github/renovate.json5`.
-- Pull path: containerd, Spegel, zot, upstream (`docs/registry-mirrors.md`). Container images pin digests, so the mirror cannot change what runs. Pulled by tag instead: the VM disks (`*-containerdisk:latest`, imported by CDI) and the Trivy `vex-cache:latest` volume.
+- Pull path: containerd, Spegel, zot, upstream (`docs/registry-mirrors.md`). Container images pin digests, so the mirror cannot change what runs. Pulled by tag instead: the VM disks (`*-containerdisk:latest`, imported by CDI).
 - Every mirror copy is signed by the mirror-signer in the cluster, which holds the images key: the mirror workflows hold no signing key. The signer signs a digest only if zot holds the digest that upstream serves for the listed tag and, where `.github/mirror/mirror-verify.yaml` has a rule, the upstream signature verified; the signature records the source, and the copy carries provenance (`docs/registry-mirrors.md`).
 - zot verifies the signature of every mirror copy against `cosign/images.pub` and Prometheus alerts on copies that fail (`k8s/infra/registry-system/zot/README.md`, "Signatures"). That is a report: nothing blocks a pull of an unsigned copy.
 - Images built here carry no signature. They are in the mirror lists, so the mirror-signer signs their zot copies, and they are scanned with Trivy (`.github/workflows/`).

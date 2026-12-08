@@ -26,6 +26,9 @@ spec:
         metadata:
           labels:
             app.kubernetes.io/name: mirror-signer
+          annotations:
+            # upstream registries and Sigstore: the injected bundle replaces the image's, which is its only CA file
+            trust.portableinfo.cloud/public: "true"
         spec:
           restartPolicy: Never
           automountServiceAccountToken: false

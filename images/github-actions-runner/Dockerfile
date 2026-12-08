@@ -1,7 +1,7 @@
 # The runner images (targets light, bootc and ci), built on Microsoft's runtime-deps base (Ubuntu 24.04) instead of
 # ghcr.io/actions/actions-runner, which is rebuilt only on a runner release. The runner install follows
 # https://github.com/actions/runner/blob/main/images/Dockerfile.
-FROM mcr.microsoft.com/dotnet/runtime-deps:8.0.34-noble@sha256:7745316518f2abec3e133889558c2e8d4b616d3ca138db4c5b8c0914a0af3919 AS base
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0.15-noble@sha256:29940fa004965aebb98cf9629ecc139be9115c9469601111ed0a7830cb61b3d0 AS base
 
 # ---- skopeo: no release binaries, and the apt one (1.13.3) cannot copy an OCI index whose entries carry an artifactType with
 # --preserve-digests (kyverno, jetstack). A static build: CGO off, so no libgpgme, btrfs or devicemapper.
@@ -88,7 +88,7 @@ RUN apt-get update \
   && apt-get upgrade -y \
   && apt-get install -y --no-install-recommends software-properties-common gpg gpg-agent ca-certificates \
   && add-apt-repository -y ppa:git-core/ppa \
-  && apt-get install -y --no-install-recommends adduser sudo lsb-release curl jq unzip libatomic1 procps git \
+  && apt-get install -y --no-install-recommends adduser sudo lsb-release curl jq unzip xz-utils openssh-client libatomic1 procps git \
   && apt-get purge -y --auto-remove software-properties-common \
   && rm -rf /var/lib/apt/lists/*
 

@@ -346,9 +346,17 @@
         "ghcr.io/casperthygesen/talos-gitops/claude-runner",
         "ghcr.io/casperthygesen/talos-gitops/tools",
         "ghcr.io/casperthygesen/talos-gitops/fileserver",
-        "ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter"
+        "ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter",
+        "ghcr.io/casperthygesen/talos-gitops/vex-cache"
       ],
       "ignoreUnstable": false
+    },
+    {
+      "description": "A new vex-cache build only carries changed VEX documents or ignore rules that were already reviewed on main: its pin automerges, so the scans pick it up without a manual merge.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/casperthygesen/talos-gitops/vex-cache"],
+      "automerge": true,
+      "automergeType": "pr"
     },
     {
       "description": "The fileserver image has two tag schemes: the old v0.x.y releases, which sort above everything and would read as an upgrade, and the current 0.0.0-<date>.<run>. Only the current one is offered.",
@@ -526,6 +534,17 @@
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?<indentation>\\s+)imageName:\\s+\"?(?<depName2>[^\\s:@\\\"]+)(?::(?<currentValue>[-a-zA-Z0-9.]+))?(?:@(?<currentDigest>sha256:[a-zA-Z0-9]+))?\"?"
       ],
       "autoReplaceStringTemplate": "# renovate: datasource={{{datasource}}} depName={{{depName}}}{{#if versioning}} versioning={{{versioning}}}{{/if}}{{{indentation}}}imageName: {{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Catch image volume references with renovate comment",
+      "managerFilePatterns": [
+        "**/*.{yaml,yml}"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?<indentation>\\s+)reference:\\s+\"?(?<depName2>[^\\s:@\\\"]+)(?::(?<currentValue>[-a-zA-Z0-9.]+))?(?:@(?<currentDigest>sha256:[a-zA-Z0-9]+))?\"?"
+      ],
+      "autoReplaceStringTemplate": "# renovate: datasource={{{datasource}}} depName={{{depName}}}{{#if versioning}} versioning={{{versioning}}}{{/if}}{{{indentation}}}reference: {{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}"
     },
     {
       "customType": "regex",

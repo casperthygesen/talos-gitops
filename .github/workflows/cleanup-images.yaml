@@ -32,7 +32,7 @@ jobs:
         uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         with:
           owner: ${{ github.repository_owner }}
-          packages: talos-gitops/claude-runner,talos-gitops/github-actions-runner,talos-gitops/github-actions-runner-light,talos-gitops/github-actions-runner-bootc,talos-gitops/mirror-signer,talos-gitops/tools,talos-gitops/fileserver,talos-gitops/mosquitto-exporter
+          packages: talos-gitops/claude-runner,talos-gitops/github-actions-runner,talos-gitops/github-actions-runner-light,talos-gitops/github-actions-runner-bootc,talos-gitops/mirror-signer,talos-gitops/tools,talos-gitops/fileserver,talos-gitops/mosquitto-exporter,talos-gitops/vex-cache
           keep-n-tagged: 5
           exclude-tags: latest
           delete-untagged: true

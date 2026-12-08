@@ -33,8 +33,8 @@ flowchart LR
   turn (seconds each on Garage), stalling every push and the pulls queued behind it on that replica. Retention windows are 72h or
   longer, so `gcInterval` is `24h`.
 - **zot does not sync from the internet.** It has no `sync` extension and no egress to the registries. Everything in it was copied there
-  by the mirror workflows (`mirror-images.yaml`, `mirror-helmcharts.yaml`, `helm-chart-sync.yaml`), and the Trivy databases and the
-  `vex-cache` image by `update-trivy-db-zot.yaml` and `scan-and-vex-cache.yaml`. A pull of something that is not there fails, which is
+  by the mirror workflows (`mirror-images.yaml`, `mirror-helmcharts.yaml`, `helm-chart-sync.yaml`), and the Trivy databases by
+  `update-trivy-db-zot.yaml`. A pull of something that is not there fails, which is
   what the lists and their check are for (`docs/registry-mirrors.md`).
 - **`http.writeTimeout` is `15m`, not zot's default `60s`.** It is an absolute deadline for writing a whole response, and Go's HTTP/2
   server answers it by resetting the stream, which a client sees as `stream error: stream ID n; INTERNAL_ERROR; received from peer`
