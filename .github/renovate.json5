@@ -163,6 +163,43 @@
       ]
     },
     {
+      "description": "A digest bump of an image is merged unseen only when the mirror verifies its upstream signature before the copy (.github/mirror/mirror-verify.yaml; the packages below are its rules that check one, keep them in step) or when we build it. Any other digest is a moving tag that nobody vouched for: a person reviews it.",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["digest"],
+      "matchPackageNames": [
+        "!ghcr.io/casperthygesen/**",
+        "!registry.k8s.io/kube-apiserver",
+        "!registry.k8s.io/kube-controller-manager",
+        "!registry.k8s.io/kube-scheduler",
+        "!registry.k8s.io/kube-proxy",
+        "!quay.io/jetstack/cert-manager-*",
+        "!quay.io/jetstack/trust-manager",
+        "!quay.io/jetstack/trust-pkg-debian-trixie",
+        "!quay.io/cilium/*",
+        "!quay.io/metallb/*",
+        "!quay.io/prometheus-operator/*",
+        "!ghcr.io/siderolabs/*",
+        "!ghcr.io/spegel-org/spegel",
+        "!ghcr.io/aquasecurity/node-collector",
+        "!ghcr.io/aquasecurity/trivy",
+        "!ghcr.io/cloudnative-pg/cloudnative-pg",
+        "!ghcr.io/cloudnative-pg/postgresql",
+        "!ghcr.io/controlplaneio-fluxcd/flux-operator",
+        "!ghcr.io/external-secrets/external-secrets",
+        "!ghcr.io/jkroepke/kube-webhook-certgen",
+        "!ghcr.io/mogenius/renovate-operator",
+        "!ghcr.io/renovatebot/renovate"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "hubble-ui is unsigned (unsigned: true in .github/mirror/mirror-verify.yaml), so its digest bumps are reviewed although the quay.io/cilium/* rule verifies the other images.",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["digest"],
+      "matchPackageNames": ["quay.io/cilium/hubble-ui*"],
+      "automerge": false
+    },
+    {
       "description": "The OpenVEX schema is tracked as a spec-repo commit: monthly, automerged if the VEX lint passes.",
       "matchPackageNames": [
         "https://github.com/openvex/spec"

@@ -31,6 +31,9 @@ rules:
     signature-digest-algorithm: sha512
     insecure-ignore-tlog: true
 
+  # Docker Official Images carry no cosign signature, only SLSA provenance attestations without one, so nothing can be verified; recorded as unsigned
+  - repos: mirror.gcr.io/library/docker
+    unsigned: true
   - repos: "quay.io/cilium/hubble-ui*"
     unsigned: true
   - repos: quay.io/cilium/cilium-envoy
