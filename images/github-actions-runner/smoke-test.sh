@@ -90,6 +90,8 @@ for tool in git curl jq unzip ps sudo; do
   version "${tool}"
 done
 check "git is not older than 2.40" bash -c '[[ "$(printf "%s\n2.40.0\n" "$(git version | cut -d" " -f3)" | sort -V | head -n 1)" == 2.40.0 ]]'
+check "git comes from the Git Maintainers PPA" bash -c "dpkg-query -W -f='\${Version}' git | grep -q ppa"
+check "no software-properties-common (only the PPA files are copied)" test ! -e /usr/bin/add-apt-repository
 check "sudo apt-get works (workflows install packages)" sudo apt-get --version
 
 # --- podman and the tools around it

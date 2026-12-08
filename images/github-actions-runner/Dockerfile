@@ -12,6 +12,21 @@ RUN CGO_ENABLED=0 GOBIN=/out go install -trimpath \
   -tags "containers_image_openpgp exclude_graphdriver_btrfs exclude_graphdriver_devicemapper" \
   "go.podman.io/skopeo/cmd/skopeo@${SKOPEO_VERSION}"
 
+# git from the Git Maintainers PPA: current upstream git instead of the 2.43 of noble, whose findings have no fix. add-apt-repository pulls
+# software-properties-common and a Python stack, so it runs in this stage and only the files it wrote under /etc/apt reach the image.
+FROM base AS git-ppa
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+# hadolint ignore=DL3008
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends software-properties-common gpg gpg-agent ca-certificates \
+  && find /etc/apt -type f | sort > /tmp/before \
+  && add-apt-repository -y ppa:git-core/ppa \
+  && find /etc/apt -type f | sort > /tmp/after \
+  && mkdir /out \
+  && comm -13 /tmp/before /tmp/after > /tmp/new \
+  && cat /tmp/new \
+  && tar -cf /out/ppa.tar -T /tmp/new
+
 FROM base AS fetch
 ARG TARGETOS=linux
 # renovate: datasource=github-releases depName=actions/runner
@@ -80,11 +95,13 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 # One layer, upgraded first: the base is rebuilt by Microsoft every few weeks, the OS packages in it can be older than noble-updates.
 # libatomic1: Node 25+ binaries (actions/setup-node) link against it, the base does not have it (actions/runner#4591).
-# Not installed: software-properties-common and the git PPA (git of noble-updates is enough) and build-essential (nothing here compiles).
+# git comes from the Git Maintainers PPA (stage git-ppa). Not installed: software-properties-common and build-essential (nothing here compiles).
 # No man pages, docs (the copyright files stay), info or locales from any package installed below, in this and the stages built on it:
 # git-man alone is the man pages of git, and nothing in a CI image reads them.
+COPY --from=git-ppa /out/ppa.tar /tmp/ppa.tar
 # hadolint ignore=DL3008
-RUN printf '%s\n' 'path-exclude=/usr/share/doc/*' 'path-include=/usr/share/doc/*/copyright' 'path-exclude=/usr/share/man/*' \
+RUN tar -xf /tmp/ppa.tar -C / && rm /tmp/ppa.tar \
+  && printf '%s\n' 'path-exclude=/usr/share/doc/*' 'path-include=/usr/share/doc/*/copyright' 'path-exclude=/usr/share/man/*' \
     'path-exclude=/usr/share/info/*' 'path-exclude=/usr/share/locale/*' > /etc/dpkg/dpkg.cfg.d/01-slim \
   && apt-get update \
   && apt-get upgrade -y \
