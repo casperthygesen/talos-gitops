@@ -4,13 +4,31 @@
   gen-mirror-signer-configmap.py <mirror-signer directory> <mirror-lists directory>
 
 The mirror-signer directory gets `mirror-signer-code` (its .py files and scripts/ci/upstream_verify.py); the mirror-lists directory gets
-`mirror-lists` (the files of .github/mirror/ and the public keys of mirror-verify-keys/, as verify-key-<name>). Each kustomization gets
-configmap.yaml as a resource. publish-manifests.yaml runs it on the artifact only, so no generated file is committed; the files are copied as they are.
+`mirror-lists` (the files of .github/mirror/ and the public keys of mirror-verify-keys/, as verify-key-<name>) and `mirror-source` (source.json:
+the commit, repository, ref and run URL of the publishing workflow run, from GITHUB_SHA, GITHUB_REPOSITORY, GITHUB_REF, GITHUB_SERVER_URL and
+GITHUB_RUN_ID, all required). `mirror-source` is its own ConfigMap: it changes with every commit, and the signer CronJob excludes it from Reloader
+so that only a change of the lists or the code starts a Job. Each kustomization gets configmap.yaml as a resource. publish-manifests.yaml runs it on the artifact only, so no generated file is committed; the files are copied as they are.
 """
+import json
+import os
 import sys
 from pathlib import Path
 
+SOURCE_ENV = ["GITHUB_SHA", "GITHUB_REPOSITORY", "GITHUB_REF", "GITHUB_SERVER_URL", "GITHUB_RUN_ID"]
 LISTS = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml", "mirror-verify.yaml"]
+
+
+def source(env: dict[str, str]) -> str:
+    missing = [name for name in SOURCE_ENV if not env.get(name)]
+    if missing:
+        raise SystemExit(f"source.json needs {', '.join(missing)} in the environment (set by GitHub Actions); the signer refuses to sign without it")
+    fields = {
+        "commit": env["GITHUB_SHA"],
+        "repository": env["GITHUB_REPOSITORY"],
+        "ref": env["GITHUB_REF"],
+        "run": f"{env['GITHUB_SERVER_URL']}/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}",
+    }
+    return json.dumps(fields, indent=2) + "\n"
 
 
 def block(name: str, text: str) -> list[str]:
@@ -38,13 +56,14 @@ def write(out: Path, lines: list[str]) -> None:
 
 def main() -> None:
     signer, lists_dir = Path(sys.argv[1]), Path(sys.argv[2])
+    provenance = {"source.json": source(dict(os.environ))}  # first: nothing is written without it
     mirror = Path(".github/mirror")
     lists = {name: (mirror / name).read_text() for name in LISTS}
     lists |= {f"verify-key-{key.name}": key.read_text() for key in sorted((mirror / "mirror-verify-keys").iterdir())}
     code = {path.name: path.read_text() for path in sorted(signer.glob("*.py"))}
     code["upstream_verify.py"] = Path("scripts/ci/upstream_verify.py").read_text()
     write(signer, configmap("mirror-signer-code", code))
-    write(lists_dir, configmap("mirror-lists", lists))
+    write(lists_dir, configmap("mirror-lists", lists) + configmap("mirror-source", provenance))
 
 
 if __name__ == "__main__":

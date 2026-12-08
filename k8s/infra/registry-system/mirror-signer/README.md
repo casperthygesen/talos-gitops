@@ -37,8 +37,11 @@ in seconds instead of waiting for the checks of all the others. The triage only 
 cosign. Within a group there is one worker per registry, each going through its entries in order.
 
 A copy is signed only when zot holds the digest upstream serves and the upstream check allows it. The signature carries the
-annotations `source`, `source-digest` and `upstream-verified`. The provenance is a SLSA v1 attestation naming the source image and the
-hash of the lists.
+annotations `source`, `source-digest` and `upstream-verified`. The provenance is a SLSA v1 attestation naming the source image, the
+hash of the lists, and the publish run the lists came from: `internalParameters` carries `source-commit`, `source-repository` and
+`source-ref`, and `runDetails.metadata.invocationId` is the URL of the run. The commit is the one `publish-manifests.yaml` ran on,
+read from `source.json`. Without a readable `source.json` the signer logs `source_missing` and refuses to sign: every copy that
+lacks a signature or provenance counts as `error` and the Job fails; copies that are already signed are unaffected.
 
 ## What needs the internet
 
@@ -63,11 +66,14 @@ the same way, with the key alone, and so does zot's `trust` extension behind `Zo
 | `cosign.pub` | Public half of `cosign.key`, ConfigMap `mirror-signer-pub`. |
 | `zot-ca.crt` | CA of zot's certificate. The client certificate is `zot-client-signer` (`../../post/registry-system/`), which zot maps to the identity allowed to write signatures. |
 
-The lists are the ConfigMap `mirror-lists` (`../mirror-lists`, its own Flux Kustomization), also generated at publish.
+The lists are the ConfigMap `mirror-lists` (`../mirror-lists`, its own Flux Kustomization), also generated at publish. The same
+directory holds `mirror-source` (`source.json`: commit, repository, ref and run URL of the publish run, mounted at `/source`).
+It changes with every published commit, so the CronJob lists it in `configmaps.exclude.reloader.stakater.com/reload`: a new commit
+alone starts no Job, and the next run reads the current file.
 
 ## Running it
 
-- Daily at 02:17 UTC, and whenever the lists, the code or the key change (Reloader creates a Job from the CronJob).
+- Daily at 02:17 UTC, and whenever the lists, the code or the key change (not `mirror-source`) (Reloader creates a Job from the CronJob).
 - By hand: the Run jobs page, or `kubectl create job --from=cronjob/mirror-signer <name>`.
 - `DRY_RUN=1` logs `would_sign` instead of signing.
 - A failed run is not retried; the next schedule or change runs it again. The Job fails when a command failed; refusals and
