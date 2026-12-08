@@ -86,7 +86,7 @@ spec:
                   - ALL
           - name: dind
             # renovate: datasource=docker depName=mirror.gcr.io/library/docker versioning=docker
-            image: mirror.gcr.io/library/docker:29.10.1-dind@sha256:637dfe00c0d4978768f4037864ecf8cb35f7a7ca6125f588fda21846f324141f
+            image: mirror.gcr.io/library/docker:29.10.1-dind@sha256:ba3c464db263a529ec4d41fe7249631ec4aeaf420d5f44ae5035f9cb6cb5b25a
             imagePullPolicy: IfNotPresent
             args:
               - dockerd
