@@ -1,21 +1,5 @@
 #!/usr/bin/env python3
-"""Signs the mirror copies in zot that the mirror lists name.
-
-Entries whose copy in zot has no signature or no provenance, as an OCI referrer (cosign 3 bundles) or a sha256-<hex>.sig or .att tag
-(older cosign), go first, so a new copy does not wait for the cosign checks of all the others; every entry is still checked. Within
-each of the two groups, one worker per registry goes through its entries one after the other. A copy in zot that carries the signature
-and the provenance of our key is done. Otherwise zot must hold the digest upstream serves, the upstream signature is checked as mirror-verify.yaml says
-(upstream_verify.py), and what is missing is signed and attested.
-It reads manifests and signatures, never image content. One run is one pass; it exits 1 if a command failed. DRY_RUN=1 signs nothing.
-
-Every line is "<UTC timestamp> [<LEVEL>] [signer] event=... key=value ...", and every level is printed:
-  DEBUG  the copy is already signed
-  INFO   something was signed, or the run started or ended
-  WARN   the copy is not in zot, or it was refused (digest differs, upstream signature not verified)
-  ERROR  a command failed
-
-Environment: ZOT (host:port), ZOT_CA, LISTS_DIR, COSIGN_KEY, COSIGN_PUB, COSIGN_PASSWORD, ZOT_CLIENT_CERT, ZOT_CLIENT_KEY, SIGNER_ID, DRY_RUN.
-"""
+# README.md in this directory
 import hashlib
 import json
 import logging
@@ -37,15 +21,13 @@ log = logging.getLogger("signer")
 LIST_FILES = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml"]
 # dev.sigstore.bundle.predicateType of the bundles cosign 3 writes as OCI referrers
 SIGNATURE_TYPE, PROVENANCE_TYPE = "https://sigstore.dev/cosign/sign/v1", "https://slsa.dev/provenance/v1"
-# Our own key needs no Sigstore service: verify without the transparency log, as Talos does for a publicKey rule, and sign with a
-# signing config that names no service. Without them cosign refreshes TUF on every call and uploads to Rekor; upstream checks still go online.
+# own key without Sigstore services: no TUF refresh per call, no Rekor (Talos checks publicKey rules without a tlog too)
 OFFLINE_VERIFY = ["--insecure-ignore-tlog"]
 OFFLINE_SIGNING_CONFIG = '{"mediaType": "application/vnd.dev.sigstore.signingconfig.v0.2+json", "rekorTlogConfig": {}, "tsaConfig": {}}'
 LEVEL = {"signed": logging.DEBUG, "not_in_zot": logging.WARNING, "refused": logging.WARNING, "error": logging.ERROR}  # anything else: info
 
 
 def entries(lists: Path) -> list[str]:
-    """registry/repository:tag (registry/repository@digest for a digest entry) of every list entry, without duplicates."""
     refs: dict[str, None] = {}
     for name in LIST_FILES:
         for registry, data in (yaml.safe_load((lists / name).read_text()) or {}).items():
@@ -60,7 +42,7 @@ def repo_of(ref: str) -> str:
 
 
 def run(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
-    """Output as bytes: a manifest is hashed as served. A command that hangs ends as exit code 124."""
+    # bytes: a manifest is hashed as served
     try:
         return subprocess.run(cmd, capture_output=True, env={**os.environ, **(env or {})}, timeout=300)
     except subprocess.TimeoutExpired:
@@ -73,10 +55,7 @@ def last_line(result: subprocess.CompletedProcess) -> str:
 
 
 def digest_of(ref: str) -> str | None:
-    """The digest a registry serves for the reference: the hash of its manifest (skopeo --raw returns it unchanged).
-
-    None if the registry has no such image; any other failure (timeout, TLS, an unreachable registry) raises, so it counts as an error.
-    """
+    # None only when the image is missing; any other failure raises and counts as an error
     result = run(["skopeo", "inspect", "--raw", f"docker://{ref}"])
     if result.returncode == 0 and result.stdout:
         return f"sha256:{hashlib.sha256(result.stdout).hexdigest()}"
@@ -87,7 +66,6 @@ def digest_of(ref: str) -> str | None:
 
 
 def upstream_verified(repo: str, digest: str, rules: Path) -> tuple[bool, str]:
-    """(allowed, annotation value) from upstream_verify.py, which fails an enforced rule that does not verify."""
     with tempfile.NamedTemporaryFile("r") as out:
         result = run([sys.executable, str(Path(__file__).with_name("upstream_verify.py")), repo, digest, str(rules)], {"GITHUB_OUTPUT": out.name})
         fields = dict(line.split("=", 1) for line in out.read().splitlines() if "=" in line)
@@ -111,7 +89,6 @@ def provenance(source: str, source_digest: str, signer: str, lists_hash: str) ->
 
 
 def logfmt(**fields: object) -> str:
-    """key=value pairs; a value with a space, a quote, an = or a control character is quoted, so it stays in its field and its line."""
     def value(v: object) -> str:
         text = str(v)
         return json.dumps(text) if not text or any(c in ' "=' or not c.isprintable() for c in text) else text
@@ -138,7 +115,6 @@ class Signer:
         self.offline_signing = ["--signing-config", str(signing_config)]
 
     def check(self, ref: str) -> tuple[str, dict[str, str]]:
-        """(status, the fields of its log line) of one entry; signs what is missing."""
         repo = repo_of(ref)
         mirrored = digest_of(f"{self.zot}/{ref}")
         if mirrored is None:
@@ -184,10 +160,7 @@ class Signer:
         return hashlib.sha256(b"".join((self.lists / name).read_bytes() for name in LIST_FILES)).hexdigest()
 
     def looks_signed(self, ref: str, tags: set[str]) -> bool:
-        """A signature and a provenance as bundle referrers (cosign 3) or as .sig and .att tags (older cosign).
-
-        Only orders the entries: what is there can still fail to verify.
-        """
+        # only orders the entries: check() still verifies
         try:
             digest = digest_of(f"{self.zot}/{ref}")
             if digest is None:
@@ -202,14 +175,12 @@ class Signer:
         return ((SIGNATURE_TYPE in types or f"{legacy}.sig" in tags) and (PROVENANCE_TYPE in types or f"{legacy}.att" in tags))
 
     def tags(self, repo: str) -> set[str]:
-        """Empty if zot cannot list them: its entries then go first, which costs nothing but order."""
         result = run(["skopeo", "list-tags", f"docker://{self.zot}/{repo}"])
         return set(json.loads(result.stdout).get("Tags") or []) if result.returncode == 0 else set()
 
     def run(self) -> Counter:
         refs, start = entries(self.lists), time.monotonic()
         repos = list(dict.fromkeys(map(repo_of, refs)))
-        # zot only: tags, manifests and referrers, no cosign and no upstream
         with ThreadPoolExecutor(4) as pool:  # four tools at a time fit the memory limit
             tags = dict(zip(repos, pool.map(self.tags, repos)))
             signed = list(pool.map(lambda ref: self.looks_signed(ref, tags[repo_of(ref)]), refs))
@@ -224,7 +195,6 @@ class Signer:
         return counts
 
     def run_group(self, refs: list[str]) -> Counter:
-        """One worker per registry, so a slow registry does not hold up the others; each goes through its entries one after the other."""
         by_registry: dict[str, list[str]] = {}
         for ref in refs:
             by_registry.setdefault(ref.partition("/")[0], []).append(ref)

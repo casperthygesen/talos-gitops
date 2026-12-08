@@ -1,13 +1,4 @@
-# Signs the mirror copies in zot that the lists of .github/mirror/ name (README in docs/registry-mirrors.md): a Job of the runner image,
-# which ships cosign, skopeo and python3 with PyYAML, runs signer.py once a day. Reloader starts a Job when the lists, the code or the key
-# change (it creates a Job from the template of a CronJob); the Run jobs page (claude-jobs) or `kubectl create job --from=cronjob/mirror-signer <name>`
-# starts one by hand.
-# mirror-lists (../mirror-lists, its own Flux Kustomization) and mirror-signer-code are generated into the published artifact (scripts/ci/gen-mirror-signer-configmap.py).
-# Set DRY_RUN=1 to log what it would sign. Secret mirror-signer-key: cosign.key, cosign.password; the public key is the ConfigMap mirror-signer-pub.
-#
-# The Job's own image is a mirror copy too, and nodes pull only signed copies. Renovate bumps it in a pull request of its own
-# (.github/renovate.json5), and its check waits until the signer has signed the new digest (.github/workflows/mirror-signer-image.yaml):
-# the list bump of the same image starts a Job on the old, signed image, which signs the new one.
+# README.md in this directory
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -81,7 +72,6 @@ spec:
                       name: mirror-signer-key
                       key: cosign.password
               resources:
-                # one entry at a time: a few skopeo or cosign processes in a row
                 requests:
                   cpu: 50m
                   memory: 128Mi
@@ -100,7 +90,6 @@ spec:
                 - name: lists
                   mountPath: /lists
                   readOnly: true
-                # cosign.key and cosign.pub
                 - name: keys
                   mountPath: /keys
                   readOnly: true
