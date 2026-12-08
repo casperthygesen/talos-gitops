@@ -55,7 +55,7 @@ spec:
         containers:
           - name: runner
             # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc versioning=semver
-            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc:2.338.2-20261208.65@sha256:6735cf0a62d31597bb3acedfbb83105b89c98bf4a7552f0bc42490ad504de1f3
+            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc:2.338.2-20261208.129@sha256:71e4154d2c975383b9aaac47b2241fab543a84645d00de2e375b48b3393202f7
             imagePullPolicy: IfNotPresent
             command:
               - "/home/runner/run.sh"
