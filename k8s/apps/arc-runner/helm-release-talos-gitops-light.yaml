@@ -67,8 +67,8 @@ spec:
                 actions.github.com/scale-set-name: arc-talos-gitops-light
         containers:
           - name: runner
-            # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
-            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261207.327@sha256:a16f53b2cfc8f1b670cb0742c98a2f5b7e3fb075c322154ed007a06778614e23
+            # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light versioning=semver
+            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light:2.338.2-20261208.13@sha256:0dc2dff343bfa1671211410244c2d3eb7a2e9a857fe75ea99035141489047680
             imagePullPolicy: IfNotPresent
             command:
               - /usr/local/bin/use-cache-server
