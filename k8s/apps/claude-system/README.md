@@ -366,12 +366,13 @@ Kubernetes API with the pod's own token; the routes and steps are in the pipelin
 A page behind the Omni exposer (`Service/claude-jobs`, port 50098), in its own pod so that the elevator keeps no `jobs` rights. It lists the CronJobs of
 the opted-in namespaces with their schedule, time zone, next run (computed in the browser with Croner; Kubernetes reports none) and last run, and runs
 one now (`POST /api/v1/jobs`), the way `kubectl create job --from=cronjob/<name>` does. The pod creates the Job from the CronJob's own template and
-owner reference; Claude's tokens get no `jobs` rights. Routes and steps: `jobs/redpanda-connect.yaml`.
+owner reference; Claude's tokens get no `jobs` rights. **Show logs** on each job reads the last 300 lines of the newest run's pod (`GET /api/v1/logs?namespace=&cronjob=`;
+manual runs included; refreshes every 5 s until the run finishes). Routes and steps: `jobs/redpanda-connect.yaml`.
 
 - **Opt-in.** Only namespaces labelled `claude-jobs/run: "true"` (`dependency-track-system`, `trivy-system`, `juicefs-system`, `registry-system`); the page shows each CronJob's one-line description from its
   annotation `claude-jobs/description` (add it to every CronJob in such a namespace). The annotations `claude-jobs/group` (a heading) and
   `claude-jobs/order` (an integer) fix the order: the page lists the groups by their lowest order, the jobs of a group by order, then namespace and name; a CronJob without a group goes under "Other", last.
-- **Limits.** `ServiceAccount/claude-job-runner` can list namespaces, CronJobs and Jobs (a CronJob counts as running while a Job it owns is unfinished, manual ones included), get a CronJob and create Jobs, nothing else. The admission policy
+- **Limits.** `ServiceAccount/claude-job-runner` can list namespaces, CronJobs and Jobs (a CronJob counts as running while a Job it owns is unfinished, manual ones included), get a CronJob, list pods, read pod logs and create Jobs, nothing else (the logs route checks the namespace label itself, as a ClusterRole cannot). The admission policy
   `claude-job-runner` allows a Job only in an opted-in namespace, with the manual annotation, one CronJob owner. The policy cannot compare the pod spec
   with the CronJob's, so the pod's token (`create jobs` cluster-wide, gated by that label) is the trust boundary.
 - **Reach.** Only the Omni exposer, the cockpit (page port, read-only status; it drops the csrf value) and Prometheus (metrics port) reach the pod, never

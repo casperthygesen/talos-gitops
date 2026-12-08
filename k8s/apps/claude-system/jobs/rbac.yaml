@@ -8,6 +8,8 @@ metadata:
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/clusterrole-rbac-v1.json
 # Reads CronJobs, lists Jobs (which of them still run) and creates Jobs; the admission policy claude-job-runner limits where and how.
+# Reads the pods and logs of a CronJob's newest Job for the page's Logs button. A ClusterRole cannot be limited to the opted-in namespaces, so the
+# pipeline checks the label itself; Claude's own view role already reads pod logs, so this adds no read access in the cluster.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -18,7 +20,20 @@ rules:
     resources:
       - namespaces
     verbs:
+      - get
       - list
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - list
+  - apiGroups:
+      - ""
+    resources:
+      - pods/log
+    verbs:
+      - get
   - apiGroups:
       - batch
     resources:
