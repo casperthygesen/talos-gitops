@@ -96,10 +96,10 @@ spec:
         - name: zot-client
           secret:
             secretName: zot-client-mirror
-        # the poller of the Update VMs page (a ConfigMap of this directory): copied into the guest by cloud-init
+        # the poller of the Update VMs page (the shared ConfigMap vm-upgrade-poll plus this VM's vm.conf): copied into the guest by cloud-init
         - name: upgrade-poll
           configMap:
-            name: bootc-mirror-runner-vm-upgrade-poll
+            name: vm-upgrade-poll
         - name: cloudinitdisk
           cloudInitNoCloud:
             # Secret bootc-mirror-runner-vm-cloud-init (externalsecret.yaml); the pod waits in ContainerCreating until it exists.

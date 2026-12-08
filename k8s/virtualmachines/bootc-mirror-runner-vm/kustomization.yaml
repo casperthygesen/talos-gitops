@@ -1,18 +1,18 @@
 ---
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+namespace: arc-runners-system
 resources:
+  - ../vm-upgrade-poll
   - externalsecret.yaml
   - virtualmachine.yaml
   - zot-client-certificate.yaml
   - networkpolicy.yaml
-# The VM refers to it by name (a disk of the VM), so no hash suffix
+# the settings of this VM join the shared poller's ConfigMap
 configMapGenerator:
-  - name: bootc-mirror-runner-vm-upgrade-poll
-    namespace: arc-runners-system
+  - name: vm-upgrade-poll
+    behavior: merge
     files:
-      - vm-upgrade-poll/poll
-      - vm-upgrade-poll/vm-upgrade-poll.service
-      - vm-upgrade-poll/vm-upgrade-poll.timer
+      - vm.conf=vm-upgrade-poll.conf
 generatorOptions:
   disableNameSuffixHash: true
