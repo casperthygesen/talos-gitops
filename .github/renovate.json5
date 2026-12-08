@@ -163,7 +163,7 @@
       ]
     },
     {
-      "description": "A digest bump of an image is merged unseen only when the mirror verifies its upstream signature before the copy (.github/mirror/mirror-verify.yaml; the packages below are its rules that check one, keep them in step) or when we build it. Any other digest is a moving tag that nobody vouched for: a person reviews it.",
+      "description": "A digest bump of an image is offered only when the mirror verifies its upstream signature before the copy (.github/mirror/mirror-verify.yaml; the packages below are its rules that check one, keep them in step) or when we build it. Any other digest is a moving tag that nobody vouched for, so its pin moves only with a tag bump (a new tag is copied and signed by the mirror).",
       "matchDatasources": ["docker"],
       "matchUpdateTypes": ["digest"],
       "matchPackageNames": [
@@ -190,14 +190,14 @@
         "!ghcr.io/mogenius/renovate-operator",
         "!ghcr.io/renovatebot/renovate"
       ],
-      "automerge": false
+      "enabled": false
     },
     {
-      "description": "hubble-ui is unsigned (unsigned: true in .github/mirror/mirror-verify.yaml), so its digest bumps are reviewed although the quay.io/cilium/* rule verifies the other images.",
+      "description": "hubble-ui is unsigned (unsigned: true in .github/mirror/mirror-verify.yaml), so its digest bumps are off like the other unverified images, although the quay.io/cilium/* rule verifies the others.",
       "matchDatasources": ["docker"],
       "matchUpdateTypes": ["digest"],
       "matchPackageNames": ["quay.io/cilium/hubble-ui*"],
-      "automerge": false
+      "enabled": false
     },
     {
       "description": "The OpenVEX schema is tracked as a spec-repo commit: monthly, automerged if the VEX lint passes.",
