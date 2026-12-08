@@ -161,12 +161,15 @@ FROM container-tools AS bootc
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
   python3 python3-yaml rsync gettext dnsutils \
-  socat sqlite3 qemu-system-x86 qemu-utils imagemagick \
+  socat sqlite3 qemu-system-x86 qemu-utils \
   && rm -rf /var/lib/apt/lists/*
 USER runner
-# gh, crane and trivy: the jobs use them without installing
+# gh, crane and trivy: the jobs use them without installing. The crane archive also holds gcrane and krane, which nothing calls and
+# which carry findings of their own: deleted.
 RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN,required=false \
-    mise install gh aqua:google/go-containerregistry aqua:aquasecurity/trivy && mise cache clear
+    mise install gh aqua:google/go-containerregistry aqua:aquasecurity/trivy \
+  && find /home/runner/.local/share/mise/installs/aqua-google-go-containerregistry \( -name gcrane -o -name krane \) -delete \
+  && mise reshim && mise cache clear
 
 FROM bootc AS smoke-bootc
 COPY --chmod=0755 smoke-test.sh /tmp/smoke-test.sh
@@ -183,10 +186,12 @@ RUN apt-get update \
 COPY --from=fetch /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=fetch /usr/local/lib/docker/cli-plugins/docker-buildx /usr/local/lib/docker/cli-plugins/docker-buildx
 USER runner
-# uv first: the pipx backend (yamllint) needs it.
+# uv first: the pipx backend (yamllint) needs it. gcrane and krane (same archive as crane) are unused and carry their own findings: deleted.
 # The token (optional build secret) keeps mise's GitHub release lookups off the unauthenticated rate limit of shared runner IPs.
 RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN,required=false \
-    mise install uv && mise install && mise cache clear
+    mise install uv && mise install \
+  && find /home/runner/.local/share/mise/installs/aqua-google-go-containerregistry \( -name gcrane -o -name krane \) -delete \
+  && mise reshim && mise cache clear
 
 # The tests run during the build (workflow stage smoke-<target>) and never reach the image.
 FROM ci AS smoke-ci

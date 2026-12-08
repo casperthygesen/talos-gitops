@@ -105,7 +105,7 @@ fi
 
 # --- apt tools of the variants
 if is bootc; then
-  for tool in python3 rsync envsubst dig socat sqlite3 convert qemu-img qemu-system-x86_64; do version "${tool}"; done
+  for tool in python3 rsync envsubst dig socat sqlite3 qemu-img qemu-system-x86_64; do version "${tool}"; done
   check "python3 has PyYAML" python3 -c 'import yaml'
 fi
 if is ci; then
@@ -118,6 +118,7 @@ version mise
 version gh
 if is bootc; then
   for tool in crane trivy; do version "${tool}"; done
+  check "gcrane and krane are not shipped" bash -c '! command -v gcrane && ! command -v krane'
 fi
 if is ci; then
   check "mise: every tool installed" bash -c "mise ls --json | jq -e '[.[][]] | length > 0 and all(.installed)'"
