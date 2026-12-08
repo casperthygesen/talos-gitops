@@ -88,7 +88,7 @@ RUN apt-get update \
   && apt-get upgrade -y \
   && apt-get install -y --no-install-recommends software-properties-common gpg gpg-agent ca-certificates \
   && add-apt-repository -y ppa:git-core/ppa \
-  && apt-get install -y --no-install-recommends adduser sudo lsb-release curl jq unzip libatomic1 procps git \
+  && apt-get install -y --no-install-recommends adduser sudo lsb-release curl jq unzip xz-utils openssh-client libatomic1 procps git \
   && apt-get purge -y --auto-remove software-properties-common \
   && rm -rf /var/lib/apt/lists/*
 
