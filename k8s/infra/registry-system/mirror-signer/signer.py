@@ -2,9 +2,9 @@
 """Signs the mirror copies in zot that the mirror lists name.
 
 Entries whose copy in zot has no signature or no provenance, as an OCI referrer (cosign 3 bundles) or a sha256-<hex>.sig or .att tag
-(older cosign), go first, so a new copy does not wait for the cosign checks of all the others; every entry is still checked. Within each of the two groups, one worker per registry goes
-through its entries one after the other. A copy in zot that carries the signature and the provenance of
-our key is done. Otherwise zot must hold the digest upstream serves, the upstream signature is checked as mirror-verify.yaml says
+(older cosign), go first, so a new copy does not wait for the cosign checks of all the others; every entry is still checked. Within
+each of the two groups, one worker per registry goes through its entries one after the other. A copy in zot that carries the signature
+and the provenance of our key is done. Otherwise zot must hold the digest upstream serves, the upstream signature is checked as mirror-verify.yaml says
 (upstream_verify.py), and what is missing is signed and attested.
 It reads manifests and signatures, never image content. One run is one pass; it exits 1 if a command failed. DRY_RUN=1 signs nothing.
 
@@ -37,6 +37,10 @@ log = logging.getLogger("signer")
 LIST_FILES = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml"]
 # dev.sigstore.bundle.predicateType of the bundles cosign 3 writes as OCI referrers
 SIGNATURE_TYPE, PROVENANCE_TYPE = "https://sigstore.dev/cosign/sign/v1", "https://slsa.dev/provenance/v1"
+# Our own key needs no Sigstore service: verify without the transparency log, as Talos does for a publicKey rule, and sign with a
+# signing config that names no service. Without them cosign refreshes TUF on every call and uploads to Rekor; upstream checks still go online.
+OFFLINE_VERIFY = ["--insecure-ignore-tlog"]
+OFFLINE_SIGNING_CONFIG = '{"mediaType": "application/vnd.dev.sigstore.signingconfig.v0.2+json", "rekorTlogConfig": {}, "tsaConfig": {}}'
 LEVEL = {"signed": logging.DEBUG, "not_in_zot": logging.WARNING, "refused": logging.WARNING, "error": logging.ERROR}  # anything else: info
 
 
@@ -129,6 +133,9 @@ class Signer:
         if cert and key:
             self.tls.load_cert_chain(cert, key)
         self.dry = env.get("DRY_RUN") == "1"
+        signing_config = Path(tempfile.mkdtemp()) / "signing-config.json"
+        signing_config.write_text(OFFLINE_SIGNING_CONFIG)
+        self.offline_signing = ["--signing-config", str(signing_config)]
 
     def check(self, ref: str) -> tuple[str, dict[str, str]]:
         """(status, the fields of its log line) of one entry; signs what is missing."""
@@ -137,8 +144,9 @@ class Signer:
         if mirrored is None:
             return "not_in_zot", {}
         target = f"{self.zot}/{repo}@{mirrored}"
-        missing = [name for name, cmd in (("signature", ["cosign", "verify", "--key", self.pub, target]),
-                                          ("provenance", ["cosign", "verify-attestation", "--key", self.pub, "--type", "slsaprovenance1", target]))
+        missing = [name for name, cmd in (("signature", ["cosign", "verify", "--key", self.pub, *OFFLINE_VERIFY, target]),
+                                          ("provenance", ["cosign", "verify-attestation", "--key", self.pub, *OFFLINE_VERIFY,
+                                                          "--type", "slsaprovenance1", target]))
                    if run(cmd).returncode != 0]
         if not missing:
             return "signed", {"digest": mirrored}
@@ -158,15 +166,16 @@ class Signer:
         if "signature" in missing:
             annotations = {"source": ref, "source-digest": mirrored, "upstream-verified": status}
             flags = [flag for key, value in annotations.items() for flag in ("-a", f"{key}={value}")]
-            result = run(["cosign", "sign", "--yes", "--key", self.key, *self.registry_auth, *flags, target], self.cosign_env)
+            result = run(["cosign", "sign", "--yes", "--key", self.key, *self.offline_signing, *self.registry_auth, *flags, target],
+                         self.cosign_env)
             if result.returncode != 0:
                 return "error", {**fields, "reason": f"cosign sign: {last_line(result)}"}
         if "provenance" in missing:
             with tempfile.NamedTemporaryFile("w", suffix=".json") as predicate:
                 json.dump(provenance(ref, mirrored, self.signer_id, self.lists_hash()), predicate)
                 predicate.flush()
-                result = run(["cosign", "attest", "--yes", "--key", self.key, *self.registry_auth, "--type", "slsaprovenance1",
-                              "--predicate", predicate.name, target], self.cosign_env)
+                result = run(["cosign", "attest", "--yes", "--key", self.key, *self.offline_signing, *self.registry_auth,
+                              "--type", "slsaprovenance1", "--predicate", predicate.name, target], self.cosign_env)
             if result.returncode != 0:
                 return "error", {**fields, "reason": f"cosign attest: {last_line(result)}"}
         return "wrote", fields
