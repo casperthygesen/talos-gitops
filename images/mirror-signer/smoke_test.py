@@ -1,4 +1,4 @@
-"""Smoke tests of the mirror-signer image: runs in the debug variant of the base during the build (stage smoke)."""
+"""Smoke tests of the mirror-signer image: run in exec form during the build (stage smoke), the image has no shell."""
 import hashlib
 import json
 import pathlib
