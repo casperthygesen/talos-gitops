@@ -9,7 +9,8 @@ ignore file or ignore policy. The CronJob runs every 10 minutes in `trivy-system
 flowchart LR
     change["Merge to main:<br/>vex/, trivyignore.yaml<br/>or ignore-policy.rego"] --> ci["scan-and-vex-cache.yaml publishes<br/>the vex-cache artifact"]
     change --> flux["Flux applies the ConfigMaps<br/>trivy-ignorefile, trivy-ignorepolicy"]
-    ci --> job["CronJob vex-cache-refresh<br/>(every 10 min)"]
+    ci --> pin["Renovate pins the new tag<br/>(mirrored, signed, automerged)"]
+    pin --> job["CronJob vex-cache-refresh<br/>(every 10 min)"]
     flux -.->|"guard: live hashes"| job
     job -->|"deletes reports"| operator["trivy-operator scans<br/>those workloads again"]
     operator --> reports["New VulnerabilityReports,<br/>sent to Dependency-Track by sbom-hook"]

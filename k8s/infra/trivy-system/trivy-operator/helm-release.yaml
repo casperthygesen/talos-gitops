@@ -231,8 +231,9 @@ spec:
 
         - name: vex-cache
           image:
-            reference: ghcr.io/casperthygesen/talos-gitops/vex-cache:latest
-            pullPolicy: Always
+            # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vex-cache versioning=semver
+            reference: ghcr.io/casperthygesen/talos-gitops/vex-cache:TAG_PLACEHOLDER@sha256:DIGEST_PLACEHOLDER
+            pullPolicy: IfNotPresent
         - name: ignore-file
           configMap:
             name: trivy-ignorefile
