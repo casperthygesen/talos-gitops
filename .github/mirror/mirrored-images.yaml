@@ -47,7 +47,7 @@ ghcr.io:
       - "10.1.8-patched"
     casperthygesen/talos-gitops/tools:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
-      - "2.0.0-20261207.171"
+      - "2.0.0-20261207.374"
     # floating tag: scan-and-vex-cache.yaml copies it to zot itself (the lists pin no digest), and the signer signs the copy
     casperthygesen/talos-gitops/vex-cache:
       - "latest"
