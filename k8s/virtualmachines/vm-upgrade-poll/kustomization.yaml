@@ -11,3 +11,5 @@ configMapGenerator:
       - vm-upgrade-poll.timer
 generatorOptions:
   disableNameSuffixHash: true
+  labels:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
