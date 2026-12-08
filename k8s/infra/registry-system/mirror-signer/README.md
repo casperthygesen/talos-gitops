@@ -58,7 +58,7 @@ the same way, with the key alone, and so does zot's `trust` extension behind `Zo
 | File | What |
 |---|---|
 | `signer.py` | The signer. Its ConfigMap `mirror-signer-code` is generated at publish by `scripts/ci/gen-mirror-signer-configmap.py`, together with `scripts/ci/upstream_verify.py`, which the mirror workflows share. |
-| `cronjob.yaml` | Runs `signer.py` in the runner image (cosign, skopeo, python3 with PyYAML). |
+| `cronjob.yaml` | Runs `signer.py` in the `mirror-signer` image (chiselled Python with cosign, skopeo and PyYAML; no shell). |
 | `secret.enc.yaml` | `mirror-signer-key`: `cosign.key`, `cosign.password` (SOPS). |
 | `cosign.pub` | Public half of `cosign.key`, ConfigMap `mirror-signer-pub`. |
 | `zot-ca.crt` | CA of zot's certificate. The client certificate is `zot-client-signer` (`../../post/registry-system/`), which zot maps to the identity allowed to write signatures. |

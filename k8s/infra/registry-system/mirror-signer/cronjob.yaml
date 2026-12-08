@@ -37,8 +37,8 @@ spec:
               type: RuntimeDefault
           containers:
             - name: signer
-              # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
-              image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261207.214@sha256:b9f0dc6c6b4afd27671bdd65229d51013e02a6dbfc88a15e0af79770bc2d3930
+              # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mirror-signer versioning=semver
+              image: ghcr.io/casperthygesen/talos-gitops/mirror-signer:3.1.6-20261208.15@sha256:c588e810d073f2370e22976648033edbda1ea620463d3ab15c6ac5bdc8885788
               imagePullPolicy: IfNotPresent
               command:
                 - python3
@@ -47,17 +47,9 @@ spec:
               env:
                 - name: ZOT
                   value: 192.168.1.240:5000
-                # HOME and the caches are writable; the mise shims of cosign and skopeo still find the tools of the image
+                # the root filesystem is read-only: cosign and skopeo keep their caches under HOME
                 - name: HOME
                   value: /tmp
-                - name: MISE_DATA_DIR
-                  value: /home/runner/.local/share/mise
-                - name: MISE_CACHE_DIR
-                  value: /tmp/mise-cache
-                - name: MISE_STATE_DIR
-                  value: /tmp/mise-state
-                - name: XDG_RUNTIME_DIR
-                  value: /tmp/xdg-runtime
                 # Go tools (cosign) trust the CA of zot's certificate next to the system certificates
                 - name: SSL_CERT_DIR
                   value: /etc/zot-ca:/etc/ssl/certs
