@@ -81,11 +81,10 @@
       "allowedVersions": "<12"
     },
     {
-      "description": "The runtime-deps base of images/github-actions-runner: only the full noble tags (x.y.z-noble); the chiseled and other variants have no shell or apt, the runner image needs both.",
+      "description": "The runtime-deps base of images/github-actions-runner: only the full noble tags (x.y.z-noble); the chiseled and other variants have no shell or apt, the runner image needs both. The regex is the whole filter: allowedVersions would have to match it too, and a semver range such as >=8.0.0 matches no tag and blocks every update.",
       "matchPackageNames": ["mcr.microsoft.com/dotnet/runtime-deps"],
       "matchFileNames": ["images/github-actions-runner/Dockerfile"],
-      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-noble$",
-      "allowedVersions": ">=8.0.0"
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-noble$"
     },
     {
       "description": "BuildKit releases patches often and the image only builds our images: one update a month, all three workflows in one pull request.",
@@ -564,7 +563,7 @@
     },
     {
       "customType": "regex",
-      "description": "Tool versions in the images/ Dockerfiles: an ARG under a renovate comment (the dockerfile manager only reads FROM lines). The ARGs are bare versions and the download URLs add the v, so a v prefix on the release tag is dropped.",
+      "description": "Tool versions in the images/ Dockerfiles: an ARG under a renovate comment (the dockerfile manager only reads FROM lines). The ARGs are bare versions and the download URLs and module versions add the v, so a v prefix on the release tag is dropped.",
       "managerFilePatterns": [
         "images/*/Dockerfile"
       ],

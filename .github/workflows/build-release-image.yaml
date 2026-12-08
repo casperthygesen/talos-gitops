@@ -341,9 +341,10 @@ jobs:
           push: ${{ env.PUSH == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          # the weekly run picks up new packages; a warm cache would reuse the old install layers
-          no-cache: ${{ github.event_name == 'schedule' }}
-          cache-from: ${{ steps.cache.outputs.from }}
+          # the weekly run picks up new packages; a warm cache would reuse the old install layers. With a smoke stage, that stage's
+          # fresh build is already in this builder's cache, so the push reuses the tested layers instead of building them a second time
+          no-cache: ${{ github.event_name == 'schedule' && steps.smoke-stage.outputs.present != 'true' }}
+          cache-from: ${{ (github.event_name != 'schedule' || steps.smoke-stage.outputs.present != 'true') && steps.cache.outputs.from || '' }}
           cache-to: ${{ steps.cache.outputs.to }}
           sbom: ${{ env.PUBLISH == 'true' }}
           provenance: ${{ env.PUBLISH == 'true' && 'mode=max' || 'false' }}

@@ -5,11 +5,11 @@
 # skopeo has no release binaries: a static build (CGO off, so no libgpgme, btrfs or devicemapper).
 FROM mirror.gcr.io/library/golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS skopeo
 # renovate: datasource=go depName=go.podman.io/skopeo
-ARG SKOPEO_VERSION=v1.25.2
+ARG SKOPEO_VERSION=1.25.2
 # hadolint ignore=DL3062 # pinned by the ARG above
 RUN CGO_ENABLED=0 GOBIN=/out go install -trimpath \
   -tags "containers_image_openpgp exclude_graphdriver_btrfs exclude_graphdriver_devicemapper" \
-  "go.podman.io/skopeo/cmd/skopeo@${SKOPEO_VERSION}"
+  "go.podman.io/skopeo/cmd/skopeo@v${SKOPEO_VERSION}"
 
 FROM mirror.gcr.io/ubuntu/python:3.12-24.04@sha256:a5d62cd654c7e51cccba6796022406e9fd81e1290ac18a773d9f0f97e8e0df1e AS base
 
