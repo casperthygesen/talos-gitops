@@ -81,10 +81,11 @@
       "allowedVersions": "<12"
     },
     {
-      "description": "The runner is a .NET 8 application: the runtime-deps base of images/github-actions-runner stays on 8.0.x (noble).",
+      "description": "The runtime-deps base of images/github-actions-runner: only the full noble tags (x.y.z-noble); the chiseled and other variants have no shell or apt, the runner image needs both.",
       "matchPackageNames": ["mcr.microsoft.com/dotnet/runtime-deps"],
       "matchFileNames": ["images/github-actions-runner/Dockerfile"],
-      "allowedVersions": "/^8\\.0\\.[0-9]+-noble$/"
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-noble$",
+      "allowedVersions": ">=8.0.0"
     },
     {
       "description": "BuildKit releases patches often and the image only builds our images: one update a month, all three workflows in one pull request.",
