@@ -49,7 +49,8 @@ spec:
             k8s:app.kubernetes.io/name: vmalert
       toPorts:
         - ports:
-            - port: "8428"
+            # The pod listens on 8429; the Service port 8428 is translated before the policy applies.
+            - port: "8429"
               protocol: TCP
   egress:
     - toEntities:
@@ -129,7 +130,7 @@ spec:
             k8s:app.kubernetes.io/name: vmsingle
       toPorts:
         - ports:
-            - port: "8428"
+            - port: "8429"
               protocol: TCP
 ---
 # Operator: VMSingle scrapes its metrics.

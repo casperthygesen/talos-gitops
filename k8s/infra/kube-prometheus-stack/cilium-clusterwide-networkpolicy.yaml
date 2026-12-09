@@ -32,6 +32,9 @@ spec:
             # VMSingle and vmalert (victoria-metrics-system)
             - port: "8428"
               protocol: TCP
+            # vmalert's config-reloader (reloader-http)
+            - port: "8435"
+              protocol: TCP
             - port: "8880"
               protocol: TCP
             - port: "9000"
