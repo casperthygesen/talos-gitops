@@ -6,13 +6,19 @@ FROM mirror.gcr.io/library/golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279
 ARG GOVULNCHECK_VERSION=v1.10.0
 RUN CGO_ENABLED=0 GOBIN=/out go install -trimpath "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
 
+# resvg builds static on musl; the crate has no C dependencies, so no extra packages are needed.
+FROM mirror.gcr.io/library/rust:alpine AS resvg
+# renovate: datasource=crate depName=resvg
+ARG RESVG_VERSION=0.51.0
+RUN cargo install resvg --version "${RESVG_VERSION}" --locked --root /out
+
 # Build stage: mise installs the CLI tools pinned in images/claude-runner/mise.toml; only their binaries reach the final image,
 # which therefore carries no mise. mise verifies each download against the checksums its registry lists. Its download cache is
 # a BuildKit cache mount, which the build workflow keeps in the GitHub runner cache (buildkit-cache-dance, hosted runners).
 FROM mirror.gcr.io/library/alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS mise
 # renovate: datasource=github-releases depName=jdx/mise
 ARG MISE_VERSION=2026.12.5
-RUN apk add --no-cache bash curl ca-certificates
+RUN apk add --no-cache bash curl ca-certificates font-dejavu
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # mise itself, checksum verified against the release's SHASUMS256.txt
 RUN base="https://github.com/jdx/mise/releases/download/v${MISE_VERSION}" \
@@ -27,9 +33,10 @@ RUN --mount=type=cache,target=/mise-cache \
     --mount=type=secret,id=github_token,env=GITHUB_TOKEN,required=false \
     mise install \
  && mkdir /out \
- && for tool in kubectl gh crane cosign yq kustomize kubeconform flux-schema helm flux actionlint talosctl; do \
+ && for tool in kubectl gh crane cosign yq kustomize kubeconform flux-schema helm actionlint; do \
       install -m 0755 "$(mise which "$tool")" "/out/$tool"; \
-    done
+    done \
+ && mkdir /fonts && cp /usr/share/fonts/dejavu/DejaVuSans.ttf /usr/share/fonts/dejavu/DejaVuSans-Bold.ttf /fonts/
 
 FROM mirror.gcr.io/library/alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
@@ -45,10 +52,10 @@ ARG YAMLLINT_VERSION=1.38.0
 ARG OMNICTL_VERSION=1.14.2
 
 # The GNU userland keeps the scripts and skills working as on Debian (BusyBox differs in flags); libgcc, libstdc++ and
-# ripgrep are what the musl build of claude needs (USE_BUILTIN_RIPGREP below); font-dejavu is for rsvg-convert text.
+# ripgrep are what the musl build of claude needs (USE_BUILTIN_RIPGREP below).
 RUN apk add --no-cache \
-      bash git curl ca-certificates openssh-client-default jq python3 py3-pip shellcheck make rsvg-convert \
-      coreutils findutils grep sed gawk diffutils libgcc libstdc++ ripgrep font-dejavu
+      bash git curl ca-certificates openssh-client-default jq python3 py3-pip shellcheck make \
+      coreutils findutils grep sed gawk diffutils libgcc libstdc++ ripgrep
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 RUN base="https://downloads.claude.ai/claude-code-releases/${CLAUDE_CODE_VERSION}" \
@@ -57,17 +64,20 @@ RUN base="https://downloads.claude.ai/claude-code-releases/${CLAUDE_CODE_VERSION
  && echo "${sha}  /usr/local/bin/claude" | sha256sum -c - \
  && chmod +x /usr/local/bin/claude
 
-# kubectl, gh, crane, cosign, yq, kustomize, kubeconform, flux-schema, helm, flux, actionlint and talosctl come from the mise stage
+# kubectl, gh, crane, cosign, yq, kustomize, kubeconform, flux-schema, helm and actionlint come from the mise stage
 # (versions in images/claude-runner/mise.toml). kubectl stays within one minor version of the cluster.
 # crane is for read-only inspection of image manifests, configs and layer sizes; cosign verifies image and artifact
 # signatures (cosign verify --key); yq is the mikefarah one the repo's CI scripts
-# use; kustomize, kubeconform, flux-schema, helm, flux and actionlint are behind scripts/validate.sh,
-# scripts/ci/render-manifests.sh and the lint job of .github/workflows/validate.yaml; talosctl reaches the Talos API through
-# Omni with a read-only service account (OMNI_SERVICE_ACCOUNT_KEY, see k8s/apps/claude-system/README.md).
-COPY --from=mise /out/kubectl /out/crane /out/cosign /out/yq /out/kustomize /out/kubeconform /out/flux-schema /out/helm /out/flux /out/actionlint /out/talosctl /usr/local/bin/
+# use; kustomize, kubeconform, flux-schema, helm and actionlint are behind scripts/validate.sh and the lint job of
+# .github/workflows/validate.yaml.
+COPY --from=mise /out/kubectl /out/crane /out/cosign /out/yq /out/kustomize /out/kubeconform /out/flux-schema /out/helm /out/actionlint /usr/local/bin/
 # The real gh lives outside PATH; the gh wrapper hands it the mounted token (see below), so tokens refreshed by the CronJob
 # are picked up.
 COPY --from=mise /out/gh /usr/local/libexec/gh
+# resvg (SVG to PNG): one static binary built from source (no release binary for musl). It reads the two DejaVu fonts copied
+# here, with no fontconfig or cairo stack.
+COPY --from=resvg /out/bin/resvg /usr/local/bin/resvg
+COPY --from=mise /fonts/ /usr/share/fonts/dejavu/
 COPY gh-wrapper /usr/local/bin/gh
 RUN chmod +x /usr/local/bin/gh
 

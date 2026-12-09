@@ -95,11 +95,6 @@ spec:
                 claude mcp add --scope user --transport http cloudflare https://mcp.cloudflare.com/mcp \
                   --header 'Authorization: Bearer $${CLOUDFLARE_API_TOKEN}'
               fi
-              if [ -n "$OMNI_SERVICE_ACCOUNT_KEY" ]; then
-                mkdir -p "$(dirname "$TALOSCONFIG")"
-                omnictl talosconfig --force "$TALOSCONFIG" \
-                  || echo "omnictl talosconfig failed: talosctl is unavailable until the next start"
-              fi
               exec claude remote-control --name homelab
           env:
             - name: DISABLE_AUTOUPDATER
@@ -155,8 +150,6 @@ spec:
                   name: dependency-track-claude-api-key # created by the dependency-track-config CronJob (team claude-triage: view, read and write analysis; no BOM upload, no admin)
                   key: api-key
                   optional: true
-            - name: TALOSCONFIG
-              value: /home/claude/.talos/config
             - name: CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX
               value: claude-k8s-helper
           resources:
