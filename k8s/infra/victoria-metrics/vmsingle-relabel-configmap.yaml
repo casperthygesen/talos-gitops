@@ -1,0 +1,11 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vmsingle-relabel
+  namespace: victoria-metrics-system
+data:
+  relabel.yaml: |
+    # Prometheus' external label on remote-read responses; the live series do not carry it
+    - action: labeldrop
+      regex: prometheus_replica
