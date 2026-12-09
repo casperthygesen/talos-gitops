@@ -105,9 +105,9 @@ and restart the pod. Egress: `mcp.cloudflare.com` only. Check with `claude mcp l
 
 The image carries `talosctl`. The Talos API is reached through Omni, so the credential is an Omni service account with
 the **Reader** role, not a Talos client certificate. If the Secret `omni-service-account` exists, the deployment passes `OMNI_ENDPOINT`
-and `OMNI_SERVICE_ACCOUNT_KEY` to the pod; `talosctl` reads the key from the environment and the talosconfig from `$TALOSCONFIG`
-(`/etc/talos/config`), which the optional ConfigMap `talosconfig` (key `config`) provides. The image has no `omnictl`: on your machine,
-run `omnictl talosconfig --force ./talosconfig` once and create the ConfigMap from that file (it holds the endpoint and identity, not the key). Egress: the Omni endpoint only. Check in the pod:
+and `OMNI_SERVICE_ACCOUNT_KEY` to the pod; `talosctl` reads the key from the environment and the config from `$TALOSCONFIG`
+(`/home/claude/.talos/config`), which the start script writes from `OMNI_ENDPOINT` and the service account name `claude-rc`
+(the image has no `omnictl`; rename the account and the `identity:` line in the deployment together). Egress: the Omni endpoint only. Check in the pod:
 
 ```sh
 talosctl -n <node-ip> get links     # works

@@ -95,6 +95,12 @@ spec:
                 claude mcp add --scope user --transport http cloudflare https://mcp.cloudflare.com/mcp \
                   --header 'Authorization: Bearer $${CLOUDFLARE_API_TOKEN}'
               fi
+              # What `omnictl talosconfig` writes: the Omni endpoint and the service account identity; the key stays in OMNI_SERVICE_ACCOUNT_KEY
+              if [ -n "$OMNI_ENDPOINT" ] && [ -n "$OMNI_SERVICE_ACCOUNT_KEY" ]; then
+                mkdir -p "$(dirname "$TALOSCONFIG")"
+                printf 'context: omni\ncontexts:\n  omni:\n    endpoints:\n      - %s\n    auth:\n      siderov1:\n        identity: claude-rc@serviceaccount.omni.sidero.dev\n' \
+                  "$OMNI_ENDPOINT" > "$TALOSCONFIG"
+              fi
               exec claude remote-control --name homelab
           env:
             - name: DISABLE_AUTOUPDATER
@@ -143,7 +149,7 @@ spec:
                   key: OMNI_SERVICE_ACCOUNT_KEY
                   optional: true
             - name: TALOSCONFIG
-              value: /etc/talos/config # optional ConfigMap talosconfig (README, "talosctl")
+              value: /home/claude/.talos/config # written at start from OMNI_ENDPOINT (README, "talosctl")
             - name: DT_URL
               value: http://dependency-track-api-server.dependency-track-system.svc:8080
             - name: DT_API_KEY
@@ -183,9 +189,6 @@ spec:
               readOnly: true
             - name: elevated
               mountPath: /etc/elevated
-              readOnly: true
-            - name: talosconfig
-              mountPath: /etc/talos
               readOnly: true
             - name: workspace
               mountPath: /workspace
@@ -242,10 +245,6 @@ spec:
           secret:
             secretName: claude-elevated-kubeconfigs # filled by the elevate page; a volume (not env) so the files update without a restart
             defaultMode: 0444
-            optional: true
-        - name: talosconfig
-          configMap:
-            name: talosconfig # created by hand from `omnictl talosconfig` (README, "talosctl"); no key in it
             optional: true
         - name: claude-md
           configMap:
