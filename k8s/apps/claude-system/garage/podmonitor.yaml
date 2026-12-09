@@ -3,14 +3,30 @@
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
-  name: claude-garage
+  name: claude-garage-juicefs
   namespace: claude-system
   labels:
     release: kube-prometheus-stack
 spec:
   selector:
     matchLabels:
-      app: claude-garage
+      app: claude-garage-juicefs
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/monitoring.coreos.com/podmonitor_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: claude-garage-shared
+  namespace: claude-system
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: claude-garage-shared
   podMetricsEndpoints:
     - port: metrics
       path: /metrics

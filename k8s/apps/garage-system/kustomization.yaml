@@ -4,6 +4,9 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - external-secrets.yaml
+  - webhook.yaml
+  - rbac.yaml
+  - clustersecretstore.yaml
   - garage/
   - ciliumnetworkpolicy.yaml
   - prometheusrule.yaml

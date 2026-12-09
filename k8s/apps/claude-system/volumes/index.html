@@ -207,8 +207,12 @@ const COCKPIT = "https://claudecockpit-portableinfo.workload.eu-central-1.omni.s
 const WARN = 75, BAD = 85;       // the cockpit's thresholds
 const FILLING_DAYS = 7;          // "filling" means full within this many days at the growth of the last 12 hours
 const JFS_CLASS = "juicefs", JFS_NS = "juicefs-system";
-const GARAGE_PAGE = "https://claudegarage-portableinfo.workload.eu-central-1.omni.siderolabs.io/";
-const isGarage = (r) => r.ns === JFS_NS && /^(data|meta)-garage-\d+$/.test(r.name);
+// the page of each Garage cluster, by namespace
+const GARAGE_PAGES = {
+  "juicefs-system": "https://claudegaragejuicefs-portableinfo.workload.eu-central-1.omni.siderolabs.io/",
+  "garage-system": "https://claudegarageshared-portableinfo.workload.eu-central-1.omni.siderolabs.io/",
+};
+const garagePage = (r) => (/^(data|meta)-garage-\d+$/.test(r.name) ? GARAGE_PAGES[r.ns] : undefined);
 const GIB = 2 ** 30;
 
 // ---- Helpers ----
@@ -284,7 +288,7 @@ const VolumeRows = (list) => list.map((r) => html`<tr>
   <td class=${r.fill === null ? "fill none" : "fill"}>${fullIn(r)}</td>
 </tr>`);
 // The facts under a volume name, each with its own label, like the Trivy page's image rows
-const Meta = (r, node = false) => html`<span class="meta">${r.cls ? html`<span class="kv"><span class="lbl">Class</span>${r.cls}</span>` : nothing}${node && r.node ? html`<span class="kv"><span class="lbl">Node</span>${r.node}</span>` : nothing}${isGarage(r) ? html`<span class="kv"><a href=${GARAGE_PAGE} rel="noopener noreferrer" target="_blank">Garage →</a></span>` : nothing}</span>`;
+const Meta = (r, node = false) => html`<span class="meta">${r.cls ? html`<span class="kv"><span class="lbl">Class</span>${r.cls}</span>` : nothing}${node && r.node ? html`<span class="kv"><span class="lbl">Node</span>${r.node}</span>` : nothing}${garagePage(r) ? html`<span class="kv"><a href=${garagePage(r)} rel="noopener noreferrer" target="_blank">Garage →</a></span>` : nothing}</span>`;
 const Tile = (k, v, s, st) => html`<div class="tile" data-st=${st ?? nothing}><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
 
 // Fullest first, then by name. Volumes that report no usage are listed in their own panel.

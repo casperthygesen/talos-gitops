@@ -292,6 +292,7 @@ class GarageApp extends LitElement {
       this.error = e.message;
     }
   }
+  updated() { if (this.data) document.title = "Garage " + this.data.namespace; }
   render() {
     const d = this.data;
     const failed = Object.keys(d?.meta?.workflow?.failed || {});
