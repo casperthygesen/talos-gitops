@@ -1121,6 +1121,7 @@ spec:
         # Elevate Claude tiers: RoleBindings per grant to narrow ClusterRoles (no cluster-admin, no wildcards); Polaris reports
         # leftover bindings as cluster-admin. Any claude-elevate/<tier> namespace can get a grant, so no namespace is set.
         - controllerNames:
+            - claude-elevate-assess
             - claude-elevate-flux
             - claude-elevate-ops
             - claude-elevate-storage
