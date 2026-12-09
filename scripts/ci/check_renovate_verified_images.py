@@ -6,15 +6,15 @@ automerge false):
 
   negated list   "!<glob>" for our own images and for the repos of every rule of mirror-verify.yaml that checks a signature (no
                  `unsigned: true`): a package that matches none of them is reviewed
-  positive list  the repos of an `unsigned: true` rule that a later verifying glob also matches; the first matching rule applies in
-                 mirror-verify.yaml, so those are not checked, but the negated list would let them through
+  positive list  the repos of an `unsigned: true` rule whose glob overlaps a later verifying glob (some repository matches both); the first
+                 matching rule applies in mirror-verify.yaml, so those are not checked, but the negated list would let them through
 
 A glob is written the way Renovate reads it: a trailing `/*` is `/**` (fnmatch's `*` also crosses `/`, Renovate's does not).
 
 Usage: check_renovate_verified_images.py [renovate.json5 [mirror-verify.yaml]]    Needs PyYAML.
 """
-import fnmatch
 import json
+import functools
 import sys
 from pathlib import Path
 
@@ -61,6 +61,22 @@ def renovate_glob(pattern: str) -> str:
     return pattern[:-1] + "**" if pattern.endswith("/*") else pattern
 
 
+def globs_overlap(a: str, b: str) -> bool:
+    """True if some repository name matches both globs (`*` matches any characters, also `/`, like fnmatch)."""
+
+    @functools.lru_cache(maxsize=None)
+    def meet(i: int, j: int) -> bool:
+        if i == len(a) and j == len(b):
+            return True
+        if i < len(a) and a[i] == "*" and (meet(i + 1, j) or (j < len(b) and meet(i, j + 1))):
+            return True
+        if j < len(b) and b[j] == "*" and (meet(i, j + 1) or (i < len(a) and meet(i + 1, j))):
+            return True
+        return i < len(a) and j < len(b) and a[i] != "*" and b[j] != "*" and a[i] == b[j] and meet(i + 1, j + 1)
+
+    return meet(0, 0)
+
+
 def repos(rule: dict) -> list[str]:
     return [rule["repos"]] if isinstance(rule["repos"], str) else rule["repos"]
 
@@ -74,7 +90,7 @@ def expected_lists(verify_rules: list[dict]) -> tuple[set[str], set[str]]:
             negated.update("!" + renovate_glob(p) for p in repos(rule))
             continue
         later = [g for r in verify_rules[i + 1 :] if not r.get("unsigned") for g in repos(r)]
-        shadowed.update(renovate_glob(p) for p in repos(rule) if any(fnmatch.fnmatchcase(p, g) for g in later))
+        shadowed.update(renovate_glob(p) for p in repos(rule) if any(globs_overlap(renovate_glob(p), renovate_glob(g)) for g in later))
     return negated, shadowed
 
 

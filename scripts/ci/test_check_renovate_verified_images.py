@@ -8,6 +8,7 @@ from check_renovate_verified_images import (
     OWN_IMAGES,
     check,
     expected_lists,
+    globs_overlap,
     load_renovate,
     renovate_glob,
     strip_json5,
@@ -64,6 +65,27 @@ class ExpectedListsTests(unittest.TestCase):
     def test_unsigned_rule_is_listed_only_when_a_later_verifying_glob_matches_it(self):
         _, shadowed = expected_lists(VERIFY)
         self.assertEqual(shadowed, {"quay.io/cilium/hubble-ui*"})
+
+    def test_two_globs_that_share_a_repository_overlap(self):
+        # ghcr.io/example/component-controller matches both
+        self.assertTrue(globs_overlap("ghcr.io/example/component-*", "ghcr.io/example/*-controller"))
+        self.assertTrue(globs_overlap("quay.io/cilium/hubble-ui*", "quay.io/cilium/*"))
+        self.assertTrue(globs_overlap("a/b", "a/*"))
+        self.assertTrue(globs_overlap("*", "x"))
+
+    def test_disjoint_globs_do_not_overlap(self):
+        self.assertFalse(globs_overlap("ghcr.io/example/component-*", "ghcr.io/example/other-*"))
+        self.assertFalse(globs_overlap("ghcr.io/a/*-x", "ghcr.io/a/*-y"))
+        self.assertFalse(globs_overlap("quay.io/a", "ghcr.io/*"))
+        self.assertFalse(globs_overlap("abc", "abd"))
+
+    def test_unsigned_glob_overlapping_a_later_verifying_glob_is_listed(self):
+        rules = [
+            {"repos": "ghcr.io/example/component-*", "unsigned": True},
+            {"repos": "ghcr.io/example/*-controller", "github": "example/x", "workflow": "w.yaml"},
+        ]
+        _, shadowed = expected_lists(rules)
+        self.assertEqual(shadowed, {"ghcr.io/example/component-*"})
 
     def test_verifying_rule_before_an_unsigned_one_does_not_shadow_it(self):
         _, shadowed = expected_lists([VERIFY[1], VERIFY[0]])
