@@ -1,0 +1,53 @@
+# One-off copy of Prometheus' history (30d retention) into VMSingle through Prometheus' remote-read endpoint, for the metrics the repo,
+# its rules and the dashboards use. VMSingle's own scrapes start at 11:59Z on 2026-12-09, so the copy stops before that to keep the two
+# sources from interleaving samples. Delete this file once the Job has completed.
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vmctl-backfill
+  namespace: victoria-metrics-system
+  labels:
+    app.kubernetes.io/name: vmctl-backfill
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: vmctl-backfill
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: vmctl
+          image: quay.io/victoriametrics/vmctl:v1.158.0@sha256:4c4cf37a179d7b44acf188d66da90ded2b640050456307728d25c69cff9a2231
+          args:
+            - remote-read
+            - --remote-read-src-addr=http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090
+            - --remote-read-filter-time-start=2026-11-09T00:00:00Z
+            - --remote-read-filter-time-end=2026-12-09T11:50:00Z
+            - --remote-read-step-interval=day
+            - --remote-read-use-stream=true
+            - --remote-read-filter-label=__name__
+            - --remote-read-filter-label-value=ALERTS|cache_requests_total|certmanager_certificate_expiration_timestamp_seconds|certmanager_certificate_ready_status|cilium_controllers_failing|cilium_drop_count_total|cilium_endpoint_state|cilium_policy_change_total|cilium_unreachable_health_endpoints|cilium_unreachable_nodes|cilium_version|claude_plan_resets_at_seconds|claude_plan_usage_polled_timestamp_seconds|claude_plan_used_percent|cluster_available|cluster_healthy|cnpg_collector_up|cnpg_pg_replication_in_recovery|cnpg_pg_replication_is_wal_receiver_up|cnpg_pg_replication_lag|container_memory_failures_total|controller_runtime_reconcile_errors_total|controller_runtime_reconcile_total|elevate_requests|externalsecret_status_condition|externalsecret_sync_calls_error|fileserver_token_rotated_timestamp_seconds|flux_instance_info|flux_resource_info|flux_resourceset_info|flux_resourcesetinputprovider_info|garage_local_disk_avail|jobs_requests|kube_configmap_info|kube_cronjob_next_schedule_time|kube_cronjob_spec_suspend|kube_cronjob_status_last_schedule_time|kube_cronjob_status_last_successful_time|kube_customresource_vulnerabilityreport_created|kube_daemonset_status_number_unavailable|kube_deployment_spec_replicas|kube_deployment_status_replicas_available|kube_job_failed|kube_job_owner|kube_job_status_active|kube_job_status_failed|kube_job_status_start_time|kube_namespace_status_phase|kube_node_info|kube_persistentvolumeclaim_info|kube_persistentvolumeclaim_resource_requests_storage_bytes|kube_persistentvolumeclaim_status_phase|kube_pod_container_info|kube_pod_container_status_restarts_total|kube_pod_container_status_waiting_reason|kube_pod_info|kube_pod_init_container_info|kube_pod_init_container_status_waiting_reason|kube_pod_spec_volumes_persistentvolumeclaims_info|kube_pod_status_phase|kube_statefulset_replicas|kube_statefulset_status_replicas_ready|kubelet_volume_stats_capacity_bytes|kubelet_volume_stats_inodes|kubelet_volume_stats_inodes_used|kubelet_volume_stats_used_bytes|kubevirt_vm_info|kubevirt_vm_running_status_last_transition_timestamp_seconds|lvm_lv_used_percent|lvm_vg_free_size_bytes|lvm_vg_missing_pv_count|lvm_vg_total_size_bytes|node_cpu_seconds_total|node_filesystem_avail_bytes|node_filesystem_files|node_filesystem_files_free|node_filesystem_readonly|node_filesystem_size_bytes|node_hwmon_chip_names|node_hwmon_temp_celsius|node_memory_MemAvailable_bytes|node_memory_MemTotal_bytes|omni_service_account_key_expiry_timestamp_seconds|reloader_reload_executed_total|renovate_operator_job_failures_total|renovate_operator_renovatejob_suspended|renovate_operator_run_failed|renovate_operator_schedule_next_run_timestamp_seconds|shelly_current_amperes|shelly_energy_watt_hours_total|shelly_humidity_percent|shelly_output_on|shelly_power_watts|shelly_temperature_celsius|shelly_voltage_volts|spegel_advertised_keys|spegel_mirror_requests_total|up|zot_checked_images|zot_http_repo_latency_seconds_count|zot_http_requests_total|zot_image_untrusted|zot_repo_downloads_total|zot_repo_storage_bytes|zot_signature_check_timestamp_seconds|node_(cpu_seconds_total|memory_.*|filesystem_(avail|size)_bytes|network_(receive|transmit)_bytes_total|load1|hwmon_temp_celsius)|kubelet_volume_stats_.*|container_(cpu_usage_seconds_total|memory_working_set_bytes)|.+:.+|ALERTS|ALERTS_FOR_STATE
+            - --vm-addr=http://vmsingle-vm.victoria-metrics-system.svc:8428
+            - --vm-concurrency=2
+            - --vm-batch-size=200000
+            - --silent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
