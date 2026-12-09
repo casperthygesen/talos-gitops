@@ -13,3 +13,4 @@ resources:
   - ciliumnetworkpolicy.yaml
   - prometheusrule.yaml
   - gc-cronjob.yaml
+  - garage-cli.yaml
