@@ -192,7 +192,7 @@ spec:
       builtInTrivyServer: true
       exposedSecretScannerEnabled: false
       scannerReportTTL: "${TRIVY_SCANNER_TTL:=12h}"
-      scanJobTTL: "5m" # raise to keep finished jobs for troubleshooting
+      scanJobTTL: "30m" # a kept job holds its 10Gi trivy-cache volume (thick LVM); keep this short
       scanJobsRetryDelay: "${TRIVY_SCAN_RETRY_DELAY:=5s}" # also the wait at the concurrent limit: a scan takes ~10 s, the default 30 s idled the slots
       # nodes are control-plane nodes with ~5 GB RAM; client-mode scans use far less than their 4Gi limit
       scanJobsConcurrentLimit: "${TRIVY_SCANNER_CONCURRENTLIMIT:=8}"
