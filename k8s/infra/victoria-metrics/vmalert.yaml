@@ -1,0 +1,30 @@
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAlert
+metadata:
+  name: vm
+  namespace: victoria-metrics-system
+spec:
+  image:
+    repository: quay.io/victoriametrics/vmalert
+    # renovate: datasource=docker depName=quay.io/victoriametrics/vmalert versioning=docker
+    tag: v1.158.0@sha256:1c6ba1e3f3e627f8220f5e694ee15882958c0369b14bf2affc0d5058479950f1
+  # Evaluates every VMRule (converted from the PrometheusRules) against VMSingle. No Alertmanager: the firing alerts are read from vmalert's API.
+  # Without a notifier the operator loads only the recording rules; the blackhole notifier makes it load the alerting rules too and discard the notifications.
+  selectAllByDefault: true
+  evaluationInterval: 1m
+  extraArgs:
+    notifier.blackhole: "true"
+  datasource:
+    url: http://vmsingle-vm.victoria-metrics-system.svc:8428
+  remoteWrite:
+    url: http://vmsingle-vm.victoria-metrics-system.svc:8428
+  podMetadata:
+    labels:
+      prometheus-scrape: "true"
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      memory: 256Mi

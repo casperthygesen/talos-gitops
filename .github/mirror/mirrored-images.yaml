@@ -308,6 +308,17 @@ quay.io:
     prometheus/prometheus:
       # renovate: datasource=docker depName=quay.io/prometheus/prometheus
       - "v3.16.0-distroless"
+    victoriametrics/operator:
+      # renovate: datasource=docker depName=quay.io/victoriametrics/operator
+      - "v0.76.0"
+      # the config-reloader tag follows the operator version (VM_CONFIG_RELOADER_IMAGE in k8s/infra/victoria-metrics/helm-release.yaml); no Renovate rule bumps it
+      - "config-reloader-v0.76.0"
+    victoriametrics/victoria-metrics:
+      # renovate: datasource=docker depName=quay.io/victoriametrics/victoria-metrics
+      - "v1.158.0"
+    victoriametrics/vmalert:
+      # renovate: datasource=docker depName=quay.io/victoriametrics/vmalert
+      - "v1.158.0"
 registry.k8s.io:
   images:
     coredns/coredns:

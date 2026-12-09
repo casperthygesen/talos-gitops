@@ -60,6 +60,14 @@ rules:
   - repos: "quay.io/metallb/*"
     github: metallb/metallb
     workflow: publish.yaml
+  # Signed keyless by the release workflows. The Sigstore bundle is an OCI referrer; ghcr.io has no referrers API, so it is the tag sha256-<digest>, not a .sig tag.
+  - repos: "quay.io/victoriametrics/operator"
+    github: VictoriaMetrics/operator
+    workflow: release.yaml
+  - repos: "ghcr.io/victoriametrics/helm-charts/*"
+    github: VictoriaMetrics/helm-charts
+    workflow: release.yaml
+    any-ref: true
   - repos: "quay.io/prometheus-operator/*"
     github: prometheus-operator/prometheus-operator
     workflow: publish.yaml
@@ -225,6 +233,8 @@ rules:
       - quay.io/containerdisks/*
       - quay.io/kubevirt/*
       - quay.io/prometheus/*
+      - quay.io/victoriametrics/victoria-metrics
+      - quay.io/victoriametrics/vmalert
       - ghcr.io/actions/gha-runner-scale-set-controller
       - ghcr.io/falcondev-oss/github-actions-cache-server
       - ghcr.io/henrywhitaker3/adguard-exporter

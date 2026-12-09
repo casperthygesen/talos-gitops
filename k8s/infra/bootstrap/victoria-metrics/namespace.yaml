@@ -1,0 +1,14 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: victoria-metrics-system
+  labels:
+    claude-elevate/assess: "true"
+    claude-elevate/ops: "true"
+    claude-elevate/flux: "true"
+    prometheus.io/scrape: "true"
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/warn: "restricted"
+    pod-security.kubernetes.io/warn-version: "latest"

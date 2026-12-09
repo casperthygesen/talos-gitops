@@ -12,6 +12,7 @@ resources:
   - gitops-infra-metrics-server.yaml
   - gitops-infra-coredns.yaml
   - gitops-infra-kube-prometheus-stack.yaml
+  - gitops-infra-victoria-metrics.yaml
   - gitops-infra-policy-system.yaml
   - gitops-infra-kyverno.yaml
   - gitops-infra-image-policies.yaml
