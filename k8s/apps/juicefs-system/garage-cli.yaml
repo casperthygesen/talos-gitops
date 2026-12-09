@@ -65,7 +65,7 @@ spec:
                   memory: 16Mi
                 limits:
                   memory: 32Mi
-              securityContext: &sc
+              securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
                 capabilities:
@@ -87,7 +87,12 @@ spec:
                   memory: 32Mi
                 limits:
                   memory: 64Mi
-              securityContext: *sc
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
               volumeMounts:
                 - name: tools
                   mountPath: /tools
@@ -120,7 +125,12 @@ spec:
                   memory: 64Mi
                 limits:
                   memory: 128Mi
-              securityContext: *sc
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
               volumeMounts:
                 - name: garage-bin
                   mountPath: /shared
@@ -186,7 +196,7 @@ spec:
                   memory: 16Mi
                 limits:
                   memory: 32Mi
-              securityContext: &sc
+              securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
                 capabilities:
@@ -208,7 +218,12 @@ spec:
                   memory: 32Mi
                 limits:
                   memory: 64Mi
-              securityContext: *sc
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
               volumeMounts:
                 - name: tools
                   mountPath: /tools
@@ -244,7 +259,12 @@ spec:
                   memory: 64Mi
                 limits:
                   memory: 128Mi
-              securityContext: *sc
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
               volumeMounts:
                 - name: garage-bin
                   mountPath: /shared

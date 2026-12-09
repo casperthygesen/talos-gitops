@@ -40,7 +40,7 @@ spec:
                     command:
                       - sh
                       - -c
-                      - '[ -n "$(ls -A /mnt/data)" ] || rm -f /mnt/meta/data_layout'
+                      - 'set -e; d=$(ls -A /mnt/data); [ -n "$d" ] || rm -f /mnt/meta/data_layout'
                     securityContext:
                       allowPrivilegeEscalation: false
                       capabilities:
