@@ -51,35 +51,27 @@ create_cluster "${work}/kind.yaml"
 after_create
 kubectl get nodes
 
-if [ -n "${ARTIFACT_REPO:-}" ]; then
-  # the cluster's zot holds the artifact, as the homelab cluster syncs it (scripts/ci/e2e/hooks.sh sets ARTIFACT_REPO)
-  echo "::: manifests artifact (zot ${ZOT}/${ARTIFACT_REPO})"
-  ARTIFACT_PUSH="oci://${ZOT}/${ARTIFACT_REPO}:latest"
-  KIND_ARTIFACT_URL="oci://${ZOT}/${ARTIFACT_REPO}"
-else
-  echo "::: manifests artifact (registry:${REGISTRY_VERSION})"
-  container rm -f kind-registry >/dev/null 2>&1 || true
-  # shellcheck disable=SC2046 # the arguments are words
-  container run -d --name kind-registry $(registry_run_args) "$(registry_image)" >/dev/null
-  registry_ready=false
-  for _ in $(seq 1 30); do
-    if curl -fsS -o /dev/null http://localhost:5000/v2/ 2>/dev/null; then
-      registry_ready=true
-      break
-    fi
-    sleep 1
-  done
-  if [ "${registry_ready}" != true ]; then
-    echo "::error::the registry does not answer on localhost:5000" >&2
-    container ps -a --filter name=kind-registry >&2 || true
-    container logs kind-registry >&2 || true
-    exit 1
+echo "::: manifests artifact (registry:${REGISTRY_VERSION})"
+container rm -f kind-registry >/dev/null 2>&1 || true
+# shellcheck disable=SC2046 # the arguments are words
+container run -d --name kind-registry $(registry_run_args) "$(registry_image)" >/dev/null
+registry_ready=false
+for _ in $(seq 1 30); do
+  if curl -fsS -o /dev/null http://localhost:5000/v2/ 2>/dev/null; then
+    registry_ready=true
+    break
   fi
-  ARTIFACT_PUSH="oci://localhost:5000/manifests:latest"
-  KIND_ARTIFACT_URL="oci://$(registry_addr):5000/manifests"
+  sleep 1
+done
+if [ "${registry_ready}" != true ]; then
+  echo "::error::the registry does not answer on localhost:5000" >&2
+  container ps -a --filter name=kind-registry >&2 || true
+  container logs kind-registry >&2 || true
+  exit 1
 fi
-export ARTIFACT_PUSH KIND_ARTIFACT_URL
 ./scripts/kind/push.sh
+KIND_ARTIFACT_URL="oci://$(registry_addr):5000/manifests"
+export KIND_ARTIFACT_URL
 
 api_host="$(api_host)"
 echo "::: API server of the node: ${api_host}"

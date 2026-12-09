@@ -10,7 +10,7 @@ configmap.yaml as a resource. publish-manifests.yaml runs it on the artifact onl
 import sys
 from pathlib import Path
 
-LISTS = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-images-flux.yaml", "mirrored-helmcharts.yaml", "mirror-verify.yaml"]
+LISTS = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml", "mirror-verify.yaml"]
 
 
 def block(name: str, text: str) -> list[str]:

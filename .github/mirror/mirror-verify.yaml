@@ -85,11 +85,6 @@ rules:
     github: cloudnative-pg/postgres-containers
     workflow: bake_targets.yml
     any-ref: true
-  # the four controllers are built by one shared workflow, called from each repository's release
-  - repos: "ghcr.io/fluxcd/*-controller"
-    github: fluxcd/gha-workflows
-    workflow: controller-release.yaml
-    enforce: false
   - repos: ghcr.io/controlplaneio-fluxcd/flux-operator
     github: controlplaneio-fluxcd/flux-operator
     workflow: release.yaml

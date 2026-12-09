@@ -10,7 +10,7 @@ on:
   workflow_call:
     inputs:
       list:
-        description: skopeo sync yaml file, or several separated by spaces (.github/mirror/mirrored-images.yaml .github/mirror/mirrored-images-talos.yaml .github/mirror/mirrored-images-flux.yaml, .github/mirror/mirrored-helmcharts.yaml)
+        description: skopeo sync yaml file, or several separated by spaces (.github/mirror/mirrored-images.yaml .github/mirror/mirrored-images-talos.yaml, .github/mirror/mirrored-helmcharts.yaml)
         type: string
         required: true
       title:

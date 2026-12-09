@@ -3,8 +3,8 @@
 
   check-mirror-lists.py images   the references in the manifests under k8s/ (scripts/ci/extract_images.py), the output of
                                  `talosctl images k8s-bundle --k8s-version=$KUBERNETES_VERSION` (.github/mirror/talos.env) and the controllers
-                                 that `flux-operator build instance` makes of the FluxInstance, against .github/mirror/mirrored-images.yaml,
-                                 .github/mirror/mirrored-images-talos.yaml and .github/mirror/mirrored-images-flux.yaml
+                                 that `flux-operator build instance` makes of the FluxInstance, against .github/mirror/mirrored-images.yaml
+                                 and .github/mirror/mirrored-images-talos.yaml
   check-mirror-lists.py charts [dir]
                                  the url and ref.tag of every OCIRepository under dir (default k8s/, after `flux envsubst` has resolved
                                  the ${VAR:=default} registries), against .github/mirror/mirrored-helmcharts.yaml
@@ -80,7 +80,7 @@ def summary(title: str, name: str, needed: int, missing: list[str]) -> None:
     if not path:
         return
     if missing:
-        lines = [f"## ❌ {title}", "", f"**{len(missing)} of {needed} are not in `{name}`.** Add them to .github/mirror/mirrored-images.yaml or .github/mirror/mirrored-helmcharts.yaml (one tag per line, with a `# renovate:` comment; `make update-mirror-talos` and `make update-mirror-flux` write .github/mirror/mirrored-images-talos.yaml and .github/mirror/mirrored-images-flux.yaml):", ""]
+        lines = [f"## ❌ {title}", "", f"**{len(missing)} of {needed} are not in `{name}`.** Add them to .github/mirror/mirrored-images.yaml or .github/mirror/mirrored-helmcharts.yaml (one tag per line, with a `# renovate:` comment; `make update-mirror-talos` writes .github/mirror/mirrored-images-talos.yaml):", ""]
         lines += [f"- `{ref}`" for ref in missing]
     else:
         lines = [f"## ✅ {title}", "", f"All {needed} are in `{name}`."]
@@ -90,7 +90,7 @@ def summary(title: str, name: str, needed: int, missing: list[str]) -> None:
 
 def main() -> int:
     modes = {
-        "images": ("Images are in the mirror lists", [".github/mirror/mirrored-images.yaml", ".github/mirror/mirrored-images-talos.yaml", ".github/mirror/mirrored-images-flux.yaml"], lambda: manifest_images() | talos_images() | flux_images()),
+        "images": ("Images are in the mirror lists", [".github/mirror/mirrored-images.yaml", ".github/mirror/mirrored-images-talos.yaml"], lambda: manifest_images() | talos_images() | flux_images()),
         "charts": ("Helm charts are in the mirror list", [".github/mirror/mirrored-helmcharts.yaml"], lambda: manifest_charts(root)),
     }
     if len(sys.argv) not in (2, 3) or sys.argv[1] not in modes:

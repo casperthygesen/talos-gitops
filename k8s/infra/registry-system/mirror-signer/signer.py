@@ -18,7 +18,7 @@ import yaml
 
 log = logging.getLogger("signer")
 
-LIST_FILES = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-images-flux.yaml", "mirrored-helmcharts.yaml"]
+LIST_FILES = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml"]
 # dev.sigstore.bundle.predicateType of the bundles cosign 3 writes as OCI referrers
 SIGNATURE_TYPE, PROVENANCE_TYPE = "https://sigstore.dev/cosign/sign/v1", "https://slsa.dev/provenance/v1"
 # own key without Sigstore services: no TUF refresh per call, no Rekor (Talos checks publicKey rules without a tlog too)

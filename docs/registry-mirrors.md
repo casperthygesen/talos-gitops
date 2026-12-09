@@ -128,10 +128,9 @@ source-controller, which keeps its artifacts in an `emptyDir`, does not need Git
   variable would not work: the flux-system Kustomization that the operator creates has no `postBuild`, and a literal variable in the url would break the source that delivers the fix.
 - **Without zot:** a new cluster sets the `ZOT_MIRROR_*` variables to their upstream registries for the first sync (`cluster-vars.env`, as for the charts), which also points the sync url at ghcr.io.
   If zot loses its data, running workloads and the Flux controllers keep running and the sync waits: refill zot with the mirror workflows, then run `publish-manifests.yaml` from the Actions tab to copy the current artifact again.
-- **Controller images:** the operator works out the controller images from `distribution.version`; no manifest names them. `.github/mirror/mirrored-images-flux.yaml` is generated from
-  the FluxInstance with `flux-operator build instance` (`scripts/ci/update-mirror-flux.py`, `make update-mirror-flux`) and lists them, so the mirror workflows copy them, the signer signs them,
-  and the check "Images are in the mirror lists" fails a pull request that bumps the Flux version without the list. A Renovate bump of the version gets the list as a commit from
-  `update-mirror-flux.yaml`. The nodes pull the controllers as `ghcr.io/fluxcd/...` through containerd and Spegel to zot, so `distribution.registry` stays on ghcr.io.
+- **Controller images:** the operator works out the controller images from `distribution.version`; no manifest names them, so `.github/mirror/mirrored-images.yaml` lists them by hand
+  and `check-mirror-lists.py` (`flux-operator build instance`, offline) fails a pull request whose Flux version needs an image that is not listed. The nodes pull them as `ghcr.io/fluxcd/...`
+  through containerd and Spegel to zot, so `distribution.registry` stays on ghcr.io.
 
 ## Using Spegel alone
 

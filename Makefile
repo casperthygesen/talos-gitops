@@ -3,7 +3,7 @@
 SHELL = /usr/bin/env bash
 
 # Define phony targets to avoid file conflicts
-.PHONY: render-manifests-incremental render-manifests update-mirror-talos update-mirror-flux render-manifests-zot zot-up zot-down kind-up kind-verify kind-down
+.PHONY: render-manifests-incremental render-manifests update-mirror-talos render-manifests-zot zot-up zot-down kind-up kind-verify kind-down
 
 PROJECT_ROOT := $(shell git rev-parse --show-toplevel)
 export CONTEXT=$(BUILD_CONTEXT)
@@ -46,10 +46,6 @@ render-manifests:
 # Writes .github/mirror/mirrored-images-talos.yaml for KUBERNETES_VERSION in .github/mirror/talos.env (needs talosctl and PyYAML)
 update-mirror-talos:
 	python3 scripts/ci/update-mirror-talos.py
-
-# Writes .github/mirror/mirrored-images-flux.yaml for the FluxInstance (needs flux-operator and PyYAML)
-update-mirror-flux:
-	python3 scripts/ci/update-mirror-flux.py
 
 # A local zot with the cluster's pull-through caches (scripts/zot/compose.yaml), to render the way an in-cluster runner does
 # (docs/registry-mirrors.md). The first render fills the cache from upstream, later ones read it.
