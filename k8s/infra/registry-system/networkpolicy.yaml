@@ -70,6 +70,10 @@ spec:
             k8s:io.kubernetes.pod.namespace: flux-system
             k8s:app: source-controller
         - matchLabels:
+            # distribution.artifact of the FluxInstance
+            k8s:io.kubernetes.pod.namespace: flux-system
+            k8s:app.kubernetes.io/name: flux-operator
+        - matchLabels:
             k8s:app.kubernetes.io/name: zot-ui-proxy
         - matchLabels:
             # the cockpit reads the search API

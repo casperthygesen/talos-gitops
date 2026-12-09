@@ -23,6 +23,13 @@
   "prHourlyLimit": 5,
   "prConcurrentLimit": 10,
   "recreateWhen": "always",
+  // A release waits 3 days before it gets a branch: strict creates none for one that is too young and offers the newest older release that
+  // passed. Vulnerability-alert pull requests are exempt (Renovate's vulnerabilityAlerts defaults set minimumReleaseAge to null). Registries
+  // that publish no release time (ghcr.io, quay.io, mirror.gcr.io, registry.k8s.io) cannot be aged; timestamp-optional lets their updates
+  // through, since timestamp-required would hold them forever. Grouped updates are only as old as the youngest member that has a timestamp.
+  "minimumReleaseAge": "3 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "internalChecksFilter": "strict",
   "pinDigests": true,
   "postUpdateOptions": ["gomodTidy"],
   "semanticCommits": "enabled",
@@ -94,10 +101,11 @@
       "groupSlug": "buildkit"
     },
     {
-      "description": "mise.toml and the Trivy images (vex-cache Dockerfile, trivy-operator) must agree: the VEX lint fails if only one of them moves. One pull request for all three.",
-      "matchPackageNames": ["aqua:aquasecurity/trivy", "ghcr.io/aquasecurity/trivy"],
+      "description": "mise.toml and the Trivy images (vex-cache Dockerfile, trivy-operator) must agree: the VEX lint fails if only one of them moves. One pull request for all three. No release age: the GitHub release has a time and the ghcr.io image has none, so aged members would settle on different versions.",
+      "matchPackageNames": ["aquasecurity/trivy", "aqua:aquasecurity/trivy", "ghcr.io/aquasecurity/trivy"],
       "groupName": "trivy",
-      "groupSlug": "trivy"
+      "groupSlug": "trivy",
+      "minimumReleaseAge": null
     },
     {
       "description": "The tags in images/patched/copa.yaml are listed for Copa to pull, not pinned",
@@ -161,6 +169,91 @@
         "patch",
         "digest"
       ]
+    },
+    {
+      "description": "Our own images are built per commit with a new tag each, and the pipeline of this repository consumes them: no delay.",
+      "matchPackageNames": ["ghcr.io/casperthygesen/**"],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "A pin freezes what a reference already resolves to; it is aged against the newest release of the reference, which a package that releases more often than every 3 days never clears, and a whole pinDigest group waits for it.",
+      "matchUpdateTypes": ["pin", "pinDigest"],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "No digest-only bumps of images (same tag, new digest). Every image is pinned tag@digest and moves with a tag bump, which the mirror copies and signs as a new tag; a digest change under a tag that is already in zot is never copied or signed, and a re-pushed upstream tag would reach the manifests unreviewed. Our own images use a new tag per build.",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["digest"],
+      "enabled": false
+    },
+    {
+      "description": "A patch bump of an image that nobody vouches for is reviewed. Only our own images and the images with a signature-checking rule in .github/mirror/mirror-verify.yaml (a rule without unsigned: true) automerge; the mirror checks the signature of a new tag before it copies it. This list is every such rule's repos, with the glob's trailing /* written as /** (scripts/ci/check_renovate_verified_images.py fails if the two differ). Explicit rules below still win for their packages.",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["patch"],
+      "matchPackageNames": [
+        "!ghcr.io/aquasecurity/node-collector",
+        "!ghcr.io/aquasecurity/trivy",
+        "!ghcr.io/casperthygesen/**",
+        "!ghcr.io/casperthygesen/harper-pad-admin",
+        "!ghcr.io/casperthygesen/harper-pad-sync",
+        "!ghcr.io/cloudnative-pg/charts/cloudnative-pg",
+        "!ghcr.io/cloudnative-pg/cloudnative-pg",
+        "!ghcr.io/cloudnative-pg/postgresql",
+        "!ghcr.io/controlplaneio-fluxcd/charts/flux-operator",
+        "!ghcr.io/controlplaneio-fluxcd/flux-operator",
+        "!ghcr.io/controlplaneio-fluxcd/flux-operator-manifests",
+        "!ghcr.io/coredns/charts/coredns",
+        "!ghcr.io/external-secrets/charts/external-secrets",
+        "!ghcr.io/external-secrets/external-secrets",
+        "!ghcr.io/fluxcd/helm-controller",
+        "!ghcr.io/fluxcd/kustomize-controller",
+        "!ghcr.io/fluxcd/notification-controller",
+        "!ghcr.io/fluxcd/source-controller",
+        "!ghcr.io/jkroepke/kube-webhook-certgen",
+        "!ghcr.io/kyverno/kyverno",
+        "!ghcr.io/kyverno/kyvernopre",
+        "!ghcr.io/mogenius/helm-charts/renovate-operator",
+        "!ghcr.io/mogenius/renovate-operator",
+        "!ghcr.io/renovatebot/renovate",
+        "!ghcr.io/siderolabs/**",
+        "!ghcr.io/spegel-org/helm-charts/spegel",
+        "!ghcr.io/spegel-org/spegel",
+        "!ghcr.io/stakater/charts/reloader",
+        "!mirror.gcr.io/aquasec/trivy-operator",
+        "!quay.io/cilium/**",
+        "!quay.io/cilium/charts/cilium",
+        "!quay.io/cilium/cilium-envoy",
+        "!quay.io/jetstack/cert-manager-*",
+        "!quay.io/jetstack/charts/cert-manager",
+        "!quay.io/jetstack/trust-manager",
+        "!quay.io/jetstack/trust-pkg-debian-trixie",
+        "!quay.io/metallb/**",
+        "!quay.io/prometheus-operator/**",
+        "!registry.k8s.io/coredns/coredns",
+        "!registry.k8s.io/etcd",
+        "!registry.k8s.io/external-dns/charts/external-dns",
+        "!registry.k8s.io/external-dns/external-dns",
+        "!registry.k8s.io/kube-apiserver",
+        "!registry.k8s.io/kube-controller-manager",
+        "!registry.k8s.io/kube-proxy",
+        "!registry.k8s.io/kube-scheduler",
+        "!registry.k8s.io/kube-state-metrics/kube-state-metrics",
+        "!registry.k8s.io/metrics-server/metrics-server",
+        "!registry.k8s.io/networking/kube-network-policies",
+        "!registry.k8s.io/pause",
+        "!registry.k8s.io/sig-storage/**"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Repositories of an unsigned rule of .github/mirror/mirror-verify.yaml that a later verifying glob would also match (the first matching rule applies there, so these are not checked). scripts/ci/check_renovate_verified_images.py keeps this list in step.",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["patch"],
+      "matchPackageNames": [
+        "quay.io/cilium/hubble-ui*",
+        "quay.io/metallb/chart/metallb"
+      ],
+      "automerge": false
     },
     {
       "description": "The OpenVEX schema is tracked as a spec-repo commit: monthly, automerged if the VEX lint passes.",
@@ -227,6 +320,7 @@
       ]
     },
     {
+      "description": "The Cilium chart and its images move in one pull request. No release age: the chart and the quay.io images would settle on different versions when only one has a release time.",
       "matchDatasources": [
         "helm",
         "docker"
@@ -244,7 +338,8 @@
       ],
       "groupName": "cilium",
       "groupSlug": "cilium",
-      "automerge": false
+      "automerge": false,
+      "minimumReleaseAge": null
     },
     {
       "description": "harper-pad-sync and harper-pad-admin are versioned together: the admin applies the schema, and a new sync pod is not ready until the matching admin has. One pull request moves both.",
@@ -302,14 +397,15 @@
       "enabled": false
     },
     {
-      "description": "KubeVirt and CDI upgrades change CRDs and RBAC: review them, no automerge. Each release (versions.env) and the digest pins of the images its operator starts (kustomization.yaml) move in one PR.",
+      "description": "KubeVirt and CDI upgrades change CRDs and RBAC: review them, no automerge. Each release (versions.env) and the digest pins of the images its operator starts (kustomization.yaml) move in one PR. No release age: the GitHub release has a time and the quay.io images have none, so aged members would settle on different versions.",
       "matchPackageNames": [
         "kubevirt/kubevirt",
         "quay.io/kubevirt/virt-*"
       ],
       "groupName": "kubevirt",
       "groupSlug": "kubevirt",
-      "automerge": false
+      "automerge": false,
+      "minimumReleaseAge": null
     },
     {
       "matchPackageNames": [
@@ -318,7 +414,8 @@
       ],
       "groupName": "cdi",
       "groupSlug": "cdi",
-      "automerge": false
+      "automerge": false,
+      "minimumReleaseAge": null
     },
     {
       "description": "These repositories hold thousands of CI and variant tags next to the releases, and Renovate parses and sorts every tag it reads as a version. Only plain releases pass extractVersion, and semver is the cheaper parser. allowedVersions does not help: it is applied after that step. The Renovate image has its own rule in k8s/apps/renovate/renovatejob.yaml.",
@@ -389,7 +486,7 @@
       "automergeType": "pr"
     },
     {
-      "description": "The tools and bases of the runner and signer images move in one pull request, so one image build and its smoke tests cover them; minor and patch updates automerge (the build, the smoke stage and the scan comment are the check), majors stay manual.",
+      "description": "The tools and bases of the runner and signer images move in one pull request, so one image build and its smoke tests cover them; minor and patch updates automerge (the build, the smoke stage and the scan comment are the check), majors stay manual. The pull request waits for the youngest release in it (minimumReleaseAge).",
       "matchFileNames": ["images/github-actions-runner/Dockerfile", "images/mirror-signer/Dockerfile"],
       "groupName": "runner and signer image inputs",
       "groupSlug": "runner-signer-image-inputs",
@@ -545,6 +642,17 @@
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?<indentation>\\s+)reference:\\s+\"?(?<depName2>[^\\s:@\\\"]+)(?::(?<currentValue>[-a-zA-Z0-9.]+))?(?:@(?<currentDigest>sha256:[a-zA-Z0-9]+))?\"?"
       ],
       "autoReplaceStringTemplate": "# renovate: datasource={{{datasource}}} depName={{{depName}}}{{#if versioning}} versioning={{{versioning}}}{{/if}}{{{indentation}}}reference: {{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}"
+    },
+    {
+      "customType": "regex",
+      "description": "The distribution artifact of the FluxInstance (oci://<name>:<tag>@<digest>)",
+      "managerFilePatterns": [
+        "k8s/clusters/homelab/flux-instance.yaml"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?<indentation>\\s+)artifact:\\s+\"oci://(?<depName2>[^\\s:@\"]+):(?<currentValue>[-a-zA-Z0-9.]+)@(?<currentDigest>sha256:[a-f0-9]+)\""
+      ],
+      "autoReplaceStringTemplate": "# renovate: datasource={{{datasource}}} depName={{{depName}}}{{{indentation}}}artifact: \"oci://{{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}\""
     },
     {
       "customType": "regex",

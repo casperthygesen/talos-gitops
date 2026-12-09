@@ -7,6 +7,7 @@ metadata:
     # never pruned: deleting the namespace deletes the CA key that the Shelly devices trust
     kustomize.toolkit.fluxcd.io/prune: disabled
   labels:
+    claude-elevate/assess: "true"
     claude-elevate/ops: "true"
     claude-elevate/debug: "true"
     pod-security.kubernetes.io/enforce: restricted

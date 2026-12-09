@@ -154,6 +154,8 @@
         <div class="choices tiers">
           <label class="choice"><input type="radio" name="tier" value="ops" checked>
             <span class="face"><strong>ops</strong><small>Delete or evict pods, so their workloads restart; delete Trivy vulnerability and SBOM reports, to force a rescan. Up to <span id="maxOps">60</span> min.</small></span></label>
+          <label class="choice"><input type="radio" name="tier" value="assess">
+            <span class="face"><strong>assess</strong><small>Delete Trivy vulnerability and SBOM reports only, to force a rescan. Up to <span id="maxAssess">15</span> min.</small></span></label>
           <label class="choice risky"><input type="radio" name="tier" value="debug">
             <span class="face"><strong>debug</strong><small>Exec into pods, port-forward, ephemeral containers. Up to <span id="maxDebug">15</span> min.</small></span></label>
           <label class="choice destructive"><input type="radio" name="tier" value="storage">
@@ -264,6 +266,7 @@
     clear(box);
     options.forEach(function (m) { box.appendChild(choice("radio", "minutes", String(m), human(m), m === pick)); });
     $("maxOps").textContent = maxFor("ops");
+    $("maxAssess").textContent = maxFor("assess");
     $("maxDebug").textContent = maxFor("debug");
     $("maxStorage").textContent = maxFor("storage");
     $("maxFlux").textContent = maxFor("flux");

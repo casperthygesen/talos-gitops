@@ -4,6 +4,7 @@ kind: Namespace
 metadata:
   name: gha-cache-system
   labels:
+    claude-elevate/assess: "true"
     claude-elevate/ops: "true"
     claude-elevate/flux: "true"
     claude-elevate/storage: "true"
