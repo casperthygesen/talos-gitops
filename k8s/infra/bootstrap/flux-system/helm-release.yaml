@@ -29,6 +29,9 @@ spec:
       create: true
     # The operator pulls distribution.artifact through zot, whose certificate comes from the private CA. Same ConfigMap and mount as source-controller
     # (k8s/clusters/homelab/flux-instance.yaml); optional, so the operator starts before trust-manager has created it.
+    # Go caches the system roots at the first TLS request, so Reloader restarts the operator when the ConfigMap appears or changes.
+    commonAnnotations:
+      configmap.reloader.stakater.com/reload: portableinfo-ca-bundle
     extraEnvs:
       - name: SSL_CERT_DIR
         value: /etc/private-ca
