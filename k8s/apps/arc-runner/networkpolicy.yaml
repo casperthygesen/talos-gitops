@@ -138,6 +138,8 @@ spec:
         # COPR redirects to packages.redhat.com and its S3 bucket
         - matchName: packages.redhat.com
         - matchName: copr-pulp-prod.s3.amazonaws.com
+        # Terra (luciole in homeserver-gui.containerfile)
+        - matchName: repos.fyralabs.com
         - matchName: repo.linrunner.de
         - matchName: repo.warpnine.de
       toPorts:
