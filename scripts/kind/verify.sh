@@ -16,6 +16,13 @@ BLOCKED_BY_SUSPENDED='[.items[] | select(.spec.suspend == true) | .metadata.name
 echo "::: the flux-system Kustomization applies the cluster directory (the other Kustomizations)"
 kubectl wait --for=condition=Ready kustomization/flux-system -n flux-system --timeout="${wait}"
 kubectl get ocirepository flux-system -n flux-system -o jsonpath='Flux synced {.status.artifact.revision}{"\n"}'
+if [ "${E2E_CI:-}" = true ]; then
+  url="$(kubectl get ocirepository flux-system -n flux-system -o jsonpath='{.spec.url}')"
+  case "${url}" in
+    oci://zot.registry-system.svc.cluster.local:5000/*) echo "the artifact came through zot: ${url}" ;;
+    *) echo "::error::the manifests artifact is not read from zot: ${url}" >&2; exit 1 ;;
+  esac
+fi
 
 echo "::: no Kustomization depends on a suspended one (it would never be Ready)"
 blocked="$(kubectl get kustomization -n flux-system -o yaml | yq "${BLOCKED_BY_SUSPENDED}")"

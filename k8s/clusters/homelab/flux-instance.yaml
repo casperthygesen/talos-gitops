@@ -97,10 +97,12 @@ spec:
                       name: portableinfo-ca-bundle
                       optional: true
   sync:
-    # The manifests artifact that .github/workflows/publish-manifests.yaml pushes from main (flux push artifact, signed with cosign).
-    # Flux does not read Git: a change reaches the cluster after that workflow has published it.
+    # The manifests artifact that .github/workflows/publish-manifests.yaml pushes from main (flux push artifact, signed with cosign)
+    # and copies to zot. Flux does not read Git: a change reaches the cluster after that workflow has published it.
+    # The registry host is replaced by ZOT_MIRROR_GHCR of cluster-vars.env at build time (kustomization.yaml; Flux does not substitute
+    # variables in the FluxInstance that its own Kustomization applies), so source-controller refetches from zot after a restart, not from ghcr.io.
     kind: OCIRepository
     url: "oci://ghcr.io/casperthygesen/manifests/talos-gitops"
     ref: "latest"
     path: "k8s/clusters/homelab"
-    interval: 10m # fallback poll; the webhook receiver (k8s/infra/flux-system) triggers a pull when the package is published
+    interval: 1m # zot is on the LAN; the webhook receiver (k8s/infra/flux-system) fires on ghcr.io, before the copy to zot is done

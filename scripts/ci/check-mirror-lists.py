@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Fail if an image or Helm chart that k8s/ uses is not in its mirror list.
 
-  check-mirror-lists.py images   the references in the manifests under k8s/ (scripts/ci/extract_images.py) and the output of
-                                 `talosctl images k8s-bundle --k8s-version=$KUBERNETES_VERSION` (.github/mirror/talos.env), against .github/mirror/mirrored-images.yaml and .github/mirror/mirrored-images-talos.yaml
+  check-mirror-lists.py images   the references in the manifests under k8s/ (scripts/ci/extract_images.py), the output of
+                                 `talosctl images k8s-bundle --k8s-version=$KUBERNETES_VERSION` (.github/mirror/talos.env) and the controllers
+                                 that `flux-operator build instance` makes of the FluxInstance, against .github/mirror/mirrored-images.yaml,
+                                 .github/mirror/mirrored-images-talos.yaml and .github/mirror/mirrored-images-flux.yaml
   check-mirror-lists.py charts [dir]
                                  the url and ref.tag of every OCIRepository under dir (default k8s/, after `flux envsubst` has resolved
                                  the ${VAR:=default} registries), against .github/mirror/mirrored-helmcharts.yaml
 
-Needs PyYAML (and talosctl for the images).
+Needs PyYAML (and talosctl and flux-operator for the images).
 """
 import os
 import subprocess
@@ -52,6 +54,15 @@ def talos_images() -> set[str]:
     return set(out.stdout.split())
 
 
+FLUX_INSTANCE = "k8s/clusters/homelab/flux-instance.yaml"
+
+
+def flux_images() -> set[str]:
+    """The controller images of the FluxInstance. The operator works them out in the cluster, so no manifest names them."""
+    out = subprocess.run(["flux-operator", "build", "instance", "-f", FLUX_INSTANCE], check=True, capture_output=True, text=True)
+    return set(extract.images_in(out.stdout))
+
+
 def mirrored(files: list[str]) -> set[str]:
     """host/repository:tag (host/repository@digest for a digest entry) of every entry in the mirror lists."""
     return {
@@ -69,7 +80,7 @@ def summary(title: str, name: str, needed: int, missing: list[str]) -> None:
     if not path:
         return
     if missing:
-        lines = [f"## ❌ {title}", "", f"**{len(missing)} of {needed} are not in `{name}`.** Add them to .github/mirror/mirrored-images.yaml or .github/mirror/mirrored-helmcharts.yaml (one tag per line, with a `# renovate:` comment; `make update-mirror-talos` writes .github/mirror/mirrored-images-talos.yaml):", ""]
+        lines = [f"## ❌ {title}", "", f"**{len(missing)} of {needed} are not in `{name}`.** Add them to .github/mirror/mirrored-images.yaml or .github/mirror/mirrored-helmcharts.yaml (one tag per line, with a `# renovate:` comment; `make update-mirror-talos` and `make update-mirror-flux` write .github/mirror/mirrored-images-talos.yaml and .github/mirror/mirrored-images-flux.yaml):", ""]
         lines += [f"- `{ref}`" for ref in missing]
     else:
         lines = [f"## ✅ {title}", "", f"All {needed} are in `{name}`."]
@@ -79,7 +90,7 @@ def summary(title: str, name: str, needed: int, missing: list[str]) -> None:
 
 def main() -> int:
     modes = {
-        "images": ("Images are in the mirror lists", [".github/mirror/mirrored-images.yaml", ".github/mirror/mirrored-images-talos.yaml"], lambda: manifest_images() | talos_images()),
+        "images": ("Images are in the mirror lists", [".github/mirror/mirrored-images.yaml", ".github/mirror/mirrored-images-talos.yaml", ".github/mirror/mirrored-images-flux.yaml"], lambda: manifest_images() | talos_images() | flux_images()),
         "charts": ("Helm charts are in the mirror list", [".github/mirror/mirrored-helmcharts.yaml"], lambda: manifest_charts(root)),
     }
     if len(sys.argv) not in (2, 3) or sys.argv[1] not in modes:

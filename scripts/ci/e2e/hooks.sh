@@ -78,11 +78,7 @@ resolve_zot_in_coredns() {
   kubectl -n kube-system rollout status deployment/coredns --timeout=2m
 }
 
-# The registry container holds the manifests artifact (scripts/kind/up.sh). On the host network of the runner pod it listens on the pod's address,
-# which the node reaches too. The image comes through zot, like the kind node image.
-registry_run_args() { echo "--network host"; }
-registry_addr() { echo "${POD_IP}"; }
-registry_image() {
-  skopeo copy "docker://${ZOT}/mirror.gcr.io/library/registry:${REGISTRY_VERSION}" "docker-daemon:registry:${REGISTRY_VERSION}" >&2
-  echo "registry:${REGISTRY_VERSION}"
-}
+# The manifests artifact goes to the cluster's zot, in a repository of its own that the retention of pr/** removes (docs/registry-mirrors.md), so
+# the FluxInstance syncs through zot as the homelab cluster does and the sync path (CA, name resolution, egress) is tested.
+ARTIFACT_REPO="pr/e2e-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}/manifests"
+export ARTIFACT_REPO
