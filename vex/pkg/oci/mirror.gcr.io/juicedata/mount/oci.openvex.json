@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/mirror.gcr.io/juicedata/mount",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-06T20:49:03Z",
-  "version": 10,
+  "timestamp": "2026-12-09T05:43:53Z",
+  "version": 11,
   "statements": [
     {
       "vulnerability": {
@@ -2832,27 +2832,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2025-7458 in libsqlite3-0 3.40.1-2+deb12u2: An integer overflow in the sqlite3KeyInfoFromExprList function in SQLite versions 3.39.2 through 3.41.1 allows an attacker with the ability to execute arbitrary SQL statements to cause a denial of service or disclose sensitive information from process memory via a crafted SELECT statement with a large number of expressions in the ORDER BY clause. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain libsqlite3-0. The package is installed but no process in the mount pod or its jobs loads or runs it."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2025-7709"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsqlite3-0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libsqlite3-0"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "CVE-2025-7709 in libsqlite3-0 3.40.1-2+deb12u2: An integer overflow exists in the FTS5 https://sqlite.org/fts5.html extension. It occurs when the size of an array of tombstone pointers is calculated and truncated into a 32-bit integer. A pointer to partially controlled data can then be written out of bounds. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain libsqlite3-0. The package is installed but no process in the mount pod or its jobs loads or runs it."
     },
     {
       "vulnerability": {

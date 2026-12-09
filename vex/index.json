@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T20:49:03Z",
+  "updated_at": "2026-12-09T05:43:53Z",
   "packages": [
     {
       "id": "pkg:apk/alpine/brotli-libs",
@@ -83,7 +83,7 @@
     },
     {
       "id": "pkg:apk/alpine/zlib",
-      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
+      "location": "pkg/oci/ghcr-cache/fluxcd/source-controller/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/apt",
@@ -782,20 +782,16 @@
       "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
     },
     {
-      "id": "pkg:golang/github.com/pion/dtls/v3",
-      "location": "pkg/oci/ghcr.io/spegel-org/spegel/oci.openvex.json"
-    },
-    {
       "id": "pkg:golang/github.com/tidwall/gjson",
       "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
     },
     {
       "id": "pkg:golang/golang.org/x/crypto",
-      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
+      "location": "pkg/oci/ghcr-cache/fluxcd/source-controller/oci.openvex.json"
     },
     {
       "id": "pkg:golang/golang.org/x/net",
-      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
+      "location": "pkg/oci/ghcr-cache/fluxcd/source-controller/oci.openvex.json"
     },
     {
       "id": "pkg:golang/golang.org/x/sys",
@@ -811,7 +807,7 @@
     },
     {
       "id": "pkg:golang/stdlib",
-      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/claude-runner/oci.openvex.json"
+      "location": "pkg/oci/ghcr-cache/fluxcd/source-controller/oci.openvex.json"
     },
     {
       "id": "pkg:oci/adguardhome?repository_url=mirror.gcr.io%2Fadguard%2Fadguardhome",
@@ -826,8 +822,16 @@
       "location": "pkg/oci/quay.io/kubevirt/cdi-apiserver/oci.openvex.json"
     },
     {
+      "id": "pkg:oci/cdi-cloner?repository_url=quay.io%2Fkubevirt%2Fcdi-cloner",
+      "location": "pkg/oci/quay.io/kubevirt/cdi-cloner/oci.openvex.json"
+    },
+    {
       "id": "pkg:oci/cdi-controller?repository_url=quay.io%2Fkubevirt%2Fcdi-controller",
       "location": "pkg/oci/quay.io/kubevirt/cdi-controller/oci.openvex.json"
+    },
+    {
+      "id": "pkg:oci/cdi-importer?repository_url=quay.io%2Fkubevirt%2Fcdi-importer",
+      "location": "pkg/oci/quay.io/kubevirt/cdi-importer/oci.openvex.json"
     },
     {
       "id": "pkg:oci/cdi-operator?repository_url=quay.io%2Fkubevirt%2Fcdi-operator",
@@ -836,6 +840,10 @@
     {
       "id": "pkg:oci/cdi-uploadproxy?repository_url=quay.io%2Fkubevirt%2Fcdi-uploadproxy",
       "location": "pkg/oci/quay.io/kubevirt/cdi-uploadproxy/oci.openvex.json"
+    },
+    {
+      "id": "pkg:oci/cdi-uploadserver?repository_url=quay.io%2Fkubevirt%2Fcdi-uploadserver",
+      "location": "pkg/oci/quay.io/kubevirt/cdi-uploadserver/oci.openvex.json"
     },
     {
       "id": "pkg:oci/cert-manager-cainjector?repository_url=quay.io%2Fjetstack%2Fcert-manager-cainjector",
@@ -946,20 +954,12 @@
       "location": "pkg/oci/mirror.gcr.io/rclone/rclone/oci.openvex.json"
     },
     {
-      "id": "pkg:oci/source-controller?repository_url=ghcr.io%2Ffluxcd%2Fsource-controller",
-      "location": "pkg/oci/ghcr.io/fluxcd/source-controller/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/spegel?repository_url=ghcr.io%2Fspegel-org%2Fspegel",
-      "location": "pkg/oci/ghcr.io/spegel-org/spegel/oci.openvex.json"
+      "id": "pkg:oci/source-controller?repository_url=ghcr-cache%2Ffluxcd%2Fsource-controller",
+      "location": "pkg/oci/ghcr-cache/fluxcd/source-controller/oci.openvex.json"
     },
     {
       "id": "pkg:oci/traefik?repository_url=mirror.gcr.io%2Flibrary%2Ftraefik",
       "location": "pkg/oci/mirror.gcr.io/library/traefik/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/trivy-operator?repository_url=mirror.gcr.io%2Faquasec%2Ftrivy-operator",
-      "location": "pkg/oci/mirror.gcr.io/aquasec/trivy-operator/oci.openvex.json"
     },
     {
       "id": "pkg:oci/trust-manager?repository_url=quay.io%2Fjetstack%2Ftrust-manager",

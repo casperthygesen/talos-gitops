@@ -1,10 +1,10 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/fluxcd/source-controller",
+  "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr-cache/fluxcd/source-controller",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-06T20:49:02Z",
-  "version": 4,
+  "timestamp": "2026-12-09T05:43:52Z",
+  "version": 1,
   "statements": [
     {
       "vulnerability": {
@@ -12,7 +12,7 @@
       },
       "products": [
         {
-          "@id": "pkg:oci/source-controller?repository_url=ghcr.io%2Ffluxcd%2Fsource-controller",
+          "@id": "pkg:oci/source-controller?repository_url=ghcr-cache%2Ffluxcd%2Fsource-controller",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/zlib"
@@ -32,7 +32,7 @@
       },
       "products": [
         {
-          "@id": "pkg:oci/source-controller?repository_url=ghcr.io%2Ffluxcd%2Fsource-controller",
+          "@id": "pkg:oci/source-controller?repository_url=ghcr-cache%2Ffluxcd%2Fsource-controller",
           "subcomponents": [
             {
               "@id": "pkg:golang/golang.org/x/crypto"
@@ -52,7 +52,7 @@
       },
       "products": [
         {
-          "@id": "pkg:oci/source-controller?repository_url=ghcr.io%2Ffluxcd%2Fsource-controller",
+          "@id": "pkg:oci/source-controller?repository_url=ghcr-cache%2Ffluxcd%2Fsource-controller",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib"
@@ -72,7 +72,7 @@
       },
       "products": [
         {
-          "@id": "pkg:oci/source-controller?repository_url=ghcr.io%2Ffluxcd%2Fsource-controller",
+          "@id": "pkg:oci/source-controller?repository_url=ghcr-cache%2Ffluxcd%2Fsource-controller",
           "subcomponents": [
             {
               "@id": "pkg:golang/golang.org/x/net"
