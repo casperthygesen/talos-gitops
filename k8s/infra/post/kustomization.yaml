@@ -6,7 +6,6 @@ resources:
   #- cilium/cilium-loadbalancer-ip-pool.yaml
   #- cilium/cilium-l2-announcement-policy.yaml
   - cert-manager/
-  - trust-manager/
   - kubevirt/kubevirt.yaml
   - kubevirt/cdi.yaml
   - kubevirt/servicemonitor.yaml

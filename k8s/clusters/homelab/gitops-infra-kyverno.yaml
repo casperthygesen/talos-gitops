@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 ---
 # Kyverno and its CRDs, applied and waited on before the policies in gitops-infra-image-policies. The namespace and the
-# default-deny policy come from gitops-infra-policy-system.
+# default-deny policy come from gitops-infra-policy-system. gitops-infra-cert-issuers owns the trust Bundles: the admission controller mounts the
+# ConfigMap portableinfo-ca-bundle, so it cannot become Ready before them.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
@@ -19,6 +20,7 @@ spec:
     - name: gitops-infra-bootstrap
     - name: gitops-infra-controllers
     - name: gitops-infra-policy-system
+    - name: gitops-infra-cert-issuers
   sourceRef:
     kind: OCIRepository
     name: flux-system

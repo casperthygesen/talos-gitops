@@ -42,8 +42,8 @@ spec:
       # Trust for zot's certificate (root CA) and the public registries: the trust-manager bundle portableinfo-ca-bundle. The
       # inject-trust-bundle policy cannot do it, the webhook configuration leaves policy-system out. Mounted over the image's
       # own CA file, which is what Go reads first. caCertificates.volume is no fit: the chart mounts it as a file path
-      # without subPath. No dependsOn on gitops-infra-post (it owns the Bundle): that would loop through kubevirt and image-policies,
-      # so a cold start waits in ContainerCreating until the ConfigMap exists.
+      # without subPath. gitops-infra-kyverno depends on gitops-infra-cert-issuers, which owns the Bundle that creates the
+      # ConfigMap (the ConfigMap volume is required: the pod waits in ContainerCreating until it exists).
       extraVolumes:
         - name: ca-bundle
           configMap:
