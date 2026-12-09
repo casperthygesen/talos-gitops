@@ -105,6 +105,9 @@ jobs:
           python3 scripts/ci/check_manifest_filenames.py
       - name: No YAML anchors
         run: python3 scripts/ci/check-no-yaml-anchors.py
+      - name: Renovate automerge list matches the mirror signature rules
+        run: |
+          python3 scripts/ci/check_renovate_verified_images.py
       - name: hadolint
         run: hadolint images/*/Dockerfile
       - name: shellcheck
