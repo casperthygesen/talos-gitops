@@ -89,8 +89,8 @@ jobs:
         run: |
           after="$(curl -fsS --max-time 20 "${ACTIONS_RESULTS_URL}metrics" | awk '/^cache_(requests|uploads)_total/ {n += $NF} END {print n + 0}')"
           echo "cache server requests and uploads: ${BEFORE} -> ${after}"
-          # the counters restart at 0 when the cache server restarts, so a lower value is traffic too
-          [ "${after}" -ne "${BEFORE}" ] || { echo "::error::the mise cache did not go through the in-cluster cache server"; exit 1; }
+          # the counters restart at 0 when the cache server restarts, so a lower value is traffic too, as long as it is above 0
+          [ "${after}" -gt 0 ] && [ "${after}" -ne "${BEFORE}" ] || { echo "::error::the mise cache did not go through the in-cluster cache server"; exit 1; }
       - name: Build Flux Kustomization paths
         timeout-minutes: 3
         run: ./scripts/ci/build-flux-paths.sh k8s/clusters/homelab
