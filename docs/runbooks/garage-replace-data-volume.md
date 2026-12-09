@@ -14,6 +14,12 @@ Not for: a lost meta volume (Garage docs, "Recovering from failures", scenarios 
 - The init container runs only in a Pod created from the current template. A crash-looping container restarts inside its Pod, so delete the Pod.
 - Writes need two of three nodes: one node down is fine, two down stops writes.
 
+Sources:
+- [Recovering from failures](https://garagehq.deuxfleurs.fr/documentation/operations/recovering/), scenario 1: new empty data directory, restart, `garage repair -a --yes blocks`, progress in `garage stats -a`.
+- [Deploying on Kubernetes](https://garagehq.deuxfleurs.fr/documentation/cookbook/kubernetes/), "Increase PVC size on running Garage instances": `kubectl delete sts --cascade=orphan`, then a Helm upgrade; the new StatefulSet takes over the running Pods.
+- The marker check ([`check_markers` in `src/block/layout.rs`](https://git.deuxfleurs.fr/Deuxfleurs/garage/src/branch/main/src/block/layout.rs)) and its removal of `data_layout` are not in the documentation.
+- Kubernetes: [StatefulSet rolling updates](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#rolling-updates); Flux: [HelmRelease drift detection](https://fluxcd.io/flux/components/helm/helmreleases/#drift-detection) and [forcing a release](https://fluxcd.io/flux/components/helm/helmreleases/#forcing-a-release).
+
 ## Gates (stop if any is false)
 
 The target node N may be unhealthy (broken Pod, wrong claim); every other item must hold for the other two nodes.
