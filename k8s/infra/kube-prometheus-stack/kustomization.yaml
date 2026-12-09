@@ -4,6 +4,8 @@ kind: Kustomization
 resources:
   - helm-release.yaml
   - helm-repository.yaml
+  - kube-state-metrics/
+  - node-exporter/
   - prometheusrule-cilium.yaml
   - prometheusrule-cnpg.yaml
   - prometheusrule-credentials.yaml

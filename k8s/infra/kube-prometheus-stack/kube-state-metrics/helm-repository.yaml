@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/source.toolkit.fluxcd.io/ocirepository_v1beta2.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: kube-state-metrics
+  namespace: kube-prometheus-stack-system
+spec:
+  interval: 12h
+  url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/prometheus-community/charts/kube-state-metrics
+  ref:
+    tag: 9.1.1
+    digest: sha256:be6331fe3e6df63c245e3e8e3afa8fb0426e3c4a9f6fa9443cbd1dd5ce387b44
+  layerSelector:
+    mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
+    operation: extract

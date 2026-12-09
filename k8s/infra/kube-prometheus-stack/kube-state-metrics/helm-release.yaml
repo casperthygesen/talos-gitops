@@ -1,0 +1,109 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kube-state-metrics
+  namespace: kube-prometheus-stack-system
+spec:
+  interval: 30m
+  timeout: 10m
+  chartRef:
+    kind: OCIRepository
+    name: kube-state-metrics
+  driftDetection:
+    mode: enabled
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  # https://github.com/prometheus-community/helm-charts/blob/main/charts/kube-state-metrics/values.yaml
+  values:
+    prometheus:
+      monitor:
+        enabled: true
+        http:
+          honorLabels: true
+        metrics:
+          honorLabels: true
+    image:
+      # renovate: datasource=docker depName=registry.k8s.io/kube-state-metrics/kube-state-metrics versioning=docker
+      tag: v2.20.0@sha256:42cfe3723a5f058171c627537fb57a3ea0f26e4380fa18555a95cb1a1b4cfc5b
+    # The chart's default list without secrets: no alert or dashboard uses kube_secret_*, and the collector needs list/watch on every Secret.
+    collectors:
+      - certificatesigningrequests
+      - configmaps
+      - cronjobs
+      - daemonsets
+      - deployments
+      - endpointslices
+      - horizontalpodautoscalers
+      - ingresses
+      - jobs
+      - leases
+      - limitranges
+      - mutatingwebhookconfigurations
+      - namespaces
+      - networkpolicies
+      - nodes
+      - persistentvolumeclaims
+      - persistentvolumes
+      - poddisruptionbudgets
+      - pods
+      - replicasets
+      - replicationcontrollers
+      - resourcequotas
+      - services
+      - statefulsets
+      - storageclasses
+      - validatingwebhookconfigurations
+      - volumeattachments
+    podLabels:
+      prometheus-scrape: "true"
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        cpu: 100m
+        memory: 256Mi # a VulnerabilityReport holds every finding of an image, so the watch cache is far larger than for most kinds
+    rbac:
+      extraRules:
+        - apiGroups:
+            - aquasecurity.github.io
+          resources:
+            - vulnerabilityreports
+          verbs:
+            - list
+            - watch
+    # When each image was last scanned: trivy-operator recreates its VulnerabilityReport on every rescan, so the creation time is the scan time.
+    # Joins to the trivy_* series on namespace and name. The Trivy page shows its age.
+    customResourceState:
+      enabled: true
+      config:
+        kind: CustomResourceStateMetrics
+        spec:
+          resources:
+            - groupVersionKind:
+                group: aquasecurity.github.io
+                version: v1alpha1
+                kind: VulnerabilityReport
+              metricNamePrefix: kube_customresource_vulnerabilityreport
+              labelsFromPath:
+                namespace:
+                  - metadata
+                  - namespace
+                name:
+                  - metadata
+                  - name
+              metrics:
+                - name: created
+                  help: Unix time the VulnerabilityReport was created, which is when its image was last scanned
+                  each:
+                    type: Gauge
+                    gauge:
+                      path:
+                        - metadata
+                        - creationTimestamp

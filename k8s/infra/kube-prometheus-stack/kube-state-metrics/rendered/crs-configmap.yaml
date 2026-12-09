@@ -1,4 +1,18 @@
+---
+# Source: kube-state-metrics/templates/crs-configmap.yaml
 apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kube-state-metrics-customresourcestate-config
+  namespace: kube-prometheus-stack-system
+  labels:
+    helm.sh/chart: kube-state-metrics-9.1.1
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: metrics
+    app.kubernetes.io/part-of: kube-state-metrics
+    app.kubernetes.io/name: kube-state-metrics
+    app.kubernetes.io/instance: kube-state-metrics
+    app.kubernetes.io/version: "2.20.0"
 data:
   config.yaml: |
     kind: CustomResourceStateMetrics
@@ -26,16 +40,3 @@ data:
           help: Unix time the VulnerabilityReport was created, which is when its image
             was last scanned
           name: created
-kind: ConfigMap
-metadata:
-  labels:
-    app.kubernetes.io/component: metrics
-    app.kubernetes.io/instance: kube-prometheus-stack
-    app.kubernetes.io/managed-by: Helm
-    app.kubernetes.io/name: kube-state-metrics
-    app.kubernetes.io/part-of: kube-state-metrics
-    app.kubernetes.io/version: 2.20.0
-    helm.sh/chart: kube-state-metrics-9.1.1
-    release: kube-prometheus-stack
-  name: kube-prometheus-stack-kube-state-metrics-customresourcestate-config
-  namespace: kube-prometheus-stack-system
