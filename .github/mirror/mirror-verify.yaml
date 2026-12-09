@@ -155,6 +155,12 @@ rules:
     # the chart has no .sig tag; its only referrer is a promotion record of the registry tooling, not a signature
     unsigned: true
 
+  # The harper-pad release workflow signs the backend images with its own cosign key (the public half is printed by its release run).
+  - repos:
+      - ghcr.io/casperthygesen/harper-pad-admin
+      - ghcr.io/casperthygesen/harper-pad-sync
+    key: .github/mirror/mirror-verify-keys/harper-pad.pub
+
   # Our own images and charts are built and pushed by the workflows of this repository (build-release-image.yaml, build-patched-images.yaml,
   # helm-chart-sync.yaml, ...) without a signature at ghcr.io: they are signed with the images key (.github/actions/cosign-key-sign, no Fulcio
   # identity) in zot only, by the mirror-signer.
