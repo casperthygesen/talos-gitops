@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
   - external-secrets.yaml
   - garage/
+  - garage-ui/
   - csi/
   - storageclass.yaml
   - issuer.yaml

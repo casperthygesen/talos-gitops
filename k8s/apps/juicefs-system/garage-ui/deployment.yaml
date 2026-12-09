@@ -1,0 +1,69 @@
+# Admin UI for the Garage cluster of this namespace: health, layout, buckets and keys, through the admin API. Reached only through the Omni exposer
+# (service.yaml); the UI has no login of its own and holds the admin token.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: garage-ui
+  namespace: juicefs-system
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: garage-ui
+  template:
+    metadata:
+      labels:
+        app: garage-ui
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: garage-ui
+          image: mirror.gcr.io/khairul169/garage-webui:1.1.0@sha256:17c793551873155065bf9a022dabcde874de808a1f26e648d4b82e168806439c
+          env:
+            - name: PORT
+              value: "3909"
+            # the full name: a short .svc name can fail in a musl image
+            - name: API_BASE_URL
+              value: http://garage.juicefs-system.svc.cluster.local:3903
+            - name: API_ADMIN_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: juicefs-garage-secrets
+                  key: adminToken
+          ports:
+            - name: http
+              containerPort: 3909
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

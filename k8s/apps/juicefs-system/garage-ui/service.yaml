@@ -1,0 +1,18 @@
+# Omni exposer (Omni login). The NetworkPolicy lets in nothing else.
+apiVersion: v1
+kind: Service
+metadata:
+  name: garage-ui
+  namespace: juicefs-system
+  annotations:
+    omni-kube-service-exposer.sidero.dev/label: "Garage (JuiceFS)"
+    omni-kube-service-exposer.sidero.dev/port: "50100"
+    omni-kube-service-exposer.sidero.dev/prefix: garagejuicefs
+spec:
+  type: ClusterIP
+  selector:
+    app: garage-ui
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

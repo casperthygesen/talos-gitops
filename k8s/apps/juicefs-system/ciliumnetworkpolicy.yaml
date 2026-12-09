@@ -22,6 +22,14 @@ spec:
               protocol: TCP
             - port: "3903"
               protocol: TCP
+    # the admin UI (garage-ui) calls the admin API
+    - fromEndpoints:
+        - matchLabels:
+            app: garage-ui
+      toPorts:
+        - ports:
+            - port: "3903"
+              protocol: TCP
     # the mount pods, and the controller that creates the volume directories
     - fromEndpoints:
         - matchLabels:

@@ -148,6 +148,9 @@ mirror.gcr.io:
     juicedata/mount:
       # renovate: datasource=docker depName=mirror.gcr.io/juicedata/mount
       - "ce-v1.4.2"
+    khairul169/garage-webui:
+      # renovate: datasource=docker depName=mirror.gcr.io/khairul169/garage-webui
+      - "1.1.0"
     kindest/node:
       # renovate: datasource=docker depName=mirror.gcr.io/kindest/node
       - "v1.37.0"
