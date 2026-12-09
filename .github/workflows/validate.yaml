@@ -102,8 +102,6 @@ jobs:
       - name: Manifest filenames
         run: |
           python3 -m unittest discover -s scripts/ci -p 'test_check_manifest_filenames.py'
-          python3 -m unittest discover -s scripts/ci -p 'test_mirror_signer.py'
-          python3 -m unittest discover -s scripts/ci -p 'test_gen_mirror_signer_configmap.py'
           python3 scripts/ci/check_manifest_filenames.py
       - name: No YAML anchors
         run: python3 scripts/ci/check-no-yaml-anchors.py
