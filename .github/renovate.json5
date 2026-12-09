@@ -554,6 +554,17 @@
     },
     {
       "customType": "regex",
+      "description": "The distribution artifact of the FluxInstance (oci://<name>:<tag>@<digest>)",
+      "managerFilePatterns": [
+        "k8s/clusters/homelab/flux-instance.yaml"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?<indentation>\\s+)artifact:\\s+\"oci://(?<depName2>[^\\s:@\"]+):(?<currentValue>[-a-zA-Z0-9.]+)@(?<currentDigest>sha256:[a-f0-9]+)\""
+      ],
+      "autoReplaceStringTemplate": "# renovate: datasource={{{datasource}}} depName={{{depName}}}{{{indentation}}}artifact: \"oci://{{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}\""
+    },
+    {
+      "customType": "regex",
       "description": "Catch image tags with renovate comment",
       "managerFilePatterns": [
         "**/*.{yaml,yml}"

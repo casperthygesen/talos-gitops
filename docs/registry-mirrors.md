@@ -116,6 +116,19 @@ The variable defaults to the upstream registry, so CI, Renovate and `render-mani
 - **Rendering:** `scripts/ci/render-manifests.sh` runs `flux envsubst` over `helm-repository.yaml`: upstream by default, through zot where `ZOT_MIRROR_*` is set. `make render-manifests-zot` renders through a local zot (`scripts/zot/compose.yaml`: same cache names, plain HTTP, no credentials or retention).
 - **e2e:** kind's CoreDNS gets a `hosts` entry for the zot service name, and `portableinfo-ca-bundle` comes from the runner's CA bundle (`scripts/ci/e2e/hooks.sh`, `scripts/ci/e2e/zot-mirror.sh`).
 
+## The Flux distribution
+
+The operator builds Flux from `spec.distribution.artifact` (`ghcr.io/controlplaneio-fluxcd/flux-operator-manifests`, pinned by tag and digest in `k8s/clusters/homelab/flux-instance.yaml`).
+It pulls the artifact itself, not containerd, so the registry host is replaced by `ZOT_MIRROR_GHCR` of `cluster-vars.env` when `k8s/clusters/homelab/kustomization.yaml` is built (a `${ZOT_MIRROR_GHCR:=ghcr.io}`
+variable would not work: the flux-system Kustomization that applies the FluxInstance has no `postBuild`). The kind overlays (also kind-ci, which has a zot) remove the field: `scripts/kind/up.sh` installs the operator without the CA mount, so it builds Flux from the manifests embedded in its image.
+
+- **Mirror:** the artifact is an entry of `.github/mirror/mirrored-helmcharts.yaml`, and `check-mirror-lists.py charts` requires it. Renovate bumps the FluxInstance and the entry in one pull request; keep the tag equal to the operator version.
+- **Controller images:** the operator works out the controllers from `distribution.version` and the artifact, so no manifest names them. `.github/mirror/mirrored-images.yaml` lists the four `ghcr.io/fluxcd/*-controller` images by hand,
+  and `check-mirror-lists.py images` (`flux-operator build instance`) fails a pull request whose Flux version needs an image that is not listed. The nodes pull them as `ghcr.io/fluxcd/...` through containerd and Spegel to zot,
+  so `distribution.registry` stays on ghcr.io.
+- **TLS and network:** the operator mounts `portableinfo-ca-bundle` (`SSL_CERT_DIR`, optional volume) like source-controller; `flux-system-egress-world-operator` and the `zot` policy allow the connection.
+- **Without zot:** the operator keeps running Flux without the artifact it already built; a new cluster sets the `ZOT_MIRROR_*` variables to their upstream registries for the first sync.
+
 ## Using Spegel alone
 
 Set the Spegel values to `mirroredRegistries: []` and `prependExisting: false`, then restart the Spegel pods. Spegel then writes one `_default` mirror and zot serves Trivy only.
