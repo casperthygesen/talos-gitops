@@ -29,12 +29,10 @@ spec:
               protocol: TCP
             - port: "8080"
               protocol: TCP
-            # VMSingle and vmalert (victoria-metrics-system), and the config-reloader of the operator-made pods
-            - port: "8428"
+            # VMSingle (victoria-metrics-system), and the config-reloader of the operator-made pods
+            - port: "8429"
               protocol: TCP
             - port: "8435"
-              protocol: TCP
-            - port: "8880"
               protocol: TCP
             - port: "9000"
               protocol: TCP
