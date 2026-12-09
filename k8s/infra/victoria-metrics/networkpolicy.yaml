@@ -33,7 +33,7 @@ spec:
             - port: "53"
               protocol: ANY
 ---
-# VMSingle: scrape egress to the cluster's metrics ports; ingress from vmalert and the node (Omni exposer, kubelet probes).
+# VMSingle: scrape egress to the cluster's metrics ports; ingress from vmalert and the claude-rc pod (read-only queries).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -47,6 +47,9 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:app.kubernetes.io/name: vmalert
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-rc
       toPorts:
         - ports:
             - port: "8428"
@@ -115,7 +118,7 @@ spec:
             - port: "10250"
               protocol: TCP
 ---
-# vmalert: queries and writes recording-rule results to VMSingle.
+# vmalert: queries and writes recording-rule results to VMSingle; the claude-rc pod reads its rules and alerts.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -125,6 +128,15 @@ spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: vmalert
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-rc
+      toPorts:
+        - ports:
+            - port: "8880"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:
