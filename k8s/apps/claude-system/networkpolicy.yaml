@@ -44,6 +44,23 @@ spec:
         - ports:
             - port: "9090"
               protocol: TCP
+    # VMSingle (queries) and vmalert (rules and alerts), read-only
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
+      toPorts:
+        - ports:
+            - port: "8428"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmalert
+      toPorts:
+        - ports:
+            - port: "8880"
+              protocol: TCP
     # Polaris dashboard (service port 80 -> pod 8080)
     - toEndpoints:
         - matchLabels:
