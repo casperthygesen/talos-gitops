@@ -13,7 +13,7 @@ on:
         description: Path of the Go binary in the image (default is the image entrypoint)
         required: false
       ref:
-        description: Source ref to check out (default is the revision, else the version, recorded in the binary)
+        description: Source ref to check out (default is the revision, else the version, recorded in the binary); also lets a binary built from a modified tree be scanned
         required: false
       module:
         description: Module path, for binaries without build info (Bazel builds), e.g. kubevirt.io/containerized-data-importer
@@ -91,7 +91,8 @@ jobs:
           ref=${ref:-$(podman image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE")}
           ref=${ref:-$version}
           [ -n "$goversion" ] || { echo "::error::no Go version in the binary"; exit 1; }
-          [ "$(setting vcs.modified)" != true ] || { echo "::error::binary was built from a modified working tree; the recorded revision cannot reproduce its source"; exit 1; }
+          # an explicit ref names the source the caller vouches for (release binaries are often built from a dirty tree)
+          [ -n "$REF" ] || [ "$(setting vcs.modified)" != true ] || { echo "::error::binary was built from a modified working tree; set the ref input to scan a named revision"; exit 1; }
           printf '%s\n' "module=$module" "ref=$ref" "goversion=$goversion" "goos=$goos" "goarch=$goarch" "cgo=$cgo" "tags=$tags" "pkg=$pkg" | tee -a "$GITHUB_OUTPUT"
 
       - name: Check out the source
