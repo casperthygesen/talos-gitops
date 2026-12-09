@@ -238,7 +238,7 @@ jobs:
 
       - name: Build cache
         id: cache
-        # zot on the private runner, as the homeserver-gui build does (buildcache/** is kept 72 hours); the GitHub cache for fork pull requests
+        # zot on the private runner, as the homeserver-gui build does (main's cache is kept 72 hours, the pr-<number> tags 24); the GitHub cache on hosted runners
         env:
           NAME: ${{ inputs.image || inputs.name }}
           PR: ${{ github.event.pull_request.number }}
