@@ -8,4 +8,6 @@ resources:
   - vmalert.yaml
   - vmservicescrape-apiserver.yaml
   - vmservicescrape-coredns.yaml
+  - vmservicescrape-kubelet.yaml
+  - vmnodescrape-kubelet.yaml
   - networkpolicy.yaml

@@ -1,0 +1,127 @@
+---
+# The kubelet on every node, scraped over the node address (VMNodeScrape). The series keep the labels they had when kube-prometheus-stack scraped
+# them through its kubelet Service: job="kubelet", node, metrics_path. The kubelet serves a self-signed certificate, hence insecureSkipVerify.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMNodeScrape
+metadata:
+  name: kubelet
+  namespace: victoria-metrics-system
+spec:
+  scheme: https
+  port: '10250'
+  path: /metrics
+  bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+  tlsConfig:
+    insecureSkipVerify: true
+  honorLabels: true
+  honorTimestamps: true
+  relabelConfigs:
+  - action: replace
+    sourceLabels:
+    - __meta_kubernetes_node_name
+    targetLabel: node
+  - action: replace
+    targetLabel: job
+    replacement: kubelet
+  - action: replace
+    targetLabel: metrics_path
+    replacement: /metrics
+  metricRelabelConfigs:
+  - action: drop
+    sourceLabels:
+    - __name__
+    regex: .+_bucket
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMNodeScrape
+metadata:
+  name: kubelet-cadvisor
+  namespace: victoria-metrics-system
+spec:
+  scheme: https
+  port: '10250'
+  path: /metrics/cadvisor
+  bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+  tlsConfig:
+    insecureSkipVerify: true
+  honorLabels: true
+  honorTimestamps: true
+  relabelConfigs:
+  - action: replace
+    sourceLabels:
+    - __meta_kubernetes_node_name
+    targetLabel: node
+  - action: replace
+    targetLabel: job
+    replacement: kubelet
+  - action: replace
+    targetLabel: metrics_path
+    replacement: /metrics/cadvisor
+  metricRelabelConfigs:
+  - action: drop
+    regex: container_cpu_(cfs_throttled_seconds_total|load_average_10s|system_seconds_total|user_seconds_total)
+    sourceLabels:
+    - __name__
+  - action: drop
+    regex: container_fs_(io_current|io_time_seconds_total|io_time_weighted_seconds_total|reads_merged_total|sector_reads_total|sector_writes_total|writes_merged_total)
+    sourceLabels:
+    - __name__
+  - action: drop
+    regex: container_memory_mapped_file
+    sourceLabels:
+    - __name__
+  - action: drop
+    regex: container_(file_descriptors|tasks_state|threads_max)
+    sourceLabels:
+    - __name__
+  - action: drop
+    regex: container_memory_failures_total;hierarchy
+    sourceLabels:
+    - __name__
+    - scope
+  - action: drop
+    regex: container_network_.*;(cali|cilium|cni|lxc|nodelocaldns|tunl).*
+    sourceLabels:
+    - __name__
+    - interface
+  - action: drop
+    regex: container_spec.*
+    sourceLabels:
+    - __name__
+  - action: drop
+    regex: .+;
+    sourceLabels:
+    - id
+    - pod
+  interval: 10s
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMNodeScrape
+metadata:
+  name: kubelet-probes
+  namespace: victoria-metrics-system
+spec:
+  scheme: https
+  port: '10250'
+  path: /metrics/probes
+  bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+  tlsConfig:
+    insecureSkipVerify: true
+  honorLabels: true
+  honorTimestamps: true
+  relabelConfigs:
+  - action: replace
+    sourceLabels:
+    - __meta_kubernetes_node_name
+    targetLabel: node
+  - action: replace
+    targetLabel: job
+    replacement: kubelet
+  - action: replace
+    targetLabel: metrics_path
+    replacement: /metrics/probes
+  metricRelabelConfigs:
+  - action: drop
+    sourceLabels:
+    - __name__
+    regex: .+_bucket
