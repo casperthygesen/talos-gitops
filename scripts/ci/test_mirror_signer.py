@@ -1,5 +1,7 @@
+import hashlib
 import importlib.util
 import json
+import shutil
 import sys
 import tempfile
 import types
@@ -18,6 +20,8 @@ spec.loader.exec_module(signer)
 
 SOURCE = {"commit": "a" * 40, "repository": "casperthygesen/talos-gitops", "ref": "refs/heads/main",
           "run": "https://github.com/casperthygesen/talos-gitops/actions/runs/42"}
+LISTS_HASH = hashlib.sha256(b"".join(name.encode() for name in signer.LIST_FILES)).hexdigest()
+SOURCE["lists-sha256"] = LISTS_HASH
 
 
 class Case(unittest.TestCase):
@@ -49,10 +53,10 @@ class LoadSourceTests(Case):
             signer.load_source(self.write("source.json", "[]"))
 
     def test_empty_or_absent_field_raises_and_names_it(self):
-        for broken in ({**SOURCE, "commit": " "}, {k: v for k, v in SOURCE.items() if k != "run"}):
+        for broken in ({**SOURCE, "commit": " "}, {k: v for k, v in SOURCE.items() if k != "run"}, {k: v for k, v in SOURCE.items() if k != "lists-sha256"}):
             with self.assertRaises(ValueError) as caught:
                 signer.load_source(self.write("source.json", json.dumps(broken)))
-            self.assertRegex(str(caught.exception), "commit|run")
+            self.assertRegex(str(caught.exception), "commit|run|lists-sha256")
 
 
 class ProvenanceTests(unittest.TestCase):
@@ -68,13 +72,13 @@ class ProvenanceTests(unittest.TestCase):
 
 
 class SignerTests(Case):
-    def make(self, source=True):
+    def make(self, source=True, source_data=None):
         lists = self.dir / "lists"
         lists.mkdir()
         for name in signer.LIST_FILES:
             (lists / name).write_text(name)
         if source:
-            self.write("source.json", json.dumps(SOURCE))
+            self.write("source.json", json.dumps(source_data or SOURCE))
         env = {"ZOT": "zot:5000", "LISTS_DIR": str(lists), "SOURCE_FILE": str(self.dir / "source.json")}
         self.signer = signer.Signer.__new__(signer.Signer)
         # the TLS context needs a real CA; the rest of __init__ is what is under test
@@ -86,10 +90,37 @@ class SignerTests(Case):
             signer.ssl.create_default_context = original
         return self.signer
 
+    def test_lists_are_snapshotted_once(self):
+        made = self.make()
+        before = made.lists_sha256
+        for name in signer.LIST_FILES:
+            (self.dir / "lists" / name).write_text("published during the run")
+        self.assertEqual(before, LISTS_HASH)
+        self.assertEqual(made.lists_sha256, before)
+        self.assertNotEqual(made.lists, self.dir / "lists")
+        self.assertEqual((made.lists / signer.LIST_FILES[0]).read_text(), signer.LIST_FILES[0])
+
+    def test_snapshot_skips_configmap_bookkeeping(self):
+        lists = self.dir / "lists"
+        lists.mkdir()
+        (lists / "..data").mkdir()
+        (lists / "a.yaml").write_text("a")
+        self.assertEqual([p.name for p in signer.snapshot(lists, self.dir / "copy").iterdir()], ["a.yaml"])
+
     def test_source_does_not_change_the_lists_hash(self):
-        with_source = self.make().lists_hash()
+        with_source = self.make().lists_sha256
         (self.dir / "source.json").write_text(json.dumps({**SOURCE, "commit": "d" * 40}))
-        self.assertEqual(self.signer.lists_hash(), with_source)
+        self.assertEqual(self.make_again().lists_sha256, with_source)
+
+    def make_again(self):
+        shutil.rmtree(self.dir / "lists")
+        return self.make()
+
+    def test_lists_hash_mismatch_refuses_to_sign(self):
+        made = self.make(source_data={**SOURCE, "lists-sha256": "0" * 64})
+        self.assertIsNone(made.source)
+        self.assertIn("different revisions", made.source_error)
+        self.assertEqual(self.run_check(made)[0], "error")
 
     def test_loads_the_source(self):
         self.assertEqual(self.make().source, SOURCE)
@@ -100,20 +131,37 @@ class SignerTests(Case):
         self.assertIsNone(made.source)
         self.assertIn("source.json", made.source_error)
 
-    def test_missing_source_refuses_to_sign_and_counts_as_error(self):
-        made = self.make(source=False)
+    def run_check(self, made, mirrored="e" * 64, upstream=None, allowed=True, signed=False):
         calls = []
         original = (signer.digest_of, signer.run, signer.upstream_verified)
-        signer.digest_of = lambda ref, timeout=300: "sha256:" + "e" * 64
-        signer.run = lambda cmd, env=None, timeout=300: calls.append(cmd) or signer.subprocess.CompletedProcess(cmd, 1, b"", b"no")
-        signer.upstream_verified = lambda *args: (True, "verified:x")
+        signer.digest_of = lambda ref, timeout=300: "sha256:" + (upstream or mirrored) if "zot" not in ref else "sha256:" + mirrored
+        signer.run = lambda cmd, env=None, timeout=300: calls.append(cmd) or signer.subprocess.CompletedProcess(cmd, 0 if signed else 1, b"", b"no")
+        signer.upstream_verified = lambda *args: (allowed, "verified:x" if allowed else "failed")
         try:
-            status, fields = made.check("docker.io/library/a@sha256:" + "e" * 64)
+            status, fields = made.check("docker.io/library/a:1")
         finally:
             signer.digest_of, signer.run, signer.upstream_verified = original
+        self.calls = calls
+        return status, fields
+
+    def test_missing_source_refuses_to_sign_and_counts_as_error(self):
+        status, fields = self.run_check(self.make(source=False))
         self.assertEqual(status, "error")
         self.assertIn("not signing", fields["reason"])
-        self.assertFalse([c for c in calls if c[:2] in (["cosign", "sign"], ["cosign", "attest"])])
+        self.assertFalse([c for c in self.calls if c[:2] in (["cosign", "sign"], ["cosign", "attest"])])
+
+    def test_missing_source_is_an_error_even_when_the_copy_is_refused(self):
+        made = self.make(source=False)
+        self.assertEqual(self.run_check(made, upstream="f" * 64)[0], "error")  # digests differ
+        self.assertEqual(self.run_check(made, allowed=False)[0], "error")  # upstream not verified
+
+    def test_missing_source_leaves_signed_copies_alone(self):
+        self.assertEqual(self.run_check(self.make(source=False), signed=True)[0], "signed")
+
+    def test_refusals_stay_refusals_with_a_source(self):
+        made = self.make()
+        self.assertEqual(self.run_check(made, upstream="f" * 64)[0], "refused")
+        self.assertEqual(self.run_check(made, allowed=False)[0], "refused")
 
 
 if __name__ == "__main__":

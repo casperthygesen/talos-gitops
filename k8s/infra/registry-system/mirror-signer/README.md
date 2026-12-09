@@ -40,8 +40,11 @@ A copy is signed only when zot holds the digest upstream serves and the upstream
 annotations `source`, `source-digest` and `upstream-verified`. The provenance is a SLSA v1 attestation naming the source image, the
 hash of the lists, and the publish run the lists came from: `internalParameters` carries `source-commit`, `source-repository` and
 `source-ref`, and `runDetails.metadata.invocationId` is the URL of the run. The commit is the one `publish-manifests.yaml` ran on,
-read from `source.json`. Without a readable `source.json` the signer logs `source_missing` and refuses to sign: every copy that
-lacks a signature or provenance counts as `error` and the Job fails; copies that are already signed are unaffected.
+read from `source.json`. The signer copies the lists once at start and uses that copy for the whole run (entries, upstream rules and the
+hash), so a publish during the Job changes nothing. `source.json` carries `lists-sha256`, the hash of the list files published with it;
+if it differs from the hash of the copy, the two ConfigMaps hold different revisions. Without a readable `source.json`, or with that
+mismatch, the signer logs `source_missing` and refuses to sign: every copy that lacks a signature or provenance counts as `error`
+(whatever else is wrong with it) and the Job fails; copies that are already signed are unaffected.
 
 ## What needs the internet
 
@@ -67,7 +70,7 @@ the same way, with the key alone, and so does zot's `trust` extension behind `Zo
 | `zot-ca.crt` | CA of zot's certificate. The client certificate is `zot-client-signer` (`../../post/registry-system/`), which zot maps to the identity allowed to write signatures. |
 
 The lists are the ConfigMap `mirror-lists` (`../mirror-lists`, its own Flux Kustomization), also generated at publish. The same
-directory holds `mirror-source` (`source.json`: commit, repository, ref and run URL of the publish run, mounted at `/source`).
+directory holds `mirror-source` (`source.json`: commit, repository, ref, run URL and list hash of the publish run, mounted at `/source`).
 It changes with every published commit, so the CronJob lists it in `configmaps.exclude.reloader.stakater.com/reload`: a new commit
 alone starts no Job, and the next run reads the current file.
 
