@@ -2,4 +2,4 @@
 # rebuild this image. Keep kubectl within one minor version of the cluster; Renovate's mise manager keeps both current.
 [tools]
 yq = "4.54.3"
-kubectl = "1.37.3"
+kubectl = "1.37.4"

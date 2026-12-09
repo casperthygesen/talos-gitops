@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - cluster-issuer.yaml
   - certificate.yaml
+  - trust-bundles.yaml
