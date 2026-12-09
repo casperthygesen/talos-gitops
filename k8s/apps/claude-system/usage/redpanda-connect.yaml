@@ -1,7 +1,7 @@
 ---
 # Query parameters are only clamped numbers or picked from a list, never put into PromQL as text.
-# increase() slightly undercounts: the first export of a new delta series is not counted.
-# ${PROM_URL:default} is Redpanda Connect's own interpolation, not a Flux variable.
+# The metrics are delta counters, summed with sum_over_time(); VMSingle does not return the newest 30 s.
+# ${VM_URL:default} is Redpanda Connect's own interpolation, not a Flux variable.
 http:
   enabled: true
   address: 0.0.0.0:4195
@@ -24,19 +24,19 @@ processor_resources:
     processors:
       - mapping: |
           let series = [
-            {"s": "tokens", "m": "claude_code_token_usage", "by": "environment, type"},
-            {"s": "cost", "m": "claude_code_cost_usage", "by": "environment"},
-            {"s": "sessions", "m": "claude_code_session_count", "by": "environment"},
-            {"s": "lines", "m": "claude_code_lines_of_code_count", "by": "environment, type"},
-            {"s": "commits", "m": "claude_code_commit_count", "by": "environment"},
-            {"s": "prs", "m": "claude_code_pull_request_count", "by": "environment"},
-            {"s": "active", "m": "claude_code_active_time_total", "by": "environment"}
+            {"s": "tokens", "m": "claude_code.token.usage", "by": "environment, type"},
+            {"s": "cost", "m": "claude_code.cost.usage", "by": "environment"},
+            {"s": "sessions", "m": "claude_code.session.count", "by": "environment"},
+            {"s": "lines", "m": "claude_code.lines_of_code.count", "by": "environment, type"},
+            {"s": "commits", "m": "claude_code.commit.count", "by": "environment"},
+            {"s": "prs", "m": "claude_code.pull_request.count", "by": "environment"},
+            {"s": "active", "m": "claude_code.active_time.total", "by": "environment"}
           ]
           let w = @q
-          meta promql = $series.map_each(x -> "label_replace(sum by (" + x.by + ")(increase(" + x.m + "[" + $w + "])),\"series\",\"" + x.s + "\",\"\",\"\")").join(" or ")
+          meta promql = $series.map_each(x -> "label_replace(sum by (" + x.by + ")(sum_over_time(\"" + x.m + "\"[" + $w + "])),\"series\",\"" + x.s + "\",\"\",\"\")").join(" or ")
           root = ""
       - http:
-          url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}/api/v1/query?query=${! @promql.escape_url_query() }'
+          url: '${VM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! @promql.escape_url_query() }'
           verb: GET
           timeout: 10s
       - mapping: |
@@ -121,13 +121,13 @@ pipeline:
                       "30d" => "2592000s"
                       _ => "604800s"
                     }
-                    meta promql = "label_replace(sum by (environment, model, type)(increase(claude_code_token_usage[" + @q + "])),\"series\",\"tokens\",\"\",\"\") or label_replace(sum by (environment, model)(increase(claude_code_cost_usage[" + @q + "])),\"series\",\"cost\",\"\",\"\") or label_replace(sum by (environment, model, type)(increase(claude_code_lines_of_code_count[" + @q + "])),\"series\",\"lines\",\"\",\"\")"
+                    meta promql = "label_replace(sum by (environment, model, type)(sum_over_time(\"claude_code.token.usage\"[" + @q + "])),\"series\",\"tokens\",\"\",\"\") or label_replace(sum by (environment, model)(sum_over_time(\"claude_code.cost.usage\"[" + @q + "])),\"series\",\"cost\",\"\",\"\") or label_replace(sum by (environment, model, type)(sum_over_time(\"claude_code.lines_of_code.count\"[" + @q + "])),\"series\",\"lines\",\"\",\"\")"
                     root.window = $win
                 - branch:
                     request_map: 'root = ""'
                     processors:
                       - http:
-                          url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}/api/v1/query?query=${! @promql.escape_url_query() }'
+                          url: '${VM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! @promql.escape_url_query() }'
                           verb: GET
                           timeout: 10s
                     result_map: 'root.prom = this.data.result'
@@ -169,13 +169,13 @@ pipeline:
                     root.today_s = [(now().ts_unix() % 86400), 60].max()
                     meta start = ($midnight - ($days - 2) * 86400).int64().string()
                     meta end = $midnight.int64().string()
-                    meta promql = "label_replace(sum by (environment)(increase(claude_code_cost_usage[1d])),\"series\",\"cost\",\"\",\"\") or label_replace(sum by (environment)(increase(claude_code_token_usage[1d])),\"series\",\"tokens\",\"\",\"\") or label_replace(sum by (environment)(increase(claude_code_session_count[1d])),\"series\",\"sessions\",\"\",\"\") or label_replace(sum by (environment)(increase(claude_code_commit_count[1d])),\"series\",\"commits\",\"\",\"\") or label_replace(sum by (environment)(increase(claude_code_pull_request_count[1d])),\"series\",\"prs\",\"\",\"\")"
-                # completed days: increase over the day before each midnight
+                    meta promql = "label_replace(sum by (environment)(sum_over_time(\"claude_code.cost.usage\"[1d])),\"series\",\"cost\",\"\",\"\") or label_replace(sum by (environment)(sum_over_time(\"claude_code.token.usage\"[1d])),\"series\",\"tokens\",\"\",\"\") or label_replace(sum by (environment)(sum_over_time(\"claude_code.session.count\"[1d])),\"series\",\"sessions\",\"\",\"\") or label_replace(sum by (environment)(sum_over_time(\"claude_code.commit.count\"[1d])),\"series\",\"commits\",\"\",\"\") or label_replace(sum by (environment)(sum_over_time(\"claude_code.pull_request.count\"[1d])),\"series\",\"prs\",\"\",\"\")"
+                # completed days: the sum over the day before each midnight
                 - branch:
                     request_map: 'root = ""'
                     processors:
                       - http:
-                          url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}/api/v1/query_range?query=${! @promql.escape_url_query() }&start=${! @start }&end=${! @end }&step=86400'
+                          url: '${VM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query_range?query=${! @promql.escape_url_query() }&start=${! @start }&end=${! @end }&step=86400'
                           verb: GET
                           timeout: 10s
                     result_map: 'root.prom = this.data.result'
@@ -225,13 +225,13 @@ pipeline:
                       "30d" => "2592000s"
                       _ => "604800s"
                     }
-                    meta promql = "sum by (environment, tool_name, decision, language, source)(increase(claude_code_code_edit_tool_decision[" + @q + "]))"
+                    meta promql = "sum by (environment, tool_name, decision, language, source)(sum_over_time(\"claude_code.code_edit_tool.decision\"[" + @q + "]))"
                     root.window = $win
                 - branch:
                     request_map: 'root = ""'
                     processors:
                       - http:
-                          url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}/api/v1/query?query=${! @promql.escape_url_query() }'
+                          url: '${VM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! @promql.escape_url_query() }'
                           verb: GET
                           timeout: 10s
                     result_map: 'root.prom = this.data.result'
@@ -255,7 +255,7 @@ pipeline:
         - mapping: |
             meta status = "502"
             meta content_type = "application/json"
-            root = {"error": "prometheus unavailable"}
+            root = {"error": "VictoriaMetrics unavailable"}
 
 output:
   sync_response: {}
