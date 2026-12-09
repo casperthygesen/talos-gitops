@@ -25,7 +25,7 @@ claude.ai/code. No admin settings or environment key are needed. Docs: <https://
 | `cockpit/` | The cockpit status page (below): `deployment.yaml`, `service.yaml`, `podmonitor.yaml` and `rbac.yaml`; `redpanda-connect.yaml` (one read-only status call, a branch per source), `index.html` (the page) |
 | `urlshare/` | Approval-gated URL sharing: `deployment.yaml`, `service.yaml`, and `podmonitor.yaml`; `redpanda-connect.yaml` (requests, fetch, TTL, clear cache), `index.html` (the approval page) |
 | `pvc.yaml` | `claude-home-lvm` (10Gi) holds the login (`/home/claude`); delete it to sign out. `claude-workspace-lvm` (50Gi) is `/workspace`. The `claude-urlshare` request index and stored pages are in the `urlshare` bucket of the shared Garage (`k8s/apps/garage-system/`), not a PVC |
-| `../../../images/claude-runner/` | Image: Anthropic publishes none, so this wraps the `claude` binary (checksum verified) plus `kubectl`, `gh`, `crane`, `talosctl`, `omnictl`, the Flux MCP server and a git credential helper |
+| `../../../images/claude-runner/` | Image: Anthropic publishes none, so this wraps the `claude` binary (checksum verified) plus `kubectl`, `gh`, `crane`, `talosctl`, the Flux MCP server and a git credential helper |
 
 ## 1. Build the image
 
@@ -103,20 +103,21 @@ and restart the pod. Egress: `mcp.cloudflare.com` only. Check with `claude mcp l
 
 ## talosctl (read-only, through Omni)
 
-The image carries `talosctl` and `omnictl`. The Talos API is reached through Omni, so the credential is an Omni service account with
+The image carries `talosctl`. The Talos API is reached through Omni, so the credential is an Omni service account with
 the **Reader** role, not a Talos client certificate. If the Secret `omni-service-account` exists, the deployment passes `OMNI_ENDPOINT`
-and `OMNI_SERVICE_ACCOUNT_KEY` to the pod and runs `omnictl talosconfig` at every start to write `$TALOSCONFIG`
-(`/home/claude/.talos/config`); `talosctl` reads the key from the environment. Egress: the Omni endpoint only. Check in the pod:
+and `OMNI_SERVICE_ACCOUNT_KEY` to the pod; `talosctl` reads the key from the environment and the config from `$TALOSCONFIG`
+(`/home/claude/.talos/config`), which the start script writes from `OMNI_ENDPOINT` and the service account name `claude-rc-pod`
+(the image has no `omnictl`; rename the account and the `identity:` line in the deployment together). Egress: the Omni endpoint only. Check in the pod:
 
 ```sh
 talosctl -n <node-ip> get links     # works
 talosctl -n <node-ip> reboot        # PermissionDenied
 ```
 
-**Create** the service account on your machine with `omnictl serviceaccount create claude-rc --role Reader --use-user-role=false --ttl 8760h`
+**Create** the service account on your machine with `omnictl serviceaccount create claude-rc-pod --role Reader --use-user-role=false --ttl 8760h`
 (the key is shown once), then store it in `omni-service-account.enc.yaml` as the keys `OMNI_SERVICE_ACCOUNT_KEY` and `OMNI_ENDPOINT` ("Secrets (SOPS)" in the root `readme.md`).
 **Renew** before the key expires (TTL 365 days; `prometheusrule.yaml` alerts 30 and 7 days before the date recorded there, so
-update that date to the new expiry in the same PR): `omnictl serviceaccount renew claude-rc --ttl 8760h`, put the new key in the Secret and merge. Reloader
+update that date to the new expiry in the same PR): `omnictl serviceaccount renew claude-rc-pod --ttl 8760h`, put the new key in the Secret and merge. Reloader
 (or a manual restart) rolls the pod. The pod then holds a credential for the node-management plane next to the claude.ai login and
 the GitHub token, and node files and logs read with `talosctl` are input Claude acts on, so keep the role at Reader.
 
