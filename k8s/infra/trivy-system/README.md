@@ -42,7 +42,7 @@ Removing an entry reverts its analyses. A bundle that fails validation is reject
 ## Zot CA trust
 
 zot's certificate comes from `certificate-cluster-issuer`. trust-manager's `portableinfo-internal-ca-bundle` Bundle
-(`k8s/infra/post/trust-manager`) puts the root CA in a ConfigMap of that name in every namespace, and the Kyverno policy
+(`k8s/infra/cert-issuers/trust-bundles.yaml`) puts the root CA in a ConfigMap of that name in every namespace, and the Kyverno policy
 `inject-trust-bundle` mounts it as `/etc/ssl/certs/ca-certificates.crt` in the trivy server, the scan jobs and the operator, so no
 `dbRepositoryInsecure` is needed (`docs/security.md`, "Trust bundle injection"). They only talk to zot and each other, so
 the internal-only bundle (the default) is enough, so they carry no annotation.
