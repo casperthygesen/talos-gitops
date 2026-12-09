@@ -7,7 +7,7 @@ ARG GOVULNCHECK_VERSION=v1.10.0
 RUN CGO_ENABLED=0 GOBIN=/out go install -trimpath "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
 
 # resvg builds static on musl; the crate has no C dependencies, so no extra packages are needed.
-FROM mirror.gcr.io/library/rust:alpine AS resvg
+FROM mirror.gcr.io/library/rust:1.100.1-alpine@sha256:18f976945a72e7862f00f6aa3b3c96e4abb0db4316dbb098498b0eb1b936c915 AS resvg
 # renovate: datasource=crate depName=resvg
 ARG RESVG_VERSION=0.51.0
 RUN cargo install resvg --version "${RESVG_VERSION}" --locked --root /out
