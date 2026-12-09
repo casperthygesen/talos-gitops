@@ -38,7 +38,7 @@ cosign. Within a group there is one worker per registry, each going through its 
 
 A copy is signed only when zot holds the digest upstream serves and the upstream check allows it: every repository needs a rule in
 `mirror-verify.yaml` (a signature check, a provenance check, or `unsigned: true`), and one without a rule is refused. The signature carries the
-annotations `source`, `source-digest` and `upstream-verified` (`verified:<identity>` or `unsigned`). The provenance is a SLSA v1 attestation naming the source image and the
+annotations `source`, `source-digest` and `upstream-verified` (`verified:<identity>`, `unsigned`, or `failed` for a rule with `enforce: false` whose check failed). The provenance is a SLSA v1 attestation naming the source image and the
 hash of the lists.
 
 ## What needs the internet
