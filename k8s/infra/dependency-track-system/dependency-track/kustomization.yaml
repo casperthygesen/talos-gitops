@@ -33,6 +33,7 @@ configMapGenerator:
     files:
       - vex-export.sh
       - vex-export.jq
+      - vex-product.jq
     options:
       annotations:
         kustomize.toolkit.fluxcd.io/substitute: disabled # shell and jq use $ freely
