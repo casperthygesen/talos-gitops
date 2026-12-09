@@ -12,4 +12,3 @@ resources:
   - vmservicescrape-kubelet.yaml
   - vmnodescrape-kubelet.yaml
   - networkpolicy.yaml
-  - vmctl-backfill-job.yaml

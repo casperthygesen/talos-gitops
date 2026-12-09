@@ -50,8 +50,6 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: claude-system
             k8s:app: claude-rc
-        - matchLabels:
-            k8s:app.kubernetes.io/name: vmctl-backfill
       toPorts:
         - ports:
             - port: "8429"
@@ -163,31 +161,4 @@ spec:
       toPorts:
         - ports:
             - port: "8080"
-              protocol: TCP
----
-# vmctl backfill: reads Prometheus' history and writes it to VMSingle.
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: vmctl-backfill
-  namespace: victoria-metrics-system
-spec:
-  endpointSelector:
-    matchLabels:
-      app.kubernetes.io/name: vmctl-backfill
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
-            k8s:app.kubernetes.io/name: prometheus
-      toPorts:
-        - ports:
-            - port: "9090"
-              protocol: TCP
-    - toEndpoints:
-        - matchLabels:
-            k8s:app.kubernetes.io/name: vmsingle
-      toPorts:
-        - ports:
-            - port: "8429"
               protocol: TCP
