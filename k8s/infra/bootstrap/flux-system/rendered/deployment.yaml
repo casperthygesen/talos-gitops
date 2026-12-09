@@ -45,6 +45,8 @@ spec:
               value: 5m
             - name: WEB_SERVER_PORT
               value: "9080"
+            - name: SSL_CERT_DIR
+              value: /etc/private-ca
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -88,9 +90,16 @@ spec:
           volumeMounts:
             - name: temp
               mountPath: /tmp
+            - mountPath: /etc/private-ca
+              name: private-ca
+              readOnly: true
       volumes:
         - name: temp
           emptyDir: {}
+        - configMap:
+            name: portableinfo-ca-bundle
+            optional: true
+          name: private-ca
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
