@@ -46,7 +46,7 @@ configMapGenerator:
     options:
       disableNameSuffixHash: true # the Kustomizations below refer to it by name
 replacements:
-  # The FluxInstance is applied by the flux-system Kustomization that the operator creates, which has no postBuild, so the artifact url takes
+  # The FluxInstance is applied by the flux-system Kustomization that the operator creates, which has no postBuild, so its urls take
   # the registry host from the ConfigMap here instead of from a ${ZOT_MIRROR_GHCR:=ghcr.io} variable.
   - source:
       kind: ConfigMap
@@ -58,6 +58,7 @@ replacements:
           name: flux
         fieldPaths:
           - spec.distribution.artifact
+          - spec.sync.url
         options:
           delimiter: /
           index: 2
