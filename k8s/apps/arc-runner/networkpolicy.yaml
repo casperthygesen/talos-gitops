@@ -140,6 +140,8 @@ spec:
         - matchName: copr-pulp-prod.s3.amazonaws.com
         # Terra (luciole in homeserver-gui.containerfile)
         - matchName: repos.fyralabs.com
+        # repos.fyralabs.com redirects here
+        - matchName: tetsudou.fyralabs.com
         - matchName: repo.linrunner.de
         - matchName: repo.warpnine.de
       toPorts:
