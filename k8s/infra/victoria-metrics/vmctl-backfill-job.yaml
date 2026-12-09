@@ -1,6 +1,7 @@
 # One-off copy of Prometheus' history (30d retention) into VMSingle through Prometheus' remote-read endpoint, for the metrics the repo,
 # its rules and the dashboards use. VMSingle's own scrapes start at 11:59Z on 2026-12-09, so the copy stops before that to keep the two
-# sources from interleaving samples. VMSingle keeps identical samples imported twice (no deduplication), so the Job must not run twice:
+# sources from interleaving samples. Prometheus' external labels on the remote-read response are replaced (prometheus) or dropped on ingest
+# (prometheus_replica, vmsingle-relabel) so the history joins the live series. VMSingle keeps identical samples imported twice (no deduplication), so the Job must not run twice:
 # no retries, and a failed run is cleaned up by deleting the imported range before a new run. Delete this file once the Job has completed.
 ---
 apiVersion: batch/v1
@@ -39,7 +40,8 @@ spec:
             - --vm-addr=http://vmsingle-vm.victoria-metrics-system.svc:8428
             - --vm-concurrency=2
             - --vm-batch-size=200000
-            - --silent
+            - --vm-extra-label=prometheus=victoria-metrics-system/vm
+            - -s
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
