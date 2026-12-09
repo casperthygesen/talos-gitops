@@ -138,7 +138,7 @@ rules:
       repo: kyverno/kyverno
     attestation-only: true
   # Kubernetes SIG images are promoted and signed by the release team (https://kubernetes.io/docs/tasks/administer-cluster/verify-signed-artifacts/).
-  # Not confirmed for these: registry.k8s.io redirects to a host that could not be reached when the rule was written
+  # The krel identity is the one of every image below: cosign 3.1.6 verified the mirrored digests of the lists. The images have a legacy .sig tag.
   - repos:
       - registry.k8s.io/coredns/coredns
       - registry.k8s.io/etcd
@@ -151,9 +151,8 @@ rules:
     certificate-identity: krel-trust@k8s-releng-prod.iam.gserviceaccount.com
     certificate-oidc-issuer: https://accounts.google.com
     new-bundle-format: false
-    enforce: false
   - repos: registry.k8s.io/external-dns/charts/external-dns
-    # not confirmed (registry.k8s.io could not be reached when the rule was written); no signature is documented for the chart
+    # the chart has no .sig tag; its only referrer is a promotion record of the registry tooling, not a signature
     unsigned: true
 
   # Our own images and charts are built and pushed by the workflows of this repository (build-release-image.yaml, build-patched-images.yaml,
