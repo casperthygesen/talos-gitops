@@ -34,7 +34,7 @@ spec:
         - kube-apiserver
 ---
 # Prometheus: scrape egress to the cluster's metrics ports. Ingress from the Omni service exposer (host network: arrives as
-# host or remote-node) and the LAN (the Claude VM pushes OTLP through prometheus-otlp-lb).
+# host or remote-node) and the LAN.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -54,15 +54,6 @@ spec:
               protocol: TCP
     - fromCIDR:
         - 192.168.1.0/24
-      toPorts:
-        - ports:
-            - port: "9090"
-              protocol: TCP
-    # the Claude VM pushes OTLP to prometheus-otlp-lb, which Cilium translates to this pod
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-vm-system
-            k8s:kubevirt.io/vm: claude-vm
       toPorts:
         - ports:
             - port: "9090"

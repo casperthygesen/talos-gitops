@@ -45,7 +45,7 @@ description: Query and assess vulnerability findings in Dependency-Track with th
 - Set `TMPDIR` to the session scratchpad when running `govulncheck-image` (it is unset and the script falls back to `/tmp`).
   4. Anything that needs a permission or a tool you lack: say which, do the rest, do not reach around it.
 - Exposure is more than the CiliumNetworkPolicy: also read the Services (`LoadBalancer`, `NodePort`), IngressRoutes and the pod's `hostNetwork`.
-  A Service can expose more than its name says (`prometheus-otlp-lb` reaches the whole Prometheus HTTP API from the LAN).
+  A Service can expose more than its name says (`vmsingle-otlp-lb` reaches the whole VMSingle HTTP API from the LAN).
   Never write an exposure claim ("never parses untrusted HTML") without that evidence; without it, leave the finding open.
 - Go CVE to GO id: `curl -s https://vuln.go.dev/ID/<GO-id>.json` (`aliases`, `affected[].ranges`, `imports[].symbols`). A GO finding that DT does not hold needs no record.
   `govulncheck -mode=binary` lists a vulnerability under "Symbol Results" only if a vulnerable symbol is in the binary: absent is `CODE_NOT_PRESENT`

@@ -12,3 +12,4 @@ resources:
   - vmservicescrape-kubelet.yaml
   - vmnodescrape-kubelet.yaml
   - networkpolicy.yaml
+  - otlp-service.yaml

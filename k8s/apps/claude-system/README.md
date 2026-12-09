@@ -140,7 +140,7 @@ API, but the GitHub token and your claude.ai login are in this pod, so treat the
 
 Claude Code exports OpenTelemetry metrics (tokens, cost, sessions, lines of code, commits, pull requests, active time) from
 `claude-rc` and from the Claude VM ([homeserver-bootc](https://github.com/casperthygesen/homeserver-bootc)) straight into the
-cluster Prometheus, through its OTLP receiver (`enableOTLPReceiver` in `k8s/infra/kube-prometheus-stack/helm-release.yaml`).
+cluster VMSingle, through its OTLP endpoint (`/opentelemetry/v1/metrics`).
 Both send `environment=<name>` as a resource attribute (`claude-k8s-helper`, `claude-vm`), which is promoted to a label.
 
 Both senders set exactly these variables (`claude-rc` in `deployment.yaml`, the VM in homeserver-bootc `managed-settings.json`);
@@ -150,23 +150,23 @@ only the endpoint and the environment name differ:
 |---|---|---|
 | `CLAUDE_CODE_ENABLE_TELEMETRY` | `1` | switches the exporter on; independent of `DISABLE_TELEMETRY=1` (Datadog and error reporting) |
 | `OTEL_METRICS_EXPORTER` | `otlp` | |
-| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` | what Prometheus' receiver takes |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | VM: `http://otel.portableinfo.cloud/api/v1/otlp`; `claude-rc`: `http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090/api/v1/otlp` | Claude Code appends `/v1/metrics`; the pod stays inside the cluster, so its telemetry does not depend on Cloudflare DNS or the load balancer address |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` | VMSingle takes protobuf only |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | VM: `http://otel.portableinfo.cloud/opentelemetry`; `claude-rc`: `http://vmsingle-vm.victoria-metrics-system.svc:8428/opentelemetry` | Claude Code appends `/v1/metrics`; the pod stays inside the cluster, so its telemetry does not depend on Cloudflare DNS or the load balancer address |
 | `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | `delta` | the default is cumulative, and with `session_id` off several `claude` processes (the VM has several sessions and two users) would write the same series with different totals; deltas add up |
 | `OTEL_RESOURCE_ATTRIBUTES` | `environment=claude-k8s-helper` / `claude-vm` | promoted to a label |
 | `OTEL_METRICS_INCLUDE_SESSION_ID` | `false` | see the labels note below |
 | `OTEL_METRICS_INCLUDE_ACCOUNT_UUID` | `false` | constant, so no use as a label |
 
 - **Receiver:** `otel.portableinfo.cloud` is a Cloudflare A record `otel` -> `192.168.1.243` (DNS only): the MetalLB address of
-  `prometheus-otlp-lb`, plain HTTP on 80, because the VM's egress gateway forwards HTTP by `Host`. LAN only, no ingress, no
-  authentication; the same Service reaches the whole Prometheus HTTP API (the admin API is off). `claude-rc` uses the in-cluster
-  service instead (its policy allows Prometheus on 9090).
-- **Delta counters:** `otlp-deltatocumulative` adds them up in memory, so a Prometheus restart starts the counters at 0
-  (`increase()` copes with that).
-- **Names:** `otlp.translationStrategy: UnderscoreEscapingWithoutSuffixes` gives `claude_code_token_usage{environment,model,type}`,
-  `claude_code_cost_usage{environment,model}` (USD), and `claude_code_session_count`, `claude_code_lines_of_code_count{type}`,
-  `claude_code_commit_count`, `claude_code_pull_request_count`, `claude_code_active_time_total` (seconds), all with `environment`.
-  Example, USD per day: `sum by (environment,model)(increase(claude_code_cost_usage[1d]))`.
+  `vmsingle-otlp-lb`, plain HTTP on 80, because the VM's egress gateway forwards HTTP by `Host`. LAN only, no ingress, no
+  authentication; the same Service reaches the whole VMSingle HTTP API. `claude-rc` uses the in-cluster service instead (its
+  policy allows VMSingle on 8429).
+- **Delta counters:** VMSingle stores them as sent, so a restart loses nothing; read them with `sum_over_time()`, not `increase()`.
+  Deduplication and downsampling must stay off for them.
+- **Names:** the OTel names keep their dots, `claude_code.token.usage{environment,model,type}` and
+  `claude_code.cost.usage{environment,model}` (USD), and the other `claude_code.*` metrics, all with `environment`.
+  Example, USD per day: `sum by (environment,model)(sum_over_time("claude_code.cost.usage"[1d]))`. Samples newer than 30 s are not
+  queryable yet (`-search.latencyOffset`).
 - **Retention:** 30 days on a 20Gi volume (`retentionSize` 16GiB). To afford it, histogram buckets are dropped from the apiserver,
   kubelet and Dependency-Track scrapes (they were 104k of 193k series); `_sum` and `_count` stay, percentiles of those are gone.
   The volume is a real 20Gi `lvm-fast` volume (expandable online); watch the `openebs-lvm-alerts` for the volume group.
