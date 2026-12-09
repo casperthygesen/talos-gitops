@@ -1,0 +1,152 @@
+# Default deny both ways, then what each workload needs. Scraping is opt-in: pods labelled `prometheus-scrape: "true"` are reachable
+# from VMSingle via the cluster-wide policy prometheus-scrape (k8s/infra/kube-prometheus-stack).
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: victoria-metrics-system-default-deny
+  namespace: victoria-metrics-system
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: victoria-metrics-system-allow-dns-apiserver
+  namespace: victoria-metrics-system
+spec:
+  endpointSelector: {}
+  egress:
+    - toEntities:
+        - kube-apiserver
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+---
+# VMSingle: scrape egress to the cluster's metrics ports; ingress from vmalert and the node (Omni exposer, kubelet probes).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: vmsingle
+  namespace: victoria-metrics-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: vmsingle
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/name: vmalert
+      toPorts:
+        - ports:
+            - port: "8428"
+              protocol: TCP
+  egress:
+    - toEntities:
+        - cluster
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
+            - port: "4195"
+              protocol: TCP
+            - port: "3903"
+              protocol: TCP
+            - port: "5000"
+              protocol: TCP
+            - port: "6443"
+              protocol: TCP
+            - port: "8000"
+              protocol: TCP
+            - port: "8080"
+              protocol: TCP
+            - port: "8428"
+              protocol: TCP
+            - port: "8443"
+              protocol: TCP
+            - port: "8880"
+              protocol: TCP
+            - port: "9000"
+              protocol: TCP
+            - port: "9090"
+              protocol: TCP
+            - port: "9100"
+              protocol: TCP
+            - port: "9102"
+              protocol: TCP
+            - port: "9103"
+              protocol: TCP
+            - port: "9104"
+              protocol: TCP
+            - port: "9121"
+              protocol: TCP
+            - port: "9153"
+              protocol: TCP
+            - port: "9187"
+              protocol: TCP
+            - port: "9234"
+              protocol: TCP
+            - port: "9402"
+              protocol: TCP
+            - port: "9500"
+              protocol: TCP
+            - port: "9618"
+              protocol: TCP
+            - port: "9641"
+              protocol: TCP
+            - port: "9962"
+              protocol: TCP
+            - port: "9963"
+              protocol: TCP
+            - port: "9965"
+              protocol: TCP
+            - port: "10250"
+              protocol: TCP
+---
+# vmalert: queries and writes recording-rule results to VMSingle.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: vmalert
+  namespace: victoria-metrics-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: vmalert
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/name: vmsingle
+      toPorts:
+        - ports:
+            - port: "8428"
+              protocol: TCP
+---
+# Operator: VMSingle scrapes its metrics.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: vm-operator
+  namespace: victoria-metrics-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: victoria-metrics-operator
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/name: vmsingle
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

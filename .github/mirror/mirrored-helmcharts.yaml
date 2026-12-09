@@ -88,6 +88,12 @@ ghcr.io:
     valkey-io/valkey-helm/valkey-resources:
       # renovate: datasource=docker depName=ghcr.io/valkey-io/valkey-helm/valkey-resources
       - "0.7.0"
+    victoriametrics/helm-charts/victoria-metrics-operator:
+      # renovate: datasource=docker depName=ghcr.io/victoriametrics/helm-charts/victoria-metrics-operator
+      - "0.69.0"
+    victoriametrics/helm-charts/victoria-metrics-operator-crds:
+      # renovate: datasource=docker depName=ghcr.io/victoriametrics/helm-charts/victoria-metrics-operator-crds
+      - "0.16.0"
 quay.io:
   images:
     cilium/charts/cilium:

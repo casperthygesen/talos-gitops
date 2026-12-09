@@ -1,0 +1,49 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-metrics-operator
+  namespace: victoria-metrics-system
+spec:
+  interval: 30m
+  timeout: 10m
+  chartRef:
+    kind: OCIRepository
+    name: victoria-metrics-operator
+  driftDetection:
+    mode: enabled
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  # https://github.com/VictoriaMetrics/helm-charts/blob/master/charts/victoria-metrics-operator/values.yaml
+  values:
+    fullnameOverride: vm-operator
+    image:
+      registry: quay.io
+      # renovate: datasource=docker depName=quay.io/victoriametrics/operator versioning=docker
+      tag: v0.76.0@sha256:c0655485e33b4bcac00839f4842778fa807a9344d33729684a14f26e5a1e2755
+    # The CRDs come from victoria-metrics-operator-crds (infra/bootstrap).
+    crds:
+      enabled: false
+    # The operator converts the ServiceMonitors, PodMonitors and PrometheusRules of the Prometheus operator into VMServiceScrape, VMPodScrape and VMRule.
+    operator:
+      disable_prometheus_converter: false
+    admissionWebhooks:
+      enabled: false
+    serviceMonitor:
+      enabled: true
+      vm: true
+    env:
+      # Same version as the operator image; bumped together with it.
+      - name: VM_CONFIG_RELOADER_IMAGE
+        value: quay.io/victoriametrics/operator:config-reloader-v0.76.0@sha256:9cd445beaa43c3e6481918562c0aaa4e81c0afc9e10e2895f120b553b3079381
+    resources:
+      requests:
+        cpu: 20m
+        memory: 64Mi
+      limits:
+        memory: 256Mi

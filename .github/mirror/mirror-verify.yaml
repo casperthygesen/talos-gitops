@@ -225,6 +225,7 @@ rules:
       - quay.io/containerdisks/*
       - quay.io/kubevirt/*
       - quay.io/prometheus/*
+      - quay.io/victoriametrics/*
       - ghcr.io/actions/gha-runner-scale-set-controller
       - ghcr.io/falcondev-oss/github-actions-cache-server
       - ghcr.io/henrywhitaker3/adguard-exporter
@@ -245,5 +246,6 @@ rules:
       - ghcr.io/prometheus-community/charts/*
       - ghcr.io/traefik/helm/traefik
       - ghcr.io/valkey-io/valkey-helm/*
+      - ghcr.io/victoriametrics/helm-charts/*
       - quay.io/jetstack/charts/trust-manager
     unsigned: true

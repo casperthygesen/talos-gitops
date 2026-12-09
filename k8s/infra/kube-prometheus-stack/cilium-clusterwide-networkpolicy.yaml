@@ -13,6 +13,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
             k8s:app.kubernetes.io/name: prometheus
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
       toPorts:
         - ports:
             # zot, config-reloader, operator-managed exporters, Dependency-Track, Prometheus, Harper Pad, AdGuard exporter,
@@ -25,6 +28,11 @@ spec:
             - port: "8000"
               protocol: TCP
             - port: "8080"
+              protocol: TCP
+            # VMSingle and vmalert (victoria-metrics-system)
+            - port: "8428"
+              protocol: TCP
+            - port: "8880"
               protocol: TCP
             - port: "9000"
               protocol: TCP
