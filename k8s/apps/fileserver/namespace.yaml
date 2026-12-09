@@ -4,6 +4,7 @@ kind: Namespace
 metadata:
   name: fileserver-system
   labels:
+    claude-elevate/assess: "true"
     claude-elevate/ops: "true"
     claude-elevate/storage: "true"
     pod-security.kubernetes.io/enforce: restricted
