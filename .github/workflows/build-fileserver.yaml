@@ -30,6 +30,7 @@ jobs:
     permissions:
       contents: write # create the release and its tag
       packages: write # push the image to ghcr.io
+      id-token: write # sign the image keyless (build-release-image.yaml)
       pull-requests: write # the scan comment on pull requests
     uses: ./.github/workflows/build-release-image.yaml
     secrets: inherit
