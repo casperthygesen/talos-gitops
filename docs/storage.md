@@ -73,7 +73,7 @@ Sized from the peaks of the last 3 days; volumes are per runner and `lvm-fast` u
 
 The rootful storage stays at 32 Gi: the `homeserver-gui` build fails unless 20 GB are free at its start.
 
-The `homeserver-gui` build keeps a layer cache in zot (`buildcache/homeserver-gui`, `homeserver-bootc`'s build workflow): every self-hosted runner reads it, `main` writes it (a pull request writes its own `pr-<number>` namespace), and a weekly `CACHE_BUST` build argument expires the package layers so updates are never frozen. zot keeps a cache tag for 72 hours after its last push or pull (`buildcache/**` retention in `zot.json`). That cache, not a runner's local volume, is what makes a new runner start warm.
+The `homeserver-gui` build keeps a layer cache in zot (`buildcache/homeserver-gui`, `homeserver-bootc`'s build workflow): every self-hosted runner reads it, `main` writes it, and a weekly `CACHE_BUST` build argument expires the package layers so updates are never frozen. A pull request reads main's cache and writes the one repository `buildcache/pr/homeserver-gui` that all pull requests share, so there is no copy of the layers per pull request. zot keeps a main cache tag for 72 hours after its last push or pull and a pull request cache tag for 24 hours (`buildcache/**` retention in `zot.json`); the `buildcache/<image>:pr-<number>` tags of the `build-release-image` workflow follow the 24 hours too. That cache, not a runner's local volume, is what makes a new runner start warm.
 
 ## Which to use
 
