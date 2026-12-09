@@ -114,10 +114,10 @@ talosctl -n <node-ip> get links     # works
 talosctl -n <node-ip> reboot        # PermissionDenied
 ```
 
-**Create** the service account on your machine with `omnictl serviceaccount create claude-rc --role Reader --use-user-role=false --ttl 8760h`
+**Create** the service account on your machine with `omnictl serviceaccount create claude-rc-pod --role Reader --use-user-role=false --ttl 8760h`
 (the key is shown once), then store it in `omni-service-account.enc.yaml` as the keys `OMNI_SERVICE_ACCOUNT_KEY` and `OMNI_ENDPOINT` ("Secrets (SOPS)" in the root `readme.md`).
 **Renew** before the key expires (TTL 365 days; `prometheusrule.yaml` alerts 30 and 7 days before the date recorded there, so
-update that date to the new expiry in the same PR): `omnictl serviceaccount renew claude-rc --ttl 8760h`, put the new key in the Secret and merge. Reloader
+update that date to the new expiry in the same PR): `omnictl serviceaccount renew claude-rc-pod --ttl 8760h`, put the new key in the Secret and merge. Reloader
 (or a manual restart) rolls the pod. The pod then holds a credential for the node-management plane next to the claude.ai login and
 the GitHub token, and node files and logs read with `talosctl` are input Claude acts on, so keep the role at Reader.
 
