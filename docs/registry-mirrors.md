@@ -120,7 +120,14 @@ The variable defaults to the upstream registry, so CI, Renovate and `render-mani
 
 `publish-manifests.yaml` pushes and signs the manifests artifact (`ghcr.io/casperthygesen/manifests/talos-gitops`, Flux key) in ghcr.io (job `publish`). The job `zot` on the mirror runner then
 copies that digest to `<zot>/ghcr.io/casperthygesen/manifests/talos-gitops:<short sha>`, signs the digest in zot with the Flux key, checks it with `cosign verify --key cosign/flux.pub` and moves `latest` last.
-The artifact is under the `ghcr.io/**` retention rule (the 5 newest tags and their signatures). If the job fails, run `publish-manifests.yaml` again from the Actions tab.
+The artifact is under the `ghcr.io/**` retention rule (the 5 newest tags and their signatures), which is also the rollback depth.
+
+The FluxInstance syncs the copy in zot, so a restarted source-controller, which keeps its artifacts in an `emptyDir`, does not need GitHub.
+
+- **Url:** `k8s/clusters/homelab/kustomization.yaml` replaces the registry host of `spec.sync.url` (and of `spec.distribution.artifact`, below) with `ZOT_MIRROR_GHCR` of `cluster-vars.env`.
+- **Poll:** the webhook receiver fires when ghcr.io has the package, before the copy in zot is done, so the 1 minute `sync.interval` is what brings a new revision in.
+- **Failure:** if the job `zot` fails, the sync stays on the previous revision and running workloads are unaffected; run `publish-manifests.yaml` again from the Actions tab. If zot loses its data,
+  refill it with the mirror workflows and run the same workflow. A cluster rebuilt from nothing sets the `ZOT_MIRROR_*` variables to their upstream registries for the first sync (`cluster-vars.env`).
 
 ## The Flux distribution
 
