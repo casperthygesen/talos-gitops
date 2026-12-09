@@ -33,7 +33,7 @@ spec:
             - port: "53"
               protocol: ANY
 ---
-# VMSingle: scrape egress to the cluster's metrics ports; ingress from vmalert, the claude-rc pod (queries and OTLP) and the Claude VM (OTLP).
+# VMSingle: scrape egress to the cluster's metrics ports; ingress from vmalert, the claude-rc pod (queries and OTLP), the usage page (queries) and the Claude VM (OTLP).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -50,6 +50,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: claude-system
             k8s:app: claude-rc
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-usage
       toPorts:
         - ports:
             - port: "8429"
