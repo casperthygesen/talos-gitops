@@ -212,6 +212,15 @@ class RepositoryRulesTests(unittest.TestCase):
         spec.loader.exec_module(check)
         self.assertEqual(check.without_rule([str(path) for path in LISTS], str(RULES_FILE)), [])
 
+    def test_every_key_of_a_rule_is_projected_into_the_signer(self):
+        import yaml
+
+        cronjob = yaml.safe_load((ROOT / "k8s/infra/registry-system/mirror-signer/cronjob.yaml").read_text())
+        volumes = cronjob["spec"]["jobTemplate"]["spec"]["template"]["spec"]["volumes"]
+        projected = {item["path"] for volume in volumes if volume["name"] == "verify-keys" for item in volume["configMap"]["items"]}
+        keys = {rule["key"] for rule in yaml.safe_load(RULES_FILE.read_text())["rules"] if "key" in rule}
+        self.assertEqual(keys - projected, set())
+
 
 if __name__ == "__main__":
     unittest.main()
