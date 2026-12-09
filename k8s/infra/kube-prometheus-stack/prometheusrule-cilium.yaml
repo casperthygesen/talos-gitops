@@ -30,7 +30,9 @@ spec:
           labels:
             severity: warning
           annotations:
-            summary: Traffic denied by a network policy ({{ $labels.source_workload }} to {{ $labels.destination_workload }})
+            summary: >-
+              Traffic denied by a network policy ({{ $labels.source_namespace }}/{{ $labels.source_workload }} to
+              {{ $labels.destination_namespace }}/{{ or $labels.destination_workload $labels.destination_ip }})
             description: >-
               {{ $value | humanize }} packets in 15m from {{ $labels.source_namespace }}/{{ $labels.source_workload }}
               ({{ $labels.source_ip }}) to {{ $labels.destination_namespace }}/{{ $labels.destination_workload }}
