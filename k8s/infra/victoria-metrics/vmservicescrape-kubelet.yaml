@@ -1,0 +1,19 @@
+---
+# The VMServiceScrape converted from the kube-prometheus-stack kubelet ServiceMonitor scrapes through a Service that the Prometheus operator makes; the
+# VMNodeScrapes in vmnodescrape-kubelet.yaml replace it. The selector matches nothing, so this object scrapes nothing and the kubelet is not scraped twice.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: kube-prom-kubelet
+  namespace: kube-prometheus-stack-system
+  annotations:
+    operator.victoriametrics.com/ignore-prometheus-updates: enabled
+spec:
+  namespaceSelector:
+    matchNames:
+      - kube-system
+  selector:
+    matchLabels:
+      victoria-metrics.homelab/disabled: "true"
+  endpoints:
+    - port: https-metrics
