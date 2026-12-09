@@ -193,6 +193,7 @@ jobs:
     permissions:
       contents: read
       packages: write # for pushing and signing the image
+      id-token: write # sign the image keyless
     outputs:
       digest: ${{ steps.build-push.outputs.digest }}
     env:
@@ -235,6 +236,24 @@ jobs:
             github_token=${{ secrets.GITHUB_TOKEN }}
           sbom: false
           provenance: false # keep a plain image manifest: it is mounted as a volume, not run
+
+      - name: Install cosign
+        if: ${{ env.PUBLISH == 'true' }}
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: "aqua:sigstore/cosign"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
+
+      - name: Sign the image (keyless)
+        if: ${{ env.PUBLISH == 'true' && github.ref == 'refs/heads/main' }}
+        env:
+          REF: ${{ env.IMAGE }}@${{ steps.build-push.outputs.digest }}
+          IDENTITY: ^https://github\.com/${{ github.repository }}/\.github/workflows/scan-and-vex-cache.yaml@refs/heads/main$
+        run: |
+          # by digest, never by tag; the check proves that the signature carries the identity of this workflow on main
+          cosign sign --yes "${REF}"
+          cosign verify --certificate-identity-regexp "${IDENTITY}" --certificate-oidc-issuer https://token.actions.githubusercontent.com "${REF}" > /dev/null
 
       - name: Summarize build
         if: ${{ always() }}

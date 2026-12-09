@@ -7,7 +7,7 @@ metadata:
   name: vex-cache-refresh
   namespace: trivy-system
   annotations:
-    claude-jobs/description: Deletes Trivy VulnerabilityReports when a newer vex-cache artifact is published (only those of images with VEX statements if just the VEX changed, otherwise all), so they are scanned again.
+    claude-jobs/description: Deletes Trivy VulnerabilityReports when a newer vex-cache artifact is published (only those of images whose VEX document changed if just the VEX changed, otherwise all), so they are scanned again.
     claude-jobs/group: Trivy
     claude-jobs/order: "40"
 spec:
@@ -76,7 +76,7 @@ spec:
             - name: vex-cache
               image:
                 # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vex-cache versioning=semver
-                reference: ghcr.io/casperthygesen/talos-gitops/vex-cache:0.0.0-20261208.751.1@sha256:58d74d4d1ceb875e5cc26682bcec0e090e65b664807409badfcf29d2d54bc211
+                reference: ghcr.io/casperthygesen/talos-gitops/vex-cache:0.0.0-20261209.847.1@sha256:2abc5152e362fd72f58f6d2b5229f29c5d9f0a26f27f3f70fe3ef8dc4c722b3f
                 pullPolicy: IfNotPresent
             - name: work
               emptyDir:

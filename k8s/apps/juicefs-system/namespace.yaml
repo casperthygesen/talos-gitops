@@ -4,6 +4,7 @@ kind: Namespace
 metadata:
   name: juicefs-system
   labels:
+    claude-elevate/assess: "true"
     claude-elevate/ops: "true"
     claude-elevate/storage: "true"
     # the Run jobs page may start juicefs-gc

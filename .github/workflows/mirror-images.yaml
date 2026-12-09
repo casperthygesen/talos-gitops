@@ -71,8 +71,11 @@ jobs:
               - .github/mirror/mirrored-images.yaml
               - .github/mirror/mirrored-images-talos.yaml
               - .github/mirror/talos.env
+              - k8s/clusters/homelab/flux-instance.yaml
               - mise.toml
               - scripts/ci/check-mirror-lists.py
+              - .github/mirror/mirror-verify.yaml
+              - scripts/ci/upstream_verify.py
               - scripts/ci/extract_images.py
               - .github/workflows/mirror-images.yaml
               - .github/workflows/mirror-list.yaml
@@ -139,7 +142,7 @@ jobs:
       - name: Install talosctl
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          install_args: "talosctl"
+          install_args: "talosctl aqua:controlplaneio-fluxcd/flux-operator"
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
           cache: ${{ runner.environment != 'self-hosted' }}
       # the runner image has python3-yaml (and no pip)

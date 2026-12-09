@@ -36,7 +36,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: sync
-          image: ghcr.io/casperthygesen/harper-pad-sync:v4.5.0@sha256:19121403f516afc8b016e6480473213537e5d15cd5f4dd8f8eebad018249744f
+          image: ghcr.io/casperthygesen/harper-pad-sync:v4.5.1@sha256:91c14f6c94f1c130ba4ab3d650e76f62f3de6534dc1c945b6c359476b6881a6b
           env:
             # Must be https: or the service refuses to start.
             - name: PUBLIC_URL

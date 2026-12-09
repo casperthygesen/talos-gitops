@@ -4,13 +4,39 @@
   gen-mirror-signer-configmap.py <mirror-signer directory> <mirror-lists directory>
 
 The mirror-signer directory gets `mirror-signer-code` (its .py files and scripts/ci/upstream_verify.py); the mirror-lists directory gets
-`mirror-lists` (the files of .github/mirror/ and the public keys of mirror-verify-keys/, as verify-key-<name>). Each kustomization gets
-configmap.yaml as a resource. publish-manifests.yaml runs it on the artifact only, so no generated file is committed; the files are copied as they are.
+`mirror-lists` (the files of .github/mirror/ and the public keys of mirror-verify-keys/, as verify-key-<name>) and `mirror-source` (source.json:
+the commit, repository, ref and run URL of the publishing workflow run, from GITHUB_SHA, GITHUB_REPOSITORY, GITHUB_REF, GITHUB_SERVER_URL and
+GITHUB_RUN_ID, all required, plus `lists-sha256`, the hash of the list files written to `mirror-lists`, which the signer checks against its snapshot of them). `mirror-source` is its own ConfigMap: it changes with every commit, and the signer CronJob excludes it from Reloader
+so that only a change of the lists or the code starts a Job. Each kustomization gets configmap.yaml as a resource. publish-manifests.yaml runs it on the artifact only, so no generated file is committed; the files are copied as they are.
 """
+import hashlib
+import json
+import os
 import sys
 from pathlib import Path
 
+SOURCE_ENV = ["GITHUB_SHA", "GITHUB_REPOSITORY", "GITHUB_REF", "GITHUB_SERVER_URL", "GITHUB_RUN_ID"]
+HASHED = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml", "mirror-verify.yaml"]  # the files the signer hashes, in its order
 LISTS = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml", "mirror-verify.yaml"]
+
+
+def source(env: dict[str, str], lists_sha256: str) -> str:
+    missing = [name for name in SOURCE_ENV if not env.get(name)]
+    if missing:
+        raise SystemExit(f"source.json needs {', '.join(missing)} in the environment (set by GitHub Actions); the signer refuses to sign without it")
+    fields = {
+        "commit": env["GITHUB_SHA"],
+        "repository": env["GITHUB_REPOSITORY"],
+        "ref": env["GITHUB_REF"],
+        "run": f"{env['GITHUB_SERVER_URL']}/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}",
+        "lists-sha256": lists_sha256,
+    }
+    return json.dumps(fields, indent=2) + "\n"
+
+
+def lists_sha256(lists: dict[str, str]) -> str:
+    # a block scalar ends in exactly one newline: hash the files as the ConfigMap mounts them
+    return hashlib.sha256("".join(lists[name].rstrip("\n") + "\n" for name in HASHED).encode()).hexdigest()
 
 
 def block(name: str, text: str) -> list[str]:
@@ -40,11 +66,12 @@ def main() -> None:
     signer, lists_dir = Path(sys.argv[1]), Path(sys.argv[2])
     mirror = Path(".github/mirror")
     lists = {name: (mirror / name).read_text() for name in LISTS}
+    provenance = {"source.json": source(dict(os.environ), lists_sha256(lists))}  # before anything is written
     lists |= {f"verify-key-{key.name}": key.read_text() for key in sorted((mirror / "mirror-verify-keys").iterdir())}
     code = {path.name: path.read_text() for path in sorted(signer.glob("*.py"))}
     code["upstream_verify.py"] = Path("scripts/ci/upstream_verify.py").read_text()
     write(signer, configmap("mirror-signer-code", code))
-    write(lists_dir, configmap("mirror-lists", lists))
+    write(lists_dir, configmap("mirror-lists", lists) + configmap("mirror-source", provenance))
 
 
 if __name__ == "__main__":

@@ -7,6 +7,8 @@ metadata:
   namespace: registry-system
   annotations:
     reloader.stakater.com/auto: "true"
+    # source.json changes with every commit; only a change of the lists or the code starts a Job
+    configmaps.exclude.reloader.stakater.com/reload: mirror-source
     claude-jobs/description: Signs and attests the mirror copies in zot that the mirror lists name and that lack the signature or the provenance of the images key. Safe to repeat.
     claude-jobs/group: Registry
     claude-jobs/order: "60"
@@ -41,7 +43,7 @@ spec:
           containers:
             - name: signer
               # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mirror-signer versioning=semver
-              image: ghcr.io/casperthygesen/talos-gitops/mirror-signer:3.1.6-20261208.34@sha256:ff3b99cedaf006519f6fd51299d5f6f1c31ed46aabd043018d3e5393b343318f
+              image: ghcr.io/casperthygesen/talos-gitops/mirror-signer:3.1.6-20261209.243@sha256:2d798c3e484fee97329c7e387dc89f89509ae85573c1d4511a3491b38c687248
               imagePullPolicy: IfNotPresent
               command:
                 - python3
@@ -85,6 +87,9 @@ spec:
                 - name: lists
                   mountPath: /lists
                   readOnly: true
+                - name: source
+                  mountPath: /source
+                  readOnly: true
                 - name: keys
                   mountPath: /keys
                   readOnly: true
@@ -111,12 +116,18 @@ spec:
             - name: lists
               configMap:
                 name: mirror-lists
+            - name: source
+              configMap:
+                name: mirror-source
+                optional: true # a missing file is the signer's error, which it logs
             - name: verify-keys
               configMap:
                 name: mirror-lists
                 items:
                   - key: verify-key-cert-manager.pub
                     path: .github/mirror/mirror-verify-keys/cert-manager.pub
+                  - key: verify-key-harper-pad.pub
+                    path: .github/mirror/mirror-verify-keys/harper-pad.pub
             - name: keys
               projected:
                 sources:

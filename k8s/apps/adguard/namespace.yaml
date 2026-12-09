@@ -4,6 +4,7 @@ kind: Namespace
 metadata:
   name: adguard-system
   labels:
+    claude-elevate/assess: "true"
     claude-elevate/ops: "true"
     claude-elevate/debug: "true"
     claude-elevate/storage: "true"
