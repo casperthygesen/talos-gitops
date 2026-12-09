@@ -803,7 +803,7 @@ data:
         - hostNetworkSet
         - hostPathSet
       - controllerNames:
-        - kube-prometheus-stack-prometheus-node-exporter
+        - prometheus-node-exporter
         rules:
         - hostNetworkSet
         - hostPIDSet

@@ -895,7 +895,7 @@ spec:
             - hostPathSet
         # reads host /proc, /sys and / over the host network and PID namespace
         - controllerNames:
-            - kube-prometheus-stack-prometheus-node-exporter
+            - prometheus-node-exporter
           rules:
             - hostNetworkSet
             - hostPIDSet
