@@ -33,7 +33,7 @@ RUN --mount=type=cache,target=/mise-cache \
     --mount=type=secret,id=github_token,env=GITHUB_TOKEN,required=false \
     mise install \
  && mkdir /out \
- && for tool in kubectl gh crane cosign yq kustomize kubeconform flux-schema helm actionlint talosctl; do \
+ && for tool in kubectl gh crane yq kustomize kubeconform flux-schema helm actionlint talosctl; do \
       install -m 0755 "$(mise which "$tool")" "/out/$tool"; \
     done \
  && mkdir /fonts && cp /usr/share/fonts/dejavu/DejaVuSans.ttf /usr/share/fonts/dejavu/DejaVuSans-Bold.ttf /fonts/
@@ -62,14 +62,14 @@ RUN base="https://downloads.claude.ai/claude-code-releases/${CLAUDE_CODE_VERSION
  && echo "${sha}  /usr/local/bin/claude" | sha256sum -c - \
  && chmod +x /usr/local/bin/claude
 
-# kubectl, gh, crane, cosign, yq, kustomize, kubeconform, flux-schema, helm, actionlint and talosctl come from the mise stage
+# kubectl, gh, crane, yq, kustomize, kubeconform, flux-schema, helm, actionlint and talosctl come from the mise stage
 # (versions in images/claude-runner/mise.toml). kubectl stays within one minor version of the cluster.
-# crane is for read-only inspection of image manifests, configs and layer sizes; cosign verifies image and artifact
-# signatures (cosign verify --key); yq is the mikefarah one the repo's CI scripts
+# crane is for read-only inspection of image manifests, configs and layer sizes; signatures are read from zot's verdict
+# (the image-inspect skill), so the image carries no cosign; yq is the mikefarah one the repo's CI scripts
 # use; kustomize, kubeconform, flux-schema, helm and actionlint are behind scripts/validate.sh and the lint job of
 # .github/workflows/validate.yaml; talosctl reaches the Talos API through Omni with a read-only service account
 # (OMNI_SERVICE_ACCOUNT_KEY and the talosconfig ConfigMap, see k8s/apps/claude-system/README.md).
-COPY --from=mise /out/kubectl /out/crane /out/cosign /out/yq /out/kustomize /out/kubeconform /out/flux-schema /out/helm /out/actionlint /out/talosctl /usr/local/bin/
+COPY --from=mise /out/kubectl /out/crane /out/yq /out/kustomize /out/kubeconform /out/flux-schema /out/helm /out/actionlint /out/talosctl /usr/local/bin/
 # The real gh lives outside PATH; the gh wrapper hands it the mounted token (see below), so tokens refreshed by the CronJob
 # are picked up.
 COPY --from=mise /out/gh /usr/local/libexec/gh

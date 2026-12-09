@@ -5,7 +5,6 @@
 kubectl = "1.37.3"
 gh = "2.106.1"
 "aqua:google/go-containerregistry" = "0.22.1" # crane
-"aqua:sigstore/cosign" = "3.1.6"
 yq = "4.54.3"
 kustomize = "5.8.3"
 kubeconform = "0.8.0"
