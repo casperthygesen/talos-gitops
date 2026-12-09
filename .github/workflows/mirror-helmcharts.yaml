@@ -65,6 +65,8 @@ jobs:
             check:
               - .github/mirror/mirrored-helmcharts.yaml
               - scripts/ci/check-mirror-lists.py
+              - .github/mirror/mirror-verify.yaml
+              - scripts/ci/upstream_verify.py
               - scripts/ci/extract_images.py
               - .github/workflows/mirror-helmcharts.yaml
               - .github/workflows/mirror-list.yaml

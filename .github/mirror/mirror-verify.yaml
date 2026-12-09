@@ -1,10 +1,16 @@
 ---
-# How `.github/workflows/mirror-list.yaml` checks the signature that an upstream image carries before it copies and signs it (cosign verify;
-# scripts/ci/upstream_verify.py). The first rule with a glob in `repos` that matches the repository applies (`*` matches any characters, also
-# `/`). An image that no rule matches is copied without the check, and its signature in zot says so (annotation upstream-verified=no-rule).
+# How `.github/workflows/mirror-list.yaml` checks what an upstream image or chart publishes before it copies it (cosign; scripts/ci/upstream_verify.py).
+# Every repository of .github/mirror/mirrored-images.yaml, mirrored-images-talos.yaml and mirrored-helmcharts.yaml needs a rule: an entry that no
+# rule matches fails its copy and the signer refuses it, and `scripts/ci/check-mirror-lists.py` fails a pull request that adds one. The first
+# rule with a glob in `repos` that matches the repository applies (`*` matches any characters, also `/`), so put a specific rule above a glob.
 #
 # github, workflow         signed keyless by that workflow of that GitHub repository, for a release tag (any-ref: true: for any branch or tag)
-# unsigned: true           the project publishes no signature; recorded, nothing is checked
+# unsigned: true           the project publishes no signature; recorded (upstream-verified=unsigned), nothing is checked. Say why in a comment.
+# provenance               {type: slsaprovenance1|slsaprovenance, repo: <owner>/<repo>}: the image also has a signed SLSA provenance attestation
+#                          (cosign verify-attestation, same identity); its predicate must name that repository as the source (SLSA v1:
+#                          buildDefinition.externalParameters.workflow.repository, else resolvedDependencies; v0.2: invocation.configSource.uri,
+#                          else materials). slsaprovenance is the v0.2 predicate. A mismatch fails like a failed signature.
+# attestation-only: true   with provenance: the image itself has no signature, only the attestation is verified (it is signed with the identity)
 # enforce: false           a failed check is a warning and the copy goes on; without it a failed check fails the entry. A new rule starts
 #                          with enforce: false: read the run (the step summary names the result) and drop it once the rule verifies.
 # Any other key is a flag of `cosign verify`: certificate-identity(-regexp), certificate-oidc-issuer(-regexp), key (a path in
@@ -12,8 +18,8 @@
 #
 # A glob also takes in images added to the lists later: one that is not signed the same way fails its entry until it has a rule of its own above.
 rules:
-  # https://kubernetes.io/docs/tasks/administer-cluster/verify-signed-artifacts/ (the control plane images; not confirmed for the other
-  # registry.k8s.io images, which stay unchecked until a run shows they are signed the same way)
+  # https://kubernetes.io/docs/tasks/administer-cluster/verify-signed-artifacts/ (the control plane images; the other registry.k8s.io images
+  # are below)
   - repos:
       - registry.k8s.io/kube-apiserver
       - registry.k8s.io/kube-controller-manager
@@ -85,9 +91,20 @@ rules:
     github: cloudnative-pg/postgres-containers
     workflow: bake_targets.yml
     any-ref: true
-  - repos: ghcr.io/controlplaneio-fluxcd/flux-operator
+  - repos:
+      - ghcr.io/controlplaneio-fluxcd/flux-operator
+      - ghcr.io/controlplaneio-fluxcd/flux-operator-manifests
     github: controlplaneio-fluxcd/flux-operator
     workflow: release.yaml
+  - repos:
+      - ghcr.io/fluxcd/helm-controller
+      - ghcr.io/fluxcd/kustomize-controller
+      - ghcr.io/fluxcd/notification-controller
+      - ghcr.io/fluxcd/source-controller
+    # the controllers are released by a shared workflow, so the identity is that workflow, not the controller repository; legacy .sig tag
+    github: fluxcd/gha-workflows
+    workflow: controller-release.yaml
+    new-bundle-format: false
   - repos: ghcr.io/external-secrets/external-secrets
     github: external-secrets/external-secrets
     workflow: release.yml
@@ -103,3 +120,130 @@ rules:
     github: renovatebot/renovate
     workflow: build.yml
     any-ref: true
+
+  # Rules below this line were added for the repositories that had none. The ones that check something were run with cosign 3.1.6 against the
+  # mirrored digest of the lists and verify.
+  - repos: mirror.gcr.io/aquasec/trivy-operator
+    github: aquasecurity/trivy-operator
+    workflow: release.yaml
+  - repos: ghcr.io/external-secrets/charts/external-secrets
+    github: external-secrets/external-secrets
+    workflow: helm.yml
+    any-ref: true
+    # the signature is a legacy .sig tag with a certificate; cosign 3 finds it only without the new bundle format
+    new-bundle-format: false
+  # the chart has a .sig tag without a certificate, so a key signed it; cert-manager signs images and charts with the same KMS key
+  - repos: quay.io/jetstack/charts/cert-manager
+    key: .github/mirror/mirror-verify-keys/cert-manager.pub
+    signature-digest-algorithm: sha512
+    insecure-ignore-tlog: true
+  # Kyverno has no .sig tag, but a .att tag with a SLSA v0.2 provenance attestation signed by the SLSA container generator; its predicate
+  # names kyverno/kyverno (git+https://github.com/kyverno/kyverno@refs/tags/<tag>) as the source
+  - repos:
+      - ghcr.io/kyverno/kyverno
+      - ghcr.io/kyverno/kyvernopre
+    github: slsa-framework/slsa-github-generator
+    workflow: generator_container_slsa3.yml
+    provenance:
+      type: slsaprovenance
+      repo: kyverno/kyverno
+    attestation-only: true
+  # Kubernetes SIG images are promoted and signed by the release team (https://kubernetes.io/docs/tasks/administer-cluster/verify-signed-artifacts/).
+  # The krel identity is the one of every image below: cosign 3.1.6 verified the mirrored digests of the lists. The images have a legacy .sig tag.
+  - repos:
+      - registry.k8s.io/coredns/coredns
+      - registry.k8s.io/etcd
+      - registry.k8s.io/pause
+      - registry.k8s.io/external-dns/external-dns
+      - registry.k8s.io/external-dns/charts/external-dns
+      - registry.k8s.io/kube-state-metrics/kube-state-metrics
+      - registry.k8s.io/metrics-server/metrics-server
+      - registry.k8s.io/networking/kube-network-policies
+      - registry.k8s.io/sig-storage/*
+    certificate-identity: krel-trust@k8s-releng-prod.iam.gserviceaccount.com
+    certificate-oidc-issuer: https://accounts.google.com
+    new-bundle-format: false
+
+  # Helm charts that are signed keyless by their release workflow (cosign 3.1.6 verified the chart digests of the lists; bundle referrer)
+  - repos: ghcr.io/cloudnative-pg/charts/cloudnative-pg
+    github: cloudnative-pg/charts
+    workflow: release-publish.yml
+    any-ref: true
+  - repos: ghcr.io/controlplaneio-fluxcd/charts/flux-operator
+    github: controlplaneio-fluxcd/charts
+    workflow: release.yml
+  - repos: ghcr.io/coredns/charts/coredns
+    github: coredns/helm
+    workflow: release.yaml
+    any-ref: true
+  - repos: ghcr.io/mogenius/helm-charts/renovate-operator
+    github: mogenius/renovate-operator
+    workflow: release.yaml
+    any-ref: true
+  - repos: ghcr.io/spegel-org/helm-charts/spegel
+    github: spegel-org/spegel
+    workflow: release.yaml
+  - repos: ghcr.io/stakater/charts/reloader
+    github: stakater/Reloader
+    workflow: push-helm-chart.yaml
+    any-ref: true
+
+  # The harper-pad release workflow signs the backend images with its own cosign key (the public half is printed by its release run).
+  - repos:
+      - ghcr.io/casperthygesen/harper-pad-admin
+      - ghcr.io/casperthygesen/harper-pad-sync
+    key: .github/mirror/mirror-verify-keys/harper-pad.pub
+
+  # Our own images and charts are built and pushed by the workflows of this repository (build-release-image.yaml, build-patched-images.yaml,
+  # helm-chart-sync.yaml, ...) without a signature at ghcr.io: they are signed with the images key (.github/actions/cosign-key-sign, no Fulcio
+  # identity) in zot only, by the mirror-signer.
+  - repos: "ghcr.io/casperthygesen/*"
+    unsigned: true
+
+  # No .sig or .att tag and no referrers for the mirrored digest, and no documented cosign signature: Docker Hub images (mirror.gcr.io; the Docker
+  # Official Images only carry buildkit provenance, see above)
+  - repos:
+      - mirror.gcr.io/adguard/adguardhome
+      - mirror.gcr.io/cloudflare/cloudflared
+      - mirror.gcr.io/dependencytrack/apiserver
+      - mirror.gcr.io/dependencytrack/frontend
+      - mirror.gcr.io/dxflrs/garage
+      - mirror.gcr.io/juicedata/juicefs-csi-driver
+      - mirror.gcr.io/juicedata/mount
+      - mirror.gcr.io/kindest/node
+      - mirror.gcr.io/library/*
+      - mirror.gcr.io/moby/buildkit
+      - mirror.gcr.io/nginxinc/nginx-unprivileged
+      - mirror.gcr.io/oliver006/redis_exporter
+      - mirror.gcr.io/openebs/lvm-driver
+      - mirror.gcr.io/rclone/rclone
+      - mirror.gcr.io/redpandadata/connect
+      - mirror.gcr.io/valkey/valkey
+    unsigned: true
+  # the same for quay.io and ghcr.io images
+  - repos:
+      - quay.io/containerdisks/*
+      - quay.io/kubevirt/*
+      - quay.io/prometheus/*
+      - ghcr.io/actions/gha-runner-scale-set-controller
+      - ghcr.io/falcondev-oss/github-actions-cache-server
+      - ghcr.io/henrywhitaker3/adguard-exporter
+      - ghcr.io/project-zot/zot
+      - ghcr.io/stakater/reloader
+      - ghcr.io/valkey-io/valkey-operator
+    unsigned: true
+  # Helm charts (OCI artifacts): no .sig or .att tag and no referrers for the mirrored digest
+  - repos:
+      - ghcr.io/actions/actions-runner-controller-charts/*
+      - ghcr.io/aquasecurity/helm-charts/trivy-operator
+      - ghcr.io/datahub-local/garage/garage
+      - ghcr.io/dependencytrack/helm-charts/dependency-track
+      - ghcr.io/falcondev-oss/charts/github-actions-cache-server
+      - ghcr.io/kyverno/charts/kyverno
+      - ghcr.io/openebs/charts/lvm-localpv
+      - ghcr.io/project-zot/helm-charts/zot
+      - ghcr.io/prometheus-community/charts/*
+      - ghcr.io/traefik/helm/traefik
+      - ghcr.io/valkey-io/valkey-helm/*
+      - quay.io/jetstack/charts/trust-manager
+    unsigned: true

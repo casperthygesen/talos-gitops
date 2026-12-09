@@ -9,6 +9,9 @@
                                  the url and ref.tag of every OCIRepository, and the distribution.artifact of the FluxInstance, under dir (default k8s/, after `flux envsubst` has resolved
                                  the ${VAR:=default} registries), against .github/mirror/mirrored-helmcharts.yaml
 
+Both modes also fail for a repository of their lists that no rule of .github/mirror/mirror-verify.yaml matches
+(scripts/ci/upstream_verify.py): the mirror copies an image only with a rule for it.
+
 Needs PyYAML (and talosctl and flux-operator for the images).
 """
 import os
@@ -17,6 +20,7 @@ import sys
 from pathlib import Path
 
 import extract_images as extract
+import upstream_verify
 import yaml
 
 
@@ -77,16 +81,33 @@ def mirrored(files: list[str]) -> set[str]:
     }
 
 
-def summary(title: str, name: str, needed: int, missing: list[str]) -> None:
+def without_rule(files: list[str], rules_file: str = ".github/mirror/mirror-verify.yaml") -> list[str]:
+    """host/repository of every entry in the mirror lists that no rule of the verify rules matches."""
+    rules = yaml.safe_load(Path(rules_file).read_text()).get("rules") or []
+    repos = {
+        f"{host}/{repo}"
+        for file in files
+        for host, data in yaml.safe_load(Path(file).read_text()).items()
+        for repo in data.get("images", {})
+    }
+    return sorted(repo for repo in repos if upstream_verify.find_rule(rules, repo) is None)
+
+
+def summary(title: str, name: str, needed: int, missing: list[str], unruled: list[str]) -> None:
     """The step summary of the workflow run (GITHUB_STEP_SUMMARY), when there is one."""
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path:
         return
-    if missing:
-        lines = [f"## ❌ {title}", "", f"**{len(missing)} of {needed} are not in `{name}`.** Add them to .github/mirror/mirrored-images.yaml or .github/mirror/mirrored-helmcharts.yaml (one tag per line, with a `# renovate:` comment; `make update-mirror-talos` writes .github/mirror/mirrored-images-talos.yaml):", ""]
-        lines += [f"- `{ref}`" for ref in missing]
+    if missing or unruled:
+        lines = [f"## ❌ {title}", ""]
+        if missing:
+            lines += [f"**{len(missing)} of {needed} are not in `{name}`.** Add them to .github/mirror/mirrored-images.yaml or .github/mirror/mirrored-helmcharts.yaml (one tag per line, with a `# renovate:` comment; `make update-mirror-talos` writes .github/mirror/mirrored-images-talos.yaml):", ""]
+            lines += [f"- `{ref}`" for ref in missing]
+        if unruled:
+            lines += ["", f"**{len(unruled)} repositories have no rule in `.github/mirror/mirror-verify.yaml`.** Add a rule (a signature check, or `unsigned: true` with the reason):", ""]
+            lines += [f"- `{repo}`" for repo in unruled]
     else:
-        lines = [f"## ✅ {title}", "", f"All {needed} are in `{name}`."]
+        lines = [f"## ✅ {title}", "", f"All {needed} are in `{name}`, and every repository has a verify rule."]
     with open(path, "a") as f:
         f.write("\n".join(lines) + "\n")
 
@@ -106,8 +127,12 @@ def main() -> int:
     for ref in missing:
         print(f"::error::not in {name}: {ref}")
     print(f"{name}: {len(wanted)} needed, {len(missing)} missing")
-    summary(title, name, len(wanted), missing)
-    return 1 if missing else 0
+    unruled = without_rule(files)
+    for repo in unruled:
+        print(f"::error::no rule in .github/mirror/mirror-verify.yaml for {repo}")
+    print(f"{name}: {len(unruled)} repositories without a verify rule")
+    summary(title, name, len(wanted), missing, unruled)
+    return 1 if missing or unruled else 0
 
 
 if __name__ == "__main__":

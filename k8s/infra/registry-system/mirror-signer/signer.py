@@ -72,7 +72,7 @@ def upstream_verified(repo: str, digest: str, rules: Path) -> tuple[bool, str]:
         result = run([sys.executable, str(Path(__file__).with_name("upstream_verify.py")), repo, digest, str(rules)], {"GITHUB_OUTPUT": out.name})
         fields = dict(line.split("=", 1) for line in out.read().splitlines() if "=" in line)
     status, rule = fields.get("status", "failed"), fields.get("rule", "")
-    value = {"verified": f"verified:{rule}", "none": "no-rule"}.get(status, status)
+    value = f"verified:{rule}" if status == "verified" else status
     if result.returncode != 0:
         value = f"{value}: {(result.stdout or result.stderr).decode(errors='replace').strip()[-400:]}"
     return result.returncode == 0, value
