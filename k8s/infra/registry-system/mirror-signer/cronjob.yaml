@@ -43,7 +43,7 @@ spec:
           containers:
             - name: signer
               # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mirror-signer versioning=semver
-              image: ghcr.io/casperthygesen/talos-gitops/mirror-signer:3.1.6-20261208.34@sha256:ff3b99cedaf006519f6fd51299d5f6f1c31ed46aabd043018d3e5393b343318f
+              image: ghcr.io/casperthygesen/talos-gitops/mirror-signer:3.1.6-20261209.243@sha256:2d798c3e484fee97329c7e387dc89f89509ae85573c1d4511a3491b38c687248
               imagePullPolicy: IfNotPresent
               command:
                 - python3
