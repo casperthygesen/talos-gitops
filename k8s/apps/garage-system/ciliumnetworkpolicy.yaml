@@ -1,7 +1,7 @@
 # Cilium rather than NetworkPolicy: Garage needs the Kubernetes API (peer discovery), which plain NetworkPolicy cannot allow under
 # Cilium's kube-proxy replacement.
 ---
-# S3 (3900) only from the app pods that own a bucket; RPC (3901) and admin (3903) only between Garage pods, including the configure Job.
+# S3 (3900) only from the app pods that own a bucket; RPC (3901) and admin (3903) between Garage pods, including the configure Job, and from the Garage page and External Secrets.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -21,6 +21,18 @@ spec:
               protocol: TCP
             - port: "3901"
               protocol: TCP
+            - port: "3903"
+              protocol: TCP
+    # the Garage page (k8s/apps/claude-system/garage/) and External Secrets, which creates its token (webhook.yaml): admin API only
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-garage-shared
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: external-secrets-system
+            k8s:app.kubernetes.io/name: external-secrets
+      toPorts:
+        - ports:
             - port: "3903"
               protocol: TCP
     # renovate: the job pods read and write the repository cache

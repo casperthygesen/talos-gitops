@@ -1,11 +1,17 @@
 ---
-# Holds no data: every request reads the Garage admin API v2 and the resync queue history in VictoriaMetrics. No query parameters, read calls only.
+# One config for both pages: the deployment names its cluster. Holds no data: every request reads the Garage admin API v2 and the resync queue history in VictoriaMetrics. No query parameters, read calls only.
 # The "safe to continue" verdict is computed here, so the page and the cockpit cannot disagree. A source that did not answer never reads as safe.
 # ${NAME:default} is Redpanda Connect's own interpolation, not a Flux variable.
 http:
   enabled: true
   address: 0.0.0.0:4195
   debug_endpoints: false
+
+# the mounted token Secret, read on every request so a new token needs no restart
+cache_resources:
+  - label: token
+    file:
+      directory: /etc/garage-token
 
 input:
   http_server:
@@ -53,7 +59,7 @@ processor_resources:
       url: '${GARAGE_ADMIN_URL:http://garage.juicefs-system.svc:3903}/v2/${! @call }'
       verb: GET
       headers:
-        Authorization: 'Bearer ${GARAGE_ADMIN_TOKEN:unset}'
+        Authorization: 'Bearer ${! @token }'
       timeout: 10s
 
   # ListWorkers is a read, but a POST
@@ -62,7 +68,7 @@ processor_resources:
       url: '${GARAGE_ADMIN_URL:http://garage.juicefs-system.svc:3903}/v2/${! @call }'
       verb: POST
       headers:
-        Authorization: 'Bearer ${GARAGE_ADMIN_TOKEN:unset}'
+        Authorization: 'Bearer ${! @token }'
         Content-Type: application/json
       timeout: 10s
 
@@ -72,6 +78,16 @@ processor_resources:
           root.generated = now().ts_format("2006-01-02T15:04:05Z", "UTC")
           root.namespace = "${GARAGE_NAMESPACE:juicefs-system}"
           root.expected = "${GARAGE_NODES:garage-0,garage-1,garage-2}".split(",")
+      - branch:
+          request_map: 'root = ""'
+          processors:
+            - cache:
+                resource: token
+                operator: get
+                key: token
+          result_map: 'meta token = content().string().trim()'
+      # without a token every admin call fails and says so; the history still loads
+      - catch: []
       # a failed branch is left out of the answer and named in meta.workflow.failed
       - workflow:
           branches:

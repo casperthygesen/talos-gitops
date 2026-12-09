@@ -65,7 +65,6 @@ rules:
       - secrets
     resourceNames:
       - urlshare-s3-key
-      - claude-garage-admin-token
       - bootc-mirror-runner-vm-upgrade-token
       - claude-vm-upgrade-token
       - homeserver-vm-upgrade-token

@@ -1,0 +1,44 @@
+# The reader behind ClusterSecretStore secret-store-juicefs-system-page-token: it may `get` the page's scoped token and no other Secret.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-garage-page-token
+  namespace: juicefs-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-garage-page-token
+  namespace: juicefs-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - garage-page-token
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-garage-page-token
+  namespace: juicefs-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-garage-page-token
+subjects:
+  - kind: ServiceAccount
+    name: reader-garage-page-token
+    namespace: juicefs-system

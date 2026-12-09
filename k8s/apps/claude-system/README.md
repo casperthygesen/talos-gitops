@@ -234,9 +234,15 @@ From `claude-rc`: `curl -s http://claude-volumes.claude-system.svc/api/v1/volume
 
 ### Garage page and API
 
-`garage/` shows whether the `juicefs-system` Garage cluster is healthy and whether a volume replacement can move to the next node
-([runbook](../../../docs/runbooks/garage-replace-data-volume.md)). `Service/claude-garage`, port 50100, prefix `claudegarage`, LAN only, read-only.
-The cockpit's Garage panel and the Garage volumes on the Volumes page link to it.
+`garage/` shows, per Garage cluster, whether it is healthy and whether a volume replacement can move to the next node
+([runbook](../../../docs/runbooks/garage-replace-data-volume.md)). One deployment per cluster, sharing the page and pipeline; LAN only, read-only:
+
+| Cluster | Service, prefix | Port |
+|---|---|---|
+| `juicefs-system` | `claude-garage-juicefs`, `claudegaragejuicefs` | 50100 |
+| `garage-system` | `claude-garage-shared`, `claudegarageshared` | 50101 |
+
+The cockpit's Garage panel lists both with a link to each, and the Garage volumes on the Volumes page link to their cluster's page.
 
 | Request | Answer |
 |---|---|
@@ -247,20 +253,11 @@ The cockpit's Garage panel and the Garage volumes on the Volumes page link to it
 - The verdict is `safe` only when every check passes: all nodes connected, all partitions with quorum, resync queues empty, no resync errors, no node more than 5 % (and 512 MiB) below the fullest, no block repair running, no failing worker. A source that does not answer gives `unknown`, never `safe`. The Pod, claim and Flux gates of the runbook are not checked.
 - The resync queue counts blocks scheduled for a later check, so it stays above zero for some minutes after writes.
 - Data used is the filesystem of each node's data directory (`GetClusterStatus`).
-- Another Garage cluster needs its own deployment with other `GARAGE_*` variables, network policies and token.
+- Another Garage cluster needs its own deployment with its `GARAGE_*` variables, token (`webhook.yaml`, store and reader in its namespace), network policies and a cockpit row.
 
-**Token (once, by a person).** The page reads with an admin API token limited to read calls. Create it with the cluster's `adminToken`, which prints the new token once:
-
-```sh
-kubectl -n juicefs-system port-forward svc/garage 3903 &
-ADMIN=$(kubectl -n juicefs-system get secret juicefs-garage-secrets -o jsonpath='{.data.adminToken}' | base64 -d)
-curl -s -H "Authorization: Bearer $ADMIN" http://127.0.0.1:3903/v2/CreateAdminToken -d '{"name": "claude-garage-page", "neverExpires": true,
-  "scope": ["GetClusterHealth", "GetClusterStatus", "GetNodeStatistics", "ListWorkers", "GetWorkerInfo", "ListBlockErrors"]}' | jq -r .secretToken
-```
-
-Store it as `Secret/claude-garage-admin-token` (key `token`) in `secret-store-system`, as a SOPS file
-`k8s/infra/secret-store/claude-garage-admin-token.enc.yaml` listed in that `kustomization.yaml`. External Secrets copies it to `claude-system`;
-restart `Deployment/claude-garage` to pick it up. Until then the page says the sources did not answer.
+**Token.** Each page reads with an admin API token limited to read calls, created in GitOps: External Secrets asks that Garage for it once
+(`webhook.yaml` in the cluster's namespace) and keeps it in `Secret/garage-page-token` there, which `ClusterSecretStore/secret-store-<namespace>-page-token`
+copies to `claude-system`. To replace one, delete that Secret, then remove the old token with `garage admin-token delete`.
 
 ### Registry page and API
 

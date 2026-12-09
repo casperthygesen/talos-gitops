@@ -242,9 +242,11 @@ const OPEN = {
   "p-elevate-claude": ["Open Elevate Claude", "claudeelevate"],
   "p-scheduled-jobs": ["Open Run jobs", "claudejobs"],
   "p-volumes": ["Open Volumes", "claudevolumes"],
-  "p-garage": ["Open Garage", "claudegarage"],
   "p-node-disks": ["Open Volumes", "claudevolumes", "#nodes"], // the page's Node capacity panel
 };
+
+// A panel that links per row, not at its foot, still has its service's icon.
+const PANEL_ICONS = { "p-garage": "claudegarage" };
 
 // The Omni icon of each service (base64 SVG, the same one the service annotation carries), shown in the header of the panel that links to it.
 const ICONS = {
@@ -387,7 +389,10 @@ function stripChips(d, hardwareWarning, environmentWarning, powerWarning) {
     add(usedState(m, 85), `Storage ${m}%`, slug(hot > vol ? "Node disks" : "Volumes"));
   }
   // Only an outage raises a chip: the resync queue is often briefly above zero.
-  if (d.garage && garageDown(d.garage)) add("bad", `Garage ${d.garage.namespace}: degraded`, "p-garage");
+  for (const [key, ns] of GARAGES) {
+    const g = d["garage_" + key];
+    if (g && garageDown(g)) add("bad", `Garage ${ns}: degraded`, "p-garage");
+  }
   if (d.drops_total !== undefined) add(d.drops_total > 0 ? "warn" : "ok", `${d.drops_total} packets denied`, "p-dropped-traffic");
   // Counts that are always there (high CVEs, open PRs) stay neutral: an amber chip is for something that needs a look today.
   if (d.github) {
@@ -445,7 +450,7 @@ const Pill = (state, children) => html`<span class=${"pill " + state}>${children
 const Panel = ({ title, state, text, compact, d }, children) => {
   const id = slug(title);
   const open = openLink(id, d);
-  const icon = ICONS[OPEN[id]?.[1]];
+  const icon = ICONS[OPEN[id]?.[1] ?? PANEL_ICONS[id]];
   const glyph = GLYPHS[id];
   return html`<div class=${compact ? "panel compact" : "panel"} id=${id}>
     <div class="panel-head" data-state=${state}>
@@ -1015,18 +1020,23 @@ const SharePanel = (d) => {
         ${summary ? Muted(summary + " in the last 24 hours") : nothing}`}`);
 };
 
+// One row per cluster, each linking to its own page: [key of the status field and the page's exposer prefix, namespace].
+const GARAGES = [["juicefs", "juicefs-system"], ["shared", "garage-system"]];
 const garageDown = (g) => (g.nodes_up !== null && g.nodes_up < g.nodes) || g.quorum === false;
 const GARAGE_STATE = { safe: ["ok", "healthy"], wait: ["warn", "wait"], unknown: ["none", "unknown"] };
+const garageState = (g) => (!g ? ["none", "unavailable"] : garageDown(g) ? ["bad", "degraded"] : GARAGE_STATE[g.verdict]);
+const garageSummary = (key, g) => (!g ? `No answer from claude-garage-${key}`
+  : g.verdict === "safe" ? `${g.nodes_up} of ${g.nodes} nodes, all replacement checks pass`
+  : g.failing.length ? g.failing.join(" · ") : "Some data is missing, see the page");
 const GaragePanel = (d) => {
-  const title = "Garage";
-  const g = d.garage;
-  if (!g) return Unavailable({ title, source: "claude-garage · /api/v1/garage", d });
-  const [state, text] = garageDown(g) ? ["bad", "degraded"] : GARAGE_STATE[g.verdict];
-  return Panel({ title, state, text, compact: g.verdict === "safe", d }, html`
-    <span class="src">${g.namespace}</span>
-    ${g.verdict === "safe" ? Muted(`${g.nodes_up} of ${g.nodes} nodes, all replacement checks pass.`)
-      : g.failing.length ? Rows(g.failing.map((t) => ({ title: t })))
-      : Muted("Some data is missing, see the page.")}`);
+  const rows = GARAGES.map(([key, ns]) => ({ key, ns, g: d["garage_" + key] }));
+  // the head shows the worst of the clusters
+  const rank = ["bad", "warn", "none", "ok"];
+  const [state, text] = rows.map((r) => garageState(r.g)).sort((a, b) => rank.indexOf(a[0]) - rank.indexOf(b[0]))[0];
+  return Panel({ title: "Garage", state, text, compact: state === "ok", d }, html`<ul class="rows">${rows.map(({ key, ns, g }) => html`<li>
+    <span class="l"><a href=${OMNI.replace("%s", "claudegarage" + key)} rel="noopener noreferrer" target="_blank">${ns} →</a><br />${Muted(garageSummary(key, g))}</span>
+    ${Pill(...garageState(g))}
+  </li>`)}</ul>`);
 };
 
 // Grants that have not expired yet. An expired one leaves its ServiceAccount behind until the next grant, but its token is dead.

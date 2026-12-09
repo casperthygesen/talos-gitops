@@ -26,7 +26,16 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: claude-system
-            k8s:app: claude-garage
+            k8s:app: claude-garage-juicefs
+      toPorts:
+        - ports:
+            - port: "3903"
+              protocol: TCP
+    # External Secrets creates the Garage page's token (webhook.yaml)
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: external-secrets-system
+            k8s:app.kubernetes.io/name: external-secrets
       toPorts:
         - ports:
             - port: "3903"
