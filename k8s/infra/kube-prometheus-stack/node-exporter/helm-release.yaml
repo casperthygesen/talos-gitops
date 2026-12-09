@@ -32,6 +32,8 @@ spec:
       monitor:
         enabled: true
         jobLabel: jobLabel
+        # empty: the scrape timeout of Prometheus (1m) applies
+        scrapeTimeout: ""
     image:
       # The chart would append "-distroless" after the digest, so the variant is part of the tag instead.
       distroless: false

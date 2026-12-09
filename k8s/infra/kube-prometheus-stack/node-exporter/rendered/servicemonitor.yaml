@@ -24,4 +24,3 @@ spec:
   endpoints:
     - port: http-metrics
       scheme: http
-      scrapeTimeout: 10s
