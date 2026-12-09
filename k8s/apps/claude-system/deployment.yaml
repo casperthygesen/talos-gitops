@@ -98,7 +98,7 @@ spec:
               # What `omnictl talosconfig` writes: the Omni endpoint and the service account identity; the key stays in OMNI_SERVICE_ACCOUNT_KEY
               if [ -n "$OMNI_ENDPOINT" ] && [ -n "$OMNI_SERVICE_ACCOUNT_KEY" ]; then
                 mkdir -p "$(dirname "$TALOSCONFIG")"
-                printf 'context: omni\ncontexts:\n  omni:\n    endpoints:\n      - %s\n    auth:\n      siderov1:\n        identity: claude-rc@serviceaccount.omni.sidero.dev\n' \
+                printf 'context: omni\ncontexts:\n  omni:\n    endpoints:\n      - %s\n    auth:\n      siderov1:\n        identity: claude-rc-pod@serviceaccount.omni.sidero.dev\n' \
                   "$OMNI_ENDPOINT" > "$TALOSCONFIG"
               fi
               exec claude remote-control --name homelab
