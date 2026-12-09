@@ -151,7 +151,7 @@ only the endpoint and the environment name differ:
 | `CLAUDE_CODE_ENABLE_TELEMETRY` | `1` | switches the exporter on; independent of `DISABLE_TELEMETRY=1` (Datadog and error reporting) |
 | `OTEL_METRICS_EXPORTER` | `otlp` | |
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` | VMSingle takes protobuf only |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | VM: `http://otel.portableinfo.cloud/opentelemetry` (written to `/etc/claude-code/vm.env` by the VM's cloud-init in `k8s/virtualmachines/claude-vm/externalsecret.yaml`, not part of the image); `claude-rc`: `http://vmsingle-vm.victoria-metrics-system.svc:8428/opentelemetry` | Claude Code appends `/v1/metrics`; the pod stays inside the cluster, so its telemetry does not depend on Cloudflare DNS or the load balancer address |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | VM: `http://otel.portableinfo.cloud/opentelemetry` (written to `/etc/claude-code/vm.env` by the VM's cloud-init in `k8s/virtualmachines/claude-vm/externalsecret.yaml`, not part of the image); `claude-rc`: `http://vmsingle-vm.victoria-metrics-system.svc.cluster.local:8428/opentelemetry` | Claude Code appends `/v1/metrics`; the pod stays inside the cluster, so its telemetry does not depend on Cloudflare DNS or the load balancer address |
 | `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | `delta` | the default is cumulative, and with `session_id` off several `claude` processes (the VM has several sessions and two users) would write the same series with different totals; deltas add up |
 | `OTEL_RESOURCE_ATTRIBUTES` | `environment=claude-k8s-helper` / `claude-vm` | promoted to a label |
 | `OTEL_METRICS_INCLUDE_SESSION_ID` | `false` | see the labels note below |
