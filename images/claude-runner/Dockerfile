@@ -33,7 +33,7 @@ RUN --mount=type=cache,target=/mise-cache \
     --mount=type=secret,id=github_token,env=GITHUB_TOKEN,required=false \
     mise install \
  && mkdir /out \
- && for tool in kubectl gh crane cosign yq kustomize kubeconform flux-schema helm actionlint; do \
+ && for tool in kubectl gh crane cosign yq kustomize kubeconform flux-schema helm actionlint talosctl; do \
       install -m 0755 "$(mise which "$tool")" "/out/$tool"; \
     done \
  && mkdir /fonts && cp /usr/share/fonts/dejavu/DejaVuSans.ttf /usr/share/fonts/dejavu/DejaVuSans-Bold.ttf /fonts/
@@ -48,8 +48,6 @@ ARG CLAUDE_CODE_VERSION=2.1.337
 ARG FLUX_OPERATOR_VERSION=0.64.1
 # renovate: datasource=pypi depName=yamllint
 ARG YAMLLINT_VERSION=1.38.0
-# renovate: datasource=github-releases depName=siderolabs/omni
-ARG OMNICTL_VERSION=1.14.2
 
 # The GNU userland keeps the scripts and skills working as on Debian (BusyBox differs in flags); libgcc, libstdc++ and
 # ripgrep are what the musl build of claude needs (USE_BUILTIN_RIPGREP below).
@@ -64,13 +62,14 @@ RUN base="https://downloads.claude.ai/claude-code-releases/${CLAUDE_CODE_VERSION
  && echo "${sha}  /usr/local/bin/claude" | sha256sum -c - \
  && chmod +x /usr/local/bin/claude
 
-# kubectl, gh, crane, cosign, yq, kustomize, kubeconform, flux-schema, helm and actionlint come from the mise stage
+# kubectl, gh, crane, cosign, yq, kustomize, kubeconform, flux-schema, helm, actionlint and talosctl come from the mise stage
 # (versions in images/claude-runner/mise.toml). kubectl stays within one minor version of the cluster.
 # crane is for read-only inspection of image manifests, configs and layer sizes; cosign verifies image and artifact
 # signatures (cosign verify --key); yq is the mikefarah one the repo's CI scripts
 # use; kustomize, kubeconform, flux-schema, helm and actionlint are behind scripts/validate.sh and the lint job of
-# .github/workflows/validate.yaml.
-COPY --from=mise /out/kubectl /out/crane /out/cosign /out/yq /out/kustomize /out/kubeconform /out/flux-schema /out/helm /out/actionlint /usr/local/bin/
+# .github/workflows/validate.yaml; talosctl reaches the Talos API through Omni with a read-only service account
+# (OMNI_SERVICE_ACCOUNT_KEY and the talosconfig ConfigMap, see k8s/apps/claude-system/README.md).
+COPY --from=mise /out/kubectl /out/crane /out/cosign /out/yq /out/kustomize /out/kubeconform /out/flux-schema /out/helm /out/actionlint /out/talosctl /usr/local/bin/
 # The real gh lives outside PATH; the gh wrapper hands it the mounted token (see below), so tokens refreshed by the CronJob
 # are picked up.
 COPY --from=mise /out/gh /usr/local/libexec/gh
@@ -97,14 +96,6 @@ RUN base="https://github.com/controlplaneio-fluxcd/flux-operator/releases/downlo
  && tar -xzf "${tarball}" flux-operator-mcp \
  && install -m 0755 flux-operator-mcp /usr/local/bin/flux-operator-mcp \
  && rm -rf "${tarball}" flux-operator-mcp
-
-# omnictl, checksum verified against the release's sha256sum.txt (see talosctl above for how the pod uses it)
-RUN base="https://github.com/siderolabs/omni/releases/download/v${OMNICTL_VERSION}" \
- && cd /tmp \
- && curl -fsSL "${base}/omnictl-linux-amd64" -o omnictl-linux-amd64 \
- && curl -fsSL "${base}/sha256sum.txt" | grep -F "  omnictl-linux-amd64" | sha256sum -c - \
- && install -m 0755 omnictl-linux-amd64 /usr/local/bin/omnictl \
- && rm -f omnictl-linux-amd64
 
 # yamllint at the version CI pins; Alpine's pip is externally managed, hence --break-system-packages. pip, the GUI/demo
 # parts of the stdlib and bytecode caches are not needed at runtime, so they go in the same layer.
