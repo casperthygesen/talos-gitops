@@ -28,7 +28,7 @@ The target node N may be unhealthy (broken Pod, wrong claim); every other item m
 2. The Pods of the other two nodes are Ready; no other Garage volume Terminating or being replaced.
 3. The Flux Kustomization of the namespace is Ready, or fails only on the immutable-field error of `data-garage-N` (check its message; there must be no other error).
 4. The StatefulSet has the init container (`kubectl get sts STS -n NS -o jsonpath='{.spec.template.spec.initContainers[*].name}'`) and the Pods of the other two nodes run that template.
-5. `pvc.yaml` declares the wanted class and size for `data-garage-N`, and that volume group has room on a node without another Garage Pod (required hostname anti-affinity).
+5. `pvc.yaml` declares the wanted class and size for `data-garage-N`, and that volume group has room (`lvm_vg_free_size_bytes`) on the node of the retained `meta-garage-N` volume (`kubectl get pv <meta PV> -o jsonpath='{.spec.nodeAffinity}'`): local LVM volumes pin `garage-N` to that node, so space elsewhere does not help.
 6. The other two nodes hold the data (`kubelet_volume_stats_used_bytes` similar). There is no backup.
 
 ## Procedure

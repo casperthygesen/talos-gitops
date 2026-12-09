@@ -101,8 +101,8 @@ spec:
                     secretKeyRef:
                       name: juicefs-garage-secrets
                       key: adminToken
-                - name: GARAGE_HOST
-                  value: garage-0.garage-headless.juicefs-system.svc.cluster.local
+                - name: GARAGE_HOSTS
+                  value: garage-0.garage-headless.juicefs-system.svc.cluster.local garage-1.garage-headless.juicefs-system.svc.cluster.local garage-2.garage-headless.juicefs-system.svc.cluster.local
               resources:
                 requests:
                   cpu: 20m
