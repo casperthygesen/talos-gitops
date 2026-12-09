@@ -35,6 +35,7 @@ rules:
       - claude-elevate-debug
       - claude-elevate-storage
       - claude-elevate-flux
+      - claude-elevate-assess
     verbs:
       - patch
       - delete
@@ -47,6 +48,7 @@ rules:
       - claude-elevate-debug
       - claude-elevate-storage
       - claude-elevate-flux
+      - claude-elevate-assess
     verbs:
       - create
   - apiGroups:
@@ -64,6 +66,7 @@ rules:
       - claude-elevate-debug
       - claude-elevate-storage
       - claude-elevate-flux
+      - claude-elevate-assess
     verbs:
       - patch
       - delete
@@ -76,6 +79,7 @@ rules:
       - claude-debug
       - claude-storage
       - claude-flux
+      - claude-assess
     verbs:
       - bind
 ---

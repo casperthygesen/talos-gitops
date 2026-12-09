@@ -194,27 +194,54 @@
         "!ghcr.io/aquasecurity/node-collector",
         "!ghcr.io/aquasecurity/trivy",
         "!ghcr.io/casperthygesen/**",
+        "!ghcr.io/casperthygesen/harper-pad-admin",
+        "!ghcr.io/casperthygesen/harper-pad-sync",
+        "!ghcr.io/cloudnative-pg/charts/cloudnative-pg",
         "!ghcr.io/cloudnative-pg/cloudnative-pg",
         "!ghcr.io/cloudnative-pg/postgresql",
+        "!ghcr.io/controlplaneio-fluxcd/charts/flux-operator",
         "!ghcr.io/controlplaneio-fluxcd/flux-operator",
+        "!ghcr.io/controlplaneio-fluxcd/flux-operator-manifests",
+        "!ghcr.io/coredns/charts/coredns",
+        "!ghcr.io/external-secrets/charts/external-secrets",
         "!ghcr.io/external-secrets/external-secrets",
+        "!ghcr.io/fluxcd/helm-controller",
+        "!ghcr.io/fluxcd/kustomize-controller",
+        "!ghcr.io/fluxcd/notification-controller",
+        "!ghcr.io/fluxcd/source-controller",
         "!ghcr.io/jkroepke/kube-webhook-certgen",
+        "!ghcr.io/kyverno/kyverno",
+        "!ghcr.io/kyverno/kyvernopre",
+        "!ghcr.io/mogenius/helm-charts/renovate-operator",
         "!ghcr.io/mogenius/renovate-operator",
         "!ghcr.io/renovatebot/renovate",
         "!ghcr.io/siderolabs/**",
+        "!ghcr.io/spegel-org/helm-charts/spegel",
         "!ghcr.io/spegel-org/spegel",
+        "!ghcr.io/stakater/charts/reloader",
+        "!mirror.gcr.io/aquasec/trivy-operator",
         "!quay.io/cilium/**",
         "!quay.io/cilium/charts/cilium",
         "!quay.io/cilium/cilium-envoy",
         "!quay.io/jetstack/cert-manager-*",
+        "!quay.io/jetstack/charts/cert-manager",
         "!quay.io/jetstack/trust-manager",
         "!quay.io/jetstack/trust-pkg-debian-trixie",
         "!quay.io/metallb/**",
         "!quay.io/prometheus-operator/**",
+        "!registry.k8s.io/coredns/coredns",
+        "!registry.k8s.io/etcd",
+        "!registry.k8s.io/external-dns/charts/external-dns",
+        "!registry.k8s.io/external-dns/external-dns",
         "!registry.k8s.io/kube-apiserver",
         "!registry.k8s.io/kube-controller-manager",
         "!registry.k8s.io/kube-proxy",
-        "!registry.k8s.io/kube-scheduler"
+        "!registry.k8s.io/kube-scheduler",
+        "!registry.k8s.io/kube-state-metrics/kube-state-metrics",
+        "!registry.k8s.io/metrics-server/metrics-server",
+        "!registry.k8s.io/networking/kube-network-policies",
+        "!registry.k8s.io/pause",
+        "!registry.k8s.io/sig-storage/**"
       ],
       "automerge": false
     },
@@ -615,6 +642,17 @@
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?<indentation>\\s+)reference:\\s+\"?(?<depName2>[^\\s:@\\\"]+)(?::(?<currentValue>[-a-zA-Z0-9.]+))?(?:@(?<currentDigest>sha256:[a-zA-Z0-9]+))?\"?"
       ],
       "autoReplaceStringTemplate": "# renovate: datasource={{{datasource}}} depName={{{depName}}}{{#if versioning}} versioning={{{versioning}}}{{/if}}{{{indentation}}}reference: {{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}"
+    },
+    {
+      "customType": "regex",
+      "description": "The distribution artifact of the FluxInstance (oci://<name>:<tag>@<digest>)",
+      "managerFilePatterns": [
+        "k8s/clusters/homelab/flux-instance.yaml"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?<indentation>\\s+)artifact:\\s+\"oci://(?<depName2>[^\\s:@\"]+):(?<currentValue>[-a-zA-Z0-9.]+)@(?<currentDigest>sha256:[a-f0-9]+)\""
+      ],
+      "autoReplaceStringTemplate": "# renovate: datasource={{{datasource}}} depName={{{depName}}}{{{indentation}}}artifact: \"oci://{{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}\""
     },
     {
       "customType": "regex",

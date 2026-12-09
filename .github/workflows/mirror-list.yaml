@@ -2,7 +2,7 @@ name: Mirror a list
 
 # Called by mirror-images.yaml and mirror-helmcharts.yaml. Lists the entries of a skopeo sync list whose tag is not in the mirror yet. Each
 # gets a job of its own: scan with Trivy (images only; trivyignore, ignore policy and the image's VEX document applied; a PR comment, and the
-# job fails on a CRITICAL vulnerability), then verify the upstream signature and copy to zot. The mirror is the zot of the LAN, under the cache names the nodes pull
+# job fails on a CRITICAL vulnerability), then verify the upstream signature (every entry needs a rule) and copy to zot. The mirror is the zot of the LAN, under the cache names the nodes pull
 # from (<zot>/<source reference>), so a pull request that adds an image (a Renovate bump) copies it as soon as its scan is clean, and the
 # image is in zot before the merge. A dry run does the same without writing to the mirror. force takes every entry, also the ones in the
 # mirror. The jobs hold no signing key: the mirror-signer in registry-system signs the copies that the lists name (docs/registry-mirrors.md).
@@ -349,7 +349,8 @@ jobs:
           done
           echo "The manifests pin ${REF} at ${DIGEST}"
 
-      # .github/mirror/mirror-verify.yaml says which upstream images are checked and how; a failure only warns unless the rule enforces
+      # .github/mirror/mirror-verify.yaml says how each upstream image is checked; an image without a rule fails the entry, and a failed check
+      # only warns when its rule has enforce: false
       - name: Verify the upstream signature
         id: verify
         env:
