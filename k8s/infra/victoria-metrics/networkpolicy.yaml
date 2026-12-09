@@ -52,7 +52,7 @@ spec:
             k8s:app: claude-rc
       toPorts:
         - ports:
-            - port: "8428"
+            - port: "8429"
               protocol: TCP
   egress:
     - toEntities:
@@ -73,13 +73,11 @@ spec:
               protocol: TCP
             - port: "8080"
               protocol: TCP
-            - port: "8428"
+            - port: "8429"
               protocol: TCP
             - port: "8435"
               protocol: TCP
             - port: "8443"
-              protocol: TCP
-            - port: "8880"
               protocol: TCP
             - port: "9000"
               protocol: TCP
@@ -135,7 +133,7 @@ spec:
             k8s:app: claude-rc
       toPorts:
         - ports:
-            - port: "8880"
+            - port: "8080"
               protocol: TCP
   egress:
     - toEndpoints:
@@ -143,7 +141,7 @@ spec:
             k8s:app.kubernetes.io/name: vmsingle
       toPorts:
         - ports:
-            - port: "8428"
+            - port: "8429"
               protocol: TCP
 ---
 # Operator: VMSingle scrapes its metrics.

@@ -20,10 +20,10 @@ curl -s "$P/api/v1/rules?type=alert"
 ```
 
 - VictoriaMetrics runs next to Prometheus and evaluates the same rules (the operator converts every `PrometheusRule` to a `VMRule`): vmalert answers the same
-  alerts and rules API on port 8880, and VMSingle the query API on 8428. Compare the two while both run; a difference is a conversion or a scrape problem.
+  alerts and rules API on port 8080, and VMSingle the query API on 8428. Compare the two while both run; a difference is a conversion or a scrape problem.
 
   ```sh
-  A=http://vmalert-vm.victoria-metrics-system.svc:8880
+  A=http://vmalert-vm.victoria-metrics-system.svc:8080
   V=http://vmsingle-vm.victoria-metrics-system.svc:8428
   curl -s "$A/api/v1/alerts"; curl -s "$A/api/v1/rules?type=alert"
   curl -s -G "$V/api/v1/query" --data-urlencode 'query=count(up == 0)'

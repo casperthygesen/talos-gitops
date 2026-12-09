@@ -51,7 +51,7 @@ spec:
             k8s:app.kubernetes.io/name: vmsingle
       toPorts:
         - ports:
-            - port: "8428"
+            - port: "8429"
               protocol: TCP
     - toEndpoints:
         - matchLabels:
@@ -59,7 +59,7 @@ spec:
             k8s:app.kubernetes.io/name: vmalert
       toPorts:
         - ports:
-            - port: "8880"
+            - port: "8080"
               protocol: TCP
     # Polaris dashboard (service port 80 -> pod 8080)
     - toEndpoints:
