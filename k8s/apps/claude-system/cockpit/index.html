@@ -387,7 +387,7 @@ function stripChips(d, hardwareWarning, environmentWarning, powerWarning) {
     add(usedState(m, 85), `Storage ${m}%`, slug(hot > vol ? "Node disks" : "Volumes"));
   }
   // Only an outage raises a chip: the resync queue is often briefly above zero.
-  if (d.garage && garageDown(d.garage)) add("bad", "Garage: degraded", "p-garage");
+  if (d.garage && garageDown(d.garage)) add("bad", `Garage ${d.garage.namespace}: degraded`, "p-garage");
   if (d.drops_total !== undefined) add(d.drops_total > 0 ? "warn" : "ok", `${d.drops_total} packets denied`, "p-dropped-traffic");
   // Counts that are always there (high CVEs, open PRs) stay neutral: an amber chip is for something that needs a look today.
   if (d.github) {
@@ -1023,6 +1023,7 @@ const GaragePanel = (d) => {
   if (!g) return Unavailable({ title, source: "claude-garage · /api/v1/garage", d });
   const [state, text] = garageDown(g) ? ["bad", "degraded"] : GARAGE_STATE[g.verdict];
   return Panel({ title, state, text, compact: g.verdict === "safe", d }, html`
+    <span class="src">${g.namespace}</span>
     ${g.verdict === "safe" ? Muted(`${g.nodes_up} of ${g.nodes} nodes, all replacement checks pass.`)
       : g.failing.length ? Rows(g.failing.map((t) => ({ title: t })))
       : Muted("Some data is missing, see the page.")}`);
