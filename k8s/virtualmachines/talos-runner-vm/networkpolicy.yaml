@@ -102,6 +102,8 @@ spec:
         - matchName: github.com
         - matchPattern: "**.github.com"
         - matchPattern: "**.githubusercontent.com"
+        # Actions service, broker and pipelines hosts, which carry a region in the name (run-actions-1-azure-eastus, pipelinesghubeus3)
+        - matchPattern: "*.actions.githubusercontent.com"
         # artifacts and caches of the runner
         - matchPattern: "*.blob.core.windows.net"
         - matchName: github-cloud.s3.amazonaws.com
