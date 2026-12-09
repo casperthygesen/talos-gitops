@@ -102,7 +102,7 @@
     },
     {
       "description": "mise.toml and the Trivy images (vex-cache Dockerfile, trivy-operator) must agree: the VEX lint fails if only one of them moves. One pull request for all three. No release age: the GitHub release has a time and the ghcr.io image has none, so aged members would settle on different versions.",
-      "matchPackageNames": ["aqua:aquasecurity/trivy", "ghcr.io/aquasecurity/trivy"],
+      "matchPackageNames": ["aquasecurity/trivy", "aqua:aquasecurity/trivy", "ghcr.io/aquasecurity/trivy"],
       "groupName": "trivy",
       "groupSlug": "trivy",
       "minimumReleaseAge": null
