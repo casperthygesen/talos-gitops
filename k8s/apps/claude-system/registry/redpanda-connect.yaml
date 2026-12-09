@@ -1,5 +1,5 @@
 ---
-# Holds no data: the repository list comes from zot's search API, the request counts from Prometheus. No query parameters.
+# Holds no data: the repository list comes from zot's search API, the request counts from VictoriaMetrics. No query parameters.
 # The page groups the repositories by registry (the first path segment of the name) and ranks them; a failed source is left out of the
 # answer and the page treats a missing field as "no data".
 # ${PROM_URL:default} is Redpanda Connect's own interpolation, not a Flux variable.
@@ -148,7 +148,7 @@ processor_resources:
 
   - label: prom_get
     http:
-      url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}${! @path }'
+      url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}${! @path }'
       verb: GET
       timeout: 10s
 

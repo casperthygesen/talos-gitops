@@ -1,5 +1,5 @@
 ---
-# Holds no data: every request becomes PromQL against Prometheus. No query parameters.
+# Holds no data: every request becomes PromQL against VictoriaMetrics. No query parameters.
 # Each endpoint returns flat rows; the page joins and sorts them. A metric that is missing gives an empty list or null, never an error.
 # ${PROM_URL:default} is Redpanda Connect's own interpolation, not a Flux variable.
 http:
@@ -53,7 +53,7 @@ pipeline:
         - mapping: |
             meta status = "502"
             meta content_type = "application/json"
-            root = {"error": "prometheus unavailable"}
+            root = {"error": "VictoriaMetrics unavailable"}
 
 output:
   sync_response: {}
@@ -61,7 +61,7 @@ output:
 processor_resources:
   - label: prom_get
     http:
-      url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}${! @path }'
+      url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}${! @path }'
       verb: GET
       timeout: 10s
 

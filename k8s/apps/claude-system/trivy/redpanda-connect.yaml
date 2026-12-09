@@ -1,5 +1,5 @@
 ---
-# Holds no data: every request becomes PromQL against Prometheus, except /api/v1/priority, which reads Dependency-Track with the claude-triage key. No query parameters.
+# Holds no data: every request becomes PromQL against VictoriaMetrics, except /api/v1/priority, which reads Dependency-Track with the claude-triage key. No query parameters.
 # trivy-operator can run twice during a rollout, so every query takes max or count per image digest first.
 # ${PROM_URL:default} is Redpanda Connect's own interpolation, not a Flux variable.
 http:
@@ -44,7 +44,7 @@ pipeline:
                       root = ""
                     processors:
                       - http:
-                          url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}/api/v1/query?query=${! @promql.escape_url_query() }'
+                          url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! @promql.escape_url_query() }'
                           verb: GET
                           timeout: 10s
                     result_map: 'root.counts = this.data.result'
@@ -55,7 +55,7 @@ pipeline:
                       root = ""
                     processors:
                       - http:
-                          url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}/api/v1/query?query=${! @promql.escape_url_query() }'
+                          url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! @promql.escape_url_query() }'
                           verb: GET
                           timeout: 10s
                     result_map: 'root.ages = this.data.result'
@@ -86,7 +86,7 @@ pipeline:
                       root = ""
                     processors:
                       - http:
-                          url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}/api/v1/query?query=${! @promql.escape_url_query() }'
+                          url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! @promql.escape_url_query() }'
                           verb: GET
                           timeout: 10s
                     result_map: 'root.prom = this.data.result'
@@ -97,7 +97,7 @@ pipeline:
                       root = ""
                     processors:
                       - http:
-                          url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}/api/v1/query?query=${! @promql.escape_url_query() }'
+                          url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! @promql.escape_url_query() }'
                           verb: GET
                           timeout: 10s
                     result_map: 'root.image_counts = this.data.result'
@@ -108,7 +108,7 @@ pipeline:
                       root = ""
                     processors:
                       - http:
-                          url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}/api/v1/query?query=${! @promql.escape_url_query() }'
+                          url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! @promql.escape_url_query() }'
                           verb: GET
                           timeout: 10s
                     result_map: 'root.cve_total = this.data.result'
@@ -161,7 +161,7 @@ pipeline:
                       root = ""
                     processors:
                       - http:
-                          url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}/api/v1/query?query=${! @promql.escape_url_query() }'
+                          url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! @promql.escape_url_query() }'
                           verb: GET
                           timeout: 10s
                     result_map: 'root.trivy = this.data.result'
@@ -198,7 +198,7 @@ pipeline:
         - mapping: |
             meta status = "502"
             meta content_type = "application/json"
-            root = {"error": "prometheus unavailable"}
+            root = {"error": "VictoriaMetrics unavailable"}
 
 output:
   sync_response: {}
