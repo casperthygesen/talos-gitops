@@ -6,4 +6,6 @@ resources:
   - helm-repository.yaml
   - vmsingle.yaml
   - vmalert.yaml
+  - vmservicescrape-apiserver.yaml
+  - vmservicescrape-coredns.yaml
   - networkpolicy.yaml

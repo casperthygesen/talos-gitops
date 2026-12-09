@@ -1,0 +1,34 @@
+---
+# Replaces the VMServiceScrape that the operator converts from the kube-prometheus-stack ServiceMonitor of the same name: the annotation keeps the operator
+# from overwriting it, and the token and CA come from the pod's service account instead of the Prometheus token Secret.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: kube-prom-apiserver
+  namespace: kube-prometheus-stack-system
+  annotations:
+    operator.victoriametrics.com/ignore-prometheus-updates: enabled
+spec:
+  jobLabel: component
+  namespaceSelector:
+    matchNames:
+      - default
+  selector:
+    matchLabels:
+      component: apiserver
+      provider: kubernetes
+  endpoints:
+    - port: https
+      scheme: https
+      bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+      tlsConfig:
+        caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        serverName: kubernetes
+      # The response is over the 16MiB default (about 154k samples); the limit applies before the relabeling below.
+      max_scrape_size: 64MiB
+      # Dropping the histogram buckets (104k of 193k series) keeps _sum and _count: averages remain, percentiles are gone.
+      metricRelabelConfigs:
+        - action: drop
+          sourceLabels:
+            - __name__
+          regex: .+_bucket
