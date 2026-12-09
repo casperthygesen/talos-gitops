@@ -165,7 +165,7 @@ only the endpoint and the environment name differ:
   Deduplication and downsampling must stay off for them.
 - **Names:** the OTel names keep their dots, `claude_code.token.usage{environment,model,type}` and
   `claude_code.cost.usage{environment,model}` (USD), and the other `claude_code.*` metrics, all with `environment`.
-  Example, USD per day: `sum by (environment,model)(sum_over_time("claude_code.cost.usage"[1d]))`. Samples newer than 30 s are not
+  The dotted names need the `{__name__="..."}` selector. Example, USD per day: `sum by (environment,model)(sum_over_time({__name__="claude_code.cost.usage"}[1d]))`. Samples newer than 30 s are not
   queryable yet (`-search.latencyOffset`).
 - **Retention:** 30 days on a 20Gi volume (`retentionSize` 16GiB). To afford it, histogram buckets are dropped from the apiserver,
   kubelet and Dependency-Track scrapes (they were 104k of 193k series); `_sum` and `_count` stay, percentiles of those are gone.
