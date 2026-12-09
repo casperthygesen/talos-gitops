@@ -91,3 +91,5 @@ vulnerabilities:
     statement: Kerberos/GSSAPI is not used in any image; the krb5 libraries are only transitive dependencies
   - id: CVE-2026-71200
     statement: Kerberos/GSSAPI is not used in any image; the krb5 libraries are only transitive dependencies
+  - id: CVE-2026-97031
+    statement: TLS server Encrypted Client Hello is opt-in (Config.EncryptedClientHelloKeys) and no image configures it
