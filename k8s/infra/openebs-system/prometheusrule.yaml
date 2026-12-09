@@ -83,3 +83,30 @@ spec:
           annotations:
             summary: The volume {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is {{ $value | printf "%.0f" }}% full
             description: "Raise the PVC request now (online expansion), or clean it up."
+    - name: pvc-binding
+      rules:
+        - alert: PersistentVolumeClaimNotBound
+          expr: kube_persistentvolumeclaim_status_phase{phase=~"Pending|Lost"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: The PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is {{ $labels.phase }}
+            description: "Pending: no volume was provisioned (a full volume group, see openebs-lvm-alerts, or no consumer yet on a WaitForFirstConsumer class). Lost: the PV is gone."
+        - alert: PersistentVolumeNotBound
+          expr: kube_persistentvolume_status_phase{phase=~"Failed|Released"} == 1
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: The PV {{ $labels.persistentvolume }} is {{ $labels.phase }}
+            description: "A Retain volume whose claim was deleted, or a reclaim that failed. The logical volume still takes space in its volume group."
+        # kube_persistentvolume_status_phase stays Bound while pv-protection holds a deleted PV that a PVC still uses
+        - alert: PersistentVolumeTerminating
+          expr: kube_persistentvolume_deletion_timestamp > 0
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: The PV {{ $labels.persistentvolume }} is being deleted
+            description: "A PV with a deletion timestamp is removed, with its data, as soon as its PVC is released. Find out who deleted it (kubectl get pv {{ $labels.persistentvolume }} -o yaml shows the finalizers and the claim)."
