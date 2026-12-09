@@ -72,6 +72,8 @@ spec:
               protocol: TCP
             - port: "8428"
               protocol: TCP
+            - port: "8435"
+              protocol: TCP
             - port: "8443"
               protocol: TCP
             - port: "8880"
