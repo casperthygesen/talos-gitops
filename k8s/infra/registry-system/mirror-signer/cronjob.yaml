@@ -126,6 +126,8 @@ spec:
                 items:
                   - key: verify-key-cert-manager.pub
                     path: .github/mirror/mirror-verify-keys/cert-manager.pub
+                  - key: verify-key-harper-pad.pub
+                    path: .github/mirror/mirror-verify-keys/harper-pad.pub
             - name: keys
               projected:
                 sources:

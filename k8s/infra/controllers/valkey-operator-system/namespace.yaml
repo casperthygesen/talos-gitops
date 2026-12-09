@@ -4,6 +4,7 @@ kind: Namespace
 metadata:
   name: valkey-operator-system
   labels:
+    claude-elevate/assess: "true"
     claude-elevate/ops: "true"
     claude-elevate/flux: "true"
     pod-security.kubernetes.io/enforce: restricted

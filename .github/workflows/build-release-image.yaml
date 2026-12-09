@@ -190,6 +190,7 @@ jobs:
     permissions:
       contents: write # create the release and its tag
       packages: write # push the image to ghcr.io
+      id-token: write # sign the image keyless
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -353,6 +354,24 @@ jobs:
             github_token=${{ secrets.GITHUB_TOKEN }}
           build-args: |
             VERSION=${{ steps.meta.outputs.version }}
+
+      - name: Install cosign
+        if: ${{ env.PUBLISH == 'true' }}
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: "aqua:sigstore/cosign"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
+
+      - name: Sign the image (keyless)
+        if: ${{ env.PUBLISH == 'true' }}
+        env:
+          REF: ${{ env.IMAGE }}@${{ steps.build-push.outputs.digest }}
+          IDENTITY: ^https://github\.com/${{ github.repository }}/\.github/workflows/build-release-image.yaml@refs/heads/main$
+        run: |
+          # by digest, never by tag; the check proves that the signature carries the identity of this workflow on main
+          cosign sign --yes "${REF}"
+          cosign verify --certificate-identity-regexp "${IDENTITY}" --certificate-oidc-issuer https://token.actions.githubusercontent.com "${REF}" > /dev/null
 
       - name: Check for a govulncheck stage
         id: govuln-stage
