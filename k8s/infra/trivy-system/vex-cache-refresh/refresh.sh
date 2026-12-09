@@ -16,12 +16,15 @@ built=$(cat "${art}/homelab-built-at")
 [[ "${built}" =~ ^[0-9]+$ ]] || { echo "bad timestamp in the artifact: ${built}"; exit 1; }
 art_ignore=$(cat "${art}/trivyignore.sha256")
 art_policy=$(cat "${art}/ignore-policy.sha256")
+art_docs=$(cat "${art}/vex-docs.sha256" 2>/dev/null || true) # absent in older artifacts
 state() { kubectl -n "${ns}" get configmap vex-cache-state -o "jsonpath={.data.$1}"; }
 last=$(state built-at)
 
 record() {
   kubectl -n "${ns}" patch configmap vex-cache-state --type merge \
     -p "{\"data\":{\"built-at\":\"${built}\",\"ignore-sha256\":\"${art_ignore}\",\"policy-sha256\":\"${art_policy}\"}}"
+  kubectl -n "${ns}" patch configmap vex-cache-state --type merge \
+    -p "$(jq -n --arg d "${art_docs}" '{data: {"docs-sha256": $d}}')"
 }
 
 if [[ -z "${last}" ]]; then echo "first run, recording ${built}"; record; exit 0; fi
@@ -56,11 +59,23 @@ if [[ "$(state ignore-sha256)" != "${art_ignore}" || "$(state policy-sha256)" !=
   exit 0
 fi
 
-# only VEX changed: select the reports whose image (<registry>/<repository>) has a statement in homelab-vexhub
-echo "artifact ${built} is newer than ${last}, only VEX changed: deleting the VulnerabilityReports with VEX statements"
+# only VEX changed: select the reports whose image (<registry>/<repository>) has a statement in a document that is new,
+# changed or removed since the last handled build; without stored document hashes every image with a statement counts
+old_docs=$(state docs-sha256)
+changed='[]'
+if [[ -n "${old_docs}" && -n "${art_docs}" ]]; then
+  # "<sha256>  <path>" lines of one side that the other lacks; a removed document is listed as well
+  changed=$({ comm -13 <(sort <<< "${old_docs}") <(sort <<< "${art_docs}"); comm -23 <(sort <<< "${old_docs}") <(sort <<< "${art_docs}"); } |
+    sed 's/^[0-9a-f]*  //' | sort -u | jq -R . | jq -s .)
+fi
+echo "artifact ${built} is newer than ${last}, only VEX changed: deleting the VulnerabilityReports of images in ${changed}"
 kubectl get vulnerabilityreports.aquasecurity.github.io --all-namespaces -o json |
-  jq -r --slurpfile idx "${art}/repositories/homelab-vexhub/0.1/index.json" '
-    ($idx[0].packages | map(.id | capture("repository_url=(?<r>[^&]*)").r | gsub("%2F"; "/"; "i"))) as $repos
+  jq -r --slurpfile idx "${art}/repositories/homelab-vexhub/0.1/index.json" --argjson changed "${changed}" --argjson all "$([[ -n "${old_docs}" && -n "${art_docs}" ]] && echo false || echo true)" '
+    def repo: capture("repository_url=(?<r>[^&]*)").r | gsub("%2F"; "/"; "i");
+    ($idx[0].packages | map(select($all or (.location | IN($changed[]))) | .id | repo)) as $indexed
+    # a removed document is gone from the index, so its image comes from the path pkg/oci/<registry>/<repository>/<file>
+    | ($changed | map(select(startswith("pkg/oci/")) | sub("^pkg/oci/"; "") | sub("/[^/]*$"; ""))) as $paths
+    | ($indexed + $paths) as $repos
     | .items[]
     | select((.report.registry.server + "/" + .report.artifact.repository) as $img | $repos | index($img) != null)
     | "\(.metadata.namespace) \(.metadata.name)"' |

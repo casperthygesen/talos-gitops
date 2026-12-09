@@ -29,7 +29,7 @@ flowchart TB
     newer -->|yes| op{"operator config mounts this build<br/>and its pods started after it?"}
     op -->|"no: next run"| done
     op -->|yes| scope{"ignore file or policy<br/>hash changed?"}
-    scope -->|"no: only VEX"| some["Delete the reports of images<br/>with a homelab-vexhub statement"]
+    scope -->|"no: only VEX"| some["Delete the reports of images<br/>whose VEX document is new, changed or removed"]
     scope -->|yes| guard{"live ConfigMap hashes ==<br/>hashes in the artifact?"}
     guard -->|"no: Flux is behind,<br/>retry next run"| done
     guard -->|yes| all["Delete all VulnerabilityReports"]
@@ -47,14 +47,16 @@ ConfigMaps hash to the same values. Otherwise it exits and checks again on the n
 ## Scope of a rescan
 
 An ignore file or policy change can affect any report, so it deletes all of them. When only the hashes in the state match, the
-change is in `vex/`: the job deletes the reports whose `<registry>/<repository>` is a `repository_url` in the `homelab-vexhub`
-index of the artifact (the same index lists the zot mirror names). A missing stored hash counts as changed. Statements from the
-upstream VEX Hub are not matched by image name, so a Hub-only update does not trigger a scoped delete; those reports follow
-`scannerReportTTL` or a manual run.
+change is in `vex/`: the artifact lists the sha256 of every VEX document (`vex-docs.sha256`), and the job deletes only the reports
+of images whose document is new, changed or removed since the last handled build. Their images are the `repository_url`s of the
+document in the `homelab-vexhub` index (the same index lists the zot mirror names) and, for a removed document, the image path
+of the document. Without stored or published document hashes every image with a statement counts. A missing stored ignore hash
+counts as changed. Statements from the upstream VEX Hub are not matched by image name, so a Hub-only update does not trigger a
+scoped delete; those reports follow `scannerReportTTL` or a manual run.
 
 ## State and permissions
 
-- `vex-cache-state` (`configmap-state.yaml`): `data.built-at`, `data.ignore-sha256` and `data.policy-sha256` are written by the job. The annotation `kustomize.toolkit.fluxcd.io/ssa: IfNotPresent` makes Flux create it once and never apply it again: without it each Flux reconcile removed `data.built-at`, so the job recorded "first run" and never rescanned.
+- `vex-cache-state` (`configmap-state.yaml`): `data.built-at`, `data.ignore-sha256`, `data.policy-sha256` and `data.docs-sha256` are written by the job. The annotation `kustomize.toolkit.fluxcd.io/ssa: IfNotPresent` makes Flux create it once and never apply it again: without it each Flux reconcile removed `data.built-at`, so the job recorded "first run" and never rescanned.
 - Run it now: the Run jobs page in the cockpit lists it (namespace label `claude-jobs/run`, annotation `claude-jobs/description` in `cronjob.yaml`); a manual run skips the checks and always deletes all reports.
 - `rbac.yaml`: list and delete `vulnerabilityreports` cluster-wide; get the ConfigMaps `trivy-ignorefile`, `trivy-ignorepolicy` and `vex-cache-state` in `trivy-system`, and patch only `vex-cache-state`.
 - The first run records the timestamp and deletes nothing.
