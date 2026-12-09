@@ -37,8 +37,17 @@ pipeline:
             "isActive": true, # a version that comes back after retirement is active again
             "isLatest": true, # without it the first tag of an image is never latest (only clones are)
             "projectTags": [{"name": "kubernetes"}],
-            # Trivy pulls through zot and writes zot into the PURLs (repository_url): Dependency-Track keeps the upstream registry
-            "bom": this.report.components.format_json().re_replace_all("zot\\.registry-system\\.svc\\.cluster\\.local:5000(%2F|/)", "").encode("base64")
+            # Trivy pulls through zot and writes zot into the PURLs (repository_url): Dependency-Track keeps the upstream registry.
+            # Reports of pods that ran before zot served the registry host names still carry the old cache path names.
+            "bom": this.report.components.format_json()
+              .re_replace_all("zot\\.registry-system\\.svc\\.cluster\\.local(:|%3A)5000(%2F|/)", "")
+              .re_replace_all("repository_url=(ghcr-cache|ghcr-private)", "repository_url=ghcr.io")
+              .re_replace_all("repository_url=docker-hub-cache", "repository_url=mirror.gcr.io")
+              .re_replace_all("repository_url=gcr-cache", "repository_url=gcr.io")
+              .re_replace_all("repository_url=quay-cache", "repository_url=quay.io")
+              .re_replace_all("repository_url=k8s-cache", "repository_url=registry.k8s.io")
+              .re_replace_all("repository_url=google-ar-cache", "repository_url=us-docker.pkg.dev")
+              .encode("base64")
           }
         }
     # rescans of an unchanged image

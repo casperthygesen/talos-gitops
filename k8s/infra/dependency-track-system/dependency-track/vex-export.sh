@@ -9,6 +9,9 @@ PREVIOUS=/work/previous   # vex/pkg/oci as it was on main
 DOCS=vex/pkg/oci          # <image>/oci.openvex.json: one OpenVEX document per image, <image>/oci.images.json: its digests
 GITHUB_TOKEN=$(cat /github/token 2>/dev/null || true)
 
+# registry named by the cache path of a PURL that was scanned before zot served the registry host names
+CACHE_NAMES='{"ghcr-cache":"ghcr.io","ghcr-private":"ghcr.io","docker-hub-cache":"mirror.gcr.io","gcr-cache":"gcr.io","quay-cache":"quay.io","k8s-cache":"registry.k8s.io","google-ar-cache":"us-docker.pkg.dev"}'
+
 dt_get() { local path=$1; shift; curl -fsS "$@" -H "X-Api-Key: $API_KEY" "$DT_URL/$path"; }
 github() { curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "$@"; }
 
@@ -56,7 +59,7 @@ export_findings() {
       | [.uuid, .name, (.version // "-"), .purl] | @tsv' |
     while IFS=$'\t' read -r uuid name version purl; do
       # The product is the image repository, not a digest: the project PURL without version and arch
-      product=$(jq -rn --arg p "$purl" '$p | sub("@sha256(%3A|:)[0-9a-f]+"; "") | sub("arch=[^&]*&?"; "") | sub("[?&]$"; "") | gsub("%3A"; ":")')
+      product=$(jq -rn --arg p "$purl" --argjson c "$CACHE_NAMES" '$p | sub("@sha256(%3A|:)[0-9a-f]+"; "") | sub("arch=[^&]*&?"; "") | sub("[?&]$"; "") | sub("repository_url=(?<n>[^%&]+)%2F"; "repository_url=" + ($c[.n] // .n) + "%2F") | gsub("%3A"; ":")')
       image=$(jq -rn --arg p "$product" '$p | capture("repository_url=(?<u>[^&]*)").u | gsub("%2F"; "/")') || continue
       [ -n "$image" ] || continue
       upstream=$image
