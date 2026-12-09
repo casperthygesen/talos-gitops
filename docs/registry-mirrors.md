@@ -116,6 +116,12 @@ The variable defaults to the upstream registry, so CI, Renovate and `render-mani
 - **Rendering:** `scripts/ci/render-manifests.sh` runs `flux envsubst` over `helm-repository.yaml`: upstream by default, through zot where `ZOT_MIRROR_*` is set. `make render-manifests-zot` renders through a local zot (`scripts/zot/compose.yaml`: same cache names, plain HTTP, no credentials or retention).
 - **e2e:** kind's CoreDNS gets a `hosts` entry for the zot service name, and `portableinfo-ca-bundle` comes from the runner's CA bundle (`scripts/ci/e2e/hooks.sh`, `scripts/ci/e2e/zot-mirror.sh`).
 
+## The manifests artifact
+
+`publish-manifests.yaml` pushes and signs the manifests artifact (`ghcr.io/casperthygesen/manifests/talos-gitops`, Flux key) in ghcr.io (job `publish`). The job `zot` on the mirror runner then
+copies that digest to `<zot>/ghcr.io/casperthygesen/manifests/talos-gitops:<short sha>`, signs the digest in zot with the Flux key, checks it with `cosign verify --key cosign/flux.pub` and moves `latest` last.
+The artifact is under the `ghcr.io/**` retention rule (the 5 newest tags and their signatures). If the job fails, run `publish-manifests.yaml` again from the Actions tab.
+
 ## The Flux distribution
 
 The operator builds Flux from `spec.distribution.artifact` (`ghcr.io/controlplaneio-fluxcd/flux-operator-manifests`, pinned by tag and digest in `k8s/clusters/homelab/flux-instance.yaml`).
