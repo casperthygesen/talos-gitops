@@ -12,6 +12,14 @@ spec:
   # Evaluates every VMRule (converted from the PrometheusRules) against VMSingle. No Alertmanager: the firing alerts are read from vmalert's API.
   # Without a notifier the operator loads only the recording rules; the blackhole notifier makes it load the alerting rules too and discard the notifications.
   selectAllByDefault: true
+  # CDI's own rules flag local LVM as a degraded default class (no smart clone, no ReadWriteMany), which cannot be fixed for it
+  ruleSelector: {}
+  ruleNamespaceSelector:
+    matchExpressions:
+      - key: kubernetes.io/metadata.name
+        operator: NotIn
+        values:
+          - cdi-system
   evaluationInterval: 1m
   extraArgs:
     notifier.blackhole: "true"
