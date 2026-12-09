@@ -234,6 +234,10 @@ spec:
             - name: apicall-token
               mountPath: /var/run/secrets/kyverno/apicall
               readOnly: true
+            - mountPath: /etc/ssl/certs/ca-certificates.crt
+              name: ca-bundle
+              readOnly: true
+              subPath: ca-certificates.crt
       volumes:
         - name: sigstore
           emptyDir: {}
@@ -245,3 +249,9 @@ spec:
                   path: token
                   expirationSeconds: 3600
                   audience: kyverno-svc.kyverno.io
+        - configMap:
+            items:
+              - key: ca-bundle.crt
+                path: ca-certificates.crt
+            name: portableinfo-ca-bundle
+          name: ca-bundle
