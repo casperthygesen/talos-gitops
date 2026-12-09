@@ -143,7 +143,7 @@ Claude Code exports OpenTelemetry metrics (tokens, cost, sessions, lines of code
 cluster VMSingle, through its OTLP endpoint (`/opentelemetry/v1/metrics`).
 Both send `environment=<name>` as a resource attribute (`claude-k8s-helper`, `claude-vm`), which is promoted to a label.
 
-Both senders set exactly these variables (`claude-rc` in `deployment.yaml`, the VM in homeserver-bootc `managed-settings.json`);
+Both senders set exactly these variables (`claude-rc` in `deployment.yaml`, the VM in homeserver-bootc `managed-settings.json`, except for the endpoint);
 only the endpoint and the environment name differ:
 
 | Variable | Value | Why |
@@ -151,7 +151,7 @@ only the endpoint and the environment name differ:
 | `CLAUDE_CODE_ENABLE_TELEMETRY` | `1` | switches the exporter on; independent of `DISABLE_TELEMETRY=1` (Datadog and error reporting) |
 | `OTEL_METRICS_EXPORTER` | `otlp` | |
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` | VMSingle takes protobuf only |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | VM: `http://otel.portableinfo.cloud/opentelemetry`; `claude-rc`: `http://vmsingle-vm.victoria-metrics-system.svc:8428/opentelemetry` | Claude Code appends `/v1/metrics`; the pod stays inside the cluster, so its telemetry does not depend on Cloudflare DNS or the load balancer address |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | VM: `http://otel.portableinfo.cloud/opentelemetry` (written to `/etc/claude-code/vm.env` by the VM's cloud-init in `k8s/virtualmachines/claude-vm/externalsecret.yaml`, not part of the image); `claude-rc`: `http://vmsingle-vm.victoria-metrics-system.svc:8428/opentelemetry` | Claude Code appends `/v1/metrics`; the pod stays inside the cluster, so its telemetry does not depend on Cloudflare DNS or the load balancer address |
 | `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | `delta` | the default is cumulative, and with `session_id` off several `claude` processes (the VM has several sessions and two users) would write the same series with different totals; deltas add up |
 | `OTEL_RESOURCE_ATTRIBUTES` | `environment=claude-k8s-helper` / `claude-vm` | promoted to a label |
 | `OTEL_METRICS_INCLUDE_SESSION_ID` | `false` | see the labels note below |
