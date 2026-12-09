@@ -56,6 +56,8 @@ spec:
           mountPath: /etc/ssl/certs/ca-certificates.crt
           subPath: ca-certificates.crt
           readOnly: true
+      podAnnotations:
+        configmap.reloader.stakater.com/reload: portableinfo-ca-bundle # the bundle is mounted by hand: Kyverno does not inject it into its own pods
       # the image policy fails closed: one pod would block creation of our pods while it restarts
       replicas: 2
       priorityClassName: system-cluster-critical

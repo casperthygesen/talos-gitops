@@ -37,6 +37,8 @@ spec:
         app.kubernetes.io/version: 3.10.0
         helm.sh/chart: kyverno-3.10.0
         prometheus-scrape: "true"
+      annotations:
+        configmap.reloader.stakater.com/reload: portableinfo-ca-bundle
     spec:
       nodeSelector:
         kubernetes.io/os: linux
