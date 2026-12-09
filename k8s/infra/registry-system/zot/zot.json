@@ -88,8 +88,6 @@
             },
             {
               "patterns": [".*"],
-              "mostRecentlyPushedCount": 1,
-              "mostRecentlyPulledCount": 1,
               "pulledWithin": "72h",
               "pushedWithin": "72h"
             }
