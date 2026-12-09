@@ -2,7 +2,7 @@
 # (the CI tools) so a bump there does not rebuild this image. Renovate's mise manager keeps the versions current.
 # kubectl: keep within one minor version of the cluster.
 [tools]
-kubectl = "1.37.3"
+kubectl = "1.37.4"
 gh = "2.106.1"
 "aqua:google/go-containerregistry" = "0.22.1" # crane
 "aqua:sigstore/cosign" = "3.1.6"
