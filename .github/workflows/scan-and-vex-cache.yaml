@@ -246,7 +246,7 @@ jobs:
           cache: ${{ runner.environment != 'self-hosted' }}
 
       - name: Sign the image (keyless)
-        if: ${{ env.PUBLISH == 'true' }}
+        if: ${{ env.PUBLISH == 'true' && github.ref == 'refs/heads/main' }}
         env:
           REF: ${{ env.IMAGE }}@${{ steps.build-push.outputs.digest }}
           IDENTITY: ^https://github\.com/${{ github.repository }}/\.github/workflows/scan-and-vex-cache.yaml@refs/heads/main$
