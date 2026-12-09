@@ -1,6 +1,6 @@
 # Pre-warmed Trivy VEX cache, mounted read-only by the trivy-operator scan jobs (trivy-operator/helm-release.yaml).
 # The build context is the repository root: vex/ is baked in too.
-# homelab-built-at (epoch seconds) and the hashes of the ignore file and policy are read by the vex-cache-refresh CronJob (k8s/infra/trivy-system/vex-cache-refresh).
+# homelab-built-at (epoch seconds), the hashes of the ignore file and policy and of every VEX document (vex-docs.sha256) are read by the vex-cache-refresh CronJob (k8s/infra/trivy-system/vex-cache-refresh).
 FROM ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 AS trivy
 
 # python: the trivy image has no httpd
@@ -29,6 +29,7 @@ RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN set -eu; \
     date -u +%s > /out/vex/homelab-built-at; \
     sha256sum < /src/ignore/trivyignore.yaml | cut -d' ' -f1 > /out/vex/trivyignore.sha256; \
     sha256sum < /src/ignore/ignore-policy.rego | cut -d' ' -f1 > /out/vex/ignore-policy.sha256; \
+    (cd /src/vex && find pkg -type f -name '*.openvex.json' | LC_ALL=C sort | xargs -r sha256sum) > /out/vex/vex-docs.sha256; \
     chmod -R a+rX /out
 
 FROM scratch
