@@ -11,6 +11,9 @@ metadata:
   namespace: victoria-metrics-system
   labels:
     app.kubernetes.io/name: vmctl-backfill
+  annotations:
+    # a changed pod template is immutable: let Flux recreate the Job
+    kustomize.toolkit.fluxcd.io/force: enabled
 spec:
   backoffLimit: 0
   template:
@@ -42,6 +45,7 @@ spec:
             - --vm-batch-size=200000
             - --vm-extra-label=prometheus=victoria-metrics-system/vm
             - -s
+            - --disable-progress-bar # the progress bars need a terminal
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
