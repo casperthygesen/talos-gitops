@@ -1,5 +1,6 @@
 # Garage CLI runs as Jobs: the image has no shell and the pods allow no exec. Each CronJob runs `garage <args>` against the cluster
 # through GARAGE_HOST, any one node of it; copy a CronJob and change the args, or GARAGE_HOST, for another command or cluster.
+---
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -54,48 +55,78 @@ spec:
           initContainers:
             - name: get-busybox-tools
               image: mirror.gcr.io/library/busybox:1.38-musl@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6
-              command: [sh, -c, cp /bin/busybox /tools/busybox]
+              command:
+                - sh
+                - -c
+                - cp /bin/busybox /tools/busybox
               resources:
-                requests: {cpu: 10m, memory: 16Mi}
-                limits: {memory: 32Mi}
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 32Mi
               securityContext: &sc
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
                 capabilities:
-                  drop: [ALL]
+                  drop:
+                    - ALL
               volumeMounts:
-                - {name: tools, mountPath: /tools}
+                - name: tools
+                  mountPath: /tools
             - name: get-garage-bin
               image: mirror.gcr.io/dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
-              command: [/tools/busybox, cp, /garage, /shared/garage]
+              command:
+                - /tools/busybox
+                - cp
+                - /garage
+                - /shared/garage
               resources:
-                requests: {cpu: 10m, memory: 32Mi}
-                limits: {memory: 64Mi}
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 64Mi
               securityContext: *sc
               volumeMounts:
-                - {name: tools, mountPath: /tools}
-                - {name: garage-bin, mountPath: /shared}
+                - name: tools
+                  mountPath: /tools
+                - name: garage-bin
+                  mountPath: /shared
           containers:
             - name: garage
               image: mirror.gcr.io/library/busybox:1.38@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
-              command: [sh, /scripts/run.sh]
-              args: [status]
+              command:
+                - sh
+                - /scripts/run.sh
+              args:
+                - status
               env:
                 - name: GARAGE_RPC_SECRET
                   valueFrom:
-                    secretKeyRef: {name: juicefs-garage-secrets, key: rpcSecret}
+                    secretKeyRef:
+                      name: juicefs-garage-secrets
+                      key: rpcSecret
                 - name: GARAGE_ADMIN_TOKEN
                   valueFrom:
-                    secretKeyRef: {name: juicefs-garage-secrets, key: adminToken}
+                    secretKeyRef:
+                      name: juicefs-garage-secrets
+                      key: adminToken
                 - name: GARAGE_HOST
                   value: garage-0.garage-headless.juicefs-system.svc.cluster.local
               resources:
-                requests: {cpu: 20m, memory: 64Mi}
-                limits: {memory: 128Mi}
+                requests:
+                  cpu: 20m
+                  memory: 64Mi
+                limits:
+                  memory: 128Mi
               securityContext: *sc
               volumeMounts:
-                - {name: garage-bin, mountPath: /shared}
-                - {name: scripts, mountPath: /scripts, readOnly: true}
+                - name: garage-bin
+                  mountPath: /shared
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
           volumes:
             - name: tools
               emptyDir: {}
@@ -145,48 +176,81 @@ spec:
           initContainers:
             - name: get-busybox-tools
               image: mirror.gcr.io/library/busybox:1.38-musl@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6
-              command: [sh, -c, cp /bin/busybox /tools/busybox]
+              command:
+                - sh
+                - -c
+                - cp /bin/busybox /tools/busybox
               resources:
-                requests: {cpu: 10m, memory: 16Mi}
-                limits: {memory: 32Mi}
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 32Mi
               securityContext: &sc
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
                 capabilities:
-                  drop: [ALL]
+                  drop:
+                    - ALL
               volumeMounts:
-                - {name: tools, mountPath: /tools}
+                - name: tools
+                  mountPath: /tools
             - name: get-garage-bin
               image: mirror.gcr.io/dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
-              command: [/tools/busybox, cp, /garage, /shared/garage]
+              command:
+                - /tools/busybox
+                - cp
+                - /garage
+                - /shared/garage
               resources:
-                requests: {cpu: 10m, memory: 32Mi}
-                limits: {memory: 64Mi}
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 64Mi
               securityContext: *sc
               volumeMounts:
-                - {name: tools, mountPath: /tools}
-                - {name: garage-bin, mountPath: /shared}
+                - name: tools
+                  mountPath: /tools
+                - name: garage-bin
+                  mountPath: /shared
           containers:
             - name: garage
               image: mirror.gcr.io/library/busybox:1.38@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
-              command: [sh, /scripts/run.sh]
-              args: [repair, -a, --yes, blocks]
+              command:
+                - sh
+                - /scripts/run.sh
+              args:
+                - repair
+                - -a
+                - --yes
+                - blocks
               env:
                 - name: GARAGE_RPC_SECRET
                   valueFrom:
-                    secretKeyRef: {name: juicefs-garage-secrets, key: rpcSecret}
+                    secretKeyRef:
+                      name: juicefs-garage-secrets
+                      key: rpcSecret
                 - name: GARAGE_ADMIN_TOKEN
                   valueFrom:
-                    secretKeyRef: {name: juicefs-garage-secrets, key: adminToken}
+                    secretKeyRef:
+                      name: juicefs-garage-secrets
+                      key: adminToken
                 - name: GARAGE_HOST
                   value: garage-0.garage-headless.juicefs-system.svc.cluster.local
               resources:
-                requests: {cpu: 20m, memory: 64Mi}
-                limits: {memory: 128Mi}
+                requests:
+                  cpu: 20m
+                  memory: 64Mi
+                limits:
+                  memory: 128Mi
               securityContext: *sc
               volumeMounts:
-                - {name: garage-bin, mountPath: /shared}
-                - {name: scripts, mountPath: /scripts, readOnly: true}
+                - name: garage-bin
+                  mountPath: /shared
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
           volumes:
             - name: tools
               emptyDir: {}
