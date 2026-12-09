@@ -11,7 +11,7 @@ Placeholders: `NS` namespace, `N` ordinal of the node (`garage-N`), `STS` the St
 - A StatefulSet creates a missing claim from its `volumeClaimTemplates` and never changes one. Those templates are immutable, so the real class and size of each data claim are declared in `pvc.yaml`, applied by Flux. A claim deleted while the StatefulSet exists is recreated from the template within milliseconds, before Flux can apply `pvc.yaml`: it comes back with the template's class and size. Only a claim created while the StatefulSet does not exist has the `pvc.yaml` values.
 - A claim's `storageClassName` is immutable. A live claim that differs from `pvc.yaml` makes the dry-run of the whole Flux Kustomization fail, so nothing else in the namespace is applied until the claim is replaced.
 - Garage stores a random marker for each data directory in the metadata directory (`data_layout`) and in the data directory (`garage-marker`). On an empty data directory whose `data_layout` still holds a marker it stops with `Could not find expected marker file garage-marker`. The init container `reset-data-layout` (`helm-release.yaml`) removes `data_layout` only when the data directory is empty; Garage then writes a new marker and the node rejoins with the same node ID.
-- An init container only runs for a Pod created from the current template. A crash-looping container restarts inside the same Pod. With `OrderedReady`, the StatefulSet does not roll while a Pod is NotReady. A Pod that must pick up a new template is deleted (its claims stay).
+- An init container only runs for a Pod created from the current template. A crash-looping container restarts inside the same Pod. With `OrderedReady` and `maxUnavailable: 1`, an unavailable Pod in the range counts toward the limit, so the StatefulSet does not roll the others while a Pod is NotReady. A Pod that must pick up a new template is deleted (its claims stay).
 - Writes need a quorum of two of three nodes (`consistency_mode = "consistent"`). With one node down both reads and writes continue; with two down they stop.
 
 ## Garage CLI
@@ -45,7 +45,7 @@ If only the size is too small and the class matches `pvc.yaml`, do not replace t
 1. Remove the competing creator, keeping the Pods: `kubectl delete sts STS -n NS --cascade=orphan`. Pods keep running, nothing is restarted. Keep the time until step 4 short: while the StatefulSet is absent nothing recreates a Pod that dies.
 2. Delete the claim of node N and its Pod, in this order: `kubectl delete pvc data-garage-N -n NS --wait=false`, then `kubectl delete pod garage-N -n NS`. Keep `meta-garage-N`. With no StatefulSet, nothing recreates the claim. Node N is now down; the other two serve (gate 1 held).
 3. Confirm the cluster is still serving: `cluster_connected_nodes == 2`, JuiceFS clients and the other two nodes unchanged. If it is not, stop and go to "Abort".
-4. Let Flux recreate everything from Git: reconcile the Flux Kustomization of the namespace and the HelmRelease (`flux reconcile kustomization … --with-source`, `flux reconcile helmrelease STS -n NS`, or wait for the interval). Flux applies `pvc.yaml` (a new `data-garage-N` with the declared class and size) and the HelmRelease recreates the StatefulSet, which finds the claim and starts `garage-N`.
+4. Let Flux recreate everything from Git. Reconcile the Flux Kustomization of the namespace (`flux reconcile kustomization … --with-source`): it applies `pvc.yaml`, a new `data-garage-N` with the declared class and size. Then force the HelmRelease: `flux reconcile helmrelease STS -n NS --force` (annotations `reconcile.fluxcd.io/requestedAt` and `forceAt`). Without drift detection (`spec.driftDetection` unset), a HelmRelease whose release is in sync does nothing, so a plain reconcile does not recreate a deleted StatefulSet; a forced upgrade does, because Helm creates a resource of the release that is missing in the cluster. The new StatefulSet adopts the running Pods and starts `garage-N` with the claim.
 5. Go to "Verify".
 
 ## Verify
@@ -75,7 +75,7 @@ If only the size is too small and the class matches `pvc.yaml`, do not replace t
 
 For the reviewer. These are assumptions, not observed behaviour on this cluster:
 
-- That the helm-controller recreates a deleted StatefulSet at the next reconcile or upgrade without drift detection, and that the new StatefulSet adopts the running orphaned Pods without restarting them out of order.
+- That the new StatefulSet adopts the orphaned Pods and their ControllerRevisions (the controller adopts orphans that match its selector, `stateful_set.go`). Not tried on this cluster.
 - That the `garage-cli` Jobs work as written (node ID from the admin API, `garage -h <id>@<host>:3901`, `repair -a --yes blocks` syntax of v2.6.0). They were not run.
 - That Garage resynchronises into the new empty data directory on its own after the node rejoins, and the time it takes.
 - That JuiceFS clients see no errors while one Garage node is down (writes need two of three nodes).
