@@ -21,6 +21,7 @@ claude.ai/code. No admin settings or environment key are needed. Docs: <https://
 | `trivy/` | Trivy vulnerabilities page and JSON API out: `deployment.yaml`, `service.yaml`, `podmonitor.yaml`; `redpanda-connect.yaml` (PromQL behind each endpoint), `index.html` (the page) |
 | `registry/` | Registry page and JSON API out (zot repositories per registry: images, size, requests): `deployment.yaml`, `service.yaml`, `podmonitor.yaml`; `redpanda-connect.yaml`, `index.html` |
 | `volumes/` | Volumes page and JSON API out (all PVCs, per storage class, JuiceFS health): `deployment.yaml`, `service.yaml`, `podmonitor.yaml`; `redpanda-connect.yaml`, `index.html` |
+| `garage/` | Garage page and JSON API out (the checks of a Garage volume replacement): `deployment.yaml`, `service.yaml`, `podmonitor.yaml`, `externalsecret.yaml`; `redpanda-connect.yaml`, `index.html` |
 | `vm-upgrade/` | "Update VMs" buttons (claude-vm, homeserver and the bootc mirror runner): `deployment.yaml`, `service.yaml`, and `podmonitor.yaml`; `redpanda-connect.yaml` (a flag per VM, two listeners), `index.html` (the page) |
 | `cockpit/` | The cockpit status page (below): `deployment.yaml`, `service.yaml`, `podmonitor.yaml` and `rbac.yaml`; `redpanda-connect.yaml` (one read-only status call, a branch per source), `index.html` (the page) |
 | `urlshare/` | Approval-gated URL sharing: `deployment.yaml`, `service.yaml`, and `podmonitor.yaml`; `redpanda-connect.yaml` (requests, fetch, TTL, clear cache), `index.html` (the approval page) |
@@ -230,6 +231,36 @@ From `claude-rc`: `curl -s http://claude-trivy.claude-system.svc/api/v1/images`.
 - Volumes of storage class `juicefs` share one filesystem, so they are left out of the percentages, the table and the cockpit panel's ranking, and listed in the JuiceFS panel instead.
 - A metric that does not exist gives an empty list or `null` (the page then says "no metric"), not an error. A failed VMSingle answers `502`.
 From `claude-rc`: `curl -s http://claude-volumes.claude-system.svc/api/v1/volumes`.
+
+### Garage page and API
+
+`garage/` shows whether the `juicefs-system` Garage cluster is healthy and whether a volume replacement can move to the next node
+([runbook](../../../docs/runbooks/garage-replace-data-volume.md)). `Service/claude-garage`, port 50100, prefix `claudegarage`, LAN only, read-only.
+The cockpit's Garage panel and the Garage volumes on the Volumes page link to it.
+
+| Request | Answer |
+|---|---|
+| `GET /` | the page (`garage/index.html`): the verdict with its checks, per node the data used, resync queue (last hour, time to empty) and errored blocks, repair and scrub progress, block errors, failing workers |
+| `GET /api/v1/garage` | the same as JSON: `verdict` (`safe`, `wait`, `unknown`), `checks`, `nodes`, `health`, `workers`, `block_errors` from the Garage admin API v2, and the queue `history` from VMSingle |
+| `GET /healthz` | `ok` |
+
+- The verdict is `safe` only when every check passes: all nodes connected, all partitions with quorum, resync queues empty, no resync errors, no node more than 5 % (and 512 MiB) below the fullest, no block repair running, no failing worker. A source that does not answer gives `unknown`, never `safe`. The Pod, claim and Flux gates of the runbook are not checked.
+- The resync queue counts blocks scheduled for a later check, so it stays above zero for some minutes after writes.
+- Data used is the filesystem of each node's data directory (`GetClusterStatus`).
+- Another Garage cluster needs its own deployment with other `GARAGE_*` variables, network policies and token.
+
+**Token (once, by a person).** The page reads with an admin API token limited to read calls. Create it with the cluster's `adminToken`, which prints the new token once:
+
+```sh
+kubectl -n juicefs-system port-forward svc/garage 3903 &
+ADMIN=$(kubectl -n juicefs-system get secret juicefs-garage-secrets -o jsonpath='{.data.adminToken}' | base64 -d)
+curl -s -H "Authorization: Bearer $ADMIN" http://127.0.0.1:3903/v2/CreateAdminToken -d '{"name": "claude-garage-page", "neverExpires": true,
+  "scope": ["GetClusterHealth", "GetClusterStatus", "GetNodeStatistics", "ListWorkers", "GetWorkerInfo", "ListBlockErrors"]}' | jq -r .secretToken
+```
+
+Store it as `Secret/claude-garage-admin-token` (key `token`) in `secret-store-system`, as a SOPS file
+`k8s/infra/secret-store/claude-garage-admin-token.enc.yaml` listed in that `kustomization.yaml`. External Secrets copies it to `claude-system`;
+restart `Deployment/claude-garage` to pick it up. Until then the page says the sources did not answer.
 
 ### Registry page and API
 

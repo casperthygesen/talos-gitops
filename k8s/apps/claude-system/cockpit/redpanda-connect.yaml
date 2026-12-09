@@ -704,6 +704,22 @@ processor_resources:
                     timeout: 10s
               result_map: 'root.vm_upgrade = this'
 
+            # the verdict and the failing checks only
+            garage:
+              request_map: 'root = ""'
+              processors:
+                - http:
+                    url: '${GARAGE_PAGE_URL:http://claude-garage.claude-system.svc}/api/v1/garage'
+                    verb: GET
+                    timeout: 15s
+                - mapping: |
+                    root.verdict = this.verdict
+                    root.nodes = this.nodes.length()
+                    root.nodes_up = if this.nodes.all(n -> n.up != null) { this.nodes.filter(n -> n.up == true).length() } else { null }
+                    root.quorum = this.checks.filter(c -> c.id == "quorum").index(0).ok
+                    root.failing = this.checks.filter(c -> c.ok == false).map_each(c -> c.text)
+              result_map: 'root.garage = this'
+
             urlshare:
               request_map: 'root = ""'
               processors:

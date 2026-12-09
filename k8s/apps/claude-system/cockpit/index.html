@@ -242,6 +242,7 @@ const OPEN = {
   "p-elevate-claude": ["Open Elevate Claude", "claudeelevate"],
   "p-scheduled-jobs": ["Open Run jobs", "claudejobs"],
   "p-volumes": ["Open Volumes", "claudevolumes"],
+  "p-garage": ["Open Garage", "claudegarage"],
   "p-node-disks": ["Open Volumes", "claudevolumes", "#nodes"], // the page's Node capacity panel
 };
 
@@ -259,6 +260,7 @@ const ICONS = {
   claudeelevate: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTYuNSAxMi41TDEyIDdsNS41IDUuNU02LjUgMThMMTIgMTIuNSAxNy41IDE4Ii8+PC9nPjwvc3ZnPg==",
   claudejobs: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxwYXRoIGQ9Ik05IDdsOCA1LTggNXoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=",
   clauderegistry: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsOCA0LTggNC04LTR6Ii8+PHBhdGggZD0iTTQgMTJsOCA0IDgtNCIvPjxwYXRoIGQ9Ik00IDE2bDggNCA4LTQiLz48L2c+PC9zdmc+",
+  claudegarage: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgMTFsOC02IDggNnY4SDR6Ii8+PHBhdGggZD0iTTggMTl2LTZoOHY2TTggMTZoOCIvPjwvZz48L3N2Zz4=",
   claudevolumes: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGVsbGlwc2UgY3g9IjEyIiBjeT0iNyIgcng9IjYiIHJ5PSIyLjUiLz48cGF0aCBkPSJNNiA3djEwYzAgMS40IDIuNyAyLjUgNiAyLjVzNi0xLjEwMCA2LTIuNTAwVjciLz48cGF0aCBkPSJNNiAxMmMwIDEuNDAwIDIuNzAwIDIuNTAwIDYgMi41MDBzNi0xLjEwMCA2LTIuNTAwIi8+PC9nPjwvc3ZnPg==",
 };
 
@@ -384,6 +386,8 @@ function stripChips(d, hardwareWarning, environmentWarning, powerWarning) {
     const m = Math.round(Math.max(vol, hot));
     add(usedState(m, 85), `Storage ${m}%`, slug(hot > vol ? "Node disks" : "Volumes"));
   }
+  // Only an outage raises a chip: the resync queue is often briefly above zero.
+  if (d.garage && garageDown(d.garage)) add("bad", "Garage: degraded", "p-garage");
   if (d.drops_total !== undefined) add(d.drops_total > 0 ? "warn" : "ok", `${d.drops_total} packets denied`, "p-dropped-traffic");
   // Counts that are always there (high CVEs, open PRs) stay neutral: an amber chip is for something that needs a look today.
   if (d.github) {
@@ -1011,6 +1015,19 @@ const SharePanel = (d) => {
         ${summary ? Muted(summary + " in the last 24 hours") : nothing}`}`);
 };
 
+const garageDown = (g) => (g.nodes_up !== null && g.nodes_up < g.nodes) || g.quorum === false;
+const GARAGE_STATE = { safe: ["ok", "healthy"], wait: ["warn", "wait"], unknown: ["none", "unknown"] };
+const GaragePanel = (d) => {
+  const title = "Garage";
+  const g = d.garage;
+  if (!g) return Unavailable({ title, source: "claude-garage · /api/v1/garage", d });
+  const [state, text] = garageDown(g) ? ["bad", "degraded"] : GARAGE_STATE[g.verdict];
+  return Panel({ title, state, text, compact: g.verdict === "safe", d }, html`
+    ${g.verdict === "safe" ? Muted(`${g.nodes_up} of ${g.nodes} nodes, all replacement checks pass.`)
+      : g.failing.length ? Rows(g.failing.map((t) => ({ title: t })))
+      : Muted("Some data is missing, see the page.")}`);
+};
+
 // Grants that have not expired yet. An expired one leaves its ServiceAccount behind until the next grant, but its token is dead.
 const activeGrants = (d) => d.elevate?.grants.filter((g) => Date.parse(g.expires_at) > Date.now());
 const ElevatePanel = (d) => {
@@ -1219,7 +1236,7 @@ class CockpitApp extends LitElement {
         ])}
         ${Section({ id: "cluster", title: "Cluster" }, [
           [AlertsPanel(d), FluxPanel(d), PolarisPanel(d)],
-          [DropsPanel(d), VolumesPanel(d)],
+          [DropsPanel(d), VolumesPanel(d), GaragePanel(d)],
           [TrivyPanel(d), RegistryPanel(d)],
         ])}
         ${Section({ id: "hardware", title: "Cluster hardware", layout: "cols hardware-band", action: toggle }, [

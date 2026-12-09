@@ -49,6 +49,8 @@ The target node N may be unhealthy (broken Pod, wrong claim); every other item m
 3. Start the `garage-repair-blocks` job (Run jobs page; `k8s/apps/juicefs-system/garage-cli/`; the image has no shell, so the CLI runs as Jobs). Read the log with `kubectl logs -n NS job/<job>`.
 4. Wait for `block_resync_queue_length == 0` and `block_resync_errored_blocks == 0`, and for the used bytes of `data-garage-N` to match the others (about 31 GiB took tens of minutes). Only then do the next node.
 
+The Garage page (`k8s/apps/claude-system/garage/`, linked from the cockpit) shows the checks of steps 2 and 4 and the progress of the repair.
+
 ## Abort
 
 - Before B2 nothing was deleted: restore the StatefulSet with `flux reconcile helmrelease STS -n NS --force` and confirm `kubectl get sts STS -n NS` shows it with all Pods adopted, then stop.

@@ -22,6 +22,15 @@ spec:
               protocol: TCP
             - port: "3903"
               protocol: TCP
+    # the Garage page (k8s/apps/claude-system/garage/): admin API only
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-garage
+      toPorts:
+        - ports:
+            - port: "3903"
+              protocol: TCP
     # the mount pods, and the controller that creates the volume directories
     - fromEndpoints:
         - matchLabels:

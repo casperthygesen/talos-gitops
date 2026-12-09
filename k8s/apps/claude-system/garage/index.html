@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garage</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgMTFsOC02IDggNnY4SDR6Ii8+PHBhdGggZD0iTTggMTl2LTZoOHY2TTggMTZoOCIvPjwvZz48L3N2Zz4=">
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f4f4f1;
+    --surface: #ffffff;
+    --ink: #141413;
+    --ink-2: #4a4843;
+    --muted: #6b6963;
+    --grid: #e3e2da;
+    --axis: #c3c2b7;
+    --ring: rgba(11, 11, 11, 0.10);
+    --env-rc: #2a78d6;
+    --accent: #c4623f;
+    --bar-neutral: #b9b7ae;
+    /* State colours, the same slots as the cockpit: calm below 75%, warn from 75%, bad from 85%. */
+    --calm: #2a78d6; --calm-ink: #1f66bd; --warn: #8a5a00; --bad: #b3261e;
+    --ok: #1a7f4b;
+    --warn-bg: #fff4d6; --warn-ink: #5b4300;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    /* Shared with the cockpit: the type scale is small (labels, metadata), medium (body), large (titles), extra large (page title, headline numbers). */
+    --fs-sm: 12px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 28px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781;
+      --grid: #2c2c2a; --axis: #383835; --ring: rgba(255, 255, 255, 0.10);
+      --env-rc: #3987e5; --bar-neutral: #4a4945;
+      --calm: #3987e5; --calm-ink: #3987e5; --warn: #f2d98a; --bad: #ff8a80; --ok: #3cc58a;
+      --warn-bg: #3a2f10; --warn-ink: #f2d98a;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255, 255, 255, 0.10);
+    --env-rc: #3987e5; --bar-neutral: #4a4945;
+    --calm: #3987e5; --calm-ink: #3987e5; --warn: #f2d98a; --bad: #ff8a80; --ok: #3cc58a;
+    --warn-bg: #3a2f10; --warn-ink: #f2d98a;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink); font: var(--fs-md)/1.45 var(--font);
+    padding-block: 20px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main { max-width: 68rem; margin: 0 auto; display: grid; gap: 16px; }
+  h1 { font-size: var(--fs-xl); margin: 0; letter-spacing: -0.01em; }
+  h2 { font-size: var(--fs-md); margin: 0; font-weight: 650; }
+  .sub { color: var(--muted); font-size: var(--fs-sm); }
+  p.sub { margin: 14px 0 0; }
+  .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 2px; color: var(--env-rc); text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  .back:focus-visible { outline: 2px solid var(--env-rc); outline-offset: 2px; border-radius: 3px; }
+  code, .src { font-family: var(--mono); font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+
+  .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .stamp { color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stamp:empty { display: none; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+  .group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .panel { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px; min-width: 0; }
+  .panel-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 12px; }
+  .tile { background: var(--surface); border: 1px solid var(--ring); border-left: 4px solid var(--surface); border-radius: 12px; padding: 14px 16px 14px 13px; min-width: 0; }
+  .tile .k { color: var(--ink-2); font-size: var(--fs-sm); }
+  .tile .v { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.02em; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .tile .s { color: var(--muted); font-size: var(--fs-sm); }
+  .tile[data-st="warn"] { border-left: 4px solid var(--warn); } .tile[data-st="warn"] .v { color: var(--warn); }
+  .tile[data-st="bad"] { border-left: 4px solid var(--bad); } .tile[data-st="bad"] .v { color: var(--bad); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 10px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 500; font-size: var(--fs-sm); }
+  th:first-child, td:first-child { padding-left: 0; }
+  th:last-child, td:last-child { padding-right: 0; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:last-child td { padding-bottom: 0; }
+  table > tbody:first-child > tr:first-child > td { padding-top: 0; }
+  td.l, th.l, th.used, td.used { text-align: left; }
+  th.used, td.used { width: 1%; }
+  th.trend, td.trend { width: 1%; min-width: 174px; }
+  .spark { display: block; color: var(--c); margin-left: auto; }
+  .spark .grid { stroke: var(--grid); stroke-width: 1; }
+  th.trend .axis { display: flex; justify-content: space-between; width: 150px; padding-left: 38px; margin-left: auto; box-sizing: border-box; }
+  .spark .tick { fill: var(--ink-2); font-size: var(--fs-sm); text-anchor: end; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+  td.name { white-space: normal; min-width: 8rem; overflow-wrap: anywhere; text-align: left; }
+  .usedcell { display: grid; grid-template-columns: 3em 8rem; gap: 0 10px; align-items: center; }
+  .usedcell .st { text-align: left; }
+  .usedcell small { grid-column: 2; margin-top: 2px; }
+  td small { display: block; white-space: nowrap; color: var(--muted); font-size: var(--fs-sm); }
+  .meter { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; display: flex; }
+  .meter i { display: block; height: 100%; min-width: 3px; background: var(--c); }
+  .st { font-weight: 650; color: var(--c-ink, var(--c)); }
+  [data-st="ok"] { --c: var(--calm); --c-ink: var(--calm-ink); } [data-st="warn"] { --c: var(--warn); --c-ink: var(--warn); } [data-st="bad"] { --c: var(--bad); --c-ink: var(--bad); } [data-st="good"] { --c: var(--ok); --c-ink: var(--ok); } [data-st="none"] { --c: var(--muted); --c-ink: var(--muted); }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; color: var(--c); border: 1px solid var(--c); }
+  .muted { color: var(--muted); }
+  #error { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: var(--fs-md); }
+  ul.rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  ul.rows li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--grid); }
+  ul.rows li:first-child { border-top: 0; padding-top: 0; }
+  ul.rows li:last-child { padding-bottom: 0; }
+  ul.rows .l { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
+  .cols { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+  @media (min-width: 60rem) { .cols { grid-template-columns: 1fr 1fr; } }
+  .verdict { border-left: 4px solid var(--c); }
+  .verdict h2 { font-size: var(--fs-lg); color: var(--c-ink); }
+  ul.gates { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 6px 24px; }
+  ul.gates li { display: flex; gap: 8px; }
+  ul.gates .m { font-weight: 700; color: var(--c-ink); width: 1em; flex: none; }
+  @media (max-width: 40rem) {
+    /* Phone: each node is a card */
+    table.nodes, table.nodes tbody { display: block; }
+    table.nodes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    table.nodes tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
+    table.nodes tbody tr:first-child { padding-top: 0; }
+    table.nodes tbody tr:last-child { border-bottom: 0; padding-bottom: 0; }
+    table.nodes td { padding: 0; border: 0; text-align: left; width: auto; min-width: 0; }
+    table.nodes td.name { grid-column: 1; grid-row: 1; }
+    table.nodes td.state { grid-column: 2; grid-row: 1; text-align: right; }
+    table.nodes td.used, table.nodes td.queue, table.nodes td.errs, table.nodes td.trend { grid-column: 1 / -1; }
+    table.nodes td.trend .spark { margin-left: 0; }
+    table.nodes td.queue::before { content: "Resync queue "; color: var(--muted); }
+    table.nodes td.errs::before { content: "Blocks with errors "; color: var(--muted); }
+  }
+</style>
+</head>
+<body>
+<garage-app></garage-app>
+<!-- Lit comes from jsDelivr as plain ES modules, every package pinned to an exact version. Bump the versions here. -->
+<script type="importmap">
+{
+  "imports": {
+    "lit": "https://cdn.jsdelivr.net/npm/lit@3.3.3/index.js",
+    "lit-element/": "https://cdn.jsdelivr.net/npm/lit-element@4.2.2/",
+    "lit-html": "https://cdn.jsdelivr.net/npm/lit-html@3.3.3/lit-html.js",
+    "lit-html/": "https://cdn.jsdelivr.net/npm/lit-html@3.3.3/",
+    "@lit/reactive-element": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.1.2/reactive-element.js",
+    "@lit/reactive-element/": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.1.2/"
+  }
+}
+</script>
+<script type="module">
+import { LitElement, html, svg, nothing } from "lit";
+
+const REFRESH_MS = 15000;
+const COCKPIT = "https://claudecockpit-portableinfo.workload.eu-central-1.omni.siderolabs.io/#p-garage";
+const GIB = 2 ** 30;
+
+// ---- Helpers ----
+
+const sizeText = (b) => (b >= GIB ? (b / GIB).toFixed(1) + " GiB" : Math.round(b / 2 ** 20) + " MiB");
+const num = (n) => n.toLocaleString("en").replaceAll(",", " ");
+const duration = (s) => (s < 90 ? Math.round(s) + " s" : s < 5400 ? Math.round(s / 60) + " min" : s < 172800 ? Math.round(s / 3600) + " h" : Math.round(s / 86400) + " d");
+const Pill = (st, text) => html`<span class="pill" data-st=${st}>${text}</span>`;
+const Meter = (pct) => html`<div class="meter" role="img" aria-label=${Math.round(pct) + " percent"}><i style="width: ${Math.min(100, pct)}%"></i></div>`;
+const Tile = (k, v, s, st) => html`<div class="tile" data-st=${st ?? nothing}><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+const Panel = (title, side, body) => html`<section class="panel"><div class="panel-head"><h2>${title}</h2><span class="sub">${side}</span></div>${body}</section>`;
+const NoAnswer = html`<span class="muted">No answer from the Garage admin API.</span>`;
+
+// Seconds until the queue is empty at the rate since its highest point of the last hour; null when it is not shrinking.
+const timeToEmpty = (points, now) => {
+  if (!points?.length || !now) return null;
+  const [peakAt, peak] = points.reduce((a, b) => (b[1] >= a[1] ? b : a));
+  const [at, last] = points[points.length - 1];
+  return peak > last && at > peakAt ? (now * (at - peakAt)) / (peak - last) : null;
+};
+
+// The resync queue of the last hour, from 0 to a round number above its highest point. A single static SVG.
+const Spark = (points, st) => {
+  if (!points || points.length < 2) return html`<span class="muted">–</span>`;
+  const max = Math.max(...points.map((p) => p[1]));
+  const step = 10 ** Math.floor(Math.log10(Math.max(max, 1)));
+  const top = Math.max(10, [1, 2, 5, 10].map((f) => f * step).find((v) => v >= max));
+  const [from, to] = [points[0][0], points[points.length - 1][0]];
+  const x = (t) => 38 + ((t - from) / (to - from)) * 108;
+  const y = (v) => 44 - (v / top) * 36;
+  const label = `Resync queue, last hour: ${points[0][1]} to ${points[points.length - 1][1]}`;
+  const tick = top >= 1000 ? top / 1000 + "k" : String(top);
+  const path = points.map(([t, v], i) => `${i ? "L" : "M"}${x(t).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+  return html`<svg class="spark" data-st=${st} viewBox="0 0 150 52" width="150" height="52" role="img" aria-label=${label}><title>${label}</title>${[0, top / 2, top].map((t) => svg`<line x1="38" x2="146" y1=${y(t)} y2=${y(t)} class="grid"/>`)}<text x="33" y="8" class="tick">${tick}</text><text x="33" y="44" class="tick">0</text><path d=${path} fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+};
+
+// ---- Panels ----
+
+const HEADLINES = { safe: ["good", "Safe to continue with the next node"], wait: ["warn", "Wait: do not start the next node"], unknown: ["none", "Cannot tell: some data is missing"] };
+const MARKS = { true: ["good", "✓", "passes"], false: ["warn", "✕", "fails"], null: ["none", "?", "unknown"] };
+const Verdict = (d) => {
+  const [st, headline] = HEADLINES[d.verdict];
+  return html`<section class="panel verdict" data-st=${st}>
+    <div class="panel-head"><h2>${headline}</h2><span class="sub">The Pod, claim and Flux gates of the runbook are not checked here.</span></div>
+    <ul class="gates">${d.checks.map((c) => { const [s, mark, word] = MARKS[String(c.ok)]; return html`<li data-st=${s}><span class="m" role="img" aria-label=${word}>${mark}</span><span>${c.text}</span></li>`; })}</ul>
+  </section>`;
+};
+
+const Tiles = (d) => {
+  const up = d.nodes.filter((n) => n.up).length;
+  const upKnown = d.nodes.every((n) => n.up !== null);
+  const known = d.nodes.every((n) => n.queue !== null);
+  const queue = d.nodes.reduce((a, n) => a + (n.queue ?? 0), 0);
+  const errors = d.nodes.reduce((a, n) => a + (n.errors ?? 0), 0);
+  const h = d.health;
+  return html`<div class="tiles">
+    ${Tile("Nodes connected", upKnown ? `${up} / ${d.nodes.length}` : "–", h ? "cluster " + h.status : "health unknown", upKnown && up < d.nodes.length ? "bad" : null)}
+    ${Tile("Partitions with quorum", h ? `${h.partitionsQuorum} / ${h.partitions}` : "–", h ? `all nodes reachable for ${h.partitionsAllOk}` : "no answer", h && h.partitionsQuorum < h.partitions ? "bad" : null)}
+    ${Tile("Resync queue", known || queue ? num(queue) : "–", known ? "blocks, all nodes" : "not every node answered", queue ? "warn" : null)}
+    ${Tile("Resync errors", known || errors ? num(errors) : "–", known ? "blocks, all nodes" : "not every node answered", errors ? "warn" : null)}
+  </div>`;
+};
+
+const NodeRow = (n, d, most) => {
+  const points = d.history?.find((h) => h.name === n.name)?.values;
+  const pct = n.used !== null && most > 0 ? (100 * n.used) / most : null;
+  const behind = pct !== null && most - n.used > Math.max(most * 0.05, GIB / 2);
+  const eta = timeToEmpty(points, n.queue);
+  const retries = (d.block_errors || []).filter((b) => b.id === n.id).map((b) => b.next_try_secs);
+  const state = n.up === null ? ["none", "Unknown"] : !n.up ? ["bad", "Not connected"] : n.queue > 0 || behind ? ["warn", "Copying"] : ["good", "Connected"];
+  return html`<tr>
+    <td class="name"><strong>${n.name}</strong></td>
+    <td class="state">${Pill(...state)}</td>
+    <td class="used">${pct === null ? html`<span class="muted">–</span>` : html`<span class="usedcell" data-st=${behind ? "warn" : "ok"}><span class="st">${Math.round(pct)}%</span>${Meter(pct)}<small>${sizeText(n.used)}</small></span>`}</td>
+    <td class="queue">${n.queue === null ? html`<span class="muted">–</span>` : html`<strong>${num(n.queue)}</strong><small>${n.queue === 0 ? "empty" : eta === null ? "not shrinking" : "empty in about " + duration(eta)}</small>`}</td>
+    <td class="trend">${Spark(points, n.queue > 0 ? "warn" : "ok")}</td>
+    <td class="errs">${n.errors === null ? html`<span class="muted">–</span>` : html`<span class="st" data-st=${n.errors ? "warn" : "none"}>${num(n.errors)}</span>${retries.length ? html`<small>next retry in ${duration(Math.min(...retries))}</small>` : nothing}`}</td>
+  </tr>`;
+};
+
+const Nodes = (d) => {
+  const most = Math.max(0, ...d.nodes.map((n) => n.used ?? 0));
+  return Panel("Nodes", "data used compared with the fullest node", html`<div class="scroll"><table class="nodes">
+    <thead><tr><th class="l">Pod</th><th>State</th><th class="used">Data used</th><th>Resync queue</th><th>Queue, last hour</th><th>Errored blocks</th></tr></thead>
+    <tbody>${d.nodes.map((n) => NodeRow(n, d, most))}</tbody>
+  </table></div>`);
+};
+
+const nodeName = (d, id) => d.nodes.find((n) => n.id === id)?.name ?? id.slice(0, 12);
+
+// The repair, scrub and rebalance workers that have something to show
+const Repairs = (d) => {
+  const list = (d.workers || []).filter((w) => /^Block (repair|scrub|rebalance) worker$/.test(w.name) && w.state !== "done" && (w.state !== "idle" || w.progress));
+  return Panel("Repair and scrub", "", !d.workers ? NoAnswer : !list.length ? html`<span class="muted">No repair or scrub running.</span>` : html`<ul class="rows">${list.map((w) => {
+    const pct = parseFloat(w.progress);
+    return html`<li><span class="l"><strong>${w.name}</strong> on ${nodeName(d, w.id)}<br><span class="sub">${w.state}</span></span>${Number.isFinite(pct) ? html`<span class="usedcell" data-st="ok"><span class="st">${Math.round(pct)}%</span>${Meter(pct)}</span>` : nothing}</li>`;
+  })}</ul>`);
+};
+
+const MAX_BLOCKS = 20;
+const BlockErrors = (d) => {
+  const list = [...(d.block_errors || [])].sort((a, b) => b.failures - a.failures);
+  return Panel("Block errors", list.length > MAX_BLOCKS ? `${MAX_BLOCKS} of ${list.length}` : list.length ? `${list.length}` : "", !d.block_errors ? NoAnswer : !list.length ? html`<span class="muted">No blocks with resync errors.</span>` : html`<div class="scroll"><table>
+    <thead><tr><th class="l">Block</th><th class="l">Node</th><th>Failures</th><th>Next retry</th></tr></thead>
+    <tbody>${list.slice(0, MAX_BLOCKS).map((b) => html`<tr><td class="l"><code>${b.block}…</code></td><td class="l">${nodeName(d, b.id)}</td><td>${b.failures}</td><td>in ${duration(b.next_try_secs)}</td></tr>`)}</tbody>
+  </table></div>`);
+};
+
+const Failing = (d) => {
+  const list = (d.workers || []).filter((w) => w.consecutive_errors > 0 || (w.name === "Block scrub worker" && w.persistent_errors > 0));
+  return Panel("Workers with persistent errors", "", !d.workers ? NoAnswer : !list.length ? html`<span class="muted">None.</span>` : html`<ul class="rows">${list.map((w) => html`<li>
+    <span class="l"><strong>${w.name}</strong> on ${nodeName(d, w.id)}<br><span class="sub">${w.last_error || "corrupted blocks found by the scrub"}</span></span>
+    ${Pill("warn", w.consecutive_errors > 0 ? `${w.consecutive_errors} errors in a row` : `${w.persistent_errors} corruptions`)}</li>`)}</ul>`);
+};
+
+// ---- The page ----
+
+class GarageApp extends LitElement {
+  static properties = { data: { state: true }, error: { state: true } };
+  createRenderRoot() { return this; } // the page's own stylesheet applies
+  connectedCallback() {
+    super.connectedCallback();
+    this.load();
+    this.timer = setInterval(() => { if (!document.hidden) this.load(); }, REFRESH_MS);
+  }
+  disconnectedCallback() { clearInterval(this.timer); super.disconnectedCallback(); }
+  async load() {
+    try {
+      const res = await fetch("/api/v1/garage");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      this.data = await res.json();
+      this.error = null;
+    } catch (e) {
+      this.error = e.message;
+    }
+  }
+  render() {
+    const d = this.data;
+    const failed = Object.keys(d?.meta?.workflow?.failed || {});
+    // an old verdict must not look current
+    const problem = this.error ? `The page could not be refreshed (${this.error}). Nothing below is current.`
+      : failed.length ? `Some sources did not answer: ${failed.join(", ")}.` : "";
+    return html`<main>
+      <header><a class="back" href=${COCKPIT}>← Cockpit</a><div class="topline"><h1>Garage</h1><span class="stamp">${d ? "Updated " + new Date(d.generated).toLocaleTimeString() : "Loading…"}</span></div>
+        ${d ? html`<div class="sub">${d.namespace}${d.version ? ` · Garage ${d.version}` : ""} · ${d.nodes.length} nodes</div>` : nothing}</header>
+      <div id="error" role="alert" ?hidden=${!problem}>${problem}</div>
+      ${d && !this.error ? html`${Verdict(d)}${Tiles(d)}${Nodes(d)}<div class="cols">${Repairs(d)}${BlockErrors(d)}</div>${Failing(d)}` : nothing}
+    </main>`;
+  }
+}
+customElements.define("garage-app", GarageApp);
+</script>
+</body>
+</html>
