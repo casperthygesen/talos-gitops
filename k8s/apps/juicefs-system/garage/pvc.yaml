@@ -18,7 +18,9 @@ spec:
   accessModes:
     - ReadWriteOnce
   volumeMode: Filesystem
-  storageClassName: lvm-bulk
+  # lvm-fast: the claim was recreated empty by the StatefulSet before this file could, and the class is immutable. To move it back to
+  # lvm-bulk, delete the claim first.
+  storageClassName: lvm-fast
   resources:
     requests:
       storage: 60Gi
