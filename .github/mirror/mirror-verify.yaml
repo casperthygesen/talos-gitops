@@ -68,9 +68,6 @@ rules:
     github: VictoriaMetrics/helm-charts
     workflow: release.yaml
     any-ref: true
-  - repos: "quay.io/prometheus-operator/*"
-    github: prometheus-operator/prometheus-operator
-    workflow: publish.yaml
   - repos: quay.io/jetstack/trust-manager
     github: cert-manager/trust-manager
     workflow: release.yaml
@@ -117,9 +114,6 @@ rules:
     github: external-secrets/external-secrets
     workflow: release.yml
     any-ref: true
-  - repos: ghcr.io/jkroepke/kube-webhook-certgen
-    github: jkroepke/kube-webhook-certgen
-    workflow: ci.yaml
   - repos: ghcr.io/mogenius/renovate-operator
     # the shared workflow is called pinned by commit, so the identity ends in a SHA, not a ref
     certificate-identity-regexp: '^https://github\.com/mogenius/github-actions/\.github/workflows/build-multiarch\.yml@[0-9a-f]{40}$'

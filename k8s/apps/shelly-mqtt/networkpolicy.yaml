@@ -48,9 +48,6 @@ spec:
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
-            k8s:app.kubernetes.io/name: prometheus
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: victoria-metrics-system
             k8s:app.kubernetes.io/name: vmsingle
       toPorts:

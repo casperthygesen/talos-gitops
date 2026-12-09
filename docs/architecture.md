@@ -43,7 +43,7 @@ flowchart LR
     ctrl --> ss["secret-store-system"]
     ctrl --> polsys["policy-system"]
     polsys --> kyv["kyverno"] --> imgp["image-policies"] --> kv["kubevirt"]
-    ctrl --> free["reloader, kube-prometheus-stack,<br/>external-dns"]
+    ctrl --> free["reloader, victoria-metrics,<br/>external-dns"]
     ss --> sec["trivy-system,<br/>dependency-track-system"]
     cil --> post["gitops-infra-post<br/>Cilium and MetalLB pools,<br/>registry and KubeVirt config"]
     leaf --> post
@@ -67,7 +67,7 @@ Two tiers, detailed in `docs/storage.md`:
 flowchart TB
     fast["vg-fast<br/>NVMe, all 4 nodes"] --> lf["lvm-fast (default)<br/>RWO, node-local"]
     bulk["vg-bulk<br/>SATA or USB disk, 3 nodes"] --> lb["lvm-bulk<br/>RWO, node-local"]
-    lf --> db["PostgreSQL (CNPG), Prometheus,<br/>zot Garage, runner scratch"]
+    lf --> db["PostgreSQL (CNPG), VictoriaMetrics,<br/>zot Garage, runner scratch"]
     lf --> meta["juicefs-meta-db x3"]
     lb -->|"2 of 3 volumes"| g["JuiceFS Garage x3"]
     lf -->|"1 of 3, temporary"| g
@@ -84,7 +84,7 @@ There are three separate Garage clusters (registry images, JuiceFS blocks, app b
 | From | Path | Where it is defined |
 |---|---|---|
 | Internet | Cloudflare (Access) → outbound tunnel from the `cloudflared` sidecar → Traefik `:8000` → IngressRoutes (Dependency-Track, harper-pad sync, flux-hook) | `k8s/infra/controllers/traefik-system/`, `docs/security.md` |
-| LAN | MetalLB L2 pool `192.168.1.221-254`, addresses assigned explicitly (zot `.240`, shelly-mqtt `.241`, Dependency-Track `.242`, Prometheus `.243`, upgrade listener `.244`, urlshare `.245`, VM SSH `.246` and `.247`, AdGuard `.253`) | `k8s/infra/post/metallb/` |
+| LAN | MetalLB L2 pool `192.168.1.221-254`, addresses assigned explicitly (zot `.240`, shelly-mqtt `.241`, Dependency-Track `.242`, VMSingle `.243`, upgrade listener `.244`, urlshare `.245`, VM SSH `.246` and `.247`, AdGuard `.253`) | `k8s/infra/post/metallb/` |
 | Operators | Omni service exposer (`claude-elevate`, break-glass RBAC) and `kubectl`/`talosctl` through Omni | `docs/security.md` |
 | Nodes pulling images | containerd → Spegel on the other nodes → zot `.240` → upstream registries | `docs/registry-mirrors.md` |
 

@@ -44,7 +44,7 @@ Everything else has no route to the internet.
 ## Inbound
 
 - **Internet:** only through Cloudflare tunnels. `cloudflared` runs as an outbound sidecar in the Traefik pod, and `harper-pad-admin` has its own. There is no inbound port from the internet in the cluster; any router port forward is outside the repo.
-- **LAN:** MetalLB `LoadBalancer` addresses in `192.168.1.221-254` for zot, Dependency-Track API, Prometheus, AdGuard DNS, Mosquitto, `claude-urlshare`, `claude-vm-upgrade` and VM SSH. Each policy admits only its own LAN or IoT range, or `world` where the service is its own authority.
+- **LAN:** MetalLB `LoadBalancer` addresses in `192.168.1.221-254` for zot, Dependency-Track API, VMSingle, AdGuard DNS, Mosquitto, `claude-urlshare`, `claude-vm-upgrade` and VM SSH. Each policy admits only its own LAN or IoT range, or `world` where the service is its own authority.
 - **Node host network:** the Omni service exposer publishes annotated services. Access is Omni's login.
 
 Per-address policy and authentication: `docs/security.md`, *Reachability*.

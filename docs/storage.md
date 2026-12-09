@@ -10,7 +10,7 @@ flowchart TB
     end
     fast --> sf["StorageClass lvm-fast (default)<br/>xfs, RWO, node-local"]
     bulk --> sb["StorageClass lvm-bulk<br/>xfs, RWO, node-local"]
-    sf --> apps["Databases, Prometheus, zot, runner scratch ..."]
+    sf --> apps["Databases, VictoriaMetrics, zot, runner scratch ..."]
     sb --> apps
     subgraph jfs["juicefs-system"]
         meta["juicefs-meta-db<br/>CNPG x3, 1 sync standby"]

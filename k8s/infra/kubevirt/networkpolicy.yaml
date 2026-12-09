@@ -27,11 +27,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: kubevirt-system
-    # Prometheus scrape: the operator-made pods cannot carry the prometheus-scrape label
+    # Scrape: the operator-made pods cannot carry the prometheus-scrape label
     - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
-            k8s:app.kubernetes.io/name: prometheus
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: victoria-metrics-system
             k8s:app.kubernetes.io/name: vmsingle
@@ -82,11 +79,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cdi-system
-    # Prometheus scrape: the operator-made pods cannot carry the prometheus-scrape label
+    # Scrape: the operator-made pods cannot carry the prometheus-scrape label
     - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
-            k8s:app.kubernetes.io/name: prometheus
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: victoria-metrics-system
             k8s:app.kubernetes.io/name: vmsingle

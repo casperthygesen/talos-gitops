@@ -95,9 +95,6 @@ ghcr.io:
     henrywhitaker3/adguard-exporter:
       # renovate: datasource=docker depName=ghcr.io/henrywhitaker3/adguard-exporter
       - "v1.2.3"
-    jkroepke/kube-webhook-certgen:
-      # renovate: datasource=docker depName=ghcr.io/jkroepke/kube-webhook-certgen
-      - "1.11.2"
     kyverno/kyverno:
       # renovate: datasource=docker depName=ghcr.io/kyverno/kyverno
       - "v1.20.0"
@@ -296,18 +293,9 @@ quay.io:
     metallb/speaker:
       # renovate: datasource=docker depName=quay.io/metallb/speaker
       - "v0.16.2"
-    prometheus-operator/prometheus-config-reloader:
-      # renovate: datasource=docker depName=quay.io/prometheus-operator/prometheus-config-reloader
-      - "v0.95.2"
-    prometheus-operator/prometheus-operator:
-      # renovate: datasource=docker depName=quay.io/prometheus-operator/prometheus-operator
-      - "v0.95.2"
     prometheus/node-exporter:
       # renovate: datasource=docker depName=quay.io/prometheus/node-exporter
       - "v1.13.1-distroless"
-    prometheus/prometheus:
-      # renovate: datasource=docker depName=quay.io/prometheus/prometheus
-      - "v3.16.0-distroless"
     victoriametrics/operator:
       # renovate: datasource=docker depName=quay.io/victoriametrics/operator
       - "v0.76.0"
