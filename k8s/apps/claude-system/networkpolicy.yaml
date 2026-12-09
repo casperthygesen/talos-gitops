@@ -102,6 +102,8 @@ spec:
         - matchLabels:
             k8s:app: claude-volumes
         - matchLabels:
+            k8s:app: claude-garage
+        - matchLabels:
             k8s:app: claude-registry
       toPorts:
         - ports:
@@ -338,6 +340,59 @@ spec:
       toPorts:
         - ports:
             - port: "8429"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: claude-garage
+  namespace: claude-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: claude-garage
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app: claude-rc
+        - matchLabels:
+            k8s:app: claude-cockpit
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
+      toPorts:
+        - ports:
+            - port: "8429"
+              protocol: TCP
+    # the admin API of the Garage cluster the page shows (read calls only, with a scoped token)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: juicefs-system
+            k8s:app.kubernetes.io/name: garage
+      toPorts:
+        - ports:
+            - port: "3903"
               protocol: TCP
 ---
 apiVersion: cilium.io/v2
@@ -741,6 +796,14 @@ spec:
     - toEndpoints:
         - matchLabels:
             k8s:app: claude-vm-upgrade
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # Garage: GET /api/v1/garage
+    - toEndpoints:
+        - matchLabels:
+            k8s:app: claude-garage
       toPorts:
         - ports:
             - port: "8080"

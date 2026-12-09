@@ -1,0 +1,218 @@
+---
+# Holds no data: every request reads the Garage admin API v2 and the resync queue history in VictoriaMetrics. No query parameters, read calls only.
+# The "safe to continue" verdict is computed here, so the page and the cockpit cannot disagree. A source that did not answer never reads as safe.
+# ${NAME:default} is Redpanda Connect's own interpolation, not a Flux variable.
+http:
+  enabled: true
+  address: 0.0.0.0:4195
+  debug_endpoints: false
+
+input:
+  http_server:
+    address: 0.0.0.0:8080
+    path: /
+    timeout: 30s
+    allowed_verbs:
+      - GET
+    sync_response:
+      status: '${! @status.or("200") }'
+      headers:
+        Content-Type: '${! @content_type.or("application/json") }'
+        Cache-Control: no-store
+
+pipeline:
+  processors:
+    - switch:
+        - check: '@http_server_request_path == "/" || @http_server_request_path == "/index.html"'
+          processors:
+            - mapping: |
+                meta content_type = "text/html; charset=utf-8"
+                root = file("/etc/connect/index.html")
+
+        - check: '@http_server_request_path == "/healthz"'
+          processors:
+            - mapping: |
+                meta content_type = "text/plain"
+                root = "ok"
+
+        - check: '@http_server_request_path == "/api/v1/garage"'
+          processors:
+            - resource: garage
+
+        - processors:
+            - mapping: |
+                meta status = "404"
+                root = {"error": "not found"}
+
+output:
+  sync_response: {}
+
+processor_resources:
+  - label: admin_get
+    http:
+      url: '${GARAGE_ADMIN_URL:http://garage.juicefs-system.svc:3903}/v2/${! @call }'
+      verb: GET
+      headers:
+        Authorization: 'Bearer ${GARAGE_ADMIN_TOKEN:unset}'
+      timeout: 10s
+
+  # ListWorkers is a read, but a POST
+  - label: admin_post
+    http:
+      url: '${GARAGE_ADMIN_URL:http://garage.juicefs-system.svc:3903}/v2/${! @call }'
+      verb: POST
+      headers:
+        Authorization: 'Bearer ${GARAGE_ADMIN_TOKEN:unset}'
+        Content-Type: application/json
+      timeout: 10s
+
+  - label: garage
+    processors:
+      - mapping: |
+          root.generated = now().ts_format("2006-01-02T15:04:05Z", "UTC")
+          root.namespace = "${GARAGE_NAMESPACE:juicefs-system}"
+          root.expected = "${GARAGE_NODES:garage-0,garage-1,garage-2}".split(",")
+      # a failed branch is left out of the answer and named in meta.workflow.failed
+      - workflow:
+          branches:
+            health:
+              request_map: |
+                meta call = "GetClusterHealth"
+                root = ""
+              processors:
+                - resource: admin_get
+              result_map: 'root.health = this'
+
+            status:
+              request_map: |
+                meta call = "GetClusterStatus"
+                root = ""
+              processors:
+                - resource: admin_get
+              result_map: |
+                root.status = this.nodes.map_each(n -> {
+                  "id": n.id,
+                  "name": n.hostname.or(n.id.slice(0, 12)),
+                  "up": n.isUp,
+                  "version": n.garageVersion.or(""),
+                  "storage": n.role.capacity.or(null) != null,
+                  "used": if n.dataPartition.total.or(null) != null { n.dataPartition.total - n.dataPartition.available } else { null },
+                  "total": n.dataPartition.total.or(null)
+                })
+
+            stats:
+              request_map: |
+                meta call = "GetNodeStatistics?node=*"
+                root = ""
+              processors:
+                - resource: admin_get
+              result_map: |
+                root.stats = this.success.key_values().map_each(e -> {"id": e.key, "queue": e.value.blockManagerStats.resyncQueueLen, "errors": e.value.blockManagerStats.resyncErrors})
+
+            workers:
+              request_map: |
+                meta call = "ListWorkers?node=*"
+                root = {}
+              processors:
+                - resource: admin_post
+              result_map: |
+                root.workers_answered = this.success.keys()
+                root.workers = this.success.key_values().map_each(e -> e.value.map_each(w -> {
+                  "id": e.key,
+                  "name": w.name,
+                  "state": if w.state.type() == "string" { w.state } else { w.state.keys().index(0) },
+                  "progress": w.progress.or(null),
+                  "persistent_errors": w.persistentErrors.or(0),
+                  "consecutive_errors": w.consecutiveErrors,
+                  "last_error": w.lastError.message.or("").slice(0, 200)
+                })).flatten()
+
+            block_errors:
+              request_map: |
+                meta call = "ListBlockErrors?node=*"
+                root = ""
+              processors:
+                - resource: admin_get
+              result_map: |
+                root.block_errors_answered = this.success.keys()
+                root.block_errors = this.success.key_values().map_each(e -> e.value.map_each(b -> {
+                  "id": e.key,
+                  "block": b.blockHash.slice(0, 16),
+                  "failures": b.errorCount,
+                  "next_try_secs": b.nextTryInSecs
+                })).flatten()
+
+            # the resync queue of the last hour, for the trend and the time to empty
+            history:
+              request_map: |
+                let end = now().ts_unix()
+                meta path = "/api/v1/query_range?query=" + "block_resync_queue_length{namespace=\"${GARAGE_NAMESPACE:juicefs-system}\"}".escape_url_query() + "&start=" + ($end - 3600).string() + "&end=" + $end.string() + "&step=60"
+                root = ""
+              processors:
+                - http:
+                    url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}${! @path }'
+                    verb: GET
+                    timeout: 10s
+              result_map: |
+                root.history = this.data.result.map_each(r -> {"name": r.metric.pod.or(""), "values": r.values.map_each(v -> [v.index(0).number(), v.index(1).number()])})
+
+      # one row per expected node, then one per node the cluster knows that was not expected
+      - mapping: |
+          root = this
+          let status = this.status.or([])
+          let stats = this.stats.or([])
+          let names = this.expected.concat($status.filter(s -> s.storage && !this.expected.contains(s.name)).map_each(s -> s.name))
+          root.nodes = $names.map_each(name -> match {
+            _ => {
+              "name": name,
+              "id": $status.filter(s -> s.name == name).index(0).id.catch(null),
+              "up": if this.status == null { null } else { $status.filter(s -> s.name == name).index(0).up.catch(false) },
+              "used": $status.filter(s -> s.name == name).index(0).used.catch(null),
+              "total": $status.filter(s -> s.name == name).index(0).total.catch(null)
+            }
+          }).map_each(n -> n.merge({
+            "queue": $stats.filter(s -> s.id == n.id).index(0).queue.catch(null),
+            "errors": $stats.filter(s -> s.id == n.id).index(0).errors.catch(null)
+          }))
+          root.version = $status.filter(s -> s.version != "").index(0).version.catch(null)
+          root = root.without("status", "stats", "expected")
+
+      # The checks of a volume replacement. ok: true passes, false fails, null cannot be told.
+      - mapping: |
+          root = this
+          let nodes = this.nodes
+          let total = $nodes.length()
+          let up = $nodes.filter(n -> n.up == true).length()
+          let known_status = $nodes.all(n -> n.up != null)
+
+          let queued = $nodes.filter(n -> n.queue != null && n.queue > 0)
+          let queue_known = $nodes.all(n -> n.queue != null)
+
+          let errored = $nodes.filter(n -> n.errors != null && n.errors > 0)
+          let listed = this.block_errors.or([]).length()
+          let errors_known = this.block_errors_answered != null && $nodes.all(n -> n.errors != null && this.block_errors_answered.contains(n.id.or("")))
+
+          # a node holding clearly less than the fullest one has not finished; below 512 MiB apart is filesystem overhead
+          let sizes = $nodes.filter(n -> n.used != null).map_each(n -> n.used)
+          let most = if $sizes.length() > 0 { $sizes.sort().index(-1) } else { 0 }
+          let slack = if $most * 0.05 > 536870912 { $most * 0.05 } else { 536870912 }
+          let behind = $nodes.filter(n -> n.used != null && $most - n.used > $slack)
+          let sizes_known = $sizes.length() == $total && $nodes.all(n -> n.up == true)
+
+          let workers = this.workers.or([])
+          let workers_known = this.workers_answered != null && $nodes.all(n -> this.workers_answered.contains(n.id.or("")))
+          let repairing = $workers.filter(w -> w.name == "Block repair worker" && (w.state == "busy" || w.state == "throttled"))
+          let failing = $workers.filter(w -> w.consecutive_errors > 0 || (w.name == "Block scrub worker" && w.persistent_errors > 0))
+
+          root.checks = [
+            {"id": "nodes", "ok": if $known_status { $up == $total } else { null }, "text": if $known_status { $up.string() + " of " + $total.string() + " nodes connected" } else { "Nodes connected: unknown" }},
+            {"id": "quorum", "ok": if this.health != null { this.health.partitionsQuorum == this.health.partitions } else { null }, "text": if this.health != null { this.health.partitionsQuorum.string() + " of " + this.health.partitions.string() + " partitions have quorum" } else { "Partition quorum: unknown" }},
+            {"id": "queue", "ok": if $queued.length() > 0 { false } else if $queue_known { true } else { null }, "text": if $queued.length() > 0 { "Resync queue not empty on " + $queued.map_each(n -> n.name).join(", ") } else if $queue_known { "Resync queues are empty" } else { "Resync queues: unknown" }},
+            {"id": "errors", "ok": if $errored.length() > 0 || $listed > 0 { false } else if $errors_known { true } else { null }, "text": if $errored.length() > 0 || $listed > 0 { "Blocks with resync errors" + (if $errored.length() > 0 { " on " + $errored.map_each(n -> n.name).join(", ") } else { "" }) } else if $errors_known { "No blocks with resync errors" } else { "Resync errors: unknown" }},
+            {"id": "data", "ok": if $behind.length() > 0 { false } else if $sizes_known { true } else { null }, "text": if $behind.length() > 0 { $behind.map_each(n -> n.name).join(", ") + " holds less data than the others" } else if $sizes_known { "Data used matches within 5 %" } else { "Data used: unknown" }},
+            {"id": "repair", "ok": if $repairing.length() > 0 { false } else if $workers_known { true } else { null }, "text": if $repairing.length() > 0 { "A block repair is running" } else if $workers_known { "No block repair is running" } else { "Block repair: unknown" }},
+            {"id": "workers", "ok": if $failing.length() > 0 { false } else if $workers_known { true } else { null }, "text": if $failing.length() > 0 { "Workers with persistent errors" } else if $workers_known { "No worker with persistent errors" } else { "Workers: unknown" }}
+          ]
+      - mapping: |
+          root = this.without("workers_answered", "block_errors_answered")
+          root.verdict = if this.checks.any(c -> c.ok == false) { "wait" } else if this.checks.all(c -> c.ok == true) { "safe" } else { "unknown" }

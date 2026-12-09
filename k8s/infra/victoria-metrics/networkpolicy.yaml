@@ -64,6 +64,9 @@ spec:
             k8s:app: claude-volumes
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-garage
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
             k8s:app: claude-registry
       toPorts:
         - ports:
