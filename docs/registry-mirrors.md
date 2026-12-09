@@ -119,7 +119,7 @@ The variable defaults to the upstream registry, so CI, Renovate and `render-mani
 
 The operator builds Flux from `spec.distribution.artifact` (`ghcr.io/controlplaneio-fluxcd/flux-operator-manifests`, pinned by tag and digest in `k8s/clusters/homelab/flux-instance.yaml`).
 It pulls the artifact itself, not containerd, so the registry host is replaced by `ZOT_MIRROR_GHCR` of `cluster-vars.env` when `k8s/clusters/homelab/kustomization.yaml` is built (a `${ZOT_MIRROR_GHCR:=ghcr.io}`
-variable would not work: the flux-system Kustomization that applies the FluxInstance has no `postBuild`). The kind overlay removes the field, so the operator there uses the manifests embedded in its image.
+variable would not work: the flux-system Kustomization that applies the FluxInstance has no `postBuild`). The kind overlays (also kind-ci, which has a zot) remove the field: `scripts/kind/up.sh` installs the operator without the CA mount, so it builds Flux from the manifests embedded in its image.
 
 - **Mirror:** the artifact is an entry of `.github/mirror/mirrored-helmcharts.yaml`, and `check-mirror-lists.py charts` requires it. Renovate bumps the FluxInstance and the entry in one pull request; keep the tag equal to the operator version.
 - **Controller images:** the operator works out the controllers from `distribution.version` and the artifact, so no manifest names them. `.github/mirror/mirrored-images.yaml` lists the four `ghcr.io/fluxcd/*-controller` images by hand,

@@ -28,7 +28,7 @@ patches:
       spec:
         sync:
           path: k8s/clusters/kind
-  # the operator of kind has no zot and no private CA: it builds Flux from the manifests embedded in its image
+  # scripts/kind/up.sh installs the operator without the private CA mount, so it could not read the artifact through zot: it builds Flux from the manifests embedded in its image
   - target:
       kind: FluxInstance
     patch: |-
