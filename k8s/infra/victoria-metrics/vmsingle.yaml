@@ -13,6 +13,8 @@ spec:
   scrapeInterval: 1m
   # Scrapes every VMServiceScrape, VMPodScrape and VMRule's targets in all namespaces, including the ones converted from the Prometheus operator's objects.
   selectAllByDefault: true
+  # The operator defaults VMSingle to ingest-only, which turns scraping off.
+  ingestOnlyMode: false
   podMetadata:
     labels:
       prometheus-scrape: "true"
