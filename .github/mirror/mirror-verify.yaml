@@ -91,9 +91,20 @@ rules:
     github: cloudnative-pg/postgres-containers
     workflow: bake_targets.yml
     any-ref: true
-  - repos: ghcr.io/controlplaneio-fluxcd/flux-operator
+  - repos:
+      - ghcr.io/controlplaneio-fluxcd/flux-operator
+      - ghcr.io/controlplaneio-fluxcd/flux-operator-manifests
     github: controlplaneio-fluxcd/flux-operator
     workflow: release.yaml
+  - repos:
+      - ghcr.io/fluxcd/helm-controller
+      - ghcr.io/fluxcd/kustomize-controller
+      - ghcr.io/fluxcd/notification-controller
+      - ghcr.io/fluxcd/source-controller
+    # the controllers are released by a shared workflow, so the identity is that workflow, not the controller repository; legacy .sig tag
+    github: fluxcd/gha-workflows
+    workflow: controller-release.yaml
+    new-bundle-format: false
   - repos: ghcr.io/external-secrets/external-secrets
     github: external-secrets/external-secrets
     workflow: release.yml

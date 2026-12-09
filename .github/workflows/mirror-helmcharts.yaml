@@ -89,8 +89,8 @@ jobs:
         env:
           CHANGED_FILES: ${{ steps.files.outputs.k8s_all_changed_files }}
         run: |
-          count="$(printf '%s\n' "${CHANGED_FILES}" | xargs -r grep -l 'kind: OCIRepository' | wc -l)"
-          echo "${count} changed OCIRepository files"
+          count="$(printf '%s\n' "${CHANGED_FILES}" | xargs -r grep -l -e 'kind: OCIRepository' -e 'kind: FluxInstance' | wc -l)"
+          echo "${count} changed OCIRepository and FluxInstance files"
           echo "count=${count}" >> "${GITHUB_OUTPUT}"
   check:
     needs: changes
