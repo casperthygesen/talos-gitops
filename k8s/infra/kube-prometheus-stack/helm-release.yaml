@@ -22,7 +22,6 @@ spec:
     remediation:
       retries: 3
   # https://github.com/prometheus-community/helm-charts/blob/main/charts/kube-prometheus-stack/values.yaml
-  # https://github.com/prometheus-community/helm-charts/blob/main/charts/kube-state-metrics/values.yaml
   # https://github.com/grafana-community/helm-charts/blob/main/charts/grafana/values.yaml
   values:
     fullnameOverride: kube-prom
@@ -49,6 +48,10 @@ spec:
         image:
           busybox:
             registry: mirror.gcr.io
+    kubeStateMetrics:
+      enabled: false
+    nodeExporter:
+      enabled: false
     defaultRules:
       create: false
     alertmanager:
@@ -89,92 +92,8 @@ spec:
             limits:
               cpu: 100m
               memory: 128Mi
-    kube-state-metrics:
-      image:
-        # renovate: datasource=docker depName=registry.k8s.io/kube-state-metrics/kube-state-metrics versioning=docker
-        tag: v2.20.0@sha256:42cfe3723a5f058171c627537fb57a3ea0f26e4380fa18555a95cb1a1b4cfc5b
-      # The chart's default list without secrets: no alert or dashboard uses kube_secret_*, and the collector needs list/watch on every Secret.
-      collectors:
-        - certificatesigningrequests
-        - configmaps
-        - cronjobs
-        - daemonsets
-        - deployments
-        - endpointslices
-        - horizontalpodautoscalers
-        - ingresses
-        - jobs
-        - leases
-        - limitranges
-        - mutatingwebhookconfigurations
-        - namespaces
-        - networkpolicies
-        - nodes
-        - persistentvolumeclaims
-        - persistentvolumes
-        - poddisruptionbudgets
-        - pods
-        - replicasets
-        - replicationcontrollers
-        - resourcequotas
-        - services
-        - statefulsets
-        - storageclasses
-        - validatingwebhookconfigurations
-        - volumeattachments
-      podLabels:
-        prometheus-scrape: "true"
-      resources:
-        requests:
-          cpu: 10m
-          memory: 64Mi
-        limits:
-          cpu: 100m
-          memory: 256Mi # a VulnerabilityReport holds every finding of an image, so the watch cache is far larger than for most kinds
-      rbac:
-        extraRules:
-          - apiGroups:
-              - aquasecurity.github.io
-            resources:
-              - vulnerabilityreports
-            verbs:
-              - list
-              - watch
-      # When each image was last scanned: trivy-operator recreates its VulnerabilityReport on every rescan, so the creation time is the scan time.
-      # Joins to the trivy_* series on namespace and name. The Trivy page shows its age.
-      customResourceState:
-        enabled: true
-        config:
-          kind: CustomResourceStateMetrics
-          spec:
-            resources:
-              - groupVersionKind:
-                  group: aquasecurity.github.io
-                  version: v1alpha1
-                  kind: VulnerabilityReport
-                metricNamePrefix: kube_customresource_vulnerabilityreport
-                labelsFromPath:
-                  namespace:
-                    - metadata
-                    - namespace
-                  name:
-                    - metadata
-                    - name
-                metrics:
-                  - name: created
-                    help: Unix time the VulnerabilityReport was created, which is when its image was last scanned
-                    each:
-                      type: Gauge
-                      gauge:
-                        path:
-                          - metadata
-                          - creationTimestamp
-    kubeStateMetrics:
-      enabled: true
     grafana:
       enabled: false
-    nodeExporter:
-      enabled: true
     kubelet:
       enabled: true
       namespace: kube-system
@@ -191,18 +110,6 @@ spec:
               - __name__
             regex: .+_bucket
         kubelet: true
-    prometheus-node-exporter:
-      image:
-        # The chart would append "-distroless" after the digest, so the variant is part of the tag instead.
-        distroless: false
-        # renovate: datasource=docker depName=quay.io/prometheus/node-exporter versioning=docker
-        tag: v1.13.1-distroless@sha256:dbc46b5381ae47c5634a6ad16d7b4862191979b0ba4f4cfbdee85e5aa2fcd1e3
-      resources:
-        requests:
-          cpu: 50m
-          memory: 32Mi
-        limits:
-          memory: 128Mi
     prometheus:
       enabled: true
       podDisruptionBudget:

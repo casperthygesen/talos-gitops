@@ -70,6 +70,12 @@ ghcr.io:
     prometheus-community/charts/kube-prometheus-stack:
       # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/kube-prometheus-stack
       - "94.5.0"
+    prometheus-community/charts/kube-state-metrics:
+      # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/kube-state-metrics
+      - "9.1.1"
+    prometheus-community/charts/prometheus-node-exporter:
+      # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/prometheus-node-exporter
+      - "6.0.0"
     prometheus-community/charts/prometheus-operator-crds:
       # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/prometheus-operator-crds
       - "33.0.2"

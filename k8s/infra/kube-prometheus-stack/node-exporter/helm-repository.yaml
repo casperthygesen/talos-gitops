@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/source.toolkit.fluxcd.io/ocirepository_v1beta2.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: prometheus-node-exporter
+  namespace: kube-prometheus-stack-system
+spec:
+  interval: 12h
+  url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/prometheus-community/charts/prometheus-node-exporter
+  ref:
+    tag: 6.0.0
+    digest: sha256:2aa616939694c8d9f8a8de15a0cef2c1d5ce898968a8585874acd86bcfb3e66f
+  layerSelector:
+    mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
+    operation: extract

@@ -1,0 +1,45 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: prometheus-node-exporter
+  namespace: kube-prometheus-stack-system
+spec:
+  interval: 30m
+  timeout: 10m
+  chartRef:
+    kind: OCIRepository
+    name: prometheus-node-exporter
+  driftDetection:
+    mode: enabled
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  # https://github.com/prometheus-community/helm-charts/blob/main/charts/prometheus-node-exporter/values.yaml
+  values:
+    # The ServiceMonitor names the scrape job after the jobLabel label of the Service: job="node-exporter".
+    podLabels:
+      jobLabel: node-exporter
+    service:
+      portName: http-metrics
+      labels:
+        jobLabel: node-exporter
+    prometheus:
+      monitor:
+        enabled: true
+        jobLabel: jobLabel
+    image:
+      # The chart would append "-distroless" after the digest, so the variant is part of the tag instead.
+      distroless: false
+      # renovate: datasource=docker depName=quay.io/prometheus/node-exporter versioning=docker
+      tag: v1.13.1-distroless@sha256:dbc46b5381ae47c5634a6ad16d7b4862191979b0ba4f4cfbdee85e5aa2fcd1e3
+    resources:
+      requests:
+        cpu: 50m
+        memory: 32Mi
+      limits:
+        memory: 128Mi
