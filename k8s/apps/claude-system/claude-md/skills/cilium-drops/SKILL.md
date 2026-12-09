@@ -6,7 +6,7 @@ description: Find and fix dropped traffic (default-deny CiliumNetworkPolicy, Hub
 # Dropped traffic: Hubble metrics
 
 Every namespace is default-deny (`CiliumNetworkPolicy`). I cannot `exec` or run `hubble`, but the Cilium agents export
-Hubble metrics to Prometheus (query it through Prometheus, see the `cluster-disk-usage` skill for the base URL). Check them after every policy change and before
+Hubble metrics to VictoriaMetrics (query VMSingle, see the `cluster-disk-usage` skill for the base URL). Check them after every policy change and before
 writing a policy. A policy is live only once Flux applied it (`kubectl get cnp -A`, `kubectl get kustomization -n flux-system`);
 wait a few minutes before reading the drops.
 
@@ -21,11 +21,10 @@ wait a few minutes before reading the drops.
   annotation needs ingress from the `host` and `remote-node` entities. Kubelet probes need no rule.
 - The cockpit panel and the `CiliumPolicyDenied` alert read `cilium:hubble_drop_policy_denied:total`, which leaves out zot egress to a bare `10.244.*` pod IP
   (zot still sending to an arc or trivy pod that already ended; no rule helps). `hubble_drop_total` still has it.
-- VMSingle (VictoriaMetrics, namespace `victoria-metrics-system`) scrapes the same way as Prometheus: both are sources in the `prometheus-scrape` policy and in the scrape ingress rules, so a new scrape rule names both.
-- Prometheus scraping is opt-in by label: a pod carrying `prometheus-scrape: "true"` is reachable from Prometheus on the
+- Scraping is opt-in by label: a pod carrying `prometheus-scrape: "true"` is reachable from VMSingle and vmalert on the
   metrics ports of the cluster-wide policy `prometheus-scrape` (`k8s/infra/kube-prometheus-stack/cilium-clusterwide-networkpolicy.yaml`). For a
   new scraped workload add the label (chart `podLabels`) and, if its port is not in that list, add the port there, instead of a
-  new rule in the workload's namespace. Prometheus's own egress to the targets is the `prometheus` policy in the same file.
+  new rule in the workload's namespace. VMSingle's own egress to the targets is the `vmsingle` policy in `k8s/infra/victoria-metrics/networkpolicy.yaml`.
 - My own denied traffic: `scripts/claude-drops.sh [window]` (default 24h) lists what `claude-rc` was denied with a reverse
   DNS name per IP (a hint only: `ec2-*` is AWS, and Docker Hub's pool shows as AWS; match IPs against
   `getent ahostsv4 <host>`). Run it when a command fails on connect, before asking the user to widen the allowlist. Use a

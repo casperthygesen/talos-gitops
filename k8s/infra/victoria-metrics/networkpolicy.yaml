@@ -140,7 +140,7 @@ spec:
             - port: "10250"
               protocol: TCP
 ---
-# vmalert: queries and writes recording-rule results to VMSingle; the claude-rc pod reads its rules and alerts.
+# vmalert: queries and writes recording-rule results to VMSingle; the claude-rc pod and the cockpit read its rules and alerts.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -155,6 +155,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: claude-system
             k8s:app: claude-rc
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-cockpit
       toPorts:
         - ports:
             - port: "8080"

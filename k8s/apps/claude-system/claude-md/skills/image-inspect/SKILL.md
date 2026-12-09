@@ -19,7 +19,7 @@ description: Inspect container images and registries with crane (read-only): man
 
 There is no `cosign` in the pod. zot verifies every cosign signature against `cosign/images.pub` and the cluster admission policy enforces it; I read the result:
 
-- Is an image signed and trusted: `curl -s "http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090/api/v1/query" --data-urlencode 'query=zot_image_untrusted{image="<registry>/<repo>:<tag>"}'`. Value `0` means a signature that verifies, `1` means none or untrusted. No series: zot does not hold that image (mirror copies only, not caches or pull-request copies), so nothing is known.
+- Is an image signed and trusted: `curl -s "http://vmsingle-vm.victoria-metrics-system.svc:8428/api/v1/query" --data-urlencode 'query=zot_image_untrusted{image="<registry>/<repo>:<tag>"}'`. Value `0` means a signature that verifies, `1` means none or untrusted. No series: zot does not hold that image (mirror copies only, not caches or pull-request copies), so nothing is known.
 - `http://vmsingle-vm.victoria-metrics-system.svc:8428` answers the same query (VictoriaMetrics, scraping the same targets).
 - All untrusted images: `zot_image_untrusted > 0`; `ZotUntrustedImages` and `ZotSignatureCheckStale` (a stale check means the values are old) are the alerts.
 - What is attached to an image (the old `cosign tree`): `crane ls <repo> | grep -E '^sha256-[0-9a-f]{64}\.(sig|att|sbom)$'`; the tag name carries the digest it belongs to.

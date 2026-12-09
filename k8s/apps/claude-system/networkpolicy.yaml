@@ -35,15 +35,6 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
-    # Prometheus (read-only queries for disk and resource usage)
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
-            k8s:app.kubernetes.io/name: prometheus
-      toPorts:
-        - ports:
-            - port: "9090"
-              protocol: TCP
     # VMSingle (queries) and vmalert (rules and alerts), read-only
     - toEndpoints:
         - matchLabels:
@@ -724,6 +715,15 @@ spec:
       toPorts:
         - ports:
             - port: "8429"
+              protocol: TCP
+    # vmalert (firing alerts)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmalert
+      toPorts:
+        - ports:
+            - port: "8080"
               protocol: TCP
     # Polaris dashboard; the service's port 80 maps to 8080 on the pod
     - toEndpoints:
