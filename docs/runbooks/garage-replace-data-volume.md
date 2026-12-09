@@ -46,7 +46,7 @@ The target node N may be unhealthy (broken Pod, wrong claim); every other item m
 
 1. `garage-N` is Ready and its log has no marker error; the claim has the declared class and size.
 2. Three nodes connected, `cluster_healthy == 1`.
-3. Start the `garage-repair-blocks` job (Run jobs page; `k8s/apps/juicefs-system/garage-cli.yaml`; the image has no shell, so the CLI runs as Jobs). Read the log with `kubectl logs -n NS job/<job>`.
+3. Start the `garage-repair-blocks` job (Run jobs page; `k8s/apps/juicefs-system/garage-cli/`; the image has no shell, so the CLI runs as Jobs). Read the log with `kubectl logs -n NS job/<job>`.
 4. Wait for `block_resync_queue_length == 0` and `block_resync_errored_blocks == 0`, and for the used bytes of `data-garage-N` to match the others (about 31 GiB took tens of minutes). Only then do the next node.
 
 ## Abort
