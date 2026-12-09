@@ -56,7 +56,7 @@ ghcr.io:
       - "10.1.8-patched"
     casperthygesen/talos-gitops/tools:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
-      - "2.0.0-20261207.374"
+      - "2.0.0-20261209.693"
     casperthygesen/talos-gitops/vex-cache:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vex-cache versioning=semver
       - "0.0.0-20261209.938.1"
