@@ -16,10 +16,12 @@ Not for: a lost meta volume (Garage docs, "Recovering from failures", scenarios 
 
 ## Gates (stop if any is false)
 
-1. `cluster_connected_nodes == 3`, `cluster_healthy == 1`, `block_resync_queue_length == 0`, `block_resync_errored_blocks == 0` on every pod (VictoriaMetrics), and the `garage-status` job shows three nodes.
-2. All Pods Ready; no other Garage volume Terminating or being replaced.
-3. The Flux Kustomization of the namespace is Ready.
-4. The StatefulSet has the init container (`kubectl get sts STS -n NS -o jsonpath='{.spec.template.spec.initContainers[*].name}'`) and all replicas are updated.
+The target node N may be unhealthy (broken Pod, wrong claim); every other item must hold for the other two nodes.
+
+1. Connected nodes: all three, or two when node N is already down (`cluster_connected_nodes`); `cluster_healthy == 1` apart from node N, `block_resync_queue_length == 0`, `block_resync_errored_blocks == 0` on every pod (VictoriaMetrics), and the `garage-status` job shows three nodes.
+2. The Pods of the other two nodes are Ready; no other Garage volume Terminating or being replaced.
+3. The Flux Kustomization of the namespace is Ready, or fails only on the immutable-field error of `data-garage-N` (check its message; there must be no other error).
+4. The StatefulSet has the init container (`kubectl get sts STS -n NS -o jsonpath='{.spec.template.spec.initContainers[*].name}'`) and the Pods of the other two nodes run that template.
 5. `pvc.yaml` declares the wanted class and size for `data-garage-N`, and that volume group has room on a node without another Garage Pod (required hostname anti-affinity).
 6. The other two nodes hold the data (`kubelet_volume_stats_used_bytes` similar). There is no backup.
 
@@ -43,7 +45,7 @@ Not for: a lost meta volume (Garage docs, "Recovering from failures", scenarios 
 
 ## Abort
 
-- Before B2 nothing was deleted: let Flux restore the StatefulSet (forced HelmRelease reconcile) and stop.
+- Before B2 nothing was deleted: restore the StatefulSet with `flux reconcile helmrelease STS -n NS --force` and confirm `kubectl get sts STS -n NS` shows it with all Pods adopted, then stop.
 - After B2, if node N does not start, the other two keep serving with all data. Touch nothing else, never delete `meta-garage-N`, fix node N (logs, claim, volume group). A second node down stops writes.
 - Never create `garage-marker` by hand: its content must equal the value in `data_layout`.
 
