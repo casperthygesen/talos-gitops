@@ -1,0 +1,25 @@
+---
+# Replaces the VMServiceScrape converted from the kube-prometheus-stack ServiceMonitor of the same name. It scrapes the metrics port of the CoreDNS
+# chart's own Service, not the Service that kube-prometheus-stack made for it.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: kube-prom-coredns
+  namespace: kube-prometheus-stack-system
+  annotations:
+    operator.victoriametrics.com/ignore-prometheus-updates: enabled
+spec:
+  namespaceSelector:
+    matchNames:
+      - kube-system
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: coredns
+      k8s-app: kube-dns
+  endpoints:
+    - port: metrics
+      # keeps the job name of the Service that kube-prometheus-stack made
+      relabelConfigs:
+        - action: replace
+          targetLabel: job
+          replacement: coredns

@@ -10,9 +10,6 @@ spec:
     # renovate: datasource=docker depName=quay.io/victoriametrics/victoria-metrics versioning=docker
     tag: v1.158.0@sha256:ba4d76cc1259e3cd11333778b303a9ba3e0929c7d6331888596abb056b31e4af
   retentionPeriod: 30d
-  extraArgs:
-    # The API server's /metrics is over the 16MiB default; the VMServiceScrape drops the histogram buckets after the scrape.
-    promscrape.maxScrapeSize: 64MiB
   scrapeInterval: 1m
   # Scrapes every VMServiceScrape, VMPodScrape and VMRule's targets in all namespaces, including the ones converted from the Prometheus operator's objects.
   selectAllByDefault: true

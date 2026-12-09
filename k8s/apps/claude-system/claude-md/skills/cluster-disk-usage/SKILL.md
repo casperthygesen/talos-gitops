@@ -12,6 +12,9 @@ P=http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090
 curl -s -G "$P/api/v1/query" --data-urlencode 'query=<promql>'
 ```
 
+VMSingle answers the same query API with the same series, scraped from the same targets: `V=http://vmsingle-vm.victoria-metrics-system.svc:8428`, then
+`curl -s -G "$V/api/v1/query" ...`. Its queries are MetricsQL, a superset of PromQL. Its history starts when it was deployed, so a long `query_range` is shorter than Prometheus'.
+
 - PVCs are LVM volumes (`lvm-fast` on NVMe, `lvm-bulk` on SATA and USB), each a logical volume of exactly its requested size, so a PVC cannot
   use more than it requests. Three different questions, three metric families:
   - How full is a PVC inside: `100*kubelet_volume_stats_used_bytes/kubelet_volume_stats_capacity_bytes` (labels `namespace`, `persistentvolumeclaim`,

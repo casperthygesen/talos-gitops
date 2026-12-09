@@ -1,6 +1,6 @@
 ---
 name: cluster-alerts
-description: Read Prometheus alerts and rules in the homelab cluster (no Alertmanager). Use at the start of every cluster task, after any policy or Cilium change, and when a NodeFilesystem*, Cilium* or ScrapeTargetDown alert is mentioned or a PrometheusRule is being written.
+description: Read Prometheus and VictoriaMetrics (vmalert) alerts and rules in the homelab cluster (no Alertmanager). Use at the start of every cluster task, after any policy or Cilium change, and when a NodeFilesystem*, Cilium* or ScrapeTargetDown alert is mentioned or a PrometheusRule is being written.
 ---
 
 # Alerts: watch them in Prometheus
@@ -19,6 +19,17 @@ curl -s -G "$P/api/v1/query" --data-urlencode 'query=ALERTS{alertstate="firing"}
 curl -s "$P/api/v1/rules?type=alert"
 ```
 
+- VictoriaMetrics runs next to Prometheus and evaluates the same rules (the operator converts every `PrometheusRule` to a `VMRule`): vmalert answers the same
+  alerts and rules API on port 8880, and VMSingle the query API on 8428. Compare the two while both run; a difference is a conversion or a scrape problem.
+
+  ```sh
+  A=http://vmalert-vm.victoria-metrics-system.svc:8880
+  V=http://vmsingle-vm.victoria-metrics-system.svc:8428
+  curl -s "$A/api/v1/alerts"; curl -s "$A/api/v1/rules?type=alert"
+  curl -s -G "$V/api/v1/query" --data-urlencode 'query=count(up == 0)'
+  ```
+
+  Scrape errors of VMSingle: `kubectl logs -n victoria-metrics-system deploy/vmsingle-vm -c vmsingle | grep "cannot scrape"`.
 - Rules are `PrometheusRule` objects (`kubectl get prometheusrule -A`), for example `cilium-alerts` in
   `k8s/infra/kube-prometheus-stack/prometheusrule-cilium.yaml`, next to the other `prometheusrule-*.yaml` files in that directory and the ones in each app. A new rule needs the label `release: kube-prometheus-stack`
   or Prometheus ignores it. Check an expression against the query API before the PR.
