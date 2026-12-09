@@ -60,17 +60,10 @@ rules:
   - repos: "quay.io/metallb/*"
     github: metallb/metallb
     workflow: publish.yaml
-  # The operator images and the charts are signed keyless by the release workflows (the images with a Sigstore bundle referrer, the charts with cosign sign).
-  # The rules start with enforce: false until a run shows that the pinned digests verify. victoria-metrics and vmalert carry no signature or referrer.
+  # The operator and config-reloader images are signed keyless by the release workflow (Sigstore bundle referrer).
   - repos: "quay.io/victoriametrics/operator"
     github: VictoriaMetrics/operator
     workflow: release.yaml
-    enforce: false
-  - repos: "ghcr.io/victoriametrics/helm-charts/*"
-    github: VictoriaMetrics/helm-charts
-    workflow: release.yaml
-    any-ref: true
-    enforce: false
   - repos: "quay.io/prometheus-operator/*"
     github: prometheus-operator/prometheus-operator
     workflow: publish.yaml
@@ -258,5 +251,7 @@ rules:
       - ghcr.io/prometheus-community/charts/*
       - ghcr.io/traefik/helm/traefik
       - ghcr.io/valkey-io/valkey-helm/*
+      # their release workflow signs charts with cosign, but the recent versions (0.67 to 0.69, crds 0.13 to 0.16) have no .sig tag or referrer
+      - ghcr.io/victoriametrics/helm-charts/*
       - quay.io/jetstack/charts/trust-manager
     unsigned: true

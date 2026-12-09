@@ -219,7 +219,6 @@
         "!ghcr.io/spegel-org/helm-charts/spegel",
         "!ghcr.io/spegel-org/spegel",
         "!ghcr.io/stakater/charts/reloader",
-        "!ghcr.io/victoriametrics/helm-charts/**",
         "!mirror.gcr.io/aquasec/trivy-operator",
         "!quay.io/cilium/**",
         "!quay.io/cilium/charts/cilium",
