@@ -19,7 +19,7 @@ spec:
   upgrade:
     remediation:
       retries: 3
-  # the chart has no priorityClassName value
+  # the chart has no priorityClassName value or init containers
   postRenderers:
     - kustomize:
         patches:
@@ -30,6 +30,34 @@ spec:
               - op: add
                 path: /spec/template/spec/priorityClassName
                 value: platform
+              # Garage refuses to start on an empty data directory when the metadata's data_layout holds a marker for it: dropping data_layout
+              # lets a node with a replaced data volume write a new marker and resync from the other two copies.
+              - op: add
+                path: /spec/template/spec/initContainers
+                value:
+                  - name: reset-data-layout
+                    image: mirror.gcr.io/library/busybox:1.38@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+                    command:
+                      - sh
+                      - -c
+                      - '[ -n "$(ls -A /mnt/data)" ] || rm -f /mnt/meta/data_layout'
+                    securityContext:
+                      allowPrivilegeEscalation: false
+                      capabilities:
+                        drop:
+                          - ALL
+                      readOnlyRootFilesystem: true
+                    resources:
+                      requests:
+                        cpu: 10m
+                        memory: 8Mi
+                      limits:
+                        memory: 16Mi
+                    volumeMounts:
+                      - name: meta
+                        mountPath: /mnt/meta
+                      - name: data
+                        mountPath: /mnt/data
   # https://github.com/datahub-local/garage-helm/blob/main/charts/garage/values.yaml
   values:
     deployment:
