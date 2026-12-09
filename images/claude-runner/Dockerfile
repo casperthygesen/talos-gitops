@@ -96,8 +96,14 @@ RUN base="https://github.com/siderolabs/omni/releases/download/v${OMNICTL_VERSIO
  && install -m 0755 omnictl-linux-amd64 /usr/local/bin/omnictl \
  && rm -f omnictl-linux-amd64
 
-# yamllint at the version CI pins; Alpine's pip is externally managed, hence --break-system-packages
-RUN pip install --no-cache-dir --break-system-packages "yamllint==${YAMLLINT_VERSION}"
+# yamllint at the version CI pins; Alpine's pip is externally managed, hence --break-system-packages. pip, the GUI/demo
+# parts of the stdlib and bytecode caches are not needed at runtime, so they go in the same layer.
+RUN pip install --no-cache-dir --break-system-packages "yamllint==${YAMLLINT_VERSION}" \
+ && apk del --no-cache py3-pip \
+ && rm -rf /usr/lib/python3.14/site-packages/pip* /usr/lib/python3.14/ensurepip /usr/lib/python3.14/tkinter \
+      /usr/lib/python3.14/turtledemo /usr/lib/python3.14/idlelib /usr/lib/python3.14/pydoc_data \
+ && find /usr/lib/python3.14 -name __pycache__ -type d -prune -exec rm -rf {} + \
+ && yamllint --version
 
 # GitHub access: a token mounted at /etc/github/token, handed to git only for github.com
 COPY git-credential-github-token /usr/local/bin/git-credential-github-token
