@@ -5,7 +5,7 @@
 set -euo pipefail
 
 window="${1:-24h}"
-prom="${PROMETHEUS_URL:-http://prometheus-operated.kube-prometheus-stack-system.svc:9090}"
+prom="${VM_URL:-http://vmsingle-vm.victoria-metrics-system.svc:8428}"
 query="sum by (destination, destination_ip, destination_namespace, destination_workload)(increase(hubble_drop_total{reason=\"POLICY_DENIED\",source_workload=\"claude-rc\"}[${window}])) > 0"
 
 curl -sf -G "${prom}/api/v1/query" --data-urlencode "query=${query}" |

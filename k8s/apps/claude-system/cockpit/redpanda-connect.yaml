@@ -140,6 +140,13 @@ processor_resources:
       verb: GET
       timeout: 10s
 
+  # VMSingle answers /api/v1/alerts with an empty list; the alerts come from vmalert.
+  - label: alerts_get
+    http:
+      url: '${ALERTS_URL:http://vmalert-vm.victoria-metrics-system.svc:8080}${! @path }'
+      verb: GET
+      timeout: 10s
+
   # Same states as the Flux Operator web UI; DependencyNotReady counts as progressing, not failed.
   - label: flux_summary
     mapping: |
@@ -222,7 +229,7 @@ processor_resources:
                 meta path = "/api/v1/alerts"
                 root = ""
               processors:
-                - resource: prom_get
+                - resource: alerts_get
               result_map: |
                 root.alerts = this.data.alerts.filter(a -> a.state == "firing").map_each(a -> {
                   "name": a.labels.alertname.or("unknown"),

@@ -10,7 +10,7 @@ claude.ai/code. No admin settings or environment key are needed. Docs: <https://
 | `clusterrole-elevated.yaml` | The break-glass ClusterRoles `claude-ops`, `claude-debug`, `claude-storage` and `claude-flux`; nothing binds them by default |
 | `elevate/` | The "Elevate Claude" page (below): a Redpanda Connect pod, its RBAC, limits and admission policies |
 | `jobs/` | The "Run jobs" page (below): a Redpanda Connect pod with its own ServiceAccount, RBAC and admission policy |
-| `prometheusrule.yaml` | The recorded expiry date of the Omni service account key as a Prometheus series, and the warning (30 days) and critical (7 days) alerts on it |
+| `prometheusrule.yaml` | The recorded expiry date of the Omni service account key as a metric series, and the warning (30 days) and critical (7 days) alerts on it |
 | `networkpolicy.yaml` | Cilium default deny, then DNS, the Kubernetes API and TCP 443 to the hosts Claude Code needs |
 | `githubaccesstoken.yaml` | External Secrets `GithubAccessToken` generator |
 | `externalsecret.yaml` | ExternalSecret that writes the one-hour GitHub App installation token into `claude-github-token` every 30 minutes |
@@ -170,7 +170,7 @@ only the endpoint and the environment name differ:
 - **Retention:** 30 days on a 20Gi volume (`retentionSize` 16GiB). To afford it, histogram buckets are dropped from the apiserver,
   kubelet and Dependency-Track scrapes (they were 104k of 193k series); `_sum` and `_count` stay, percentiles of those are gone.
   The volume is a real 20Gi `lvm-fast` volume (expandable online); watch the `openebs-lvm-alerts` for the volume group.
-- Claude Code sends its attributes on every datapoint and Prometheus keeps them all as labels: besides `environment`, `model` and
+- Claude Code sends its attributes on every datapoint and VMSingle keeps them all as labels: besides `environment`, `model` and
   `type` also `user_email`, `user_id`, `organization_id`, `terminal_type`, `effort` and `query_source`. They are kept: with one or two
   users they cost nothing, and they allow a per-user split. `session_id` and `user_account_uuid` are switched off with
   `OTEL_METRICS_INCLUDE_SESSION_ID=false` and `OTEL_METRICS_INCLUDE_ACCOUNT_UUID=false`, for accuracy rather than size: every session
@@ -180,7 +180,7 @@ only the endpoint and the environment name differ:
 
 ### Usage page and API
 
-`usage/deployment.yaml` deploys a Redpanda Connect that holds no data: every request becomes PromQL against Prometheus.
+`usage/deployment.yaml` deploys a Redpanda Connect that holds no data: every request becomes PromQL against VictoriaMetrics.
 It is exposed through the Omni service exposer (`omni-kube-service-exposer.sidero.dev/*` on `Service/claude-usage`, port
 50091, plain HTTP, LAN only, read-only, aggregates only).
 
@@ -193,15 +193,15 @@ It is exposed through the Omni service exposer (`omni-kube-service-exposer.sider
 | `GET /api/v1/decisions?window=7d` | edit tool decisions per environment, tool, decision, language and source (top 50) |
 | `GET /healthz` | `ok` |
 
-A failed Prometheus query answers `502`. Query parameters are clamped numbers or picked from a list, never PromQL text.
-Only series Prometheus holds are shown. Tokens, cost and lines have a `model` label; sessions, commits, pull requests and active
+A failed VMSingle query answers `502`. Query parameters are clamped numbers or picked from a list, never PromQL text.
+Only series VMSingle holds are shown. Tokens, cost and lines have a `model` label; sessions, commits, pull requests and active
 time do not, so they are per environment only (and so is cost per commit). The page loads Lit from jsDelivr (pinned versions, ES modules), so the browser needs internet access; the numbers are `increase()` over
 the window, so the very first export of a new model or environment is not counted.
 From `claude-rc`: `curl -s http://claude-usage.claude-system.svc/api/v1/summary`.
 
 ### Trivy vulnerabilities page and API
 
-`trivy/` is the same pattern as `usage/`: a Redpanda Connect that holds no data and answers each request with PromQL against Prometheus (`Service/claude-trivy`, port 50099, prefix `claudetrivy`, LAN only, read-only).
+`trivy/` is the same pattern as `usage/`: a Redpanda Connect that holds no data and answers each request with PromQL against VictoriaMetrics (`Service/claude-trivy`, port 50099, prefix `claudetrivy`, LAN only, read-only).
 
 | Request | Answer |
 |---|---|
@@ -228,7 +228,7 @@ From `claude-rc`: `curl -s http://claude-trivy.claude-system.svc/api/v1/images`.
 
 - Seconds until full is `(capacity - used) / deriv(used[12h])` for growing volumes only, and only when it is under 90 days. Runner scratch volumes grow in bursts: read it as a hint.
 - Volumes of storage class `juicefs` share one filesystem, so they are left out of the percentages, the table and the cockpit panel's ranking, and listed in the JuiceFS panel instead.
-- A metric that does not exist gives an empty list or `null` (the page then says "no metric"), not an error. A failed Prometheus answers `502`.
+- A metric that does not exist gives an empty list or `null` (the page then says "no metric"), not an error. A failed VMSingle answers `502`.
 From `claude-rc`: `curl -s http://claude-volumes.claude-system.svc/api/v1/volumes`.
 
 ### Registry page and API
@@ -245,7 +245,7 @@ From `claude-rc`: `curl -s http://claude-volumes.claude-system.svc/api/v1/volume
 - Requests are `increase(zot_http_repo_latency_seconds_count[7d])` per repository: manifests and blobs, pulls and zot's own syncs. `zot_repo_downloads_total` is not used because it does not move for kubelet pulls through the mirror (`docs/registry-mirrors.md`). Read the ranking, not the absolute numbers.
 - The search call asks for up to 1000 repositories, like the cockpit panel; the page warns when `total` is larger.
 - **Next GC.** The page applies the retention rules to the tag times the way zot's garbage collection does (`pkg/retention` in zot): the first policy matching the repository, each tag in the first `keepTags` entry whose patterns match, kept by the count and time rules of that entry. "Due for GC" tags fail all of them and go with the next GC run (`gcInterval`); "next GC in" is when the time rules of the soonest tag run out. A tag kept by a count rule has no time, it goes when newer pushes displace it. Cosign tags and untagged manifests are not looked at. The rules are read at run time from the ConfigMap (`ServiceAccount/claude-registry`, a Role in `registry-system` that gets only `zot-config`), so the page cannot differ from zot's config.
-- A failed source is left out of the answer and the page says so. A failed zot gives no repository list; a failed Prometheus gives the list without request counts.
+- A failed source is left out of the answer and the page says so. A failed zot gives no repository list; a failed VMSingle gives the list without request counts.
 From `claude-rc`: `curl -s http://claude-registry.claude-system.svc/api/v1/registry`.
 
 ## Update VMs buttons
@@ -355,7 +355,7 @@ Kubernetes API with the pod's own token; the routes and steps are in the pipelin
 - **Limits.** The API server validates. RBAC pins the pod to the five roles and to `claude-elevate-<tier>` objects;
   `claude-elevator-rolebindings` allows only that ServiceAccount, only in an opted-in namespace; `claude-elevator-tokens` caps a token at the tier's
   minutes in `ConfigMap/claude-elevate-limits` (the page reads it too). The page container holds a credential that can grant, bounded by these.
-- **Reach.** Only the Omni exposer, the cockpit (page port, to list the active grants; it drops the csrf value) and Prometheus (metrics port) reach the pod, never `claude-rc`. A POST must carry the `csrf` value from the status
+- **Reach.** Only the Omni exposer, the cockpit (page port, to list the active grants; it drops the csrf value) and VMSingle (metrics port) reach the pod, never `claude-rc`. A POST must carry the `csrf` value from the status
   (a hash of the pod's token, which a page on another site cannot read; a header would not do, Connect copies query parameters into the same metadata),
   and requests are handled one at a time.
 - **Not offered.** Patching workloads (rollout restarts) and any Flux change beyond the reconcile annotations. `debug` reads whatever a pod in the namespace can
@@ -377,7 +377,7 @@ manual runs included; refreshes every 5 s until the run finishes). Routes and st
 - **Limits.** `ServiceAccount/claude-job-runner` can list namespaces, CronJobs and Jobs (a CronJob counts as running while a Job it owns is unfinished, manual ones included), get a CronJob, list pods, read pod logs and create Jobs, nothing else (the logs route checks the namespace label itself, as a ClusterRole cannot). The admission policy
   `claude-job-runner` allows a Job only in an opted-in namespace, with the manual annotation, one CronJob owner. The policy cannot compare the pod spec
   with the CronJob's, so the pod's token (`create jobs` cluster-wide, gated by that label) is the trust boundary.
-- **Reach.** Only the Omni exposer, the cockpit (page port, read-only status; it drops the csrf value) and Prometheus (metrics port) reach the pod, never
+- **Reach.** Only the Omni exposer, the cockpit (page port, read-only status; it drops the csrf value) and VMSingle (metrics port) reach the pod, never
   `claude-rc`. A POST must carry the `csrf` value from the status, as on the Elevate page. Starts are log lines and count in `jobs_requests{action}`.
 
 ## Share URLs (approval-gated page fetch)
@@ -432,14 +432,14 @@ Status page for the cluster, GitHub and the homelab (issue #849), behind the Omn
 `GET /api/v1/status` reads every source in parallel, one branch each, so a source that is down only leaves its own panel out. It sends only GETs and keeps
 no state.
 
-Redpanda Connect is reused rather than a new runtime: the other pages here already run it, it queries Prometheus (`usage/`) and calls the Kubernetes API (`elevate/`), and a status page is a few HTTP reads with a small mapping each. Nothing extra to build, scan or keep pinned.
+Redpanda Connect is reused rather than a new runtime: the other pages here already run it, it queries VMSingle (`usage/`) and calls the Kubernetes API (`elevate/`), and a status page is a few HTTP reads with a small mapping each. Nothing extra to build, scan or keep pinned.
 
 ```mermaid
 flowchart LR
   you([Browser]) -->|HTTPS, Omni login| omni[Omni exposer]
   omni -->|GET only| cockpit["claude-cockpit<br/>Redpanda Connect<br/>index.html, /api/v1/status"]
 
-  cockpit -->|"drops, alerts, disk, Trivy"| prom[(Prometheus :9090)]
+  cockpit -->|"drops, alerts, disk, Trivy"| prom[(VMSingle :8428)]
   cockpit -->|"GET /results.json"| polaris[polaris-dashboard :8080]
   cockpit -->|"Flux, Renovate projects"| api[kube-apiserver]
   cockpit -->|"search: pulls, issues"| gh[api.github.com :443]
@@ -458,16 +458,16 @@ flowchart LR
 
 | Panel | Source |
 |---|---|
-| Dropped traffic, firing alerts, disk | Prometheus (`cilium:hubble_drop_policy_denied:total`, a recording rule over `hubble_drop_total` in `prometheusrule-cilium.yaml`; `/api/v1/alerts`, `node_filesystem_*`). The Omni key, certificate and ExternalSecret alerts show under alerts |
+| Dropped traffic, firing alerts, disk | VMSingle and vmalert (`cilium:hubble_drop_policy_denied:total`, a recording rule over `hubble_drop_total` in `prometheusrule-cilium.yaml`; `/api/v1/alerts` from vmalert, `node_filesystem_*`). The Omni key, certificate and ExternalSecret alerts show under alerts |
 | Flux, Renovate runs | Kubernetes API (`claude-cockpit` ClusterRole: get and list on Kustomizations, HelmReleases, RenovateProjects and RenovateJobs) |
 | Polaris score | `polaris-dashboard` `/results.json` |
-| Trivy vulnerabilities | Prometheus, from the trivy-operator metrics (`trivy_image_vulnerabilities` for the counts per severity and the worst images, ranked most critical then high like the Trivy page, `trivy_vulnerability_id` for the critical findings with CVSS score and fixed version). The operator exports one series per container, so the queries take the `max` per `image_digest` first and an image run by several pods is counted once. Findings are per package, so one CVE in three packages counts three times. Critical is red, high amber, the rest only counted |
+| Trivy vulnerabilities | VMSingle, from the trivy-operator metrics (`trivy_image_vulnerabilities` for the counts per severity and the worst images, ranked most critical then high like the Trivy page, `trivy_vulnerability_id` for the critical findings with CVSS score and fixed version). The operator exports one series per container, so the queries take the `max` per `image_digest` first and an image run by several pods is counted once. Findings are per package, so one CVE in three packages counts three times. Critical is red, high amber, the rest only counted |
 | Pull requests, issues | GitHub search over all repositories of the owner the App is installed on (private ones included), with the cockpit's own one-hour read-only App token (`githubaccesstoken.yaml`, `externalsecret.yaml`) |
 | Running versions | `claude-vm-upgrade` `GET /api/v1/status`, compared with the digest of each VM's `latest` image in `ghcr.io`, read with the runner's `ghcr-pull` read:packages token (`homeserver-bootc` is a private package) |
 | Share URLs | `claude-urlshare` `GET /api/v1/requests` on the approval listener (read-only, never the page content): what waits for approval and what was decided in the last 24 hours. `CiliumNetworkPolicy/claude-urlshare` lets the cockpit pod in on `:8080` |
 | Elevate Claude | `claude-elevate` `GET /api/v1/status` on the page listener: the active grants (tier, namespace, expiry), nothing else; the status's csrf value is dropped in the mapping. `CiliumNetworkPolicy/claude-elevate` lets the cockpit pod in on `:8080` |
 | Scheduled jobs | `claude-jobs` `GET /api/v1/status` on the page listener: namespace, name, schedule, time zone, suspended, last run; the csrf value is dropped in the mapping. The next run is computed in the page. `CiliumNetworkPolicy/claude-jobs` lets the cockpit pod in on `:8080` |
-| Claude usage | Prometheus, from the `claude_plan_*` metrics the `usage-poller` container of `claude-rc` exports (see "Claude usage from the pod"): the last value of 24 hours, and `claude_plan_usage_polled_timestamp_seconds` for how old it is |
+| Claude usage | VMSingle, from the `claude_plan_*` metrics the `usage-poller` container of `claude-rc` exports (see "Claude usage from the pod"): the last value of 24 hours, and `claude_plan_usage_polled_timestamp_seconds` for how old it is |
 
 ### On the iPhone Home Screen (cockpit and share URLs pages)
 
@@ -482,9 +482,9 @@ entry and add it again; iOS caches it.
 `claude remote-control` is a server without a terminal UI, so its sessions never run a `statusLine`. The `usage-poller` container of
 `claude-rc` instead asks `GET https://api.anthropic.com/api/oauth/usage`, the endpoint behind Claude Code's `/usage`, every 5 minutes (`generate.interval` in `usage-poller/redpanda-connect.yaml`)
 with the login on `claude-home`, mounted read-only. It is a Redpanda Connect pipeline (`usage-poller/redpanda-connect.yaml`) that exports the windows as gauges
-on `:4195/metrics`, which Prometheus scrapes (`PodMonitor/claude-rc`, the `prometheus-scrape` label opens the port): `claude_plan_used_percent{window}`,
+on `:4195/metrics`, which VMSingle scrapes (`PodMonitor/claude-rc`, the `prometheus-scrape` label opens the port): `claude_plan_used_percent{window}`,
 `claude_plan_resets_at_seconds{window}` with `window` `five_hour` or `seven_day`, and `claude_plan_usage_polled_timestamp_seconds`. The cockpit reads them with
-PromQL, so every replica shows the same values, a restart loses nothing and Prometheus keeps the history. The pipeline logs the percentages of each poll; a
+PromQL, so every replica shows the same values, a restart loses nothing and VMSingle keeps the history. The pipeline logs the percentages of each poll; a
 failed poll logs the reason and the gauges keep the last values.
 
 Caveats: the endpoint is undocumented (its `anthropic-beta` header is an internal detail) and can change. A long-lived `claude setup-token` token answers
