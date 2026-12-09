@@ -31,7 +31,7 @@ MetalLB L2 pool `192.168.1.221-254`, `autoAssign: false`. Cilium LB-IPAM and L2 
 | `.240` | zot registry, 5000 TLS (internal CA) | `world`, host, remote-node, kube-apiserver. No `auth` or `accessControl` |
 | `.241` | Mosquitto (shelly-mqtt), 8883 mTLS | The IoT network `192.168.7.0/24`; client certificate and topic ACL (`k8s/apps/shelly-mqtt/`) |
 | `.242` | Dependency-Track API, 8080 HTTP | `world`, host, remote-node, kube-apiserver. Own keys and logins |
-| `.243` | Prometheus, 80 HTTP | `192.168.1.0/24`. Whole HTTP API (admin API off), no authentication |
+| `.243` | VMSingle (OTLP ingest and query API), 80 HTTP | `192.168.1.0/24`. Whole HTTP API including series deletion, no authentication |
 | `.244` | `claude-vm-upgrade` poll listener, 80 HTTP | The two VM pods, host, remote-node. VM API paths need the per-VM token (*Virtual machines*), else 401; `/healthz` needs none |
 | `.245` | `claude-urlshare` API, 80 | `192.168.1.0/24` |
 | `.246` / `.247` | SSH to `claude-vm` / `homeserver-vm` | `192.168.1.0/24` |
@@ -54,7 +54,7 @@ Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are pu
   - `talos-runner-vm` has `toFQDNs` only: its guest asks the LAN router for DNS and Cilium's DNS proxy sits in front of it (a guest on the kube-dns ClusterIP gets no answers).
   - `claude-urlshare`: any public address on TCP 80 and 443. `harper-pad-admin`: any public address on 7844 and 443.
   - `arc-runners-system`: about 80 named hosts (GitHub, registries, package hosts, mirrors, Sigstore).
-- Ingress from outside the pod network is per policy: `world` (zot, Dependency-Track api-server, AdGuard), `host` and `remote-node` (exposer, kubelet probes, some node-to-pod flows), `kube-apiserver` (webhooks), `192.168.1.0/24` (Prometheus, `claude-urlshare`, VM SSH).
+- Ingress from outside the pod network is per policy: `world` (zot, Dependency-Track api-server, AdGuard), `host` and `remote-node` (exposer, kubelet probes, some node-to-pod flows), `kube-apiserver` (webhooks), `192.168.1.0/24` (VMSingle, `claude-urlshare`, VM SSH).
 
 ## Pod security
 
@@ -181,7 +181,7 @@ admitted unchanged.
 - Renovate pins digests and automerges patch and digest updates, except components listed in `.github/renovate.json5`.
 - Pull path: containerd, Spegel, zot, upstream (`docs/registry-mirrors.md`). Container images pin digests, so the mirror cannot change what runs. Pulled by tag instead: the VM disks (`*-containerdisk:latest`, imported by CDI).
 - Every mirror copy is signed by the mirror-signer in the cluster, which holds the images key: the mirror workflows hold no signing key. The signer signs a digest only if zot holds the digest that upstream serves for the listed tag and, where `.github/mirror/mirror-verify.yaml` has a rule, the upstream signature verified; the signature records the source, and the copy carries provenance (`docs/registry-mirrors.md`).
-- zot verifies the signature of every mirror copy against `cosign/images.pub` and Prometheus alerts on copies that fail (`k8s/infra/registry-system/zot/README.md`, "Signatures"). That is a report: nothing blocks a pull of an unsigned copy.
+- zot verifies the signature of every mirror copy against `cosign/images.pub` and vmalert alerts on copies that fail (`k8s/infra/registry-system/zot/README.md`, "Signatures"). That is a report: nothing blocks a pull of an unsigned copy.
 - Images built here carry no signature. They are in the mirror lists, so the mirror-signer signs their zot copies, and they are scanned with Trivy (`.github/workflows/`).
 - Third-party images listed in `images/patched/copa.yaml` are patched with Copacetic and published under `ghcr.io/casperthygesen/talos-gitops/patched/`, signed like our own images (`docs/releasing.md`).
 
