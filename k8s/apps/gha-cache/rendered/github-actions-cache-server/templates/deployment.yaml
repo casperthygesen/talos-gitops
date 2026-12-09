@@ -65,9 +65,11 @@ spec:
         image: ghcr.io/falcondev-oss/github-actions-cache-server:10.0.3@sha256:b1707aa64c9c1e4b69b49222eab9088f2fadfb51c57153787efb6b533c734cbb
         imagePullPolicy: IfNotPresent
         livenessProbe:
+          failureThreshold: 6
           httpGet:
             path: /health
             port: cache
+          timeoutSeconds: 5
         name: github-actions-cache-server
         ports:
         - containerPort: 3000
@@ -77,6 +79,7 @@ spec:
           httpGet:
             path: /health
             port: cache
+          timeoutSeconds: 5
         resources:
           limits:
             memory: 1Gi
