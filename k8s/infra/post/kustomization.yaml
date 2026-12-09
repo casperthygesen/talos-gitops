@@ -8,6 +8,7 @@ resources:
   - cert-manager/
   - kubevirt/kubevirt.yaml
   - kubevirt/cdi.yaml
+  - kubevirt/storageprofiles.yaml
   - kubevirt/servicemonitor.yaml
   - metallb/ipaddresspool.yaml
   - metallb/l2advertisement.yaml
