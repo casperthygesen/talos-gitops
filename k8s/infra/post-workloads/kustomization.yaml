@@ -10,3 +10,5 @@ resources:
   - dependency-track-system/dependency-track-db-certificate.yaml
   - dependency-track-system/dependency-track-postgres-cluster.yaml
   - dependency-track-system/dependency-track-ingressroute.yaml
+  # the StorageProfile CRD is created by the CDI operator once gitops-infra-post has applied the CDI resource
+  - kubevirt/storageprofiles.yaml

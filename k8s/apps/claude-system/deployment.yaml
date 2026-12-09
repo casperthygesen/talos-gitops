@@ -115,7 +115,8 @@ spec:
             - name: OTEL_EXPORTER_OTLP_PROTOCOL
               value: http/protobuf
             - name: OTEL_EXPORTER_OTLP_ENDPOINT
-              value: http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090/api/v1/otlp
+              # the full name: this image's resolver (musl) does not try the search list for a name with a dot, so the short .svc name fails
+              value: http://vmsingle-vm.victoria-metrics-system.svc.cluster.local:8428/opentelemetry
             - name: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
               value: delta
             - name: OTEL_RESOURCE_ATTRIBUTES

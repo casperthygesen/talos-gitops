@@ -92,6 +92,18 @@ spec:
         readOnly: true
       - name: tmp
         mountPath: /tmp
+    # the server answers /health slowly while builds hit it, and the default 1s timeout restarted it (the in-cluster cache check in e2e then saw its counters reset)
+    livenessProbe:
+      httpGet:
+        path: /health
+        port: cache
+      timeoutSeconds: 5
+      failureThreshold: 6
+    readinessProbe:
+      httpGet:
+        path: /health
+        port: cache
+      timeoutSeconds: 5
     resources:
       requests:
         cpu: 50m

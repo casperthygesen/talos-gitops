@@ -17,4 +17,3 @@ resources:
   - prometheusrule-workloads.yaml
   - cilium-clusterwide-networkpolicy.yaml
   - networkpolicy.yaml
-  - otlp-service.yaml

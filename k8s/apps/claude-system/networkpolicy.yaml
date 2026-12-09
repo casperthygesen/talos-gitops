@@ -249,11 +249,11 @@ spec:
               protocol: ANY
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
-            k8s:app.kubernetes.io/name: prometheus
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
       toPorts:
         - ports:
-            - port: "9090"
+            - port: "8429"
               protocol: TCP
 ---
 apiVersion: cilium.io/v2

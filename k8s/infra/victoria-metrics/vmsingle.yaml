@@ -15,6 +15,11 @@ spec:
   selectAllByDefault: true
   # The operator defaults VMSingle to ingest-only, which turns scraping off.
   ingestOnlyMode: false
+  # mounted at /etc/vm/configs/<name>
+  configMaps:
+    - vmsingle-relabel
+  extraArgs:
+    relabelConfig: /etc/vm/configs/vmsingle-relabel/relabel.yaml
   podMetadata:
     labels:
       prometheus-scrape: "true"

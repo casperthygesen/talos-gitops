@@ -33,15 +33,15 @@ spec:
             - port: "53"
               protocol: ANY
     # The LoadBalancer addresses the VM dials are translated to their pods, so a CIDR rule does not match them:
-    # otel.portableinfo.cloud (prometheus-otlp-lb), urlshare (claude-urlshare-lb) and vm-upgrade.portableinfo.cloud (claude-vm-upgrade-lb).
+    # otel.portableinfo.cloud (vmsingle-otlp-lb), urlshare (claude-urlshare-lb) and vm-upgrade.portableinfo.cloud (claude-vm-upgrade-lb).
     # The poll authenticates itself with the token cloud-init writes.
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
-            k8s:app.kubernetes.io/name: prometheus
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
       toPorts:
         - ports:
-            - port: "9090"
+            - port: "8429"
               protocol: TCP
     - toEndpoints:
         - matchLabels:
