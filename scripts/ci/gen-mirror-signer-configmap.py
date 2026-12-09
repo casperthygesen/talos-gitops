@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 SOURCE_ENV = ["GITHUB_SHA", "GITHUB_REPOSITORY", "GITHUB_REF", "GITHUB_SERVER_URL", "GITHUB_RUN_ID"]
-HASHED = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml"]  # the files the signer hashes, in its order
+HASHED = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml", "mirror-verify.yaml"]  # the files the signer hashes, in its order
 LISTS = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml", "mirror-verify.yaml"]
 
 

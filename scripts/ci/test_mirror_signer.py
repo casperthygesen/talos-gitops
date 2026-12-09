@@ -20,7 +20,7 @@ spec.loader.exec_module(signer)
 
 SOURCE = {"commit": "a" * 40, "repository": "casperthygesen/talos-gitops", "ref": "refs/heads/main",
           "run": "https://github.com/casperthygesen/talos-gitops/actions/runs/42"}
-LISTS_HASH = hashlib.sha256(b"".join(name.encode() for name in signer.LIST_FILES)).hexdigest()
+LISTS_HASH = hashlib.sha256(b"".join(name.encode() for name in signer.HASHED_FILES)).hexdigest()
 SOURCE["lists-sha256"] = LISTS_HASH
 
 
@@ -75,7 +75,7 @@ class SignerTests(Case):
     def make(self, source=True, source_data=None):
         lists = self.dir / "lists"
         lists.mkdir()
-        for name in signer.LIST_FILES:
+        for name in signer.HASHED_FILES:
             (lists / name).write_text(name)
         if source:
             self.write("source.json", json.dumps(source_data or SOURCE))
@@ -93,7 +93,7 @@ class SignerTests(Case):
     def test_lists_are_snapshotted_once(self):
         made = self.make()
         before = made.lists_sha256
-        for name in signer.LIST_FILES:
+        for name in signer.HASHED_FILES:
             (self.dir / "lists" / name).write_text("published during the run")
         self.assertEqual(before, LISTS_HASH)
         self.assertEqual(made.lists_sha256, before)
@@ -103,18 +103,30 @@ class SignerTests(Case):
     def test_snapshot_skips_configmap_bookkeeping(self):
         lists = self.dir / "lists"
         lists.mkdir()
-        (lists / "..data").mkdir()
+        (lists / "..2026_01_01").mkdir()
+        (lists / ".hidden").write_text("x")
         (lists / "a.yaml").write_text("a")
         self.assertEqual([p.name for p in signer.snapshot(lists, self.dir / "copy").iterdir()], ["a.yaml"])
 
     def test_source_does_not_change_the_lists_hash(self):
         with_source = self.make().lists_sha256
-        (self.dir / "source.json").write_text(json.dumps({**SOURCE, "commit": "d" * 40}))
-        self.assertEqual(self.make_again().lists_sha256, with_source)
+        self.assertEqual(self.make_again({**SOURCE, "commit": "d" * 40}).lists_sha256, with_source)
+        self.assertEqual(json.loads((self.dir / "source.json").read_text())["commit"], "d" * 40)
 
-    def make_again(self):
+    def make_again(self, source_data):
         shutil.rmtree(self.dir / "lists")
-        return self.make()
+        return self.make(source_data=source_data)
+
+    def test_snapshot_reads_one_configmap_generation(self):
+        lists = self.dir / "lists"
+        generation = lists / "..2026_01_01"
+        generation.mkdir(parents=True)
+        (generation / "a.yaml").write_text("a")
+        (lists / "..data").symlink_to("..2026_01_01")
+        (lists / "a.yaml").symlink_to("..data/a.yaml")
+        (lists / "stray.yaml").write_text("not in the generation that ..data names")
+        copy = signer.snapshot(lists, self.dir / "copy")
+        self.assertEqual([p.name for p in copy.iterdir()], ["a.yaml"])
 
     def test_lists_hash_mismatch_refuses_to_sign(self):
         made = self.make(source_data={**SOURCE, "lists-sha256": "0" * 64})

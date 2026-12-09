@@ -41,7 +41,7 @@ annotations `source`, `source-digest` and `upstream-verified`. The provenance is
 hash of the lists, and the publish run the lists came from: `internalParameters` carries `source-commit`, `source-repository` and
 `source-ref`, and `runDetails.metadata.invocationId` is the URL of the run. The commit is the one `publish-manifests.yaml` ran on,
 read from `source.json`. The signer copies the lists once at start and uses that copy for the whole run (entries, upstream rules and the
-hash), so a publish during the Job changes nothing. `source.json` carries `lists-sha256`, the hash of the list files published with it;
+hash), so a publish during the Job changes nothing. `source.json` carries `lists-sha256`, the hash of the list files and of `mirror-verify.yaml` published with it;
 if it differs from the hash of the copy, the two ConfigMaps hold different revisions. Without a readable `source.json`, or with that
 mismatch, the signer logs `source_missing` and refuses to sign: every copy that lacks a signature or provenance counts as `error`
 (whatever else is wrong with it) and the Job fails; copies that are already signed are unaffected.

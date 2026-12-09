@@ -60,7 +60,7 @@ class ListsHashTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("s", Path(__file__).resolve().parents[2] / "k8s/infra/registry-system/mirror-signer/signer.py")
         text = spec.loader.get_data(spec.origin).decode()
         for name in gen.HASHED:
-            self.assertIn(f'"{name}"', text.split("LIST_FILES = ")[1].splitlines()[0])
+            self.assertIn(f'"{name}"', text.split("HASHED_FILES = ")[1].splitlines()[0])
 
 
 if __name__ == "__main__":

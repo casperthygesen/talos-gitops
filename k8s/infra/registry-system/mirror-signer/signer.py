@@ -20,6 +20,7 @@ import yaml
 log = logging.getLogger("signer")
 
 LIST_FILES = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml"]
+HASHED_FILES = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml", "mirror-verify.yaml"]  # the lists and the rules that verify them, as source.json hashes them
 # dev.sigstore.bundle.predicateType of the bundles cosign 3 writes as OCI referrers
 SIGNATURE_TYPE, PROVENANCE_TYPE = "https://sigstore.dev/cosign/sign/v1", "https://slsa.dev/provenance/v1"
 # own key without Sigstore services: no TUF refresh per call, no Rekor (Talos checks publicKey rules without a tlog too)
@@ -99,9 +100,12 @@ def load_source(path: Path) -> dict[str, str]:
 
 
 def snapshot(lists: Path, dest: Path) -> Path:
-    # ConfigMap volumes are replaced in place on a publish: the run works on one copy of the files, read once
+    # ConfigMap volumes are replaced in place on a publish: the run works on one copy of the files, read once. `..data` is the symlink
+    # that the kubelet swaps to the new generation, so it is resolved once and every file comes from that one directory.
     dest.mkdir(parents=True, exist_ok=True)
-    for path in lists.iterdir():
+    generation = lists / "..data"
+    source = generation.resolve(strict=True) if generation.exists() else lists
+    for path in source.iterdir():
         if not path.name.startswith(".") and path.is_file():
             shutil.copyfile(path, dest / path.name)
     return dest
@@ -131,7 +135,7 @@ class Signer:
     def __init__(self, env: dict[str, str]) -> None:
         self.zot = env["ZOT"]
         self.lists = snapshot(Path(env.get("LISTS_DIR", "/lists")), Path(tempfile.mkdtemp()) / "lists")
-        self.lists_sha256 = hashlib.sha256(b"".join((self.lists / name).read_bytes() for name in LIST_FILES)).hexdigest()
+        self.lists_sha256 = hashlib.sha256(b"".join((self.lists / name).read_bytes() for name in HASHED_FILES)).hexdigest()
         self.key = env.get("COSIGN_KEY", "/keys/cosign.key")
         self.pub = env.get("COSIGN_PUB", "/keys/cosign.pub")
         self.cosign_env = {"COSIGN_PASSWORD": env.get("COSIGN_PASSWORD", "")}
