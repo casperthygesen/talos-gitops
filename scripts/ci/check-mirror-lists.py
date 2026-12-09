@@ -6,7 +6,7 @@
                                  that `flux-operator build instance` makes of the FluxInstance, against .github/mirror/mirrored-images.yaml
                                  and .github/mirror/mirrored-images-talos.yaml
   check-mirror-lists.py charts [dir]
-                                 the url and ref.tag of every OCIRepository under dir (default k8s/, after `flux envsubst` has resolved
+                                 the url and ref.tag of every OCIRepository, and the distribution.artifact of the FluxInstance, under dir (default k8s/, after `flux envsubst` has resolved
                                  the ${VAR:=default} registries), against .github/mirror/mirrored-helmcharts.yaml
 
 Needs PyYAML (and talosctl and flux-operator for the images).
@@ -39,6 +39,9 @@ def manifest_charts(root: str) -> set[str]:
                 if "${" in url:
                     sys.exit(f"{path}: the url {url} has a Flux variable without a default, run flux envsubst first")
                 charts.add(f"{url}:{doc['spec']['ref']['tag']}")
+            elif isinstance(doc, dict) and doc.get("kind") == "FluxInstance" and doc["spec"]["distribution"].get("artifact"):
+                # oci://<host>/<path>:<tag>@<digest>
+                charts.add(doc["spec"]["distribution"]["artifact"].removeprefix("oci://").split("@")[0])
     return charts
 
 

@@ -28,6 +28,12 @@ patches:
       spec:
         sync:
           path: k8s/clusters/kind
+  # the operator of kind has no zot and no private CA: it builds Flux from the manifests embedded in its image
+  - target:
+      kind: FluxInstance
+    patch: |-
+      - op: remove
+        path: /spec/distribution/artifact
   # the artifact of the local registry is not signed
   - target:
       kind: FluxInstance

@@ -1,8 +1,7 @@
 name: Publish manifests
 
-# The k8s/ directory as an OCI artifact in ghcr.io, only from main, and the same digest in zot. Pull requests and kind clusters use
-# a local registry (docs/kind.md) and never publish. The homelab cluster syncs from the copy in zot (k8s/clusters/homelab/flux-instance.yaml),
-# so a restarted source-controller does not need GitHub.
+# The k8s/ directory as an OCI artifact in ghcr.io, only from main. Pull requests and kind clusters use a local registry
+# (docs/kind.md) and never publish. The homelab cluster syncs from it (k8s/clusters/homelab/flux-instance.yaml).
 on:
   push:
     branches: [main]
@@ -33,9 +32,6 @@ jobs:
       packages: write
     env:
       OCI_REPO: oci://ghcr.io/${{ github.repository_owner }}/manifests/${{ github.event.repository.name }}
-    outputs:
-      digest: ${{ steps.push.outputs.digest }}
-      tag: ${{ steps.tag.outputs.tag }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -81,68 +77,4 @@ jobs:
           provenance: "false"
           required: "true"
       - name: Tag the artifact latest
-        id: tag
-        run: |
-          flux tag artifact "${OCI_REPO}:$(git rev-parse --short HEAD)" --tag latest
-          echo "tag=$(git rev-parse --short HEAD)" >> "${GITHUB_OUTPUT}"
-
-  # Runs on the mirror runner, which reaches zot (docs/registry-mirrors.md). The copy keeps the digest, and the Flux key signs it in zot, so
-  # source-controller verifies it exactly as it does the one in ghcr.io. latest moves last: a pull never sees an unsigned artifact.
-  zot:
-    name: Copy to zot
-    needs: publish
-    runs-on: arc-mirror
-    timeout-minutes: 10
-    environment: flux-manifests
-    permissions:
-      contents: read
-      packages: read # read the artifact in ghcr.io
-    env:
-      ZOT: 192.168.1.240:5000
-      REPOSITORY: ghcr.io/${{ github.repository_owner }}/manifests/${{ github.event.repository.name }}
-      DIGEST: ${{ needs.publish.outputs.digest }}
-      TAG: ${{ needs.publish.outputs.tag }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Mirror tools
-        uses: ./.github/actions/mirror-tools
-      - name: Login to GHCR
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Install cosign
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
-        with:
-          install_args: "aqua:sigstore/cosign"
-          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
-          cache: ${{ runner.environment != 'self-hosted' }}
-      - name: Copy the artifact
-        run: skopeo copy --all --preserve-digests --retry-times 3 "docker://${REPOSITORY}@${DIGEST}" "docker://${ZOT}/${REPOSITORY}:${TAG}"
-      - name: Sign with the Flux key
-        uses: ./.github/actions/cosign-key-sign
-        with:
-          image: ${{ env.ZOT }}/${{ env.REPOSITORY }}
-          digest: ${{ env.DIGEST }}
-          private-key: ${{ secrets.FLUX_COSIGN_PRIVATE_KEY }}
-          password: ${{ secrets.FLUX_COSIGN_PASSWORD }}
-          provenance: "false"
-          required: "true"
-      # the key alone, as source-controller checks it (no Rekor entry)
-      - name: Verify the copy
-        run: cosign verify --key cosign/flux.pub --insecure-ignore-tlog "${ZOT}/${REPOSITORY}@${DIGEST}" > /dev/null
-      - name: Tag the copy latest
-        run: |
-          skopeo copy --all --preserve-digests --retry-times 3 "docker://${ZOT}/${REPOSITORY}@${DIGEST}" "docker://${ZOT}/${REPOSITORY}:latest"
-          {
-            echo "## Copied to zot"
-            echo
-            echo "| Reference | Digest |"
-            echo "|---|---|"
-            echo "| \`${REPOSITORY}:${TAG}\` | \`${DIGEST}\` |"
-            echo "| \`${REPOSITORY}:latest\` | \`${DIGEST}\` |"
-          } >> "${GITHUB_STEP_SUMMARY}"
+        run: flux tag artifact "${OCI_REPO}:$(git rev-parse --short HEAD)" --tag latest

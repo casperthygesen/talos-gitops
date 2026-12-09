@@ -9,6 +9,10 @@ spec:
   distribution:
     version: "2.9.5" # renovate: datasource=github-releases depName=fluxcd/flux2
     registry: "ghcr.io/fluxcd"
+    # The distribution manifests that the operator pulls. The registry host is replaced by ZOT_MIRROR_GHCR of cluster-vars.env at build time
+    # (kustomization.yaml). It moves together with the operator version (k8s/infra/bootstrap/flux-system) and is mirrored by .github/mirror/mirrored-helmcharts.yaml.
+    # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/flux-operator-manifests
+    artifact: "oci://ghcr.io/controlplaneio-fluxcd/flux-operator-manifests:v0.64.1@sha256:109630ff424a8e02bd5fc7e7cf94a393448a1320938805f3421c0e6c63c415c1"
   # No spec.storage: the artifacts of source-controller live in an emptyDir and are refetched after a restart (the OCI sources
   # come through zot), so the controller is not tied to the node of a local volume
   components:
@@ -97,12 +101,10 @@ spec:
                       name: portableinfo-ca-bundle
                       optional: true
   sync:
-    # The manifests artifact that .github/workflows/publish-manifests.yaml pushes from main (flux push artifact, signed with cosign)
-    # and copies to zot. Flux does not read Git: a change reaches the cluster after that workflow has published it.
-    # The registry host is replaced by ZOT_MIRROR_GHCR of cluster-vars.env at build time (kustomization.yaml; Flux does not substitute
-    # variables in the FluxInstance that its own Kustomization applies), so source-controller refetches from zot after a restart, not from ghcr.io.
+    # The manifests artifact that .github/workflows/publish-manifests.yaml pushes from main (flux push artifact, signed with cosign).
+    # Flux does not read Git: a change reaches the cluster after that workflow has published it.
     kind: OCIRepository
     url: "oci://ghcr.io/casperthygesen/manifests/talos-gitops"
     ref: "latest"
     path: "k8s/clusters/homelab"
-    interval: 1m # zot is on the LAN; the webhook receiver (k8s/infra/flux-system) fires on ghcr.io, before the copy to zot is done
+    interval: 10m # fallback poll; the webhook receiver (k8s/infra/flux-system) triggers a pull when the package is published

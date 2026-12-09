@@ -4,8 +4,8 @@
 GitHub package webhook -> Cloudflare -> tunnel -> cloudflared + Traefik -> notification-controller (webhook-receiver) -> OCIRepository flux-system
 ```
 
-Flux reads the artifact from zot (`docs/registry-mirrors.md`), which `publish-manifests.yaml` fills after ghcr.io. The webhook fires when ghcr.io has the package, so it usually
-arrives before the copy in zot is done and finds nothing new; the poll of the FluxInstance (`sync.interval`, 1m) brings the revision in.
+Without it, Flux polls the published OCI artifact on the FluxInstance interval (`sync.interval`, 10m; the default is 1m). With it, a push triggers a fetch at once and the
+Kustomizations apply the new revision right away. The poll stays as the fallback if a delivery is lost.
 
 ## Setup
 

@@ -115,22 +115,18 @@ The variable defaults to the upstream registry, so CI, Renovate and `render-mani
 - **Rendering:** `scripts/ci/render-manifests.sh` runs `flux envsubst` over `helm-repository.yaml`: upstream by default, through zot where `ZOT_MIRROR_*` is set. `make render-manifests-zot` renders through a local zot (`scripts/zot/compose.yaml`: same cache names, plain HTTP, no credentials or retention).
 - **e2e:** kind's CoreDNS gets a `hosts` entry for the zot service name, and `portableinfo-ca-bundle` comes from the runner's CA bundle (`scripts/ci/e2e/hooks.sh`, `scripts/ci/e2e/zot-mirror.sh`).
 
-## The manifests artifact and the Flux controllers
+## The Flux distribution
 
-The FluxInstance syncs the manifests artifact (`ghcr.io/casperthygesen/manifests/talos-gitops`, signed with the Flux key) through zot, so a restarted
-source-controller, which keeps its artifacts in an `emptyDir`, does not need GitHub.
+The operator builds Flux from `spec.distribution.artifact` (`ghcr.io/controlplaneio-fluxcd/flux-operator-manifests`, pinned by tag and digest in `k8s/clusters/homelab/flux-instance.yaml`).
+It pulls the artifact itself, not containerd, so the registry host is replaced by `ZOT_MIRROR_GHCR` of `cluster-vars.env` when `k8s/clusters/homelab/kustomization.yaml` is built (a `${ZOT_MIRROR_GHCR:=ghcr.io}`
+variable would not work: the flux-system Kustomization that applies the FluxInstance has no `postBuild`). The kind overlay removes the field, so the operator there uses the manifests embedded in its image.
 
-- **Publish:** `publish-manifests.yaml` pushes and signs the artifact in ghcr.io (job `publish`), then the job `zot` on the mirror runner copies that digest to
-  `<zot>/ghcr.io/casperthygesen/manifests/talos-gitops:<short sha>`, signs the digest in zot with the Flux key, checks it with `cosign verify --key cosign/flux.pub`
-  and moves `latest` last. The artifact is under the `ghcr.io/**` retention rule (the 5 newest tags and their signatures), which is also the rollback depth. The webhook
-  receiver fires when ghcr.io has the package, before the copy is done, so the 1 minute poll of `sync.interval` is what brings the new revision in.
-- **Url:** `k8s/clusters/homelab/kustomization.yaml` replaces the registry host of `spec.sync.url` with `ZOT_MIRROR_GHCR` of `cluster-vars.env`. A `${ZOT_MIRROR_GHCR:=ghcr.io}`
-  variable would not work: the flux-system Kustomization that the operator creates has no `postBuild`, and a literal variable in the url would break the source that delivers the fix.
-- **Without zot:** a new cluster sets the `ZOT_MIRROR_*` variables to their upstream registries for the first sync (`cluster-vars.env`, as for the charts), which also points the sync url at ghcr.io.
-  If zot loses its data, running workloads and the Flux controllers keep running and the sync waits: refill zot with the mirror workflows, then run `publish-manifests.yaml` from the Actions tab to copy the current artifact again.
-- **Controller images:** the operator works out the controller images from `distribution.version`; no manifest names them, so `.github/mirror/mirrored-images.yaml` lists them by hand
-  and `check-mirror-lists.py` (`flux-operator build instance`, offline) fails a pull request whose Flux version needs an image that is not listed. The nodes pull them as `ghcr.io/fluxcd/...`
-  through containerd and Spegel to zot, so `distribution.registry` stays on ghcr.io.
+- **Mirror:** the artifact is an entry of `.github/mirror/mirrored-helmcharts.yaml`, and `check-mirror-lists.py charts` requires it. Renovate bumps the FluxInstance and the entry in one pull request; keep the tag equal to the operator version.
+- **Controller images:** the operator works out the controllers from `distribution.version` and the artifact, so no manifest names them. `.github/mirror/mirrored-images.yaml` lists the four `ghcr.io/fluxcd/*-controller` images by hand,
+  and `check-mirror-lists.py images` (`flux-operator build instance`) fails a pull request whose Flux version needs an image that is not listed. The nodes pull them as `ghcr.io/fluxcd/...` through containerd and Spegel to zot,
+  so `distribution.registry` stays on ghcr.io.
+- **TLS and network:** the operator mounts `portableinfo-ca-bundle` (`SSL_CERT_DIR`, optional volume) like source-controller; `flux-system-egress-world-operator` and the `zot` policy allow the connection.
+- **Without zot:** the operator keeps running Flux without the artifact it already built; a new cluster sets the `ZOT_MIRROR_*` variables to their upstream registries for the first sync.
 
 ## Using Spegel alone
 

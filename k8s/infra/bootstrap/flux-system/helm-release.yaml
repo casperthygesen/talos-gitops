@@ -27,6 +27,20 @@ spec:
         memory: 256Mi
     serviceMonitor:
       create: true
+    # The operator pulls distribution.artifact through zot, whose certificate comes from the private CA. Same ConfigMap and mount as source-controller
+    # (k8s/clusters/homelab/flux-instance.yaml); optional, so the operator starts before trust-manager has created it.
+    extraEnvs:
+      - name: SSL_CERT_DIR
+        value: /etc/private-ca
+    extraVolumes:
+      - name: private-ca
+        configMap:
+          name: portableinfo-ca-bundle
+          optional: true
+    extraVolumeMounts:
+      - name: private-ca
+        mountPath: /etc/private-ca
+        readOnly: true
     web:
       networkPolicy:
         create: false # k8s/infra/flux-system/ciliumnetworkpolicy.yaml (flux-operator-web)
