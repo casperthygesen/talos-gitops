@@ -713,6 +713,7 @@ processor_resources:
                     verb: GET
                     timeout: 15s
                 - mapping: |
+                    root.namespace = this.namespace
                     root.verdict = this.verdict
                     root.nodes = this.nodes.length()
                     root.nodes_up = if this.nodes.all(n -> n.up != null) { this.nodes.filter(n -> n.up == true).length() } else { null }
