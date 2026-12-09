@@ -136,7 +136,7 @@ processor_resources:
 
   - label: prom_get
     http:
-      url: '${PROM_URL:http://kube-prom-prometheus.kube-prometheus-stack-system.svc:9090}${! @path }'
+      url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}${! @path }'
       verb: GET
       timeout: 10s
 
@@ -772,7 +772,7 @@ processor_resources:
                 - resource: image_digest
               result_map: 'root.vm_images.homeserver = this'
 
-            # Plan limits: the usage-poller container of claude-rc exports them, Prometheus keeps them. The last value of 24 hours,
+            # Plan limits: the usage-poller container of claude-rc exports them, VictoriaMetrics keeps them. The last value of 24 hours,
             # so a poller that stopped shows as an old received_at, not as missing data. Only the pod with the newest poll counts:
             # a recreated claude-rc leaves the old pod's series behind.
             usage_pct:

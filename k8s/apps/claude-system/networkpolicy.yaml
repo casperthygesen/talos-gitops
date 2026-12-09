@@ -291,11 +291,11 @@ spec:
               protocol: ANY
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
-            k8s:app.kubernetes.io/name: prometheus
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
       toPorts:
         - ports:
-            - port: "9090"
+            - port: "8429"
               protocol: TCP
     # Dependency-Track API (the priority panel lists findings)
     - toEndpoints:
@@ -342,11 +342,11 @@ spec:
               protocol: ANY
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
-            k8s:app.kubernetes.io/name: prometheus
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
       toPorts:
         - ports:
-            - port: "9090"
+            - port: "8429"
               protocol: TCP
 ---
 apiVersion: cilium.io/v2
@@ -384,11 +384,11 @@ spec:
               protocol: ANY
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
-            k8s:app.kubernetes.io/name: prometheus
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
       toPorts:
         - ports:
-            - port: "9090"
+            - port: "8429"
               protocol: TCP
     # zot search API (repository names and sizes)
     - toEndpoints:
@@ -719,11 +719,11 @@ spec:
               - matchPattern: "*"
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system
-            k8s:app.kubernetes.io/name: prometheus
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
       toPorts:
         - ports:
-            - port: "9090"
+            - port: "8429"
               protocol: TCP
     # Polaris dashboard; the service's port 80 maps to 8080 on the pod
     - toEndpoints:
