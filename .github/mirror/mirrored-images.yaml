@@ -29,7 +29,7 @@ ghcr.io:
       - "v4.5.0"
     casperthygesen/talos-gitops/claude-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/claude-runner versioning=semver
-      - "2.1.337-20261207.376"
+      - "2.1.337-20261209.782"
     casperthygesen/talos-gitops/fileserver:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/fileserver versioning=semver
       - "0.0.0-20261207.351"
@@ -59,7 +59,7 @@ ghcr.io:
       - "2.0.0-20261207.374"
     casperthygesen/talos-gitops/vex-cache:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vex-cache versioning=semver
-      - "0.0.0-20261208.751.1"
+      - "0.0.0-20261209.847.1"
     cloudnative-pg/cloudnative-pg:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/cloudnative-pg
       - "1.30.2"
@@ -79,6 +79,19 @@ ghcr.io:
     falcondev-oss/github-actions-cache-server:
       # renovate: datasource=docker depName=ghcr.io/falcondev-oss/github-actions-cache-server
       - "10.0.3"
+    fluxcd/helm-controller:
+      # the controllers of distribution.version in k8s/clusters/homelab/flux-instance.yaml; scripts/ci/check-mirror-lists.py fails when they differ
+      # renovate: datasource=docker depName=ghcr.io/fluxcd/helm-controller
+      - "v1.6.4"
+    fluxcd/kustomize-controller:
+      # renovate: datasource=docker depName=ghcr.io/fluxcd/kustomize-controller
+      - "v1.9.5"
+    fluxcd/notification-controller:
+      # renovate: datasource=docker depName=ghcr.io/fluxcd/notification-controller
+      - "v1.9.4"
+    fluxcd/source-controller:
+      # renovate: datasource=docker depName=ghcr.io/fluxcd/source-controller
+      - "v1.9.5"
     henrywhitaker3/adguard-exporter:
       # renovate: datasource=docker depName=ghcr.io/henrywhitaker3/adguard-exporter
       - "v1.2.3"

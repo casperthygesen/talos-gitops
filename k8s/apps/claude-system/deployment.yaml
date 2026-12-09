@@ -47,7 +47,7 @@ spec:
       initContainers:
         - name: private-tmp
           # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/claude-runner versioning=semver
-          image: ghcr.io/casperthygesen/talos-gitops/claude-runner:2.1.337-20261207.376@sha256:a061fa51c1afaf15156ce0b4242fa3b9c1cf2d4dfd074a50ee488dea63c2656c
+          image: ghcr.io/casperthygesen/talos-gitops/claude-runner:2.1.337-20261209.782@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9
           command:
             - "/bin/bash"
             - "-c"
@@ -70,7 +70,7 @@ spec:
       containers:
         - name: claude
           # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/claude-runner versioning=semver
-          image: ghcr.io/casperthygesen/talos-gitops/claude-runner:2.1.337-20261207.376@sha256:a061fa51c1afaf15156ce0b4242fa3b9c1cf2d4dfd074a50ee488dea63c2656c
+          image: ghcr.io/casperthygesen/talos-gitops/claude-runner:2.1.337-20261209.782@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9
           command:
             - "/bin/bash"
             - "-c"
@@ -95,10 +95,11 @@ spec:
                 claude mcp add --scope user --transport http cloudflare https://mcp.cloudflare.com/mcp \
                   --header 'Authorization: Bearer $${CLOUDFLARE_API_TOKEN}'
               fi
-              if [ -n "$OMNI_SERVICE_ACCOUNT_KEY" ]; then
+              # What `omnictl talosconfig` writes: the Omni endpoint and the service account identity; the key stays in OMNI_SERVICE_ACCOUNT_KEY
+              if [ -n "$OMNI_ENDPOINT" ] && [ -n "$OMNI_SERVICE_ACCOUNT_KEY" ]; then
                 mkdir -p "$(dirname "$TALOSCONFIG")"
-                omnictl talosconfig --force "$TALOSCONFIG" \
-                  || echo "omnictl talosconfig failed: talosctl is unavailable until the next start"
+                printf 'context: omni\ncontexts:\n  omni:\n    endpoints:\n      - %s\n    auth:\n      siderov1:\n        identity: claude-rc-pod@serviceaccount.omni.sidero.dev\n' \
+                  "$OMNI_ENDPOINT" > "$TALOSCONFIG"
               fi
               exec claude remote-control --name homelab
           env:
@@ -147,6 +148,8 @@ spec:
                   name: omni-service-account
                   key: OMNI_SERVICE_ACCOUNT_KEY
                   optional: true
+            - name: TALOSCONFIG
+              value: /home/claude/.talos/config # written at start from OMNI_ENDPOINT (README, "talosctl")
             - name: DT_URL
               value: http://dependency-track-api-server.dependency-track-system.svc:8080
             - name: DT_API_KEY
@@ -155,8 +158,6 @@ spec:
                   name: dependency-track-claude-api-key # created by the dependency-track-config CronJob (team claude-triage: view, read and write analysis; no BOM upload, no admin)
                   key: api-key
                   optional: true
-            - name: TALOSCONFIG
-              value: /home/claude/.talos/config
             - name: CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX
               value: claude-k8s-helper
           resources:
