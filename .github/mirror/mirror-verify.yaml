@@ -144,6 +144,7 @@ rules:
       - registry.k8s.io/etcd
       - registry.k8s.io/pause
       - registry.k8s.io/external-dns/external-dns
+      - registry.k8s.io/external-dns/charts/external-dns
       - registry.k8s.io/kube-state-metrics/kube-state-metrics
       - registry.k8s.io/metrics-server/metrics-server
       - registry.k8s.io/networking/kube-network-policies
@@ -151,9 +152,30 @@ rules:
     certificate-identity: krel-trust@k8s-releng-prod.iam.gserviceaccount.com
     certificate-oidc-issuer: https://accounts.google.com
     new-bundle-format: false
-  - repos: registry.k8s.io/external-dns/charts/external-dns
-    # the chart has no .sig tag; its only referrer is a promotion record of the registry tooling, not a signature
-    unsigned: true
+
+  # Helm charts that are signed keyless by their release workflow (cosign 3.1.6 verified the chart digests of the lists; bundle referrer)
+  - repos: ghcr.io/cloudnative-pg/charts/cloudnative-pg
+    github: cloudnative-pg/charts
+    workflow: release-publish.yml
+    any-ref: true
+  - repos: ghcr.io/controlplaneio-fluxcd/charts/flux-operator
+    github: controlplaneio-fluxcd/charts
+    workflow: release.yml
+  - repos: ghcr.io/coredns/charts/coredns
+    github: coredns/helm
+    workflow: release.yaml
+    any-ref: true
+  - repos: ghcr.io/mogenius/helm-charts/renovate-operator
+    github: mogenius/renovate-operator
+    workflow: release.yaml
+    any-ref: true
+  - repos: ghcr.io/spegel-org/helm-charts/spegel
+    github: spegel-org/spegel
+    workflow: release.yaml
+  - repos: ghcr.io/stakater/charts/reloader
+    github: stakater/Reloader
+    workflow: push-helm-chart.yaml
+    any-ref: true
 
   # The harper-pad release workflow signs the backend images with its own cosign key (the public half is printed by its release run).
   - repos:
@@ -203,19 +225,13 @@ rules:
   - repos:
       - ghcr.io/actions/actions-runner-controller-charts/*
       - ghcr.io/aquasecurity/helm-charts/trivy-operator
-      - ghcr.io/cloudnative-pg/charts/cloudnative-pg
-      - ghcr.io/controlplaneio-fluxcd/charts/flux-operator
-      - ghcr.io/coredns/charts/coredns
       - ghcr.io/datahub-local/garage/garage
       - ghcr.io/dependencytrack/helm-charts/dependency-track
       - ghcr.io/falcondev-oss/charts/github-actions-cache-server
       - ghcr.io/kyverno/charts/kyverno
-      - ghcr.io/mogenius/helm-charts/renovate-operator
       - ghcr.io/openebs/charts/lvm-localpv
       - ghcr.io/project-zot/helm-charts/zot
       - ghcr.io/prometheus-community/charts/*
-      - ghcr.io/spegel-org/helm-charts/spegel
-      - ghcr.io/stakater/charts/reloader
       - ghcr.io/traefik/helm/traefik
       - ghcr.io/valkey-io/valkey-helm/*
       - quay.io/jetstack/charts/trust-manager
