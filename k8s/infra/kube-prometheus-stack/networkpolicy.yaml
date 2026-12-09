@@ -69,9 +69,6 @@ spec:
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
-            k8s:app.kubernetes.io/name: vmctl-backfill
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: claude-system
             k8s:app: claude-rc
         - matchLabels:
