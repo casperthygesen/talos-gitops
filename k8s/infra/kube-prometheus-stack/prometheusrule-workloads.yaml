@@ -116,20 +116,6 @@ spec:
           annotations:
             summary: Reloader failed to restart a workload after a ConfigMap or Secret change
             description: "kubectl -n reloader-system logs deploy/reloader-reloader. A workload may be running with a stale ConfigMap or Secret."
-    - name: trust-bundle
-      rules:
-        - alert: TrustBundleConfigMapMissing
-          # trust-manager has not (yet) written both bundle ConfigMaps into an active namespace; new pods there wait for them (policy inject-trust-bundle)
-          expr: >-
-            (kube_namespace_status_phase{phase="Active"} == 1)
-            unless on (namespace)
-            (count by (namespace)(kube_configmap_info{configmap=~"portableinfo-(internal-)?ca-bundle"}) == 2)
-          for: 15m
-          labels:
-            severity: warning
-          annotations:
-            summary: "Namespace {{ $labels.namespace }} is missing a trust bundle ConfigMap"
-            description: "kubectl get bundles.trust.cert-manager.io; kubectl -n cert-manager-system logs deploy/trust-manager"
         # PersistentVolumeTerminating (openebs-lvm-alerts) covers a PV with a deletion timestamp; a claim held by pvc-protection stays Terminating while its PV is still Bound.
         - alert: PersistentVolumeClaimTerminatingStuck
           expr: time() - kube_persistentvolumeclaim_deletion_timestamp > 3600
@@ -156,3 +142,17 @@ spec:
           annotations:
             summary: "{{ $labels.namespace }}/{{ $labels.pod }} has been Terminating for over 30m"
             description: "kubectl -n {{ $labels.namespace }} describe pod {{ $labels.pod }}; check its node and its finalizers"
+    - name: trust-bundle
+      rules:
+        - alert: TrustBundleConfigMapMissing
+          # trust-manager has not (yet) written both bundle ConfigMaps into an active namespace; new pods there wait for them (policy inject-trust-bundle)
+          expr: >-
+            (kube_namespace_status_phase{phase="Active"} == 1)
+            unless on (namespace)
+            (count by (namespace)(kube_configmap_info{configmap=~"portableinfo-(internal-)?ca-bundle"}) == 2)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Namespace {{ $labels.namespace }} is missing a trust bundle ConfigMap"
+            description: "kubectl get bundles.trust.cert-manager.io; kubectl -n cert-manager-system logs deploy/trust-manager"
