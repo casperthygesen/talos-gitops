@@ -220,13 +220,16 @@ const Tiles = (d) => {
   </div>`;
 };
 
-const NodeRow = (n, d, most) => {
+const repairRunning = (d) => (d.workers || []).some((w) => w.name === "Block repair worker" && (w.state === "busy" || w.state === "throttled"));
+
+const NodeRow = (n, d, most, repairing) => {
   const points = d.history?.find((h) => h.name === n.name)?.values;
   const pct = n.used !== null && most > 0 ? (100 * n.used) / most : null;
   const behind = pct !== null && most - n.used > Math.max(most * 0.05, GIB / 2);
   const eta = timeToEmpty(points, n.queue);
   const retries = (d.block_errors || []).filter((b) => b.id === n.id).map((b) => b.next_try_secs);
-  const state = n.up === null ? ["none", "Unknown"] : !n.up ? ["bad", "Not connected"] : n.queue > 0 || behind ? ["warn", "Copying"] : ["good", "Connected"];
+  // Copying only while blocks are queued or a repair runs; a node holding less with both idle is waiting for a repair
+  const state = n.up === null ? ["none", "Unknown"] : !n.up ? ["bad", "Not connected"] : n.queue > 0 || (behind && repairing) ? ["warn", "Copying"] : behind ? ["warn", "Behind"] : ["good", "Connected"];
   return html`<tr>
     <td class="name"><strong>${n.name}</strong></td>
     <td class="state">${Pill(...state)}</td>
@@ -241,7 +244,7 @@ const Nodes = (d) => {
   const most = Math.max(0, ...d.nodes.map((n) => n.used ?? 0));
   return Panel("Nodes", "data used compared with the fullest node", html`<div class="scroll"><table class="nodes">
     <thead><tr><th class="l">Pod</th><th>State</th><th class="used">Data used</th><th>Resync queue</th><th>Queue, last hour</th><th>Errored blocks</th></tr></thead>
-    <tbody>${d.nodes.map((n) => NodeRow(n, d, most))}</tbody>
+    <tbody>${d.nodes.map((n) => NodeRow(n, d, most, repairRunning(d)))}</tbody>
   </table></div>`);
 };
 
