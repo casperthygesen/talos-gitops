@@ -81,16 +81,16 @@ ghcr.io:
       - "10.0.3"
     fluxcd/helm-controller:
       # the controllers of distribution.version in k8s/clusters/homelab/flux-instance.yaml; scripts/ci/check-mirror-lists.py fails when they differ
-      # renovate: datasource=docker depName=ghcr.io/fluxcd/helm-controller
+      # renovate: datasource=custom.flux-controller depName=ghcr.io/fluxcd/helm-controller packageName=fluxcd/helm-controller
       - "v1.6.4"
     fluxcd/kustomize-controller:
-      # renovate: datasource=docker depName=ghcr.io/fluxcd/kustomize-controller
+      # renovate: datasource=custom.flux-controller depName=ghcr.io/fluxcd/kustomize-controller packageName=fluxcd/kustomize-controller
       - "v1.9.5"
     fluxcd/notification-controller:
-      # renovate: datasource=docker depName=ghcr.io/fluxcd/notification-controller
+      # renovate: datasource=custom.flux-controller depName=ghcr.io/fluxcd/notification-controller packageName=fluxcd/notification-controller
       - "v1.9.4"
     fluxcd/source-controller:
-      # renovate: datasource=docker depName=ghcr.io/fluxcd/source-controller
+      # renovate: datasource=custom.flux-controller depName=ghcr.io/fluxcd/source-controller packageName=fluxcd/source-controller
       - "v1.9.5"
     henrywhitaker3/adguard-exporter:
       # renovate: datasource=docker depName=ghcr.io/henrywhitaker3/adguard-exporter

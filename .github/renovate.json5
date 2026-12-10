@@ -86,6 +86,16 @@
       "**/*.{yaml,yml}"
     ]
   },
+  "customDatasources": {
+    // The versions of one controller (packageName) that a Flux release ships, from the component changelog links in the release notes of
+    // fluxcd/flux2. A controller release that no Flux release contains yet is not offered.
+    "flux-controller": {
+      "defaultRegistryUrlTemplate": "https://api.github.com/repos/fluxcd/flux2/releases?per_page=30",
+      "transformTemplates": [
+        "{ \"releases\": [$[prerelease = false and $contains(body, \"github.com/{{{packageName}}}/blob/v\")].{ \"version\": $substringBefore($substringAfter(body, \"github.com/{{{packageName}}}/blob/\"), \"/\"), \"releaseTimestamp\": published_at }], \"sourceUrl\": \"https://github.com/{{{packageName}}}\" }"
+      ]
+    }
+  },
   "packageRules": [
     {
       "description": "The runner ships Node 20 and 24; npm 12 needs Node 22+, so the npm in images/github-actions-runner stays on 11.",
@@ -570,6 +580,25 @@
       "matchDepNames": ["mirror-signer-runner"],
       "groupName": "mirror-signer image",
       "groupSlug": "mirror-signer-image"
+    },
+    {
+      "description": "Flux and its controllers move in one pull request: the mirror list must hold the controllers of distribution.version in the FluxInstance (scripts/ci/check-mirror-lists.py). The runner image tools are not part of the cluster and stay in their own group.",
+      "matchDepNames": [
+        "fluxcd/flux2",
+        "ghcr.io/fluxcd/helm-controller",
+        "ghcr.io/fluxcd/kustomize-controller",
+        "ghcr.io/fluxcd/notification-controller",
+        "ghcr.io/fluxcd/source-controller"
+      ],
+      "matchFileNames": ["!images/**"],
+      "groupName": "flux",
+      "groupSlug": "flux"
+    },
+    {
+      "description": "The release tags of fluxcd/flux2 start with v; the pins without it (FluxInstance, Flux CLI of the workflows) keep that form.",
+      "matchDepNames": ["fluxcd/flux2"],
+      "matchCurrentValue": "/^[0-9]/",
+      "extractVersion": "^v(?<version>.+)$"
     }
   ],
   "customManagers": [
