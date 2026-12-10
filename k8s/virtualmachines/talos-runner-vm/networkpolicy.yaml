@@ -81,7 +81,7 @@ spec:
         - ports:
             - port: "123"
               protocol: UDP
-    # Upstream registries and GitHub, for the mirror jobs of the runner and the charts of the guest's Flux (the node pulls images from zot)
+    # Upstream registries and GitHub, for the mirror jobs of the runner (the node pulls images, and the guest's Flux its charts, from zot)
     - toFQDNs:
         - matchName: docker.io
         - matchName: registry-1.docker.io
