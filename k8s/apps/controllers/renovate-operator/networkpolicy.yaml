@@ -116,6 +116,7 @@ spec:
         - matchName: charts.redpanda.com
         # Package registries
         - matchName: registry.npmjs.org
+        - matchName: crates.io
         - matchName: index.crates.io
         - matchName: proxy.golang.org
         - matchName: sum.golang.org
