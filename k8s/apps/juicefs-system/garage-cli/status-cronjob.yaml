@@ -4,12 +4,15 @@ kind: CronJob
 metadata:
   name: garage-status
   namespace: juicefs-system
+  labels:
+    claude-jobs/manual: "true"
   annotations:
     claude-jobs/description: "Read-only, garage status (nodes, connectivity, layout version)."
     claude-jobs/group: Storage
     claude-jobs/order: "60"
 spec:
-  # started from the Run jobs page; the yearly schedule only keeps the CronJob from counting as suspended
+  # started from the Run jobs page, never by the schedule
+  suspend: true
   schedule: "0 4 1 1 *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3

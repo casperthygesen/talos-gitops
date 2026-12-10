@@ -4,12 +4,15 @@ kind: CronJob
 metadata:
   name: garage-repair-blocks
   namespace: juicefs-system
+  labels:
+    claude-jobs/manual: "true"
   annotations:
     claude-jobs/description: "Re-synchronise the data blocks on all nodes (garage repair -a --yes blocks); run after a data volume was replaced. Check the status first."
     claude-jobs/group: Storage
     claude-jobs/order: "61"
 spec:
-  # started from the Run jobs page; the yearly schedule only keeps the CronJob from counting as suspended
+  # started from the Run jobs page, never by the schedule
+  suspend: true
   schedule: "0 4 1 1 *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
