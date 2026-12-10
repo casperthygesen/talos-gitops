@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/siderolabs/kube-service-exposer",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-06T20:49:02Z",
-  "version": 4,
+  "timestamp": "2026-12-10T05:43:46Z",
+  "version": 5,
   "statements": [
     {
       "vulnerability": {
@@ -25,6 +25,26 @@
       ],
       "status": "not_affected",
       "impact_statement": "Windows-only (os.Root junction); all images are Linux"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97031"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kube-service-exposer?repository_url=ghcr.io%2Fsiderolabs%2Fkube-service-exposer",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "impact_statement": "TLS server Encrypted Client Hello is opt-in (Config.EncryptedClientHelloKeys) and no image configures it"
     }
   ]
 }

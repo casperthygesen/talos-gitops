@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/fluxcd/kustomize-controller",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-06T20:49:02Z",
-  "version": 5,
+  "timestamp": "2026-12-10T05:43:46Z",
+  "version": 6,
   "statements": [
     {
       "vulnerability": {
@@ -804,8 +804,7 @@
         }
       ],
       "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "GO-2026-6607: crypto/tls ECH symbol is linked, but it only affects a TLS server. The controller's listeners are plain HTTP (metrics :8080 via controller-runtime without SecureServing, health :9440) and no ListenAndServeTLS or tls.Listen exists in main.go, internal/ or fluxcd/pkg. Policy: only TCP 8080/9440 listen; ingress only from kube-apiserver, same-namespace pods and cluster on 8080; egress only DNS, kube-apiserver, same-namespace pods and TCP 443 to github.com, *.githubusercontent.com, ghcr.io, quay.io."
+      "impact_statement": "TLS server Encrypted Client Hello is opt-in (Config.EncryptedClientHelloKeys) and no image configures it"
     },
     {
       "vulnerability": {

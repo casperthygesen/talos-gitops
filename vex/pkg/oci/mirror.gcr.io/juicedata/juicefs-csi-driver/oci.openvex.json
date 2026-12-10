@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-06T20:49:02Z",
-  "version": 7,
+  "timestamp": "2026-12-10T05:43:46Z",
+  "version": 8,
   "statements": [
     {
       "vulnerability": {
@@ -3483,8 +3483,7 @@
         }
       ],
       "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "crypto/tls ECH memory exhaustion affects a TLS server. juicefs-csi-driver (CGO_ENABLED=0) listeners are plain HTTP: metrics on :8082 (controller-runtime, no SecureServing), promhttp metrics and pprof on localhost; no ServeTLS/tls.Listen in cmd/ or pkg/. juicefs starts no server in the invoked subcommands (only a 127.0.0.1 debug agent). Other TLS code in juicefs (pkg/fs/http.go) is not an entry point of those subcommands."
+      "impact_statement": "TLS server Encrypted Client Hello is opt-in (Config.EncryptedClientHelloKeys) and no image configures it"
     },
     {
       "vulnerability": {

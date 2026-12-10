@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/mirror.gcr.io/openebs/lvm-driver",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-06T20:49:03Z",
-  "version": 4,
+  "timestamp": "2026-12-10T05:43:46Z",
+  "version": 5,
   "statements": [
     {
       "vulnerability": {
@@ -470,6 +470,48 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-107494"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-107494 in libcrypto3: a malicious QUIC peer can queue unlimited RETIRE_CONNECTION_ID frames in OpenSSL's QUIC stack and exhaust memory. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Alpine 3.22, apk db /lib/apk/db/installed). The only programs importing libssl (image-files symbols) are ssl_client, libapk and python _ssl; none imports any QUIC entry point (no symbol matching QUIC, SSL_new_listener, SSL_new_domain, SSL_handle_events, SSL_accept_stream or SSL_new_stream), and the QUIC stack is only reachable through those calls."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107494"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-107494 in libssl3: a malicious QUIC peer can queue unlimited RETIRE_CONNECTION_ID frames in OpenSSL's QUIC stack and exhaust memory. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Alpine 3.22, apk db /lib/apk/db/installed). The only programs importing libssl (image-files symbols) are ssl_client, libapk and python _ssl; none imports any QUIC entry point (no symbol matching QUIC, SSL_new_listener, SSL_new_domain, SSL_handle_events, SSL_accept_stream or SSL_new_stream), and the QUIC stack is only reachable through those calls."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-114583"
       },
       "products": [
@@ -866,6 +908,69 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2026-134703 in libexpat: libexpat through 2.10.0 contains an improper Unicode handling vulnerability in DEFINE_UTF16_TO_UTF16 conversion functions in xmltok.c that can split valid surrogate pairs when output space is limited. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Alpine 3.22). Programs started: lvm-driver (static Go) and, from lvm-localpv v1.10.1 pkg/lvm and k8s.io/mount-utils v0.34.1 exec calls, lvm, wipefs, mount, umount, blkid, fsck, mkfs.<fs>, resize2fs, xfs_growfs, btrfs, blockdev (systemd-run is absent from the image). The only importer of libexpat (XML_*) is Python's pyexpat module; no started program or library links libexpat and nothing started runs python."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140044"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox-binsh"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "CVE-2026-140044 in busybox-binsh: the flaw is Alpine busybox-extras-openrc starting BusyBox httpd as root on port 80 from an OpenRC service. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Alpine 3.22, apk db /lib/apk/db/installed). The image has no busybox-extras or openrc package, no /etc/init.d, and its busybox applet list (/etc/busybox-paths.d/busybox, 304 applets) contains no httpd, so there is no httpd to start."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140044"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "CVE-2026-140044 in busybox: the flaw is Alpine busybox-extras-openrc starting BusyBox httpd as root on port 80 from an OpenRC service. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Alpine 3.22, apk db /lib/apk/db/installed). The image has no busybox-extras or openrc package, no /etc/init.d, and its busybox applet list (/etc/busybox-paths.d/busybox, 304 applets) contains no httpd, so there is no httpd to start."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140044"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/ssl_client"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/ssl_client"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "CVE-2026-140044 in ssl_client: the flaw is Alpine busybox-extras-openrc starting BusyBox httpd as root on port 80 from an OpenRC service. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Alpine 3.22, apk db /lib/apk/db/installed). The image has no busybox-extras or openrc package, no /etc/init.d, and its busybox applet list (/etc/busybox-paths.d/busybox, 304 applets) contains no httpd, so there is no httpd to start."
     },
     {
       "vulnerability": {
@@ -1331,6 +1436,27 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-22184"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/zlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/zlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "CVE-2026-22184 in zlib: overflow in the contrib untgz demo utility, triggered by an overlong archive name on its command line; the zlib library is not affected. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Alpine 3.22, apk db /lib/apk/db/installed). image-files ls finds no untgz file anywhere in the image, only libz.so.1."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-25681"
       },
       "products": [
@@ -1433,6 +1559,27 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
       "impact_statement": "GO-2026-4602: FileInfo can escape from a Root in os. govulncheck@v1.10.0 (DB 2026-11-24) -mode=binary -show verbose on usr/local/bin/lvm-driver of lvm-driver:1.10.1@sha256:41f73aba7f31, scanning stdlib: the module is linked but the vulnerable symbols are not in the binary (Module Results only, no Symbol Results entry)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-27142"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-27142: URLs in a <meta content> action are not escaped. html/template escaping flaw that needs a trusted template to contain a specific construct. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Go 1.24.7, built from openebs/lvm-localpv e8a234cbfeef, the tag v1.10.1 commit and the binary's vcs.revision). The only html/template caller is golang.org/x/net/trace (Render, RenderEvents), registered on the metrics server's DefaultServeMux (/debug/requests, /debug/events); source of x/net v0.48.0 trace/trace.go and events.go has no <script>, <meta> or JavaScript context, so the construct is absent, and the handlers return 401 unless the request comes from localhost (default trace.AuthRequest) while the metrics port 9500 only accepts vmsingle (CiliumClusterwideNetworkPolicy prometheus-scrape)."
     },
     {
       "vulnerability": {
@@ -1559,6 +1706,54 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2026-31790 in libssl3: Issue summary: Applications using RSASVE key encapsulation to establish a secret encryption key can send contents of an uninitialized memory buffer to a malicious peer. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Alpine 3.22). Programs started: lvm-driver (static Go) and, from lvm-localpv v1.10.1 pkg/lvm and k8s.io/mount-utils v0.34.1 exec calls, lvm, wipefs, mount, umount, blkid, fsck, mkfs.<fs>, resize2fs, xfs_growfs, btrfs, blockdev (systemd-run is absent from the image). image-files symbols shows only apk, c_rehash, ssl_client, the OpenSSL engines/providers and Python _ssl/_hashlib import OpenSSL symbols; image-files needed shows none of the started programs or their libraries (libdevmapper*, libblkid, libmount, libudev, libext2fs, libz, libzstd, liblzo2) links libcrypto or libssl, and nothing started execs apk, c_rehash, ssl_client or python."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33811"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-33811 (GO-2026-4981): double-free in LookupCNAME with the cgo DNS resolver on a long CNAME response. govulncheck v1.10.0 source mode on openebs/lvm-localpv e8a234cbfeef (the binary's vcs.revision) reports not_affected, vulnerable_code_not_in_execute_path: https://github.com/casperthygesen/talos-gitops/actions/runs/48366105840. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Go 1.24.7, built from openebs/lvm-localpv e8a234cbfeef, the tag v1.10.1 commit and the binary's vcs.revision)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33814"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net"
+            },
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/net"
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "CVE-2026-33814: the HTTP/2 transport loops forever when a peer sends SETTINGS_MAX_FRAME_SIZE 0 (CPU denial of service in the client). Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Go 1.24.7, built from openebs/lvm-localpv e8a234cbfeef, the tag v1.10.1 commit and the binary's vcs.revision). Client-side only: the HTTP/2 transport is used for connections out of the pod, and egress is default-deny with only DNS and kube-apiserver allowed (openebs-system-allow-dns-apiserver), so a hostile server cannot be reached. The pod runs no net/http HTTP/2 server: the metrics listener is plain HTTP/1 (no TLS, no h2c) and the gRPC server listens on a unix socket."
     },
     {
       "vulnerability": {
@@ -1730,6 +1925,27 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-39823"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-39823: whitespace around '=' in a <meta content> attribute bypasses URL escaping. html/template escaping flaw that needs a trusted template to contain a specific construct. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Go 1.24.7, built from openebs/lvm-localpv e8a234cbfeef, the tag v1.10.1 commit and the binary's vcs.revision). The only html/template caller is golang.org/x/net/trace (Render, RenderEvents), registered on the metrics server's DefaultServeMux (/debug/requests, /debug/events); source of x/net v0.48.0 trace/trace.go and events.go has no <script>, <meta> or JavaScript context, so the construct is absent, and the handlers return 401 unless the request comes from localhost (default trace.AuthRequest) while the metrics port 9500 only accepts vmsingle (CiliumClusterwideNetworkPolicy prometheus-scrape)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-39825"
       },
       "products": [
@@ -1748,6 +1964,27 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
       "impact_statement": "GO-2026-4976: ReverseProxy forwards queries with more than urlmaxqueryparams parameters in net/http/httputil. govulncheck@v1.10.0 (DB 2026-11-24) -mode=binary -show verbose on usr/local/bin/lvm-driver of lvm-driver:1.10.1@sha256:41f73aba7f31, scanning stdlib: the module is linked but the vulnerable symbols are not in the binary (Module Results only, no Symbol Results entry)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39826"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-39826: a <script> tag with an empty or whitespace type attribute makes the escaper mishandle data. html/template escaping flaw that needs a trusted template to contain a specific construct. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Go 1.24.7, built from openebs/lvm-localpv e8a234cbfeef, the tag v1.10.1 commit and the binary's vcs.revision). The only html/template caller is golang.org/x/net/trace (Render, RenderEvents), registered on the metrics server's DefaultServeMux (/debug/requests, /debug/events); source of x/net v0.48.0 trace/trace.go and events.go has no <script>, <meta> or JavaScript context, so the construct is absent, and the handlers return 401 unless the request comes from localhost (default trace.AuthRequest) while the metrics port 9500 only accepts vmsingle (CiliumClusterwideNetworkPolicy prometheus-scrape)."
     },
     {
       "vulnerability": {
@@ -2107,6 +2344,27 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-56853"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-56853: ReadHeaderTimeout is not applied to the unencrypted HTTP/2 preface check, which only runs when a server is configured for unencrypted HTTP/2. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Go 1.24.7, built from openebs/lvm-localpv e8a234cbfeef, the tag v1.10.1 commit and the binary's vcs.revision). The only net/http server is exposeMetrics (pkg/driver/agent.go:188), http.ListenAndServe(listenAddr, nil) with no http.Server Protocols/UnencryptedHTTP2 setting, and the pod has no GODEBUG variable, so the check never runs."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-56857"
       },
       "products": [
@@ -2124,6 +2382,48 @@
       ],
       "status": "not_affected",
       "impact_statement": "Windows-only (os.Root junction); all images are Linux"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56858"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-56858: JavaScript regexp context tracking error lets data close a regexp early. html/template escaping flaw that needs a trusted template to contain a specific construct. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Go 1.24.7, built from openebs/lvm-localpv e8a234cbfeef, the tag v1.10.1 commit and the binary's vcs.revision). The only html/template caller is golang.org/x/net/trace (Render, RenderEvents), registered on the metrics server's DefaultServeMux (/debug/requests, /debug/events); source of x/net v0.48.0 trace/trace.go and events.go has no <script>, <meta> or JavaScript context, so the construct is absent, and the handlers return 401 unless the request comes from localhost (default trace.AuthRequest) while the metrics port 9500 only accepts vmsingle (CiliumClusterwideNetworkPolicy prometheus-scrape)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56859"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-56859 (GO-2026-6088): encoding/xml DecodeElement depth guard reset allows stack exhaustion on deeply nested XML. govulncheck v1.10.0 source mode on openebs/lvm-localpv e8a234cbfeef (the binary's vcs.revision) reports not_affected, vulnerable_code_not_in_execute_path: https://github.com/casperthygesen/talos-gitops/actions/runs/48366105840. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Go 1.24.7, built from openebs/lvm-localpv e8a234cbfeef, the tag v1.10.1 commit and the binary's vcs.revision)."
     },
     {
       "vulnerability": {
@@ -2229,6 +2529,33 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2026-77214 in libexpat: libexpat before commit 13c5f63 contains a heap buffer over-read vulnerability in xmlparse.c. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Alpine 3.22). Programs started: lvm-driver (static Go) and, from lvm-localpv v1.10.1 pkg/lvm and k8s.io/mount-utils v0.34.1 exec calls, lvm, wipefs, mount, umount, blkid, fsck, mkfs.<fs>, resize2fs, xfs_growfs, btrfs, blockdev (systemd-run is absent from the image). The only importer of libexpat (XML_*) is Python's pyexpat module; no started program or library links libexpat and nothing started runs python."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78660"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net"
+            },
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/net"
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-78660: the HTTP/2 implementation accepts malformed framing headers, which matters when it forwards responses to an HTTP/1 client as a reverse proxy. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Go 1.24.7, built from openebs/lvm-localpv e8a234cbfeef, the tag v1.10.1 commit and the binary's vcs.revision). lvm-driver is not a proxy: no ReverseProxy or httputil proxy use in the source, and no govulncheck trace reaches one; the HTTP/2 transport is used only as a client toward kube-apiserver and no response is relayed to another HTTP client."
     },
     {
       "vulnerability": {
@@ -2376,6 +2703,27 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
       "impact_statement": "GO-2026-6441: Bypass of xDS RBAC HTTP filter header matching in google.golang.org/grpc. govulncheck@v1.10.0 (DB 2026-11-24) -mode=binary -show verbose on usr/local/bin/lvm-driver of lvm-driver:1.10.1@sha256:41f73aba7f31, scanning google.golang.org/grpc: the module is linked but the vulnerable symbols are not in the binary (Module Results only, no Symbol Results entry)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-85091"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/zlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/zlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-85091 in zlib: gz_write() leaves strm.next_in stale after a failed write(), so a later gz* write overflows the heap. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Alpine 3.22, apk db /lib/apk/db/installed). image-files symbols over all ELF files finds no importer of gzwrite, gzputs, gzputc, gzprintf, gzvprintf, gzflush, gzclearerr, gzopen or gzdopen, so no program or library in the image calls the gz write API (lvm-driver is a static Go binary that does not use libz)."
     },
     {
       "vulnerability": {
@@ -2568,6 +2916,48 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-94439"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "CVE-2026-94439: after a 2xx response to an HTTP/1 CONNECT the net/http server keeps parsing the connection as HTTP; the impact is request smuggling past an intermediate proxy. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Go 1.24.7, built from openebs/lvm-localpv e8a234cbfeef, the tag v1.10.1 commit and the binary's vcs.revision). The only net/http server is the plain-HTTP metrics listener on :9500 of openebs-lvm-node. It has no proxy in front (headless ClusterIP Service openebs-lvm-node-service, no IngressRoute, hostNetwork false) and default-deny ingress allows only vmsingle (CiliumClusterwideNetworkPolicy prometheus-scrape), so no untrusted client can send the CONNECT. The controller pod has no HTTP listener."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94448"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-94448: JavaScript template-literal consecutive expressions do not reset context. html/template escaping flaw that needs a trusted template to contain a specific construct. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Go 1.24.7, built from openebs/lvm-localpv e8a234cbfeef, the tag v1.10.1 commit and the binary's vcs.revision). The only html/template caller is golang.org/x/net/trace (Render, RenderEvents), registered on the metrics server's DefaultServeMux (/debug/requests, /debug/events); source of x/net v0.48.0 trace/trace.go and events.go has no <script>, <meta> or JavaScript context, so the construct is absent, and the handlers return 401 unless the request comes from localhost (default trace.AuthRequest) while the metrics port 9500 only accepts vmsingle (CiliumClusterwideNetworkPolicy prometheus-scrape)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-95691"
       },
       "products": [
@@ -2649,6 +3039,47 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2026-95692 in libssl3: Issue summary: Setting an AES-GCM-SIV IV shorter than the expected nonce length via EVP_CipherInit_ex() may trigger a heap out-of-bounds read. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Alpine 3.22). Programs started: lvm-driver (static Go) and, from lvm-localpv v1.10.1 pkg/lvm and k8s.io/mount-utils v0.34.1 exec calls, lvm, wipefs, mount, umount, blkid, fsck, mkfs.<fs>, resize2fs, xfs_growfs, btrfs, blockdev (systemd-run is absent from the image). image-files symbols shows only apk, c_rehash, ssl_client, the OpenSSL engines/providers and Python _ssl/_hashlib import OpenSSL symbols; image-files needed shows none of the started programs or their libraries (libdevmapper*, libblkid, libmount, libudev, libext2fs, libz, libzstd, liblzo2) links libcrypto or libssl, and nothing started execs apk, c_rehash, ssl_client or python."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97030"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-97030: 'yield' not recognised as a regexp preceder in JavaScript, so data is mis-escaped. html/template escaping flaw that needs a trusted template to contain a specific construct. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Go 1.24.7, built from openebs/lvm-localpv e8a234cbfeef, the tag v1.10.1 commit and the binary's vcs.revision). The only html/template caller is golang.org/x/net/trace (Render, RenderEvents), registered on the metrics server's DefaultServeMux (/debug/requests, /debug/events); source of x/net v0.48.0 trace/trace.go and events.go has no <script>, <meta> or JavaScript context, so the construct is absent, and the handlers return 401 unless the request comes from localhost (default trace.AuthRequest) while the metrics port 9500 only accepts vmsingle (CiliumClusterwideNetworkPolicy prometheus-scrape)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97031"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "impact_statement": "TLS server Encrypted Client Hello is opt-in (Config.EncryptedClientHelloKeys) and no image configures it"
     },
     {
       "vulnerability": {
