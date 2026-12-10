@@ -228,8 +228,8 @@ const NodeRow = (n, d, most, repairing) => {
   const behind = pct !== null && most - n.used > Math.max(most * 0.05, GIB / 2);
   const eta = timeToEmpty(points, n.queue);
   const retries = (d.block_errors || []).filter((b) => b.id === n.id).map((b) => b.next_try_secs);
-  // Copying only while blocks are queued or a repair runs; a node holding less with both idle is waiting for a repair
-  const state = n.up === null ? ["none", "Unknown"] : !n.up ? ["bad", "Not connected"] : n.queue > 0 || (behind && repairing) ? ["warn", "Copying"] : behind ? ["warn", "Behind"] : ["good", "Connected"];
+  // Copying while blocks are queued or a repair runs (an unknown queue counts as queued); a node holding less with both idle is waiting for a repair
+  const state = n.up === null ? ["none", "Unknown"] : !n.up ? ["bad", "Not connected"] : n.queue > 0 || (behind && (repairing || n.queue === null)) ? ["warn", "Copying"] : behind ? ["warn", "Behind"] : ["good", "Connected"];
   return html`<tr>
     <td class="name"><strong>${n.name}</strong></td>
     <td class="state">${Pill(...state)}</td>
