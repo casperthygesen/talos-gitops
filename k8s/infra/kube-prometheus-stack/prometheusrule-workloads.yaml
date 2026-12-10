@@ -130,7 +130,15 @@ spec:
           annotations:
             summary: "Namespace {{ $labels.namespace }} is missing a trust bundle ConfigMap"
             description: "kubectl get bundles.trust.cert-manager.io; kubectl -n cert-manager-system logs deploy/trust-manager"
-        # No kube-state-metrics series exposes a deletion timestamp for a PVC; its volume (below) does once the PVC is gone.
+        # PersistentVolumeTerminating (openebs-lvm-alerts) covers a PV with a deletion timestamp; a claim held by pvc-protection stays Terminating while its PV is still Bound.
+        - alert: PersistentVolumeClaimTerminatingStuck
+          expr: time() - kube_persistentvolumeclaim_deletion_timestamp > 3600
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} has been Terminating for over 1h"
+            description: "The pvc-protection finalizer stays while a pod still mounts the claim. kubectl -n {{ $labels.namespace }} describe pvc {{ $labels.persistentvolumeclaim }}"
         - alert: NamespaceTerminatingStuck
           expr: kube_namespace_status_phase{phase="Terminating"} == 1
           for: 1h
@@ -139,14 +147,6 @@ spec:
           annotations:
             summary: "Namespace {{ $labels.namespace }} has been Terminating for over 1h"
             description: "A finalizer or a resource that cannot be deleted holds it. kubectl get ns {{ $labels.namespace }} -o jsonpath='{.status.conditions}'"
-        - alert: PersistentVolumeTerminatingStuck
-          expr: time() - kube_persistentvolume_deletion_timestamp > 3600
-          for: 5m
-          labels:
-            severity: warning
-          annotations:
-            summary: "PersistentVolume {{ $labels.persistentvolume }} has been Terminating for over 1h"
-            description: "The pv-protection finalizer stays while a claim or pod still uses it, or the CSI driver cannot delete the volume. kubectl describe pv {{ $labels.persistentvolume }}"
         - alert: PodTerminatingStuck
           # a pod on a node that is NotReady also stays Terminating
           expr: time() - kube_pod_deletion_timestamp > 1800
