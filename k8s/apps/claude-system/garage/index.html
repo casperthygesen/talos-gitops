@@ -106,6 +106,7 @@
   [data-st="ok"] { --c: var(--calm); --c-ink: var(--calm-ink); } [data-st="warn"] { --c: var(--warn); --c-ink: var(--warn); } [data-st="bad"] { --c: var(--bad); --c-ink: var(--bad); } [data-st="good"] { --c: var(--ok); --c-ink: var(--ok); } [data-st="none"] { --c: var(--muted); --c-ink: var(--muted); }
   .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; color: var(--c); border: 1px solid var(--c); }
   .muted { color: var(--muted); }
+  .gap { margin: 0 0 8px; color: var(--warn); }
   #error { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: var(--fs-md); }
   ul.rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
   ul.rows li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--grid); }
@@ -230,7 +231,7 @@ const NodeRow = (n, d, most) => {
     <td class="name"><strong>${n.name}</strong></td>
     <td class="state">${Pill(...state)}</td>
     <td class="used">${pct === null ? html`<span class="muted">–</span>` : html`<span class="usedcell" data-st=${behind ? "warn" : "ok"}><span class="st">${Math.round(pct)}%</span>${Meter(pct)}<small>${sizeText(n.used)}</small></span>`}</td>
-    <td class="queue">${n.queue === null ? html`<span class="muted">–</span>` : html`<strong>${num(n.queue)}</strong><small>${n.queue === 0 ? "empty" : eta === null ? "not shrinking" : "empty in about " + duration(eta)}</small>`}</td>
+    <td class="queue">${n.queue === null ? html`<span class="muted">–</span>` : html`<strong>${num(n.queue)}</strong><small>${n.queue === 0 ? "empty" : !(points?.length > 1) ? "no trend data" : eta === null ? "not shrinking" : "empty in about " + duration(eta)}</small>`}</td>
     <td class="trend">${Spark(points, n.queue > 0 ? "warn" : "ok")}</td>
     <td class="errs">${n.errors === null ? html`<span class="muted">–</span>` : html`<span class="st" data-st=${n.errors ? "warn" : "none"}>${num(n.errors)}</span>${retries.length ? html`<small>next retry in ${duration(Math.min(...retries))}</small>` : nothing}`}</td>
   </tr>`;
@@ -246,29 +247,34 @@ const Nodes = (d) => {
 
 const nodeName = (d, id) => d.nodes.find((n) => n.id === id)?.name ?? id.slice(0, 12);
 
+// A partial answer is not a failed source: the nodes missing from it are named, and an empty list then says nothing about them
+const silent = (d, answered) => d.nodes.filter((n) => !answered?.includes(n.id)).map((n) => n.name);
+const Listing = (list, missing, none, rows) => html`${missing.length ? html`<p class="gap">No answer from ${missing.join(", ")}.</p>` : nothing}${
+  list.length ? rows : html`<span class="muted">${missing.length ? "Nothing reported by the other nodes." : none}</span>`}`;
+
 // The repair, scrub and rebalance workers that have something to show
 const Repairs = (d) => {
   const list = (d.workers || []).filter((w) => /^Block (repair|scrub|rebalance) worker$/.test(w.name) && w.state !== "done" && (w.state !== "idle" || w.progress));
-  return Panel("Repair and scrub", "", !d.workers ? NoAnswer : !list.length ? html`<span class="muted">No repair or scrub running.</span>` : html`<ul class="rows">${list.map((w) => {
+  return Panel("Repair and scrub", "", !d.workers ? NoAnswer : Listing(list, silent(d, d.workers_answered), "No repair or scrub running.", html`<ul class="rows">${list.map((w) => {
     const pct = parseFloat(w.progress);
     return html`<li><span class="l"><strong>${w.name}</strong> on ${nodeName(d, w.id)}<br><span class="sub">${w.state}</span></span>${Number.isFinite(pct) ? html`<span class="usedcell" data-st="ok"><span class="st">${Math.round(pct)}%</span>${Meter(pct)}</span>` : nothing}</li>`;
-  })}</ul>`);
+  })}</ul>`));
 };
 
 const MAX_BLOCKS = 20;
 const BlockErrors = (d) => {
   const list = [...(d.block_errors || [])].sort((a, b) => b.failures - a.failures);
-  return Panel("Block errors", list.length > MAX_BLOCKS ? `${MAX_BLOCKS} of ${list.length}` : list.length ? `${list.length}` : "", !d.block_errors ? NoAnswer : !list.length ? html`<span class="muted">No blocks with resync errors.</span>` : html`<div class="scroll"><table>
+  return Panel("Block errors", list.length > MAX_BLOCKS ? `${MAX_BLOCKS} of ${list.length}` : list.length ? `${list.length}` : "", !d.block_errors ? NoAnswer : Listing(list, silent(d, d.block_errors_answered), "No blocks with resync errors.", html`<div class="scroll"><table>
     <thead><tr><th class="l">Block</th><th class="l">Node</th><th>Failures</th><th>Next retry</th></tr></thead>
     <tbody>${list.slice(0, MAX_BLOCKS).map((b) => html`<tr><td class="l"><code>${b.block}…</code></td><td class="l">${nodeName(d, b.id)}</td><td>${b.failures}</td><td>in ${duration(b.next_try_secs)}</td></tr>`)}</tbody>
-  </table></div>`);
+  </table></div>`));
 };
 
 const Failing = (d) => {
   const list = (d.workers || []).filter((w) => w.consecutive_errors > 0 || (w.name === "Block scrub worker" && w.persistent_errors > 0));
-  return Panel("Workers with persistent errors", "", !d.workers ? NoAnswer : !list.length ? html`<span class="muted">None.</span>` : html`<ul class="rows">${list.map((w) => html`<li>
+  return Panel("Workers with persistent errors", "", !d.workers ? NoAnswer : Listing(list, silent(d, d.workers_answered), "None.", html`<ul class="rows">${list.map((w) => html`<li>
     <span class="l"><strong>${w.name}</strong> on ${nodeName(d, w.id)}<br><span class="sub">${w.last_error || "corrupted blocks found by the scrub"}</span></span>
-    ${Pill("warn", w.consecutive_errors > 0 ? `${w.consecutive_errors} errors in a row` : `${w.persistent_errors} corruptions`)}</li>`)}</ul>`);
+    ${Pill("warn", w.consecutive_errors > 0 ? `${w.consecutive_errors} errors in a row` : `${w.persistent_errors} corruptions`)}</li>`)}</ul>`));
 };
 
 // ---- The page ----
@@ -282,14 +288,19 @@ class GarageApp extends LitElement {
     this.timer = setInterval(() => { if (!document.hidden) this.load(); }, REFRESH_MS);
   }
   disconnectedCallback() { clearInterval(this.timer); super.disconnectedCallback(); }
+  // one request at a time: an older "safe" answering after a newer "wait" would bring the old verdict back
   async load() {
+    if (this.loading) return;
+    this.loading = true;
     try {
-      const res = await fetch("/api/v1/garage");
+      const res = await fetch("/api/v1/garage", { signal: AbortSignal.timeout(35000) });
       if (!res.ok) throw new Error("HTTP " + res.status);
       this.data = await res.json();
       this.error = null;
     } catch (e) {
       this.error = e.message;
+    } finally {
+      this.loading = false;
     }
   }
   updated() { if (this.data) document.title = "Garage " + this.data.namespace; }
