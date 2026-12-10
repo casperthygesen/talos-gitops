@@ -47,9 +47,9 @@ render-manifests:
 update-mirror-talos:
 	python3 scripts/ci/update-mirror-talos.py
 
-# Sets the Flux controller tags in .github/mirror/mirrored-images.yaml to distribution.version of the FluxInstance (needs flux-operator and PyYAML)
+# Sets the Flux controller tags in .github/mirror/mirrored-images.yaml to distribution.version of the FluxInstance (needs flux-operator and yq)
 update-mirror-flux:
-	python3 scripts/ci/update-mirror-flux.py
+	./scripts/ci/update-mirror-flux.sh
 
 # A local zot with the cluster's pull-through caches (scripts/zot/compose.yaml), to render the way an in-cluster runner does
 # (docs/registry-mirrors.md). The first render fills the cache from upstream, later ones read it.

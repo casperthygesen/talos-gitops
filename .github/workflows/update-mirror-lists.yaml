@@ -3,7 +3,7 @@ name: Update the generated mirror list entries
 # Writes the entries of .github/mirror/ that follow from another pin:
 #   - the images Talos pulls, from .github/mirror/talos.env (or the talosctl version in mise.toml), to mirrored-images-talos.yaml
 #     (scripts/ci/update-mirror-talos.py)
-#   - the tags of the Flux controllers, from distribution.version of the FluxInstance, in mirrored-images.yaml (scripts/ci/update-mirror-flux.py)
+#   - the tags of the Flux controllers, from distribution.version of the FluxInstance, in mirrored-images.yaml (scripts/ci/update-mirror-flux.sh)
 # A Renovate PR gets the update as a commit, as render-manifests.yaml does for the charts; any other PR must already contain it.
 # mirror-images.yaml checks the lists on the new commit and mirrors what they name.
 on:
@@ -17,7 +17,7 @@ on:
       - ".github/mirror/mirrored-images.yaml"
       - "k8s/clusters/homelab/flux-instance.yaml"
       - "scripts/ci/update-mirror-talos.py"
-      - "scripts/ci/update-mirror-flux.py"
+      - "scripts/ci/update-mirror-flux.sh"
       - "scripts/ci/check-mirror-lists.py"
       - ".github/workflows/update-mirror-lists.yaml"
 
@@ -57,10 +57,10 @@ jobs:
           ref: ${{ github.head_ref || github.ref_name }}
           token: ${{ steps.app-token.outputs.token }}
 
-      - name: Install talosctl and flux-operator
+      - name: Install talosctl, flux-operator and yq
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          install_args: "talosctl aqua:controlplaneio-fluxcd/flux-operator"
+          install_args: "talosctl aqua:controlplaneio-fluxcd/flux-operator yq"
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
           cache: ${{ runner.environment != 'self-hosted' }}
 
@@ -73,7 +73,7 @@ jobs:
         run: python3 scripts/ci/update-mirror-talos.py
 
       - name: Update the Flux controller tags
-        run: python3 scripts/ci/update-mirror-flux.py
+        run: ./scripts/ci/update-mirror-flux.sh
 
       - name: Fail on an out-of-date list
         if: ${{ env.COMMIT_UPDATE != 'true' }}

@@ -137,7 +137,7 @@ variable would not work: the flux-system Kustomization that applies the FluxInst
 
 - **Mirror:** the artifact is an entry of `.github/mirror/mirrored-helmcharts.yaml`, and `check-mirror-lists.py charts` requires it. Renovate bumps the FluxInstance and the entry in one pull request; keep the tag equal to the operator version.
 - **Controller images:** the operator works out the controllers from `distribution.version` and the artifact, so no manifest names them. `.github/mirror/mirrored-images.yaml` lists the four `ghcr.io/fluxcd/*-controller` images;
-  `update-mirror-lists.yaml` commits their tags to a Renovate pull request (`scripts/ci/update-mirror-flux.py`, `flux-operator build instance`), and
+  `update-mirror-lists.yaml` commits their tags to a Renovate pull request (`scripts/ci/update-mirror-flux.sh`, `flux-operator build instance`), and
   `check-mirror-lists.py images` fails a pull request whose Flux version needs an image that is not listed. The nodes pull them as `ghcr.io/fluxcd/...` through containerd and Spegel to zot,
   so `distribution.registry` stays on ghcr.io.
 - **TLS and network:** the operator mounts `portableinfo-ca-bundle` (`SSL_CERT_DIR`, optional volume) like source-controller; `flux-system-egress-world-operator` and the `zot` policy allow the connection.
