@@ -82,7 +82,7 @@ ghcr.io:
     fluxcd/helm-controller:
       # the controllers of distribution.version in k8s/clusters/homelab/flux-instance.yaml; scripts/ci/check-mirror-lists.py fails when they differ
       # renovate: datasource=docker depName=ghcr.io/fluxcd/helm-controller
-      - "v1.6.4"
+      - "v1.7.3"
     fluxcd/kustomize-controller:
       # renovate: datasource=docker depName=ghcr.io/fluxcd/kustomize-controller
       - "v1.9.5"
