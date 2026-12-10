@@ -30,6 +30,10 @@
   "minimumReleaseAge": "3 days",
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "internalChecksFilter": "strict",
+  // expected with timestamp-optional: keep these off the Dependency Dashboard
+  "logLevelRemap": [
+    { "matchMessage": "/^Some (release|upgrade)\\(s\\) did not have a releaseTimestamp/", "newLogLevel": "info" }
+  ],
   "pinDigests": true,
   "postUpdateOptions": ["gomodTidy"],
   "semanticCommits": "enabled",

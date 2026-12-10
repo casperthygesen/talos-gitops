@@ -162,7 +162,7 @@ const GIB = 2 ** 30;
 // ---- Helpers ----
 
 const sizeText = (b) => (b >= GIB ? (b / GIB).toFixed(1) + " GiB" : Math.round(b / 2 ** 20) + " MiB");
-const num = (n) => n.toLocaleString("en").replaceAll(",", " ");
+const num = (n) => n.toLocaleString("en").replaceAll(",", "\u202F");
 const duration = (s) => (s < 90 ? Math.round(s) + " s" : s < 5400 ? Math.round(s / 60) + " min" : s < 172800 ? Math.round(s / 3600) + " h" : Math.round(s / 86400) + " d");
 const Pill = (st, text) => html`<span class="pill" data-st=${st}>${text}</span>`;
 const Meter = (pct) => html`<div class="meter" role="img" aria-label=${Math.round(pct) + " percent"}><i style="width: ${Math.min(100, pct)}%"></i></div>`;
