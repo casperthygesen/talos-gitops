@@ -91,7 +91,7 @@ ghcr.io:
       - "v1.9.4"
     fluxcd/source-controller:
       # renovate: datasource=docker depName=ghcr.io/fluxcd/source-controller
-      - "v1.9.5"
+      - "v1.10.3"
     henrywhitaker3/adguard-exporter:
       # renovate: datasource=docker depName=ghcr.io/henrywhitaker3/adguard-exporter
       - "v1.2.3"
