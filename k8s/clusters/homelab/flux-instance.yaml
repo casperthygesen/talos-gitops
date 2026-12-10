@@ -13,7 +13,7 @@ spec:
     # The distribution manifests that the operator pulls. The registry host is replaced by ZOT_MIRROR_GHCR of cluster-vars.env at build time
     # (kustomization.yaml). It moves together with the operator version (k8s/infra/bootstrap/flux-system) and is mirrored by .github/mirror/mirrored-helmcharts.yaml.
     # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/flux-operator-manifests
-    artifact: "oci://ghcr.io/controlplaneio-fluxcd/flux-operator-manifests:v0.64.1@sha256:109630ff424a8e02bd5fc7e7cf94a393448a1320938805f3421c0e6c63c415c1"
+    artifact: "oci://ghcr.io/controlplaneio-fluxcd/flux-operator-manifests:v0.65.0@sha256:97fa95cfffc3fc952cb5a62eec31ebe6e35dfc2754a272ecf20722dcd167730a"
   # No spec.storage: the artifacts of source-controller live in an emptyDir and are refetched after a restart (the OCI sources
   # come through zot), so the controller is not tied to the node of a local volume
   components:
