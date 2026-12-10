@@ -42,7 +42,9 @@
     "scripts/*.py",
     "k8s/**/rendered/**",
     "k8s/**/sync.yaml",
-    "k8s/**/cluster.yaml"
+    "k8s/**/cluster.yaml",
+    // its image fields are match patterns (gcr.io/*), not images
+    "patches/homelab/cluster/image-verification.yaml"
   ],
   "docker-compose": {
     "managerFilePatterns": [
