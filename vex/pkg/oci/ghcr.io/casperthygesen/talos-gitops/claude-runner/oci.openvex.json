@@ -3,9 +3,576 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/casperthygesen/talos-gitops/claude-runner",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-06T20:49:02Z",
-  "version": 3,
+  "timestamp": "2026-12-10T05:43:46Z",
+  "version": 4,
   "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111943"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6809 (CVE-2026-111943): Distrust compromised intermediate certificates in crypto/x509. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (crypto/x509: Certificate.Verify) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-27145"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-5037 (CVE-2026-27145): Inefficient candidate hostname parsing in crypto/x509. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (crypto/x509: Certificate.Verify, Certificate.VerifyHostname, HostnameError.Error) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-27145"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "GO-2026-5037 (CVE-2026-27145): certificate verification cost grows quadratically with the number of DNS SAN entries (and runs before chain building, so also for untrusted certificates). The attacker needs the tool to connect over TLS to a server that presents a certificate with a very large SAN list. govulncheck source mode v1.10.0 reports the code reachable in kubeconform (run https://github.com/casperthygesen/talos-gitops/actions/runs/48283369757), so this is not a code-absent record. Impact accepted by the owner: the only effect is CPU exhaustion or a crash of one kubeconform process, started by hand in a session pod that offers no listener (no ports, no Service, ingress denied by policy), holds no state a service depends on and is ended by the session; the flaw gives no read or write access. Justification REQUIRES_ENVIRONMENT: it needs an attacker-operated peer or attacker-chosen input in an interactive run. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubeconform."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32280"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-4947 (CVE-2026-32280): Unexpected work during chain building in crypto/x509. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (crypto/x509: Certificate.Verify, Certificate.buildChains) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32283"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-4870 (CVE-2026-32283): Unauthenticated TLS 1.3 KeyUpdate record can cause persistent connection retention and DoS in crypto/tls. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (crypto/tls: Conn.Handshake, Conn.HandshakeContext, Conn.Read) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33810"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-4866 (CVE-2026-33810): Case-sensitive excludedSubtrees name constraints cause Auth Bypass in crypto/x509. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (crypto/x509: Certificate.Verify, dnsConstraints.query, newDNSConstraints) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33811"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-4981 (CVE-2026-33811): Crash when handling long CNAME response in net. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (net: LookupCNAME, Resolver.LookupCNAME, cgoResSearch) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33814"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-4918 (CVE-2026-33814): Infinite loop in HTTP/2 transport when given bad SETTINGS_MAX_FRAME_SIZE in net/http/internal/http2 in golang.org/x/net. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (golang.org/x/net/http2: Transport.NewClientConn, Transport.RoundTrip, Transport.RoundTripOpt, net/http: Client.CloseIdleConnections, Client.Do, Client.Get) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33818"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-5972 (CVE-2026-33818): Enforce maximum recursion depth in encoding/asn1. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (encoding/asn1: Unmarshal, UnmarshalWithParams, parseField) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33818"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "GO-2026-5972 (CVE-2026-33818): encoding/asn1 Unmarshal had no recursion limit, so deeply nested input exhausts the stack and crashes the process. The attacker needs the tool to parse ASN.1 (for example a certificate) that the attacker crafted. govulncheck source mode v1.10.0 reports the code reachable in kubeconform (run https://github.com/casperthygesen/talos-gitops/actions/runs/48283369757), so this is not a code-absent record. Impact accepted by the owner: the only effect is CPU exhaustion or a crash of one kubeconform process, started by hand in a session pod that offers no listener (no ports, no Service, ingress denied by policy), holds no state a service depends on and is ended by the session; the flaw gives no read or write access. Justification REQUIRES_ENVIRONMENT: it needs an attacker-operated peer or attacker-chosen input in an interactive run. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubeconform."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39820"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-4986 (CVE-2026-39820): Quadratic string concatentation in consumeComment in net/mail. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (net/mail: AddressParser.Parse, AddressParser.ParseList, Header.AddressList) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39821"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-5026 (CVE-2026-39821): Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (net/http: Client.CloseIdleConnections, Client.Do, Client.Get, net/http/internal/http2: Transport.AddConn, Transport.RoundTrip, Transport.RoundTripOpt) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39822"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "GO-2026-4970 (CVE-2026-39822): Root escape via symlink plus trailing slash in os. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not in execute path: the vulnerable symbols (os: OpenInRoot, Root.Create, Root.Open) are not called: no call path from the actionlint main package reaches them. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not reachable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39822"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "GO-2026-4970 (CVE-2026-39822): Root escape via symlink plus trailing slash in os. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/yannh/kubeconform at 02374e583d700721f57300fae78e11acd27ee539 (the revision recorded in the binary, built with go1.26.3) reports vulnerable code not in execute path: the vulnerable symbols (os: OpenInRoot, Root.Create, Root.Open) are not called: no call path from the kubeconform main package reaches them. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubeconform, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283369757. Binary-mode govulncheck on the same image gives the matching result for this id."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39823"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-4982 (CVE-2026-39823): Bypass of meta content URL escaping causes XSS in html/template. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (html/template: Template.Execute, Template.ExecuteTemplate, tMetaContent) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39825"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-4976 (CVE-2026-39825): ReverseProxy forwards queries with more than urlmaxqueryparams parameters in net/http/httputil. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (net/http/httputil: ReverseProxy.ServeHTTP, cleanQueryParams) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39826"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-4980 (CVE-2026-39826): Escaper bypass leads to XSS in html/template. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (html/template: Template.Execute, Template.ExecuteTemplate, isJSType) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42499"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-4977 (CVE-2026-42499): Quadratic string concatenation in consumePhrase in net/mail. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (net/mail: AddressParser.Parse, AddressParser.ParseList, Header.AddressList) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42504"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-5038 (CVE-2026-42504): Quadratic complexity in WordDecoder.DecodeHeader in mime. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (mime: WordDecoder.DecodeHeader) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42504"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "GO-2026-5038 (CVE-2026-42504): Quadratic complexity in WordDecoder.DecodeHeader in mime. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/yannh/kubeconform at 02374e583d700721f57300fae78e11acd27ee539 (the revision recorded in the binary, built with go1.26.3) reports vulnerable code not in execute path: the vulnerable symbols (mime: WordDecoder.DecodeHeader) are not called: no call path from the kubeconform main package reaches them. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubeconform, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283369757. Binary-mode govulncheck on the same image gives the matching result for this id."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42505"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-5856 (CVE-2026-42505): Invoking Encrypted Client Hello privacy leak in crypto/tls. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (crypto/tls: Conn.Handshake, Conn.HandshakeContext, Conn.Read) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42507"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-5039 (CVE-2026-42507): Arbitrary inputs are included in errors without any escaping in net/textproto. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (net/textproto: Error.Error, Reader.ReadCodeLine, Reader.ReadMIMEHeader) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-46600"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-5942 (CVE-2026-46600): Parsing an invalid SVCB or HTTPS RR can panic in golang.org/x/net/dns/dnsmessage. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (net: LookupCNAME, Resolver.LookupCNAME, cgoResSearch, golang.org/x/net/dns/dnsmessage: Message.Unpack, Parser.Additional, Parser.AllAdditionals) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-46600"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "GO-2026-5942 (CVE-2026-46600): Parsing an invalid SVCB or HTTPS RR can panic in golang.org/x/net/dns/dnsmessage. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/yannh/kubeconform at 02374e583d700721f57300fae78e11acd27ee539 (the revision recorded in the binary, built with go1.26.3) reports vulnerable code not in execute path: the vulnerable symbols (net: LookupCNAME, Resolver.LookupCNAME, cgoResSearch, golang.org/x/net/dns/dnsmessage: Message.Unpack, Parser.Additional, Parser.AllAdditionals) are not called: no call path from the kubeconform main package reaches them. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubeconform, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283369757. Binary-mode govulncheck on the same image gives the matching result for this id."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56852"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/text"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/text"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-5970 (CVE-2026-56852): Infinite loop on invalid input in golang.org/x/text. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/yannh/kubeconform at 02374e583d700721f57300fae78e11acd27ee539 (the revision recorded in the binary, built with go1.26.3) reports vulnerable code not present: none of the advisory's vulnerable symbols (golang.org/x/text/unicode/norm: Form.Append, Form.AppendString, Form.Bytes) is part of the kubeconform build. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubeconform, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283369757. Binary-mode govulncheck on the same image gives the matching result for this id."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56853"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6089 (CVE-2026-56853): Apply ReadHeaderTimeout when doing unencrypted HTTP/2 check in net/http. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (net/http: ListenAndServe, ListenAndServeTLS, Serve) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56853"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "GO-2026-6089 (CVE-2026-56853): Apply ReadHeaderTimeout when doing unencrypted HTTP/2 check in net/http. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/yannh/kubeconform at 02374e583d700721f57300fae78e11acd27ee539 (the revision recorded in the binary, built with go1.26.3) reports vulnerable code not in execute path: the vulnerable symbols (net/http: ListenAndServe, ListenAndServeTLS, Serve) are not called: no call path from the kubeconform main package reaches them. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubeconform, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283369757. Binary-mode govulncheck on the same image gives the matching result for this id."
+    },
     {
       "vulnerability": {
         "name": "CVE-2026-56857"
@@ -25,6 +592,656 @@
       ],
       "status": "not_affected",
       "impact_statement": "Windows-only (os.Root junction); all images are Linux"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56858"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6091 (CVE-2026-56858): Fix Javascript regexp context tracking in html/template. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (html/template: Template.Execute, Template.ExecuteTemplate, tJS) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56858"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6091 (CVE-2026-56858): Fix Javascript regexp context tracking in html/template. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/yannh/kubeconform at 02374e583d700721f57300fae78e11acd27ee539 (the revision recorded in the binary, built with go1.26.3) reports vulnerable code not present: none of the advisory's vulnerable symbols (html/template: Template.Execute, Template.ExecuteTemplate, tJS) is part of the kubeconform build. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubeconform, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283369757. Binary-mode govulncheck on the same image gives the matching result for this id."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56859"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6088 (CVE-2026-56859): Add recursion depth guard during decode in encoding/xml. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (encoding/xml: Decoder.Decode, Decoder.DecodeElement, Decoder.RawToken) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56859"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "GO-2026-6088 (CVE-2026-56859): Add recursion depth guard during decode in encoding/xml. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/yannh/kubeconform at 02374e583d700721f57300fae78e11acd27ee539 (the revision recorded in the binary, built with go1.26.3) reports vulnerable code not in execute path: the vulnerable symbols (encoding/xml: Decoder.Decode, Decoder.DecodeElement, Decoder.RawToken) are not called: no call path from the kubeconform main package reaches them. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubeconform, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283369757. Binary-mode govulncheck on the same image gives the matching result for this id."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56860"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "GO-2026-6218 (CVE-2026-56860): Avoid quadratic complexity in resolvePath in net/url. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not in execute path: the vulnerable symbols (net/url: URL.Parse, URL.ResolveReference, resolvePath) are not called: no call path from the actionlint main package reaches them. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not reachable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56860"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "GO-2026-6218 (CVE-2026-56860): resolving a relative path with many \"..\" segments in net/url is quadratic in time and allocations. The attacker needs the tool to resolve a URL the attacker crafted (for example a redirect target or a schema reference). govulncheck source mode v1.10.0 reports the code reachable in kubeconform (run https://github.com/casperthygesen/talos-gitops/actions/runs/48283369757), so this is not a code-absent record. Impact accepted by the owner: the only effect is CPU exhaustion or a crash of one kubeconform process, started by hand in a session pod that offers no listener (no ports, no Service, ingress denied by policy), holds no state a service depends on and is ended by the session; the flaw gives no read or write access. Justification REQUIRES_ENVIRONMENT: it needs an attacker-operated peer or attacker-chosen input in an interactive run. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubeconform."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56862"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6090 (CVE-2026-56862): Limit handshake messages we are willing to accept post-handshake in crypto/tls. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (crypto/tls: Conn.Handshake, Conn.HandshakeContext, Conn.Read) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56862"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "GO-2026-6090 (CVE-2026-56862): a malicious TLS client can keep sending post-handshake messages such as KeyUpdate to force a TLS server to keep deriving keys (CPU exhaustion). The attacker needs a TLS server in this process that they can connect to. kubeconform runs only as a client here; in github.com/yannh/kubeconform at 02374e583d700721f57300fae78e11acd27ee539 there is no server code (git grep for ListenAndServe, ServeTLS, tls.Listen, http.Server finds none). Pod exposure (checked): the claude container declares no ports, no Service selects claude-rc, the CiliumNetworkPolicy claude-egress-allowlist has ingress [] under claude-default-deny, and hostNetwork is unset, so no peer can open a connection to any process in the pod. govulncheck source mode v1.10.0 reports a path only through the shared crypto/tls read and handshake code, which the client role also executes; the flaw needs the server role. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubeconform, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283369757."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56866"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6605 (CVE-2026-56866): HTTP/1 client connection desynchronization after CONNECT rejection in net/http. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (net/http: Client.CloseIdleConnections, Client.Do, Client.Get, net/http/httputil: DumpRequestOut, ReverseProxy.ServeHTTP) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78660"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6610 (CVE-2026-78660): HTTP/2 transport accepts malformed framing-related headers in net/http. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (net/http: Client.CloseIdleConnections, Client.Do, Client.Get, net/http/internal/http2: Transport.AddConn, Transport.NewClientConn, Transport.RoundTrip) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78667"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "GO-2026-6609 (CVE-2026-78667): Lack of limit on size of parsed Range headers in net/http. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/google/go-containerregistry at tag v0.22.1 (the version pinned in images/claude-runner/mise.toml, passed as the ref input), scanned with the binary's own Go version go1.26.6, reports vulnerable code not in execute path: the vulnerable symbols (net/http: ServeContent, ServeFile, ServeFileFS) are not called: no call path from the crane main package reaches them. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/crane, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283791503. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not reachable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78667"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6609 (CVE-2026-78667): Lack of limit on size of parsed Range headers in net/http. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (net/http: ServeContent, ServeFile, ServeFileFS) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78667"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "GO-2026-6609 (CVE-2026-78667): Lack of limit on size of parsed Range headers in net/http. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/yannh/kubeconform at 02374e583d700721f57300fae78e11acd27ee539 (the revision recorded in the binary, built with go1.26.3) reports vulnerable code not in execute path: the vulnerable symbols (net/http: ServeContent, ServeFile, ServeFileFS) are not called: no call path from the kubeconform main package reaches them. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubeconform, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283369757. Binary-mode govulncheck on the same image gives the matching result for this id."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78667"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "GO-2026-6609 (CVE-2026-78667): Lack of limit on size of parsed Range headers in net/http. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on sigs.k8s.io/kustomize/kustomize/v5 at tag kustomize/v5.8.3 (the version pinned in images/claude-runner/mise.toml, passed as the ref input), scanned with the binary's own Go version go1.27.1, reports vulnerable code not in execute path: the vulnerable symbols (net/http: ServeContent, ServeFile, ServeFileFS) are not called: no call path from the kustomize main package reaches them. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kustomize, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283798010. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not reachable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78669"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6611 (CVE-2026-78669): Excessive CPU consumption from repeated initial window changes in net/http. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (net/http: CanonicalHeaderKey, Client.CloseIdleConnections, Client.Do, net/http/internal/http2: ClientConn.Close, ClientConn.Ping, ClientConn.RoundTrip) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78669"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "GO-2026-6611 (CVE-2026-78669): a hostile HTTP/2 peer can cause excessive CPU use in an HTTP/2 client by opening many streams and sending many small SETTINGS_INITIAL_WINDOW_SIZE frames. The attacker needs the tool to connect over HTTP/2 to a server the attacker operates. govulncheck source mode v1.10.0 reports the code reachable in crane (run https://github.com/casperthygesen/talos-gitops/actions/runs/48283791503), so this is not a code-absent record. Impact accepted by the owner: the only effect is CPU exhaustion or a crash of one crane process, started by hand in a session pod that offers no listener (no ports, no Service, ingress denied by policy), holds no state a service depends on and is ended by the session; the flaw gives no read or write access. Justification REQUIRES_ENVIRONMENT: it needs an attacker-operated peer or attacker-chosen input in an interactive run. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/crane."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78669"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "GO-2026-6611 (CVE-2026-78669): a hostile HTTP/2 peer can cause excessive CPU use in an HTTP/2 client by opening many streams and sending many small SETTINGS_INITIAL_WINDOW_SIZE frames. The attacker needs the tool to connect over HTTP/2 to a server the attacker operates. govulncheck source mode v1.10.0 reports the code reachable in kubeconform (run https://github.com/casperthygesen/talos-gitops/actions/runs/48283369757), so this is not a code-absent record. Impact accepted by the owner: the only effect is CPU exhaustion or a crash of one kubeconform process, started by hand in a session pod that offers no listener (no ports, no Service, ingress denied by policy), holds no state a service depends on and is ended by the session; the flaw gives no read or write access. Justification REQUIRES_ENVIRONMENT: it needs an attacker-operated peer or attacker-chosen input in an interactive run. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubeconform."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78669"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "GO-2026-6611 (CVE-2026-78669): a hostile HTTP/2 peer can cause excessive CPU use in an HTTP/2 client by opening many streams and sending many small SETTINGS_INITIAL_WINDOW_SIZE frames. The attacker needs the tool to connect over HTTP/2 to a server the attacker operates. govulncheck source mode v1.10.0 reports the code reachable in kustomize (run https://github.com/casperthygesen/talos-gitops/actions/runs/48283798010), so this is not a code-absent record. Impact accepted by the owner: the only effect is CPU exhaustion or a crash of one kustomize process, started by hand in a session pod that offers no listener (no ports, no Service, ingress denied by policy), holds no state a service depends on and is ended by the session; the flaw gives no read or write access. Justification REQUIRES_ENVIRONMENT: it needs an attacker-operated peer or attacker-chosen input in an interactive run. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kustomize."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78669"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/net"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "GO-2026-6611 (CVE-2026-78669): a malicious HTTP/2 peer can cause excessive CPU use in an HTTP/2 client or server by opening many streams and sending many small SETTINGS_INITIAL_WINDOW_SIZE frames (CPU only, no data exposure). The attacker needs to be the HTTP/2 peer of a kubectl connection, or to connect to a kubectl listener. Server role: the only listener in kubectl v1.37.4 is `kubectl proxy` (pkg/proxy/proxy_server.go: a plain http.Server on a net.Listener, no TLS and no h2c; git grep finds no ServeTLS or h2c), which no session runs, and pod exposure (checked): the claude container declares no ports, no Service selects claude-rc, the CiliumNetworkPolicy claude-egress-allowlist has ingress [] under claude-default-deny, and hostNetwork is unset, so no peer can open a connection to any process in the pod. Client role: kubectl's only peer in this pod is the kube-apiserver; the egress policy admits the kube-apiserver entity for it and kubectl is not pointed at other hosts (every kubeconfig here, in-cluster or elevated, names the API server). A hostile peer would therefore have to be the cluster's own API server. govulncheck source mode v1.10.0 on k8s.io/kubernetes at f81a9c5f95912fd97b7c8aa4966301aeae84a253 reports this id as affected through the client transport, which is the path this record covers. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubectl, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283803755."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94439"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6613 (CVE-2026-94439): HTTP/1 server connection desynchronization after 2xx CONNECT response in net/http. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (net/http: CanonicalHeaderKey, Client.CloseIdleConnections, Client.Do) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94448"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6599 (CVE-2026-94448): Reset context tracking on consecutive template expressions in html/template. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/google/go-containerregistry at tag v0.22.1 (the version pinned in images/claude-runner/mise.toml, passed as the ref input), scanned with the binary's own Go version go1.26.6, reports vulnerable code not present: none of the advisory's vulnerable symbols (html/template: Template.Execute, Template.ExecuteTemplate, tJSTmpl) is part of the crane build. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/crane, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283791503. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94448"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6599 (CVE-2026-94448): Reset context tracking on consecutive template expressions in html/template. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (html/template: Template.Execute, Template.ExecuteTemplate, tJSTmpl) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94448"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6599 (CVE-2026-94448): Reset context tracking on consecutive template expressions in html/template. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/yannh/kubeconform at 02374e583d700721f57300fae78e11acd27ee539 (the revision recorded in the binary, built with go1.26.3) reports vulnerable code not present: none of the advisory's vulnerable symbols (html/template: Template.Execute, Template.ExecuteTemplate, tJSTmpl) is part of the kubeconform build. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubeconform, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283369757. Binary-mode govulncheck on the same image gives the matching result for this id."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94448"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6599 (CVE-2026-94448): Reset context tracking on consecutive template expressions in html/template. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on sigs.k8s.io/kustomize/kustomize/v5 at tag kustomize/v5.8.3 (the version pinned in images/claude-runner/mise.toml, passed as the ref input), scanned with the binary's own Go version go1.27.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (html/template: Template.Execute, Template.ExecuteTemplate, tJSTmpl) is part of the kustomize build. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kustomize, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283798010. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97030"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6600 (CVE-2026-97030): Recognize yield as regexp preceder keyword in html/template. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/google/go-containerregistry at tag v0.22.1 (the version pinned in images/claude-runner/mise.toml, passed as the ref input), scanned with the binary's own Go version go1.26.6, reports vulnerable code not present: none of the advisory's vulnerable symbols (html/template: Template.Execute, Template.ExecuteTemplate, nextJSCtx) is part of the crane build. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/crane, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283791503. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97030"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6600 (CVE-2026-97030): Recognize yield as regexp preceder keyword in html/template. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/rhysd/actionlint at tag v1.7.12 (passed as the ref input: the release binary's build info records revision 914e7df21a07ef503a81201c76d2b11c789d3fca with a modified tree), scanned with the binary's own Go version go1.26.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (html/template: Template.Execute, Template.ExecuteTemplate, nextJSCtx) is part of the actionlint build. The binary's build info lists only 11 library modules (doublestar, uax29, color, go-colorable, go-isatty, go-runewidth, go-shellwords, cron, yaml/v4, x/sync, x/sys). Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/actionlint, run https://github.com/casperthygesen/talos-gitops/actions/runs/48286271923. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97030"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6600 (CVE-2026-97030): Recognize yield as regexp preceder keyword in html/template. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/yannh/kubeconform at 02374e583d700721f57300fae78e11acd27ee539 (the revision recorded in the binary, built with go1.26.3) reports vulnerable code not present: none of the advisory's vulnerable symbols (html/template: Template.Execute, Template.ExecuteTemplate, nextJSCtx) is part of the kubeconform build. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubeconform, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283369757. Binary-mode govulncheck on the same image gives the matching result for this id."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97030"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6600 (CVE-2026-97030): Recognize yield as regexp preceder keyword in html/template. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on sigs.k8s.io/kustomize/kustomize/v5 at tag kustomize/v5.8.3 (the version pinned in images/claude-runner/mise.toml, passed as the ref input), scanned with the binary's own Go version go1.27.1, reports vulnerable code not present: none of the advisory's vulnerable symbols (html/template: Template.Execute, Template.ExecuteTemplate, nextJSCtx) is part of the kustomize build. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kustomize, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283798010. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97031"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "impact_statement": "TLS server Encrypted Client Hello is opt-in (Config.EncryptedClientHelloKeys) and no image configures it"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97045"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/net"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "GO-2026-6866 (CVE-2026-97045): Check all ancestor namespace transitions when rendering raw text in html in golang.org/x/net. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/fluxcd/flux-schema at e7bbf7df6b65276c0b208162ff4d6d6c2ca57eb5 (the revision recorded in the binary, built with go1.27.4) reports vulnerable code not present: none of the advisory's vulnerable symbols (golang.org/x/net/html: Render, childTextNodesAreLiteral) is part of the flux-schema build. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/flux-schema, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283411940. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97045"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/net"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "GO-2026-6866 (CVE-2026-97045): Check all ancestor namespace transitions when rendering raw text in html in golang.org/x/net. It matters only if the program renders HTML with those functions from attacker-controlled input. govulncheck source mode v1.10.0 on k8s.io/kubernetes (kubectl) at f81a9c5f95912fd97b7c8aa4966301aeae84a253 (the revision recorded in the binary, built with go1.26.11) reports vulnerable code not in execute path: the vulnerable symbols (golang.org/x/net/html: Render, childTextNodesAreLiteral) are not called, no call path from the kubectl main package reaches them. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubectl, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283803755. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not reachable."
     }
   ]
 }

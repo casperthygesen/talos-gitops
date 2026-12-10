@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/cloudnative-pg/postgresql",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-06T20:49:02Z",
-  "version": 7,
+  "timestamp": "2026-12-10T05:43:46Z",
+  "version": 8,
   "statements": [
     {
       "vulnerability": {
@@ -895,69 +895,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-107494"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/openssl"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/openssl"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "Issue summary: The QUIC stack queues a RETIRE_CONNECTION_ID frame also for retransmitted NEW_CONNECTION_ID frames. This allows a remote malicious QUIC stack to queue an unlimited number of RETIRE_CONNECTION_ID frames. Impact The package openssl 3.5.9-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain openssl, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-107494"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libssl3t64"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "QUIC stack flaw (unbounded RETIRE_CONNECTION_ID frames) in libssl. Needs a QUIC connection. `image-files symbols` for OSSL_QUIC_*_method, SSL_new_listener/domain, SSL_handle_events, SSL_is_quic: only /usr/bin/openssl imports them; none of the programs above (postgres, libpq, pgcrypto.so) does, so the QUIC stack in libssl is never started (they use TLS_method via the TLS API only). Programs that run in these clusters (CloudNativePG v1.30.2 exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (Perl pg_wrapper), pg_dump/pg_restore, /bin/sh. Image ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie, libs: libssl3t64 3.5.9-1~deb13u1."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-107494"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/openssl-provider-legacy"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "QUIC stack flaw (unbounded RETIRE_CONNECTION_ID frames) in libssl. openssl-provider-legacy ships ossl-modules/legacy.so (legacy algorithms only). /etc/ssl/openssl.cnf has no [legacy_sect] and activates only the default provider, and no running program imports OSSL_PROVIDER_load/try_load or OSSL_LIB_CTX_load_config (only /usr/bin/openssl, sasl modules and systemd-shared do), so legacy.so is never loaded; the flaw is in libssl/libcrypto, not in this provider. Programs that run in these clusters (CloudNativePG v1.30.2 exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (Perl pg_wrapper), pg_dump/pg_restore, /bin/sh. Image ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie, libs: openssl-provider-legacy 3.5.9-1~deb13u1."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-107708"
       },
       "products": [
@@ -1136,69 +1073,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "SQLite before 3.54.0 built with the session extension contains a heap buffer overflow vulnerability in sqlite3changeset_apply() that allows attackers to corrupt heap memory by supplying crafted changesets. Attackers can repeat a The package libsqlite3-0 3.46.1-7+deb13u2 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain libsqlite3-0, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-124709"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/openssl"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/openssl"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "Issue summary: A QUIC server that rejects a stream opened by the peer may retain that stream's state for the lifetime of the connection if the peer resets the stream before the rejection is signalled, even though the peer's The package openssl 3.5.9-1~deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain openssl, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-124709"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libssl3t64"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "QUIC server retains stream state after a rejected, reset stream. Needs a QUIC server. `image-files symbols` for OSSL_QUIC_*_method, SSL_new_listener/domain, SSL_handle_events, SSL_is_quic: only /usr/bin/openssl imports them; none of the programs above (postgres, libpq, pgcrypto.so) does, so the QUIC stack in libssl is never started (they use TLS_method via the TLS API only). Programs that run in these clusters (CloudNativePG v1.30.2 exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (Perl pg_wrapper), pg_dump/pg_restore, /bin/sh. Image ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie, libs: libssl3t64 3.5.9-1~deb13u1."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-124709"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/openssl-provider-legacy"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "QUIC server retains stream state after a rejected, reset stream. openssl-provider-legacy ships ossl-modules/legacy.so (legacy algorithms only). /etc/ssl/openssl.cnf has no [legacy_sect] and activates only the default provider, and no running program imports OSSL_PROVIDER_load/try_load or OSSL_LIB_CTX_load_config (only /usr/bin/openssl, sasl modules and systemd-shared do), so legacy.so is never loaded; the flaw is in libssl/libcrypto, not in this provider. Programs that run in these clusters (CloudNativePG v1.30.2 exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (Perl pg_wrapper), pg_dump/pg_restore, /bin/sh. Image ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie, libs: openssl-provider-legacy 3.5.9-1~deb13u1."
     },
     {
       "vulnerability": {
@@ -2858,90 +2732,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "Archive::Tar versions before 3.10 for Perl allow memory exhaustion via attacker controlled entry size field in tar header. _read_tar() reads each entry's payload with $handle->read($$data, $block), where $block is derived from The package perl 5.40.1-6+deb13u1 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain perl, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-95691"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libssl3t64"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "Use after free on a retransmitted QUIC CRYPTO frame; needs a malicious QUIC server the program connects to. `image-files symbols` for OSSL_QUIC_*_method, SSL_new_listener/domain, SSL_handle_events, SSL_is_quic: only /usr/bin/openssl imports them; none of the programs above (postgres, libpq, pgcrypto.so) does, so the QUIC stack in libssl is never started (they use TLS_method via the TLS API only). Programs that run in these clusters (CloudNativePG v1.30.2 exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (Perl pg_wrapper), pg_dump/pg_restore, /bin/sh. Image ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie, libs: libssl3t64 3.5.9-1~deb13u1."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-95691"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/openssl-provider-legacy"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "Use after free on a retransmitted QUIC CRYPTO frame; needs a malicious QUIC server the program connects to. openssl-provider-legacy ships ossl-modules/legacy.so (legacy algorithms only). /etc/ssl/openssl.cnf has no [legacy_sect] and activates only the default provider, and no running program imports OSSL_PROVIDER_load/try_load or OSSL_LIB_CTX_load_config (only /usr/bin/openssl, sasl modules and systemd-shared do), so legacy.so is never loaded; the flaw is in libssl/libcrypto, not in this provider. Programs that run in these clusters (CloudNativePG v1.30.2 exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (Perl pg_wrapper), pg_dump/pg_restore, /bin/sh. Image ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie, libs: openssl-provider-legacy 3.5.9-1~deb13u1."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-95692"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libssl3t64"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "Heap over-read when an AES-GCM-SIV IV shorter than the nonce is set via EVP_CipherInit_ex(); needs a program that fetches an AES-GCM-SIV cipher by name. Among the running programs only libssl imports EVP_CIPHER_fetch/EVP_get_cipherbyname (TLS suites by fixed name, no GCM-SIV suite), and pgcrypto.so uses fixed EVP_aes_*_cbc/cfb/ecb getters, so no GCM-SIV context is created (image-files symbols). Programs that run in these clusters (CloudNativePG v1.30.2 exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (Perl pg_wrapper), pg_dump/pg_restore, /bin/sh. Image ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie, libs: libssl3t64 3.5.9-1~deb13u1."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-95692"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/openssl-provider-legacy"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "Heap over-read when an AES-GCM-SIV IV shorter than the nonce is set via EVP_CipherInit_ex(); needs a program that fetches an AES-GCM-SIV cipher by name. openssl-provider-legacy ships ossl-modules/legacy.so (legacy algorithms only). /etc/ssl/openssl.cnf has no [legacy_sect] and activates only the default provider, and no running program imports OSSL_PROVIDER_load/try_load or OSSL_LIB_CTX_load_config (only /usr/bin/openssl, sasl modules and systemd-shared do), so legacy.so is never loaded; the flaw is in libssl/libcrypto, not in this provider. Programs that run in these clusters (CloudNativePG v1.30.2 exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (Perl pg_wrapper), pg_dump/pg_restore, /bin/sh. Image ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie, libs: openssl-provider-legacy 3.5.9-1~deb13u1."
     },
     {
       "vulnerability": {

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T20:49:03Z",
+  "updated_at": "2026-12-10T05:43:46Z",
   "packages": [
     {
       "id": "pkg:apk/alpine/brotli-libs",
@@ -466,10 +466,6 @@
       "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
-      "id": "pkg:deb/debian/libssl3t64",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
-    },
-    {
       "id": "pkg:deb/debian/libstdc%2B%2B6",
       "location": "pkg/oci/mirror.gcr.io/valkey/valkey/oci.openvex.json"
     },
@@ -575,11 +571,7 @@
     },
     {
       "id": "pkg:deb/debian/openssl",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
-    },
-    {
-      "id": "pkg:deb/debian/openssl-provider-legacy",
-      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/passwd",
@@ -782,10 +774,6 @@
       "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
     },
     {
-      "id": "pkg:golang/github.com/pion/dtls/v3",
-      "location": "pkg/oci/ghcr.io/spegel-org/spegel/oci.openvex.json"
-    },
-    {
       "id": "pkg:golang/github.com/tidwall/gjson",
       "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
     },
@@ -795,7 +783,7 @@
     },
     {
       "id": "pkg:golang/golang.org/x/net",
-      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/claude-runner/oci.openvex.json"
     },
     {
       "id": "pkg:golang/golang.org/x/sys",
@@ -803,7 +791,7 @@
     },
     {
       "id": "pkg:golang/golang.org/x/text",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/claude-runner/oci.openvex.json"
     },
     {
       "id": "pkg:golang/google.golang.org/grpc",
@@ -950,16 +938,8 @@
       "location": "pkg/oci/ghcr.io/fluxcd/source-controller/oci.openvex.json"
     },
     {
-      "id": "pkg:oci/spegel?repository_url=ghcr.io%2Fspegel-org%2Fspegel",
-      "location": "pkg/oci/ghcr.io/spegel-org/spegel/oci.openvex.json"
-    },
-    {
       "id": "pkg:oci/traefik?repository_url=mirror.gcr.io%2Flibrary%2Ftraefik",
       "location": "pkg/oci/mirror.gcr.io/library/traefik/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/trivy-operator?repository_url=mirror.gcr.io%2Faquasec%2Ftrivy-operator",
-      "location": "pkg/oci/mirror.gcr.io/aquasec/trivy-operator/oci.openvex.json"
     },
     {
       "id": "pkg:oci/trust-manager?repository_url=quay.io%2Fjetstack%2Ftrust-manager",
