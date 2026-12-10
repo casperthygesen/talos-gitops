@@ -106,10 +106,10 @@ rules:
       - ghcr.io/fluxcd/kustomize-controller
       - ghcr.io/fluxcd/notification-controller
       - ghcr.io/fluxcd/source-controller
-    # the controllers are released by a shared workflow, so the identity is that workflow, not the controller repository; legacy .sig tag
+    # the controllers are released by a shared workflow, so the identity is that workflow, not the controller repository. No new-bundle-format:
+    # cosign's default finds both a Sigstore bundle (Flux 2.10) and a .sig tag (Flux 2.9)
     github: fluxcd/gha-workflows
     workflow: controller-release.yaml
-    new-bundle-format: false
   - repos: ghcr.io/external-secrets/external-secrets
     github: external-secrets/external-secrets
     workflow: release.yml
