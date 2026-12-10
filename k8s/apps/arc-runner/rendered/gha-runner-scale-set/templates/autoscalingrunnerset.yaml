@@ -16,7 +16,7 @@ metadata:
     actions.github.com/scale-set-name: arc-homeserver-bootc-build
     actions.github.com/scale-set-namespace: arc-runners-system
   annotations:
-    actions.github.com/values-hash: 9b10a0c5b81281ca3f72778240577dd2d6a95661c3c990f99dbcc4db6b6e32c
+    actions.github.com/values-hash: a84611c41832b7d5e1757e723b003e7d4421df4420d634334cd528b91d2dbcb
     actions.github.com/cleanup-manager-role-binding: arc-homeserver-bootc-build-gha-rs-manager
     actions.github.com/cleanup-manager-role-name: arc-homeserver-bootc-build-gha-rs-manager
     actions.github.com/cleanup-no-permission-service-account-name: arc-homeserver-bootc-build-gha-rs-no-permission
@@ -191,7 +191,7 @@ spec:
             - /bin/bash
             - -c
             - install -d -m 700 "$XDG_RUNTIME_DIR" && exec /usr/local/bin/use-cache-server /home/runner/run.sh
-          image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261210.1008@sha256:6e4ca4e4df1c65764c69fb111a46395a874ffbf037dcd277c14deeb775ab99ef
+          image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261210.1065@sha256:40acb4ae918ed4e497cb69206bc90f095851af828394613d45de4c65ed8d2e30
           imagePullPolicy: IfNotPresent
           resources:
             limits:
