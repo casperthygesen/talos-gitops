@@ -7,8 +7,8 @@ metadata:
   namespace: flux-system
 spec:
   distribution:
-    # renovate: datasource=github-releases depName=fluxcd/flux2
-    version: 2.9.5
+    # renovate: datasource=github-releases depName=fluxcd/flux2 versioning=semver-coerced
+    version: 2.10.1
     registry: "ghcr.io/fluxcd"
     # The distribution manifests that the operator pulls. The registry host is replaced by ZOT_MIRROR_GHCR of cluster-vars.env at build time
     # (kustomization.yaml). It moves together with the operator version (k8s/infra/bootstrap/flux-system) and is mirrored by .github/mirror/mirrored-helmcharts.yaml.
