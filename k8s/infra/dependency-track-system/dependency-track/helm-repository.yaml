@@ -9,8 +9,8 @@ spec:
   interval: 12h
   url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/dependencytrack/helm-charts/dependency-track
   ref:
-    tag: 2.10.0
-    digest: sha256:d1fe4382efeb00d39b02222a01d4bc431b99ad4866c7158851dc62eba7e46035
+    tag: 2.11.0
+    digest: sha256:1a754592214b3c1c9c4f3787614955213b77f4454dcc926bc4b667363bd6deba
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: extract
