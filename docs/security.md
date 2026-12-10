@@ -187,7 +187,7 @@ admitted unchanged.
 
 ### Node-level image verification
 
-Nodes pull only from zot (`skipFallback` in `patches/shared/zot-mirrors.yaml`), and `patches/homelab/cluster/image-verification.yaml` makes Talos verify the cosign signature of every pulled image against `cosign/images.pub` before it uses it. One rule per mirrored registry; an image from another registry is pulled unverified.
+Nodes pull only from zot (`skipFallback` in `patches/shared/zot-mirrors.yaml`), and `patches/shared/image-verification.yaml` makes Talos verify the cosign signature of every pulled image against `cosign/images.pub` before it uses it. One rule per mirrored registry; an image from another registry is pulled unverified.
 
 - The signature checked is the mirror-signer's: it signs a copy only if zot holds the digest that upstream serves, after the upstream signature check (`docs/registry-mirrors.md`). A copy exists in zot after the digest pin and the scan passed.
 - Keep the key in the patch in step with `cosign/images.pub`.

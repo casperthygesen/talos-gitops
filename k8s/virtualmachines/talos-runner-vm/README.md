@@ -37,7 +37,8 @@ Cluster recreated from the Omni cluster template: the machine stays in Omni, so 
 ## The Omni cluster
 
 In Omni, create a cluster with the machine as its only control plane node (no workers), Talos `1.14.6`, and these cluster patches: [`patches/shared/zot-mirrors.yaml`](../../../patches/shared/zot-mirrors.yaml)
-(registry mirrors and the CA for zot, as on the homelab nodes) and [`patches/homelab-runners/cluster/single-node.yaml`](../../../patches/homelab-runners/cluster/single-node.yaml) (own pod and service ranges). Omni schedules workloads on the control plane of a cluster without workers by itself.
+(registry mirrors and the CA for zot, as on the homelab nodes), [`patches/shared/image-verification.yaml`](../../../patches/shared/image-verification.yaml)
+(only signed copies are used) and [`patches/homelab-runners/cluster/single-node.yaml`](../../../patches/homelab-runners/cluster/single-node.yaml) (own pod and service ranges). Omni schedules workloads on the control plane of a cluster without workers by itself.
 
 ## Workloads in the cluster
 
@@ -63,7 +64,15 @@ The cluster runs the ARC controller and the scale set `arc-mirror-a` (everything
    `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml -n arc-runners-system get pods` (the runners) and `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml -n arc-controller-system get pods` (the controller and the scale set listener); the scale set shows up under Settings,
    Actions, Runners of the repository.
 
-Images and charts come through the VM's egress allowlist ([`networkpolicy.yaml`](networkpolicy.yaml)): a pod stuck pulling an image means a name is missing, and Hubble shows the drop.
+The node pulls images from zot only, never from upstream: an image that zot lacks fails to pull. Before upgrading Kubernetes or Talos in this cluster, check that the images of the new version are in the
+[mirror lists](../../../.github/mirror/). The installer image (`factory.talos.dev`) and the charts of the guest's Flux come straight from upstream, through the VM's egress allowlist ([`networkpolicy.yaml`](networkpolicy.yaml)).
+
+## Check the registry patches
+
+```sh
+talosctl --cluster homelab-runners -n talos-runner-vm ls /etc/cri/conf.d/hosts        # one directory per mirrored registry
+talosctl --cluster homelab-runners -n talos-runner-vm get imageverificationrules     # one rule per mirrored registry
+```
 
 ## Looking at the guest
 

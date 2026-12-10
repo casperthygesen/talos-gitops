@@ -1,7 +1,7 @@
 # mirror-signer
 
 Signs and attests the mirror copies in zot that the lists of `.github/mirror/` name, with the images key (`cosign/images.pub`). Nodes
-pull only from zot and Talos accepts only copies with this signature (`patches/homelab/cluster/image-verification.yaml`), so this Job is
+pull only from zot and Talos accepts only copies with this signature (`patches/shared/image-verification.yaml`), so this Job is
 what makes a mirrored image usable. The mirror workflows copy; they hold no signing key.
 
 ## How a run works

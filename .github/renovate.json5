@@ -48,7 +48,7 @@
     "k8s/**/sync.yaml",
     "k8s/**/cluster.yaml",
     // its image fields are match patterns (gcr.io/*), not images
-    "patches/homelab/cluster/image-verification.yaml"
+    "patches/shared/image-verification.yaml"
   ],
   "docker-compose": {
     "managerFilePatterns": [
