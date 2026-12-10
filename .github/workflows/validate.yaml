@@ -137,6 +137,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.k8s == 'true'
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
+    env:
+      PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -145,7 +147,13 @@ jobs:
       - name: Install tools
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          install_args: "yq github:fluxcd/flux-schema kustomize"
+          install_args: "yq github:fluxcd/flux-schema kustomize aqua:controlplaneio-fluxcd/flux-operator"
+      # the runner image has python3-yaml (and no pip)
+      - name: Install PyYAML
+        if: runner.environment != 'self-hosted'
+        run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
+      - name: Write the list of the Flux controllers
+        run: python3 scripts/ci/check-mirror-lists.py flux-list
       - name: Build Flux Kustomization paths
         run: ./scripts/ci/build-flux-paths.sh k8s/clusters/homelab
       - name: Build the mirror signer with its generated ConfigMaps

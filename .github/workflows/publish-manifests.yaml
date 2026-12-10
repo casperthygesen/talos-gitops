@@ -9,6 +9,8 @@ on:
       - k8s/**
       - .github/mirror/**
       - scripts/ci/gen-mirror-signer-configmap.py
+      - scripts/ci/check-mirror-lists.py
+      - scripts/ci/extract_images.py
       - scripts/ci/upstream_verify.py
       - .github/workflows/publish-manifests.yaml
   workflow_dispatch:
@@ -31,6 +33,7 @@ jobs:
       contents: read
       packages: write
     env:
+      PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
       OCI_REPO: oci://ghcr.io/${{ github.repository_owner }}/manifests/${{ github.event.repository.name }}
     outputs:
       digest: ${{ steps.push.outputs.digest }}
@@ -44,7 +47,7 @@ jobs:
         uses: fluxcd/flux2/action@23dcfe98fe672acdf44ecd9c60cbac41b57f5de8 # v2.10.1
         with:
           token: ${{ github.token }}
-          version: '2.9.5' # renovate: datasource=github-releases depName=fluxcd/flux2
+          version: 2.9.5 # renovate: datasource=github-releases depName=fluxcd/flux2
       - name: Login to GHCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -54,7 +57,13 @@ jobs:
       - name: Install cosign
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          install_args: "aqua:sigstore/cosign"
+          install_args: "aqua:sigstore/cosign aqua:controlplaneio-fluxcd/flux-operator"
+      # the runner image has python3-yaml (and no pip)
+      - name: Install PyYAML
+        if: runner.environment != 'self-hosted'
+        run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
+      - name: Write the list of the Flux controllers
+        run: python3 scripts/ci/check-mirror-lists.py flux-list
       - name: Push and sign manifests
         id: push
         run: |

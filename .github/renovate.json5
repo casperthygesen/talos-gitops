@@ -570,6 +570,12 @@
       "matchDepNames": ["mirror-signer-runner"],
       "groupName": "mirror-signer image",
       "groupSlug": "mirror-signer-image"
+    },
+    {
+      "description": "The release tags of fluxcd/flux2 start with v; the pins without it (FluxInstance, Flux CLI of the workflows) keep that form.",
+      "matchDepNames": ["fluxcd/flux2"],
+      "matchCurrentValue": "/^[0-9]/",
+      "extractVersion": "^v(?<version>.+)$"
     }
   ],
   "customManagers": [

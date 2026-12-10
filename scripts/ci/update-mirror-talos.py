@@ -26,18 +26,7 @@ _spec.loader.exec_module(check)
 
 
 def main() -> None:
-    images: dict[str, dict[str, list[str]]] = {}
-    for ref in sorted(check.extract.mirror_key(r) for r in check.talos_images()):
-        name, _, tag = ref.rpartition(":")
-        registry, _, repo = name.partition("/")
-        images.setdefault(registry, {}).setdefault(repo, []).append(tag)
-    lines = [HEADER.rstrip("\n")]
-    for registry, repos in sorted(images.items()):
-        lines += [f"{registry}:", "  images:"]
-        for repo, tags in sorted(repos.items()):
-            lines.append(f"    {repo}:")
-            lines += [f'      - "{tag}"' for tag in tags]
-    OUT.write_text("\n".join(lines) + "\n")
+    OUT.write_text(check.sync_list(HEADER, check.talos_images()))
 
 
 if __name__ == "__main__":
