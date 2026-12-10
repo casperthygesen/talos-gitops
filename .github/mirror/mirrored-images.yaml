@@ -135,10 +135,10 @@ mirror.gcr.io:
       - "2026.12.0"
     dependencytrack/apiserver:
       # renovate: datasource=docker depName=mirror.gcr.io/dependencytrack/apiserver
-      - "5.2.2"
+      - "5.2.3"
     dependencytrack/frontend:
       # renovate: datasource=docker depName=mirror.gcr.io/dependencytrack/frontend
-      - "5.2.2"
+      - "5.2.3"
     dxflrs/garage:
       # renovate: datasource=docker depName=mirror.gcr.io/dxflrs/garage
       - "v2.6.0"

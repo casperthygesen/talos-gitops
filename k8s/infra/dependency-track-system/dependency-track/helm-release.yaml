@@ -94,7 +94,7 @@ spec:
         secret.reloader.stakater.com/reload: dependency-track-db-client
       image:
         # renovate: datasource=docker depName=mirror.gcr.io/dependencytrack/apiserver versioning=semver
-        tag: 5.2.2@sha256:cd5bed12ff30fd36980dbee2d6c3b177c37b99c63b60f5a5b15fbca0b31d0f38
+        tag: 5.2.3@sha256:d676e488cd25b4d4fc20c0354521ae0a647778da2c8bb81482b8959c32474535
       serviceMonitor:
         enabled: true
         namespace: dependency-track-system
@@ -115,7 +115,7 @@ spec:
     frontend:
       image:
         # renovate: datasource=docker depName=mirror.gcr.io/dependencytrack/frontend versioning=semver
-        tag: 5.2.2@sha256:fd15b6cdc38692518a703eab0ed2867fa34e1276034cbe00773c61a9975cf719
+        tag: 5.2.3@sha256:14520c3742eecb1cb20d76824468264db56c40ead217445ac57a558c68b2d2a3
       # The browser calls the API on its own origin: the IngressRoute sends /api to the api-server.
       apiBaseUrl: "https://dtrack.portableinfo.cloud"
       # Read-only root fs: the entrypoint hook cannot write static/config.json, so it is mounted from a ConfigMap
