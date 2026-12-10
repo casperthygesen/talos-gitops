@@ -86,6 +86,8 @@ spec:
         - matchName: api.github.com
         - matchName: codeload.github.com
         - matchName: github-cloud.s3.amazonaws.com
+        # containerbase tool downloads
+        - matchName: containerbase.github.io
         - matchName: ghcr.io
         - matchPattern: "*.githubusercontent.com"
         - matchName: quay.io
