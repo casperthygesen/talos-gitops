@@ -88,7 +88,7 @@ ghcr.io:
       - "v1.9.5"
     fluxcd/notification-controller:
       # renovate: datasource=docker depName=ghcr.io/fluxcd/notification-controller
-      - "v1.9.4"
+      - "v1.10.2"
     fluxcd/source-controller:
       # renovate: datasource=docker depName=ghcr.io/fluxcd/source-controller
       - "v1.9.5"
