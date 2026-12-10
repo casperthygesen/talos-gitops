@@ -6,10 +6,10 @@ metadata:
   name: cloudnative-pg
   namespace: cnpg-system
   labels:
-    helm.sh/chart: cloudnative-pg-0.29.2
+    helm.sh/chart: cloudnative-pg-0.30.0
     app.kubernetes.io/name: cloudnative-pg
     app.kubernetes.io/instance: cloudnative-pg
-    app.kubernetes.io/version: "1.30.2"
+    app.kubernetes.io/version: "1.31.0"
     app.kubernetes.io/managed-by: Helm
 ---
 # Source: cloudnative-pg/templates/rbac.yaml
@@ -18,10 +18,10 @@ kind: ClusterRole
 metadata:
   name: cloudnative-pg
   labels:
-    helm.sh/chart: cloudnative-pg-0.29.2
+    helm.sh/chart: cloudnative-pg-0.30.0
     app.kubernetes.io/name: cloudnative-pg
     app.kubernetes.io/instance: cloudnative-pg
-    app.kubernetes.io/version: "1.30.2"
+    app.kubernetes.io/version: "1.31.0"
     app.kubernetes.io/managed-by: Helm
   namespace: cnpg-system
 rules:
@@ -92,6 +92,12 @@ rules:
       - list
       - patch
       - watch
+  - apiGroups:
+      - ""
+    resources:
+      - pods/resize
+    verbs:
+      - patch
   - apiGroups:
       - ""
     resources:
@@ -272,10 +278,10 @@ kind: ClusterRole
 metadata:
   name: cloudnative-pg-view
   labels:
-    helm.sh/chart: cloudnative-pg-0.29.2
+    helm.sh/chart: cloudnative-pg-0.30.0
     app.kubernetes.io/name: cloudnative-pg
     app.kubernetes.io/instance: cloudnative-pg
-    app.kubernetes.io/version: "1.30.2"
+    app.kubernetes.io/version: "1.31.0"
     app.kubernetes.io/managed-by: Helm
   namespace: cnpg-system
 rules:
@@ -305,10 +311,10 @@ kind: ClusterRole
 metadata:
   name: cloudnative-pg-edit
   labels:
-    helm.sh/chart: cloudnative-pg-0.29.2
+    helm.sh/chart: cloudnative-pg-0.30.0
     app.kubernetes.io/name: cloudnative-pg
     app.kubernetes.io/instance: cloudnative-pg
-    app.kubernetes.io/version: "1.30.2"
+    app.kubernetes.io/version: "1.31.0"
     app.kubernetes.io/managed-by: Helm
   namespace: cnpg-system
 rules:
@@ -340,10 +346,10 @@ kind: ClusterRoleBinding
 metadata:
   name: cloudnative-pg
   labels:
-    helm.sh/chart: cloudnative-pg-0.29.2
+    helm.sh/chart: cloudnative-pg-0.30.0
     app.kubernetes.io/name: cloudnative-pg
     app.kubernetes.io/instance: cloudnative-pg
-    app.kubernetes.io/version: "1.30.2"
+    app.kubernetes.io/version: "1.31.0"
     app.kubernetes.io/managed-by: Helm
   namespace: cnpg-system
 roleRef:
