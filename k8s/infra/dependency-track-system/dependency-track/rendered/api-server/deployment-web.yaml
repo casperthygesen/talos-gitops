@@ -68,7 +68,7 @@ spec:
         - name: JAVA_TOOL_OPTIONS
           value: -Djavax.net.ssl.keyStore=/etc/dt/db-client/keystore.p12 -Djavax.net.ssl.keyStoreType=PKCS12
             -Djavax.net.ssl.keyStorePassword=not-a-secret
-        image: mirror.gcr.io/dependencytrack/apiserver:5.2.2@sha256:cd5bed12ff30fd36980dbee2d6c3b177c37b99c63b60f5a5b15fbca0b31d0f38
+        image: mirror.gcr.io/dependencytrack/apiserver:5.2.3@sha256:d676e488cd25b4d4fc20c0354521ae0a647778da2c8bb81482b8959c32474535
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
