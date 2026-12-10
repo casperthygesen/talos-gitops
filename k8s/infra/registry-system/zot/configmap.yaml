@@ -1,5 +1,5 @@
 # The public half of the key the mirror-signer signs the copies with (cosign/images.pub, and the key in
-# patches/homelab/cluster/image-verification.yaml). Keep the two in step. Pods restart on a change (reloader).
+# patches/shared/image-verification.yaml). Keep the two in step. Pods restart on a change (reloader).
 ---
 apiVersion: v1
 kind: ConfigMap

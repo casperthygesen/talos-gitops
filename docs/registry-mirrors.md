@@ -1,6 +1,6 @@
 # Registry mirrors (nodes and Flux charts)
 
-Image pulls on a node go containerd, then Spegel, then zot. zot has no connection to the internet: the mirror workflows fill it, and nodes never pull from upstream (`skipFallback` in `patches/shared/zot-mirrors.yaml`): an image that zot lacks fails to pull. Talos verifies the cosign signature of every pulled image (`patches/homelab/cluster/image-verification.yaml`).
+Image pulls on a node go containerd, then Spegel, then zot. zot has no connection to the internet: the mirror workflows fill it, and nodes never pull from upstream (`skipFallback` in `patches/shared/zot-mirrors.yaml`): an image that zot lacks fails to pull. Talos verifies the cosign signature of every pulled image (`patches/shared/image-verification.yaml`). Both patches apply to the nodes of `homelab` and to the single-node `homelab-runners` cluster.
 
 ```mermaid
 flowchart TB
