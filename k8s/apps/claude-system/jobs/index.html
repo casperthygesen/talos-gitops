@@ -129,7 +129,7 @@
   }
   // cronstrue turns the expression into words ("At 7 minutes past the hour"); like Croner it is loaded lazily, and without it the expression stays as written
   var cronstrue = null;
-  import("https://cdn.jsdelivr.net/npm/cronstrue@3.64.0/+esm").then(function (m) { cronstrue = m.default || m; tick(); }).catch(function () {});
+  import("https://cdn.jsdelivr.net/npm/cronstrue@3.66.0/+esm").then(function (m) { cronstrue = m.default || m; tick(); }).catch(function () {});
   function cronWords(expr) {
     try { return cronstrue ? cronstrue.toString(expr, { use24HourTimeFormat: true }) : expr; } catch (e) { return expr; }
   }
