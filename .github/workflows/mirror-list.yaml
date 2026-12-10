@@ -50,7 +50,6 @@ permissions:
 
 env:
   ZOT: 192.168.1.240:5000
-  PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
 
 jobs:
   pending:
@@ -74,18 +73,9 @@ jobs:
       - name: Install yq
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          install_args: "yq aqua:controlplaneio-fluxcd/flux-operator"
+          install_args: "yq"
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
           cache: ${{ runner.environment != 'self-hosted' }}
-
-      # the runner image has python3-yaml (and no pip)
-      - name: Install PyYAML
-        if: contains(inputs.list, 'mirrored-images-flux.yaml') && runner.environment != 'self-hosted'
-        run: pip install --quiet "pyyaml==${PYYAML_VERSION}"
-
-      - name: Write the list of the Flux controllers
-        if: contains(inputs.list, 'mirrored-images-flux.yaml')
-        run: python3 scripts/ci/check-mirror-lists.py flux-list
 
       - name: Login to ghcr.io
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0

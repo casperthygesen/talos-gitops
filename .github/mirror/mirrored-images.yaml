@@ -9,8 +9,7 @@
 #
 # "# renovate:" lines follow a manifest: Renovate bumps them in the same pull request, using the depName of the manifest's own comment.
 # The images Talos pulls are in .github/mirror/mirrored-images-talos.yaml, generated from .github/mirror/talos.env (scripts/ci/update-mirror-talos.py); they are tags too.
-# The Flux controllers are in .github/mirror/mirrored-images-flux.yaml, which is not committed: `check-mirror-lists.py flux-list` writes it from the FluxInstance.
-# `scripts/ci/check-mirror-lists.py` fails when an image of a manifest or of Talos is in no list.
+# `scripts/ci/check-mirror-lists.py` fails when an image of a manifest or of Talos is in neither list.
 ghcr.io:
   images:
     actions/gha-runner-scale-set-controller:
@@ -80,6 +79,16 @@ ghcr.io:
     falcondev-oss/github-actions-cache-server:
       # renovate: datasource=docker depName=ghcr.io/falcondev-oss/github-actions-cache-server
       - "10.0.3"
+    fluxcd/helm-controller:
+      # The four fluxcd controllers are those of distribution.version in k8s/clusters/homelab/flux-instance.yaml: no "# renovate:" line,
+      # .github/workflows/update-mirror-lists.yaml sets their tags (`make update-mirror-flux`)
+      - "v1.6.4"
+    fluxcd/kustomize-controller:
+      - "v1.9.5"
+    fluxcd/notification-controller:
+      - "v1.9.4"
+    fluxcd/source-controller:
+      - "v1.9.5"
     henrywhitaker3/adguard-exporter:
       # renovate: datasource=docker depName=ghcr.io/henrywhitaker3/adguard-exporter
       - "v1.2.3"

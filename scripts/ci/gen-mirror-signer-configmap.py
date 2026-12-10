@@ -3,8 +3,6 @@
 
   gen-mirror-signer-configmap.py <mirror-signer directory> <mirror-lists directory>
 
-.github/mirror/mirrored-images-flux.yaml must exist: run `check-mirror-lists.py flux-list` first.
-
 The mirror-signer directory gets `mirror-signer-code` (its .py files and scripts/ci/upstream_verify.py); the mirror-lists directory gets
 `mirror-lists` (the files of .github/mirror/ and the public keys of mirror-verify-keys/, as verify-key-<name>) and `mirror-source` (source.json:
 the commit, repository, ref and run URL of the publishing workflow run, from GITHUB_SHA, GITHUB_REPOSITORY, GITHUB_REF, GITHUB_SERVER_URL and
@@ -18,8 +16,8 @@ import sys
 from pathlib import Path
 
 SOURCE_ENV = ["GITHUB_SHA", "GITHUB_REPOSITORY", "GITHUB_REF", "GITHUB_SERVER_URL", "GITHUB_RUN_ID"]
-HASHED = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-images-flux.yaml", "mirrored-helmcharts.yaml", "mirror-verify.yaml"]  # the files the signer hashes, in its order
-LISTS = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-images-flux.yaml", "mirrored-helmcharts.yaml", "mirror-verify.yaml"]
+HASHED = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml", "mirror-verify.yaml"]  # the files the signer hashes, in its order
+LISTS = ["mirrored-images.yaml", "mirrored-images-talos.yaml", "mirrored-helmcharts.yaml", "mirror-verify.yaml"]
 
 
 def source(env: dict[str, str], lists_sha256: str) -> str:
