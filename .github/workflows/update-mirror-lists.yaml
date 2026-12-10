@@ -1,9 +1,11 @@
-name: Update the Talos mirror list
+name: Update the generated mirror list entries
 
-# When .github/mirror/talos.env (or the talosctl version in mise.toml) changes, asks `talosctl images k8s-bundle --k8s-version=<KUBERNETES_VERSION>`
-# which images Talos pulls and writes .github/mirror/mirrored-images-talos.yaml (scripts/ci/update-mirror-talos.py). A Renovate PR
-# (the Kubernetes version in .github/mirror/talos.env) gets the update as a commit, as render-manifests.yaml does for the charts; any other PR must
-# already contain it. mirror-images.yaml checks the list on the new commit and dry-runs the copy.
+# Writes the entries of .github/mirror/ that follow from another pin:
+#   - the images Talos pulls, from .github/mirror/talos.env (or the talosctl version in mise.toml), to mirrored-images-talos.yaml
+#     (scripts/ci/update-mirror-talos.py)
+#   - the tags of the Flux controllers, from distribution.version of the FluxInstance, in mirrored-images.yaml (scripts/ci/update-mirror-flux.py)
+# A Renovate PR gets the update as a commit, as render-manifests.yaml does for the charts; any other PR must already contain it.
+# mirror-images.yaml checks the lists on the new commit and mirrors what they name.
 on:
   workflow_dispatch:
   pull_request:
@@ -12,18 +14,21 @@ on:
       - ".github/mirror/talos.env"
       - "mise.toml"
       - ".github/mirror/mirrored-images-talos.yaml"
+      - ".github/mirror/mirrored-images.yaml"
+      - "k8s/clusters/homelab/flux-instance.yaml"
       - "scripts/ci/update-mirror-talos.py"
+      - "scripts/ci/update-mirror-flux.py"
       - "scripts/ci/check-mirror-lists.py"
-      - ".github/workflows/update-mirror-talos.yaml"
+      - ".github/workflows/update-mirror-lists.yaml"
 
 permissions: {} # the job sets its own
 
 concurrency:
-  group: update-mirror-talos-${{ github.head_ref || github.ref_name }}
+  group: update-mirror-lists-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
-  update-mirror-talos:
+  update-mirror-lists:
     # a fork's token is read-only
     if: ${{ github.event.action != 'closed' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
@@ -52,10 +57,10 @@ jobs:
           ref: ${{ github.head_ref || github.ref_name }}
           token: ${{ steps.app-token.outputs.token }}
 
-      - name: Install talosctl
+      - name: Install talosctl and flux-operator
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          install_args: "talosctl"
+          install_args: "talosctl aqua:controlplaneio-fluxcd/flux-operator"
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
           cache: ${{ runner.environment != 'self-hosted' }}
 
@@ -67,25 +72,28 @@ jobs:
       - name: Update the Talos entries
         run: python3 scripts/ci/update-mirror-talos.py
 
+      - name: Update the Flux controller tags
+        run: python3 scripts/ci/update-mirror-flux.py
+
       - name: Fail on an out-of-date list
         if: ${{ env.COMMIT_UPDATE != 'true' }}
         run: |
-          if [[ -n "$(git status --porcelain -- .github/mirror/mirrored-images-talos.yaml)" ]]; then
-            git --no-pager diff .github/mirror/mirrored-images-talos.yaml
-            echo "::error::.github/mirror/mirrored-images-talos.yaml is out of date. Run 'make update-mirror-talos' and commit the result."
+          if [[ -n "$(git status --porcelain -- .github/mirror)" ]]; then
+            git --no-pager diff -- .github/mirror
+            echo "::error::A mirror list is out of date. Run 'make update-mirror-talos update-mirror-flux' and commit the result."
             exit 1
           fi
 
       - name: Stage the changes
         if: ${{ env.COMMIT_UPDATE == 'true' }}
-        run: git add .github/mirror/mirrored-images-talos.yaml
+        run: git add .github/mirror/mirrored-images-talos.yaml .github/mirror/mirrored-images.yaml
 
       # via the GitHub API, so the commit is signed (Verified) and authored by the Renovate app
       - uses: qoomon/actions--create-commit@7102b1a8b3cb8716dc70dbeb6d774c375d779d2f # v1.2.5
         if: ${{ env.COMMIT_UPDATE == 'true' }}
         id: commit
         with:
-          message: "chore: update .github/mirror/mirrored-images-talos.yaml"
+          message: "chore: update the generated mirror list entries"
           skip-empty: true
           token: ${{ steps.app-token.outputs.token }}
 

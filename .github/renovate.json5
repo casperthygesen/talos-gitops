@@ -548,7 +548,7 @@
       "automerge": false
     },
     {
-      "description": "The Kubernetes version of .github/mirror/talos.env only decides which Talos images are mirrored (update-mirror-talos.yaml adds the list to the pull request); the cluster itself is upgraded separately, so a bump is reviewed, not merged unseen.",
+      "description": "The Kubernetes version of .github/mirror/talos.env only decides which Talos images are mirrored (update-mirror-lists.yaml adds the list to the pull request); the cluster itself is upgraded separately, so a bump is reviewed, not merged unseen.",
       "matchPackageNames": ["kubernetes/kubernetes"],
       "matchFileNames": [".github/mirror/talos.env"],
       "commitMessageTopic": "Kubernetes",
