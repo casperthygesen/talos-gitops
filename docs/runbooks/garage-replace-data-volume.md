@@ -24,7 +24,7 @@ Sources:
 
 The target node N may be unhealthy (broken Pod, wrong claim); every other item must hold for the other two nodes.
 
-1. Connected nodes: all three, or two when node N is already down (`cluster_connected_nodes`); `cluster_healthy == 1` apart from node N, `block_resync_queue_length == 0`, `block_resync_errored_blocks == 0` on every pod (VictoriaMetrics), and the `garage-status` job shows three nodes.
+1. Connected nodes: all three, or two when node N is already down (`cluster_connected_nodes`); `cluster_healthy == 1` apart from node N, `block_resync_queue_length == 0`, `block_resync_errored_blocks == 0` on every pod (VictoriaMetrics), and the Garage page shows three nodes.
 2. The Pods of the other two nodes are Ready; no other Garage volume Terminating or being replaced.
 3. The Flux Kustomization of the namespace is Ready, or fails only on the immutable-field error of `data-garage-N` (check its message; there must be no other error).
 4. The StatefulSet has the init container (`kubectl get sts STS -n NS -o jsonpath='{.spec.template.spec.initContainers[*].name}'`) and the Pods of the other two nodes run that template.
