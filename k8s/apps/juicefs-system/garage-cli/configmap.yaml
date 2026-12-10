@@ -1,5 +1,5 @@
 # Garage CLI runs as Jobs: the image has no shell and the pods allow no exec. Each CronJob runs `garage <args>` against the cluster
-# through GARAGE_HOSTS, the nodes of it (the first that answers is used); copy a CronJob and change the args, or GARAGE_HOSTS, for another command or cluster.
+# through GARAGE_HOSTS, the nodes of it (the first that answers is used); copy the CronJob and change the args, or GARAGE_HOSTS, for another command or cluster.
 ---
 apiVersion: v1
 kind: ConfigMap
