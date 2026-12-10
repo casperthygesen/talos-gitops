@@ -82,13 +82,13 @@ ghcr.io:
     fluxcd/helm-controller:
       # The four fluxcd controllers are those of distribution.version in k8s/clusters/homelab/flux-instance.yaml: no "# renovate:" line,
       # .github/workflows/update-mirror-lists.yaml sets their tags (`make update-mirror-flux`)
-      - "v1.6.4"
+      - "v1.7.2"
     fluxcd/kustomize-controller:
-      - "v1.9.5"
+      - "v1.10.2"
     fluxcd/notification-controller:
-      - "v1.9.4"
+      - "v1.10.1"
     fluxcd/source-controller:
-      - "v1.9.5"
+      - "v1.10.2"
     henrywhitaker3/adguard-exporter:
       # renovate: datasource=docker depName=ghcr.io/henrywhitaker3/adguard-exporter
       - "v1.2.3"
