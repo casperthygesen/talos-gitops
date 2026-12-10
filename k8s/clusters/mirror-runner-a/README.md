@@ -33,7 +33,8 @@ Run the commands from the repository root with `.envrc` loaded.
 
 - **Memory and disk:** the VM has 4 vCPU, 10 GiB and a 50 GiB disk. Talos, Kubernetes, Flux and ARC take about 2.5 GiB, so a runner is limited to 1 GiB, `maxRunners` is 6 and `minRunners` is 2 (two warm runners). The `emptyDir` volumes of six runners (4 GiB `work`, 1 GiB `tmp`) take at most 30 GiB of the disk.
 - **Egress:** all pod egress goes through the VM's name allowlist (`k8s/virtualmachines/talos-runner-vm/networkpolicy.yaml`); a missing name shows as a drop in Hubble.
-- **Charts:** source-controller pulls them from `ghcr.io` directly (no mirror fallback).
+- **Charts:** source-controller pulls them from zot (`192.168.1.240:5000`), with no fallback to `ghcr.io`: `arc-controller.yaml` and `arc-runners.yaml` set `ZOT_MIRROR_GHCR`, and the OCIRepositories trust zot's CA
+  through the Secret `zot-source-ca`. While zot does not hold the charts (an empty zot), remove the `postBuild` of both to read them from `ghcr.io`.
 
 ## zot client certificate
 
