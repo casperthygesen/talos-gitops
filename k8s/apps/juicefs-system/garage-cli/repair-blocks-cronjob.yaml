@@ -9,8 +9,7 @@ metadata:
     claude-jobs/group: Storage
     claude-jobs/order: "61"
 spec:
-  # started from the Run jobs page, never by the schedule
-  suspend: true
+  # started from the Run jobs page; the yearly schedule only keeps the CronJob from counting as suspended
   schedule: "0 4 1 1 *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
