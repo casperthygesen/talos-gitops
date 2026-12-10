@@ -51,8 +51,8 @@ spec:
                   R=$(wget -q -O - --header "Authorization: Bearer $GARAGE_REPAIR_TOKEN" --header "Content-Type: application/json" \
                     --post-data '{"repairType":"blocks"}' "http://garage.juicefs-system.svc:3903/v2/LaunchRepairOperation?node=*")
                   echo "$R"
-                  # the answer lists the nodes that started the repair under success and the ones that failed under error
-                  case "$R" in *'"error":{}'*) ;; *) echo "a node did not start the repair" >&2; exit 1 ;; esac
+                  # the answer lists the nodes that started the repair under success and the ones that failed under error; Garage pretty-prints it
+                  case "$(printf '%s' "$R" | tr -d ' \n\t')" in *'"error":{}'*) ;; *) echo "a node did not start the repair" >&2; exit 1 ;; esac
               env:
                 - name: GARAGE_REPAIR_TOKEN
                   valueFrom:
