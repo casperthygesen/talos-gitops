@@ -62,7 +62,7 @@ ghcr.io:
       - "0.0.0-20261210.1074.1"
     cloudnative-pg/cloudnative-pg:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/cloudnative-pg
-      - "1.30.2"
+      - "1.31.0"
     cloudnative-pg/postgresql:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql versioning=regex:^(?<major>17)\.(?<minor>\d+)-(?<patch>\d+)-(?<compatibility>minimal-trixie)$
       - "17.12-202612070809-minimal-trixie"
