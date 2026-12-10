@@ -230,5 +230,5 @@ processor_resources:
             {"id": "workers", "ok": if $failing.length() > 0 { false } else if $workers_known { true } else { null }, "text": if $failing.length() > 0 { "Workers with persistent errors" } else if $workers_known { "No worker with persistent errors" } else { "Workers: unknown" }}
           ]
       - mapping: |
-          root = this.without("workers_answered", "block_errors_answered")
+          root = this
           root.verdict = if this.checks.any(c -> c.ok == false) { "wait" } else if this.checks.all(c -> c.ok == true) { "safe" } else { "unknown" }
