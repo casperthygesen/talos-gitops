@@ -1,0 +1,73 @@
+# Starts a block repair on every Garage node through the admin API. The token (garage-repair-token, webhook.yaml) can call
+# LaunchRepairOperation and nothing else: no RPC secret, no cluster admin token, no other endpoint.
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: garage-repair-blocks
+  namespace: juicefs-system
+  labels:
+    claude-jobs/manual: "true"
+  annotations:
+    claude-jobs/description: "Re-synchronise the data blocks on all Garage nodes (repair blocks); run after a data volume was replaced."
+    claude-jobs/group: Storage
+    claude-jobs/order: "61"
+spec:
+  # started from the Run jobs page, never by the schedule
+  suspend: true
+  schedule: "0 4 1 1 *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 600
+      ttlSecondsAfterFinished: 604800
+      template:
+        metadata:
+          labels:
+            # the garage policy gives the pod the admin port of the Garage pods; no instance label, so no Service selects it
+            app.kubernetes.io/name: garage
+            app.kubernetes.io/component: repair
+        spec:
+          restartPolicy: Never
+          priorityClassName: low
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: repair
+              image: mirror.gcr.io/library/busybox:1.38@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+              command:
+                - sh
+                - -c
+                - |
+                  set -eu
+                  R=$(wget -q -O - --header "Authorization: Bearer $GARAGE_REPAIR_TOKEN" --header "Content-Type: application/json" \
+                    --post-data '{"repairType":"blocks"}' "http://garage.juicefs-system.svc:3903/v2/LaunchRepairOperation?node=*")
+                  echo "$R"
+                  # the answer lists the nodes that started the repair under success and the ones that failed under error
+                  case "$R" in *'"error":{}'*) ;; *) echo "a node did not start the repair" >&2; exit 1 ;; esac
+              env:
+                - name: GARAGE_REPAIR_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: garage-repair-token
+                      key: token
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 64Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
