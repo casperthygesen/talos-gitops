@@ -191,7 +191,7 @@ mirror.gcr.io:
       - "1.10.1"
     rclone/rclone:
       # renovate: datasource=docker depName=mirror.gcr.io/rclone/rclone
-      - "1.76.0"
+      - "1.76.1"
     redpandadata/connect:
       # renovate: datasource=docker depName=mirror.gcr.io/redpandadata/connect
       - "4.121.0"
