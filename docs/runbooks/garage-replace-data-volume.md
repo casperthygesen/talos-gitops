@@ -46,7 +46,7 @@ The target node N may be unhealthy (broken Pod, wrong claim); every other item m
 
 1. `garage-N` is Ready and its log has no marker error; the claim has the declared class and size.
 2. Three nodes connected, `cluster_healthy == 1`.
-3. Start the `garage-repair-blocks` job (Run jobs page; `k8s/apps/juicefs-system/garage-cli/`; the image has no shell, so the CLI runs as Jobs). Read the log with `kubectl logs -n NS job/<job>`.
+3. Start the `garage-repair-blocks` job from the Run jobs page (`k8s/apps/juicefs-system/garage-repair/`). It calls `LaunchRepairOperation` (`blocks`, all nodes) on the admin API with a token that has no other scope; its log lists the nodes that started the repair (`kubectl logs -n NS job/<job>`).
 4. Wait for `block_resync_queue_length == 0` and `block_resync_errored_blocks == 0`, and for the used bytes of `data-garage-N` to match the others (about 31 GiB took tens of minutes). Only then do the next node.
 
 The Garage page (`k8s/apps/claude-system/garage/`, linked from the cockpit) shows the checks of steps 2 and 4 and the progress of the repair.
@@ -66,4 +66,4 @@ The Garage page (`k8s/apps/claude-system/garage/`, linked from the cockpit) show
 ## Not verified
 
 - That the new StatefulSet adopts the orphaned Pods and ControllerRevisions, and that the forced Helm upgrade succeeds while `garage-N` is NotReady. Not tried on this cluster.
-- That the `garage-cli` jobs run as written (node ID from the admin API, `repair -a --yes blocks` on v2.6.0), and that JuiceFS sees no errors with one node down.
+- That the repair job runs against Garage v2.6.0: the request was tried against a stand-in server only, and the success check assumes the answer has `"error":{}` when every node started the repair. Also that JuiceFS sees no errors with one node down.
