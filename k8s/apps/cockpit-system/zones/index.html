@@ -160,7 +160,7 @@ const ZONES = [
   { name: "agents", color: "#c4623f", level: "named", rule: "Agent workloads and the helpers of the agent that reach the internet, each pod limited to the domains in its policy." },
   { name: "egress", color: "#1f63b5", level: "named", rule: "Trusted like core but allowed to reach the internet: the External Secrets controller, the token minters and the image signer. Only the hosts they need, and it accepts connections from the cluster only (egress-no-external-ingress)." },
   { name: "workstation", color: "#7c3aed", level: "any", rule: "Hand-managed VMs. No pod-level allowlist." },
-  { name: "edge", color: "#b3261e", level: "named", rule: "Internet-facing workloads in a separate cluster, treated as compromised. They are not in this cluster, so this page lists none." },
+  { name: "edge", color: "#b3261e", level: "named", rule: "Workloads exposed to untrusted networks (the internet, IoT devices), treated as compromised. They run in this cluster or in another; this page lists the ones in this cluster." },
 ];
 const GATEWAY_NODE_LABEL = "portableinfo.cloud/egress-gateway";
 const REFRESH_MS = 60000;
