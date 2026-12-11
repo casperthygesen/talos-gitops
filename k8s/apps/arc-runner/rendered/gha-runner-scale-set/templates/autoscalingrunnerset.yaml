@@ -16,7 +16,7 @@ metadata:
     actions.github.com/scale-set-name: arc-homeserver-bootc-build
     actions.github.com/scale-set-namespace: arc-runners-system
   annotations:
-    actions.github.com/values-hash: d2a8aeac5d0cbf7bbbdf4df3e47f733d24c1a339f7ec8d987352c9b27b402c7
+    actions.github.com/values-hash: a399c063c763cd27e056bccefe26189b04d49058199082c80145db467fd2666
     actions.github.com/cleanup-manager-role-binding: arc-homeserver-bootc-build-gha-rs-manager
     actions.github.com/cleanup-manager-role-name: arc-homeserver-bootc-build-gha-rs-manager
     actions.github.com/cleanup-no-permission-service-account-name: arc-homeserver-bootc-build-gha-rs-no-permission
@@ -246,6 +246,9 @@ spec:
               readOnly: true
               subPath: zot-mirror.conf
             - mountPath: /etc/containers/certs.d/zot.registry-system.svc.cluster.local:5000
+              name: zot-client
+              readOnly: true
+            - mountPath: /etc/containers/certs.d/192.168.1.240:5000
               name: zot-client
               readOnly: true
             - mountPath: /tmp/xdg
