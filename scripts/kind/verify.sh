@@ -56,7 +56,7 @@ echo "::: apps: the API server dry-run (the apps tier is suspended: no Kyverno a
 kustomize_build() { if command -v kustomize >/dev/null; then kustomize build "$@"; else kubectl kustomize "$@"; fi; }
 apps="$(mktemp)"
 trap 'rm -f "${apps}"' EXIT
-for app in adguard arc-runner claude-system fileserver gha-cache harper-pad; do
+for app in adguard agents-helpers arc-runner claude-system cockpit-system fileserver gha-cache harper-pad; do
   kustomize_build "k8s/apps/${app}" --load-restrictor=LoadRestrictionsNone
   echo "---"
 done >"${apps}"

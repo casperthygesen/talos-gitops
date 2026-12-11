@@ -1,0 +1,8 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - rendered/gotk-components.yaml
+# the guest's Flux applies its own install: pruning it (a rename or a revert) would delete the CRDs and every Flux object with them
+commonAnnotations:
+  kustomize.toolkit.fluxcd.io/prune: disabled

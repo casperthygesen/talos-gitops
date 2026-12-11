@@ -45,10 +45,10 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: agents-helpers-system
             k8s:app: claude-urlshare
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: agents-helpers-system
             k8s:app: claude-vm-upgrade
       toPorts:
         - ports:

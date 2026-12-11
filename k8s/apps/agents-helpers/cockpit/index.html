@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- Added to the iPhone Home Screen the page opens full screen, without Safari's bars. The status bar stays "default" (dark text on a
+     light bar, light text on a dark one, following the system), because "black-translucent" would put white text on the light page.
+     There is no manifest on purpose: the page sits behind the Omni login, which a manifest request does not carry cookies for.
+     The touch icon is inline for the same reason (a request for /apple-touch-icon.png would be sent to the login), a 180 px PNG, square
+     because iOS rounds the corners itself. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cockpit">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<title>Cockpit</title>
+<meta name="description" content="Read-only status of the homelab cluster: traffic, alerts, Flux, GitHub and Renovate.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23c4623f'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 17a7.5 7.5 0 1 1 14 0'/%3E%3Cpath d='M12 17l3.5-5'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f4f4f1; --surface: #ffffff; --ink: #141413; --ink-2: #4a4843; --muted: #6b6963;
+    --grid: #e3e2da; --ring: rgba(11, 11, 11, 0.10); --accent: #1f63b5;
+    --calm: #77756f; --suspend: #6d28d9; --ok: #1a7f4b; --warn: #8a5a00; --warn-bg: #fff4d6; --bad: #b3261e; --bad-bg: #fde4e1;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    /* The whole type scale: small (labels, metadata), body, panel title, large (page title and headline numbers). */
+    --fs-sm: 12px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 22px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781;
+      --grid: #2c2c2a; --ring: rgba(255, 255, 255, 0.10); --accent: #3987e5;
+      --calm: #8d8b85; --suspend: #b388ff; --ok: #3cc58a; --warn: #f2d98a; --warn-bg: #3a2f10; --bad: #ff8a80; --bad-bg: #3d1713;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781;
+    --grid: #2c2c2a; --ring: rgba(255, 255, 255, 0.10); --accent: #3987e5;
+    --calm: #8d8b85; --suspend: #b388ff; --ok: #3cc58a; --warn: #f2d98a; --warn-bg: #3a2f10; --bad: #ff8a80; --bad-bg: #3d1713;
+  }
+  * { box-sizing: border-box; }
+  /* Phone and Home Screen: no text zoom after a rotation, no grey flash or double-tap zoom delay on a tap, and the page colour
+     behind the rubber band. The insets keep the content clear of the notch (landscape) and the home indicator (bottom). */
+  html { -webkit-text-size-adjust: 100%; background: var(--page); }
+  a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink); font: var(--fs-md)/1.45 var(--font);
+    padding-top: max(24px, env(safe-area-inset-top, 0px));
+    padding-bottom: max(48px, calc(env(safe-area-inset-bottom, 0px) + 24px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main { max-width: 68rem; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+  h1 { font-size: var(--fs-xl); margin: 0; }
+  h2 { font-size: var(--fs-sm); margin: 0 0 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  h3 { font-size: var(--fs-lg); margin: 0; font-weight: 600; }
+  a { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
+  @media (hover: hover) { a:hover { text-decoration: underline; } }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  button { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 1px solid var(--grid); border-radius: 10px; min-height: 44px; padding: 6px 16px; cursor: pointer; }
+  @media (hover: hover) { button:hover { border-color: var(--accent); } }
+  button:active { border-color: var(--accent); }
+  .seg { display: flex; gap: 6px; margin: 4px 0; }
+  .seg button { min-height: 36px; padding: 2px 12px; font-size: var(--fs-md); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+  .strip { display: flex; flex-wrap: wrap; gap: 0 16px; }
+  /* The chips are links to a panel: 44 px tall, the minimum for a finger. */
+  .strip .pill { min-height: 44px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 2px 0; font-size: var(--fs-md); font-weight: 600; white-space: nowrap; }
+  .pill::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex: none; }
+  .warn { color: var(--warn); }
+  .bad { color: var(--bad); }
+  /* Healthy and neutral look the same: colour is kept for what needs a look, so a problem stands out. */
+  .ok { color: var(--ok); }
+  .none { color: var(--ink-2); }
+  .info { color: var(--accent); }
+  /* A grid with fixed tracks, cards in a fixed order and top aligned: a card only ever changes height, it never changes place.
+     (CSS columns balance by height, so a refresh that lengthened one list made cards jump between columns.) */
+  /* Each section is a few fixed columns, and every panel has its own column, chosen so the columns end at about the same height.
+     A panel only ever changes height, never place. On a narrow screen the columns stack, left to right. */
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
+  .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin-bottom: 10px; }
+  .section-head h2 { margin: 0; }
+  .window-pick { display: flex; align-items: center; gap: 12px; }
+  .window-pick .seg { margin: 0; }
+  .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  @media (min-width: 900px) { .cols { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); } }
+  .panel { background: var(--surface); border: 1px solid var(--grid); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; scroll-margin-top: 12px; }
+  .panel.compact { padding: 10px 16px; gap: 4px; }
+  .panel:target { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  a.pill:focus-visible { outline-offset: 1px; border-radius: 999px; }
+  .hdr-r { display: flex; align-items: center; gap: 12px; }
+  .panel-head h3 { display: flex; align-items: center; gap: 10px; }
+  .panel-head .icon { border-radius: 6px; flex: none; }
+  /* A panel with a page of its own has the service's filled tile; the rest get a plain outline glyph, so the tile means "opens somewhere". */
+  .panel-head .glyph { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .big { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.02em; line-height: 1; }
+  .big small { font-size: var(--fs-md); font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .big.score small { color: inherit; }
+  ul.rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  ul.rows li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--grid); }
+  ul.rows li:first-child { border-top: 0; padding-top: 0; }
+  ul.rows li:last-child { padding-bottom: 0; }
+  .big + ul.rows { margin-top: 14px; }
+  .run-st { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: var(--fs-md); }
+  ul.rows .l { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
+  /* The right-hand value (time, count, version) keeps its natural width and drops below the text as a whole when the row is tight.
+     It only wraps when it is wider than the row itself. */
+  ul.rows li > :not(.l) { flex: none; width: max-content; max-width: 100%; margin-left: auto; text-align: right; overflow-wrap: anywhere; }
+  .hardware-band .panel-head { flex-wrap: wrap; }
+  .hardware-band .panel-head .pill { white-space: normal; }
+  .machine-rack { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--grid); border-radius: 14px; }
+  .machine {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-areas: "slot name" "slot specs" "slot storage";
+    align-items: start; gap: 2px 12px; padding: 10px 12px; overflow-wrap: anywhere;
+  }
+  .machine + .machine { border-top: 1px solid var(--grid); }
+  .machine-slot { grid-area: slot; display: grid; justify-items: start; gap: 4px; padding-top: 2px; }
+  .machine-name { grid-area: name; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  .machine-specs { grid-area: specs; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  .machine-storage { grid-area: storage; }
+  .machine .mono, .machine-specs, .machine-storage { color: var(--ink-2); font-size: var(--fs-sm); }
+  .machine-specs strong { color: var(--ink); }
+  @media (min-width: 760px) {
+    .machine {
+      grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.25fr);
+      grid-template-areas: "slot name specs storage";
+      align-items: center; gap: 16px; padding: 10px 16px;
+    }
+    .machine-name, .machine-specs { flex-direction: column; align-items: start; }
+  }
+  .machine-icon { position: relative; display: block; width: 36px; height: 19px; border: 1px solid var(--calm); border-radius: 5px; background: var(--page); }
+  .machine-icon.thin { height: 15px; margin-top: 4px; width: 41px; }
+  .machine-icon::before { content: ""; position: absolute; left: 5px; bottom: 5px; width: 4px; height: 2px; background: var(--calm); box-shadow: 6px 0 var(--calm); }
+  .machine-icon::after { content: ""; position: absolute; right: 5px; bottom: 4px; width: 4px; height: 4px; border: 1px solid var(--calm); border-radius: 50%; }
+  .hardware-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+  .hardware-table th, .hardware-table td { text-align: right; padding: 4px; white-space: nowrap; }
+  .hardware-table th:first-child { text-align: left; }
+  .hardware-table thead { color: var(--ink-2); border-bottom: 1px solid var(--grid); }
+  .hardware-table .hardware-now { font-weight: 700; color: var(--ink); }
+  .hardware-table .hardware-history { color: var(--ink-2); }
+  .hardware-table .hardware-node { padding: 8px 4px 3px; overflow-wrap: anywhere; white-space: normal; }
+  .hardware-table tbody + tbody, .compute tr + tr { border-top: 1px solid var(--grid); }
+  .role-chip { display: inline-block; margin-left: 4px; padding: 0 5px; border: 1px solid var(--grid); border-radius: 4px; font: 600 12px/16px system-ui, sans-serif; color: var(--ink-2); vertical-align: 1px; white-space: nowrap; }
+  .hardware-table .reading { display: inline-block; padding: 1px 4px; border-radius: 4px; }
+  .hardware-table .reading.warn { background: var(--warn-bg); font-weight: 700; }
+  .hardware-table .reading.bad { background: var(--bad-bg); font-weight: 700; }
+  .hardware-note { color: var(--ink-2); font-size: var(--fs-sm); }
+  .compute th:first-child { white-space: normal; overflow-wrap: anywhere; }
+  .compute td { width: 28%; }
+  .compute strong.ok { color: var(--ink); }
+  .compute td .bar { height: 4px; margin: 3px 0 2px; }
+  .bar { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; display: flex; }
+  .bar i { display: block; height: 100%; }
+  .spark { width: 100%; height: 44px; display: block; }
+  .trend { margin: 0; display: grid; gap: 4px; }
+  .trend-plot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px; align-items: stretch; }
+  .trend-plot .spark { height: 72px; }
+  .trend-percent .spark { height: 88px; }
+  .trend-percent .trend-scale { display: grid; grid-template-rows: repeat(4, 1fr) 0; padding-block: 8.5px; }
+  .trend-percent .trend-scale span { transform: translateY(-50%); align-self: start; }
+  .trend-time { grid-column: 2; display: flex; justify-content: space-between; color: var(--ink-2); font-size: var(--fs-sm); }
+  .trend-scale { display: flex; flex-direction: column; justify-content: space-between; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1; text-align: right; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-sm); color: var(--ink-2); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+  .limit { display: flex; flex-direction: column; gap: 6px; }
+  .limit-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: var(--fs-md); }
+  .row-st { display: inline-flex; align-items: center; gap: 8px; }
+  .row-st::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+  .row-st[data-st="warn"]::before { background: var(--warn); }
+  .row-st[data-st="bad"]::before { background: var(--bad); }
+  .mono { font-family: var(--mono); font-size: var(--fs-sm); }
+  a.open { display: flex; align-items: center; min-height: 44px; font-size: var(--fs-sm); font-weight: 600; margin-top: auto; }
+  .src { font-size: var(--fs-sm); color: var(--muted); font-family: var(--mono); overflow-wrap: anywhere; }
+  /* Nothing below the header is shown until the first data arrives: content that appears after the fetch would
+     push the page down (a layout shift of about 0.8 on the default throttled load). */
+  main:not(.ready) > nav, main:not(.ready) > section { display: none; }
+  .vm { padding-top: 10px; border-top: 1px solid var(--grid); }
+  .vm:first-of-type { padding-top: 0; border-top: 0; }
+  .vm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; }
+  .vm dl { display: grid; grid-template-columns: 5em 1fr; gap: 6px 12px; margin: 8px 0 0; }
+  .vm dt { color: var(--ink-2); }
+  .vm dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .vm dd .mono { font-weight: 400; color: var(--ink-2); }
+  .banner.bad { background: var(--bad-bg); }
+  .banner { padding: 10px 14px; border-radius: 10px; font-size: var(--fs-md); }
+  cockpit-app { display: block; }
+</style>
+</head>
+<body>
+<cockpit-app></cockpit-app>
+<!-- Lit comes from jsDelivr as plain ES modules, and Croner (cron schedules) from jsDelivr too, every package pinned to an exact version. Bump the versions here. -->
+<script type="importmap">
+{
+  "imports": {
+    "lit": "https://cdn.jsdelivr.net/npm/lit@3.3.3/index.js",
+    "lit-element/": "https://cdn.jsdelivr.net/npm/lit-element@4.2.2/",
+    "lit-html": "https://cdn.jsdelivr.net/npm/lit-html@3.3.3/lit-html.js",
+    "lit-html/": "https://cdn.jsdelivr.net/npm/lit-html@3.3.3/",
+    "@lit/reactive-element": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.1.2/reactive-element.js",
+    "@lit/reactive-element/": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.1.2/",
+    "croner": "https://cdn.jsdelivr.net/npm/croner@11.1.0/dist/croner.js",
+    "cronstrue": "https://cdn.jsdelivr.net/npm/cronstrue@3.66.0/+esm"
+  }
+}
+</script>
+<script type="module">
+import { LitElement, html, nothing, svg } from "lit";
+import { Cron } from "croner";
+import * as cronstrueModule from "cronstrue";
+
+const REFRESH_MS = 60000;
+const STALE_AFTER = 150; // seconds without a poll before a VM counts as not responding (same as the Update VMs page)
+const PULL_PX = 90; // how far a pull down from the top of the page has to go to refresh
+const MAX_ROWS = 5; // longest list shown in any panel; the rest is a count
+// The pages behind a panel, served by the Omni service exposer. A panel with an entry gets an "Open" link at its foot.
+const OMNI = "https://%s-portableinfo.workload.eu-central-1.omni.siderolabs.io/";
+const GITHUB_PANELS = { "p-pull-requests": ["other", "Open pull requests"], "p-renovate-pull-requests": ["renovate", "Open pull requests"], "p-open-issues": ["issues", "Open issues"] };
+const OPEN = {
+  "p-running-versions": ["Open Update VMs", "claudevmupgrade"],
+  "p-dropped-traffic": ["Open Hubble", "hubble"],
+  "p-flux-reconciliation": ["Open Flux", "flux"],
+  "p-polaris-score": ["Open Polaris", "polaris"],
+  "p-renovate-runs": ["Open Renovate", "renovate"],
+  "p-share-urls": ["Open Share URLs", "claudeurlshare"],
+  "p-claude-usage": ["Open Claude usage", "claudeusage"],
+  "p-registry": ["Open Registry", "clauderegistry"],
+  "p-trivy-vulnerabilities": ["Open Trivy vulnerabilities", "claudetrivy"],
+  "p-elevate-claude": ["Open Elevate Claude", "claudeelevate"],
+  "p-scheduled-jobs": ["Open Run jobs", "claudejobs"],
+  "p-volumes": ["Open Volumes", "claudevolumes"],
+  "p-node-disks": ["Open Volumes", "claudevolumes", "#nodes"], // the page's Node capacity panel
+};
+
+// A panel that links per row, not at its foot, still has its service's icon.
+const PANEL_ICONS = { "p-garage": "claudegarage" };
+
+// The Omni icon of each service (base64 SVG, the same one the service annotation carries), shown in the header of the panel that links to it.
+const ICONS = {
+  claudevmupgrade: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iNCIgeT0iNSIgd2lkdGg9IjE2IiBoZWlnaHQ9IjExIiByeD0iMiIvPjxwYXRoIGQ9Ik05IDIwaDZNMTIgMTZ2NCIvPjxwYXRoIGQ9Ik0xMiAxM1Y4LjVNMTAgMTAuNWwyLTIgMiAyIi8+PC9nPjwvc3ZnPg==",
+  hubble: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2I0NTMwOSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTMuNSAxMlM3IDYgMTIgNnM4LjUgNiA4LjUgNi0zLjUgNi04LjUgNlMzLjUgMTIgMy41IDEyeiIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjIuNSIvPjwvZz48L3N2Zz4=",
+  flux: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzRmNWJkNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE4IDlhNi41IDYuNSAwIDAgMC0xMS41LTEuNU02IDQuNXYzLjVoMy41Ii8+PHBhdGggZD0iTTYgMTVhNi41IDYuNSAwIDAgMCAxMS41IDEuNU0xOCAxOS41VjE2aC0zLjUiLz48L2c+PC9zdmc+",
+  polaris: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzdjM2FlZCIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsMi40IDUgNS42LjctNC4xIDMuOCAxLjEgNS41TDEyIDE2LjMgNyAxOWwxLjEtNS41TDQgOS43IDkuNiA5eiIvPjwvZz48L3N2Zz4=",
+  renovate: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzFhN2Y0YiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDE5VjZNNi41IDExLjVMMTIgNmw1LjUgNS41Ii8+PHBhdGggZD0iTTUgMTloMTQiLz48L2c+PC9zdmc+",
+  claudeurlshare: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEwIDE0YTQgNCAwIDAgMCA1LjcgMGwzLTNhNCA0IDAgMCAwLTUuNy01LjdsLTEgMSIvPjxwYXRoIGQ9Ik0xNCAxMGE0IDQgMCAwIDAtNS43IDBsLTMgM2E0IDQgMCAwIDAgNS43IDUuN2wxLTEiLz48L2c+PC9zdmc+",
+  zotui: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzFmNjNiNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsNyA0djhsLTcgNC03LTRWOHoiLz48cGF0aCBkPSJNNSA4bDcgNCA3LTRNMTIgMTJ2OCIvPjwvZz48L3N2Zz4=",
+  claudeusage: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTYgMTl2LTZNMTIgMTlWNk0xOCAxOXYtOSIvPjwvZz48L3N2Zz4=",
+  claudetrivy: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsNyAzdjVjMCA0LTMgNy03IDgtNC0xLTctNC03LThWN3oiLz48cGF0aCBkPSJNMTIgOXY0TTEyIDE2di4wMSIvPjwvZz48L3N2Zz4=",
+  claudeelevate: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTYuNSAxMi41TDEyIDdsNS41IDUuNU02LjUgMThMMTIgMTIuNSAxNy41IDE4Ii8+PC9nPjwvc3ZnPg==",
+  claudejobs: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxwYXRoIGQ9Ik05IDdsOCA1LTggNXoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=",
+  clauderegistry: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsOCA0LTggNC04LTR6Ii8+PHBhdGggZD0iTTQgMTJsOCA0IDgtNCIvPjxwYXRoIGQ9Ik00IDE2bDggNCA4LTQiLz48L2c+PC9zdmc+",
+  claudegarage: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgMTFsOC02IDggNnY4SDR6Ii8+PHBhdGggZD0iTTggMTl2LTZoOHY2TTggMTZoOCIvPjwvZz48L3N2Zz4=",
+  claudevolumes: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGVsbGlwc2UgY3g9IjEyIiBjeT0iNyIgcng9IjYiIHJ5PSIyLjUiLz48cGF0aCBkPSJNNiA3djEwYzAgMS40IDIuNyAyLjUgNiAyLjVzNi0xLjEwMCA2LTIuNTAwVjciLz48cGF0aCBkPSJNNiAxMmMwIDEuNDAwIDIuNzAwIDIuNTAwIDYgMi41MDBzNi0xLjEwMCA2LTIuNTAwIi8+PC9nPjwvc3ZnPg==",
+};
+
+// ---- Plain helpers: formatting, status levels and the data behind the panels ----
+
+const slug = (t) => "p-" + t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const secondsSince = (ms) => Math.max(0, Math.round((Date.now() - ms) / 1000));
+const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const isCritical = (a) => a.severity === "critical";
+const isFailed = (x) => /fail|error/i.test(`${x.status} ${x.result}`);
+
+function ago(sec) {
+  if (sec < 90) return sec + " s";
+  if (sec < 5400) return Math.round(sec / 60) + " min";
+  return Math.round(sec / 3600) + " h";
+}
+// "10 h 16 min", the same style as the Run jobs page.
+function until(sec) {
+  const m = Math.max(1, Math.round(sec / 60));
+  if (m < 60) return m + " min";
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + " h" + (m % 60 ? " " + (m % 60) + " min" : "");
+  return Math.floor(h / 24) + " d" + (h % 24 ? " " + (h % 24) + " h" : "");
+}
+// A used percentage as a status (and a bar colour): quiet below 75, warn from 75, bad from `bad`.
+const usedState = (pct, bad) => (pct >= bad ? "bad" : pct >= 75 ? "warn" : "ok");
+const usedColor = (pct, bad) => ({ bad: "var(--bad)", warn: "var(--warn)", ok: "var(--calm)" })[usedState(pct, bad)];
+// Next time a cron expression fires (UTC unless a time zone is given, as the operator runs it); null if it does not parse.
+function cronNext(expr, timezone = "UTC") {
+  try {
+    const t = new Cron(expr, { timezone }).nextRun();
+    return t ? t.getTime() : null;
+  } catch (e) {
+    return null;
+  }
+}
+// A cron expression in words ("At 7 minutes past the hour"), from cronstrue; the expression as written if it does not parse.
+// The package is CommonJS behind jsDelivr's +esm, so the function can sit on the namespace or on its default export.
+const cronstrue = cronstrueModule.default ?? cronstrueModule;
+function cronWords(expr) {
+  try {
+    return cronstrue.toString(expr, { use24HourTimeFormat: true });
+  } catch (e) {
+    return expr;
+  }
+}
+// The same filter the cockpit uses, as a GitHub search, so the "Open" link opens the whole list.
+function ghSearch(group, d) {
+  const app = "author:app/" + d.github.renovate_app; // the Renovate GitHub App, from RENOVATE_APP on the pod
+  let q = "is:open archived:false user:casperthygesen";
+  if (group === "issues") q += ' is:issue NOT "Dependency Dashboard" in:title';
+  else q += " is:pr -is:draft" + (group === "renovate" ? " " + app : " -" + app);
+  return "https://github.com/search?type=issues&s=updated&o=desc&q=" + encodeURIComponent(q);
+}
+function openLink(id, d) {
+  // The GitHub panels link to the whole list on GitHub (the Renovate one too, not to the Renovate UI), and say how many the panel leaves out.
+  const gh = GITHUB_PANELS[id];
+  if (gh && d.github) {
+    const g = d.github[gh[0]];
+    const more = g.count > g.items.length ? ` (${g.count - g.items.length} more)` : "";
+    return { label: gh[1] + more, href: ghSearch(gh[0], d) };
+  }
+  const o = OPEN[id];
+  return o && { label: o[0], href: OMNI.replace("%s", o[1]) + (o[2] ?? "") };
+}
+function fluxTotals(d) {
+  const parts = [d.flux_ks, d.flux_hr].filter(Boolean);
+  const t = { total: 0, ready: 0, progressing: 0, suspended: 0, failed: 0, unknown: 0, problems: [], complete: parts.length === 2 };
+  for (const x of parts) {
+    for (const k of ["total", "ready", "progressing", "suspended", "failed", "unknown"]) t[k] += x[k];
+    t.problems = t.problems.concat(x.problems || []);
+  }
+  return t;
+}
+// The usage the claude-rc pod reported in the last 24 hours, or nothing.
+const usageSession = (d) => (d.usage?.received_at ? d.usage : null);
+// The usage: both windows, and which of them is closer to its limit (that one gets a bar).
+function usageBlock(s, now) {
+  const age = now - s.received_at;
+  const windows = [["5-hour window", s.five_hour], ["7-day window", s.seven_day]].map(([name, w]) => {
+    const x = w || {};
+    const over = Boolean(x.resets_at && x.resets_at < now);
+    const used = x.used_pct === null || x.used_pct === undefined ? null : over ? 0 : x.used_pct;
+    return { name, used, over, resets_at: x.resets_at };
+  });
+  const vals = windows.map((w) => (w.used === null ? -1 : w.used));
+  return {
+    age,
+    stale: age > 6 * 3600,
+    windows,
+    main: vals.indexOf(Math.max(...vals)),
+    worst: Math.max(0, ...windows.map((w) => w.used ?? 0)),
+  };
+}
+
+// The chips of the strip: one per panel that has a verdict, worst first.
+function stripChips(d, hardwareWarning, environmentWarning, powerWarning) {
+  const chips = [];
+  const add = (state, text, panel) => chips.push({ state, text, href: panel });
+  if (d.alerts) {
+    const n = d.alerts.length;
+    add(n ? (d.alerts.some(isCritical) ? "bad" : "warn") : "ok", n ? `${n} ${n === 1 ? "alert" : "alerts"} firing` : "No alerts firing", "p-firing-alerts");
+  }
+  if (hardwareWarning) add(hardwareWarning.state, hardwareWarning.text, "p-node-temperatures");
+  if (environmentWarning) add(environmentWarning.state, environmentWarning.text, "p-environment");
+  if (powerWarning) add(powerWarning.state, powerWarning.text, "p-rack-power");
+  if (d.flux_ks || d.flux_hr) {
+    const t = fluxTotals(d);
+    if (t.failed) add("bad", `Flux: ${t.failed} failed`, "p-flux-reconciliation");
+    else if (t.unknown) add("warn", `Flux: ${t.unknown} unknown`, "p-flux-reconciliation");
+    else if (t.progressing) add("none", `Flux: ${t.progressing} progressing`, "p-flux-reconciliation");
+    else add("ok", "Flux ready", "p-flux-reconciliation");
+  }
+  if (d.polaris) add(polarisState(d.polaris.score), `Polaris ${d.polaris.score}/100`, "p-polaris-score");
+  if (d.zot) add(d.zot_errors ? "bad" : "ok", d.zot_errors ? `Registry: ${d.zot_errors} errors` : "Registry ok", "p-registry");
+  const tv = trivyCounts(d);
+  if (tv) add(tv.critical ? "bad" : tv.high ? "none" : "ok", tv.critical ? `Trivy: ${tv.critical} critical` : tv.high ? `Trivy: ${tv.high} high` : "Trivy clean", "p-trivy-vulnerabilities");
+  // The worst of the fullest volume and every node row (/var and the volume groups), linked to the panel it comes from.
+  const vol = Math.max(0, ...(d.pvcs || []).map((n) => n.used_pct));
+  const nodes = nodeRows(d);
+  const hot = Math.max(0, ...(nodes || []).map((n) => n.max));
+  if (d.pvcs?.length || nodes?.length) {
+    const m = Math.round(Math.max(vol, hot));
+    add(usedState(m, 85), `Storage ${m}%`, slug(hot > vol ? "Node disks" : "Volumes"));
+  }
+  // Only an outage raises a chip: the resync queue is often briefly above zero.
+  for (const [key, ns] of GARAGES) {
+    const g = d["garage_" + key];
+    if (g && garageDown(g)) add("bad", `Garage ${ns}: degraded`, "p-garage");
+  }
+  if (d.drops_total !== undefined) add(d.drops_total > 0 ? "warn" : "ok", `${d.drops_total} packets denied`, "p-dropped-traffic");
+  // Counts that are always there (high CVEs, open PRs) stay neutral: an amber chip is for something that needs a look today.
+  if (d.github) {
+    const o = d.github.other.count;
+    add(o ? "none" : "ok", o + (o === 1 ? " open PR" : " open PRs"), "p-pull-requests");
+  }
+  const failed = d.renovate?.projects.filter(isFailed).length;
+  if (failed) add("bad", `Renovate: ${failed} failed`, "p-renovate-runs");
+  // The 7-day usage, unless it is stale or past its reset.
+  const now = Math.round(Date.now() / 1000);
+  const u = usageSession(d);
+  const w = u?.seven_day?.used_pct;
+  if (u && now - u.received_at <= 6 * 3600 && w !== null && w !== undefined && !(u.seven_day.resets_at && u.seven_day.resets_at < now)) {
+    add(usedState(w, 90), `Claude 7-day ${w}%`, "p-claude-usage");
+  }
+  if (d.urlshare?.pending) add("warn", `${d.urlshare.pending} ${d.urlshare.pending === 1 ? "URL waits" : "URLs wait"} for approval`, "p-share-urls");
+  const live = activeGrants(d);
+  if (live?.length) add("warn", `${live.length} ${live.length === 1 ? "elevation" : "elevations"} active`, "p-elevate-claude");
+  const order = { bad: 0, warn: 1, none: 2, ok: 3 };
+  return chips.sort((a, b) => order[a.state] - order[b.state]);
+}
+// 100 is green, 90 to 99 amber, below 90 red.
+const polarisState = (score) => (score >= 100 ? "ok" : score >= 90 ? "warn" : "bad");
+// Trivy findings per severity (each image counted once), or null when the source did not answer.
+const TRIVY_SEVERITIES = [["critical", "Critical", "var(--bad)"], ["high", "High", "var(--warn)"], ["medium", "Medium", "var(--accent)"], ["low", "Low", "var(--calm)"], ["unknown", "Unknown", "var(--suspend)"]];
+function trivyCounts(d) {
+  if (!d.trivy_severity) return null;
+  const c = { critical: 0, high: 0, medium: 0, low: 0, unknown: 0 };
+  for (const x of d.trivy_severity) if (x.severity in c) c[x.severity] = x.count;
+  c.total = c.critical + c.high + c.medium + c.low + c.unknown;
+  return c;
+}
+// Critical is red, high is amber; medium and below are counted but never raise the panel.
+const trivyState = (c) => (c.critical ? "bad" : c.high ? "warn" : "ok");
+
+// Outline glyphs (24 px grid, drawn in the panel's muted ink) for the panels that have no page behind them.
+const GLYPHS = {
+  "p-firing-alerts": svg`<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>`,
+  "p-compute": svg`<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>`,
+  "p-node-temperatures": svg`<path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/>`,
+  "p-environment": svg`<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>`,
+  "p-rack-power": svg`<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>`,
+  "p-pull-requests": svg`<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 8v8M18 16v-6a3 3 0 0 0-3-3h-3M14 4l-3 3 3 3"/>`,
+  "p-renovate-pull-requests": svg`<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>`,
+  "p-open-issues": svg`<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/>`,
+};
+
+// ---- Building blocks. Text goes in as text, never as markup, so nothing in the data can inject HTML. ----
+// Components are plain functions that return a template. lit-html renders `nothing`, null and undefined as empty but prints `false`,
+// so an optional part is written `cond ? html`...` : nothing`, never `cond && html`...``. The pieces inside an <svg> would need the
+// svg tag; only the sparkline draws SVG and its whole tree is one static template.
+
+const Pill = (state, children) => html`<span class=${"pill " + state}>${children}</span>`;
+
+const Panel = ({ title, state, text, compact, d }, children) => {
+  const id = slug(title);
+  const open = openLink(id, d);
+  const icon = ICONS[OPEN[id]?.[1] ?? PANEL_ICONS[id]];
+  const glyph = GLYPHS[id];
+  return html`<div class=${compact ? "panel compact" : "panel"} id=${id}>
+    <div class="panel-head" data-state=${state}>
+      <h3>${icon ? html`<img class="icon" src=${"data:image/svg+xml;base64," + icon} width="24" height="24" alt="" />`
+        : glyph ? html`<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">${glyph}</svg>` : nothing}${title}</h3>
+      ${state !== "ok" ? Pill(state, text) : nothing}
+    </div>
+    ${children}
+    ${open ? html`<a class="open" href=${open.href} rel="noopener noreferrer" target="_blank">${open.label} →</a>` : nothing}
+  </div>`;
+};
+// A failed source keeps its own visible line, because there the name is what the reader needs.
+const Unavailable = ({ title, source, d }) =>
+  Panel({ title, state: "none", text: "unavailable", d }, html`<span class="src">No answer from ${source}</span>`);
+
+const Muted = (children) => html`<span class="muted">${children}</span>`;
+
+// A lone failure among many stays visible (min-width).
+const Bar = ({ label, parts }) => html`<div class="bar" role="img" aria-label=${label}>${parts.filter((p) => p.pct).map((p) => html`<i style="width: ${p.pct}%; min-width: 4px; background: ${p.color}"></i>`)}</div>`;
+
+// Each item: { title, href?, state?, sub?, right? }. Only GitHub links are made clickable.
+const Rows = (items) => html`<ul class="rows">${items.map((it) => html`<li>
+    <span class="l">${it.href?.startsWith("https://github.com/")
+      ? html`<a href=${it.href} rel="noopener noreferrer" target="_blank">${it.title}</a>`
+      : html`<strong class=${it.state ? "row-st" : nothing} data-st=${it.state ?? nothing}>${it.title}</strong>`}${it.sub ? html`<br />${Muted(it.sub)}` : nothing}</span>
+    ${it.right ?? nothing}
+  </li>`)}</ul>`;
+
+const Sparkline = (series) => {
+  const max = Math.max(...series, 1);
+  const pts = series.map((v, i) => `${((i / (series.length - 1)) * 240).toFixed(1)} ${(40 - (v / max) * 34).toFixed(1)}`);
+  const line = "M" + pts.join(" L");
+  return html`<svg class="spark" viewBox="0 0 240 44" preserveAspectRatio="none" role="img" aria-label=${"Denied packets per 5 minutes over the last hour, highest " + max}>
+    <line x1="0" y1="43" x2="240" y2="43" stroke="var(--grid)" />
+    <path d=${line + " L240 43 L0 43 Z"} fill="var(--warn)" fill-opacity="0.15" />
+    <path d=${line} fill="none" stroke="var(--warn)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+  </svg>`;
+};
+
+// ---- Panels: each takes the status data `d` and renders one card ----
+
+// The window of the dropped-traffic panel: 15 minutes or 1 hour, kept on this device and sent to the status request.
+const DROPS_WINDOWS = [["15m", "15 min"], ["1h", "1 hour"]];
+const dropsWindow = () => (localStorage.getItem("cockpit.drops") === "15m" ? "15m" : "1h");
+const DropsPanel = (d) => {
+  const title = "Dropped traffic";
+  if (d.drops_total === undefined) return Unavailable({ title, source: "Prometheus · hubble_drop_total · POLICY_DENIED", d });
+  const total = d.drops_total;
+  const series = d.drops_series || [];
+  const top = d.drops_top || [];
+  const win = d.drops_window === "15m" ? "15m" : "1h";
+  const toggle = html`<div class="seg" role="group" aria-label="Window">${DROPS_WINDOWS.map(([v, label]) => html`<button type="button" aria-pressed=${String(win === v)} @click=${() => document.querySelector("cockpit-app").setDrops(v)}>${label}</button>`)}</div>`;
+  return Panel({ title, state: total > 0 ? "warn" : "ok", text: total > 0 ? "denied" : "none", compact: total === 0, d }, html`
+    ${toggle}
+    <div class="big num">${total}<small> packets denied</small></div>
+    ${series.length > 1 && total !== 0 ? Sparkline(series) : nothing}
+    ${top.length > 0 ? Rows(top.map((t) => ({ title: `${t.source} → ${t.destination}`, right: html`<span class="num muted">${t.count}</span>` }))) : nothing}`);
+};
+
+const HARDWARE_WINDOWS = ["1h", "24h", "7d"];
+const hardwareWindow = () => {
+  const saved = localStorage.getItem("cockpit.hardware");
+  return HARDWARE_WINDOWS.includes(saved) ? saved : "24h";
+};
+const HARDWARE_COMPONENTS = [
+  { driver: "coretemp", name: "CPU", warn: 80, critical: 95 },
+  { driver: "nvme", name: "NVMe", warn: 65, critical: 75 },
+  { driver: "spd5118", name: "RAM", warn: 70, critical: 85 },
+];
+const temperatureText = (value) => `${Number(value.toFixed(1))}°C`;
+function temperatureViolation(value, stat, component) {
+  if (!Number.isFinite(value)) return null;
+  if (stat !== "max" && value < 5) return { state: "warn", text: "Low temperature", margin: 5 - value };
+  if (stat !== "min" && value > component.critical) return { state: "bad", text: "Critical high temperature", margin: value - component.critical };
+  if (stat !== "min" && value > component.warn) return { state: "warn", text: "High temperature", margin: value - component.warn };
+  return null;
+}
+function hardwareRows(d) {
+  return [...(d.hardware_temperatures || [])].sort((a, b) => byRack(a.node, b.node)).map(({ node, sensors }) => ({
+    node,
+    rows: HARDWARE_COMPONENTS.map((component) => {
+      const stats = Object.fromEntries(sensors.filter((s) => s.component === component.driver).map((s) => [s.stat, s.value]));
+      const cells = ["current", "min", "max"].map((stat) => ({
+        stat, value: stats[stat], violation: temperatureViolation(stats[stat], stat, component),
+      }));
+      return { name: component.name, cells, partial: Number.isFinite(stats.coverage) && stats.coverage < 0.95 };
+    }),
+  }));
+}
+function hardwareWarnings(nodes, window) {
+  const violations = nodes.flatMap(({ node, rows }) => rows.flatMap(({ name, cells }) =>
+    cells.filter((cell) => cell.violation).map((cell) => ({ node, name, ...cell }))));
+  const worst = violations.sort((a, b) =>
+    Number(b.violation.state === "bad") - Number(a.violation.state === "bad")
+    || Number(b.stat === "current") - Number(a.stat === "current")
+    || b.violation.margin - a.violation.margin)[0];
+  if (!worst) return null;
+  const value = temperatureText(worst.value);
+  const text = worst.stat === "current"
+    ? `${worst.name} at ${value} now`
+    : `${worst.name} reached ${value} in ${window}`;
+  return { state: worst.violation.state, text: `${text} · ${worst.node}` };
+}
+
+// Room (H&T) and rack (Pill) air and the room humidity from the shelly-mqtt exporter. Temperatures have no thresholds. Humidity warns
+// outside 30 to 60 % and is critical outside 20 to 70 % (mould and condensation above, static discharge below).
+const HUMIDITY = { lowBad: 20, lowWarn: 30, highWarn: 60, highBad: 70 };
+const humidityText = (value) => `${Number(value.toFixed(1))}%`;
+function humidityViolation(value, stat) {
+  if (!Number.isFinite(value)) return null;
+  if (stat !== "max" && value < HUMIDITY.lowBad) return { state: "bad", text: "Critical low humidity", dir: "low", margin: HUMIDITY.lowBad - value };
+  if (stat !== "max" && value < HUMIDITY.lowWarn) return { state: "warn", text: "Low humidity", dir: "low", margin: HUMIDITY.lowWarn - value };
+  if (stat !== "min" && value > HUMIDITY.highBad) return { state: "bad", text: "Critical high humidity", dir: "high", margin: value - HUMIDITY.highBad };
+  if (stat !== "min" && value > HUMIDITY.highWarn) return { state: "warn", text: "High humidity", dir: "high", margin: value - HUMIDITY.highWarn };
+  return null;
+}
+const AMBIENT = [{ place: "room", name: "Room" }, { place: "rack", name: "Rack" }];
+const AMBIENT_ROWS = [...AMBIENT, { place: "humidity", name: "Room humidity", format: humidityText, violation: humidityViolation }];
+function ambientRows(d) {
+  return AMBIENT_ROWS.map(({ place, name, format = temperatureText, violation }) => {
+    const stats = Object.fromEntries((d.ambient_temperatures || []).filter((s) => s.place === place).map((s) => [s.stat, s.value]));
+    return { name, cells: ["current", "min", "max"].map((stat) => ({ stat, value: stats[stat], format, violation: violation ? violation(stats[stat], stat) : null })) };
+  }).filter(({ cells }) => cells.some(({ value }) => Number.isFinite(value)));
+}
+function environmentWarnings(rows, window) {
+  const violations = rows.flatMap(({ name, cells }) => cells.filter((cell) => cell.violation).map((cell) => ({ name, ...cell })));
+  const worst = violations.sort((a, b) =>
+    Number(b.violation.state === "bad") - Number(a.violation.state === "bad")
+    || Number(b.stat === "current") - Number(a.stat === "current")
+    || b.violation.margin - a.violation.margin)[0];
+  if (!worst) return null;
+  const value = worst.format(worst.value);
+  return { state: worst.violation.state, text: worst.stat === "current" ? `${worst.name} at ${value} now` : `${worst.name} reached ${value} in ${window}` };
+}
+
+const TEMPERATURE_RANGES = { "1h": [3600, 60], "24h": [86400, 900], "7d": [604800, 7200] };
+const TREND_COLORS = ["var(--accent)", "var(--suspend)", "var(--ok)"];
+const TREND_DASHES = ["none", "5 3", "2 3"];
+
+function Trend({ title, data, labels, end, duration, step, unit, window }) {
+  if (!data) return Muted("Trend unavailable");
+  const start = end - duration;
+  const series = labels.map(([key, name], i) => ({
+    name, color: TREND_COLORS[i], dash: TREND_DASHES[i],
+    points: (data.find((s) => s.key === key)?.points || []).filter(([t, v]) => t >= start && t <= end && Number.isFinite(v)),
+  })).filter((s) => s.points.length);
+  const values = series.flatMap((s) => s.points.map(([, value]) => value));
+  if (!values.length) return Muted("No trend samples in this range");
+  const percent = unit === "%";
+  const low = percent ? 0 : Math.floor((Math.min(...values) - 1) / 5) * 5;
+  const high = percent ? 100 : Math.ceil((Math.max(...values) + 1) / 5) * 5;
+  const ticks = percent ? [100, 75, 50, 25, 0] : [high, (high + low) / 2, low];
+  const x = (time) => 1 + 238 * (time - start) / duration;
+  const y = (value) => 51 - 50 * (value - low) / (high - low);
+  return html`<figure class="trend">
+    <figcaption class="hardware-note">${title}</figcaption>
+    <div class=${percent ? "trend-plot trend-percent" : "trend-plot"}>
+      <div class="trend-scale" aria-hidden="true">${(percent ? ticks : [high, low]).map((tick) => html`<span>${tick}${unit}</span>`)}</div>
+      <svg class="spark" viewBox=${percent ? "0 -5 240 62" : "0 0 240 52"} preserveAspectRatio="none" role="img"
+        aria-label=${series.map(({ name, points }) => `${name} ${Math.min(...points.map(([, v]) => v)).toFixed(1)} to ${Math.max(...points.map(([, v]) => v)).toFixed(1)}${unit}`).join(", ")}>
+        <path d=${ticks.map((tick) => `M0 ${y(tick)}H240`).join(" ")} stroke="var(--grid)" fill="none" />
+        ${series.map(({ color, dash, points }) => {
+          const path = points.map(([t, v], i) => `${i && t - points[i - 1][0] <= step * 1.5 ? "L" : "M"}${x(t).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+          return svg`<path d=${path} stroke=${color} stroke-dasharray=${dash} stroke-width="2" fill="none" vector-effect="non-scaling-stroke" />
+            ${points.filter(([t], i) => t - (points[i - 1]?.[0] ?? -Infinity) > step * 1.5 && (points[i + 1]?.[0] ?? Infinity) - t > step * 1.5)
+              .map(([t, v]) => svg`<circle cx=${x(t)} cy=${y(v)} r="1.5" fill=${color} />`)}`;
+        })}
+      </svg>
+      <div class="trend-time"><span>${window} ago</span><span>Now</span></div>
+    </div>
+    <div class="legend">${series.map(({ name, color, dash }) => html`<span><svg width="16" height="8" aria-hidden="true"><path d="M0 4H16" stroke=${color} stroke-dasharray=${dash} stroke-width="2" /></svg> ${name}</span>`)}</div>
+  </figure>`;
+}
+
+// The history window buttons, in the section heading: one setting for both temperature panels (Compute always shows the last hour).
+const WindowToggle = (d, pendingWindow, setWindow) => {
+  const win = d.hardware_window || hardwareWindow();
+  return html`<div class="window-pick">
+    <span class="hardware-note" role="status">${pendingWindow ? `Loading ${pendingWindow} · showing ${win}` : "History range"}</span>
+    <div class="seg" role="group" aria-label="History range">${HARDWARE_WINDOWS.map((v) => html`<button type="button" aria-pressed=${String((pendingWindow || win) === v)} @click=${() => setWindow(v)}>${v}</button>`)}</div>
+  </div>`;
+};
+
+const HardwarePanel = (d, nodes, warning) => {
+  const title = "Node temperatures";
+  if (!d.hardware_temperatures) return Unavailable({ title, source: "Prometheus · node hardware temperature metrics", d });
+  const win = d.hardware_window || hardwareWindow();
+  const [duration, step] = TEMPERATURE_RANGES[win] || TEMPERATURE_RANGES["24h"];
+  const partial = nodes.some(({ rows }) => rows.some((row) => row.partial));
+  return Panel({ title, state: warning?.state ?? "ok", text: warning?.text, d }, html`
+    ${Trend({ title: "Hottest sensor at each sample, across nodes", data: d.temperature_trend, labels: HARDWARE_COMPONENTS.map(({ driver, name }) => [driver, name]), end: d.generated_at, duration, step, unit: "°C", window: win })}
+    ${nodes.length ? html`
+      <table class="hardware-table" aria-label="Temperatures by node and sensor">
+        <thead><tr><th scope="col">Sensor</th><th scope="col" class="hardware-now">Current</th><th scope="col">Min</th><th scope="col">Max</th></tr></thead>
+        ${nodes.map(({ node, rows }) => html`<tbody>
+          <tr><th scope="rowgroup" colspan="4" class="mono hardware-node">${NodeName(node)}</th></tr>
+          ${rows.map(({ name, cells, partial }) => !cells.some(({ value }) => Number.isFinite(value))
+            ? html`<tr><th scope="row">${name}</th><td colspan="3" class="muted">not reported</td></tr>`
+            : html`
+            <tr><th scope="row">${name}${partial ? html`<sup aria-label="Partial history">*</sup>` : nothing}</th>
+            ${cells.map(({ stat, value, violation }) => Number.isFinite(value)
+              ? html`<td class=${stat === "current" ? "hardware-now" : "hardware-history"}><span class=${"reading " + (violation?.state ?? "")} title=${violation?.text ?? nothing} aria-label=${violation ? `${value}°C, ${violation.text}` : nothing}>${violation ? html`<span aria-hidden="true">${violation.text.startsWith("Low") ? "↓" : "↑"}</span> ` : nothing}${temperatureText(value)}</span></td>`
+              : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`)}
+            </tr>`)}
+        </tbody>`)}
+      </table>` : Muted(d.hardware_temperatures ? "No nodes reported by Prometheus." : "Temperature data unavailable.")}
+    ${partial ? html`<span class="hardware-note">* Partial history. Min and max use available samples.</span>` : nothing}
+  `);
+};
+
+const EnvironmentPanel = (d, rows, warning) => {
+  const title = "Environment";
+  if (!d.ambient_temperatures) return Unavailable({ title, source: "Prometheus · Shelly sensor metrics", d });
+  const win = d.hardware_window || hardwareWindow();
+  const [duration, step] = TEMPERATURE_RANGES[win] || TEMPERATURE_RANGES["24h"];
+  return Panel({ title, state: warning?.state ?? "ok", text: warning?.text, d }, html`
+    ${d.ambient_trend?.length ? Trend({ title: "Room and rack air", data: d.ambient_trend, labels: AMBIENT.map(({ place, name }) => [place, name]), end: d.generated_at, duration, step, unit: "°C", window: win }) : nothing}
+    ${rows.length ? html`
+      <table class="hardware-table" aria-label="Room and rack readings">
+        <thead><tr><th scope="col">Sensor</th><th scope="col" class="hardware-now">Current</th><th scope="col">Min</th><th scope="col">Max</th></tr></thead>
+        <tbody>
+          ${rows.map(({ name, cells }) => html`
+            <tr><th scope="row">${name}</th>
+            ${cells.map(({ stat, value, format, violation }) => Number.isFinite(value)
+              ? html`<td class=${stat === "current" ? "hardware-now" : "hardware-history"}><span class=${"reading " + (violation?.state ?? "")} title=${violation?.text ?? nothing} aria-label=${violation ? `${format(value)}, ${violation.text}` : nothing}>${violation ? html`<span aria-hidden="true">${violation.dir === "low" ? "↓" : "↑"}</span> ` : nothing}${format(value)}</span></td>`
+              : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`)}
+            </tr>`)}
+        </tbody>
+      </table>` : Muted("No readings from the room and rack sensors.")}
+  `);
+};
+
+// The rack's mains plug (shelly-mqtt "plug-1"): the whole rack runs through it, so a switched-off plug cannot be shown here (the cockpit is down
+// with it). Only a mains voltage outside 230 V +-10 % raises a warning; the voltage is otherwise not shown.
+const MAINS = { low: 207, high: 253 };
+const powerText = (value) => `${Math.round(value)} W`;
+const energyText = (value) => `${Number(value.toFixed(value < 10 ? 2 : 1))} kWh`;
+function powerStats(d) {
+  if (!d.power_stats) return null;
+  return Object.fromEntries(d.power_stats.map((s) => [s.stat, s.value]));
+}
+function powerWarnings(s) {
+  if (Number.isFinite(s.voltage) && (s.voltage < MAINS.low || s.voltage > MAINS.high)) return { state: "warn", text: `Mains at ${Math.round(s.voltage)} V` };
+  return null;
+}
+
+const PowerPanel = (d, stats, warning) => {
+  const title = "Rack power";
+  if (!stats) return Unavailable({ title, source: "Prometheus · Shelly plug metrics", d });
+  const win = d.hardware_window || hardwareWindow();
+  const [duration, step] = TEMPERATURE_RANGES[win] || TEMPERATURE_RANGES["24h"];
+  const cell = (value, className) => Number.isFinite(value)
+    ? html`<td class=${className}>${powerText(value)}</td>`
+    : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`;
+  return Panel({ title, state: warning?.state ?? "ok", text: warning?.text, d }, html`
+    ${d.power_trend?.length ? Trend({ title: "Power draw", data: d.power_trend, labels: [["power", "Rack"]], end: d.generated_at, duration, step, unit: "W", window: win }) : nothing}
+    ${Number.isFinite(stats.current) ? html`
+      <table class="hardware-table" aria-label="Rack power draw">
+        <thead><tr><th scope="col"></th><th scope="col" class="hardware-now">Now</th><th scope="col">Average</th><th scope="col">Peak</th><th scope="col">Energy</th></tr></thead>
+        <tbody><tr><th scope="row">Last ${win}</th>${cell(stats.current, "hardware-now")}${cell(stats.avg, "hardware-history")}${cell(stats.peak, "hardware-history")}
+          ${Number.isFinite(stats.energy_kwh) ? html`<td class="hardware-history">${energyText(stats.energy_kwh)}</td>` : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`}</tr></tbody>
+      </table>` : Muted("No readings from the rack plug.")}
+  `);
+};
+
+const AlertsPanel = (d) => {
+  const title = "Firing alerts";
+  if (!d.alerts) return Unavailable({ title, source: "Prometheus · /api/v1/alerts", d });
+  const n = d.alerts.length;
+  // Critical first, then by name; a long incident list is capped so it cannot push every other panel off the screen.
+  const sorted = [...d.alerts].sort((a, b) => Number(!isCritical(a)) - Number(!isCritical(b)) || compare(a.name, b.name));
+  const hiddenCritical = sorted.slice(MAX_ROWS).filter(isCritical).length;
+  return Panel({ title, state: n === 0 ? "ok" : d.alerts.some(isCritical) ? "bad" : "warn", text: n === 0 ? "none" : String(n), compact: n === 0, d }, html`
+    ${n === 0
+      ? Muted("Nothing is firing.")
+      : Rows(sorted.slice(0, MAX_ROWS).map((a) => ({ title: a.name, sub: a.summary, right: Pill(isCritical(a) ? "bad" : "warn", a.severity) })))}
+    ${n > MAX_ROWS ? Muted(`and ${n - MAX_ROWS} more${hiddenCritical ? `, ${hiddenCritical} of them critical` : ""}`) : nothing}`);
+};
+
+const FLUX_STATE_PILL = { failed: "bad", unknown: "warn", progressing: "info" };
+const FLUX_ORDER = { failed: 0, unknown: 1, progressing: 2 };
+const FluxPanel = (d) => {
+  const title = "Flux reconciliation";
+  if (!d.flux_ks && !d.flux_hr) return Unavailable({ title, source: "Kubernetes API · kustomizations, helmreleases", d });
+  const t = fluxTotals(d);
+  const state = t.failed ? "bad" : t.unknown ? "warn" : t.progressing ? "none" : "ok";
+  const label = t.failed ? t.failed + " failed" : t.unknown ? t.unknown + " unknown" : t.progressing ? t.progressing + " progressing" : "all ready";
+  const pct = (n) => (t.total ? (n / t.total) * 100 : 0);
+  const segments = [
+    ["var(--ok)", t.ready, "ready"], ["var(--accent)", t.progressing, "progressing"], ["var(--bad)", t.failed, "failed"],
+    ["var(--warn)", t.unknown, "unknown"], ["var(--suspend)", t.suspended, "suspended"],
+  ];
+  const problems = [...t.problems]
+    .sort((a, b) => FLUX_ORDER[a.state] - FLUX_ORDER[b.state] || compare(`${a.namespace}/${a.name}`, `${b.namespace}/${b.name}`))
+    .slice(0, MAX_ROWS);
+  const hidden = t.failed + t.unknown + t.progressing - problems.length;
+  return Panel({ title, state, text: label, d }, html`
+    ${Bar({ label: `${t.ready} of ${t.total} ready`, parts: segments.map(([color, n]) => ({ pct: pct(n), color })) })}
+    <div class="legend">${segments.map(([color, n, name]) => html`<span class=${n ? nothing : "muted"}><span class="dot" style="background: ${color}; opacity: ${n ? 1 : 0.35}"></span>${n} ${name}</span>`)}</div>
+    ${problems.length > 0 ? Rows(problems.map((x) => ({ title: `${x.namespace}/${x.name}`, sub: x.message, right: Pill(FLUX_STATE_PILL[x.state] || "warn", x.state) }))) : nothing}
+    ${hidden > 0 ? Muted(`and ${hidden} more not listed`) : nothing}
+    ${!t.complete ? Muted("One of the two lists did not answer, so the counts are partial.") : nothing}`);
+};
+
+const PolarisPanel = (d) => {
+  const title = "Polaris score";
+  const x = d.polaris;
+  if (!x) return Unavailable({ title, source: "polaris-dashboard · /results.json", d });
+  const state = polarisState(x.score);
+  const top = x.top || [];
+  const more = x.danger + x.warning - top.length;
+  // The score is the big number, coloured by its state (green, amber, red); the counts are coloured when not zero.
+  return Panel({ title, state, text: x.danger ? x.danger + " danger" : x.warning + " warning", d }, html`
+    <div class=${"big num score " + state}>${x.score}<small> / 100</small></div>
+    <div class="num"><span class=${x.danger ? "bad" : "muted"}>${x.danger} danger</span> · <span class=${x.warning ? "warn" : "muted"}>${x.warning} warning</span></div>
+    ${top.length ? Rows(top.map((i) => ({ title: i.workload, sub: `${i.check} · ${i.message}`, right: Pill(i.severity === "danger" ? "bad" : "warn", i.severity) }))) : nothing}
+    ${more > 0 ? Muted(`and ${more} more not listed`) : nothing}
+    ${Muted(`Audited ${String(x.audit_time).replace("T", " ").replace("Z", " UTC")}`)}`);
+};
+
+const TrivyPanel = (d) => {
+  const title = "Trivy vulnerabilities";
+  const c = trivyCounts(d);
+  if (!c) return Unavailable({ title, source: "Prometheus · trivy_image_vulnerabilities", d });
+  const state = trivyState(c);
+  const crit = d.trivy_critical?.items || [];
+  const critMore = (d.trivy_critical?.total || 0) - crit.length;
+  const byImage = {};
+  for (const f of d.trivy_findings || []) { // one row per image and namespace, aliases of one digest count once, as on the Trivy page
+    const r = (byImage[f.namespace + "|" + f.digest] ??= { image: f.image, registry: f.registry, ns: f.namespace, critical: 0, high: 0 });
+    r[f.severity] = Math.max(r[f.severity], f.count);
+  }
+  const worst = Object.values(byImage).filter((r) => r.critical || r.high).sort((a, b) => b.critical - a.critical || b.high - a.high || compare(a.image, b.image)).slice(0, MAX_ROWS); // same order as the Trivy page
+  const images = d.trivy_images;
+  return Panel({ title, state, text: c.critical ? c.critical + " critical" : c.high + " high", d }, html`
+    <div class=${"big num score " + state}>${c.critical}<small> critical · ${c.high} high</small></div>
+    ${Bar({ label: `${c.critical} critical, ${c.high} high, ${c.medium} medium, ${c.low} low, ${c.unknown} unknown`, parts: TRIVY_SEVERITIES.map(([k, , color]) => ({ pct: c.total ? (c[k] / c.total) * 100 : 0, color })) })}
+    <div class="legend">${TRIVY_SEVERITIES.map(([k, name, color]) => html`<span class=${c[k] ? nothing : "muted"}><span class="dot" style="background: ${color}; opacity: ${c[k] ? 1 : 0.35}"></span>${c[k]} ${name.toLowerCase()}</span>`)}</div>
+    ${crit.length ? Rows(crit.map((f) => ({ title: f.id, sub: `${f.image} · ${f.fixed ? "fixed in " + f.fixed : "no fix yet"}`, right: Pill("bad", f.score ? "CVSS " + f.score : "critical") }))) : nothing}
+    ${critMore > 0 ? Muted(`and ${critMore} more critical not listed`) : nothing}
+    ${worst.length ? html`${Muted("Most critical and high findings per image")}${Rows(worst.map((w) => ({ title: w.image.replace(/^(oci|library)\//, ""), sub: `${w.registry ? w.registry + " · " : ""}${w.ns}`, right: html`<span class="num muted">${w.critical} critical · ${w.high} high</span>` })))}` : nothing}
+    ${Muted(`${images === undefined ? "Images" : images + " images scanned"}; findings are per package, counted once per image digest`)}`);
+};
+
+// A registry's colour comes from its name, as on the Registry page (k8s/apps/cockpit-system/registry/index.html): keep the two in step.
+const REGISTRY_KNOWN = ["docker.io", "mirror.gcr.io", "ghcr.io", "gcr.io", "registry.k8s.io", "quay.io", "us-docker.pkg.dev", "buildcache", "pr", "ghcr-private"];
+const registryColor = (name) => {
+  const i = REGISTRY_KNOWN.indexOf(name);
+  let h = (i * 137.508) % 360;
+  if (i < 0) { h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360; }
+  return `light-dark(hsl(${Math.round(h)} 62% 40%), hsl(${Math.round(h)} 65% 64%))`;
+};
+const RegistryPanel = (d) => {
+  const title = "Registry";
+  const z = d.zot;
+  if (!z) return Unavailable({ title, source: "zot · /v2/_zot/ext/search", d });
+  const errors = d.zot_errors ?? 0;
+  const hits = d.spegel_hits ?? 0;
+  const state = errors ? "bad" : hits ? "ok" : "warn";
+  const num = (n) => Number(n).toLocaleString("en-US");
+  // size by registry, largest first
+  const regs = (z.registries || []).slice().sort((a, b) => b.size - a.size || compare(a.name, b.name));
+  const total = regs.reduce((t, r) => t + r.size, 0);
+  return Panel({ title, state, text: errors ? errors + " server errors" : "no node-to-node pulls in 7 days", d }, html`
+    <div class="big num">${num(z.images)}<small> images · ${sizeText(z.size_bytes)}</small></div>
+    ${d.zot_in_use != null ? Muted(`${num(d.zot_in_use)} in use by pods${d.images_in_use > d.zot_in_use ? `, ${num(d.images_in_use - d.zot_in_use)} more not in zot` : ""}`) : nothing}
+    ${regs.length ? html`
+      ${Bar({ label: regs.map((r) => `${r.name} ${sizeText(r.size)}`).join(", "), parts: regs.map((r) => ({ pct: total ? (r.size / total) * 100 : 0, color: registryColor(r.name) })) })}
+      ${Muted(`${regs.length} ${regs.length === 1 ? "registry" : "registries"}, largest ${regs[0].name} at ${sizeText(regs[0].size)}`)}` : nothing}`);
+};
+
+const GIB = 2 ** 30;
+const sizeText = (bytes) => (bytes >= 1024 * GIB ? (bytes / (1024 * GIB)).toFixed(1) + " TiB" : bytes < GIB ? Math.round(bytes / 2 ** 20) + " MiB" : Math.round(bytes / GIB) + " GiB");
+// A long name keeps its start and its end (the end tells volumes apart); the full name is the tooltip.
+const middle = (text, max = 30) => (text.length > max ? text.slice(0, max - 13) + "…" + text.slice(-12) : text);
+const UsedRow = (label, pct, detail) => html`<div class="limit-row"><span title=${label.length > 30 ? label : nothing}>${middle(label)}</span><span class="num"><strong>${Math.round(pct)}%</strong> ${detail}</span></div>${Bar({ label: `${label}, ${Math.round(pct)} percent`, parts: [{ pct, color: usedColor(pct, 85) }] })}`;
+
+const VolumesPanel = (d) => {
+  const title = "Volumes";
+  if (!d.pvcs) return Unavailable({ title, source: "Prometheus · kubelet_volume_stats_*", d });
+  const sizes = new Map((d.pvc_sizes || []).map((x) => [x.name, x.bytes]));
+  const top = d.pvcs.slice().sort((a, b) => b.used_pct - a.used_pct || compare(a.name, b.name)).slice(0, 5);
+  const max = top.length ? top[0].used_pct : 0;
+  const mounted = d.pvc_count ?? top.length;
+  const without = (d.pvc_total ?? mounted) - mounted;
+  const state = usedState(max, 85);
+  return Panel({ title, state, text: max >= 85 ? "volume over 85% full" : "volume over 75% full", compact: !top.length, d }, html`
+    ${top.length ? html`<div class="limit">${top.map((n) => UsedRow(n.name, n.used_pct, sizes.has(n.name) ? html`<span class="muted">of ${sizeText(sizes.get(n.name))}</span>` : nothing))}</div>` : Muted("No volumes reported.")}
+    ${Muted(`Fullest ${top.length} of ${mounted} mounted volumes${without > 0 ? `; ${without} more report no usage (not mounted now, or block-mode VM disks)` : ""}`)}`);
+};
+
+// Per node: /var (EPHEMERAL) and each LVM volume group, as used percentages with the free space. null when the sources did not answer.
+function nodeRows(d) {
+  if (!d.var_size || !d.var_avail || !d.vg_total || !d.vg_free) return null;
+  const by = new Map();
+  const row = (node, label, free, total) => {
+    if (!(total > 0)) return;
+    if (!by.has(node)) by.set(node, []);
+    by.get(node).push({ label, pct: 100 * (1 - free / total), free, total });
+  };
+  const avail = new Map(d.var_avail.map((x) => [x.node, x.bytes]));
+  for (const x of d.var_size) if (avail.has(x.node)) row(x.node, "Ephemeral /var", avail.get(x.node), x.bytes);
+  const free = new Map(d.vg_free.map((x) => [x.node + "/" + x.name, x.bytes]));
+  for (const x of d.vg_total) if (free.has(x.node + "/" + x.name)) row(x.node, x.name, free.get(x.node + "/" + x.name), x.bytes);
+  return [...by].map(([node, rows]) => ({ node, rows, max: Math.max(...rows.map((r) => r.pct)) })).sort((a, b) => byRack(a.node, b.node));
+}
+
+const NodesPanel = (d) => {
+  const title = "Node disks";
+  const nodes = nodeRows(d);
+  if (!nodes) return Unavailable({ title, source: "Prometheus · node_filesystem_*, lvm_vg_*", d });
+  const max = Math.max(0, ...nodes.map((n) => n.max));
+  return Panel({ title, state: usedState(max, 85), text: max >= 85 ? "disk over 85% full" : "disk over 75% full", d }, html`
+    ${nodes.map((n) => html`<div class="vm">
+      <div class="vm-head"><strong class="row-st" data-st=${usedState(n.max, 85)}>${NodeName(n.node)}</strong></div>
+      <div class="limit" style="margin-top: 8px">${n.rows.map((r) => UsedRow(r.label, r.pct, html`<span class="muted">· ${sizeText(r.free)} free${r.label === "Ephemeral /var" ? "" : " of " + sizeText(r.total)}</span>`))}</div>
+    </div>`)}
+    ${Muted("Volume groups show allocated space (the sum of the PVC sizes), not data written.")}`);
+};
+
+const ComputePanel = (d) => {
+  const title = "Compute";
+  const win = d.hardware_window || hardwareWindow();
+  const [duration, step] = TEMPERATURE_RANGES[win] || TEMPERATURE_RANGES["24h"];
+  if (!d.compute) return Unavailable({ title, source: "Prometheus · node CPU and memory metrics", d });
+  const percent = (label, value) => Number.isFinite(value)
+    ? html`<td><strong class=${usedState(value, 90)}>${Math.round(value)}%</strong>${Bar({ label: `${label}, ${Math.round(value)} percent`, parts: [{ pct: value, color: usedColor(value, 90) }] })}</td>`
+    : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`;
+  return Panel({ title, state: "ok", d }, html`
+    ${Trend({ title: "Highest utilization at each sample, across nodes", data: d.compute_trend, labels: [["cpu", "CPU"], ["memory", "Memory"]], end: d.generated_at, duration, step, unit: "%", window: win })}
+    ${d.compute.length ? html`<table class="hardware-table compute">
+      <thead><tr><th scope="col">Node</th><th scope="col">CPU</th><th scope="col">Memory</th></tr></thead>
+      <tbody>${[...d.compute].sort((a, b) => byRack(a.node, b.node)).map((n) => html`<tr><th scope="row">${NodeName(n.node)}</th>${percent("CPU", n.cpu)}${percent("Memory", n.memory)}</tr>`)}</tbody>
+    </table><span class="hardware-note">CPU over 5 minutes · memory in use</span>` : Muted("No nodes reported by Prometheus.")}
+  `);
+};
+
+const PrRows = (items) =>
+  Rows(items.map((i) => ({ title: `${i.repo}#${i.number}`, href: i.url, sub: `${i.title} · ${i.author}`, right: html`<span class="muted num">${ago(secondsSince(Date.parse(i.updated)))}</span>` })));
+
+const GitHubPanel = ({ title, group, d, empty, stateOf }) => {
+  const g = d.github?.[group];
+  if (!g) return Unavailable({ title, source: "GitHub API · search/issues", d });
+  return Panel({ title, state: stateOf(g.count), text: g.count + " open", compact: g.count === 0, d }, html`
+    ${g.count === 0 ? Muted(empty) : PrRows(g.items)}
+    ${d.github.truncated ? Muted("More than 100 are open, so the counts are a lower bound.") : nothing}`);
+};
+const PrsPanel = (d) => GitHubPanel({ title: "Pull requests", group: "other", d, empty: "No open pull requests.", stateOf: (n) => (n ? "warn" : "ok") });
+const RenovatePrsPanel = (d) => GitHubPanel({ title: "Renovate pull requests", group: "renovate", d, empty: "No open Renovate pull requests.", stateOf: (n) => (n === 0 ? "ok" : n > 10 ? "warn" : "none") });
+const IssuesPanel = (d) => GitHubPanel({ title: "Open issues", group: "issues", d, empty: "No open issues.", stateOf: (n) => (n ? "warn" : "ok") });
+
+const RenovateRunsPanel = (d) => {
+  const title = "Renovate runs";
+  if (!d.renovate) return Unavailable({ title, source: "Kubernetes API · renovateprojects", d });
+  const ps = d.renovate.projects;
+  const approval = ps.reduce((n, x) => n + x.needs_approval, 0);
+  const failed = ps.filter(isFailed).length;
+  // Headline: time to the next scheduled run, like the other panels' big number.
+  const jobs = d.renovate_jobs || [];
+  const live = jobs.filter((j) => !j.suspend);
+  const nexts = live.map((j) => cronNext(j.schedule)).filter(Boolean);
+  const next = nexts.length ? Math.min(...nexts) : 0;
+  const showHeadline = jobs.length > 0 && (next > 0 || live.length === 0);
+  return Panel({ title, state: failed ? "bad" : approval ? "warn" : "ok", text: failed ? failed + " failed" : approval ? approval + " need approval" : "all done", d }, html`
+    ${showHeadline ? html`<div class="num" style="margin-bottom: 10px" title=${next ? "Schedule (UTC): " + live.map((j) => j.schedule).join(", ") : nothing}>${next ? html`Next run in <strong>${until(Math.round((next - Date.now()) / 1000))}</strong>` : Muted("No run is scheduled")}</div>` : nothing}
+    <ul class="rows">${ps.map((x) => {
+      const bits = [
+        x.duration && "took " + x.duration,
+        x.needs_approval && x.needs_approval + " need approval",
+        x.automerged && x.automerged + " automerged",
+        x.unchanged && x.unchanged + " unchanged",
+      ].filter(Boolean);
+      const lastRun = Date.parse(x.last_transition);
+      // The Dependency Dashboard issue of the repo, found by search because the issue number is not in the data.
+      const repo = "https://github.com/casperthygesen/" + encodeURIComponent(x.project);
+      return html`<li>
+        <span class="l"><a href=${repo} rel="noopener noreferrer" target="_blank">${x.project}</a><br />${Muted(bits.join(" · ") || "no changes")}</span>
+        <span class="run-st">${Pill(isFailed(x) ? "bad" : x.status === "completed" ? "ok" : "warn", x.status)}${lastRun > 0 ? html`<span class="muted num">${ago(secondsSince(lastRun))} ago</span>` : nothing}</span>
+      </li>`;
+    })}</ul>`);
+};
+
+const VM_NAMES = { "claude-vm": "Claude VM", homeserver: "Home server" };
+// One VM as on the Update VMs page: a name with its health, then Running / Staged / Latest, each a value with its digest below.
+const VmBlock = ({ name, state, health, running, digest, staged, latest }) => html`<div class="vm">
+  <div class="vm-head"><strong class="row-st" data-st=${state}>${name}</strong>${Muted(health)}</div>
+  <dl>
+    <dt>Running</dt><dd>${running}${digest ? html` <span class="mono">${digest}</span>` : nothing}</dd>
+    ${staged ? html`<dt>Staged</dt><dd>${staged}</dd>` : nothing}
+    <dt>Latest</dt><dd class=${latest.cls ?? nothing}>${latest.text}</dd>
+  </dl>
+</div>`;
+const VersionsPanel = (d) => {
+  const title = "Running versions";
+  const vms = d.vm_upgrade?.vms;
+  if (!vms) return Unavailable({ title, source: "claude-vm-upgrade · /api/v1/status", d });
+  const now = d.vm_upgrade.now || Math.round(Date.now() / 1000);
+  let worst = "ok";
+  let label = "reporting";
+  const blocks = ["claude-vm", "homeserver"].map((name) => {
+    const x = vms[name] || {};
+    const vm = x.vm || {};
+    const age = x.last_poll_at ? now - x.last_poll_at : null;
+    const latest = d.vm_images?.[name]?.digest;
+    const behind = latest && vm.booted_digest && latest !== vm.booted_digest && !vm.staged_version;
+    const state = age === null || age > STALE_AFTER ? "bad" : vm.staged_version || behind ? "warn" : "ok";
+    if (state === "bad") { worst = "bad"; label = "not responding"; }
+    else if (state === "warn" && worst !== "bad") { worst = "warn"; label = vm.staged_version ? "Reboot pending" : "Update available"; }
+    const health = age === null ? "has not reported" : age > STALE_AFTER ? `last poll ${ago(age)} ago` : `polled ${ago(age)} ago`;
+    return {
+      name: VM_NAMES[name] || name,
+      state,
+      health,
+      running: vm.booted_version || "unknown",
+      digest: vm.booted_digest?.slice(0, 12),
+      staged: vm.staged_version,
+      latest: !latest ? { text: "unknown" } : behind ? { text: "Newer image", cls: "warn" } : { text: "Up to date", cls: "ok" },
+    };
+  });
+  return Panel({ title, state: worst, text: label, d }, html`
+    ${blocks.map(VmBlock)}
+    ${!d.vm_images ? Muted("The registry did not answer, so newer images are not shown.") : nothing}`);
+};
+
+// The usage: a bar for the window closer to its limit, the other as a line.
+const UsageBlock = (b, now) => {
+  const notes = [`Updated ${ago(b.age)} ago`];
+  return html`<div class="limit">${b.windows.map((w, i) => {
+      const suffix = w.resets_at && !w.over ? " · resets in " + until(w.resets_at - now) : w.over ? " · window has reset" : "";
+      return html`<div class=${i === b.main ? "limit-row" : "limit-row muted"}>
+          <span>${w.name}</span>
+          <span class="num">${w.used === null ? "no data" : html`<strong>${w.used}%</strong>${" used" + suffix}`}</span>
+        </div>${i === b.main ? Bar({ label: `${w.name}, ${w.used === null ? "no data" : w.used + " percent used"}`, parts: w.used === null ? [] : [{ pct: w.used, color: usedColor(w.used, 90) }] }) : nothing}`;
+    })}</div>
+    ${Muted(notes.join(" · ") + (b.stale ? ". Older than 6 hours, so the poller may be failing." : ""))}`;
+};
+const UsagePanel = (d) => {
+  const title = "Claude usage";
+  if (!d.usage) return Unavailable({ title, source: "Prometheus (claude_plan_*)", d });
+  const s = usageSession(d);
+  if (!s) {
+    return Panel({ title, state: "none", text: "no data", d }, Muted("Nothing received in the last 24 hours. The usage-poller container of claude-rc sends it every 5 minutes."));
+  }
+  const now = Math.round(Date.now() / 1000);
+  const b = usageBlock(s, now);
+  return Panel({ title, state: b.stale ? "none" : usedState(b.worst, 90), text: b.stale ? "stale" : `peak ${b.worst}%`, d }, UsageBlock(b, now));
+};
+
+const SHARE_URL_MAX = 50; // longest URL shown in the panel; the approval page has the full one
+const SHARE_STATE ={ pending: "warn", approved: "ok", rejected: "none", failed: "bad", fetching: "none" };
+const SharePanel = (d) => {
+  const title = "Share URLs";
+  const x = d.urlshare;
+  if (!x) return Unavailable({ title, source: "claude-urlshare · /api/v1/requests", d });
+  const hidden = x.total - x.items.length;
+  const summary = [x.approved && `${x.approved} approved`, x.rejected && `${x.rejected} rejected`, x.failed && `${x.failed} failed`].filter(Boolean).join(" · ");
+  return Panel({ title, state: x.pending ? "warn" : "ok", text: `${x.pending} waiting`, compact: x.total === 0, d }, html`
+    ${x.total === 0
+      ? Muted("No requests in the last 24 hours.")
+      : html`<div class="big num">${x.pending}<small> waiting for approval</small></div>
+        ${Rows(x.items.map((r) => ({
+          title: r.url.length > SHARE_URL_MAX ? r.url.slice(0, SHARE_URL_MAX - 1) + "…" : r.url,
+          sub: r.error || undefined,
+          right: Pill(SHARE_STATE[r.status] || "none", r.status),
+        })))}
+        ${hidden > 0 ? Muted(`and ${hidden} more not listed`) : nothing}
+        ${summary ? Muted(summary + " in the last 24 hours") : nothing}`}`);
+};
+
+// One row per cluster, each linking to its own page: [key of the status field and the page's exposer prefix, namespace].
+const GARAGES = [["juicefs", "juicefs-system"], ["shared", "garage-system"]];
+const garageDown = (g) => (g.nodes_up !== null && g.nodes_up < g.nodes) || g.quorum === false;
+const GARAGE_STATE = { safe: ["ok", "healthy"], wait: ["warn", "wait"], unknown: ["none", "unknown"] };
+const garageState = (g) => (!g ? ["none", "unavailable"] : garageDown(g) ? ["bad", "degraded"] : GARAGE_STATE[g.verdict]);
+const garageSummary = (key, g) => (!g ? `No answer from claude-garage-${key}`
+  : g.verdict === "safe" ? `${g.nodes_up} of ${g.nodes} nodes, all replacement checks pass`
+  : g.failing.length ? g.failing.join(" · ") : "Some data is missing, see the page");
+const GaragePanel = (d) => {
+  const rows = GARAGES.map(([key, ns]) => ({ key, ns, g: d["garage_" + key] }));
+  // the head shows the worst of the clusters
+  const rank = ["bad", "warn", "none", "ok"];
+  const [state, text] = rows.map((r) => garageState(r.g)).sort((a, b) => rank.indexOf(a[0]) - rank.indexOf(b[0]))[0];
+  return Panel({ title: "Garage", state, text, compact: state === "ok", d }, html`<ul class="rows">${rows.map(({ key, ns, g }) => html`<li>
+    <span class="l"><a href=${OMNI.replace("%s", "claudegarage" + key)} rel="noopener noreferrer" target="_blank">${ns} →</a><br />${Muted(garageSummary(key, g))}</span>
+    ${Pill(...garageState(g))}
+  </li>`)}</ul>`);
+};
+
+// Grants that have not expired yet. An expired one leaves its ServiceAccount behind until the next grant, but its token is dead.
+const activeGrants = (d) => d.elevate?.grants.filter((g) => Date.parse(g.expires_at) > Date.now());
+const ElevatePanel = (d) => {
+  const title = "Elevate Claude";
+  const live = activeGrants(d);
+  if (!live) return Unavailable({ title, source: "claude-elevate · /api/v1/status", d });
+  live.sort((a, b) => Date.parse(a.expires_at) - Date.parse(b.expires_at));
+  const hidden = live.length - MAX_ROWS;
+  return Panel({ title, state: live.length ? "warn" : "ok", text: live.length ? `${live.length} active` : "none active", compact: live.length === 0, d }, html`
+    ${live.length === 0
+      ? Muted("Claude has no extra rights.")
+      : html`<div class="big num">${live.length}<small> ${live.length === 1 ? "elevation" : "elevations"} active</small></div>
+        ${Rows(live.slice(0, MAX_ROWS).map((g) => ({
+          title: `${g.tier} · ${g.namespace}`,
+          sub: `expires in ${until(Math.round((Date.parse(g.expires_at) - Date.now()) / 1000))}`,
+          right: Pill("warn", g.tier),
+        })))}
+        ${hidden > 0 ? Muted(`and ${hidden} more not listed`) : nothing}`}`);
+};
+
+// The CronJobs the Run jobs page lists, soonest next run first; suspended ones last. The pill says what is running, else when the next run is.
+const JobsPanel = (d) => {
+  const title = "Scheduled jobs";
+  if (!d.jobs) return Unavailable({ title, source: "claude-jobs · /api/v1/status", d });
+  const jobs = d.jobs.cronjobs
+    .map((j) => ({ ...j, next: j.suspended ? null : cronNext(j.schedule, j.time_zone || "UTC") }))
+    .sort((a, b) => (a.next ?? Infinity) - (b.next ?? Infinity) || compare(a.namespace + a.name, b.namespace + b.name));
+  const hidden = jobs.length - MAX_ROWS;
+  const running = jobs.filter((j) => j.running).length;
+  const soonest = jobs.find((j) => j.next);
+  const text = running ? `${running} running` : soonest ? `next in ${until((soonest.next - Date.now()) / 1000)}` : "none scheduled";
+  return Panel({ title, state: running ? "warn" : "none", text, compact: jobs.length === 0, d }, jobs.length === 0
+    ? Muted("No namespace allows running jobs.")
+    : html`${Rows(jobs.slice(0, MAX_ROWS).map((j) => ({
+        title: j.name,
+        sub: [j.namespace, j.suspended ? "suspended" : j.next ? `next in ${until((j.next - Date.now()) / 1000)}` : null, cronWords(j.schedule)].filter(Boolean).join(" · "),
+        right: j.running ? Pill("warn", "running") : nothing,
+      })))}
+      ${hidden > 0 ? Muted(`and ${hidden} more on the Run jobs page`) : nothing}`);
+};
+
+// ---- The page ----
+
+const Chip = ({ state, text, href }) =>
+  href ? html`<a class=${"pill " + state} href=${"#" + href}>${text}</a>` : html`<span class=${"pill " + state}>${text}</span>`;
+
+const Strip = (d, hardwareWarning, environmentWarning, powerWarning) => {
+  const shown = stripChips(d, hardwareWarning, environmentWarning, powerWarning).filter((c) => c.state !== "ok");
+  // Healthy chips stay hidden; "All healthy" only keeps the strip from being empty when nothing needs a look.
+  return html`<nav class="strip" aria-label="Overall status, each item jumps to its panel">${shown.length ? shown.map(Chip) : Chip({ state: "ok", text: "All healthy" })}</nav>`;
+};
+
+// `columns` is a list of lists of panels, one list per column.
+const Section = ({ id, title, layout = "cols", action }, columns) => html`<section aria-labelledby=${"h-" + id}>
+  <div class="section-head"><h2 id=${"h-" + id}>${title}</h2>${action ?? nothing}</div>
+  <div class=${layout} style=${"--n: " + columns.length}>${columns.map((panels) => html`<div class="col">${panels}</div>`)}</div>
+</section>`;
+
+// Rack positions and hardware are from the Talos patches and docs/hardware.md. RAM is shown as installed capacity.
+const MACHINES = [
+  {
+    rack: "rack-0", role: "cp", node: "talos-11a-esj", nickname: "elaphant", model: "ASUS NUC15CRHC3",
+    cpus: 8, ram: "64 GB", storage: "1 TB + 256 GB NVMe · 4 TB USB",
+  },
+  {
+    rack: "rack-1", role: "cp", node: "talos-vt2-qp8", nickname: "hackyourfuture", model: "Intel NUC NUC11ATKC2",
+    cpus: 2, ram: "32 GB", storage: "512 GB NVMe · 4 TB USB",
+  },
+  {
+    rack: "rack-2", role: "cp", node: "talos-tba-msi", nickname: "nosticker", model: "Lenovo ThinkCentre M900x", thin: true,
+    cpus: 4, ram: "16 GB", storage: "1 TB NVMe · 256 GB SATA · 1 TB USB",
+  },
+  {
+    rack: "rack-3", role: "w", node: "talos-2jc-qux", nickname: "chainguard", model: "Lenovo ThinkCentre M900x", thin: true,
+    cpus: 4, ram: "32 GB", storage: "1 TB NVMe · 256 GB SATA",
+  },
+].sort((a, b) => compare(a.rack, b.rack));
+
+// Every per-node list follows the rack panel's order; a node that is not in the rack goes last, by name.
+const rackIndex = (node) => { const i = MACHINES.findIndex((m) => m.node === node); return i < 0 ? MACHINES.length : i; };
+const byRack = (a, b) => rackIndex(a) - rackIndex(b) || compare(a, b);
+// cp = control plane, w = worker only. The control planes also run workloads, so only a node that is just a worker says w.
+const ROLE_NAMES = { cp: "control plane", w: "worker" };
+const RoleChip = (role) => role
+  ? html`<span class="role-chip" title=${ROLE_NAMES[role]} aria-label=${ROLE_NAMES[role]}>${role}</span>` : nothing;
+const NodeName = (node) => html`${node}${RoleChip(MACHINES.find((m) => m.node === node)?.role)}`;
+
+const Machines = () => html`<section aria-labelledby="h-machines">
+  <h2 id="h-machines">Machines</h2>
+  <ol class="machine-rack" role="list">
+    ${MACHINES.map(({ rack, role, node, nickname, model, thin, cpus, ram, storage }) => html`<li class="machine">
+      <div class="machine-slot">
+        <span class=${thin ? "machine-icon thin" : "machine-icon"} aria-hidden="true"></span>
+        <span class="mono">${rack}</span>
+      </div>
+      <div class="machine-name"><strong>${nickname}</strong><span class="mono">${node}</span></div>
+      <div class="machine-specs">
+        <strong>${cpus} CPUs · ${ram} RAM</strong>
+        <span>${model} · ${ROLE_NAMES[role]}</span>
+      </div>
+      <span class="machine-storage">${storage}</span>
+    </li>`)}
+  </ol>
+</section>`;
+
+// ---- The page: an element that renders into itself (no shadow root), so the page's stylesheet applies ----
+// Assigning to d, loadedAt or error re-renders it; nothing calls a render by hand.
+
+class CockpitApp extends LitElement {
+  static properties = { d: { state: true }, loadedAt: { state: true }, error: { state: true }, pendingHardwareWindow: { state: true } };
+  constructor() {
+    super();
+    this.d = null;
+    this.loadedAt = 0;
+    this.error = null;
+    this._inflight = null;
+    // A hidden tab does not poll; coming back refreshes at once if the data is older than the interval.
+    this._onVisible = () => { if (!document.hidden && Date.now() - this.loadedAt >= REFRESH_MS) this.load(); };
+    // One request at a time: a refresh while one is in flight, or one that hangs, replaces it instead of stacking up.
+    this.load = async () => {
+      this._inflight?.abort();
+      const ctl = (this._inflight = new AbortController());
+      const requestedWindow = hardwareWindow();
+      this.pendingHardwareWindow = this.d && this.d.hardware_window !== requestedWindow ? requestedWindow : null;
+      const timer = setTimeout(() => ctl.abort(), 20000);
+      try {
+        const r = await fetch("api/v1/status?drops=" + dropsWindow() + "&hardware=" + requestedWindow, { signal: ctl.signal });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const d = await r.json();
+        if (this._inflight !== ctl) return;
+        this.d = d;
+        this.loadedAt = Date.now();
+        this.error = null;
+      } catch (e) {
+        if (this._inflight === ctl) this.error = e.name === "AbortError" ? "timed out" : e.message; // not superseded by a newer request
+      } finally {
+        clearTimeout(timer);
+        if (this._inflight === ctl) {
+          this._inflight = null;
+          this.pendingHardwareWindow = null;
+        }
+      }
+    };
+    // A Home Screen app has no reload button, so a pull down from the top of the page refreshes (the browser's own gesture is not there).
+    // The page itself does the rubber band; this only notices a long pull that started at the very top.
+    let y0 = null;
+    this._onTouchStart = (e) => { y0 = window.scrollY <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; };
+    this._onTouchEnd = (e) => {
+      if (y0 !== null && window.scrollY <= 0 && e.changedTouches[0].clientY - y0 > PULL_PX) this.load();
+      y0 = null;
+    };
+  }
+  createRenderRoot() { return this; }
+  setDrops(v) { localStorage.setItem("cockpit.drops", v); this.load(); }
+  setHardwareWindow(v) { localStorage.setItem("cockpit.hardware", v); this.load(); }
+  connectedCallback() {
+    super.connectedCallback();
+    this._poll = setInterval(() => { if (!document.hidden) this.load(); }, REFRESH_MS);
+    document.addEventListener("visibilitychange", this._onVisible);
+    // Coming back to a Home Screen app from the app switcher can restore the page from memory without a visibilitychange.
+    window.addEventListener("pageshow", this._onVisible);
+    document.addEventListener("touchstart", this._onTouchStart, { passive: true });
+    document.addEventListener("touchend", this._onTouchEnd, { passive: true });
+    this.load();
+  }
+  disconnectedCallback() {
+    clearInterval(this._poll);
+    document.removeEventListener("visibilitychange", this._onVisible);
+    window.removeEventListener("pageshow", this._onVisible);
+    document.removeEventListener("touchstart", this._onTouchStart);
+    document.removeEventListener("touchend", this._onTouchEnd);
+    this._inflight?.abort();
+    super.disconnectedCallback();
+  }
+  render() {
+    const { d, loadedAt, error } = this;
+    const hardware = d ? hardwareRows(d) : [];
+    const hardwareWarning = hardwareWarnings(hardware, d?.hardware_window || "24h");
+    const environment = d ? ambientRows(d) : [];
+    const environmentWarning = environmentWarnings(environment, d?.hardware_window || "24h");
+    const power = d ? powerStats(d) : null;
+    const powerWarning = power ? powerWarnings(power) : null;
+    // One history window for both temperature panels: its buttons sit at the top of the first of them that has data.
+    const toggle = d ? WindowToggle(d, this.pendingHardwareWindow, (v) => this.setHardwareWindow(v)) : null;
+    const failedSources = Object.keys(d?.meta?.workflow?.failed || {});
+    const banner = error
+      ? `The cockpit could not be reached (${error}). Showing the last data, if any.`
+      : failedSources.length ? `Some sources did not answer: ${failedSources.join(", ")}.` : "";
+    // The time shown is when the data was last good, so a failed refresh cannot look current.
+    const updated = error
+      ? html`<span class="pill warn" id="updated">${loadedAt ? "Stale, data from " + new Date(loadedAt).toLocaleTimeString([], { timeStyle: "short" }) : "No data yet"}</span>`
+      : html`<span class="muted" id="updated">${d ? "Updated " + new Date(loadedAt).toLocaleTimeString([], { timeStyle: "short" }) : "Loading…"}</span>`;
+    // Nothing below the header is shown until the first data arrives (see `main:not(.ready)`): content that appears after the fetch
+    // would push the page down.
+    return html`<main class=${d ? "ready" : nothing}>
+      <header>
+        <h1>Cockpit</h1>
+        <div class="hdr-r">${updated}<button type="button" id="refresh" @click=${this.load}>Refresh</button></div>
+      </header>
+      <div id="banner" class="banner bad" role="alert" ?hidden=${!banner}>${banner}</div>
+      ${d ? html`${Strip(d, hardwareWarning, environmentWarning, powerWarning)}
+        ${Section({ id: "home", title: "Homelab" }, [
+          [SharePanel(d)],
+          [VersionsPanel(d), UsagePanel(d)],
+          [JobsPanel(d), ElevatePanel(d)],
+        ])}
+        ${Section({ id: "cluster", title: "Cluster" }, [
+          [AlertsPanel(d), FluxPanel(d), PolarisPanel(d)],
+          [DropsPanel(d), VolumesPanel(d), GaragePanel(d)],
+          [TrivyPanel(d), RegistryPanel(d)],
+        ])}
+        ${Section({ id: "hardware", title: "Cluster hardware", layout: "cols hardware-band", action: toggle }, [
+          [ComputePanel(d), EnvironmentPanel(d, environment, environmentWarning), PowerPanel(d, power, powerWarning)],
+          [NodesPanel(d)],
+          [HardwarePanel(d, hardware, hardwareWarning)],
+        ])}
+        ${Machines()}
+        ${Section({ id: "gh", title: "GitHub" }, [
+          [PrsPanel(d), RenovatePrsPanel(d)],
+          [IssuesPanel(d), RenovateRunsPanel(d)],
+        ])}` : nothing}
+    </main>`;
+  }
+}
+customElements.define("cockpit-app", CockpitApp);
+</script>
+</body>
+</html>

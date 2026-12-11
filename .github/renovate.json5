@@ -519,7 +519,7 @@
     },
     {
       "description": "Lit is loaded through an import map in the cockpit and usage pages: lit, lit-html, lit-element and @lit/reactive-element have to move together, or a page can end up with a lit-element that needs a newer lit-html than the map names.",
-      "matchFileNames": ["k8s/apps/claude-system/cockpit/index.html", "k8s/apps/claude-system/usage/index.html"],
+      "matchFileNames": ["k8s/apps/agents-helpers/cockpit/index.html", "k8s/apps/cockpit-system/usage/index.html"],
       "matchPackageNames": ["lit", "lit-html", "lit-element", "@lit/reactive-element"],
       "groupName": "lit",
       "groupSlug": "lit"
@@ -615,7 +615,7 @@
       "customType": "regex",
       "description": "npm packages the cockpit, usage and jobs pages load from jsDelivr, in their import map or an import (cdn.jsdelivr.net/npm/<package>@<version>/...)",
       "managerFilePatterns": [
-        "k8s/apps/claude-system/{cockpit,usage,jobs}/index.html"
+        "k8s/apps/{cockpit-system/{usage,jobs},agents-helpers/cockpit}/index.html"
       ],
       "matchStrings": [
         "https://cdn\\.jsdelivr\\.net/npm/(?<depName>(?:@[^/@\"'\\s]+/)?[^/@\"'\\s]+)@(?<currentValue>[^/\"'\\s]+)/"

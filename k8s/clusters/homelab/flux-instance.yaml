@@ -55,6 +55,7 @@ spec:
             labels:
               claude-elevate/ops: "true"
               claude-elevate/assess: "true"
+              portableinfo.cloud/zone: core
               claude-elevate/flux: "true" # reconcile a Kustomization now (annotation only, see the claude-flux role and its admission policy)
       # median working set 95-110Mi against the 64Mi default request
       - target:

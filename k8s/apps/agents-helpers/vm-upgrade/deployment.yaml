@@ -1,0 +1,103 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: claude-vm-upgrade
+  namespace: agents-helpers-system
+  annotations:
+    secret.reloader.stakater.com/reload: vm-upgrade-tokens
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: claude-vm-upgrade
+  template:
+    metadata:
+      labels:
+        app: claude-vm-upgrade
+        prometheus-scrape: "true"
+      annotations:
+        trust.portableinfo.cloud/public: "true" # ghcr.io
+        configmap.reloader.stakater.com/reload: portableinfo-ca-bundle
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001 # so the 0440 ghcr-pull file below is readable; without it the homeserver image lookup gets a 401
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: connect
+          image: mirror.gcr.io/redpandadata/connect:4.121.0@sha256:e5b8dd2dfe5478633c007044937c52d840d6c89fb14941b5a266cda711235b00
+          args:
+            - -c
+            - /etc/connect/redpanda-connect.yaml
+            - --disable-telemetry
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: poll
+              containerPort: 8081
+            - name: metrics
+              containerPort: 4195
+          env:
+            - name: VM_TOKEN_CLAUDE_VM
+              valueFrom:
+                secretKeyRef:
+                  name: vm-upgrade-tokens
+                  key: claude-vm
+            - name: VM_TOKEN_HOMESERVER
+              valueFrom:
+                secretKeyRef:
+                  name: vm-upgrade-tokens
+                  key: homeserver
+            - name: VM_TOKEN_BOOTC_MIRROR_RUNNER
+              valueFrom:
+                secretKeyRef:
+                  name: vm-upgrade-tokens
+                  key: bootc-mirror-runner
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: metrics
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: metrics
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: config
+              mountPath: /etc/connect
+              readOnly: true
+            - name: registry-auth
+              mountPath: /etc/registry-auth
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: config
+          configMap:
+            name: claude-vm-upgrade-connect-config
+        - name: registry-auth
+          secret:
+            secretName: ghcr-pull # the runner's read:packages token; homeserver-bootc is a private package
+            optional: true
+            defaultMode: 0440
+            items:
+              - key: .dockerconfigjson
+                path: config.json

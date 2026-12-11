@@ -1,0 +1,126 @@
+---
+# Break-glass page: gives Claude a short-lived token for a tier's ClusterRole in chosen namespaces (see the README).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: claude-elevator
+  namespace: cockpit-system
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/clusterrole-rbac-v1.json
+# bind, patch, delete and token are pinned by name; who is bound and where is the admission policy below
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: claude-elevator
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - namespaces
+      - serviceaccounts
+    verbs:
+      - list
+  - apiGroups:
+      - ""
+    resources:
+      - serviceaccounts
+    verbs:
+      - create
+  - apiGroups:
+      - ""
+    resources:
+      - serviceaccounts
+    resourceNames:
+      - claude-elevate-ops
+      - claude-elevate-debug
+      - claude-elevate-storage
+      - claude-elevate-flux
+      - claude-elevate-assess
+    verbs:
+      - patch
+      - delete
+  - apiGroups:
+      - ""
+    resources:
+      - serviceaccounts/token
+    resourceNames:
+      - claude-elevate-ops
+      - claude-elevate-debug
+      - claude-elevate-storage
+      - claude-elevate-flux
+      - claude-elevate-assess
+    verbs:
+      - create
+  - apiGroups:
+      - rbac.authorization.k8s.io
+    resources:
+      - rolebindings
+    verbs:
+      - create
+  - apiGroups:
+      - rbac.authorization.k8s.io
+    resources:
+      - rolebindings
+    resourceNames:
+      - claude-elevate-ops
+      - claude-elevate-debug
+      - claude-elevate-storage
+      - claude-elevate-flux
+      - claude-elevate-assess
+    verbs:
+      - patch
+      - delete
+  - apiGroups:
+      - rbac.authorization.k8s.io
+    resources:
+      - clusterroles
+    resourceNames:
+      - claude-ops
+      - claude-debug
+      - claude-storage
+      - claude-flux
+      - claude-assess
+    verbs:
+      - bind
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: claude-elevator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: claude-elevator
+subjects:
+  - kind: ServiceAccount
+    name: claude-elevator
+    namespace: cockpit-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: claude-elevator
+  namespace: cockpit-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - configmaps
+    resourceNames:
+      - claude-elevate-limits
+    verbs:
+      - get
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: claude-elevator
+  namespace: cockpit-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: claude-elevator
+subjects:
+  - kind: ServiceAccount
+    name: claude-elevator
+    namespace: cockpit-system

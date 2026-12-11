@@ -23,10 +23,10 @@ spec:
               protocol: TCP
             - port: "3903"
               protocol: TCP
-    # the Garage page (k8s/apps/claude-system/garage/) and External Secrets, which creates its token (webhook.yaml): admin API only
+    # the Garage page (k8s/apps/cockpit-system/garage/) and External Secrets, which creates its token (webhook.yaml): admin API only
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: claude-garage-shared
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: external-secrets-system
@@ -47,7 +47,7 @@ spec:
     # urlshare: the request index and the stored pages
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: agents-helpers-system
             app: claude-urlshare
       toPorts:
         - ports:

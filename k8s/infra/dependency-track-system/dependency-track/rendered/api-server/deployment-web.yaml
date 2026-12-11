@@ -7,9 +7,9 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: dependency-track-api-server
     app.kubernetes.io/part-of: dependency-track
-    app.kubernetes.io/version: 5.2.2
+    app.kubernetes.io/version: 5.2.3
     dependencytrack.io/role: web
-    helm.sh/chart: dependency-track-2.10.0
+    helm.sh/chart: dependency-track-2.11.0
   name: dependency-track-api-server
   namespace: dependency-track-system
 spec:

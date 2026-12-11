@@ -1,0 +1,23 @@
+---
+# Omni exposer (Omni login). The NetworkPolicy lets in nothing else, claude-rc included.
+apiVersion: v1
+kind: Service
+metadata:
+  name: claude-elevate
+  namespace: cockpit-system
+  annotations:
+    omni-kube-service-exposer.sidero.dev/icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTYuNSAxMi41TDEyIDdsNS41IDUuNU02LjUgMThMMTIgMTIuNSAxNy41IDE4Ii8+PC9nPjwvc3ZnPg==
+    omni-kube-service-exposer.sidero.dev/label: "Elevate Claude"
+    omni-kube-service-exposer.sidero.dev/port: "50094"
+    omni-kube-service-exposer.sidero.dev/prefix: claudeelevate
+spec:
+  type: ClusterIP
+  selector:
+    app: claude-elevate
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+    - name: metrics
+      port: 4195
+      targetPort: metrics

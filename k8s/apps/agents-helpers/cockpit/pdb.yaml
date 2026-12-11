@@ -1,0 +1,13 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/poddisruptionbudget-policy-v1.json
+# With two replicas this does not block a node drain.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: claude-cockpit
+  namespace: agents-helpers-system
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: claude-cockpit

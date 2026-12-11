@@ -26,7 +26,7 @@ different node than `talos-runner-vm` (pod anti-affinity).
   Every job starts in a fresh container with an empty home, so apt and mise download their packages and tools in each job.
 - **Update VMs button:** the cloud-init `bootcmd` copies the shared poller of `../vm-upgrade-poll/` and this VM's `vm-upgrade-poll.conf` (one ConfigMap attached as a disk) into the guest on every boot and enables
   `vm-upgrade-poll.timer`, so a restart of the VM picks up a changed poller. The poller reads the deployments with `rpm-ostree status`, because `bootc status` runs `mount`, which SELinux denies under the unit's `NoNewPrivileges`.
-  Every minute it reports the booted and staged deployment to the page (`claude-system/vm-upgrade`, 192.168.1.244, plain HTTP) and
+  Every minute it reports the booted and staged deployment to the page (`agents-helpers-system/vm-upgrade`, 192.168.1.244, plain HTTP) and
   claims; a click starts the image's `github-runner-update.service`, which waits for the running jobs, stages the update and reboots. The token
   (`bootc-mirror-runner-vm-upgrade-token`) is in the cloud-init Secret `bootc-mirror-runner-vm-cloud-init`, whose `bootcmd` writes it to `/run/vmupgrade/token` on every boot, so rotating it needs a restart. The image also updates itself nightly at 03:00.
 - **Egress** is the name allowlist of `networkpolicy.yaml`, enforced by the host's Cilium (DNS from the LAN router through Cilium's DNS proxy, as in
