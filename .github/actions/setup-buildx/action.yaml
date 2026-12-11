@@ -17,9 +17,22 @@ runs:
         if [[ "${RUNNER_ENVIRONMENT}" == self-hosted ]]; then
           echo "driver-opts=image=zot.registry-system.svc.cluster.local:5000/mirror.gcr.io/${image}" >> "$GITHUB_OUTPUT"
         fi
+    - name: BuildKit config
+      id: config
+      if: runner.environment == 'self-hosted'
+      shell: bash
+      # buildx copies the key pair into the BuildKit container; the file is added only where the runner pod carries the zot client certificate
+      run: |
+        host=zot.registry-system.svc.cluster.local:5000
+        certs="/etc/containers/certs.d/${host}"
+        cp .github/buildkitd-zot.toml "${RUNNER_TEMP}/buildkitd.toml"
+        if [[ -r "${certs}/client.cert" && -r "${certs}/client.key" ]]; then
+          printf '\n  [[registry."%s".keypair]]\n    key = "%s/client.key"\n    cert = "%s/client.cert"\n' "${host}" "${certs}" "${certs}" >> "${RUNNER_TEMP}/buildkitd.toml"
+        fi
+        echo "path=${RUNNER_TEMP}/buildkitd.toml" >> "$GITHUB_OUTPUT"
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       with:
         driver-opts: ${{ steps.buildkit.outputs.driver-opts }}
         # base images through the zot caches
-        buildkitd-config: ${{ runner.environment == 'self-hosted' && '.github/buildkitd-zot.toml' || '' }}
+        buildkitd-config: ${{ steps.config.outputs.path }}

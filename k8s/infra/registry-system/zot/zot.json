@@ -20,7 +20,7 @@
         "**": {
           "policies": [
             {
-              "users": ["signer", "mirror"],
+              "users": ["signer", "mirror", "build"],
               "actions": ["read", "create", "update"]
             }
           ],
