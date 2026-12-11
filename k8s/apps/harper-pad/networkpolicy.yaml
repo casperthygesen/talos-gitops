@@ -13,7 +13,6 @@ spec:
         operator: In
         values:
           - harper-pad-sync
-          - harper-pad-admin
   policyTypes:
     - Ingress
     - Egress
@@ -30,7 +29,6 @@ spec:
         operator: In
         values:
           - harper-pad-sync
-          - harper-pad-admin
   policyTypes:
     - Egress
   egress:
@@ -78,33 +76,6 @@ spec:
         - protocol: TCP
           port: 9000
 ---
-# Admin pod: no ingress; egress to Cloudflare only (7844 tunnel, 443 api).
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: admin-egress-cloudflare
-  namespace: harper-pad-system
-spec:
-  podSelector:
-    matchLabels:
-      app: harper-pad-admin
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - ipBlock:
-            cidr: 0.0.0.0/0
-            except:
-              - 10.0.0.0/8
-              - 172.16.0.0/12
-              - 192.168.0.0/16
-      ports:
-        - protocol: TCP
-          port: 7844
-        - protocol: UDP
-          port: 7844
-        - protocol: TCP
-          port: 443
 ---
 # PostgreSQL: only the sync and admin pods, plus the CNPG operator.
 apiVersion: networking.k8s.io/v1
@@ -126,7 +97,17 @@ spec:
                 operator: In
                 values:
                   - harper-pad-sync
-                  - harper-pad-admin
+      ports:
+        - protocol: TCP
+          port: 5432
+    # the admin UI runs in the edge zone
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: harper-pad-admin-system
+          podSelector:
+            matchLabels:
+              app: harper-pad-admin
       ports:
         - protocol: TCP
           port: 5432

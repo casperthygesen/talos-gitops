@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/deployment-apps-v1.json
 # harper-pad-admin: NO Service. The app listens on loopback only; a cloudflared sidecar maps the admin hostname
-# (behind Cloudflare Access) to it.
+# (behind Cloudflare Access) to it. It runs in the edge zone because the internet can reach it; the database client
+# certificate and the pull secret are copies made by External Secrets (externalsecret.yaml).
 #
 # No app probes (Polaris exemption): kubelet cannot probe loopback and the image has no shell.
 ---
@@ -8,7 +9,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: harper-pad-admin
-  namespace: harper-pad-system
+  namespace: harper-pad-admin-system
   annotations:
     reloader.stakater.com/auto: "true"
 spec:
@@ -91,7 +92,7 @@ spec:
             - name: LISTEN_ADDR
               value: 127.0.0.1:9001
             - name: PGHOST
-              value: harper-pad-db-rw
+              value: harper-pad-db-rw.harper-pad-system.svc
             - name: PGPORT
               value: "5432"
             - name: PGDATABASE

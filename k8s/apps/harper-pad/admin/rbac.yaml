@@ -1,0 +1,45 @@
+# Read access for the External Secrets store that copies two Secrets into harper-pad-admin-system.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-harper-pad-admin-system
+  namespace: harper-pad-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-harper-pad-admin-system
+  namespace: harper-pad-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - harper-pad-db-client-admin
+      - github-auth
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-harper-pad-admin-system
+  namespace: harper-pad-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-harper-pad-admin-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-harper-pad-admin-system
+    namespace: harper-pad-system
