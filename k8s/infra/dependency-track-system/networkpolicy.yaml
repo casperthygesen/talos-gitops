@@ -72,6 +72,9 @@ spec:
             k8s:io.kubernetes.pod.namespace: traefik-system
             k8s:app.kubernetes.io/name: traefik
         - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ingress-system
+            k8s:app.kubernetes.io/name: traefik
+        - matchLabels:
             k8s:io.kubernetes.pod.namespace: claude-system
             k8s:app: claude-rc
         - matchLabels:
@@ -158,6 +161,9 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: traefik-system
+            k8s:app.kubernetes.io/name: traefik
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ingress-system
             k8s:app.kubernetes.io/name: traefik
       toPorts:
         - ports:
