@@ -63,11 +63,11 @@ Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as 
 | Zone | Namespaces | Meaning |
 |---|---|---|
 | `core` | everything not listed below | Platform, state and the control plane |
-| `agents` | `claude-system`, `claude-vm-system` | Agent workloads |
+| `agents` | `claude-system`, `agents-helpers-system`, `claude-vm-system` | Agent workloads and the helpers of the agent that reach the internet |
 | `workstation` | `homeserver-vm-system`, `dns-spike-system` | Hand-managed VMs |
 | `edge` | `arc-controller-system`, `arc-runners-system` of the `mirror-runner-a` cluster | Internet-facing workloads in a separate cluster, treated as compromised |
 
-- `claude-system` holds the agent (`claude-rc`) and the operator pages, two of which carry cluster-wide privileges (`claude-elevate`, `claude-jobs`). It is labelled by the agent and must be split before a policy keys on the zone.
+- `agents-helpers-system` holds `claude-urlshare`, `claude-cockpit` and `claude-vm-upgrade`. `claude-system` still holds the agent (`claude-rc`) next to operator pages, two of which carry cluster-wide privileges (`claude-elevate`, `claude-jobs`); it is labelled by the agent and must be split before a policy keys on the zone.
 - The VAP `require-namespace-zone` (`k8s/infra/policy-system/`) requires one of the four values on a new namespace and rejects a change. `default`, `kube-*`, `flux-system` and `cilium-secrets` are exempt; `flux-system` is labelled `core` by the FluxInstance patch.
 - No network policy uses the label yet.
 
@@ -113,7 +113,7 @@ Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`.
 - `claude-vm` holds the same GitHub App credential as the `claude-rc` pod, via cloud-init.
 - The VMs poll `claude-vm-upgrade` over plain HTTP. Each VM sends its own `X-Upgrade-Token`, written root-only by the VM's cloud-init `bootcmd` on every boot (from the VM's cloud-init Secret; a rotated token needs a restart). The listener rejects a token that does not match the VM in the path.
   On VM API paths the listener answers 401 unless the header matches the token of the VM in the path, so a VM acts only as itself. `/healthz` needs no token; sources the network policy rejects get no answer.
-  Anything inside a VM can still make requests that get its token injected; a host in the path could answer `{"upgrade": true}`; the token is compared with `==` (`k8s/apps/claude-system/README.md`).
+  Anything inside a VM can still make requests that get its token injected; a host in the path could answer `{"upgrade": true}`; the token is compared with `==` (`k8s/apps/agents-helpers/README.md`).
 
 ## Admission control
 
@@ -153,7 +153,7 @@ admitted unchanged.
   KubeVirt `virt-launcher` pods (an annotation on a VM template would mark every running VM as needing a restart). `kube-system` is mutated.
 - **Public CAs are opt-in.** There is no audit mode: a pod that calls a public site without `public: "true"` fails TLS after its next restart.
   Add it to every workload with `world` egress (`toFQDNs` or `world` in its network policy). Carrying it: ARC controller, runners and listeners,
-  Renovate, external-secrets, Traefik, external-dns, Dependency-Track, gha-cache, AdGuard, fileserver, `claude-rc`, claude-system
+  Renovate, external-secrets, Traefik, external-dns, Dependency-Track, gha-cache, AdGuard, fileserver, `claude-rc`, agents-helpers-system
   urlshare, cockpit and vm-upgrade, CDI importers.
 - **Restarts:** a subPath mount does not follow the ConfigMap and `reloader.stakater.com/auto` cannot see the injected volume, so put
   `configmap.reloader.stakater.com/reload: <bundle name>` on the workload or its pod template. Reloader skips bare pods and Jobs. The policy

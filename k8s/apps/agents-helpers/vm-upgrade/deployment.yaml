@@ -1,24 +1,23 @@
 ---
-# Its egress (CiliumNetworkPolicy/claude-urlshare) is the only thing that decides where pages can be fetched from.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: claude-urlshare
-  namespace: claude-system
+  name: claude-vm-upgrade
+  namespace: agents-helpers-system
+  annotations:
+    secret.reloader.stakater.com/reload: vm-upgrade-tokens
 spec:
   replicas: 1
-  strategy:
-    type: Recreate # one writer: the request list is a single read-modify-write key in the bucket
   selector:
     matchLabels:
-      app: claude-urlshare
+      app: claude-vm-upgrade
   template:
     metadata:
       labels:
-        app: claude-urlshare
+        app: claude-vm-upgrade
         prometheus-scrape: "true"
       annotations:
-        trust.portableinfo.cloud/public: "true" # fetches the shared URLs
+        trust.portableinfo.cloud/public: "true" # ghcr.io
         configmap.reloader.stakater.com/reload: portableinfo-ca-bundle
     spec:
       automountServiceAccountToken: false
@@ -26,7 +25,7 @@ spec:
         runAsNonRoot: true
         runAsUser: 10001
         runAsGroup: 10001
-        fsGroup: 10001
+        fsGroup: 10001 # so the 0440 ghcr-pull file below is readable; without it the homeserver image lookup gets a 401
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -36,27 +35,29 @@ spec:
             - -c
             - /etc/connect/redpanda-connect.yaml
             - --disable-telemetry
-          env:
-            - name: GOMEMLIMIT
-              value: 300MiB # about 80% of the limit: Go does not read the cgroup limit
-            # the urlshare bucket in the shared Garage (cache_resources in redpanda-connect.yaml)
-            - name: S3_ACCESS_KEY_ID
-              valueFrom:
-                secretKeyRef:
-                  name: urlshare-s3-key
-                  key: access-key-id
-            - name: S3_SECRET_ACCESS_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: urlshare-s3-key
-                  key: secret-access-key
           ports:
             - name: http
               containerPort: 8080
-            - name: api
+            - name: poll
               containerPort: 8081
             - name: metrics
               containerPort: 4195
+          env:
+            - name: VM_TOKEN_CLAUDE_VM
+              valueFrom:
+                secretKeyRef:
+                  name: vm-upgrade-tokens
+                  key: claude-vm
+            - name: VM_TOKEN_HOMESERVER
+              valueFrom:
+                secretKeyRef:
+                  name: vm-upgrade-tokens
+                  key: homeserver
+            - name: VM_TOKEN_BOOTC_MIRROR_RUNNER
+              valueFrom:
+                secretKeyRef:
+                  name: vm-upgrade-tokens
+                  key: bootc-mirror-runner
           readinessProbe:
             httpGet:
               path: /ready
@@ -68,9 +69,9 @@ spec:
           resources:
             requests:
               cpu: 10m
-              memory: 64Mi
+              memory: 48Mi
             limits:
-              memory: 384Mi
+              memory: 128Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -83,9 +84,20 @@ spec:
             - name: config
               mountPath: /etc/connect
               readOnly: true
+            - name: registry-auth
+              mountPath: /etc/registry-auth
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
         - name: config
           configMap:
-            name: claude-urlshare-connect-config
+            name: claude-vm-upgrade-connect-config
+        - name: registry-auth
+          secret:
+            secretName: ghcr-pull # the runner's read:packages token; homeserver-bootc is a private package
+            optional: true
+            defaultMode: 0440
+            items:
+              - key: .dockerconfigjson
+                path: config.json

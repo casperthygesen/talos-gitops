@@ -31,6 +31,7 @@ resources:
   - app-adguard.yaml
   - app-arc-runner.yaml
   - app-claude-system.yaml
+  - app-agents-helpers.yaml
   - app-fileserver.yaml
   - app-garage-system.yaml
   - app-gha-cache.yaml

@@ -47,7 +47,7 @@ spec:
     # urlshare: the request index and the stored pages
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: agents-helpers-system
             app: claude-urlshare
       toPorts:
         - ports:

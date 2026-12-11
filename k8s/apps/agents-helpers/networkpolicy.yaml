@@ -1,0 +1,319 @@
+# Default deny both ways, then an allowlist per pod. The namespace holds the agent helpers that reach the internet.
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agents-helpers-default-deny
+  namespace: agents-helpers-system
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
+---
+# Update-VMs buttons. The VMs poll 8081 and appear as their launcher pod or, across nodes, as host / remote-node, so ingress
+# cannot tell them apart. The listener authenticates them by the X-Upgrade-Token each VM gets from its cloud-init.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: claude-vm-upgrade
+  namespace: agents-helpers-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: claude-vm-upgrade
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # the cockpit page reads the status (what the VMs run)
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app: claude-cockpit
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-vm-system
+            k8s:kubevirt.io/vm: claude-vm
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: homeserver-vm-system
+            k8s:kubevirt.io/vm: homeserver-vm
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: arc-runners-system
+            k8s:kubevirt.io/vm: bootc-mirror-runner-vm
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+    # the same polls after the SNAT to the node address (observed as drops from the nodes' IPs)
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          # lets Cilium learn the addresses behind ghcr.io for the FQDN rule below
+          rules:
+            dns:
+              - matchPattern: "*"
+    # the registry: the digest of the latest VM images (token and manifest only, no layers)
+    - toFQDNs:
+        - matchName: ghcr.io
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # replies to the VMs' polls (ephemeral client port); Cilium drops them when it loses the connection state
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-vm-system
+            k8s:kubevirt.io/vm: claude-vm
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: homeserver-vm-system
+            k8s:kubevirt.io/vm: homeserver-vm
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: arc-runners-system
+            k8s:kubevirt.io/vm: bootc-mirror-runner-vm
+    - toEntities:
+        - host
+        - remote-node
+---
+# URL sharing. Egress is the real fetch filter: it checks the connected address, so it holds for DNS and redirects. Cluster pods and
+# nodes are not CIDR identities, so 10/8, 172.16/12 and 192.168/16 are excepted explicitly too.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: claude-urlshare
+  namespace: agents-helpers-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: claude-urlshare
+  ingress:
+    # 8081: a client on a node's own IP (a VM on that node) arrives as host/remote-node, not as a LAN CIDR
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+            - port: "8081"
+              protocol: TCP
+    # the cockpit page lists the requests (read-only GET /api/v1/requests)
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app: claude-cockpit
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-rc
+        # the Claude VM dials claude-urlshare-lb, which Cilium translates to this pod
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-vm-system
+            k8s:kubevirt.io/vm: claude-vm
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+    - fromCIDR:
+        - 192.168.1.0/24
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    # the request index and the stored pages: the urlshare bucket in the shared Garage (its policy allows this pod)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: garage-system
+            app.kubernetes.io/name: garage
+      toPorts:
+        - ports:
+            - port: "3900"
+              protocol: TCP
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 0.0.0.0/8
+            - 10.0.0.0/8
+            - 100.64.0.0/10
+            - 127.0.0.0/8
+            - 169.254.0.0/16
+            - 172.16.0.0/12
+            - 192.0.0.0/24
+            - 192.0.2.0/24
+            - 192.168.0.0/16
+            - 198.18.0.0/15
+            - 198.51.100.0/24
+            - 203.0.113.0/24
+            - 224.0.0.0/4
+            - 240.0.0.0/4
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: claude-cockpit
+  namespace: agents-helpers-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: claude-cockpit
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
+      toPorts:
+        - ports:
+            - port: "4195"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          # lets Cilium learn the addresses behind the FQDN rule below
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
+      toPorts:
+        - ports:
+            - port: "8429"
+              protocol: TCP
+    # vmalert (firing alerts)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmalert
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # Polaris dashboard; the service's port 80 maps to 8080 on the pod
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: policy-system
+            k8s:app: polaris
+            k8s:component: dashboard
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # zot search API (repository count and size)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: registry-system
+            k8s:app.kubernetes.io/name: zot
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP
+    - toEntities:
+        - kube-apiserver
+    # What the VMs run: the vm-upgrade pod's page listener
+    - toEndpoints:
+        - matchLabels:
+            k8s:app: claude-vm-upgrade
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # Garage: GET /api/v1/garage
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-garage-juicefs
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-garage-shared
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # Share URLs: GET /api/v1/requests
+    - toEndpoints:
+        - matchLabels:
+            k8s:app: claude-urlshare
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # Elevate Claude: active grants (GET /api/v1/status)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-elevate
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # Run jobs: scheduled jobs (GET /api/v1/status)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-jobs
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # GitHub (search for the open pull requests and issues) and the registry (digest of the latest VM images)
+    - toFQDNs:
+        - matchName: api.github.com
+        - matchName: ghcr.io
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

@@ -64,10 +64,6 @@ rules:
     resources:
       - secrets
     resourceNames:
-      - urlshare-s3-key
-      - bootc-mirror-runner-vm-upgrade-token
-      - claude-vm-upgrade-token
-      - homeserver-vm-upgrade-token
       - claude-github-app
       - ghcr-pull
     verbs:
@@ -92,6 +88,53 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: reader-claude-system
+    namespace: secret-store-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-agents-helpers-system
+  namespace: secret-store-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-agents-helpers-system
+  namespace: secret-store-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - urlshare-s3-key
+      - bootc-mirror-runner-vm-upgrade-token
+      - claude-vm-upgrade-token
+      - homeserver-vm-upgrade-token
+      - claude-github-app
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-agents-helpers-system
+  namespace: secret-store-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-agents-helpers-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-agents-helpers-system
     namespace: secret-store-system
 ---
 apiVersion: v1

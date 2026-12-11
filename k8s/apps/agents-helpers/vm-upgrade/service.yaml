@@ -3,7 +3,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: claude-vm-upgrade
-  namespace: claude-system
+  namespace: agents-helpers-system
   annotations:
     omni-kube-service-exposer.sidero.dev/icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iNCIgeT0iNSIgd2lkdGg9IjE2IiBoZWlnaHQ9IjExIiByeD0iMiIvPjxwYXRoIGQ9Ik05IDIwaDZNMTIgMTZ2NCIvPjxwYXRoIGQ9Ik0xMiAxM1Y4LjVNMTAgMTAuNWwyLTIgMiAyIi8+PC9nPjwvc3ZnPg==
     omni-kube-service-exposer.sidero.dev/label: "Update VMs"
@@ -28,7 +28,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: claude-vm-upgrade-lb
-  namespace: claude-system
+  namespace: agents-helpers-system
   annotations:
     metallb.io/loadBalancerIPs: 192.168.1.244
 spec:

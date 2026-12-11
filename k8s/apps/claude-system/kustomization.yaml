@@ -33,14 +33,6 @@ resources:
   - registry/service.yaml
   - registry/podmonitor.yaml
   - registry/prometheusrule.yaml
-  - vm-upgrade/deployment.yaml
-  - vm-upgrade/externalsecret.yaml
-  - vm-upgrade/service.yaml
-  - vm-upgrade/podmonitor.yaml
-  - urlshare/externalsecret.yaml
-  - urlshare/deployment.yaml
-  - urlshare/service.yaml
-  - urlshare/podmonitor.yaml
   - elevate/rbac.yaml
   - elevate/configmap.yaml
   - elevate/validatingadmissionpolicy.yaml
@@ -54,13 +46,6 @@ resources:
   - jobs/deployment.yaml
   - jobs/service.yaml
   - jobs/podmonitor.yaml
-  - cockpit/rbac.yaml
-  - cockpit/githubaccesstoken.yaml
-  - cockpit/externalsecret.yaml
-  - cockpit/deployment.yaml
-  - cockpit/pdb.yaml
-  - cockpit/service.yaml
-  - cockpit/podmonitor.yaml
 configMapGenerator:
   - name: claude-usage-connect-config
     namespace: claude-system
@@ -103,22 +88,6 @@ configMapGenerator:
     files:
       - registry/redpanda-connect.yaml
       - registry/index.html
-  - name: claude-vm-upgrade-connect-config
-    namespace: claude-system
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - vm-upgrade/redpanda-connect.yaml
-      - vm-upgrade/index.html
-  - name: claude-urlshare-connect-config
-    namespace: claude-system
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - urlshare/redpanda-connect.yaml
-      - urlshare/index.html
   - name: claude-elevate-connect-config
     namespace: claude-system
     options:
@@ -135,14 +104,6 @@ configMapGenerator:
     files:
       - jobs/redpanda-connect.yaml
       - jobs/index.html
-  - name: claude-cockpit-connect-config
-    namespace: claude-system
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - cockpit/redpanda-connect.yaml
-      - cockpit/index.html
   - name: claude-md
     namespace: claude-system
     options:
