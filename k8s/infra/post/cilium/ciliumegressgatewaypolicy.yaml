@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumegressgatewaypolicy_v2.json
 # The zones agents, egress and workstation (namespace label portableinfo.cloud/zone) and the mirror runner VMs leave the cluster
 # from 192.168.1.218 (gateway a) or 192.168.1.219 (gateway b), never from a node address. The other core namespaces are not selected.
-# The role label comes from patches/homelab/nodes/<node>/egress-gateway.yaml; the ready label from the Deployment kube-system/egress-gateway-ready,
+# The role label comes from patches/homelab/nodes/<node>/egress-gateway.yaml; the ready label from the CronJob kube-system/egress-gateway-ready,
 # so an entry stops matching a gateway node that is not Ready and its pods move to the other gateway.
 ---
 apiVersion: cilium.io/v2

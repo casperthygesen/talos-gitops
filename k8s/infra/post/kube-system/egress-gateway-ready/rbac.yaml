@@ -18,7 +18,6 @@ rules:
     verbs:
       - get
       - list
-      - watch
       - patch
   - apiGroups:
       - cilium.io
