@@ -37,6 +37,14 @@ spec:
           ports:
             - name: metrics
               containerPort: 9100
+          livenessProbe:
+            httpGet:
+              path: /
+              port: metrics
+          readinessProbe:
+            httpGet:
+              path: /
+              port: metrics
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

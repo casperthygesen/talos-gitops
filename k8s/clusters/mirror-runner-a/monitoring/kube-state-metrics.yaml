@@ -86,6 +86,10 @@ spec:
             # /readyz is served on the telemetry port
             - name: telemetry
               containerPort: 8081
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: metrics
           readinessProbe:
             httpGet:
               path: /readyz
