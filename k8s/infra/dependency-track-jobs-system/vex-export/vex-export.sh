@@ -140,7 +140,7 @@ export_findings
 write_documents
 
 if [ -z "$GITHUB_TOKEN" ]; then
-  echo "DRY RUN: Secret dependency-track-vex-github is not synced (see k8s/infra/dependency-track-system/README.md). Would write:"
+  echo "DRY RUN: Secret dependency-track-vex-github is not synced (see k8s/infra/dependency-track-jobs-system/README.md). Would write:"
   find "$DOCS" -name oci.openvex.json | sort
   exit 0
 fi

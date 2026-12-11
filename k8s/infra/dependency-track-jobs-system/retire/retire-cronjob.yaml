@@ -5,7 +5,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: dependency-track-retire
-  namespace: dependency-track-system
+  namespace: dependency-track-jobs-system
   annotations:
     jobs/description: Marks Dependency-Track projects inactive when their image has no SbomReport and no upload for 2 days. Safe to repeat.
     jobs/group: Dependency-Track

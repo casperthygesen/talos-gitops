@@ -3,15 +3,9 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - external-secret-kek.yaml
-  - external-secret-admin.yaml
-  - external-secret-vex-github.yaml
   - vulncheck-token.enc.yaml
-  - config-configmap.yaml
+  - clustersecretstore.yaml
   - rbac.yaml
-  - config-cronjob.yaml
-  - vex-export-cronjob.yaml
-  - retire-cronjob.yaml
-  - service-lb.yaml
   - helm-release.yaml
   - helm-repository.yaml
 configMapGenerator:
@@ -19,20 +13,5 @@ configMapGenerator:
     namespace: dependency-track-system
     files:
       - config.json=frontend-config.json
-  - name: dependency-track-retire
-    namespace: dependency-track-system
-    files:
-      - retire-projects.sh
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled # shell and jq use $ freely
-  - name: dependency-track-vex-export
-    namespace: dependency-track-system
-    files:
-      - vex-export.sh
-      - vex-export.jq
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled # shell and jq use $ freely
 generatorOptions:
   disableNameSuffixHash: true # the helm values refer to the ConfigMap by name; Reloader restarts the pod on a change

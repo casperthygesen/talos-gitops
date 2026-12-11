@@ -27,6 +27,7 @@ Overview of which workloads reach the internet and why, and how traffic gets in.
 | `arc-controller-system`, `arc-runners-system` | GitHub, registries, OS package mirrors | Runner control plane and CI jobs |
 | `renovate-system` | GitHub, registries | Dependency updates |
 | `dependency-track-system` | Vulnerability feeds, package registries | Vulnerability and component data |
+| `dependency-track-jobs-system` | `github.com`, `api.github.com` | The VEX export opens a pull request |
 | `cert-manager` | Let's Encrypt, Cloudflare API, public resolvers | ACME DNS-01 |
 | `external-secrets` | `api.github.com` | GitHub access token generator |
 | `kyverno` | `ghcr.io`, Sigstore | Image signature verification |
@@ -44,7 +45,7 @@ Everything else has no route to the internet.
 ## Inbound
 
 - **Internet:** only through Cloudflare tunnels. `cloudflared` runs outbound in `ingress-tunnel-system` and forwards to Traefik in `ingress-system`, and `harper-pad-admin` (namespace `harper-pad-admin-system`, zone `edge`) has its own sidecar. There is no inbound port from the internet in the cluster; any router port forward is outside the repo.
-- **LAN:** MetalLB `LoadBalancer` addresses in `192.168.1.221-254` for zot, Dependency-Track API, VMSingle, AdGuard DNS, Mosquitto, `urlshare`, `vm-upgrade` and VM SSH. Each policy admits only its own LAN or IoT range, or `world` where the service is its own authority.
+- **LAN:** MetalLB `LoadBalancer` addresses in `192.168.1.221-254` for zot, VMSingle, AdGuard DNS, Mosquitto, `urlshare`, `vm-upgrade` and VM SSH. Each policy admits only its own LAN or IoT range, or `world` where the service is its own authority.
 - **Node host network:** the Omni service exposer publishes annotated services. Access is Omni's login.
 
 Per-address policy and authentication: `docs/security.md`, *Reachability*.

@@ -23,6 +23,7 @@ resources:
   - gitops-infra-secret-store.yaml
   - gitops-infra-github-tokens-system.yaml
   - gitops-infra-dependency-track-system.yaml
+  - gitops-infra-dependency-track-jobs-system.yaml
   - gitops-infra-trivy-system.yaml
   - gitops-infra-reloader-system.yaml
   - gitops-infra-kubevirt.yaml

@@ -88,14 +88,14 @@ subjects:
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: reader-dependency-track-system
+  name: reader-dependency-track-jobs-system
   namespace: github-tokens-system
 automountServiceAccountToken: false
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: reader-dependency-track-system
+  name: reader-dependency-track-jobs-system
   namespace: github-tokens-system
 rules:
   - apiGroups:
@@ -117,14 +117,14 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: reader-dependency-track-system
+  name: reader-dependency-track-jobs-system
   namespace: github-tokens-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: reader-dependency-track-system
+  name: reader-dependency-track-jobs-system
 subjects:
   - kind: ServiceAccount
-    name: reader-dependency-track-system
+    name: reader-dependency-track-jobs-system
     namespace: github-tokens-system
 ---

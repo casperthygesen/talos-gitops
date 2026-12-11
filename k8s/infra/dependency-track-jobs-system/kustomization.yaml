@@ -1,0 +1,32 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - networkpolicy.yaml
+  - rbac.yaml
+  - config/config-configmap.yaml
+  - config/config-cronjob.yaml
+  - config/external-secret-admin.yaml
+  - config/external-secret-vulncheck.yaml
+  - retire/retire-cronjob.yaml
+  - vex-export/external-secret-vex-github.yaml
+  - vex-export/vex-export-cronjob.yaml
+configMapGenerator:
+  - name: dependency-track-retire
+    namespace: dependency-track-jobs-system
+    files:
+      - retire/retire-projects.sh
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled # shell and jq use $ freely
+  - name: dependency-track-vex-export
+    namespace: dependency-track-jobs-system
+    files:
+      - vex-export/vex-export.sh
+      - vex-export/vex-export.jq
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled # shell and jq use $ freely
+generatorOptions:
+  disableNameSuffixHash: true # the CronJobs refer to the ConfigMaps by name; Reloader restarts the pod on a change

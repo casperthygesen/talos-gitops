@@ -33,7 +33,7 @@ spec:
     - toEntities:
         - kube-apiserver
 ---
-# Dependency-Track API (192.168.1.242, the LB IP, is inside the LAN range).
+# Dependency-Track API
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -52,22 +52,11 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
-    # the LAN, not `world`: that entity includes the internet
-    - fromCIDR:
-        - 192.168.1.0/24
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
     - fromEndpoints:
         - matchLabels:
             app.kubernetes.io/instance: sbom-hook
         - matchLabels:
-            app.kubernetes.io/name: dependency-track-config
-        - matchLabels:
-            app.kubernetes.io/name: dependency-track-vex-export
-        - matchLabels:
-            app.kubernetes.io/name: dependency-track-retire
+            k8s:io.kubernetes.pod.namespace: dependency-track-jobs-system
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: ingress-system
             k8s:app.kubernetes.io/name: traefik
@@ -232,98 +221,6 @@ spec:
             - port: "4195"
               protocol: TCP
   egress:
-    - toEndpoints:
-        - matchLabels:
-            app.kubernetes.io/name: dependency-track-api-server
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
----
-# Config CronJob (the Kubernetes API comes from the default allow)
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: dependency-track-config
-  namespace: dependency-track-system
-spec:
-  endpointSelector:
-    matchLabels:
-      app.kubernetes.io/name: dependency-track-config
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: kube-dns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: ANY
-    - toEndpoints:
-        - matchLabels:
-            app.kubernetes.io/name: dependency-track-api-server
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
----
-# VEX export CronJob
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: dependency-track-vex-export
-  namespace: dependency-track-system
-spec:
-  endpointSelector:
-    matchLabels:
-      app.kubernetes.io/name: dependency-track-vex-export
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            app.kubernetes.io/name: dependency-track-api-server
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
-    # DNS with the proxy on, so Cilium learns the FQDN addresses
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: kube-dns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: ANY
-          rules:
-            dns:
-              - matchPattern: "*"
-    - toFQDNs:
-        - matchName: github.com
-        - matchName: api.github.com
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
----
-# Retire CronJob (the Kubernetes API comes from the default allow)
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: dependency-track-retire
-  namespace: dependency-track-system
-spec:
-  endpointSelector:
-    matchLabels:
-      app.kubernetes.io/name: dependency-track-retire
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: kube-dns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: ANY
     - toEndpoints:
         - matchLabels:
             app.kubernetes.io/name: dependency-track-api-server

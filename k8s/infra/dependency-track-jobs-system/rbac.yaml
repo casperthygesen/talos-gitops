@@ -1,0 +1,77 @@
+# The config Job creates the API-key Secrets of the teams that run in this namespace; the Secrets of the other namespaces are created through Roles there.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dependency-track-config
+  namespace: dependency-track-jobs-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: dependency-track-config
+  namespace: dependency-track-jobs-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - "secrets"
+    verbs:
+      - "create"
+  - apiGroups:
+      - ""
+    resources:
+      - "secrets"
+    resourceNames:
+      - "dependency-track-admin"
+      - "dependency-track-vex-api-key"
+      - "dependency-track-retire-api-key"
+    verbs:
+      - "get"
+      - "update" # replace a key the API no longer accepts
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dependency-track-config
+  namespace: dependency-track-jobs-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: dependency-track-config
+subjects:
+  - kind: ServiceAccount
+    name: dependency-track-config
+    namespace: dependency-track-jobs-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dependency-track-retire
+  namespace: dependency-track-jobs-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: dependency-track-jobs-retire
+rules:
+  - apiGroups:
+      - aquasecurity.github.io
+    resources:
+      - sbomreports
+    verbs:
+      - get
+      - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: dependency-track-jobs-retire
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: dependency-track-jobs-retire
+subjects:
+  - kind: ServiceAccount
+    name: dependency-track-retire
+    namespace: dependency-track-jobs-system
