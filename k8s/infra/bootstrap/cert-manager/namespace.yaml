@@ -4,7 +4,7 @@ kind: Namespace
 metadata:
   name: cert-manager-system
   labels:
-    portableinfo.cloud/zone: core
+    portableinfo.cloud/zone: egress
     claude-elevate/assess: "true"
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/audit: restricted
