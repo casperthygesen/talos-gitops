@@ -1,6 +1,6 @@
-name: Build the egress echo Pi image
+name: Build the Raspberry Pi bootc image
 
-# arm64 bootc image of the Raspberry Pi that echoes the source address (docs/egress-echo-pi/README.md). The Dockerfile has only
+# arm64 bootc image for a Raspberry Pi 4, with the echo server quadlet of the egress gateway test (docs/egress-echo-pi/README.md). The Dockerfile has only
 # COPY layers, so the amd64 runner builds it without emulation. Not part of build-release-image.yaml, which builds amd64 only.
 on:
   push:
@@ -27,7 +27,7 @@ permissions:
 
 env:
   PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
-  IMAGE: ghcr.io/${{ github.repository }}/egress-echo-pi
+  IMAGE: ghcr.io/${{ github.repository }}/rpi-bootc
 
 jobs:
   changes:
@@ -48,8 +48,8 @@ jobs:
         uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         with:
           files: |
-            images/egress-echo-pi/**
-            .github/workflows/build-egress-echo-pi.yaml
+            images/rpi-bootc/**
+            .github/workflows/build-rpi-bootc.yaml
 
   build:
     name: Build and publish
@@ -92,7 +92,7 @@ jobs:
         id: build-push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: ./images/egress-echo-pi
+          context: ./images/rpi-bootc
           platforms: linux/arm64
           push: ${{ env.PUBLISH == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}
@@ -112,7 +112,7 @@ jobs:
         if: ${{ env.PUBLISH == 'true' }}
         env:
           REF: ${{ env.IMAGE }}@${{ steps.build-push.outputs.digest }}
-          IDENTITY: ^https://github\.com/${{ github.repository }}/\.github/workflows/build-egress-echo-pi.yaml@refs/heads/main$
+          IDENTITY: ^https://github\.com/${{ github.repository }}/\.github/workflows/build-rpi-bootc.yaml@refs/heads/main$
         run: |
           # by digest, never by tag; the check proves that the signature carries the identity of this workflow on main
           cosign sign --yes "${REF}"
@@ -126,7 +126,7 @@ jobs:
           DIGEST: ${{ steps.build-push.outputs.digest }}
         run: |
           {
-            echo "### Egress echo Pi image"
+            echo "### Raspberry Pi bootc image"
             echo
             echo "| | |"
             echo "|---|---|"

@@ -8,9 +8,9 @@ The Pi is a bootable container (fedora-bootc), flashed as in
 [Bootable containers on the Raspberry Pi 4](https://mrguitar.net/bootable-containers-on-the-raspberry-pi-4/). The guide uses Podman
 Desktop and the Raspberry Pi Imager; the commands below are the terminal equivalents, and the firmware and resize steps are the guide's.
 
-- CI builds the image from `images/egress-echo-pi/` for arm64 (`.github/workflows/build-egress-echo-pi.yaml`) and pushes it, signed keyless,
-  to `ghcr.io/casperthygesen/talos-gitops/egress-echo-pi`. The package is public. The image has no user and no secret.
-- `images/egress-echo-pi/Dockerfile` is based on `fedora-bootc:45`, as in homeserver-bootc, with passwordless sudo for `wheel` and the
+- CI builds the image from `images/rpi-bootc/` for arm64 (`.github/workflows/build-rpi-bootc.yaml`) and pushes it, signed keyless,
+  to `ghcr.io/casperthygesen/talos-gitops/rpi-bootc`. The package is public. The image has no user and no secret.
+- `images/rpi-bootc/Dockerfile` is based on `fedora-bootc:45`, as in homeserver-bootc, with passwordless sudo for `wheel` and the
   time zone of homeserver-bootc. It has only `COPY` layers, so CI builds it without emulation.
 - `etc/containers/systemd/whoami.container` is a Podman quadlet: the echo server starts at boot and listens on port 8080.
 - The Pi has the fixed address 192.168.1.200: a UniFi fixed IP for its MAC address, outside the DHCP range (.6 to .199). The address
@@ -20,7 +20,7 @@ Desktop and the Raspberry Pi Imager; the commands below are the terminal equival
 ## 1. Pull the image
 
 ```sh
-sudo podman pull --arch arm64 ghcr.io/casperthygesen/talos-gitops/egress-echo-pi:latest
+sudo podman pull --arch arm64 ghcr.io/casperthygesen/talos-gitops/rpi-bootc:latest
 ```
 
 ## 2. Create the raw disk image
@@ -42,7 +42,7 @@ sudo podman run --rm -it --privileged --pull=newer --security-opt label=type:unc
   -v /var/lib/containers/storage:/var/lib/containers/storage \
   quay.io/centos-bootc/bootc-image-builder:latest \
   --type raw --target-arch arm64 --rootfs ext4 \
-  ghcr.io/casperthygesen/talos-gitops/egress-echo-pi:latest
+  ghcr.io/casperthygesen/talos-gitops/rpi-bootc:latest
 ```
 
 The image is `output/image/disk.raw`, with a 10 GB ext4 root partition (the fedora-bootc base has no default root file system type, so `--rootfs` is required).
@@ -108,7 +108,7 @@ The answer has a `RemoteAddr:` line with that host's own address.
 
 ## Updates
 
-The disk image tracks `ghcr.io/casperthygesen/talos-gitops/egress-echo-pi:latest`, which CI updates on every change to `images/egress-echo-pi/`. On the Pi:
+The disk image tracks `ghcr.io/casperthygesen/talos-gitops/rpi-bootc:latest`, which CI updates on every change to `images/rpi-bootc/`. On the Pi:
 
 ```sh
 sudo bootc upgrade --apply
