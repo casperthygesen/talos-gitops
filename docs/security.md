@@ -28,7 +28,7 @@ MetalLB L2 pool `192.168.1.221-254`, `autoAssign: false`. Cilium LB-IPAM and L2 
 
 | Address | Service | Admitted by the network policy |
 |---|---|---|
-| `.240` | zot registry, 5000 TLS (internal CA) | `world`, host, remote-node, kube-apiserver. No `auth` or `accessControl` |
+| `.240` | zot registry, 5000 TLS (internal CA), client certificates (mTLS) | host, remote-node, kube-apiserver. Anonymous clients read; writes need the identity `signer`, `mirror` or `build` |
 | `.241` | Mosquitto (shelly-mqtt), 8883 mTLS | The IoT network `192.168.7.0/24`; client certificate and topic ACL (`k8s/apps/shelly-mqtt/`) |
 | `.242` | Dependency-Track API, 8080 HTTP | `world`, host, remote-node, kube-apiserver. Own keys and logins |
 | `.243` | VMSingle (OTLP ingest and query API), 80 HTTP | `192.168.1.0/24`. Whole HTTP API including series deletion, no authentication |
@@ -54,7 +54,7 @@ Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are pu
   - `talos-runner-vm` has `toFQDNs` only: its guest asks the LAN router for DNS and Cilium's DNS proxy sits in front of it (a guest on the kube-dns ClusterIP gets no answers).
   - `urlshare`: any public address on TCP 80 and 443. `harper-pad-admin`: any public address on 7844 and 443.
   - `arc-runners-system`: about 80 named hosts (GitHub, registries, package hosts, mirrors, Sigstore).
-- Ingress from outside the pod network is per policy: `world` (zot, Dependency-Track api-server, AdGuard), `host` and `remote-node` (exposer, kubelet probes, some node-to-pod flows), `kube-apiserver` (webhooks), `192.168.1.0/24` (VMSingle, `urlshare`, VM SSH).
+- Ingress from outside the pod network is per policy: `world` (Dependency-Track api-server, AdGuard), `host` and `remote-node` (exposer, kubelet probes, some node-to-pod flows), `kube-apiserver` (webhooks), `192.168.1.0/24` (VMSingle, `urlshare`, VM SSH).
 
 ## Zones
 
