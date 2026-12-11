@@ -113,6 +113,7 @@ rules:
       - claude-vm-upgrade-token
       - homeserver-vm-upgrade-token
       - claude-github-app
+      - ghcr-pull
     verbs:
       - get
   # the store checks its own permissions when it is created
