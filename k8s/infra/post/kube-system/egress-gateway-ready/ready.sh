@@ -38,5 +38,6 @@ reconcile() {
   done < <(comm -13 <(printf '%s' "${eligible}") <(printf '%s' "${labelled}"))
 }
 
-{ kubectl get nodes -l "${role}" --watch-only -o name & while true; do echo; sleep 10; done; } |
+# The API server ends a watch now and then and kubectl exits when the API is unreachable: the watch is restarted after a pause.
+{ while true; do kubectl get nodes -l "${role}" --watch-only -o name; sleep 5; done & while true; do echo; sleep 10; done; } |
   while read -r _; do reconcile; done
