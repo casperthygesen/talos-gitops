@@ -49,9 +49,13 @@ class Api:
         )
         return urllib.request.urlopen(request, context=self.context, timeout=timeout)
 
+    def items(self, path):
+        with self.open(f"{path}?labelSelector={ROLE}") as response:
+            return json.load(response)["items"]
+
     def gateways(self):
-        with self.open(f"{NODES}?labelSelector={ROLE}") as response:
-            return [Gateway.from_node(node) for node in json.load(response)["items"]]
+        cilium_nodes = {node["metadata"]["name"]: node for node in self.items(CILIUM_NODES)}
+        return [Gateway.from_node(node, cilium_nodes.get(node["metadata"]["name"], {})) for node in self.items(NODES)]
 
     def watch(self):
         """Yields one line per Node event until the server ends the watch."""
@@ -69,43 +73,62 @@ class Gateway:
     ready: bool
     ready_since: datetime
     cordoned: bool
-    labelled: bool
+    node_labelled: bool
+    cilium_labelled: bool
 
     @classmethod
-    def from_node(cls, node):
+    def from_node(cls, node, cilium_node):
         condition = next(c for c in node["status"]["conditions"] if c["type"] == "Ready")
         return cls(
             name=node["metadata"]["name"],
             ready=condition["status"] == "True",
             ready_since=datetime.fromisoformat(condition["lastTransitionTime"]),
             cordoned=bool(node["spec"].get("unschedulable")),
-            labelled=node["metadata"].get("labels", {}).get(LABEL) == "true",
+            node_labelled=node["metadata"].get("labels", {}).get(LABEL) == "true",
+            cilium_labelled=cilium_node.get("metadata", {}).get("labels", {}).get(LABEL) == "true",
         )
+
+    @property
+    def labelled(self):
+        """The policy reads the labels of the CiliumNode, so a gateway is labelled when both objects have the label."""
+        return self.node_labelled and self.cilium_labelled
+
+    @property
+    def partly_labelled(self):
+        return self.node_labelled or self.cilium_labelled
 
     def eligible(self):
         ready_for = (datetime.now(timezone.utc) - self.ready_since).total_seconds()
         return self.ready and not self.cordoned and ready_for >= HOLD
 
 
-def sync(api, gateway):
-    if gateway.eligible() and not gateway.labelled:
-        log(f"{gateway.name}: eligible")
-        # the Cilium agent copies the Node labels to the CiliumNode
-        api.set_label(NODES, gateway.name, "true")
-    elif not gateway.eligible() and gateway.labelled:
-        log(f"{gateway.name}: not eligible")
-        # the agent of a dead node cannot clear its CiliumNode; the Node keeps the label until that worked, so the next pass retries
-        api.set_label(CILIUM_NODES, gateway.name, None)
-        api.set_label(NODES, gateway.name, None)
+def set_labels(api, gateway, value):
+    """A value of None removes the labels. A half-done change shows as partly labelled and is redone by the next pass."""
+    api.set_label(NODES, gateway.name, value)
+    api.set_label(CILIUM_NODES, gateway.name, value)
 
 
 def reconcile(api):
     gateways = api.gateways()
-    if not any(gateway.eligible() for gateway in gateways):
+    eligible = [gateway for gateway in gateways if gateway.eligible()]
+    # Labels are added before any is removed, and only a gateway that is labelled counts as a replacement.
+    serving = []
+    for gateway in eligible:
+        try:
+            if not gateway.labelled:
+                log(f"{gateway.name}: eligible")
+                set_labels(api, gateway, "true")
+            serving.append(gateway)
+        except Exception as error:
+            log(f"{gateway.name}: {error}")
+    # With no gateway to serve, the labels stay: a gateway that may fail beats none.
+    if not serving:
         return
     for gateway in gateways:
         try:
-            sync(api, gateway)
+            if not gateway.eligible() and gateway.partly_labelled:
+                log(f"{gateway.name}: not eligible")
+                set_labels(api, gateway, None)
         except Exception as error:
             log(f"{gateway.name}: {error}")
 
