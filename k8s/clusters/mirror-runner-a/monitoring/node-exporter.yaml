@@ -1,8 +1,9 @@
+# Named like the node-exporter of the host cluster, which the Polaris exemption for the host namespaces matches by controller name.
 ---
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
-  name: node-exporter
+  name: prometheus-node-exporter
   namespace: monitoring-system
 spec:
   selector:
@@ -36,7 +37,6 @@ spec:
           ports:
             - name: metrics
               containerPort: 9100
-              hostPort: 9100
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

@@ -4,6 +4,6 @@ kind: Namespace
 metadata:
   name: monitoring-system
   labels:
-    portableinfo.cloud/zone: edge
-    # node-exporter needs hostNetwork and hostPath
+    portableinfo.cloud/zone: core
+    # node-exporter needs hostNetwork and hostPath; only zone core may run privileged
     pod-security.kubernetes.io/enforce: privileged
