@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/admissionregistration.k8s.io/validatingadmissionpolicy_v1.json
-# A new namespace must set portableinfo.cloud/zone, and the label cannot change once set (network policy selects on it). The namespaces Kubernetes, Flux and Cilium create themselves may lack it.
+# A namespace must set portableinfo.cloud/zone to a known zone; the label can be changed in a reviewed commit but not removed (network policy selects on it). The namespaces Kubernetes, Flux and Cilium create themselves may lack it.
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy
 metadata:
@@ -32,8 +32,3 @@ spec:
     - expression: >-
         variables.zone in ["core", "agents", "workstation", "edge", "egress"] || (request.operation == "UPDATE" && variables.oldZone == "" && variables.zone == "")
       message: the label portableinfo.cloud/zone must be core, agents, workstation, edge or egress
-    # one reviewed move: cert-manager-system goes from core to egress in place, because recreating it would lose the root CA
-    - expression: >-
-        variables.oldZone == "" || variables.zone == variables.oldZone ||
-        (object.metadata.name == "cert-manager-system" && variables.oldZone == "core" && variables.zone == "egress")
-      message: the label portableinfo.cloud/zone cannot be changed or removed

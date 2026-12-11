@@ -79,7 +79,7 @@ Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as 
 ### Namespace names
 
 - A namespace is called `<component>-system` and holds one component or a closely tied set, for example `registry-system`, `github-tokens-system`.
-- The zone is the label and never part of the name. The label is immutable, so a component that must change zone gets a new namespace; a name with the zone in it would be a second copy of the label that can drift.
+- The zone is the label and never part of the name. A zone change is a reviewed commit that edits the label. The Kyverno zone policies check network policies at admission only, so after a change re-read the policies in that namespace. A name with the zone in it would be a second copy of the label that can drift.
 - Name a namespace for what runs in it, not for who may reach the internet.
 - A namespace that holds only the keys and generated credentials of one purpose says so (`github-tokens-system`), so the policies that read from it stay narrow.
 
