@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumegressgatewaypolicy_v2.json
-# The zones agents, egress and workstation (namespace label portableinfo.cloud/zone) and the core namespaces that still reach the internet leave the cluster from 192.168.1.218 (talos-tba-msi) or 192.168.1.219 (talos-2jc-qux), never from a node address.
-# Not selected, so that fixing the gateway never depends on it: flux-system, policy-system (Kyverno admission), kube-system (CoreDNS upstreams),
-# adguard-system (home DNS) and traefik-system.
+# The zones agents, egress and workstation (namespace label portableinfo.cloud/zone) leave the cluster from 192.168.1.218 (talos-tba-msi)
+# or 192.168.1.219 (talos-2jc-qux), never from a node address. The core zone has no internet access, so it is not selected.
 # The role label comes from patches/homelab/nodes/<node>/egress-gateway.yaml; the ready label from the CronJob kube-system/egress-gateway-ready,
 # so an entry stops matching a gateway node that is not Ready and its pods move to the other gateway.
 ---
@@ -20,32 +19,6 @@ spec:
     - namespaceSelector:
         matchLabels:
           portableinfo.cloud/zone: workstation
-    # core namespaces that still reach the internet (Kyverno core-no-internet-egress lists them); remove each one when it stops
-    - podSelector:
-        matchLabels:
-          io.kubernetes.pod.namespace: arc-controller-system
-    - podSelector:
-        matchLabels:
-          io.kubernetes.pod.namespace: arc-runners-system
-    - podSelector:
-        matchLabels:
-          io.kubernetes.pod.namespace: cert-manager-system
-    - podSelector:
-        matchLabels:
-          io.kubernetes.pod.namespace: dependency-track-system
-    - podSelector:
-        matchLabels:
-          io.kubernetes.pod.namespace: fileserver-system
-    - podSelector:
-        matchLabels:
-          io.kubernetes.pod.namespace: gha-cache-system
-    - podSelector:
-        matchLabels:
-          io.kubernetes.pod.namespace: renovate-system
-    - podSelector:
-        matchLabels:
-          io.kubernetes.pod.namespace: registry-system
-          app.kubernetes.io/name: mirror-signer
   destinationCIDRs:
     - 0.0.0.0/0
   excludedCIDRs:

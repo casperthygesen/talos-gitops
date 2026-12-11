@@ -46,7 +46,7 @@ Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are pu
 
 ## Network
 
-- Cilium enforces policy on every endpoint, with WireGuard. No `hostFirewall`. The egress gateway (`k8s/infra/post/cilium/ciliumegressgatewaypolicy.yaml`) gives the workloads with internet access (all except `flux-system`, `policy-system`, `kube-system`, `adguard-system`, `traefik-system`) the source addresses 192.168.1.218 and .219. The CronJob `kube-system/egress-gateway-ready` removes the ready label from a gateway node that is not Ready, so the policy moves its pods to the other gateway.
+- Cilium enforces policy on every endpoint, with WireGuard. No `hostFirewall`. The egress gateway (`k8s/infra/post/cilium/ciliumegressgatewaypolicy.yaml`) gives the zones `agents`, `egress` and `workstation` the source addresses 192.168.1.218 and .219; `core` has no internet access. The CronJob `kube-system/egress-gateway-ready` removes the ready label from a gateway node that is not Ready, so the policy moves its pods to the other gateway.
 - Not endpoints, so no policy: Cilium, MetalLB speaker, node-exporter, Omni exposer, control-plane static pods.
 - Namespaces start from default deny (`endpointSelector: {}`) plus per-workload allows. Own shapes: `kube-system`, `flux-system`, `harper-pad-system`.
 - Egress is an allowlist (kube-dns, the API where needed, `toFQDNs`), except:
