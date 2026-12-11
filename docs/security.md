@@ -19,7 +19,7 @@ Only through a Cloudflare tunnel (outbound `cloudflared` in `ingress-tunnel-syst
 | `dtrack.portableinfo.cloud` | Dependency-Track frontend and api-server | Cloudflare Access (*outside the repo*), then Dependency-Track login or API key |
 | `harper-sync.portableinfo.cloud` | `harper-pad-sync` | Traefik middlewares; DPoP proof |
 | `flux-hook.portableinfo.cloud` | Flux `webhook-receiver`, `/hook/` only | No Access by design. GitHub HMAC, rate limit per `Cf-Connecting-Ip` |
-| harper-pad admin | `harper-pad-admin`, own sidecar | Cloudflare Access with OIDC (*outside the repo*). No Service, no Traefik route |
+| harper-pad admin | `harper-pad-admin` (`harper-pad-admin-system`, zone `edge`), own sidecar | Cloudflare Access with OIDC (*outside the repo*). No Service, no Traefik route |
 | `shared-files.portableinfo.cloud` | R2 bucket, not the cluster | Public downloads |
 
 ### LAN (192.168.1.0/24)

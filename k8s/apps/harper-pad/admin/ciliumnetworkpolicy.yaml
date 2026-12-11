@@ -1,0 +1,65 @@
+# No ingress rules: the sidecar dials out and the app listens on loopback.
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: harper-pad-admin-system-default-deny
+  namespace: harper-pad-admin-system
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: harper-pad-admin
+  namespace: harper-pad-admin-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: harper-pad-admin
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: region1.v2.argotunnel.com
+        - matchName: region2.v2.argotunnel.com
+      toPorts:
+        - ports:
+            - port: "7844"
+              protocol: ANY
+    - toFQDNs:
+        - matchName: api.cloudflare.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # cloudflared looks up the edge addresses directly
+    - toCIDRSet:
+        - cidr: 1.1.1.1/32
+        - cidr: 1.0.0.1/32
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: harper-pad-system
+            k8s:cnpg.io/cluster: harper-pad-db
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP

@@ -12,7 +12,7 @@ operator        -> Cloudflare Access -> tunnel -> cloudflared (sidecar) -> harpe
 |---|---|
 | `harper-pad-db` | CloudNativePG cluster. Client-certificate auth only (cert-manager issues the certificates), no passwords |
 | `harper-pad-sync` | The API. Reached only from Traefik (`ingressroute.yaml` adds headers and a body cap) |
-| `harper-pad-admin` | Admin UI. No Service; listens on loopback and is reached only by its own `cloudflared` sidecar |
+| `harper-pad-admin` | Admin UI in `harper-pad-admin-system` (zone `edge`: the internet can reach it). No Service; listens on loopback and is reached only by its own `cloudflared` sidecar. The database client certificate and the pull secret are copies made by External Secrets |
 | `networkpolicy.yaml` | Default deny for the app pods, then only what is needed |
 
 Cloudflare owns DNS and TLS. There is no certificate or LAN address for the API.
@@ -26,7 +26,7 @@ public (the kubelet reaches the port directly). The admin has no probes (loopbac
 **The two images are versioned together.** The admin applies the schema and a new sync image is not ready until the matching admin has
 applied it, so bump both in one pull request.
 
-**Image pull secret.** Both ServiceAccounts use the `github-auth` pull secret in the `harper-pad` namespace (SOPS-encrypted, see "Secrets (SOPS)" in the root `readme.md`).
+**Image pull secret.** The sync ServiceAccount uses the `github-auth` pull secret in `harper-pad-system` (SOPS-encrypted, see "Secrets (SOPS)" in the root `readme.md`); the admin ServiceAccount uses a copy External Secrets makes in `harper-pad-admin-system`.
 
 ## Tunnel tokens
 
@@ -40,12 +40,12 @@ In the tunnel's **Public hostname** tab add `harper-sync.portableinfo.cloud` wit
 
 The token Secret and its handling are described in `k8s/infra/ingress-tunnel-system/README.md`.
 
-### 2. Admin tunnel (sidecar in the admin pod)
+### 2. Admin tunnel (sidecar in the admin pod, namespace `harper-pad-admin-system`)
 
 Add the admin hostname with service `HTTP` `localhost:9001`, then put a Cloudflare Access
 application with your OIDC login in front of that hostname (the app has no login of its own).
 
-Create the Secret `harper-pad-admin-tunnel` as a SOPS-encrypted file (command: "Secrets (SOPS)" in the root `readme.md`).
+Create the Secret `harper-pad-admin-tunnel` in `harper-pad-admin-system` as a SOPS-encrypted file (`admin/harper-pad-admin-tunnel.enc.yaml`, listed in `admin/kustomization.yaml`) (command: "Secrets (SOPS)" in the root `readme.md`).
 
 The admin Deployment runs with `replicas: 1` and starts once this Secret exists.
 
@@ -53,7 +53,7 @@ The admin Deployment runs with `replicas: 1` and starts once this Secret exists.
 
 ```sh
 kubectl -n ingress-tunnel-system logs deploy/cloudflared | grep -i 'registered tunnel connection'
-kubectl -n harper-pad-system logs deploy/harper-pad-admin -c cloudflared | grep -i 'registered tunnel connection'
+kubectl -n harper-pad-admin-system logs deploy/harper-pad-admin -c cloudflared | grep -i 'registered tunnel connection'
 ```
 
 ## Also in Cloudflare
@@ -105,7 +105,7 @@ If some tables are owned by `harper_sync`, move them:
 kubectl -n harper-pad-system exec harper-pad-db-1 -c postgres -- psql -d harper -c "REASSIGN OWNED BY harper_sync TO harper_admin"
 ```
 
-then check that `harper-pad-admin` starts without a migration error (`kubectl -n harper-pad-system logs deploy/harper-pad-admin -c admin`) and that
+then check that `harper-pad-admin` starts without a migration error (`kubectl -n harper-pad-admin-system logs deploy/harper-pad-admin -c admin`) and that
 `harper-pad-sync` becomes ready. A database you do not need to keep can instead be deleted and left for the controller to create again: there
 are no backups on purpose, because every device keeps a full copy of its drafts and Sync all repopulates an empty server, but every device
 token goes with it and each device has to enroll again.
