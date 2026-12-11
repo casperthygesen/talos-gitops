@@ -23,10 +23,10 @@ ghcr.io:
       - "0.77.0"
     casperthygesen/harper-pad-admin:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/harper-pad-admin
-      - "v4.5.1"
+      - "v4.6.0"
     casperthygesen/harper-pad-sync:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/harper-pad-sync
-      - "v4.5.1"
+      - "v4.6.0"
     casperthygesen/talos-gitops/claude-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/claude-runner versioning=semver
       - "2.1.339-20261210.1145"
