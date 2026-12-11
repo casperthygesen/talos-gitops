@@ -5,7 +5,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: external-secrets-default-deny
-  namespace: external-secrets-egress-system
+  namespace: external-secrets-system
 spec:
   endpointSelector: {}
   ingress:
@@ -17,7 +17,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: external-secrets-allow-dns-apiserver
-  namespace: external-secrets-egress-system
+  namespace: external-secrets-system
 spec:
   endpointSelector: {}
   egress:
@@ -39,7 +39,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: external-secrets-controller-egress-github
-  namespace: external-secrets-egress-system
+  namespace: external-secrets-system
 spec:
   endpointSelector:
     matchLabels:
@@ -56,7 +56,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: external-secrets-webhook-ingress
-  namespace: external-secrets-egress-system
+  namespace: external-secrets-system
 spec:
   endpointSelector:
     matchLabels:
@@ -75,7 +75,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: external-secrets-controller-egress-garage
-  namespace: external-secrets-egress-system
+  namespace: external-secrets-system
 spec:
   endpointSelector:
     matchLabels:
