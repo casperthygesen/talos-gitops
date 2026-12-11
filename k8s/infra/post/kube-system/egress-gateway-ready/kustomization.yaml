@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: kube-system
 resources:
   - rbac.yaml
+  - validatingadmissionpolicy.yaml
   - cronjob.yaml
 configMapGenerator:
   - name: egress-gateway-ready

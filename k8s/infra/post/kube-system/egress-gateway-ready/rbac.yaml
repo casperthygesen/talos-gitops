@@ -9,6 +9,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   name: egress-gateway-ready
+# Writes are limited to the one label by the ValidatingAdmissionPolicy egress-gateway-ready, so no node names are listed here.
 rules:
   - apiGroups:
       - ""
@@ -17,25 +18,14 @@ rules:
     verbs:
       - get
       - list
-  # the gateway nodes of k8s/infra/post/cilium/ciliumegressgatewaypolicy.yaml
-  - apiGroups:
-      - ""
-    resources:
-      - nodes
-    resourceNames:
-      - talos-tba-msi
-      - talos-2jc-qux
-    verbs:
       - patch
   - apiGroups:
       - cilium.io
     resources:
       - ciliumnodes
-    resourceNames:
-      - talos-tba-msi
-      - talos-2jc-qux
     verbs:
       - get
+      - list
       - patch
 ---
 apiVersion: rbac.authorization.k8s.io/v1
