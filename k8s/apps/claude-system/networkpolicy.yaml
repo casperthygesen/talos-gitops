@@ -180,6 +180,8 @@ spec:
         - matchName: cdn.registry.k8s.io
         # cosign verify fetches the Sigstore trusted root from the TUF repository
         - matchName: tuf-repo-cdn.sigstore.dev
+        # the Rekor transparency log: read-only checks of its state, e.g. when the Flux artifact signing fails with a 502
+        - matchName: rekor.sigstore.dev
         # GitLab registry: token from gitlab.com, blobs redirect to the CDN
         - matchName: registry.gitlab.com
         - matchName: gitlab.com
