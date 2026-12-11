@@ -66,11 +66,6 @@
   .chip.mixed { background: var(--warn-bg); border-color: transparent; color: var(--warn); }
   .chip.mono { font-family: var(--mono); font-weight: 500; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  /* filters */
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; position: sticky; top: 0; z-index: 5; background: var(--page); padding: 8px 0; }
-  .filters input { flex: 1 1 16rem; min-width: 0; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; min-height: 40px; padding: 4px 12px; }
-  .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-  #match { font-size: var(--fs-sm); color: var(--muted); }
   /* zone cards */
   .zones { display: flex; flex-direction: column; gap: 12px; }
   .zone { background: var(--surface); border: 1px solid var(--grid); border-left: 5px solid var(--zc); border-radius: 14px; min-width: 0; scroll-margin-top: 64px; }
@@ -127,11 +122,6 @@
   <section><h2>Overview</h2><div id="overview" class="card tbl-wrap"></div></section>
   <section>
     <h2>Zones</h2>
-    <div class="filters" role="search">
-      <input id="q" type="search" placeholder="Filter by workload, namespace, domain or address" aria-label="Filter workloads, namespaces, domains and addresses" autocomplete="off">
-      <span id="flags" class="chips" role="group" aria-label="Show only"></span>
-      <span id="match" role="status"></span>
-    </div>
     <div id="zones" class="zones"></div>
   </section>
   <details class="how"><summary>How to read this page</summary>
@@ -297,29 +287,11 @@ function build(d) {
 const compact = (n) => (n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(Math.round(n)));
 let hubbleOk = true; // false when the flow query failed: then "no traffic" would be a guess
 const EGRESS = { closed: ["closed", "No internet"], named: ["named", "Named domains"], mixed: ["mixed", "Domains and any address"], open: ["open", "Any address"] };
-const FLAGS = [["internet", "Internet access"], ["any", "Any address"], ["node", "From node IP"], ["inbound", "Inbound"]];
-// what the reader chose; it survives the refresh
-const ui = { q: "", flags: new Set(), open: null, tab: {} };
-// the filter lives in the address (?q=...&only=any,inbound), so a view can be shared
-const readUrl = () => { const p = new URLSearchParams(location.search); ui.q = (p.get("q") || "").trim().toLowerCase(); ui.flags = new Set((p.get("only") || "").split(",").filter((f) => FLAGS.some(([k]) => k === f))); };
-const writeUrl = () => { const p = new URLSearchParams(); if (ui.q) p.set("q", ui.q); if (ui.flags.size) p.set("only", [...ui.flags].join(",")); history.replaceState(null, "", location.pathname + (p.size ? "?" + p : "")); };
+// what the reader opened or chose; it survives the refresh
+const ui = { open: null, tab: {} };
 let last = null; // { d, zones }
 
 const egressChip = (z) => (z.namespaces.length ? `<span class="chip ${EGRESS[z.actual][0]}">${EGRESS[z.actual][1]}</span>` : `<span class="chip">No namespaces</span>`);
-
-function wlText(w) {
-  return [w.name, w.namespace, w.kind, w.gateway ? w.gateway.name : "", ...w.egress.domains, ...w.egress.cidrs, ...w.inbound.internet.map((x) => x.what),
-    ...w.inbound.lan.flatMap((x) => [x.service, ...x.ips]), ...w.inbound.omni].join(" ").toLowerCase();
-}
-function wlMatches(w) {
-  const online = w.egress.level !== "closed";
-  if (ui.flags.has("internet") && !online) return false;
-  if (ui.flags.has("any") && w.egress.level !== "any") return false;
-  if (ui.flags.has("node") && !(online && !w.gateway)) return false;
-  if (ui.flags.has("inbound") && !(w.inbound.internet.length || w.inbound.lan.length || w.inbound.omni.length)) return false;
-  return !ui.q || wlText(w).includes(ui.q);
-}
-const filtering = () => ui.q !== "" || ui.flags.size > 0;
 
 function overview(zones) {
   const rows = zones.map((z) => `<tr>
@@ -332,7 +304,7 @@ function overview(zones) {
 }
 
 function workloadsTable(shown) {
-  if (!shown.length) return `<div class="empty">No workloads${filtering() ? " match the filter" : ""}.</div>`;
+  if (!shown.length) return `<div class="empty">No workloads.</div>`;
   const row = (w) => {
     const e = w.egress, online = e.level !== "closed";
     const eg = e.level === "closed" ? `<span class="chip closed">none</span>`
@@ -356,7 +328,7 @@ function destinationsOf(shown) {
   return [...m.entries()].sort((a, b) => cmp(a[0], b[0])).map(([domain, who]) => ({ domain, who: [...who].sort(cmp) }));
 }
 function destinationsList(dest) {
-  if (!dest.length) return `<div class="empty">No policy names a domain${filtering() ? " for these workloads" : ""}.</div>`;
+  if (!dest.length) return `<div class="empty">No policy names a domain.</div>`;
   return `<ul class="list">${dest.map((x) => `<li><span class="mono">${esc(x.domain)}</span><span class="sm">${esc(x.who.join(", "))}</span></li>`).join("")}</ul>`;
 }
 
@@ -375,9 +347,8 @@ function inboundList(items) {
 }
 
 function zoneCard(z) {
-  const shown = z.workloads.filter(wlMatches);
-  if (filtering() && !shown.length) return "";
-  const open = filtering() || ui.open.has(z.name);
+  const shown = z.workloads;
+  const open = ui.open.has(z.name);
   const dest = destinationsOf(shown), inb = inboundItems(shown);
   const tab = ui.tab[z.name] || "workloads";
   const tabs = [["workloads", "Workloads", shown.length], ["destinations", "Destinations", dest.length], ["inbound", "Inbound", inb.length]];
@@ -453,13 +424,7 @@ function describe(s) {
 
 
 function drawZones() {
-  if (!last) return;
-  const cards = last.zones.map(zoneCard);
-  document.getElementById("zones").innerHTML = cards.join("") || `<div class="card empty" style="padding:16px">No workload matches the filter.</div>`;
-  const all = last.zones.reduce((a, z) => a + z.workloads.length, 0);
-  const n = last.zones.reduce((a, z) => a + z.workloads.filter(wlMatches).length, 0);
-  document.getElementById("match").textContent = filtering() ? `${n} of ${all} workloads` : "";
-  document.getElementById("flags").innerHTML = FLAGS.map(([k, l]) => `<button type="button" data-flag="${k}" aria-pressed="${ui.flags.has(k)}">${l}</button>`).join("");
+  if (last) document.getElementById("zones").innerHTML = last.zones.map(zoneCard).join("");
 }
 
 function render(d) {
@@ -488,20 +453,15 @@ function load() {
 
 if (typeof document !== "undefined" && document.getElementById("refresh")) {
   document.getElementById("refresh").addEventListener("click", load);
-  document.getElementById("q").addEventListener("input", (e) => { ui.q = e.target.value.trim().toLowerCase(); writeUrl(); drawZones(); });
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-toggle],[data-tab],[data-flag],[data-goto]");
+    const t = e.target.closest("[data-toggle],[data-tab],[data-goto]");
     if (!t) return;
     if (t.dataset.toggle) { ui.open.has(t.dataset.toggle) ? ui.open.delete(t.dataset.toggle) : ui.open.add(t.dataset.toggle); }
     else if (t.dataset.tab) { const [z, k] = t.dataset.tab.split(":"); ui.tab[z] = k; }
-    else if (t.dataset.flag) { ui.flags.has(t.dataset.flag) ? ui.flags.delete(t.dataset.flag) : ui.flags.add(t.dataset.flag); }
-    else if (t.dataset.goto) { ui.open.add(t.dataset.goto); ui.q = ""; ui.flags.clear(); document.getElementById("q").value = ""; }
-    writeUrl();
+    else if (t.dataset.goto) ui.open.add(t.dataset.goto);
     drawZones();
     if (t.dataset.goto) document.getElementById("z-" + t.dataset.goto)?.scrollIntoView();
   });
-  readUrl();
-  document.getElementById("q").value = ui.q;
   load();
 }
 </script>
