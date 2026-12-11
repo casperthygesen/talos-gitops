@@ -168,6 +168,7 @@ configMapGenerator:
       - cluster-alerts.md=claude-md/skills/cluster-alerts/SKILL.md
       - cilium-drops.md=claude-md/skills/cilium-drops/SKILL.md
       - cluster-disk-usage.md=claude-md/skills/cluster-disk-usage/SKILL.md
+      - zot-mirror-check.md=claude-md/skills/zot-mirror-check/SKILL.md
       - polaris-report.md=claude-md/skills/polaris-report/SKILL.md
       - image-inspect.md=claude-md/skills/image-inspect/SKILL.md
       - bandwidth-test.md=claude-md/skills/bandwidth-test/SKILL.md
