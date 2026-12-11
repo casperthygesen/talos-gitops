@@ -8,3 +8,4 @@ resources:
   - gitops-bootstrap.yaml
   - arc-controller.yaml
   - arc-runners.yaml
+  - monitoring.yaml

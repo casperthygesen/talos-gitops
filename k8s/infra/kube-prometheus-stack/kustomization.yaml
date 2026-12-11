@@ -9,6 +9,7 @@ resources:
   - prometheusrule-credentials.yaml
   - prometheusrule-flux.yaml
   - prometheusrule-hardware.yaml
+  - prometheusrule-homelab-runners.yaml
   - prometheusrule-jobs.yaml
   - prometheusrule-kubevirt.yaml
   - prometheusrule-registry.yaml
