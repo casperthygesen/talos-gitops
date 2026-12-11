@@ -69,7 +69,7 @@ ghcr.io:
       - "0.2.0"
     prometheus-community/charts/kube-state-metrics:
       # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/kube-state-metrics
-      - "9.1.1"
+      - "9.2.0"
     prometheus-community/charts/prometheus-node-exporter:
       # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/prometheus-node-exporter
       - "6.0.0"

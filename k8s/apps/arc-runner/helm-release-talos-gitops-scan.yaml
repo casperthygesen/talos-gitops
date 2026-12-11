@@ -233,6 +233,9 @@ spec:
                 mountPath: /etc/containers/registries.conf.d/zot-mirror.conf
                 subPath: zot-mirror.conf
                 readOnly: true
+              - name: zot-client
+                mountPath: /etc/containers/certs.d/zot.registry-system.svc.cluster.local:5000
+                readOnly: true
 
               - name: xdg-runtime
                 mountPath: /tmp/xdg
@@ -249,6 +252,14 @@ spec:
           - name: registries
             configMap:
               name: podman-registries
+          - name: zot-client
+            secret:
+              secretName: zot-client-build
+              items:
+                - key: tls.crt
+                  path: client.cert
+                - key: tls.key
+                  path: client.key
           - name: xdg-runtime
             emptyDir:
               medium: Memory
