@@ -14,4 +14,4 @@ spec:
   sourceRef:
     kind: OCIRepository
     name: flux-system
-  path: ../../k8s/infra/registry-system/mirror-lists
+  path: ../../k8s/infra/mirror-signer-system/mirror-lists

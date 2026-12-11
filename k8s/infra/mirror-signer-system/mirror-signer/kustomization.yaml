@@ -1,7 +1,7 @@
 ---
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: registry-system
+namespace: mirror-signer-system
 # mirror-signer-code (configmap.yaml) is generated at publish; README.md in this directory
 resources:
   - cronjob.yaml

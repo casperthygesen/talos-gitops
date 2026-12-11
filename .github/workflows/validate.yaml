@@ -150,7 +150,7 @@ jobs:
         run: ./scripts/ci/build-flux-paths.sh k8s/clusters/homelab
       - name: Build the mirror signer with its generated ConfigMaps
         run: |
-          cp -r k8s/infra/registry-system/mirror-signer k8s/infra/registry-system/mirror-lists "${RUNNER_TEMP}/"
+          cp -r k8s/infra/mirror-signer-system/mirror-signer k8s/infra/mirror-signer-system/mirror-lists "${RUNNER_TEMP}/"
           python3 scripts/ci/gen-mirror-signer-configmap.py "${RUNNER_TEMP}/mirror-signer" "${RUNNER_TEMP}/mirror-lists"
           kustomize build "${RUNNER_TEMP}/mirror-signer" > /dev/null
           kustomize build "${RUNNER_TEMP}/mirror-lists" > /dev/null

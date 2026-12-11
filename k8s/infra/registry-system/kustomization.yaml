@@ -7,6 +7,5 @@ resources:
   - valkey-operator-rolebinding.yaml
   - garage/
   - valkey/
-  - mirror-signer/
   - zot/
   - spegel/

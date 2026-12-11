@@ -28,13 +28,13 @@ spec:
         object.spec.issuerRef.?kind.orValue('Issuer') == 'ClusterIssuer'
   variables:
     - name: identities
-      expression: "{'registry-system': ['signer', 'mirror'], 'arc-runners-system': ['mirror', 'build']}"
+      expression: "{'registry-system': ['mirror'], 'mirror-signer-system': ['signer'], 'arc-runners-system': ['mirror', 'build']}"
   validations:
     - expression: >-
         object.kind != 'Certificate' ||
         (object.metadata.namespace in variables.identities &&
          object.spec.?commonName.orValue('') in variables.identities[object.metadata.namespace])
-      message: a Certificate of the ClusterIssuer zot-client needs a commonName that its namespace may hold (registry-system - signer, mirror; arc-runners-system - mirror, build)
+      message: a Certificate of the ClusterIssuer zot-client needs a commonName that its namespace may hold (registry-system - mirror; mirror-signer-system - signer; arc-runners-system - mirror, build)
     - expression: >-
         object.kind != 'Certificate' ||
         (!object.spec.?isCA.orValue(false) && !('cert sign' in object.spec.?usages.orValue([])))

@@ -7,7 +7,7 @@ name: Mirror signer image is signed
 on:
   pull_request:
     paths:
-      - k8s/infra/registry-system/mirror-signer/cronjob.yaml
+      - k8s/infra/mirror-signer-system/mirror-signer/cronjob.yaml
       - .github/workflows/mirror-signer-image.yaml
 
 permissions:
@@ -42,7 +42,7 @@ jobs:
 
       - name: Check the signature
         run: |
-          image="$(grep -m1 -oE 'image: \S+' k8s/infra/registry-system/mirror-signer/cronjob.yaml | cut -d' ' -f2)"
+          image="$(grep -m1 -oE 'image: \S+' k8s/infra/mirror-signer-system/mirror-signer/cronjob.yaml | cut -d' ' -f2)"
           if [[ "${image}" != *@sha256:* ]]; then
             echo "::error::the image of the mirror-signer CronJob is not pinned to a digest: ${image}"
             exit 1
