@@ -4,7 +4,7 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   name: external-secrets
-  namespace: external-secrets-system
+  namespace: external-secrets-egress-system
 spec:
   interval: 12h
   url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/external-secrets/charts/external-secrets
