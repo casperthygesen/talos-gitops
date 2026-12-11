@@ -67,7 +67,7 @@ Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as 
 | `workstation` | `homeserver-vm-system`, `dns-spike-system` | Hand-managed VMs |
 | `edge` | `arc-controller-system`, `arc-runners-system` of the `mirror-runner-a` cluster | Internet-facing workloads in a separate cluster, treated as compromised |
 
-- `claude-system` also holds core services (elevate, registry, Trivy, Garage); it is labelled by its agent workload and must be split before a policy keys on the zone.
+- `claude-system` holds the agent (`claude-rc`) and the operator pages, two of which carry cluster-wide privileges (`claude-elevate`, `claude-jobs`). It is labelled by the agent and must be split before a policy keys on the zone.
 - The VAP `require-namespace-zone` (`k8s/infra/policy-system/`) requires one of the four values on a new namespace and rejects a change. `default`, `kube-*`, `flux-system` and `cilium-secrets` are exempt; `flux-system` is labelled `core` by the FluxInstance patch.
 - No network policy uses the label yet.
 
