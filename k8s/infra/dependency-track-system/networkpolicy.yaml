@@ -69,9 +69,6 @@ spec:
         - matchLabels:
             app.kubernetes.io/name: dependency-track-retire
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: traefik-system
-            k8s:app.kubernetes.io/name: traefik
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: ingress-system
             k8s:app.kubernetes.io/name: traefik
         - matchLabels:
@@ -159,9 +156,6 @@ spec:
       app.kubernetes.io/name: dependency-track-frontend
   ingress:
     - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: traefik-system
-            k8s:app.kubernetes.io/name: traefik
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: ingress-system
             k8s:app.kubernetes.io/name: traefik

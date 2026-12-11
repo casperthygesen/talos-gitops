@@ -53,9 +53,9 @@ Until the ExternalSecret has synced, the api-server pods wait in `CreateContaine
 ## Access
 
 The UI is at `https://dtrack.portableinfo.cloud`: Cloudflare (with an Access policy) -> tunnel -> Traefik
-(`post-workloads/dependency-track-system/dependency-track-ingressroute.yaml`: `/api` to the api-server, the rest to the frontend). The browser
+(`post-workloads/ingress-system/ingressroute.yaml`: `/api` to the api-server, the rest to the frontend). The browser
 calls the API on the same origin, so there is no CORS and no second hostname. In the tunnel's **Public hostname** tab add
-`dtrack.portableinfo.cloud` with service `HTTP` `localhost:8000`, and put a Cloudflare Access policy on it in Zero Trust.
+`dtrack.portableinfo.cloud` with service `HTTP` `traefik.ingress-system.svc:80`, and put a Cloudflare Access policy on it in Zero Trust.
 
 API clients on the LAN use `http://192.168.1.242:8080` through MetalLB (`dependency-track/service-lb.yaml`, plain HTTP,
 not routed through Traefik). Check the address is free in the pool (`192.168.1.221-254`) before merging.

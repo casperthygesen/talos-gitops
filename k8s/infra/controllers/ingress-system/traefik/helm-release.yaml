@@ -66,7 +66,7 @@ spec:
       kubernetesIngress:
         enabled: false
     ingressClass:
-      enabled: false # the cluster-scoped class belongs to the release in traefik-system
+      enabled: false # only the kubernetesCRD provider is used
     rbac:
       namespaced: true
     ingressRoute:
