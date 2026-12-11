@@ -1,0 +1,9 @@
+# The nodes take their time from the gateway, so they need no route to the internet for it.
+# bootTimeout: if the gateway does not answer, boot continues after two minutes instead of waiting for a sync forever.
+# https://docs.siderolabs.com/talos/v1.13/reference/configuration/network/timesyncconfig
+apiVersion: v1alpha1
+kind: TimeSyncConfig
+bootTimeout: 2m
+ntp:
+  servers:
+    - 192.168.1.1
