@@ -114,6 +114,25 @@ update that date to the new expiry in the same PR): `omnictl serviceaccount rene
 (or a manual restart) rolls the pod. The pod then holds a credential for the node-management plane next to the claude.ai login and
 the GitHub token, and node files and logs read with `talosctl` are input Claude acts on, so keep the role at Reader.
 
+## kubectl for homelab-runners (read-only, through Omni)
+
+The single-node cluster in `talos-runner-vm` (`k8s/clusters/mirror-runner-a/`) is reached through Omni's Kubernetes proxy with a static token that carries the group
+`claude-read-only`. The guest binds that group to `view` (no Secrets) and `claude-extra-view` in `k8s/clusters/mirror-runner-a/rbac.yaml`, which its own Flux applies. If the Secret
+`claude-guest-kubeconfig` exists, it is mounted at `/etc/guest-kubeconfig/homelab-runners.kubeconfig`; use it with `kubectl --kubeconfig`. Egress: Omni's Kubernetes proxy name only.
+
+Without `--groups` Omni gives such a token `system:masters`, which is cluster-admin on the guest, so always pass it. **Create** the token on your machine, check it, and store it:
+
+```sh
+omnictl kubeconfig --service-account -c homelab-runners --user claude-rc --groups claude-read-only --ttl 8760h --force --merge=false homelab-runners.kubeconfig
+kubectl --kubeconfig homelab-runners.kubeconfig auth can-i get secrets -A       # no
+kubectl --kubeconfig homelab-runners.kubeconfig auth can-i '*' '*' -A           # no
+kubectl --kubeconfig homelab-runners.kubeconfig get nodes                       # works
+```
+
+Put the file in `claude-guest-kubeconfig.enc.yaml` (SOPS, "Secrets (SOPS)" in the root `readme.md`) under the key `homelab-runners.kubeconfig`, add it to `kustomization.yaml`, delete the local copy, and check that its `server:`
+host is the one the network policy allows. The token cannot be revoked on its own: Omni can only delete the signing key (`omnictl delete jwtpublickeys <kid>`), which invalidates every token signed in the same window,
+so a leak means a new kubeconfig for each of them. It expires after 365 days: renew by creating a new one the same way and replacing the Secret; Reloader is not set, the file updates in the running pod.
+
 ## Check what the pod can and cannot do
 
 ```sh
