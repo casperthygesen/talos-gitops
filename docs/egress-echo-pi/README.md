@@ -41,11 +41,11 @@ sudo podman run --rm -it --privileged --pull=newer --security-opt label=type:unc
   -v "$(pwd)/output:/output" \
   -v /var/lib/containers/storage:/var/lib/containers/storage \
   quay.io/centos-bootc/bootc-image-builder:latest \
-  --type raw --target-arch arm64 \
+  --type raw --target-arch arm64 --rootfs ext4 \
   ghcr.io/casperthygesen/talos-gitops/egress-echo-pi:latest
 ```
 
-The image is `output/image/disk.raw`, with a 10 GB root partition.
+The image is `output/image/disk.raw`, with a 10 GB ext4 root partition (the fedora-bootc base has no default root file system type, so `--rootfs` is required).
 
 ## 3. Flash the microSD card
 
