@@ -1,5 +1,5 @@
 ---
-# Omni exposer (Omni login). Read-only page: the NetworkPolicy lets in the cockpit and claude-rc as well.
+# Omni exposer (Omni login). Read-only page: the NetworkPolicy lets in claude-rc as well.
 apiVersion: v1
 kind: Service
 metadata:

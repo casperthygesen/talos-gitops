@@ -2,7 +2,7 @@
 # Zones page. Every request reads the Kubernetes API live (GET only, the zones ServiceAccount has no write verbs) and holds no data.
 # /api/v1/zones gives the namespaces with their zone, the workloads with their pod labels, the egress rules that reach the internet (toFQDNs,
 # the world and all entities, CIDRs) and the Cilium egress gateway policies and nodes; the page matches selectors in the browser.
-# /api/v1/summary is the namespace-level count the cockpit panel shows. A list that fails is empty and named in `failed`.
+# A list that fails is empty and named in `failed`.
 http:
   enabled: true
   address: 0.0.0.0:4195
@@ -46,12 +46,6 @@ pipeline:
           processors:
             - resource: read
             - resource: reduce
-
-        - check: '@http_server_request_path == "/api/v1/summary"'
-          processors:
-            - resource: read
-            - resource: reduce
-            - resource: summarize
 
         - processors:
             - mapping: |
@@ -276,22 +270,3 @@ processor_resources:
         "ready": n.status.conditions.or([]).filter(c -> c.type == "Ready" && c.status == "True").length() > 0
       })
       root.failed = metadata("failed").or([])
-
-  # What the cockpit panel shows, per namespace like the Kyverno policy core-no-internet-egress: a namespace counts as reaching the internet
-  # when one of its Cilium policies has a toFQDNs, world or all, or CIDR egress rule.
-  - label: summarize
-    mapping: |
-      let online = this.policies.filter(p -> !p.cluster_wide).map_each(p -> p.namespace).unique()
-      let zone_of = this.namespaces.map_each(n -> {"name": n.name, "zone": n.zone, "online": $online.contains(n.name)})
-      root.zones = ["core", "agents", "egress", "workstation", "edge"].map_each(z -> {
-        "zone": z,
-        "namespaces": $zone_of.filter(n -> n.zone == z).length(),
-        "online_namespaces": $zone_of.filter(n -> n.zone == z && n.online).length()
-      })
-      root.cluster_wide_internet = this.policies.filter(p -> p.cluster_wide).map_each(p -> p.name).unique()
-      root.gateway = {
-        "policies": this.gateway_policies.length(),
-        "nodes": this.gateway_nodes.length(),
-        "nodes_ready": this.gateway_nodes.filter(n -> n.ready).length()
-      }
-      root.failed = this.failed

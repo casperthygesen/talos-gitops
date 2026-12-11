@@ -183,6 +183,8 @@
   .row-st[data-st="warn"]::before { background: var(--warn); }
   .row-st[data-st="bad"]::before { background: var(--bad); }
   .mono { font-family: var(--mono); font-size: var(--fs-sm); }
+  .open-row { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: auto; }
+  .open-row a.open { margin-top: 0; }
   a.open { display: flex; align-items: center; min-height: 44px; font-size: var(--fs-sm); font-weight: 600; margin-top: auto; }
   .src { font-size: var(--fs-sm); color: var(--muted); font-family: var(--mono); overflow-wrap: anywhere; }
   /* Nothing below the header is shown until the first data arrives: content that appears after the fetch would
@@ -241,12 +243,14 @@ const OPEN = {
   "p-trivy-vulnerabilities": ["Open Trivy vulnerabilities", "trivy"],
   "p-elevate-claude": ["Open Elevate Claude", "claudeelevate"],
   "p-scheduled-jobs": ["Open Run jobs", "jobs"],
-  "p-zones": ["Open Zones", "zones"],
   "p-volumes": ["Open Volumes", "volumes"],
   "p-node-disks": ["Open Volumes", "volumes", "#nodes"], // the page's Node capacity panel
 };
 
 // A panel that links per row, not at its foot, still has its service's icon.
+// Further pages a panel links to, after its own: the network panel goes on to the Zones page.
+const ALSO_OPEN = { "p-dropped-traffic": [["Open Zones", "zones"]] };
+
 const PANEL_ICONS = { "p-garage": "garage" };
 
 // The Omni icon of each service (base64 SVG, the same one the service annotation carries), shown in the header of the panel that links to it.
@@ -261,7 +265,6 @@ const ICONS = {
   claudeusage: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTYgMTl2LTZNMTIgMTlWNk0xOCAxOXYtOSIvPjwvZz48L3N2Zz4=",
   trivy: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsNyAzdjVjMCA0LTMgNy03IDgtNC0xLTctNC03LThWN3oiLz48cGF0aCBkPSJNMTIgOXY0TTEyIDE2di4wMSIvPjwvZz48L3N2Zz4=",
   claudeelevate: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTYuNSAxMi41TDEyIDdsNS41IDUuNU02LjUgMThMMTIgMTIuNSAxNy41IDE4Ii8+PC9nPjwvc3ZnPg==",
-  zones: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsNyAzdjVjMCA0LTMgNy03IDgtNC0xLTctNC03LThWN3oiLz48cGF0aCBkPSJNOSAxMmg2Ii8+PC9nPjwvc3ZnPg==",
   jobs: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxwYXRoIGQ9Ik05IDdsOCA1LTggNXoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=",
   registry: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsOCA0LTggNC04LTR6Ii8+PHBhdGggZD0iTTQgMTJsOCA0IDgtNCIvPjxwYXRoIGQ9Ik00IDE2bDggNCA4LTQiLz48L2c+PC9zdmc+",
   garage: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgMTFsOC02IDggNnY4SDR6Ii8+PHBhdGggZD0iTTggMTl2LTZoOHY2TTggMTZoOCIvPjwvZz48L3N2Zz4=",
@@ -461,7 +464,7 @@ const Panel = ({ title, state, text, compact, d }, children) => {
       ${state !== "ok" ? Pill(state, text) : nothing}
     </div>
     ${children}
-    ${open ? html`<a class="open" href=${open.href} rel="noopener noreferrer" target="_blank">${open.label} →</a>` : nothing}
+    ${open ? html`<div class="open-row"><a class="open" href=${open.href} rel="noopener noreferrer" target="_blank">${open.label} →</a>${(ALSO_OPEN[id] ?? []).map(([label, key]) => html`<a class="open" href=${OMNI.replace("%s", key)} rel="noopener noreferrer" target="_blank">${label} →</a>`)}</div>` : nothing}
   </div>`;
 };
 // A failed source keeps its own visible line, because there the name is what the reader needs.
@@ -1082,22 +1085,6 @@ const JobsPanel = (d) => {
       ${hidden > 0 ? Muted(`and ${hidden} more on the Run jobs page`) : nothing}`);
 };
 
-// Namespaces per zone and the core namespaces that still reach the internet; the Zones page has the workloads and the domains.
-const ZonesPanel = (d) => {
-  const title = "Zones";
-  if (!d.zones) return Unavailable({ title, source: "zones · /api/v1/summary", d });
-  const z = d.zones;
-  const gw = z.gateway;
-  const used = z.zones.filter((x) => x.namespaces > 0);
-  return Panel({ title, state: "none", text: `${used.length} zones`, d }, html`
-    ${Rows(used.map((x) => ({
-      title: x.zone,
-      sub: `${x.namespaces} namespaces, ${x.online_namespaces} reach the internet`,
-    })))}
-    ${z.cluster_wide_internet.length > 0 ? Muted(`Cluster-wide policy with internet: ${z.cluster_wide_internet.join(", ")}`) : nothing}
-    ${gw.policies > 0 ? Muted(`Egress gateway: ${gw.nodes_ready} of ${gw.nodes} nodes ready`) : nothing}`);
-};
-
 // ---- The page ----
 
 const Chip = ({ state, text, href }) =>
@@ -1266,7 +1253,7 @@ class CockpitApp extends LitElement {
         ${Section({ id: "cluster", title: "Cluster" }, [
           [AlertsPanel(d), FluxPanel(d), PolarisPanel(d)],
           [DropsPanel(d), VolumesPanel(d), GaragePanel(d)],
-          [TrivyPanel(d), RegistryPanel(d), ZonesPanel(d)],
+          [TrivyPanel(d), RegistryPanel(d)],
         ])}
         ${Section({ id: "hardware", title: "Cluster hardware", layout: "cols hardware-band", action: toggle }, [
           [ComputePanel(d), EnvironmentPanel(d, environment, environmentWarning), PowerPanel(d, power, powerWarning)],
