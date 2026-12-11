@@ -1,0 +1,84 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: traefik
+  namespace: ingress-system
+spec:
+  interval: 30m
+  timeout: 10m
+  chartRef:
+    kind: OCIRepository
+    name: traefik
+  driftDetection:
+    mode: enabled
+  install:
+    strategy:
+      name: RetryOnFailure
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    global:
+      checkNewVersion: false
+      sendAnonymousUsage: false
+    image:
+      registry: mirror.gcr.io
+      repository: library/traefik
+      # renovate: datasource=docker depName=mirror.gcr.io/library/traefik versioning=docker
+      tag: v3.8.2@sha256:72627d0bb6cf903d5bf83bc5c7ed623172b1d1abc3dd750cc00fb8f6890fe531
+    deployment:
+      replicas: 2
+    priorityClassName: platform
+    podDisruptionBudget:
+      enabled: true
+      maxUnavailable: 1
+    # a drained node leaves its replica Pending until it is back; the PDB expects that
+    topologySpreadConstraints:
+      - labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: traefik
+            app.kubernetes.io/instance: traefik-ingress-system
+        maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        nodeTaintsPolicy: Honor
+        whenUnsatisfiable: DoNotSchedule
+    service:
+      spec:
+        type: ClusterIP # reached through the tunnel only
+    ports:
+      web:
+        port: 8000
+        exposedPort: 80
+        forwardedHeaders:
+          # the network policy admits only the cloudflared pods
+          trustedIPs:
+            - 10.244.0.0/16
+      websecure:
+        expose:
+          default: false # TLS ends at Cloudflare
+    providers:
+      kubernetesCRD:
+        enabled: true
+        allowCrossNamespace: false
+        # the routes point at Services in other namespaces by name
+        allowExternalNameServices: true
+      kubernetesIngress:
+        enabled: false
+    ingressClass:
+      enabled: false # the cluster-scoped class belongs to the release in traefik-system
+    rbac:
+      namespaced: true
+    ingressRoute:
+      dashboard:
+        enabled: false
+    log:
+      level: INFO
+    accessLog:
+      enabled: false # request bodies and queries stay out of logs
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 192Mi

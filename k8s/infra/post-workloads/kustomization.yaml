@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   # need CRDs installed by the HelmReleases in k8s/infra; no app depends on them
   - cnpg-system/postgresql-clusterimagecatalog.yaml
+  - ingress-system/routes.yaml
   - flux-system/ingressroute.yaml
   - flux-system/middleware.yaml
   - dependency-track-system/dependency-track-db-issuer.yaml
