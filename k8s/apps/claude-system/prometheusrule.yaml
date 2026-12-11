@@ -1,4 +1,4 @@
-# Expiry date of the Omni service account key (README, "talosctl"): update it when the key is renewed.
+# Expiry dates of the Omni credentials of claude-rc (README, "talosctl" and "kubectl for homelab-runners"): update the date when the credential is renewed.
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
@@ -32,3 +32,26 @@ spec:
           annotations:
             summary: The Omni service account key for {{ $labels.service_account }} expires in {{ $value | humanizeDuration }}
             description: talosctl in claude-rc stops working at expiry. Renew it now (README, "talosctl").
+    - name: claude-guest-kubeconfig
+      rules:
+        # 2027-12-11 08:00 UTC: the token's creation plus 8760h, rounded down to the hour, so approximate
+        - record: omni_kubeconfig_token_expiry_timestamp_seconds
+          expr: vector(1828512000)
+          labels:
+            kubeconfig: homelab-runners
+        - alert: OmniKubeconfigTokenExpiring
+          expr: omni_kubeconfig_token_expiry_timestamp_seconds - time() < 30 * 86400
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: The Omni kubeconfig token for {{ $labels.kubeconfig }} expires in {{ $value | humanizeDuration }}
+            description: Create a new one, replace claude-guest-kubeconfig.enc.yaml and the date in k8s/apps/claude-system/prometheusrule.yaml (README, "kubectl for homelab-runners").
+        - alert: OmniKubeconfigTokenExpiresSoon
+          expr: omni_kubeconfig_token_expiry_timestamp_seconds - time() < 7 * 86400
+          for: 1h
+          labels:
+            severity: critical
+          annotations:
+            summary: The Omni kubeconfig token for {{ $labels.kubeconfig }} expires in {{ $value | humanizeDuration }}
+            description: kubectl for homelab-runners in claude-rc stops working at expiry. Renew it now (README, "kubectl for homelab-runners").
