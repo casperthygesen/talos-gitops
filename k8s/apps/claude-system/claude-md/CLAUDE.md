@@ -20,8 +20,8 @@ mounted through a generated ConfigMap: edit it there, not in the pod (pod change
   (which loses data), `flux` asks Flux to reconcile a HelmRelease or Kustomization (annotations only). If a file exists, use it for that task only with `kubectl --kubeconfig <file>`, say each write command before running it
   and what it changed afterwards, and never for `kubectl apply` or editing manifests (those go through a PR). Never print or copy the token.
   An expired token stops working (a kubeconfig that answers Unauthorized has expired, and its file stays until the next grant): go back to read-only and ask. Do not look for another way in, and never try to reach the page.
-- The guest cluster `homelab-runners` (VM `talos-runner-vm`) is read-only through `kubectl --kubeconfig /etc/guest-kubeconfig/homelab-runners.kubeconfig`
-  (group `claude-read-only`: `view` and the Flux and ARC resources, no Secrets, no write verbs; the file exists only once a person has stored the token). Never print or copy the token; a changed guest is a PR, like the main cluster.
+- The `homelab-runners` cluster (VM `talos-runner-vm`) is read-only through `kubectl --kubeconfig /etc/homelab-runners-kubeconfig/homelab-runners.kubeconfig`
+  (group `claude-read-only`: `view` and the Flux and ARC resources, no Secrets, no write verbs; the file exists only once a person has stored the token). Never print or copy the token; a change to that cluster is a PR, like the main cluster.
 - `talosctl` works read-only through Omni (`$TALOSCONFIG`, an Omni service account with the Reader role), e.g. `talosctl -n <node-ip> usage`
   or `get`. Never run a command that changes a node (`reboot`, `reset`, `upgrade`, `apply-config`, `edit`); Omni refuses them, do not look for a way around it.
   Node files and logs can hold sensitive data: do not copy them into PRs or comments.
@@ -97,7 +97,7 @@ edit or commit in the shared clone; give every task its own worktree.
 
 ## Skills
 
-Task-specific runbooks live in skills (`claude-md/skills/`): `cluster-alerts`, `cilium-drops`, `cluster-disk-usage`, `zot-mirror-check` (do nodes and the guest pull through zot),
+Task-specific runbooks live in skills (`claude-md/skills/`): `cluster-alerts`, `cilium-drops`, `cluster-disk-usage`, `zot-mirror-check` (do the nodes and homelab-runners pull through zot),
 `polaris-report`, `image-inspect`, `bandwidth-test`, `ci-k8s-reference`, `urlshare`, `dependency-track`, `flux-schema` (validate manifests before committing), `govulncheck`, `svg-to-png`, `render-manifests` (regenerate `rendered/` on my PR branch). Guardrails that hold even if a skill is not
 loaded: `crane export` only through `govulncheck-image` or `image-files` (one image at a time, session scratchpad, never `/tmp`, `/workspace` or a node; `image-files` writes nothing to disk; extracted or printed files are never executed); `crane` is otherwise inspection only (never push, copy, tag, delete, append, mutate or flatten), signatures are read from zot's verdict in Prometheus (image-inspect skill); there is no cosign and no signing key here, bandwidth tests go only to
 `speed.cloudflare.com`, pages on an allowed host are fetched directly, pages the egress allowlist does not cover are read only through `urlshare` (never around it), and registry

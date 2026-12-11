@@ -191,8 +191,8 @@ spec:
             - name: elevated
               mountPath: /etc/elevated
               readOnly: true
-            - name: guest-kubeconfig
-              mountPath: /etc/guest-kubeconfig
+            - name: homelab-runners-kubeconfig
+              mountPath: /etc/homelab-runners-kubeconfig
               readOnly: true
             - name: workspace
               mountPath: /workspace
@@ -250,9 +250,9 @@ spec:
             secretName: claude-elevated-kubeconfigs # filled by the elevate page; a volume (not env) so the files update without a restart
             defaultMode: 0444
             optional: true
-        - name: guest-kubeconfig
+        - name: homelab-runners-kubeconfig
           secret:
-            secretName: claude-guest-kubeconfig # SOPS-encrypted, README "kubectl for homelab-runners"; optional so the pod starts without it
+            secretName: claude-homelab-runners-kubeconfig # SOPS-encrypted, README "kubectl for homelab-runners"; optional so the pod starts without it
             defaultMode: 0444
             optional: true
         - name: claude-md
