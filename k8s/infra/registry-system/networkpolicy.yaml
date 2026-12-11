@@ -32,8 +32,8 @@ spec:
     - toEntities:
         - kube-apiserver
 ---
-# The nodes reach zot through zot-lb 192.168.1.240 (host, remote-node); no other LAN client is admitted. zot has no egress to the
-# internet: it only serves what the mirror workflows copied into it (docs/registry-mirrors.md).
+# The LAN reaches zot through zot-lb 192.168.1.240, which counts as world. zot has no egress to the internet: it only serves what
+# the mirror workflows copied into it (docs/registry-mirrors.md).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -45,6 +45,7 @@ spec:
       app.kubernetes.io/name: zot
   ingress:
     - fromEntities:
+        - world
         - host
         - remote-node
         - kube-apiserver
