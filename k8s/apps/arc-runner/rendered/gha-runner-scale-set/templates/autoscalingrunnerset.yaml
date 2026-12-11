@@ -16,7 +16,7 @@ metadata:
     actions.github.com/scale-set-name: arc-homeserver-bootc-build
     actions.github.com/scale-set-namespace: arc-runners-system
   annotations:
-    actions.github.com/values-hash: a84611c41832b7d5e1757e723b003e7d4421df4420d634334cd528b91d2dbcb
+    actions.github.com/values-hash: d2a8aeac5d0cbf7bbbdf4df3e47f733d24c1a339f7ec8d987352c9b27b402c7
     actions.github.com/cleanup-manager-role-binding: arc-homeserver-bootc-build-gha-rs-manager
     actions.github.com/cleanup-manager-role-name: arc-homeserver-bootc-build-gha-rs-manager
     actions.github.com/cleanup-no-permission-service-account-name: arc-homeserver-bootc-build-gha-rs-no-permission
@@ -245,6 +245,9 @@ spec:
               name: registries
               readOnly: true
               subPath: zot-mirror.conf
+            - mountPath: /etc/containers/certs.d/zot.registry-system.svc.cluster.local:5000
+              name: zot-client
+              readOnly: true
             - mountPath: /tmp/xdg
               name: xdg-runtime
             - mountPath: /run/udev
@@ -256,6 +259,14 @@ spec:
         - configMap:
             name: podman-registries
           name: registries
+        - name: zot-client
+          secret:
+            items:
+              - key: tls.crt
+                path: client.cert
+              - key: tls.key
+                path: client.key
+            secretName: zot-client-build
         - emptyDir:
             medium: Memory
             sizeLimit: 256Mi
