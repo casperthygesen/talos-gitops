@@ -69,14 +69,10 @@
   /* zone cards */
   .zones { display: flex; flex-direction: column; gap: 12px; }
   .zone { background: var(--surface); border: 1px solid var(--grid); border-left: 5px solid var(--zc); border-radius: 14px; min-width: 0; scroll-margin-top: 64px; }
-  .zone-head { all: unset; box-sizing: border-box; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 14px 16px; cursor: pointer; }
-  .zone-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; }
-  .zone-head .chev { margin-left: auto; color: var(--muted); transition: transform .15s; }
-  .zone[data-open="true"] .chev { transform: rotate(90deg); }
+  .zone-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 14px 16px; }
   .zone-figs { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-2); font-size: var(--fs-md); }
   .zone-figs b { color: var(--ink); font-weight: 650; }
-  .zone-body { padding: 0 16px 16px; display: none; flex-direction: column; gap: 12px; }
-  .zone[data-open="true"] .zone-body { display: flex; }
+  .zone-body { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
   .rule { margin: 0; color: var(--ink-2); max-width: 54rem; }
   .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--grid); overflow-x: auto; }
   .tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--muted); min-height: 40px; padding: 4px 12px; white-space: nowrap; }
@@ -108,6 +104,13 @@
   .gw-net { background: var(--accent); color: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; padding: 8px; text-align: center; }
   .gw-direct { border: 2px dashed var(--accent); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 12px; }
   @media (max-width: 760px) { .gw-flow { grid-template-columns: minmax(0, 1fr); } .gw-arrow { transform: rotate(90deg); } }
+  ul.wls { list-style: none; margin: 0; padding: 0; }
+  li.wl { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr) minmax(0, 14rem); gap: 6px 16px; padding: 12px 0; border-top: 1px solid var(--grid); align-items: start; }
+  li.wl:first-child { border-top: 0; }
+  .wl-meta { margin-top: 6px; color: var(--muted); font-size: var(--fs-sm); }
+  details.more { display: contents; } details.more summary { cursor: pointer; list-style: none; color: var(--accent); }
+  details.more[open] summary { display: none; } details.more[open] .chips { display: contents; }
+  @media (max-width: 760px) { li.wl { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -288,14 +291,13 @@ const compact = (n) => (n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n
 let hubbleOk = true; // false when the flow query failed: then "no traffic" would be a guess
 const EGRESS = { closed: ["closed", "No internet"], named: ["named", "Named domains"], mixed: ["mixed", "Domains and any address"], open: ["open", "Any address"] };
 // what the reader opened or chose; it survives the refresh
-const ui = { open: null, tab: {} };
 let last = null; // { d, zones }
 
 const egressChip = (z) => (z.namespaces.length ? `<span class="chip ${EGRESS[z.actual][0]}">${EGRESS[z.actual][1]}</span>` : `<span class="chip">No namespaces</span>`);
 
 function overview(zones) {
   const rows = zones.map((z) => `<tr>
-    <td><a class="zname" style="--zc:${z.color}" href="#z-${z.name}" data-goto="${z.name}"><span class="dot"></span>${z.name}</a></td>
+    <td><a class="zname" style="--zc:${z.color}" href="#z-${z.name}"><span class="dot"></span>${z.name}</a></td>
     <td>${egressChip(z)}</td>
     <td class="r num hide-sm">${z.namespaces.length}</td><td class="r num hide-sm">${z.workloads.length}</td><td class="r num hide-sm">${z.domains.length}</td>
     <td class="r num hide-sm">${z.hubbleFlows == null ? "" : compact(z.flowsDay)}</td>
@@ -307,19 +309,22 @@ function workloadsTable(shown) {
   if (!shown.length) return `<div class="empty">No workloads.</div>`;
   const row = (w) => {
     const e = w.egress, online = e.level !== "closed";
-    const eg = e.level === "closed" ? `<span class="chip closed">none</span>`
-      : e.level === "any" ? `<span class="chip open">any address</span><div class="sm">${e.ports.size ? esc([...e.ports].sort(cmp).join(", ")) : "all ports"}</div>`
-      : `<span class="chip named">${plural(e.domains.size + e.cidrs.size, "destination")}</span>`;
-    const route = !online ? `<span class="sm">–</span>` : w.gateway ? `<span class="route-gw">gateway</span><div class="sm">${esc(w.gateway.name)}</div>` : `<span class="route-node">node IP</span>`;
-    const flows = !online || !hubbleOk ? `<span class="sm">–</span>` : w.flows ? `<span class="num">${compact(w.flows.day)}</span><div class="sm num">${compact(w.flows.hour)} last hour</div>` : `<span class="sm">none</span>`;
+    const dests = [...e.domains, ...e.cidrs].sort(cmp);
+    const shownD = dests.slice(0, 3), rest = dests.slice(3);
+    const eg = !online ? `<span class="chip closed">no internet</span>`
+      : `<div class="chips">${e.level === "any" ? `<span class="chip open">any address${e.ports.size ? " · " + esc([...e.ports].sort(cmp).join(", ")) : ""}</span>` : ""}${shownD.map((d) => `<span class="chip mono">${esc(d)}</span>`).join("")}${rest.length ? `<details class="more"><summary class="chip">+${rest.length} more</summary><div class="chips">${rest.map((d) => `<span class="chip mono">${esc(d)}</span>`).join("")}</div></details>` : ""}</div>`;
     const dn = w.denied.reduce((a, x) => a + x.count, 0);
-    const denied = dn ? `<span class="num" title="${esc(w.denied.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.count).join("\n"))}">${compact(dn)}</span>` : `<span class="sm">–</span>`;
-    const inb = [...w.inbound.internet.map((x) => `<span class="chip open" title="${esc(x.what)}">internet</span>`),
-      ...w.inbound.lan.map((x) => `<span class="chip named" title="${esc(x.service + " " + x.ports.join(", ") + " from " + x.from)}">LAN ${esc(x.ips.join(", "))}</span>`),
-      ...(w.inbound.omni.length ? [`<span class="chip" title="${esc(w.inbound.omni.join(", "))}">Omni login</span>`] : [])];
-    return `<tr><td><b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div></td><td>${eg}</td><td>${route}</td><td class="r">${flows}</td><td class="r">${denied}</td><td><div class="chips">${inb.join("") || `<span class="sm">–</span>`}</div></td></tr>`;
+    const route = !online ? "" : w.gateway ? `<span class="route-gw">via gateway</span> <span class="sm">${esc(w.gateway.name)}</span>` : `<span class="route-node">from node IP</span>`;
+    const flows = !online || !hubbleOk ? "" : w.flows ? `<span class="sm num">${compact(w.flows.day)} flows in 24 h</span>` : `<span class="sm">no traffic in 24 h</span>`;
+    const denied = dn ? `<span class="sm num" title="${esc(w.denied.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.count).join("\n"))}">${compact(dn)} denied</span>` : "";
+    const inb = [...w.inbound.internet.map((x) => `<span class="chip open" title="${esc(x.what)}">in: internet</span>`),
+      ...w.inbound.lan.map((x) => `<span class="chip named" title="${esc(x.service + " " + x.ports.join(", ") + " from " + x.from)}">in: LAN ${esc(x.ips.join(", "))}</span>`),
+      ...(w.inbound.omni.length ? [`<span class="chip" title="${esc(w.inbound.omni.join(", "))}">in: Omni login</span>`] : [])];
+    return `<li class="wl"><div class="wl-name"><b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div></div>
+      <div class="wl-main">${eg}<div class="wl-meta">${[route, flows, denied].filter(Boolean).join(" · ")}</div></div>
+      <div class="wl-in">${inb.length ? `<div class="chips">${inb.join("")}</div>` : ""}</div></li>`;
   };
-  return `<div class="tbl-wrap"><table><thead><tr><th>Workload</th><th>Egress</th><th>Leaves from</th><th class="r">Flows, 24 h</th><th class="r">Denied, 24 h</th><th>Inbound</th></tr></thead><tbody>${shown.map(row).join("")}</tbody></table></div>`;
+  return `<ul class="wls">${shown.map(row).join("")}</ul>`;
 }
 
 function destinationsOf(shown) {
@@ -348,22 +353,15 @@ function inboundList(items) {
 
 function zoneCard(z) {
   const shown = z.workloads;
-  const open = ui.open.has(z.name);
-  const dest = destinationsOf(shown), inb = inboundItems(shown);
-  const tab = ui.tab[z.name] || "workloads";
-  const tabs = [["workloads", "Workloads", shown.length], ["destinations", "Destinations", dest.length], ["inbound", "Inbound", inb.length]];
-  const body = tab === "destinations" ? destinationsList(dest) : tab === "inbound" ? inboundList(inb) : workloadsTable(shown);
   const figs = [plural(z.workloads.length, "workload"), z.domains.length ? plural(z.domains.length, "destination") : "", z.hubbleFlows == null || !z.internet.length ? "" : `${compact(z.flowsDay)} flows`,
     z.fromInternet.length ? `${z.fromInternet.length} from the internet` : "", z.fromLan.length ? `${z.fromLan.length} from the LAN` : ""].filter(Boolean);
-  return `<section class="zone" id="z-${z.name}" style="--zc:${z.color}" data-open="${open}">
-    <button type="button" class="zone-head" data-toggle="${z.name}" aria-expanded="${open}" aria-controls="b-${z.name}">
+  return `<section class="zone" id="z-${z.name}" style="--zc:${z.color}">
+    <div class="zone-head">
       <span class="zname"><span class="dot"></span><h3>${z.name}</h3></span>${egressChip(z)}
-      <span class="zone-figs">${figs.map((f) => `<span>${esc(f)}</span>`).join("")}</span><span class="chev" aria-hidden="true">›</span>
-    </button>
-    <div class="zone-body" id="b-${z.name}">
+      <span class="zone-figs">${figs.map((f) => `<span>${esc(f)}</span>`).join("")}</span></div>
+    <div class="zone-body">
       <p class="rule">${esc(z.rule)}</p>
-      ${z.namespaces.length ? `<div class="chips">${z.namespaces.map((n) => `<span class="chip mono">${esc(n)}</span>`).join("")}</div>` : `<div class="empty">No namespace carries this zone in this cluster.</div>`}
-      ${z.namespaces.length ? `<div class="tabs" role="tablist">${tabs.map(([k, l, n]) => `<button type="button" role="tab" data-tab="${z.name}:${k}" aria-selected="${tab === k}">${l}<span class="n">${n}</span></button>`).join("")}</div>${body}` : ""}
+      ${z.namespaces.length ? `<div class="chips">${z.namespaces.map((n) => `<span class="chip mono">${esc(n)}</span>`).join("")}</div>${workloadsTable(shown)}` : `<div class="empty">No namespace carries this zone in this cluster.</div>`}
     </div>
   </section>`;
 }
@@ -431,7 +429,6 @@ function render(d) {
   hubbleOk = !d.failed.some((f) => f.startsWith("hubble"));
   const zones = build(d);
   for (const z of zones) z.hubbleFlows = hubbleOk ? z.flowsDay : null;
-  if (!ui.open) ui.open = new Set(zones.filter((z) => z.internet.length || z.fromInternet.length || z.fromLan.length).map((z) => z.name));
   last = { d, zones };
   document.getElementById("gateway").innerHTML = gatewayCard(d, zones) + clusterCard(d);
   document.getElementById("overview").innerHTML = overview(zones);
@@ -453,15 +450,6 @@ function load() {
 
 if (typeof document !== "undefined" && document.getElementById("refresh")) {
   document.getElementById("refresh").addEventListener("click", load);
-  document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-toggle],[data-tab],[data-goto]");
-    if (!t) return;
-    if (t.dataset.toggle) { ui.open.has(t.dataset.toggle) ? ui.open.delete(t.dataset.toggle) : ui.open.add(t.dataset.toggle); }
-    else if (t.dataset.tab) { const [z, k] = t.dataset.tab.split(":"); ui.tab[z] = k; }
-    else if (t.dataset.goto) ui.open.add(t.dataset.goto);
-    drawZones();
-    if (t.dataset.goto) document.getElementById("z-" + t.dataset.goto)?.scrollIntoView();
-  });
   load();
 }
 </script>
