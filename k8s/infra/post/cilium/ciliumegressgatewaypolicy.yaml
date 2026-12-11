@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumegressgatewaypolicy_v2.json
+# Mirror runner VMs leave the cluster from 192.168.1.218 (talos-tba-msi) or 192.168.1.219 (talos-2jc-qux), never from a node address.
+# The gateway entries are the hook for failover: the node labels come from patches/homelab/nodes/<node>/egress-gateway.yaml.
+---
+apiVersion: cilium.io/v2
+kind: CiliumEgressGatewayPolicy
+metadata:
+  name: mirror-runners
+spec:
+  selectors:
+    - podSelector:
+        matchLabels:
+          io.kubernetes.pod.namespace: arc-runners-system
+        matchExpressions:
+          - key: kubevirt.io/vm
+            operator: In
+            values:
+              - bootc-mirror-runner-vm
+              - talos-runner-vm
+  destinationCIDRs:
+    - 0.0.0.0/0
+  excludedCIDRs:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+  egressGateways:
+    - nodeSelector:
+        matchLabels:
+          portableinfo.cloud/egress-gateway: a
+      egressIP: 192.168.1.218
+    - nodeSelector:
+        matchLabels:
+          portableinfo.cloud/egress-gateway: b
+      egressIP: 192.168.1.219
