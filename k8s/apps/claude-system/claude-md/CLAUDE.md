@@ -71,7 +71,7 @@ edit or commit in the shared clone; give every task its own worktree.
   then work only in `/workspace/wt-<topic>` (use absolute paths; a `cd` into the clone resets in the next call).
 - Before every commit and push, check `git branch --show-current` and `git status -s`. Push the branch by name
   (`git push -u origin claude/<topic>`), never a bare `git push`. Do not force-push. The render workflow may push a
-  `chore: render manifests` commit to your PR branch: `git pull --rebase origin claude/<topic>`, then push normally.
+  `chore: render manifests` commit to your PR branch (for a Renovate PR on its own; for yours, run it: `render-manifests` skill): `git pull --rebase origin claude/<topic>`, then push normally.
 - The stash is shared by all worktrees. Do not use `git stash`; set work aside with a temporary WIP commit.
 - `git worktree list` shows the other sessions' `wt-*` worktrees. Do not touch them or their branches, and do not
   reset, rebase or delete a branch you did not create in this task.
@@ -96,7 +96,7 @@ edit or commit in the shared clone; give every task its own worktree.
 ## Skills
 
 Task-specific runbooks live in skills (`claude-md/skills/`): `cluster-alerts`, `cilium-drops`, `cluster-disk-usage`, `zot-mirror-check` (do nodes and the guest pull through zot),
-`polaris-report`, `image-inspect`, `bandwidth-test`, `ci-k8s-reference`, `urlshare`, `dependency-track`, `flux-schema` (validate manifests before committing), `govulncheck`, `svg-to-png`. Guardrails that hold even if a skill is not
+`polaris-report`, `image-inspect`, `bandwidth-test`, `ci-k8s-reference`, `urlshare`, `dependency-track`, `flux-schema` (validate manifests before committing), `govulncheck`, `svg-to-png`, `render-manifests` (regenerate `rendered/` on my PR branch). Guardrails that hold even if a skill is not
 loaded: `crane export` only through `govulncheck-image` or `image-files` (one image at a time, session scratchpad, never `/tmp`, `/workspace` or a node; `image-files` writes nothing to disk; extracted or printed files are never executed); `crane` is otherwise inspection only (never push, copy, tag, delete, append, mutate or flatten), signatures are read from zot's verdict in Prometheus (image-inspect skill); there is no cosign and no signing key here, bandwidth tests go only to
 `speed.cloudflare.com`, pages on an allowed host are fetched directly, pages the egress allowlist does not cover are read only through `urlshare` (never around it), and registry
 credentials are never printed or copied.

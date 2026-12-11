@@ -50,3 +50,4 @@ configMapGenerator:
       - flux-schema.md=claude-md/skills/flux-schema/SKILL.md
       - govulncheck.md=claude-md/skills/govulncheck/SKILL.md
       - svg-to-png.md=claude-md/skills/svg-to-png/SKILL.md
+      - render-manifests.md=claude-md/skills/render-manifests/SKILL.md

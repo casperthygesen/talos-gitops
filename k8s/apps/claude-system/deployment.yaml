@@ -283,6 +283,8 @@ spec:
                 path: govulncheck/SKILL.md
               - key: svg-to-png.md
                 path: svg-to-png/SKILL.md
+              - key: render-manifests.md
+                path: render-manifests/SKILL.md
         # 50Gi lvm-fast, expandable online: clean up old clones
         - name: workspace
           persistentVolumeClaim:
