@@ -1,0 +1,23 @@
+---
+# Omni exposer (Omni login). Read-only page: the NetworkPolicy lets in the cockpit and claude-rc as well.
+apiVersion: v1
+kind: Service
+metadata:
+  name: zones
+  namespace: cockpit-system
+  annotations:
+    omni-kube-service-exposer.sidero.dev/icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsNyAzdjVjMCA0LTMgNy03IDgtNC0xLTctNC03LThWN3oiLz48cGF0aCBkPSJNOSAxMmg2Ii8+PC9nPjwvc3ZnPg==
+    omni-kube-service-exposer.sidero.dev/label: "Zones"
+    omni-kube-service-exposer.sidero.dev/port: "50102"
+    omni-kube-service-exposer.sidero.dev/prefix: zones
+spec:
+  type: ClusterIP
+  selector:
+    app: zones
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+    - name: metrics
+      port: 4195
+      targetPort: metrics

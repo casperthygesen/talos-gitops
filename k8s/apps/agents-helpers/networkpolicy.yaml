@@ -309,6 +309,15 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # Zones: the count of namespaces that reach the internet (GET /api/v1/summary)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:app: zones
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     # GitHub (search for the open pull requests and issues) and the registry (digest of the latest VM images)
     - toFQDNs:
         - matchName: api.github.com

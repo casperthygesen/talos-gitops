@@ -1,6 +1,6 @@
 # cockpit-system
 
-The status and break-glass pages the cockpit links to: usage, Trivy, Volumes, Garage (one per cluster), Registry, Elevate and Run jobs. Each is a Redpanda Connect pod with a page behind the Omni login. The namespace has zone `core` and no internet access. The cockpit pod itself runs in `agents-helpers-system` because it calls GitHub.
+The status and break-glass pages the cockpit links to: usage, Trivy, Volumes, Garage (one per cluster), Registry, Elevate, Run jobs and Zones. Each is a Redpanda Connect pod with a page behind the Omni login. The namespace has zone `core` and no internet access. The cockpit pod itself runs in `agents-helpers-system` because it calls GitHub.
 
 `claude-rc` reads the pages over their `Service`; Elevate writes its tokens into the Secret `claude-elevated-kubeconfigs` in `claude-system` (`rbac.yaml` there), the one cross-namespace write.
 
@@ -153,3 +153,20 @@ manual runs included; refreshes every 5 s until the run finishes). Routes and st
   with the CronJob's, so the pod's token (`create jobs` cluster-wide, gated by that label) is the trust boundary.
 - **Reach.** Only the Omni exposer, the cockpit (page port, read-only status; it drops the csrf value) and VMSingle (metrics port) reach the pod, never
   `claude-rc`. A POST must carry the `csrf` value from the status, as on the Elevate page. Starts are log lines and count in `jobs_requests{action}`.
+
+### Zones page and API
+
+`zones/` (`Service/zones`, port 50102, prefix `zones`, read-only) shows each zone, the namespaces labelled into it, the workloads in them and how each reaches the internet. The cockpit's Zones panel links to it ("Open Zones").
+
+| Request | Answer |
+|---|---|
+| `GET /` | the page (`zones/index.html`): the Cilium egress gateway (nodes, egress IPs, policies), then one card per zone: its rule, namespaces, workloads with their internet access and whether they leave through the gateway or from the node address, the public domains allowed with the workloads that use each, and the workloads that allow any address |
+| `GET /api/v1/zones` | namespaces with their `portableinfo.cloud/zone`, workloads (Deployments, StatefulSets, DaemonSets, CronJobs, KubeVirt VMs) with their pod template labels, the Cilium egress rules that can reach the internet (`toFQDNs`, `world` or `all`, public CIDRs) per policy and endpoint selector, the `CiliumEgressGatewayPolicy` objects and the nodes labelled `portableinfo.cloud/egress-gateway` with their Ready state |
+| `GET /api/v1/summary` | the cockpit panel's counts: namespaces per zone, how many of them have a policy that reaches the internet, the `core` namespaces that do (the same test as the Kyverno policy `core-no-internet-egress`), and the gateway nodes ready |
+| `GET /healthz` | `ok` |
+
+- **Live.** Every request reads the API server (`ClusterRole/zones`: get and list on namespaces, nodes, the workload kinds, Cilium policies and egress gateway policies; no Secrets, no write verbs). Nothing is stored. A list that fails (for example no KubeVirt) comes back empty and is named in `failed`; the page then says it is incomplete.
+- **Matching happens in the page.** The page matches each Cilium policy's `endpointSelector` against the pod template labels of the workloads in the namespace, and each gateway policy's selectors against the pod labels, the namespace labels and the namespace name. A selector on the namespace label (`io.cilium.k8s.namespace.labels.*`) and one on `namespaceSelector` both work. A KubeVirt VM carries `kubevirt.io/vm: <name>`.
+- **What counts as internet access.** A `toFQDNs` rule is a named domain; `toEntities` `world` or `all` and a `0.0.0.0/0` CIDR are "any address"; a CIDR outside the private ranges is listed as a destination. Rules to endpoints, the cluster entities and private CIDRs do not count. Kubernetes NetworkPolicies, `CiliumClusterwideNetworkPolicy` and deny rules are not read. A workload shows as leaving "from the node address" when no gateway policy selects it.
+- **Zone rules** shown on the cards are fixed text in `index.html` (from `docs/security.md`, *Zones*); the `edge` zone lives in another cluster, so its card is empty here.
+- **Reach.** The Omni exposer, the cockpit, `claude-rc` and VMSingle (metrics port).

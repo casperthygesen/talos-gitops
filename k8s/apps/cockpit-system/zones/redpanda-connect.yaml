@@ -1,0 +1,227 @@
+---
+# Zones page. Every request reads the Kubernetes API live (GET only, the zones ServiceAccount has no write verbs) and holds no data.
+# /api/v1/zones gives the namespaces with their zone, the workloads with their pod labels, the egress rules that reach the internet (toFQDNs,
+# the world and all entities, CIDRs) and the Cilium egress gateway policies and nodes; the page matches selectors in the browser.
+# /api/v1/summary is the namespace-level count the cockpit panel shows. A list that fails is empty and named in `failed`.
+http:
+  enabled: true
+  address: 0.0.0.0:4195
+  debug_endpoints: false
+
+# the token rotates, so it is read on every request
+cache_resources:
+  - label: serviceaccount
+    file:
+      directory: /var/run/secrets/kubernetes.io/serviceaccount
+
+input:
+  http_server:
+    address: 0.0.0.0:8080
+    path: /
+    allowed_verbs:
+      - GET
+    sync_response:
+      status: '${! @status.or("200") }'
+      headers:
+        Content-Type: '${! @content_type.or("application/json") }'
+        Cache-Control: no-store
+
+pipeline:
+  threads: 1
+  processors:
+    - switch:
+        - check: '@http_server_request_path == "/" || @http_server_request_path == "/index.html"'
+          processors:
+            - mapping: |
+                meta content_type = "text/html; charset=utf-8"
+                root = file("/etc/connect/index.html").string().replace_all("@@COCKPIT_URL@@", env("OMNI_URL").not_null().replace_all("%s", "cockpit"))
+
+        - check: '@http_server_request_path == "/healthz"'
+          processors:
+            - mapping: |
+                meta content_type = "text/plain"
+                root = "ok"
+
+        - check: '@http_server_request_path == "/api/v1/zones"'
+          processors:
+            - resource: read
+            - resource: reduce
+
+        - check: '@http_server_request_path == "/api/v1/summary"'
+          processors:
+            - resource: read
+            - resource: reduce
+            - resource: summarize
+
+        - processors:
+            - mapping: |
+                meta status = "404"
+                root = {"error": "not found"}
+
+    - catch:
+        - log:
+            level: WARN
+            message: request failed
+            fields_mapping: 'root.error = error()'
+        - mapping: |
+            meta status = "502"
+            root = {"error": error()}
+
+output:
+  sync_response: {}
+
+processor_resources:
+  - label: login
+    branch:
+      request_map: 'root = ""'
+      processors:
+        - cache:
+            resource: serviceaccount
+            operator: get
+            key: token
+      result_map: 'meta token = content().string().trim()'
+
+  - label: get_raw
+    http:
+      url: 'https://kubernetes.default.svc${! @path }'
+      verb: GET
+      headers:
+        Authorization: 'Bearer ${! @token }'
+      timeout: 10s
+      tls:
+        enabled: true
+        root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+
+  # GET @path; a list that fails comes back empty and flagged, so one missing API (no KubeVirt, no egress gateway CRD) leaves only its part out
+  - label: list
+    for_each:
+      - resource: get_raw
+      - catch:
+          - log:
+              level: WARN
+              message: list failed
+              fields_mapping: 'root = {"path": metadata("path"), "error": error()}'
+          - mapping: 'root = {"items": [], "failed": true}'
+
+  # Every list into message metadata; `failed` names the lists that did not come back
+  - label: read
+    try:
+      - resource: login
+      - branch:
+          request_map: 'meta path = "/api/v1/namespaces"'
+          processors:
+            - resource: list
+          result_map: |
+            meta namespaces = this.items
+            meta failed = if this.failed.or(false) { ["namespaces"] } else { [] }
+      - branch:
+          request_map: 'meta path = "/api/v1/nodes"'
+          processors:
+            - resource: list
+          result_map: |
+            meta nodes = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["nodes"] } else { [] })
+      - branch:
+          request_map: 'meta path = "/apis/apps/v1/deployments"'
+          processors:
+            - resource: list
+          result_map: |
+            meta deployments = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["deployments"] } else { [] })
+      - branch:
+          request_map: 'meta path = "/apis/apps/v1/statefulsets"'
+          processors:
+            - resource: list
+          result_map: |
+            meta statefulsets = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["statefulsets"] } else { [] })
+      - branch:
+          request_map: 'meta path = "/apis/apps/v1/daemonsets"'
+          processors:
+            - resource: list
+          result_map: |
+            meta daemonsets = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["daemonsets"] } else { [] })
+      - branch:
+          request_map: 'meta path = "/apis/batch/v1/cronjobs"'
+          processors:
+            - resource: list
+          result_map: |
+            meta cronjobs = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["cronjobs"] } else { [] })
+      - branch:
+          request_map: 'meta path = "/apis/kubevirt.io/v1/virtualmachines"'
+          processors:
+            - resource: list
+          result_map: |
+            meta virtualmachines = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["virtualmachines"] } else { [] })
+      - branch:
+          request_map: 'meta path = "/apis/cilium.io/v2/ciliumnetworkpolicies"'
+          processors:
+            - resource: list
+          result_map: |
+            meta policies = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["ciliumnetworkpolicies"] } else { [] })
+      - branch:
+          request_map: 'meta path = "/apis/cilium.io/v2/ciliumegressgatewaypolicies"'
+          processors:
+            - resource: list
+          result_map: |
+            meta gateway_policies = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["ciliumegressgatewaypolicies"] } else { [] })
+      - mapping: 'root = ""'
+
+  # The message becomes the page's data. Rules to endpoints and the cluster entities are left out of the egress rules, and so are deny rules.
+  # A Cilium policy has spec, specs or both; each gets its own endpoint selector. A `labels` key written with a dot needs the quoted path.
+  - label: reduce
+    mapping: |
+      let wl = metadata("deployments").or([]).map_each(w -> {"kind": "Deployment", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({})}).concat(
+        metadata("statefulsets").or([]).map_each(w -> {"kind": "StatefulSet", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({})}),
+        metadata("daemonsets").or([]).map_each(w -> {"kind": "DaemonSet", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({})}),
+        metadata("cronjobs").or([]).map_each(w -> {"kind": "CronJob", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.jobTemplate.spec.template.metadata.labels.or({})}),
+        metadata("virtualmachines").or([]).map_each(w -> {"kind": "VirtualMachine", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}).merge({"kubevirt.io/vm": w.metadata.name})}))
+      root.namespaces = metadata("namespaces").or([]).map_each(n -> {"name": n.metadata.name, "zone": n.metadata.labels.or({})."portableinfo.cloud/zone".or(""), "labels": n.metadata.labels.or({})})
+      root.workloads = $wl
+      root.policies = metadata("policies").or([]).map_each(p -> (if p.spec != null { [p.spec] } else { [] }).concat(p.specs.or([])).map_each(s -> {
+        "namespace": p.metadata.namespace,
+        "name": p.metadata.name,
+        "selector": s.endpointSelector.or({}),
+        "egress": s.egress.or([]).map_each(r -> {
+          "fqdns": r.toFQDNs.or([]).map_each(f -> f.matchName.or(f.matchPattern.or(""))).filter(f -> f != ""),
+          "entities": r.toEntities.or([]).filter(e -> e == "world" || e == "all" || e == "world-ipv4" || e == "world-ipv6"),
+          "cidrs": r.toCIDR.or([]).concat(r.toCIDRSet.or([]).map_each(c -> c.cidr.or(""))).filter(c -> c != "" && !c.re_match("^(10\\.|127\\.|169\\.254\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|fc|fd|fe80|::1)")),
+          "ports": r.toPorts.or([]).map_each(t -> t.ports.or([]).map_each(q -> q.port.or("") + if q.protocol.or("ANY") != "ANY" { "/" + q.protocol } else { "" })).flatten()
+        }).filter(r -> r.fqdns.length() + r.entities.length() + r.cidrs.length() > 0)
+      })).flatten().filter(s -> s.egress.length() > 0)
+      root.gateway_policies = metadata("gateway_policies").or([]).map_each(g -> {
+        "name": g.metadata.name,
+        "selectors": g.spec.selectors.or([]),
+        "gateways": g.spec.egressGateways.or(if g.spec.egressGateway != null { [g.spec.egressGateway] } else { [] }).map_each(e -> {"node_selector": e.nodeSelector.matchLabels.or({}), "egress_ip": e.egressIP.or("")}),
+        "excluded": g.spec.excludedCIDRs.or([])
+      })
+      root.gateway_nodes = metadata("nodes").or([]).filter(n -> n.metadata.labels.or({}).keys().contains("portableinfo.cloud/egress-gateway")).map_each(n -> {
+        "name": n.metadata.name,
+        "labels": n.metadata.labels,
+        "ready": n.status.conditions.or([]).filter(c -> c.type == "Ready" && c.status == "True").length() > 0
+      })
+      root.failed = metadata("failed").or([])
+
+  # What the cockpit panel shows, per namespace like the Kyverno policy core-no-internet-egress: a namespace counts as reaching the internet
+  # when one of its Cilium policies has a toFQDNs, world or all, or CIDR egress rule.
+  - label: summarize
+    mapping: |
+      let online = this.policies.map_each(p -> p.namespace).unique()
+      let zone_of = this.namespaces.map_each(n -> {"name": n.name, "zone": n.zone, "online": $online.contains(n.name)})
+      root.zones = ["core", "agents", "egress", "workstation", "edge"].map_each(z -> {
+        "zone": z,
+        "namespaces": $zone_of.filter(n -> n.zone == z).length(),
+        "online_namespaces": $zone_of.filter(n -> n.zone == z && n.online).length()
+      })
+      root.core_violations = $zone_of.filter(n -> n.zone == "core" && n.online).map_each(n -> n.name)
+      root.gateway = {
+        "policies": this.gateway_policies.length(),
+        "nodes": this.gateway_nodes.length(),
+        "nodes_ready": this.gateway_nodes.filter(n -> n.ready).length()
+      }
+      root.failed = this.failed

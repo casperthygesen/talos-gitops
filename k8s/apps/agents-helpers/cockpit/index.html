@@ -241,6 +241,7 @@ const OPEN = {
   "p-trivy-vulnerabilities": ["Open Trivy vulnerabilities", "trivy"],
   "p-elevate-claude": ["Open Elevate Claude", "claudeelevate"],
   "p-scheduled-jobs": ["Open Run jobs", "jobs"],
+  "p-zones": ["Open Zones", "zones"],
   "p-volumes": ["Open Volumes", "volumes"],
   "p-node-disks": ["Open Volumes", "volumes", "#nodes"], // the page's Node capacity panel
 };
@@ -260,6 +261,7 @@ const ICONS = {
   claudeusage: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTYgMTl2LTZNMTIgMTlWNk0xOCAxOXYtOSIvPjwvZz48L3N2Zz4=",
   trivy: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsNyAzdjVjMCA0LTMgNy03IDgtNC0xLTctNC03LThWN3oiLz48cGF0aCBkPSJNMTIgOXY0TTEyIDE2di4wMSIvPjwvZz48L3N2Zz4=",
   claudeelevate: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTYuNSAxMi41TDEyIDdsNS41IDUuNU02LjUgMThMMTIgMTIuNSAxNy41IDE4Ii8+PC9nPjwvc3ZnPg==",
+  zones: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsNyAzdjVjMCA0LTMgNy03IDgtNC0xLTctNC03LThWN3oiLz48cGF0aCBkPSJNOSAxMmg2Ii8+PC9nPjwvc3ZnPg==",
   jobs: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxwYXRoIGQ9Ik05IDdsOCA1LTggNXoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=",
   registry: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsOCA0LTggNC04LTR6Ii8+PHBhdGggZD0iTTQgMTJsOCA0IDgtNCIvPjxwYXRoIGQ9Ik00IDE2bDggNCA4LTQiLz48L2c+PC9zdmc+",
   garage: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgMTFsOC02IDggNnY4SDR6Ii8+PHBhdGggZD0iTTggMTl2LTZoOHY2TTggMTZoOCIvPjwvZz48L3N2Zz4=",
@@ -1080,6 +1082,27 @@ const JobsPanel = (d) => {
       ${hidden > 0 ? Muted(`and ${hidden} more on the Run jobs page`) : nothing}`);
 };
 
+// Namespaces per zone and the core namespaces that still reach the internet; the Zones page has the workloads and the domains.
+const ZonesPanel = (d) => {
+  const title = "Zones";
+  if (!d.zones) return Unavailable({ title, source: "zones · /api/v1/summary", d });
+  const z = d.zones;
+  const bad = z.core_violations.length;
+  const gw = z.gateway;
+  const gwDown = gw.nodes > 0 && gw.nodes_ready < gw.nodes;
+  const state = bad || gwDown || z.failed ? "warn" : "none";
+  const text = bad ? `${bad} to move` : gwDown ? "gateway down" : `${z.zones.filter((x) => x.namespaces > 0).length} zones`;
+  return Panel({ title, state, text, d }, html`
+    ${Rows(z.zones.filter((x) => x.namespaces > 0).map((x) => ({
+      title: x.zone,
+      sub: `${x.namespaces} namespaces, ${x.online_namespaces} reach the internet`,
+      right: x.zone === "core" && x.online_namespaces > 0 ? Pill("warn", "should be 0") : nothing,
+    })))}
+    ${bad > 0 ? Muted(`core: ${z.core_violations.slice(0, 3).join(", ")}${bad > 3 ? ` and ${bad - 3} more` : ""}`) : nothing}
+    ${gw.policies > 0 ? Muted(`Egress gateway: ${gw.nodes_ready} of ${gw.nodes} nodes ready`) : nothing}
+    ${z.failed ? Muted("Some lists could not be read.") : nothing}`);
+};
+
 // ---- The page ----
 
 const Chip = ({ state, text, href }) =>
@@ -1248,7 +1271,7 @@ class CockpitApp extends LitElement {
         ${Section({ id: "cluster", title: "Cluster" }, [
           [AlertsPanel(d), FluxPanel(d), PolarisPanel(d)],
           [DropsPanel(d), VolumesPanel(d), GaragePanel(d)],
-          [TrivyPanel(d), RegistryPanel(d)],
+          [TrivyPanel(d), RegistryPanel(d), ZonesPanel(d)],
         ])}
         ${Section({ id: "hardware", title: "Cluster hardware", layout: "cols hardware-band", action: toggle }, [
           [ComputePanel(d), EnvironmentPanel(d, environment, environmentWarning), PowerPanel(d, power, powerWarning)],

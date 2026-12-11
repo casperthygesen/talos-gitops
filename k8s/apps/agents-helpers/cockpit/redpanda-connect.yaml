@@ -794,6 +794,25 @@ processor_resources:
                     })
               result_map: 'root.jobs = this'
 
+            # counts only: the namespaces per zone and the core namespaces that reach the internet
+            zones:
+              request_map: 'root = ""'
+              processors:
+                - http:
+                    url: '${ZONES_URL:http://zones.cockpit-system.svc}/api/v1/summary'
+                    verb: GET
+                    timeout: 10s
+                - mapping: |
+                    root.zones = this.zones.or([]).map_each(z -> {
+                      "zone": z.zone.or("").slice(0, 20),
+                      "namespaces": z.namespaces.or(0),
+                      "online_namespaces": z.online_namespaces.or(0)
+                    })
+                    root.core_violations = this.core_violations.or([]).map_each(n -> n.slice(0, 63))
+                    root.gateway = {"nodes": this.gateway.nodes.or(0), "nodes_ready": this.gateway.nodes_ready.or(0), "policies": this.gateway.policies.or(0)}
+                    root.failed = this.failed.or([]).length()
+              result_map: 'root.zones = this'
+
             vm_image_claude_vm:
               request_map: |
                 meta image = "claude-vm-bootc"
