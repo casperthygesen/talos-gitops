@@ -5,7 +5,7 @@ role=portableinfo.cloud/egress-gateway
 ready=portableinfo.cloud/egress-gateway-ready
 hold=120
 
-log() { echo "$(date -u +%FT%TZ) $*"; }
+log() { echo "$(date -u +%FT%TZ) $1 ${*:2}"; }
 
 # node, Ready for at least HOLD seconds, Ready status, seconds since the last Ready transition
 nodes=$(kubectl get nodes -l "${role}" -o json | jq -r --argjson now "$(date +%s)" --argjson hold "${hold}" '
@@ -16,7 +16,7 @@ nodes=$(kubectl get nodes -l "${role}" -o json | jq -r --argjson now "$(date +%s
   | @tsv')
 
 if [ -z "${nodes}" ]; then
-  log "no node has the label ${role}: nothing to do"
+  log WARN "no node has the label ${role}: nothing to do"
   exit 0
 fi
 
@@ -27,15 +27,15 @@ while IFS=$'\t' read -r node ok status age; do
   # Cilium reads the labels of the CiliumNode for the policy, so both objects carry the label.
   # Both are written on every run: a run that stopped between them is repaired by the next one.
   if [ "${ok}" = true ]; then
-    log "${node}: Ready for ${age}s (hold ${hold}s): set ${ready}=true on the Node and the CiliumNode"
-    kubectl label node "${node}" "${ready}=true" --overwrite || { log "${node}: FAILED to label the Node"; rc=1; }
-    kubectl label ciliumnode "${node}" "${ready}=true" --overwrite || { log "${node}: FAILED to label the CiliumNode"; rc=1; }
+    log INFO "${node}: Ready for ${age}s (hold ${hold}s): set ${ready}=true on the Node and the CiliumNode"
+    kubectl label node "${node}" "${ready}=true" --overwrite || { log ERROR "${node}: FAILED to label the Node"; rc=1; }
+    kubectl label ciliumnode "${node}" "${ready}=true" --overwrite || { log ERROR "${node}: FAILED to label the CiliumNode"; rc=1; }
   else
-    log "${node}: Ready=${status} for ${age}s (hold ${hold}s): remove ${ready} from the CiliumNode and the Node"
-    kubectl label ciliumnode "${node}" "${ready}-" || { log "${node}: FAILED to unlabel the CiliumNode"; rc=1; }
-    kubectl label node "${node}" "${ready}-" || { log "${node}: FAILED to unlabel the Node"; rc=1; }
+    log WARN "${node}: Ready=${status} for ${age}s (hold ${hold}s): remove ${ready} from the CiliumNode and the Node"
+    kubectl label ciliumnode "${node}" "${ready}-" || { log ERROR "${node}: FAILED to unlabel the CiliumNode"; rc=1; }
+    kubectl label node "${node}" "${ready}-" || { log ERROR "${node}: FAILED to unlabel the Node"; rc=1; }
   fi
 done <<< "${nodes}"
 
-if [ "${rc}" -eq 0 ]; then log "done"; else log "finished with errors"; fi
+if [ "${rc}" -eq 0 ]; then log INFO "done"; else log ERROR "finished with errors"; fi
 exit "${rc}"
