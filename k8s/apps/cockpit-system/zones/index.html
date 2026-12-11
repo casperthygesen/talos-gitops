@@ -265,11 +265,6 @@ function domainList(z) {
     (rest.length ? `<details><summary>Show the other ${rest.length}</summary><ul class="domains">${rest.map(li).join("")}</ul></details>` : "");
 }
 
-function anyList(z) {
-  if (!z.open.length) return `<p class="muted">No workload allows it.</p>`;
-  return z.open.map((w) => `<div class="gw-box" style="margin-bottom:6px"><b>${esc(w.name)}</b>: any address${w.egress.ports.size ? " on " + esc([...w.egress.ports].sort(cmp).join(", ")) : ""}</div>`).join("");
-}
-
 function zoneCard(z) {
   const gwPart = z.internet.length ? `
     <div class="fact"><b class="num">${z.viaGateway.length}</b><span>via gateway</span></div>
@@ -293,8 +288,7 @@ function zoneCard(z) {
     <div class="grid">
       <div><h4>Workloads and their internet access</h4>
         ${z.workloads.length ? `<table><thead><tr><th>Workload</th><th class="r">Egress to the internet</th></tr></thead><tbody>${z.workloads.map(workloadRow).join("")}</tbody></table>` : `<p class="muted">No workloads.</p>`}</div>
-      <div><h4>Public destinations allowed (${z.domains.length})</h4>${domainList(z)}
-        <h4 style="margin-top:16px">Any address on the internet</h4>${anyList(z)}</div>
+      <div><h4>Public destinations allowed (${z.domains.length})</h4>${domainList(z)}</div>
     </div>` : ""}
   </article>`;
 }
