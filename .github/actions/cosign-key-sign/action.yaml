@@ -64,13 +64,19 @@ runs:
           echo "::notice::COSIGN_PRIVATE_KEY is not set, the image is not signed with the key"
           exit 0
         fi
+        # cosign does not read the certs.d of skopeo: a registry that asks for a client certificate (zot) gets the one the runner mounts there
+        auth=()
+        certs="/etc/containers/certs.d/${SUBJECT%%/*}"
+        if [[ -r "${certs}/client.cert" && -r "${certs}/client.key" ]]; then
+          auth=(--registry-client-cert "${certs}/client.cert" --registry-client-key "${certs}/client.key")
+        fi
         annotate=()
         while IFS= read -r line; do
           [[ -n "${line}" ]] && annotate+=(-a "${line}")
         done <<< "${ANNOTATIONS}"
-        cosign sign --yes --key env://COSIGN_PRIVATE_KEY "${annotate[@]}" "${SUBJECT}"
+        cosign sign --yes --key env://COSIGN_PRIVATE_KEY "${auth[@]}" "${annotate[@]}" "${SUBJECT}"
         while read -r type file; do
-          [[ -n "${type}" ]] && cosign attest --yes --key env://COSIGN_PRIVATE_KEY --type "${type}" --predicate "${file}" "${SUBJECT}"
+          [[ -n "${type}" ]] && cosign attest --yes --key env://COSIGN_PRIVATE_KEY "${auth[@]}" --type "${type}" --predicate "${file}" "${SUBJECT}"
         done <<< "${ATTESTATIONS}"
         [[ "${PROVENANCE}" == "true" ]] || exit 0
         # github.workflow_ref is the calling workflow, also inside a reusable one: <owner>/<repo>/<path>@<ref>
@@ -95,4 +101,4 @@ runs:
               metadata: {invocationId: $run}
             }
           }' > "${predicate}"
-        cosign attest --yes --key env://COSIGN_PRIVATE_KEY --type slsaprovenance1 --predicate "${predicate}" "${SUBJECT}"
+        cosign attest --yes --key env://COSIGN_PRIVATE_KEY "${auth[@]}" --type slsaprovenance1 --predicate "${predicate}" "${SUBJECT}"
