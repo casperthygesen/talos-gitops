@@ -1,19 +1,14 @@
 ---
-# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/validatingpolicy_v1.json
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/admissionregistration.k8s.io/validatingadmissionpolicy_v1.json
 # The ClusterIssuer zot-client signs the certificates zot maps to its identities by common name, so who may request one is who may write
-# to zot. A Certificate for it needs an allowed common name in an allowed namespace; a CertificateRequest for it comes only from cert-manager.
-apiVersion: policies.kyverno.io/v1
-kind: ValidatingPolicy
+# to zot. A Certificate for it needs an allowed common name in an allowed namespace and is no CA; a CertificateRequest for it comes only
+# from cert-manager. Native admission, not Kyverno: it covers every namespace (Kyverno's webhooks skip kube-system and policy-system).
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
 metadata:
   name: zot-client-certificates
 spec:
-  validationActions:
-    - Deny
-  # an outage must not block certificate renewals
-  failurePolicy: Ignore
-  evaluation:
-    background:
-      enabled: false
+  failurePolicy: Fail
   matchConstraints:
     resourceRules:
       - apiGroups:
@@ -40,6 +35,10 @@ spec:
         (object.metadata.namespace in variables.identities &&
          object.spec.?commonName.orValue('') in variables.identities[object.metadata.namespace])
       message: a Certificate of the ClusterIssuer zot-client needs a commonName that its namespace may hold (registry-system - signer, mirror; arc-runners-system - mirror, build)
+    - expression: >-
+        object.kind != 'Certificate' ||
+        (!object.spec.?isCA.orValue(false) && !('cert sign' in object.spec.?usages.orValue([])))
+      message: a Certificate of the ClusterIssuer zot-client must not be a CA (isCA, cert sign)
     - expression: >-
         object.kind != 'CertificateRequest' ||
         request.userInfo.username == 'system:serviceaccount:cert-manager-system:cert-manager'
