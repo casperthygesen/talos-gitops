@@ -3,14 +3,14 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: external-secrets-cert-controller
+  name: external-secrets-egress-cert-controller
   labels:
     helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets-cert-controller
     app.kubernetes.io/instance: external-secrets
     app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
-  namespace: external-secrets-system
+  namespace: external-secrets-egress-system
 rules:
   - apiGroups:
       - "apiextensions.k8s.io"
@@ -85,7 +85,7 @@ rules:
     resources:
       - "secrets"
     resourceNames:
-      - "external-secrets-webhook"
+      - "external-secrets-egress-webhook"
     verbs:
       - "update"
       - "patch"
@@ -103,19 +103,19 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: external-secrets-cert-controller
+  name: external-secrets-egress-cert-controller
   labels:
     helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets-cert-controller
     app.kubernetes.io/instance: external-secrets
     app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
-  namespace: external-secrets-system
+  namespace: external-secrets-egress-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: external-secrets-cert-controller
+  name: external-secrets-egress-cert-controller
 subjects:
   - name: external-secrets-cert-controller
-    namespace: external-secrets-system
+    namespace: external-secrets-egress-system
     kind: ServiceAccount

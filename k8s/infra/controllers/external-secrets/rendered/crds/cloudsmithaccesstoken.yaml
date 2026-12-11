@@ -9,7 +9,7 @@ metadata:
   labels:
     external-secrets.io/component: controller
   name: cloudsmithaccesstokens.generators.external-secrets.io
-  namespace: external-secrets-system
+  namespace: external-secrets-egress-system
 spec:
   group: generators.external-secrets.io
   names:

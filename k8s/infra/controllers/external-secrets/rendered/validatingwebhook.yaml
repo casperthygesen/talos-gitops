@@ -11,7 +11,7 @@ metadata:
     app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
     external-secrets.io/component: webhook
-  namespace: external-secrets-system
+  namespace: external-secrets-egress-system
 webhooks:
   - name: "validate.secretstore.external-secrets.io"
     rules:
@@ -22,8 +22,8 @@ webhooks:
         scope: "Namespaced"
     clientConfig:
       service:
-        namespace: external-secrets-system
-        name: external-secrets-webhook
+        namespace: external-secrets-egress-system
+        name: external-secrets-egress-webhook
         path: /validate-external-secrets-io-v1-secretstore
     admissionReviewVersions: ["v1", "v1beta1"]
     sideEffects: None
@@ -38,8 +38,8 @@ webhooks:
         scope: "Cluster"
     clientConfig:
       service:
-        namespace: external-secrets-system
-        name: external-secrets-webhook
+        namespace: external-secrets-egress-system
+        name: external-secrets-egress-webhook
         path: /validate-external-secrets-io-v1-clustersecretstore
     admissionReviewVersions: ["v1", "v1beta1"]
     sideEffects: None
@@ -58,7 +58,7 @@ metadata:
     app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
     external-secrets.io/component: webhook
-  namespace: external-secrets-system
+  namespace: external-secrets-egress-system
 webhooks:
   - name: "validate.externalsecret.external-secrets.io"
     rules:
@@ -69,8 +69,8 @@ webhooks:
         scope: "Namespaced"
     clientConfig:
       service:
-        namespace: external-secrets-system
-        name: external-secrets-webhook
+        namespace: external-secrets-egress-system
+        name: external-secrets-egress-webhook
         path: /validate-external-secrets-io-v1-externalsecret
     admissionReviewVersions: ["v1", "v1beta1"]
     sideEffects: None
