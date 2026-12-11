@@ -1,0 +1,59 @@
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: harper-pad-sync
+  namespace: ingress-system
+spec:
+  entryPoints:
+    - web
+  routes:
+    - kind: Rule
+      # /readyz is excluded as a second line of defence; the probes are on :9102, which is not routed.
+      match: Host(`harper-sync.portableinfo.cloud`) && !Path(`/readyz`)
+      middlewares:
+        - name: sync-headers
+        - name: sync-ratelimit
+        - name: sync-bodylimit
+      services:
+        - name: harper-pad-sync
+          port: 80
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: dependency-track
+  namespace: ingress-system
+spec:
+  entryPoints:
+    - web
+  routes:
+    - kind: Rule
+      match: Host(`dtrack.portableinfo.cloud`) && PathPrefix(`/api`)
+      services:
+        - name: dependency-track-api-server
+          port: 8080
+    - kind: Rule
+      match: Host(`dtrack.portableinfo.cloud`)
+      services:
+        - name: dependency-track-frontend
+          port: 8080
+---
+# Only /hook/ is routed; the path is a hash of the token and requests need a valid GitHub HMAC signature.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: flux-webhook
+  namespace: ingress-system
+spec:
+  entryPoints:
+    - web
+  routes:
+    - kind: Rule
+      match: Host(`flux-hook.portableinfo.cloud`) && PathPrefix(`/hook/`)
+      middlewares:
+        - name: flux-hook-ratelimit
+        - name: flux-hook-bodylimit
+      services:
+        - name: flux-webhook-receiver
+          port: 80
