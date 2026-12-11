@@ -139,7 +139,7 @@ data:
       namespaceZoneLabel:
         category: Security
         failureMessage: the label portableinfo.cloud/zone must be core, agents, workstation,
-          edge or airlock
+          edge or egress
         schema:
           $schema: https://json-schema.org/draft/2019-09/schema
           properties:
@@ -153,7 +153,7 @@ data:
                       - agents
                       - workstation
                       - edge
-                      - airlock
+                      - egress
                   required:
                   - portableinfo.cloud/zone
                   type: object
@@ -167,7 +167,7 @@ data:
         target: Namespace
       nonCoreNamespaceNotPrivileged:
         category: Security
-        failureMessage: a namespace of zone agents, workstation, edge or airlock must enforce
+        failureMessage: a namespace of zone agents, workstation, edge or egress must enforce
           baseline or restricted, not privileged
         schema:
           $schema: https://json-schema.org/draft/2019-09/schema
@@ -182,7 +182,7 @@ data:
                         - agents
                         - workstation
                         - edge
-                        - airlock
+                        - egress
                     required:
                     - portableinfo.cloud/zone
                     type: object
