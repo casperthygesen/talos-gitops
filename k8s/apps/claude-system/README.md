@@ -117,10 +117,10 @@ the GitHub token, and node files and logs read with `talosctl` are input Claude 
 ## kubectl for homelab-runners (read-only, through Omni)
 
 The single-node cluster in `talos-runner-vm` (`k8s/clusters/mirror-runner-a/`) is reached through Omni's Kubernetes proxy with a static token that carries the group
-`claude-read-only`. The guest binds that group to `view` (no Secrets) and `claude-extra-view` in `k8s/clusters/mirror-runner-a/rbac.yaml`, which its own Flux applies. If the Secret
-`claude-guest-kubeconfig` exists, it is mounted at `/etc/guest-kubeconfig/homelab-runners.kubeconfig`; use it with `kubectl --kubeconfig`. Egress: Omni's Kubernetes proxy name only.
+`claude-read-only`. The cluster binds that group to `view` (no Secrets) and `claude-extra-view` in `k8s/clusters/mirror-runner-a/rbac.yaml`, which its own Flux applies. If the Secret
+`claude-homelab-runners-kubeconfig` exists, it is mounted at `/etc/homelab-runners-kubeconfig/homelab-runners.kubeconfig`; use it with `kubectl --kubeconfig`. Egress: Omni's Kubernetes proxy name only.
 
-Without `--groups` Omni gives such a token `system:masters`, which is cluster-admin on the guest, so always pass it. **Create** the token on your machine, check it, and store it:
+Without `--groups` Omni gives such a token `system:masters`, which is cluster-admin on `homelab-runners`, so always pass it. **Create** the token on your machine, check it, and store it:
 
 ```sh
 omnictl kubeconfig --service-account -c homelab-runners --user claude-rc --groups claude-read-only --ttl 8760h --force --merge=false homelab-runners.kubeconfig
@@ -129,7 +129,7 @@ kubectl --kubeconfig homelab-runners.kubeconfig auth can-i '*' '*' -A           
 kubectl --kubeconfig homelab-runners.kubeconfig get nodes                       # works
 ```
 
-Put the file in `claude-guest-kubeconfig.enc.yaml` (SOPS, "Secrets (SOPS)" in the root `readme.md`) under the key `homelab-runners.kubeconfig`, add it to `kustomization.yaml`, delete the local copy, and check that its `server:`
+Put the file in `claude-homelab-runners-kubeconfig.enc.yaml` (SOPS, "Secrets (SOPS)" in the root `readme.md`) under the key `homelab-runners.kubeconfig`, add it to `kustomization.yaml`, delete the local copy, and check that its `server:`
 host is the one the network policy allows. The token cannot be revoked on its own: Omni can only delete the signing key (`omnictl delete jwtpublickeys <kid>`), which invalidates every token signed in the same window,
 so a leak means a new kubeconfig for each of them. It expires after 365 days (`prometheusrule.yaml` alerts 30 and 7 days before the date recorded there): renew by creating a new one the same way, replacing the Secret and updating that date in the same PR; Reloader is not set, the file updates in the running pod.
 
