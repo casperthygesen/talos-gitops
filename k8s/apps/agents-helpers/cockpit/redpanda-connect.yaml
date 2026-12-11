@@ -40,7 +40,7 @@ pipeline:
           processors:
             - mapping: |
                 meta content_type = "text/html; charset=utf-8"
-                root = file("/etc/connect/index.html").string().replace_all("@@OMNI_URL@@", env("OMNI_URL")).replace_all("@@GITHUB_URL@@", env("GITHUB_URL")).replace_all("@@GITHUB_ORG@@", env("GITHUB_ORG"))
+                root = file("/etc/connect/index.html").string().replace_all("@@OMNI_URL@@", env("OMNI_URL").not_null()).replace_all("@@GITHUB_URL@@", env("GITHUB_URL").not_null()).replace_all("@@GITHUB_ORG@@", env("GITHUB_ORG").not_null())
 
         - check: '@http_server_request_path == "/healthz"'
           processors:
@@ -668,7 +668,7 @@ processor_resources:
 
             github:
               request_map: |
-                let q = "is:open archived:false -draft:true user:" + env("GITHUB_ORG")
+                let q = "is:open archived:false -draft:true user:" + env("GITHUB_ORG").not_null()
                 meta path = "/search/issues?q=" + $q.escape_url_query() + "&per_page=100&sort=updated&order=desc"
                 root = ""
               processors:

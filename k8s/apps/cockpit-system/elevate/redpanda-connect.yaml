@@ -34,7 +34,7 @@ pipeline:
           processors:
             - mapping: |
                 meta content_type = "text/html; charset=utf-8"
-                root = file("/etc/connect/index.html").string().replace_all("@@COCKPIT_URL@@", env("OMNI_URL").replace_all("%s", "cockpit"))
+                root = file("/etc/connect/index.html").string().replace_all("@@COCKPIT_URL@@", env("OMNI_URL").not_null().replace_all("%s", "cockpit"))
 
         - check: '@http_server_request_path == "/healthz"'
           processors:
