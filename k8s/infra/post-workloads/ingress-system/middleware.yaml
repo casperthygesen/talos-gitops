@@ -1,0 +1,61 @@
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: sync-headers
+  namespace: ingress-system
+spec:
+  headers:
+    stsSeconds: 31536000
+    stsIncludeSubdomains: true
+    contentTypeNosniff: true
+    referrerPolicy: no-referrer
+    customResponseHeaders:
+      Cache-Control: no-store
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: sync-bodylimit
+  namespace: ingress-system
+spec:
+  buffering:
+    maxRequestBodyBytes: 3145728 # 3 MiB; the service takes at most 2 MiB of draft text plus 4 KiB around it and refuses more itself
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: sync-ratelimit
+  namespace: ingress-system
+spec:
+  # Generous on purpose: many drafts or several devices behind one NAT must not hit it; it only stops a runaway client.
+  rateLimit:
+    average: 50
+    burst: 200
+    period: 1s
+    sourceCriterion:
+      # every request arrives from the tunnel; this is the real client address
+      requestHeaderName: Cf-Connecting-Ip
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: flux-hook-ratelimit
+  namespace: ingress-system
+spec:
+  rateLimit:
+    average: 5
+    burst: 10
+    period: 1s
+    sourceCriterion:
+      # every request arrives from the tunnel: use the client address Cloudflare sets
+      requestHeaderName: Cf-Connecting-Ip
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: flux-hook-bodylimit
+  namespace: ingress-system
+spec:
+  buffering:
+    maxRequestBodyBytes: 26214400 # GitHub caps webhook payloads at 25 MiB

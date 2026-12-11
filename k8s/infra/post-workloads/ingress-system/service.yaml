@@ -1,0 +1,47 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: harper-pad-sync
+  namespace: ingress-system
+spec:
+  type: ExternalName
+  externalName: harper-pad-sync.harper-pad-system.svc.cluster.local
+  ports:
+    - port: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dependency-track-api-server
+  namespace: ingress-system
+spec:
+  type: ExternalName
+  externalName: dependency-track-api-server.dependency-track-system.svc.cluster.local
+  ports:
+    - port: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dependency-track-frontend
+  namespace: ingress-system
+spec:
+  type: ExternalName
+  externalName: dependency-track-frontend.dependency-track-system.svc.cluster.local
+  ports:
+    - port: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flux-webhook-receiver
+  namespace: ingress-system
+spec:
+  type: ExternalName
+  # the Service port, not the pod port: the name resolves to the ClusterIP
+  externalName: webhook-receiver.flux-system.svc.cluster.local
+  ports:
+    - port: 80
+# Cloudflare terminates TLS and forwards through the tunnel to Traefik's plain-HTTP "web" entrypoint. The app takes
+# its scheme from PUBLIC_URL, not from headers.
