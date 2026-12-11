@@ -4,7 +4,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: external-secrets-egress
+  name: external-secrets
   namespace: external-secrets-egress-system
 spec:
   interval: 30m
@@ -21,6 +21,8 @@ spec:
     remediation:
       retries: 3
   values:
+    # new object names, so the cluster-scoped ones (ClusterRoles) do not share names with a release in another namespace
+    fullnameOverride: external-secrets-egress
     installCRDs: true
     crds:
       annotations:
