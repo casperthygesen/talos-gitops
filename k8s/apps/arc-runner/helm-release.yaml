@@ -230,6 +230,10 @@ spec:
               - name: zot-client
                 mountPath: /etc/containers/certs.d/zot.registry-system.svc.cluster.local:5000
                 readOnly: true
+              # the layer cache of homeserver-bootc is addressed by the LB address; certs.d is keyed by host:port
+              - name: zot-client
+                mountPath: /etc/containers/certs.d/192.168.1.240:5000
+                readOnly: true
 
               - name: xdg-runtime
                 mountPath: /tmp/xdg
