@@ -1,23 +1,56 @@
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumegressgatewaypolicy_v2.json
-# Mirror runner VMs leave the cluster from 192.168.1.218 (talos-tba-msi) or 192.168.1.219 (talos-2jc-qux), never from a node address.
+# The workloads that reach the internet leave the cluster from 192.168.1.218 (talos-tba-msi) or 192.168.1.219 (talos-2jc-qux), never from a node address.
+# Not selected, so that fixing the gateway never depends on it: flux-system, policy-system (Kyverno admission), kube-system (CoreDNS upstreams),
+# adguard-system (home DNS) and traefik-system.
 # The role label comes from patches/homelab/nodes/<node>/egress-gateway.yaml; the ready label from the CronJob kube-system/egress-gateway-ready,
 # so an entry stops matching a gateway node that is not Ready and its pods move to the other gateway.
 ---
 apiVersion: cilium.io/v2
 kind: CiliumEgressGatewayPolicy
 metadata:
-  name: mirror-runners
+  name: online-workloads
 spec:
   selectors:
     - podSelector:
         matchLabels:
+          io.kubernetes.pod.namespace: agents-helpers-system
+    - podSelector:
+        matchLabels:
+          io.kubernetes.pod.namespace: arc-controller-system
+    - podSelector:
+        matchLabels:
           io.kubernetes.pod.namespace: arc-runners-system
-        matchExpressions:
-          - key: kubevirt.io/vm
-            operator: In
-            values:
-              - bootc-mirror-runner-vm
-              - talos-runner-vm
+    - podSelector:
+        matchLabels:
+          io.kubernetes.pod.namespace: cert-manager-system
+    - podSelector:
+        matchLabels:
+          io.kubernetes.pod.namespace: claude-system
+    - podSelector:
+        matchLabels:
+          io.kubernetes.pod.namespace: claude-vm-system
+    - podSelector:
+        matchLabels:
+          io.kubernetes.pod.namespace: dependency-track-system
+    - podSelector:
+        matchLabels:
+          io.kubernetes.pod.namespace: external-secrets-egress-system
+    - podSelector:
+        matchLabels:
+          io.kubernetes.pod.namespace: fileserver-system
+    - podSelector:
+        matchLabels:
+          io.kubernetes.pod.namespace: gha-cache-system
+    - podSelector:
+        matchLabels:
+          io.kubernetes.pod.namespace: homeserver-vm-system
+    - podSelector:
+        matchLabels:
+          io.kubernetes.pod.namespace: renovate-system
+    - podSelector:
+        matchLabels:
+          io.kubernetes.pod.namespace: registry-system
+          app.kubernetes.io/name: mirror-signer
   destinationCIDRs:
     - 0.0.0.0/0
   excludedCIDRs:
