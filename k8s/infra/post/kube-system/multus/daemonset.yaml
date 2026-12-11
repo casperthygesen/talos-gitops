@@ -37,11 +37,11 @@ spec:
           command: [ "/usr/src/multus-cni/bin/multus-daemon" ]
           resources:
             requests:
-              cpu: "100m"
-              memory: "50Mi"
+              cpu: "200m"
+              memory: "100Mi"
             limits:
-              cpu: "100m"
-              memory: "50Mi"
+              cpu: "300m"
+              memory: "150Mi"
           securityContext:
             privileged: true
           terminationMessagePolicy: FallbackToLogsOnError
