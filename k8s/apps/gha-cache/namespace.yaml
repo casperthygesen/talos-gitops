@@ -4,7 +4,7 @@ kind: Namespace
 metadata:
   name: gha-cache-system
   labels:
-    portableinfo.cloud/zone: core
+    portableinfo.cloud/zone: edge
     claude-elevate/assess: "true"
     claude-elevate/ops: "true"
     claude-elevate/flux: "true"
