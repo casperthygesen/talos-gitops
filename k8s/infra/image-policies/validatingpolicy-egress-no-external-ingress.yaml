@@ -1,7 +1,8 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/validatingpolicy_v1.json
 # A namespace of zone egress accepts connections from the cluster only: pods, the API server (webhooks) and the nodes. No world or all entity,
-# no CIDR (the LAN included), and a NetworkPolicy ingress rule needs a `from`, because a rule without one allows every source.
+# no CIDR (the LAN included), and an ingress rule that names ports but no source (Cilium: only toPorts; NetworkPolicy: no from) allows every source.
+# An empty rule `{}` is the default-deny idiom and passes.
 # Warn and Audit only, like core-no-internet-egress: switch to Deny once no egress namespace is listed. Only admission is checked.
 apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
@@ -46,14 +47,14 @@ spec:
         object.kind != 'CiliumNetworkPolicy' || !has(object.spec) || !has(object.spec.ingress) ||
         object.spec.ingress.all(r,
           !r.?fromEntities.orValue([]).exists(e, e in ['world', 'world-ipv4', 'world-ipv6', 'all']) &&
-          !has(r.fromCIDR) && !has(r.fromCIDRSet))
-      message: an egress namespace accepts connections from the cluster only (no fromEntities world or all, no fromCIDR or fromCIDRSet in spec.ingress)
+          !has(r.fromCIDR) && !has(r.fromCIDRSet) && !(has(r.toPorts) && size(r.toPorts) > 0 && !has(r.fromEndpoints) && !has(r.fromEntities) && !has(r.fromCIDR) && !has(r.fromCIDRSet) && !has(r.fromGroups) && !has(r.fromNodes)))
+      message: an egress namespace accepts connections from the cluster only (no fromEntities world or all, no fromCIDR or fromCIDRSet, no rule with toPorts and no from* selector in spec.ingress)
     - expression: >-
         object.kind != 'CiliumNetworkPolicy' || !has(object.specs) ||
         object.specs.all(s, !has(s.ingress) || s.ingress.all(r,
           !r.?fromEntities.orValue([]).exists(e, e in ['world', 'world-ipv4', 'world-ipv6', 'all']) &&
-          !has(r.fromCIDR) && !has(r.fromCIDRSet)))
-      message: an egress namespace accepts connections from the cluster only (specs[].ingress)
+          !has(r.fromCIDR) && !has(r.fromCIDRSet) && !(has(r.toPorts) && size(r.toPorts) > 0 && !has(r.fromEndpoints) && !has(r.fromEntities) && !has(r.fromCIDR) && !has(r.fromCIDRSet) && !has(r.fromGroups) && !has(r.fromNodes))))
+      message: an egress namespace accepts connections from the cluster only (specs[].ingress, same checks)
     - expression: >-
         object.kind != 'NetworkPolicy' || !has(object.spec) || !has(object.spec.ingress) ||
         object.spec.ingress.all(r, has(r.from) && size(r.from) > 0 && r.from.all(f, !has(f.ipBlock)))
