@@ -14,6 +14,7 @@ data:
       missingPodDisruptionBudget: ignore
       namespacePsaLabel: danger
       namespaceZoneLabel: danger
+      nonCoreNamespaceNotPrivileged: danger
       ociRepositoryViaZot: danger
       priorityClassNotSet: ignore
       pullPolicyNotAlways: ignore
@@ -163,6 +164,46 @@ data:
           - metadata
           type: object
         successMessage: Namespace sets portableinfo.cloud/zone
+        target: Namespace
+      nonCoreNamespaceNotPrivileged:
+        category: Security
+        failureMessage: a namespace of zone agents, workstation, edge or airlock must enforce
+          baseline or restricted, not privileged
+        schema:
+          $schema: https://json-schema.org/draft/2019-09/schema
+          if:
+            properties:
+              metadata:
+                properties:
+                  labels:
+                    properties:
+                      portableinfo.cloud/zone:
+                        enum:
+                        - agents
+                        - workstation
+                        - edge
+                        - airlock
+                    required:
+                    - portableinfo.cloud/zone
+                    type: object
+                required:
+                - labels
+                type: object
+            required:
+            - metadata
+          then:
+            properties:
+              metadata:
+                properties:
+                  labels:
+                    properties:
+                      pod-security.kubernetes.io/enforce:
+                        enum:
+                        - baseline
+                        - restricted
+          type: object
+        successMessage: Namespace outside zone core does not enforce the privileged Pod
+          Security level
         target: Namespace
       ociRepositoryViaZot:
         category: Reliability
