@@ -84,7 +84,7 @@ ghcr.io:
       - "2.2.21"
     traefik/helm/traefik:
       # renovate: datasource=docker depName=ghcr.io/traefik/helm/traefik
-      - "43.1.0"
+      - "43.2.0"
     valkey-io/valkey-helm/valkey-operator:
       # renovate: datasource=docker depName=ghcr.io/valkey-io/valkey-helm/valkey-operator
       - "0.10.1"
