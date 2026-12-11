@@ -3,8 +3,8 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: external-secrets-cert-controller
-  namespace: external-secrets-system
+  name: external-secrets-egress-cert-controller
+  namespace: external-secrets-egress-system
   labels:
     helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets-cert-controller
@@ -48,10 +48,10 @@ spec:
           args:
             - certcontroller
             - --crd-requeue-interval=5m
-            - --service-name=external-secrets-webhook
-            - --service-namespace=external-secrets-system
-            - --secret-name=external-secrets-webhook
-            - --secret-namespace=external-secrets-system
+            - --service-name=external-secrets-egress-webhook
+            - --service-namespace=external-secrets-egress-system
+            - --secret-name=external-secrets-egress-webhook
+            - --secret-namespace=external-secrets-egress-system
             - --metrics-addr=:8080
             - --healthz-addr=:8081
             - --loglevel=info
