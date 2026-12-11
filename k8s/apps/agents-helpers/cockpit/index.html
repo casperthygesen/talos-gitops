@@ -731,7 +731,7 @@ const AlertsPanel = (d) => {
   return Panel({ title, state: n === 0 ? "ok" : d.alerts.some(isCritical) ? "bad" : "warn", text: n === 0 ? "none" : String(n), compact: n === 0, d }, html`
     ${n === 0
       ? Muted("Nothing is firing.")
-      : Rows(sorted.slice(0, MAX_ROWS).map((a) => ({ title: a.name, sub: a.summary, right: Pill(isCritical(a) ? "bad" : "warn", a.severity) })))}
+      : Rows(sorted.slice(0, MAX_ROWS).map((a) => ({ title: a.name, sub: a.cluster && a.cluster !== "homelab" ? `${a.cluster}: ${a.summary}` : a.summary, right: Pill(isCritical(a) ? "bad" : "warn", a.severity) })))}
     ${n > MAX_ROWS ? Muted(`and ${n - MAX_ROWS} more${hiddenCritical ? `, ${hiddenCritical} of them critical` : ""}`) : nothing}`);
 };
 
