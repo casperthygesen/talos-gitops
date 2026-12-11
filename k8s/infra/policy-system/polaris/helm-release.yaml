@@ -965,13 +965,21 @@ spec:
             - hostNetworkSet
             - hostPIDSet
             - hostPathSet
-        # runs delegate CNI plugins in the host namespaces (chroot into the host) and writes the CNI config and binaries
+        # privileged host agent: runs delegate CNI plugins in the host namespaces (chroot) and installs the CNI config and binaries; no probes upstream
         - controllerNames:
             - kube-multus-ds
           rules:
             - hostNetworkSet
             - hostPIDSet
             - hostPathSet
+            - insecureCapabilities
+            - linuxHardening
+            - livenessProbeMissing
+            - notReadOnlyRootFilesystem
+            - privilegeEscalationAllowed
+            - readinessProbeMissing
+            - runAsPrivileged
+            - runAsRootAllowed
         # speaker: host network, adds NET_RAW
         - controllerNames:
             - metallb-speaker
