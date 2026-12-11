@@ -84,7 +84,7 @@ kubectl -n harper-pad-system logs deploy/harper-pad-sync | grep -i cors
 
 ## Database owner
 
-`harper_admin` owns the database and runs the migrations (`harper-pad-admin` connects as it); `harper_sync` is a plain login role that only
+`harper_admin` owns the database and runs the migrations (`harper-pad-admin` connects as it); `harper_sync` and `harper_ui` (the admin UI, which the internet can reach) are plain login roles that only
 the migrations' grants give rights to. `postgres-cluster.yaml` sets this for a new cluster with `initdb.owner`, which runs only once, and
 `postgres-database.yaml` is a CloudNativePG `Database` resource whose `owner` is reconciled continuously (it maps to
 `ALTER DATABASE ... OWNER TO`), so an existing cluster follows the file without being recreated. `databaseReclaimPolicy: retain` means

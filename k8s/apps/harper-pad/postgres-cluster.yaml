@@ -28,7 +28,7 @@ spec:
   bootstrap:
     initdb:
       database: harper
-      # harper_admin owns the database and runs the migrations; harper_sync (public API) is login-only and gets
+      # harper_admin owns the database and runs the migrations (the migrate Job); harper_sync (public API) is login-only and gets
       # row-level rights from the migrations. initdb runs only at first creation.
       owner: harper_admin
       encoding: UTF8
@@ -43,6 +43,10 @@ spec:
         ensure: present
         login: true
         comment: harper-pad-sync, the public API; rows only, no DDL and no ownership (the migrations grant what it needs)
+      - name: harper_ui
+        ensure: present
+        login: true
+        comment: the admin UI, which the internet can reach; devices and invites only, no DDL and no notes (migration 0003 grants it)
   certificates:
     serverTLSSecret: harper-pad-db-server
     serverCASecret: harper-pad-db-ca
@@ -56,6 +60,7 @@ spec:
       # Before CNPG's default "host all all all scram-sha-256" rule; cert auth matches CN against the role name.
       - hostssl harper harper_sync all cert
       - hostssl harper harper_admin all cert
+      - hostssl harper harper_ui all cert
   inheritedMetadata:
     labels:
       prometheus-scrape: "true"
