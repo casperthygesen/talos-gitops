@@ -20,7 +20,25 @@
         "**": {
           "policies": [
             {
-              "users": ["signer", "mirror", "build"],
+              "users": ["signer", "mirror"],
+              "actions": ["read", "create", "update"]
+            }
+          ],
+          "anonymousPolicy": ["read"]
+        },
+        "buildcache/**": {
+          "policies": [
+            {
+              "users": ["build"],
+              "actions": ["read", "create", "update"]
+            }
+          ],
+          "anonymousPolicy": ["read"]
+        },
+        "pr/**": {
+          "policies": [
+            {
+              "users": ["build"],
               "actions": ["read", "create", "update"]
             }
           ],
