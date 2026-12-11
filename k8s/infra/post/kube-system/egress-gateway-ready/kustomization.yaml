@@ -6,7 +6,6 @@ resources:
   - rbac.yaml
   - validatingadmissionpolicy.yaml
   - validatingadmissionpolicybinding.yaml
-  - ciliumnetworkpolicy.yaml
   - deployment.yaml
 configMapGenerator:
   - name: egress-gateway-ready
