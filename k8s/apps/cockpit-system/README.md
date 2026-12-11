@@ -2,7 +2,7 @@
 
 The status and break-glass pages the cockpit links to: usage, Trivy, Volumes, Garage (one per cluster), Registry, Elevate and Run jobs. Each is a Redpanda Connect pod with a page behind the Omni login. The namespace has zone `core` and no internet access. The cockpit pod itself runs in `agents-helpers-system` because it calls GitHub.
 
-`claude-rc` reads the pages over their `Service`; Elevate writes its tokens into the Secret `claude-elevated-kubeconfigs` in `claude-system`, the one cross-namespace write.
+`claude-rc` reads the pages over their `Service`; Elevate writes its tokens into the Secret `claude-elevated-kubeconfigs` in `claude-system` (`rbac.yaml` there), the one cross-namespace write.
 
 ### Usage page and API
 
