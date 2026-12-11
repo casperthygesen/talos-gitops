@@ -27,6 +27,16 @@ rules:
       - talos-2jc-qux
     verbs:
       - patch
+  - apiGroups:
+      - cilium.io
+    resources:
+      - ciliumnodes
+    resourceNames:
+      - talos-tba-msi
+      - talos-2jc-qux
+    verbs:
+      - get
+      - patch
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
