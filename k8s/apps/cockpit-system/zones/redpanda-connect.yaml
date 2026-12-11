@@ -164,12 +164,38 @@ processor_resources:
             meta policies = this.items
             meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["ciliumnetworkpolicies"] } else { [] })
       - branch:
+          request_map: 'meta path = "/apis/cilium.io/v2/ciliumclusterwidenetworkpolicies"'
+          processors:
+            - resource: list
+          result_map: |
+            meta cluster_policies = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["ciliumclusterwidenetworkpolicies"] } else { [] })
+      - branch:
           request_map: 'meta path = "/apis/cilium.io/v2/ciliumegressgatewaypolicies"'
           processors:
             - resource: list
           result_map: |
             meta gateway_policies = this.items
             meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["ciliumegressgatewaypolicies"] } else { [] })
+      # Hubble: what the network policies denied in the last 24 hours, outbound to a peer with no workload (the internet and the nodes). Same series as the
+      # cockpit's dropped-traffic panel, so the zot replies it leaves out are left out here too. A failed query leaves the list empty.
+      - branch:
+          request_map: 'root = ""'
+          processors:
+            - for_each:
+                - http:
+                    url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! "sum by (source_namespace, source_workload, destination)(increase(cilium:hubble_drop_policy_denied:total{traffic_direction=\"egress\", destination_workload=\"\"}[24h])) > 0".escape_url_query() }'
+                    verb: GET
+                    timeout: 10s
+                - catch:
+                    - log:
+                        level: WARN
+                        message: hubble query failed
+                        fields_mapping: 'root.error = error()'
+                    - mapping: 'root = {"data": {"result": []}, "failed": true}'
+          result_map: |
+            meta drops = this.data.result
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["hubble"] } else { [] })
       - mapping: 'root = ""'
 
   # The message becomes the page's data. Rules to endpoints and the cluster entities are left out of the egress rules, and so are deny rules.
@@ -183,8 +209,9 @@ processor_resources:
         metadata("virtualmachines").or([]).map_each(w -> {"kind": "VirtualMachine", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}).merge({"kubevirt.io/vm": w.metadata.name})}))
       root.namespaces = metadata("namespaces").or([]).map_each(n -> {"name": n.metadata.name, "zone": n.metadata.labels.or({})."portableinfo.cloud/zone".or(""), "labels": n.metadata.labels.or({})})
       root.workloads = $wl
-      root.policies = metadata("policies").or([]).map_each(p -> (if p.spec != null { [p.spec] } else { [] }).concat(p.specs.or([])).map_each(s -> {
-        "namespace": p.metadata.namespace,
+      root.policies = metadata("policies").or([]).concat(metadata("cluster_policies").or([])).map_each(p -> (if p.spec != null { [p.spec] } else { [] }).concat(p.specs.or([])).map_each(s -> {
+        "namespace": p.metadata.namespace.or(""),
+        "cluster_wide": p.metadata.namespace == null,
         "name": p.metadata.name,
         "selector": s.endpointSelector.or({}),
         "egress": s.egress.or([]).map_each(r -> {
@@ -194,6 +221,13 @@ processor_resources:
           "ports": r.toPorts.or([]).map_each(t -> t.ports.or([]).map_each(q -> q.port.or("") + if q.protocol.or("ANY") != "ANY" { "/" + q.protocol } else { "" })).flatten()
         }).filter(r -> r.fqdns.length() + r.entities.length() + r.cidrs.length() > 0)
       })).flatten().filter(s -> s.egress.length() > 0)
+      root.drops = metadata("drops").or([]).map_each(r -> {
+        "namespace": r.metric.source_namespace.or(""),
+        "workload": r.metric.source_workload.or(""),
+        "destination": r.metric.destination.or(""),
+        "count": r.value.index(1).number().round()
+      }).filter(r -> r.namespace != "" && r.count > 0)
+      root.cluster_policies = metadata("cluster_policies").or([]).map_each(p -> p.metadata.name)
       root.gateway_policies = metadata("gateway_policies").or([]).map_each(g -> {
         "name": g.metadata.name,
         "selectors": g.spec.selectors.or([]),
@@ -211,7 +245,7 @@ processor_resources:
   # when one of its Cilium policies has a toFQDNs, world or all, or CIDR egress rule.
   - label: summarize
     mapping: |
-      let online = this.policies.map_each(p -> p.namespace).unique()
+      let online = this.policies.filter(p -> !p.cluster_wide).map_each(p -> p.namespace).unique()
       let zone_of = this.namespaces.map_each(n -> {"name": n.name, "zone": n.zone, "online": $online.contains(n.name)})
       root.zones = ["core", "agents", "egress", "workstation", "edge"].map_each(z -> {
         "zone": z,
@@ -219,6 +253,7 @@ processor_resources:
         "online_namespaces": $zone_of.filter(n -> n.zone == z && n.online).length()
       })
       root.core_violations = $zone_of.filter(n -> n.zone == "core" && n.online).map_each(n -> n.name)
+      root.cluster_wide_internet = this.policies.filter(p -> p.cluster_wide).map_each(p -> p.name).unique()
       root.gateway = {
         "policies": this.gateway_policies.length(),
         "nodes": this.gateway_nodes.length(),

@@ -810,6 +810,7 @@ processor_resources:
                     })
                     root.core_violations = this.core_violations.or([]).map_each(n -> n.slice(0, 63))
                     root.gateway = {"nodes": this.gateway.nodes.or(0), "nodes_ready": this.gateway.nodes_ready.or(0), "policies": this.gateway.policies.or(0)}
+                    root.cluster_wide_internet = this.cluster_wide_internet.or([]).map_each(n -> n.slice(0, 63))
                     root.failed = this.failed.or([]).length()
               result_map: 'root.zones = this'
 
