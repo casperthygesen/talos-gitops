@@ -10,79 +10,97 @@
 <style>
   :root {
     color-scheme: light dark;
-    --page: #f4f4f1; --surface: #ffffff; --ink: #141413; --ink-2: #4a4843; --muted: #6b6963; --grid: #e3e2da; --chip: #f4f4f1;
+    --page: #f4f4f1; --surface: #ffffff; --ink: #141413; --ink-2: #4a4843; --muted: #6b6963; --grid: #e3e2da; --chip: #f4f4f1; --hover: #f0efe9;
     --accent: #1f63b5; --ok: #1a7f4b; --ok-bg: #dff3e8; --warn: #8a5a00; --warn-bg: #fff4d6; --bad: #b3261e; --bad-bg: #fde4e1; --info-bg: #e3edf9;
     --font: system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-    --fs-sm: 12px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 22px;
+    --fs-sm: 12px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 24px;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781; --grid: #2c2c2a; --chip: #232321;
+    :root { --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781; --grid: #2c2c2a; --chip: #232321; --hover: #222220;
       --accent: #3987e5; --ok: #3cc58a; --ok-bg: #12301f; --warn: #f2d98a; --warn-bg: #3a2f10; --bad: #ff8a80; --bad-bg: #3d1713; --info-bg: #14263d; }
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; background: var(--page); }
+  html { -webkit-text-size-adjust: 100%; background: var(--page); scroll-behavior: smooth; }
   body { margin: 0; background: var(--page); color: var(--ink); font: var(--fs-md)/1.45 var(--font);
-         padding: 20px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
-  main { max-width: 68rem; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+         padding: 16px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
+  main { max-width: 72rem; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
   a { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
   a:hover { text-decoration: underline; }
-  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
-  .back { display: inline-flex; align-items: center; min-height: 44px; }
-  h1 { font-size: var(--fs-xl); margin: 0; }
-  h3 { font-size: var(--fs-lg); margin: 0; font-weight: 600; }
-  h4 { font-size: var(--fs-sm); margin: 0 0 8px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .back { display: inline-flex; align-items: center; min-height: 40px; }
+  h1 { font-size: var(--fs-xl); margin: 0; letter-spacing: -.01em; }
+  h2 { font-size: var(--fs-sm); margin: 0 0 8px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  h3 { font-size: var(--fs-lg); margin: 0; font-weight: 650; }
+  .sub { margin: 2px 0 0; color: var(--ink-2); }
   .muted { color: var(--muted); }
   .num { font-variant-numeric: tabular-nums; }
   code, .mono { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
-  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
-  .live { font-size: var(--fs-sm); color: var(--muted); }
-  .strip { display: flex; flex-wrap: wrap; gap: 0 20px; }
-  .pill { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; min-height: 32px; }
-  .pill::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex: none; }
-  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); } .none { color: var(--ink-2); }
-  .jump { display: flex; flex-wrap: wrap; gap: 8px; }
-  .jump a { border: 1px solid var(--grid); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-weight: 600; color: var(--ink); display: inline-flex; gap: 8px; align-items: center; min-height: 36px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
-  .zone { background: var(--surface); border: 1px solid var(--grid); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 12px; min-width: 0; }
-  .zone-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 16px; }
-  .zone-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-  .zone-title .dot { width: 14px; height: 14px; }
-  .rule { margin: 4px 0 0; color: var(--ink-2); max-width: 46rem; }
-  .badge { display: inline-flex; border-radius: 999px; padding: 3px 12px; font-weight: 650; }
-  .badge.closed { background: var(--ok-bg); color: var(--ok); }
-  .badge.named { background: var(--info-bg); color: var(--accent); }
-  .badge.open { background: var(--bad-bg); color: var(--bad); }
-  .badge.mixed { background: var(--warn-bg); color: var(--warn); }
-  .facts { display: flex; flex-wrap: wrap; gap: 8px 24px; }
-  .fact b { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -.02em; display: block; line-height: 1.1; }
-  .fact span { font-size: var(--fs-sm); color: var(--muted); }
-  .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; }
-  @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-  .grid > div { min-width: 0; }
-  table { border-collapse: collapse; width: 100%; }
-  th { text-align: left; font-size: var(--fs-sm); color: var(--muted); font-weight: 600; padding: 0 8px 6px 0; }
-  td { padding: 7px 8px 7px 0; border-top: 1px solid var(--grid); vertical-align: top; }
-  td.r, th.r { text-align: right; padding-right: 0; }
-  .ns { color: var(--muted); font-size: var(--fs-sm); overflow-wrap: anywhere; }
-  .tag { font-size: 11px; font-weight: 650; border-radius: 6px; padding: 1px 7px; background: var(--grid); color: var(--ink-2); }
-  .tag.named { background: var(--info-bg); color: var(--accent); } .tag.open { background: var(--bad-bg); color: var(--bad); } .tag.closed { background: var(--ok-bg); color: var(--ok); }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { font-family: var(--mono); font-size: 12px; border: 1px solid var(--grid); border-radius: 8px; padding: 2px 8px; background: var(--chip); overflow-wrap: anywhere; }
-  ul.domains { list-style: none; margin: 0; padding: 0; }
-  ul.domains li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--grid); }
-  ul.domains li:first-child { border-top: 0; padding-top: 0; }
-  ul.domains .who { color: var(--muted); font-size: var(--fs-sm); text-align: right; }
-  details summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 6px 0; min-height: 32px; }
-  .foot { color: var(--muted); font-size: var(--fs-sm); }
-  .via-gw { color: var(--ok); } .via-node { color: var(--ink-2); font-weight: 600; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+  .hdr-r { display: flex; align-items: center; gap: 12px; }
+  .live { font-size: var(--fs-sm); color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+  .live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  button { font: inherit; font-weight: 600; color: var(--accent); background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; min-height: 36px; padding: 2px 14px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
   #banner { background: var(--bad-bg); color: var(--bad); border-radius: 10px; padding: 8px 12px; }
+  .card { background: var(--surface); border: 1px solid var(--grid); border-radius: 14px; }
+  .tbl-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; font-size: var(--fs-sm); color: var(--muted); font-weight: 600; padding: 10px 12px 6px; white-space: nowrap; }
+  td { padding: 9px 12px; border-top: 1px solid var(--grid); vertical-align: middle; }
+  th.r, td.r { text-align: right; }
+  .zone-body th:first-child, .zone-body td:first-child { padding-left: 0; }
+  .zone-body th:last-child, .zone-body td:last-child { padding-right: 0; }
+  tbody tr:hover { background: var(--hover); }
+  .sm { font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; background: var(--zc, var(--muted)); }
+  td:first-child { white-space: nowrap; }
+  a.zname { overflow-wrap: normal; }
+  @media (max-width: 640px) { .hide-sm { display: none; } #overview th, #overview .chip { white-space: normal; } #overview td, #overview th { padding-left: 8px; padding-right: 8px; } .zone-head { padding: 12px; } .zone-body { padding: 0 12px 12px; } }
+  .zname { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; color: var(--ink); }
+  /* chips: the same shape for every kind of fact, colour only where it carries meaning */
+  .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 9px; background: var(--chip); border: 1px solid var(--grid); color: var(--ink-2); white-space: nowrap; }
+  .chip.closed { background: var(--ok-bg); border-color: transparent; color: var(--ok); }
+  .chip.named { background: var(--info-bg); border-color: transparent; color: var(--accent); }
+  .chip.open { background: var(--bad-bg); border-color: transparent; color: var(--bad); }
+  .chip.mixed { background: var(--warn-bg); border-color: transparent; color: var(--warn); }
+  .chip.mono { font-family: var(--mono); font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  /* filters */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; position: sticky; top: 0; z-index: 5; background: var(--page); padding: 8px 0; }
+  .filters input { flex: 1 1 16rem; min-width: 0; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; min-height: 40px; padding: 4px 12px; }
+  .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #match { font-size: var(--fs-sm); color: var(--muted); }
+  /* zone cards */
+  .zones { display: flex; flex-direction: column; gap: 12px; }
+  .zone { background: var(--surface); border: 1px solid var(--grid); border-left: 5px solid var(--zc); border-radius: 14px; min-width: 0; scroll-margin-top: 64px; }
+  .zone-head { all: unset; box-sizing: border-box; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 14px 16px; cursor: pointer; }
+  .zone-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; }
+  .zone-head .chev { margin-left: auto; color: var(--muted); transition: transform .15s; }
+  .zone[data-open="true"] .chev { transform: rotate(90deg); }
+  .zone-figs { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-2); font-size: var(--fs-md); }
+  .zone-figs b { color: var(--ink); font-weight: 650; }
+  .zone-body { padding: 0 16px 16px; display: none; flex-direction: column; gap: 12px; }
+  .zone[data-open="true"] .zone-body { display: flex; }
+  .rule { margin: 0; color: var(--ink-2); max-width: 54rem; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--grid); overflow-x: auto; }
+  .tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--muted); min-height: 40px; padding: 4px 12px; white-space: nowrap; }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--zc); }
+  .tabs .n { color: var(--muted); font-weight: 500; margin-left: 4px; }
+  .empty { color: var(--muted); padding: 8px 0; }
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  ul.list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 9px 0; border-top: 1px solid var(--grid); }
+  ul.list li:first-child { border-top: 0; }
+  .route-gw { color: var(--ok); font-weight: 600; } .route-node { color: var(--ink-2); font-weight: 600; }
+  details.how { color: var(--muted); font-size: var(--fs-sm); }
+  details.how summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  details.how p { max-width: 60rem; }
   /* The egress gateway panel: its own colour, a heavier border and a flow of pods, gateway nodes and the internet */
   .gw { border: 2px solid var(--accent); background: linear-gradient(180deg, var(--info-bg), var(--surface) 140px); border-radius: 16px; padding: 0; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
   .gw-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; background: var(--accent); color: #fff; padding: 10px 16px; }
   .gw-head h3 { color: #fff; letter-spacing: .02em; display: flex; align-items: center; gap: 10px; }
   .gw-head svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-  .gw-head .badge { background: rgba(255,255,255,.92); color: #141413; }
+  .gw-head .chip { background: rgba(255,255,255,.92); color: #141413; border: 0; }
   .gw-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
   .gw-flow { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, .45fr); gap: 8px; align-items: stretch; }
   .gw-flow .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -95,22 +113,32 @@
   .gw-net { background: var(--accent); color: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; padding: 8px; text-align: center; }
   .gw-direct { border: 2px dashed var(--accent); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 12px; }
   @media (max-width: 760px) { .gw-flow { grid-template-columns: minmax(0, 1fr); } .gw-arrow { transform: rotate(90deg); } }
-  button { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 1px solid var(--grid); border-radius: 10px; min-height: 36px; padding: 2px 14px; cursor: pointer; }
 </style>
 </head>
 <body>
 <main>
   <a class="back" href="@@COCKPIT_URL@@">← Cockpit</a>
   <header>
-    <h1>Zones</h1>
-    <span><span id="updated" class="live" role="status"></span> <button type="button" id="refresh">Refresh</button></span>
+    <div><h1>Zones</h1><p class="sub">How each zone reaches the internet, and what reaches it.</p></div>
+    <div class="hdr-r"><span id="updated" class="live" role="status"></span><button type="button" id="refresh">Refresh</button></div>
   </header>
   <div id="banner" role="alert" hidden></div>
-  <div id="strip" class="strip"></div>
   <section id="gateway" style="display:flex;flex-direction:column;gap:16px"></section>
-  <nav id="jump" class="jump" aria-label="Zones"></nav>
-  <div id="zones" style="display:flex;flex-direction:column;gap:16px"></div>
-  <p class="foot">A zone is the namespace label <code>portableinfo.cloud/zone</code>. Internet access is read from the Cilium network policies in the namespace that select the workload: <code>toFQDNs</code> names a domain, <code>world</code> or <code>all</code> or a public CIDR allows an address. Kubernetes NetworkPolicies are not read. Flows and denied traffic are Hubble metrics of the last 24 hours. Flows are events Hubble saw leaving the workload for the internet (not bytes), matched by workload name. Denied is traffic the network policies dropped towards a peer with no workload (the internet, but also nodes). A workload leaves through the egress gateway when a <code>CiliumEgressGatewayPolicy</code> selects its pods, otherwise from the address of its node. Inbound covers the internet and the LAN only, not traffic inside the cluster: a Cloudflare tunnel container in the pod, a rule that admits a public CIDR, or a LoadBalancer Service whose policy admits a source outside the cluster (the LAN counts as <code>world</code>). Omni login marks a Service the Omni exposer publishes. Workloads are Deployments, StatefulSets, DaemonSets, CronJobs and KubeVirt VMs.</p>
+  <section><h2>Overview</h2><div id="overview" class="card tbl-wrap"></div></section>
+  <section>
+    <h2>Zones</h2>
+    <div class="filters" role="search">
+      <input id="q" type="search" placeholder="Filter by workload, namespace, domain or address" aria-label="Filter workloads, namespaces, domains and addresses" autocomplete="off">
+      <span id="flags" class="chips" role="group" aria-label="Show only"></span>
+      <span id="match" role="status"></span>
+    </div>
+    <div id="zones" class="zones"></div>
+  </section>
+  <details class="how"><summary>How to read this page</summary>
+    <p>A zone is the namespace label <code>portableinfo.cloud/zone</code>. Internet access is read from the Cilium network policies in the namespace that select the workload: <code>toFQDNs</code> names a domain, <code>world</code> or <code>all</code> or a public CIDR allows any address. Kubernetes NetworkPolicies are not read. A workload leaves through the egress gateway when a <code>CiliumEgressGatewayPolicy</code> selects its pods, otherwise from the address of its node.</p>
+    <p>Inbound covers the internet and the LAN only, not traffic inside the cluster: a Cloudflare tunnel container in the pod, a rule that admits a public CIDR, or a LoadBalancer Service whose policy admits a source outside the cluster (the LAN counts as <code>world</code>). Omni login marks a Service the Omni exposer publishes.</p>
+    <p>Flows and denied traffic are Hubble metrics of the last 24 hours. Flows are events Hubble saw leaving the workload for the internet (not bytes), matched by workload name. Denied is traffic the network policies dropped towards a peer with no workload (the internet, but also nodes). Workloads are Deployments, StatefulSets, DaemonSets, CronJobs and KubeVirt VMs.</p>
+  </details>
 </main>
 
 <script>
@@ -266,80 +294,107 @@ function build(d) {
 
 // ---- Drawing ----
 
-const BADGE = { closed: "No internet", named: "Named domains only", mixed: "Domains and any address", open: "Any address" };
-function badge(z) {
-  if (!z.namespaces.length) return `<span class="badge closed">No namespaces here</span>`;
-  return `<span class="badge ${z.actual === "mixed" ? "mixed" : z.actual}">${BADGE[z.actual]}</span>`;
-}
-
 const compact = (n) => (n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(Math.round(n)));
 let hubbleOk = true; // false when the flow query failed: then "no traffic" would be a guess
-function workloadRow(w) {
-  const e = w.egress;
-  const tag = { closed: ["closed", "none"], named: ["named", "domains"], any: ["open", "any address"] }[e.level];
-  const detail = e.level === "named" ? plural(e.domains.size + e.cidrs.size, "destination")
-    : e.level === "any" ? (e.ports.size ? "ports " + [...e.ports].sort(cmp).join(", ") : "all ports") : "";
-  const via = e.level === "closed" ? "" : w.gateway
-    ? `<div class="ns via-gw">via gateway ${esc(w.gateway.name)}</div>`
-    : `<div class="ns via-node">from the node address</div>`;
-  const traffic = e.level === "closed" || !hubbleOk ? "" : w.flows
-    ? `<div class="ns num">${compact(w.flows.day)} flows in 24 h · ${compact(w.flows.hour)} in the last hour</div>`
-    : `<div class="ns">no traffic seen in 24 h</div>`;
-  const dn = w.denied.reduce((a, x) => a + x.count, 0);
-  const denied = dn ? `<div class="ns">${compact(dn)} denied in 24 h: ${esc(w.denied.slice(0, 2).map((x) => x.destination || "no DNS name").join(", "))}${w.denied.length > 2 ? ", …" : ""}</div>` : "";
-  const inb = [w.inbound.internet.length ? "internet (" + w.inbound.internet.map((x) => x.what).join(", ") + ")" : "",
-    w.inbound.lan.length ? "LAN " + w.inbound.lan.flatMap((x) => x.ips).join(", ") : "", w.inbound.omni.length ? "Omni login" : ""].filter(Boolean);
-  return `<tr><td><b>${esc(w.name)}</b><div class="ns">${esc(w.namespace)} · ${esc(w.kind)}</div>${inb.length ? `<div class="ns">inbound: ${esc(inb.join(" · "))}</div>` : ""}</td>
-    <td class="r"><span class="tag ${tag[0]}">${tag[1]}</span>${detail ? `<div class="ns">${esc(detail)}</div>` : ""}${via}${traffic}${denied}</td></tr>`;
+const EGRESS = { closed: ["closed", "No internet"], named: ["named", "Named domains"], mixed: ["mixed", "Domains and any address"], open: ["open", "Any address"] };
+const FLAGS = [["internet", "Internet access"], ["any", "Any address"], ["node", "From node IP"], ["inbound", "Inbound"]];
+// what the reader chose; it survives the refresh
+const ui = { q: "", flags: new Set(), open: null, tab: {} };
+// the filter lives in the address (?q=...&only=any,inbound), so a view can be shared
+const readUrl = () => { const p = new URLSearchParams(location.search); ui.q = (p.get("q") || "").trim().toLowerCase(); ui.flags = new Set((p.get("only") || "").split(",").filter((f) => FLAGS.some(([k]) => k === f))); };
+const writeUrl = () => { const p = new URLSearchParams(); if (ui.q) p.set("q", ui.q); if (ui.flags.size) p.set("only", [...ui.flags].join(",")); history.replaceState(null, "", location.pathname + (p.size ? "?" + p : "")); };
+let last = null; // { d, zones }
+
+const egressChip = (z) => (z.namespaces.length ? `<span class="chip ${EGRESS[z.actual][0]}">${EGRESS[z.actual][1]}</span>` : `<span class="chip">No namespaces</span>`);
+
+function wlText(w) {
+  return [w.name, w.namespace, w.kind, w.gateway ? w.gateway.name : "", ...w.egress.domains, ...w.egress.cidrs, ...w.inbound.internet.map((x) => x.what),
+    ...w.inbound.lan.flatMap((x) => [x.service, ...x.ips]), ...w.inbound.omni].join(" ").toLowerCase();
+}
+function wlMatches(w) {
+  const online = w.egress.level !== "closed";
+  if (ui.flags.has("internet") && !online) return false;
+  if (ui.flags.has("any") && w.egress.level !== "any") return false;
+  if (ui.flags.has("node") && !(online && !w.gateway)) return false;
+  if (ui.flags.has("inbound") && !(w.inbound.internet.length || w.inbound.lan.length || w.inbound.omni.length)) return false;
+  return !ui.q || wlText(w).includes(ui.q);
+}
+const filtering = () => ui.q !== "" || ui.flags.size > 0;
+
+function overview(zones) {
+  const rows = zones.map((z) => `<tr>
+    <td><a class="zname" style="--zc:${z.color}" href="#z-${z.name}" data-goto="${z.name}"><span class="dot"></span>${z.name}</a></td>
+    <td>${egressChip(z)}</td>
+    <td class="r num hide-sm">${z.namespaces.length}</td><td class="r num hide-sm">${z.workloads.length}</td><td class="r num hide-sm">${z.domains.length}</td>
+    <td class="r num hide-sm">${z.hubbleFlows == null ? "" : compact(z.flowsDay)}</td>
+    <td>${[z.fromInternet.length ? `<span class="chip open">internet ${z.fromInternet.length}</span>` : "", z.fromLan.length ? `<span class="chip named">LAN ${z.fromLan.length}</span>` : ""].filter(Boolean).join(" ") || `<span class="sm">none</span>`}</td></tr>`).join("");
+  return `<table><thead><tr><th>Zone</th><th>Internet egress</th><th class="r hide-sm">Namespaces</th><th class="r hide-sm">Workloads</th><th class="r hide-sm">Destinations</th><th class="r hide-sm">Flows, 24 h</th><th>Inbound</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-const SHOWN = 8;
-function domainList(z) {
-  if (!z.domains.length) return `<p class="muted">None. No policy names a domain.</p>`;
-  const li = (x) => `<li><span class="mono">${esc(x.domain)}</span><span class="who">${esc(x.who.join(", "))}</span></li>`;
-  const rest = z.domains.slice(SHOWN);
-  return `<ul class="domains">${z.domains.slice(0, SHOWN).map(li).join("")}</ul>` +
-    (rest.length ? `<details><summary>Show the other ${rest.length}</summary><ul class="domains">${rest.map(li).join("")}</ul></details>` : "");
+function workloadsTable(shown) {
+  if (!shown.length) return `<div class="empty">No workloads${filtering() ? " match the filter" : ""}.</div>`;
+  const row = (w) => {
+    const e = w.egress, online = e.level !== "closed";
+    const eg = e.level === "closed" ? `<span class="chip closed">none</span>`
+      : e.level === "any" ? `<span class="chip open">any address</span><div class="sm">${e.ports.size ? esc([...e.ports].sort(cmp).join(", ")) : "all ports"}</div>`
+      : `<span class="chip named">${plural(e.domains.size + e.cidrs.size, "destination")}</span>`;
+    const route = !online ? `<span class="sm">–</span>` : w.gateway ? `<span class="route-gw">gateway</span><div class="sm">${esc(w.gateway.name)}</div>` : `<span class="route-node">node IP</span>`;
+    const flows = !online || !hubbleOk ? `<span class="sm">–</span>` : w.flows ? `<span class="num">${compact(w.flows.day)}</span><div class="sm num">${compact(w.flows.hour)} last hour</div>` : `<span class="sm">none</span>`;
+    const dn = w.denied.reduce((a, x) => a + x.count, 0);
+    const denied = dn ? `<span class="num" title="${esc(w.denied.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.count).join("\n"))}">${compact(dn)}</span>` : `<span class="sm">–</span>`;
+    const inb = [...w.inbound.internet.map((x) => `<span class="chip open" title="${esc(x.what)}">internet</span>`),
+      ...w.inbound.lan.map((x) => `<span class="chip named" title="${esc(x.service + " " + x.ports.join(", ") + " from " + x.from)}">LAN ${esc(x.ips.join(", "))}</span>`),
+      ...(w.inbound.omni.length ? [`<span class="chip" title="${esc(w.inbound.omni.join(", "))}">Omni login</span>`] : [])];
+    return `<tr><td><b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div></td><td>${eg}</td><td>${route}</td><td class="r">${flows}</td><td class="r">${denied}</td><td><div class="chips">${inb.join("") || `<span class="sm">–</span>`}</div></td></tr>`;
+  };
+  return `<div class="tbl-wrap"><table><thead><tr><th>Workload</th><th>Egress</th><th>Leaves from</th><th class="r">Flows, 24 h</th><th class="r">Denied, 24 h</th><th>Inbound</th></tr></thead><tbody>${shown.map(row).join("")}</tbody></table></div>`;
 }
 
-function inboundList(z) {
-  const items = [
-    ...z.fromInternet.flatMap((w) => w.inbound.internet.map((x) => ({ who: w.name, where: "Internet", detail: x.what }))),
-    ...z.fromLan.flatMap((w) => w.inbound.lan.map((x) => ({ who: x.service === w.name ? w.name : w.name + " (" + x.service + ")", where: "LAN", detail: (x.ips.join(", ") || "no address yet") + " · " + portsText(x.ports) + " · from " + x.from }))),
-  ];
-  if (!items.length) return `<p class="muted">Nothing here is reachable from the internet or the LAN.</p>`;
-  return `<ul class="domains">${items.map((i) => `<li><span><b>${esc(i.who)}</b> <span class="tag ${i.where === "Internet" ? "open" : "named"}">${i.where}</span></span><span class="who">${esc(i.detail)}</span></li>`).join("")}</ul>`;
+function destinationsOf(shown) {
+  const m = new Map();
+  for (const w of shown) for (const dom of [...w.egress.domains, ...w.egress.cidrs]) (m.get(dom) || m.set(dom, new Set()).get(dom)).add(w.name);
+  return [...m.entries()].sort((a, b) => cmp(a[0], b[0])).map(([domain, who]) => ({ domain, who: [...who].sort(cmp) }));
+}
+function destinationsList(dest) {
+  if (!dest.length) return `<div class="empty">No policy names a domain${filtering() ? " for these workloads" : ""}.</div>`;
+  return `<ul class="list">${dest.map((x) => `<li><span class="mono">${esc(x.domain)}</span><span class="sm">${esc(x.who.join(", "))}</span></li>`).join("")}</ul>`;
+}
+
+function inboundItems(shown) {
+  const items = [];
+  for (const w of shown) {
+    w.inbound.internet.forEach((x) => items.push({ who: w.name, tag: ["open", "Internet"], detail: x.what }));
+    w.inbound.lan.forEach((x) => items.push({ who: x.service === w.name ? w.name : `${w.name} (${x.service})`, tag: ["named", "LAN"], detail: `${x.ips.join(", ") || "no address yet"} · ${portsText(x.ports)} · from ${x.from}` }));
+    w.inbound.omni.forEach((s) => items.push({ who: w.name, tag: ["", "Omni login"], detail: `Service ${s}, through the nodes` }));
+  }
+  return items;
+}
+function inboundList(items) {
+  if (!items.length) return `<div class="empty">Nothing here is reachable from the internet or the LAN.</div>`;
+  return `<ul class="list">${items.map((i) => `<li><span><b>${esc(i.who)}</b> <span class="chip ${i.tag[0]}">${i.tag[1]}</span></span><span class="sm">${esc(i.detail)}</span></li>`).join("")}</ul>`;
 }
 
 function zoneCard(z) {
-  const gwPart = z.internet.length ? `
-    <div class="fact"><b class="num">${z.viaGateway.length}</b><span>via gateway</span></div>
-    <div class="fact"><b class="num">${z.viaNode.length}</b><span>from node IP</span></div>` : "";
-  return `<article class="zone" id="z-${z.name}">
-    <div class="zone-head">
-      <div>
-        <div class="zone-title"><span class="dot" style="background:${z.color}"></span><h3>${z.name}</h3>${badge(z)}</div>
-        <p class="rule">${esc(z.rule)}</p>
-      </div>
-      <div class="facts">
-        <div class="fact"><b class="num">${z.namespaces.length}</b><span>namespaces</span></div>
-        <div class="fact"><b class="num">${z.workloads.length}</b><span>workloads</span></div>
-        <div class="fact"><b class="num">${z.domains.length}</b><span>public destinations</span></div>
-        <div class="fact"><b class="num">${z.open.length}</b><span>any address</span></div>
-        <div class="fact"><b class="num">${z.fromInternet.length}</b><span>inbound, internet</span></div>
-        <div class="fact"><b class="num">${z.fromLan.length}</b><span>inbound, LAN</span></div>
-        ${hubbleOk && z.internet.length ? `<div class="fact"><b class="num">${compact(z.flowsDay)}</b><span>flows to the internet, 24 h</span></div>` : ""}
-        ${gwPart}
-      </div>
+  const shown = z.workloads.filter(wlMatches);
+  if (filtering() && !shown.length) return "";
+  const open = filtering() || ui.open.has(z.name);
+  const dest = destinationsOf(shown), inb = inboundItems(shown);
+  const tab = ui.tab[z.name] || "workloads";
+  const tabs = [["workloads", "Workloads", shown.length], ["destinations", "Destinations", dest.length], ["inbound", "Inbound", inb.length]];
+  const body = tab === "destinations" ? destinationsList(dest) : tab === "inbound" ? inboundList(inb) : workloadsTable(shown);
+  const figs = [plural(z.workloads.length, "workload"), z.domains.length ? plural(z.domains.length, "destination") : "", z.hubbleFlows == null || !z.internet.length ? "" : `${compact(z.flowsDay)} flows`,
+    z.fromInternet.length ? `${z.fromInternet.length} from the internet` : "", z.fromLan.length ? `${z.fromLan.length} from the LAN` : ""].filter(Boolean);
+  return `<section class="zone" id="z-${z.name}" style="--zc:${z.color}" data-open="${open}">
+    <button type="button" class="zone-head" data-toggle="${z.name}" aria-expanded="${open}" aria-controls="b-${z.name}">
+      <span class="zname"><span class="dot"></span><h3>${z.name}</h3></span>${egressChip(z)}
+      <span class="zone-figs">${figs.map((f) => `<span>${esc(f)}</span>`).join("")}</span><span class="chev" aria-hidden="true">›</span>
+    </button>
+    <div class="zone-body" id="b-${z.name}">
+      <p class="rule">${esc(z.rule)}</p>
+      ${z.namespaces.length ? `<div class="chips">${z.namespaces.map((n) => `<span class="chip mono">${esc(n)}</span>`).join("")}</div>` : `<div class="empty">No namespace carries this zone in this cluster.</div>`}
+      ${z.namespaces.length ? `<div class="tabs" role="tablist">${tabs.map(([k, l, n]) => `<button type="button" role="tab" data-tab="${z.name}:${k}" aria-selected="${tab === k}">${l}<span class="n">${n}</span></button>`).join("")}</div>${body}` : ""}
     </div>
-    ${z.namespaces.length ? `<div><h4>Namespaces</h4><div class="chips">${z.namespaces.map((n) => `<span class="chip">${esc(n)}</span>`).join("")}</div></div>
-    <div class="grid">
-      <div><h4>Workloads and their internet access</h4>
-        ${z.workloads.length ? `<table><thead><tr><th>Workload</th><th class="r">Egress to the internet</th></tr></thead><tbody>${z.workloads.map(workloadRow).join("")}</tbody></table>` : `<p class="muted">No workloads.</p>`}</div>
-      <div><h4>Public destinations allowed (${z.domains.length})</h4>${domainList(z)}
-        <h4 style="margin-top:16px">Inbound from the internet and the LAN</h4>${inboundList(z)}</div>
-    </div>` : ""}
-  </article>`;
+  </section>`;
 }
 
 const GW_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6"/><path d="M20 5v14"/></svg>`;
@@ -348,7 +403,7 @@ function gatewayCard(d, zones) {
   const policies = d.gateway_policies;
   const internet = zones.flatMap((z) => z.internet.map((w) => ({ w, zone: z.name })));
   const direct = internet.filter((x) => !x.w.gateway);
-  if (!nodes.length && !policies.length) return `<div class="gw"><div class="gw-head"><h3>${GW_ICON}Cilium egress gateway</h3><span class="badge closed">No gateway policy</span></div>
+  if (!nodes.length && !policies.length) return `<div class="gw"><div class="gw-head"><h3>${GW_ICON}Cilium egress gateway</h3><span class="chip">No gateway policy</span></div>
     <div class="gw-body"><p class="rule">No <code>CiliumEgressGatewayPolicy</code> exists, so every workload with internet access leaves from the address of its node (${internet.length}).</p></div></div>`;
   const ready = nodes.filter((n) => n.ready).length;
   const sel = (s) => [s.namespaceSelector && describe(s.namespaceSelector), s.podSelector && describe(s.podSelector)].filter(Boolean).join(" · ");
@@ -359,14 +414,14 @@ function gatewayCard(d, zones) {
       <div class="ns">${p.selectors.map((x) => esc(sel(x))).join("<br>")}</div>${p.excluded.length ? `<div class="ns">never to ${esc(p.excluded.join(", "))}</div>` : ""}</div>`;
   }).join("");
   const nodeBoxes = nodes.length ? nodes.map((n) => `<div class="gw-box gw-node ${n.ready ? "" : "down"}"><div class="gw-ip">${esc(ipsOf(n).join(", ") || "no egress IP")}</div>
-      <div><b>${esc(n.name)}</b> <span class="tag ${n.ready ? "closed" : ""}">${n.ready ? "Ready" : "NotReady"}</span></div>
+      <div><b>${esc(n.name)}</b> <span class="chip ${n.ready ? "closed" : ""}">${n.ready ? "Ready" : "NotReady"}</span></div>
       <div class="ns">${esc(GATEWAY_NODE_LABEL)}: ${esc(n.labels[GATEWAY_NODE_LABEL] || "")}</div></div>`).join("") : `<div class="gw-box muted">No node carries the label ${esc(GATEWAY_NODE_LABEL)}.</div>`;
   const byZone = {}; direct.forEach((x) => { byZone[x.zone] = (byZone[x.zone] || 0) + 1; });
   const directText = direct.length
     ? `<b>${plural(direct.length, "workload")}</b> with internet access ${direct.length === 1 ? "is" : "are"} not selected by a gateway policy and ${direct.length === 1 ? "leaves" : "leave"} from the address of the node: ${esc(Object.entries(byZone).map(([z, n]) => z + " " + n).join(", "))}.`
     : `Every workload with internet access leaves through the gateway.`;
   return `<div class="gw"><div class="gw-head"><h3>${GW_ICON}Cilium egress gateway</h3>
-      <span class="badge closed">${ready} of ${plural(nodes.length, "gateway node")} ready</span></div>
+      <span class="chip">${ready} of ${plural(nodes.length, "gateway node")} ready</span></div>
     <div class="gw-body">
       <p class="rule" style="margin:0">Pods that a gateway policy selects leave the cluster from a gateway address instead of the address of their node. A policy with no ready gateway node drops its traffic.</p>
       <div class="gw-flow">
@@ -383,7 +438,7 @@ function clusterCard(d) {
   const names = d.cluster_policies.slice().sort(cmp);
   if (!names.length) return "";
   const granting = new Set(d.policies.filter((p) => p.cluster_wide).map((p) => p.name));
-  return `<div class="zone"><h3>Cluster-wide policies</h3>
+  return `<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px"><h3>Cluster-wide policies</h3>
     <p class="rule">${granting.size ? `<b>${plural(granting.size, "cluster-wide policy", "cluster-wide policies")} allow the internet</b>, for every pod they select, in every zone.` : "None of them allows the internet: they only open the health checks, ICMP and metrics scraping inside the cluster."}</p>
     <div class="chips">${names.map((n) => `<span class="chip">${esc(n)}${granting.has(n) ? ` <b>internet</b>` : ""}</span>`).join("")}</div></div>`;
 }
@@ -396,22 +451,26 @@ function describe(s) {
   return parts.join(", ");
 }
 
+
+function drawZones() {
+  if (!last) return;
+  const cards = last.zones.map(zoneCard);
+  document.getElementById("zones").innerHTML = cards.join("") || `<div class="card empty" style="padding:16px">No workload matches the filter.</div>`;
+  const all = last.zones.reduce((a, z) => a + z.workloads.length, 0);
+  const n = last.zones.reduce((a, z) => a + z.workloads.filter(wlMatches).length, 0);
+  document.getElementById("match").textContent = filtering() ? `${n} of ${all} workloads` : "";
+  document.getElementById("flags").innerHTML = FLAGS.map(([k, l]) => `<button type="button" data-flag="${k}" aria-pressed="${ui.flags.has(k)}">${l}</button>`).join("");
+}
+
 function render(d) {
   hubbleOk = !d.failed.some((f) => f.startsWith("hubble"));
   const zones = build(d);
-  const filled = zones.filter((z) => z.namespaces.length);
-  const totalNs = filled.reduce((a, z) => a + z.namespaces.length, 0);
-  const totalWl = filled.reduce((a, z) => a + z.workloads.length, 0);
-  const unzoned = d.namespaces.filter((n) => !n.zone).map((n) => n.name);
-  const chip = (cls, t) => `<span class="pill ${cls}">${t}</span>`;
-  document.getElementById("strip").innerHTML = [
-    chip("none", plural(filled.length, "zone") + " in use"), chip("none", plural(totalNs, "namespace")), chip("none", plural(totalWl, "workload")),
-    chip("ok", plural(zones.filter((z) => z.namespaces.length && z.actual === "closed").length, "zone") + " with no internet access"),
-  ].join("");
+  for (const z of zones) z.hubbleFlows = hubbleOk ? z.flowsDay : null;
+  if (!ui.open) ui.open = new Set(zones.filter((z) => z.internet.length || z.fromInternet.length || z.fromLan.length).map((z) => z.name));
+  last = { d, zones };
   document.getElementById("gateway").innerHTML = gatewayCard(d, zones) + clusterCard(d);
-  document.getElementById("jump").innerHTML = zones.map((z) => `<a href="#z-${z.name}"><span class="dot" style="background:${z.color}"></span>${z.name} <span class="muted num">${z.namespaces.length}</span></a>`).join("");
-  document.getElementById("zones").innerHTML = zones.map(zoneCard).join("") +
-    (unzoned.length ? `<p class="foot">Without the zone label: ${esc(unzoned.join(", "))}. Their workloads are not listed.</p>` : "");
+  document.getElementById("overview").innerHTML = overview(zones);
+  drawZones();
   const b = document.getElementById("banner");
   b.hidden = !d.failed.length;
   b.textContent = d.failed.length ? "These lists could not be read, so the page is incomplete: " + d.failed.join(", ") : "";
@@ -426,8 +485,23 @@ function load() {
     .catch((e) => { const b = document.getElementById("banner"); b.hidden = false; b.textContent = "Could not load the zones: " + e.message; })
     .finally(() => { timer = setTimeout(load, REFRESH_MS); });
 }
+
 if (typeof document !== "undefined" && document.getElementById("refresh")) {
   document.getElementById("refresh").addEventListener("click", load);
+  document.getElementById("q").addEventListener("input", (e) => { ui.q = e.target.value.trim().toLowerCase(); writeUrl(); drawZones(); });
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-toggle],[data-tab],[data-flag],[data-goto]");
+    if (!t) return;
+    if (t.dataset.toggle) { ui.open.has(t.dataset.toggle) ? ui.open.delete(t.dataset.toggle) : ui.open.add(t.dataset.toggle); }
+    else if (t.dataset.tab) { const [z, k] = t.dataset.tab.split(":"); ui.tab[z] = k; }
+    else if (t.dataset.flag) { ui.flags.has(t.dataset.flag) ? ui.flags.delete(t.dataset.flag) : ui.flags.add(t.dataset.flag); }
+    else if (t.dataset.goto) { ui.open.add(t.dataset.goto); ui.q = ""; ui.flags.clear(); document.getElementById("q").value = ""; }
+    writeUrl();
+    drawZones();
+    if (t.dataset.goto) document.getElementById("z-" + t.dataset.goto)?.scrollIntoView();
+  });
+  readUrl();
+  document.getElementById("q").value = ui.q;
   load();
 }
 </script>
