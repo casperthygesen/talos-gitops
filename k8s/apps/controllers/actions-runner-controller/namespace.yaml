@@ -4,7 +4,7 @@ kind: Namespace
 metadata:
   name: arc-controller-system
   labels:
-    portableinfo.cloud/zone: core
+    portableinfo.cloud/zone: egress
     claude-elevate/assess: "true"
     claude-elevate/ops: "true"
     claude-elevate/flux: "true"
