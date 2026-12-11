@@ -1,0 +1,137 @@
+name: Build the egress echo Pi image
+
+# arm64 bootc image of the Raspberry Pi that echoes the source address (docs/egress-echo-pi/README.md). The Dockerfile has only
+# COPY layers, so the amd64 runner builds it without emulation. Not part of build-release-image.yaml, which builds amd64 only.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      hosted_runners:
+        description: "Build on GitHub-hosted runners instead of the private arc-* runners (use while the cluster runners are down)"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+  IMAGE: ghcr.io/${{ github.repository }}/egress-echo-pi
+
+jobs:
+  changes:
+    name: Changes
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
+    timeout-minutes: 3
+    outputs:
+      build: ${{ steps.files.outputs.any_modified }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Changed image files
+        id: files
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+        with:
+          files: |
+            images/egress-echo-pi/**
+            .github/workflows/build-egress-echo-pi.yaml
+
+  build:
+    name: Build and publish
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.build == 'true') }}
+    runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write # push the image to ghcr.io
+      id-token: write # sign the image keyless
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: ./.github/actions/setup-buildx
+
+      - name: Tags and labels
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=0.0.0-{{date 'YYYYMMDD'}}.${{ github.run_number }},enable={{is_default_branch}}
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Log in to GitHub Container Registry
+        if: ${{ env.PUBLISH == 'true' }}
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # No SBOM or provenance attestation: the image index stays a plain arm64 manifest for bootc.
+      - name: Build image${{ env.PUBLISH == 'true' && ' and push to GHCR' || ' (not pushed)' }}
+        id: build-push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ./images/egress-echo-pi
+          platforms: linux/arm64
+          push: ${{ env.PUBLISH == 'true' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          sbom: false
+          provenance: false
+
+      - name: Install cosign
+        if: ${{ env.PUBLISH == 'true' }}
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: "aqua:sigstore/cosign"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
+
+      - name: Sign the image (keyless)
+        if: ${{ env.PUBLISH == 'true' }}
+        env:
+          REF: ${{ env.IMAGE }}@${{ steps.build-push.outputs.digest }}
+          IDENTITY: ^https://github\.com/${{ github.repository }}/\.github/workflows/build-egress-echo-pi.yaml@refs/heads/main$
+        run: |
+          # by digest, never by tag; the check proves that the signature carries the identity of this workflow on main
+          cosign sign --yes "${REF}"
+          cosign verify --certificate-identity-regexp "${IDENTITY}" --certificate-oidc-issuer https://token.actions.githubusercontent.com "${REF}" > /dev/null
+
+      - name: Summary
+        if: ${{ always() }}
+        env:
+          OUTCOME: ${{ steps.build-push.outcome }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+          DIGEST: ${{ steps.build-push.outputs.digest }}
+        run: |
+          {
+            echo "### Egress echo Pi image"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Build | ${OUTCOME} |"
+            echo "| Pushed | ${PUBLISH} |"
+            echo "| Digest | \`${DIGEST:-none}\` |"
+            echo "| Tags | \`${TAGS//$'\n'/\` \`}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
