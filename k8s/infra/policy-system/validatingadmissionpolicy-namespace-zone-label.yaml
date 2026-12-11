@@ -32,5 +32,8 @@ spec:
     - expression: >-
         variables.zone in ["core", "agents", "workstation", "edge", "egress"] || (request.operation == "UPDATE" && variables.oldZone == "" && variables.zone == "")
       message: the label portableinfo.cloud/zone must be core, agents, workstation, edge or egress
-    - expression: variables.oldZone == "" || variables.zone == variables.oldZone
+    # one reviewed move: cert-manager-system goes from core to egress in place, because recreating it would lose the root CA
+    - expression: >-
+        variables.oldZone == "" || variables.zone == variables.oldZone ||
+        (object.metadata.name == "cert-manager-system" && variables.oldZone == "core" && variables.zone == "egress")
       message: the label portableinfo.cloud/zone cannot be changed or removed
