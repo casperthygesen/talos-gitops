@@ -199,7 +199,7 @@ patches:
   - target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
-      name: ^(app-controllers|renovate|gitops-infra-image-policies|gitops-infra-kyverno-policies|gitops-virtualmachines)$
+      name: ^(app-controllers|renovate|gitops-infra-image-policies|gitops-infra-kyverno-policies|gitops-virtualmachines|gitops-infra-github-tokens-system)$
     patch: |-
       apiVersion: kustomize.toolkit.fluxcd.io/v1
       kind: Kustomization
