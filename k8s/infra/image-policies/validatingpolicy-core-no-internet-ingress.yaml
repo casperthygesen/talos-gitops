@@ -1,0 +1,68 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/validatingpolicy_v1.json
+# A namespace of zone core accepts connections from the cluster and the LAN only. `world` and `all` include the internet: name the LAN
+# (fromCIDR 192.168.1.0/24) instead. No public CIDR, and a NetworkPolicy ingress rule needs a `from`, because a rule without one allows every source.
+# Warn and Audit only, like core-no-internet-egress: the warnings are the list to fix; switch to Deny when it is empty. Only admission is checked.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: core-no-internet-ingress
+spec:
+  validationActions:
+    - Warn
+    - Audit
+  # an outage must not block network policy changes
+  failurePolicy: Ignore
+  evaluation:
+    background:
+      enabled: false
+  webhookConfiguration:
+    timeoutSeconds: 10
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - cilium.io
+        apiVersions:
+          - v2
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - ciliumnetworkpolicies
+      - apiGroups:
+          - networking.k8s.io
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - networkpolicies
+  matchConditions:
+    - name: namespace-is-core
+      expression: namespaceObject.metadata.?labels["portableinfo.cloud/zone"].orValue("") == "core"
+  variables:
+    # RFC 1918 addresses with a prefix that keeps the whole block private (same pattern as core-no-internet-egress)
+    - name: private
+      expression: >-
+        r'^(10\.[0-9]+\.[0-9]+\.[0-9]+(/([89]|[12][0-9]|3[0-2]))?|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+(/(1[2-9]|2[0-9]|3[0-2]))?|192\.168\.[0-9]+\.[0-9]+(/(1[6-9]|2[0-9]|3[0-2]))?)$'
+  validations:
+    - expression: >-
+        object.kind != 'CiliumNetworkPolicy' || !has(object.spec) || !has(object.spec.ingress) ||
+        object.spec.ingress.all(r,
+          !r.?fromEntities.orValue([]).exists(e, e in ['world', 'world-ipv4', 'world-ipv6', 'all']) &&
+          r.?fromCIDR.orValue([]).all(c, c.matches(variables.private)) &&
+          r.?fromCIDRSet.orValue([]).all(c, c.?cidr.orValue('0.0.0.0/0').matches(variables.private)))
+      message: a core namespace accepts connections from the cluster and the LAN only (no fromEntities world or all, no public fromCIDR or fromCIDRSet in spec.ingress); name the LAN as fromCIDR 192.168.1.0/24
+    - expression: >-
+        object.kind != 'CiliumNetworkPolicy' || !has(object.specs) ||
+        object.specs.all(s, !has(s.ingress) || s.ingress.all(r,
+          !r.?fromEntities.orValue([]).exists(e, e in ['world', 'world-ipv4', 'world-ipv6', 'all']) &&
+          r.?fromCIDR.orValue([]).all(c, c.matches(variables.private)) &&
+          r.?fromCIDRSet.orValue([]).all(c, c.?cidr.orValue('0.0.0.0/0').matches(variables.private))))
+      message: a core namespace accepts connections from the cluster and the LAN only (specs[].ingress); name the LAN as fromCIDR 192.168.1.0/24
+    - expression: >-
+        object.kind != 'NetworkPolicy' || !has(object.spec) || !has(object.spec.ingress) ||
+        object.spec.ingress.all(r, has(r.from) && size(r.from) > 0 && r.from.all(f, !has(f.ipBlock) ||
+          f.ipBlock.cidr.matches(variables.private)))
+      message: a core namespace accepts connections from the cluster and the LAN only (a public ipBlock, or no from, in spec.ingress)

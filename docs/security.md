@@ -73,6 +73,7 @@ Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as 
 - The Polaris check `namespaceZoneLabel` applies the same rule to the manifests in CI and to namespaces that already exist, which the VAP does not re-check.
 - Polaris `nonCoreNamespaceNotPrivileged`: a namespace outside `core` enforces `baseline` or `restricted`, never `privileged`.
 - Kyverno `core-no-internet-egress` (warn and audit): a `core` namespace's Cilium or Kubernetes network policy must not allow FQDNs, `world`, `all` or a public CIDR. The warnings are the list of workloads left to move; the policy turns to Deny when the list is empty.
+- Ingress: `core` accepts connections from the cluster and the LAN (192.168.1.0/24) only, and `egress` from the cluster only (pods, the API server for webhooks, the nodes). The internet never connects inward to either zone. Cilium's `world` entity includes the internet, so a core policy names the LAN as `fromCIDR 192.168.1.0/24`, and an egress policy has no `world` and no CIDR. Kyverno `core-no-internet-ingress` and `egress-no-external-ingress` (warn and audit) check this the way the egress policy does; they turn to Deny when their lists are empty.
 - No network policy uses the label yet.
 
 ### Namespace names
@@ -132,6 +133,8 @@ Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`.
 |---|---|---|---|
 | `deny-world-egress` | Kyverno | Allows | Cilium policies may not allow `world` or `all`. Not applied in the VM namespaces. CIDR rules and Kubernetes NetworkPolicies not checked |
 | `core-no-internet-egress` | Kyverno | Allows | Network policies in `core` namespaces may not allow FQDNs, `world`, `all` or a public CIDR. Warns only |
+| `core-no-internet-ingress` | Kyverno | Allows | Network policies in `core` namespaces may not accept `world`, `all` or a public CIDR as a source, or an ingress rule without `from`. Warns only |
+| `egress-no-external-ingress` | Kyverno | Allows | Network policies in `egress` namespaces may not accept `world`, `all`, any CIDR, or an ingress rule without `from`. Warns only |
 | `inject-trust-bundle` | Kyverno (mutating) | Allows | Mounts the trust-manager CA bundle into new pods, see below |
 | `require-trust-bundle-reload` | Kyverno | Warns | A workload whose pod template has `public` or `java` must name its bundle for Reloader, see below |
 | `require-namespace-psa-enforce` | Native VAP | Blocks | Every Namespace sets a PSA enforce level. Exempt: system namespaces, `flux-system` |
