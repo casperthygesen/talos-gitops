@@ -47,6 +47,7 @@ rules:
       - cilium.io
     resources:
       - ciliumnetworkpolicies
+      - ciliumclusterwidenetworkpolicies
       - ciliumegressgatewaypolicies
     verbs:
       - get

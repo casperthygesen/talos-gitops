@@ -1090,7 +1090,8 @@ const ZonesPanel = (d) => {
   const bad = z.core_violations.length;
   const gw = z.gateway;
   const gwDown = gw.nodes > 0 && gw.nodes_ready < gw.nodes;
-  const state = bad || gwDown || z.failed ? "warn" : "none";
+  const wide = z.cluster_wide_internet.length;
+  const state = bad || wide || gwDown || z.failed ? "warn" : "none";
   const text = bad ? `${bad} to move` : gwDown ? "gateway down" : `${z.zones.filter((x) => x.namespaces > 0).length} zones`;
   return Panel({ title, state, text, d }, html`
     ${Rows(z.zones.filter((x) => x.namespaces > 0).map((x) => ({
@@ -1099,6 +1100,7 @@ const ZonesPanel = (d) => {
       right: x.zone === "core" && x.online_namespaces > 0 ? Pill("warn", "should be 0") : nothing,
     })))}
     ${bad > 0 ? Muted(`core: ${z.core_violations.slice(0, 3).join(", ")}${bad > 3 ? ` and ${bad - 3} more` : ""}`) : nothing}
+    ${wide > 0 ? Muted(`Cluster-wide policy with internet: ${z.cluster_wide_internet.join(", ")}`) : nothing}
     ${gw.policies > 0 ? Muted(`Egress gateway: ${gw.nodes_ready} of ${gw.nodes} nodes ready`) : nothing}
     ${z.failed ? Muted("Some lists could not be read.") : nothing}`);
 };
