@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="The zones of the cluster: how each reaches the internet, which workloads and which public domains.">
+<title>Zones</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23c4623f'/%3E%3Cpath d='M12 4l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V7z' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: #f4f4f1; --surface: #ffffff; --ink: #141413; --ink-2: #4a4843; --muted: #6b6963; --grid: #e3e2da; --chip: #f4f4f1;
+    --accent: #1f63b5; --ok: #1a7f4b; --ok-bg: #dff3e8; --warn: #8a5a00; --warn-bg: #fff4d6; --bad: #b3261e; --bad-bg: #fde4e1; --info-bg: #e3edf9;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --fs-sm: 12px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 22px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781; --grid: #2c2c2a; --chip: #232321;
+      --accent: #3987e5; --ok: #3cc58a; --ok-bg: #12301f; --warn: #f2d98a; --warn-bg: #3a2f10; --bad: #ff8a80; --bad-bg: #3d1713; --info-bg: #14263d; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--page); }
+  body { margin: 0; background: var(--page); color: var(--ink); font: var(--fs-md)/1.45 var(--font);
+         padding: 20px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
+  main { max-width: 68rem; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  a { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .back { display: inline-flex; align-items: center; min-height: 44px; }
+  h1 { font-size: var(--fs-xl); margin: 0; }
+  h3 { font-size: var(--fs-lg); margin: 0; font-weight: 600; }
+  h4 { font-size: var(--fs-sm); margin: 0 0 8px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .muted { color: var(--muted); }
+  .num { font-variant-numeric: tabular-nums; }
+  code, .mono { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+  .live { font-size: var(--fs-sm); color: var(--muted); }
+  .strip { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; min-height: 32px; }
+  .pill::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex: none; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); } .none { color: var(--ink-2); }
+  .jump { display: flex; flex-wrap: wrap; gap: 8px; }
+  .jump a { border: 1px solid var(--grid); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-weight: 600; color: var(--ink); display: inline-flex; gap: 8px; align-items: center; min-height: 36px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+  .zone { background: var(--surface); border: 1px solid var(--grid); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 12px; min-width: 0; }
+  .zone-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 16px; }
+  .zone-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .zone-title .dot { width: 14px; height: 14px; }
+  .rule { margin: 4px 0 0; color: var(--ink-2); max-width: 46rem; }
+  .badge { display: inline-flex; border-radius: 999px; padding: 3px 12px; font-weight: 650; }
+  .badge.closed { background: var(--ok-bg); color: var(--ok); }
+  .badge.named { background: var(--info-bg); color: var(--accent); }
+  .badge.open { background: var(--bad-bg); color: var(--bad); }
+  .badge.mixed { background: var(--warn-bg); color: var(--warn); }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .fact b { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -.02em; display: block; line-height: 1.1; }
+  .fact span { font-size: var(--fs-sm); color: var(--muted); }
+  .alert { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 8px 12px; }
+  .alert.bad { background: var(--bad-bg); color: var(--bad); }
+  .alert b { font-weight: 650; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .grid > div { min-width: 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; font-size: var(--fs-sm); color: var(--muted); font-weight: 600; padding: 0 8px 6px 0; }
+  td { padding: 7px 8px 7px 0; border-top: 1px solid var(--grid); vertical-align: top; }
+  td.r, th.r { text-align: right; padding-right: 0; }
+  .ns { color: var(--muted); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+  .tag { font-size: 11px; font-weight: 650; border-radius: 6px; padding: 1px 7px; background: var(--grid); color: var(--ink-2); }
+  .tag.named { background: var(--info-bg); color: var(--accent); } .tag.open { background: var(--bad-bg); color: var(--bad); } .tag.closed { background: var(--ok-bg); color: var(--ok); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-family: var(--mono); font-size: 12px; border: 1px solid var(--grid); border-radius: 8px; padding: 2px 8px; background: var(--chip); overflow-wrap: anywhere; }
+  ul.domains { list-style: none; margin: 0; padding: 0; }
+  ul.domains li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--grid); }
+  ul.domains li:first-child { border-top: 0; padding-top: 0; }
+  ul.domains .who { color: var(--muted); font-size: var(--fs-sm); text-align: right; }
+  details summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 6px 0; min-height: 32px; }
+  .foot { color: var(--muted); font-size: var(--fs-sm); }
+  .via-gw { color: var(--ok); } .via-node { color: var(--bad); font-weight: 600; }
+  #banner { background: var(--bad-bg); color: var(--bad); border-radius: 10px; padding: 8px 12px; }
+  button { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 1px solid var(--grid); border-radius: 10px; min-height: 36px; padding: 2px 14px; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="@@COCKPIT_URL@@">← Cockpit</a>
+  <header>
+    <h1>Zones</h1>
+    <span><span id="updated" class="live" role="status"></span> <button type="button" id="refresh">Refresh</button></span>
+  </header>
+  <div id="banner" role="alert" hidden></div>
+  <div id="strip" class="strip"></div>
+  <section id="gateway"></section>
+  <nav id="jump" class="jump" aria-label="Zones"></nav>
+  <div id="zones" style="display:flex;flex-direction:column;gap:16px"></div>
+  <p class="foot">A zone is the namespace label <code>portableinfo.cloud/zone</code>. Internet access is read from the Cilium network policies in the namespace that select the workload: <code>toFQDNs</code> names a domain, <code>world</code> or <code>all</code> or a public CIDR allows an address. Kubernetes NetworkPolicies are not read. A workload leaves through the egress gateway when a <code>CiliumEgressGatewayPolicy</code> selects its pods, otherwise from the address of its node. Workloads are Deployments, StatefulSets, DaemonSets, CronJobs and KubeVirt VMs.</p>
+</main>
+
+<script>
+"use strict";
+// What each zone is for, from docs/security.md. `level` is what the zone allows: closed (no internet), named (domains only), any (an address on the internet).
+const ZONES = [
+  { name: "core", color: "#77756f", level: "closed", rule: "Platform, state and the control plane. No route to the internet: no domain, no world or all entity, no public CIDR. The Kyverno policy core-no-internet-egress warns on a violation." },
+  { name: "agents", color: "#c4623f", level: "named", rule: "Agent workloads and the helpers of the agent that reach the internet, each pod limited to the domains in its policy." },
+  { name: "egress", color: "#1f63b5", level: "named", rule: "Trusted like core but allowed to reach the internet: the External Secrets controller, the token minters and the image signer. Only the hosts they need." },
+  { name: "workstation", color: "#7c3aed", level: "any", rule: "Hand-managed VMs. No pod-level allowlist." },
+  { name: "edge", color: "#b3261e", level: "named", rule: "Internet-facing workloads in a separate cluster, treated as compromised. They are not in this cluster, so this page lists none." },
+];
+const GATEWAY_NODE_LABEL = "portableinfo.cloud/egress-gateway";
+const REFRESH_MS = 60000;
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const plural = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");
+
+// ---- Selectors: Cilium and Kubernetes label selectors against a label map ----
+
+// Cilium writes a source in front of a key (k8s:app); the label map has none.
+const bare = (k) => k.replace(/^(k8s|any):/, "");
+function selects(sel, labels) {
+  if (!sel) return true;
+  for (const [k, v] of Object.entries(sel.matchLabels || {})) if (labels[bare(k)] !== v) return false;
+  for (const e of sel.matchExpressions || []) {
+    const has = Object.prototype.hasOwnProperty.call(labels, bare(e.key)), val = labels[bare(e.key)], vs = e.values || [];
+    if (e.operator === "In" && !(has && vs.includes(val))) return false;
+    if (e.operator === "NotIn" && has && vs.includes(val)) return false;
+    if (e.operator === "Exists" && !has) return false;
+    if (e.operator === "DoesNotExist" && has) return false;
+  }
+  return true;
+}
+
+// The labels Cilium knows a pod by: its own, its namespace's, and the namespace name.
+function podLabels(w, nsLabels) {
+  const l = { ...w.labels, "io.kubernetes.pod.namespace": w.namespace };
+  for (const [k, v] of Object.entries(nsLabels)) l["io.cilium.k8s.namespace.labels." + k] = v;
+  return l;
+}
+
+// ---- Egress ----
+
+const PRIVATE = /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/;
+const isAnyCidr = (c) => /\/0$/.test(c);
+const isPublicCidr = (c) => (c.includes(":") ? !/^(fc|fd|fe80|::1)/i.test(c) : !PRIVATE.test(c));
+
+// What one workload may reach on the internet, from the policies in its namespace whose endpoint selector matches its pod.
+function egressOf(w, nsLabels, policies) {
+  const labels = podLabels(w, nsLabels);
+  const out = { domains: new Set(), cidrs: new Set(), any: false, ports: new Set(), policies: [] };
+  for (const p of policies) {
+    if (p.namespace !== w.namespace || !selects(p.selector, labels)) continue;
+    let used = false;
+    for (const r of p.egress) {
+      const anyRule = r.entities.length > 0 || r.cidrs.some(isAnyCidr);
+      const public_ = r.cidrs.filter((c) => !isAnyCidr(c) && isPublicCidr(c));
+      if (!r.fqdns.length && !anyRule && !public_.length) continue; // only private ranges
+      used = true;
+      r.fqdns.forEach((f) => out.domains.add(f));
+      public_.forEach((c) => out.cidrs.add(c));
+      if (anyRule) { out.any = true; r.ports.forEach((q) => out.ports.add(q)); }
+    }
+    if (used) out.policies.push(p.name);
+  }
+  out.level = out.any ? "any" : out.domains.size || out.cidrs.size ? "named" : "closed";
+  return out;
+}
+
+// The gateway policy that selects a workload, or null. A selector holds a podSelector, a namespaceSelector, or both, and both must match.
+function gatewayOf(w, nsLabels, gatewayPolicies) {
+  const labels = podLabels(w, nsLabels);
+  return gatewayPolicies.find((g) => g.selectors.some((s) => selects(s.podSelector, labels) && selects(s.namespaceSelector, nsLabels))) || null;
+}
+
+// ---- The model the page draws ----
+
+function build(d) {
+  const nsLabels = Object.fromEntries(d.namespaces.map((n) => [n.name, n.labels]));
+  const zoneOf = Object.fromEntries(d.namespaces.map((n) => [n.name, n.zone]));
+  const zones = ZONES.map((z) => ({ ...z, namespaces: d.namespaces.filter((n) => n.zone === z.name).map((n) => n.name).sort(cmp), workloads: [], violations: [] }));
+  const byName = Object.fromEntries(zones.map((z) => [z.name, z]));
+  for (const w of d.workloads) {
+    const z = byName[zoneOf[w.namespace]];
+    if (!z) continue;
+    const e = egressOf(w, nsLabels[w.namespace], d.policies);
+    const gw = e.level === "closed" ? null : gatewayOf(w, nsLabels[w.namespace], d.gateway_policies);
+    z.workloads.push({ ...w, egress: e, gateway: gw });
+  }
+  for (const z of zones) {
+    z.workloads.sort((a, b) => cmp(a.namespace + "/" + a.name, b.namespace + "/" + b.name));
+    // a namespace with a policy that reaches the internet, whether or not a workload of it matches
+    const online = [...new Set(d.policies.filter((p) => z.namespaces.includes(p.namespace)).map((p) => p.namespace))].sort(cmp);
+    z.online = online.map((ns) => {
+      const doms = new Set(); let any = false;
+      d.policies.filter((p) => p.namespace === ns).forEach((p) => p.egress.forEach((r) => { r.fqdns.forEach((f) => doms.add(f)); if (r.entities.length || r.cidrs.some(isAnyCidr)) any = true; }));
+      return { ns, domains: doms.size, any };
+    });
+    if (z.name === "core") z.violations = z.online;
+    // domain -> the workloads that may call it
+    const dm = new Map();
+    for (const w of z.workloads) for (const dom of [...w.egress.domains, ...w.egress.cidrs]) (dm.get(dom) || dm.set(dom, []).get(dom)).push(w.name);
+    z.domains = [...dm.entries()].sort((a, b) => cmp(a[0], b[0])).map(([domain, who]) => ({ domain, who: [...new Set(who)].sort(cmp) }));
+    z.open = z.workloads.filter((w) => w.egress.level === "any");
+    z.internet = z.workloads.filter((w) => w.egress.level !== "closed");
+    z.viaGateway = z.internet.filter((w) => w.gateway);
+    z.viaNode = z.internet.filter((w) => !w.gateway);
+    z.actual = z.open.length ? (z.domains.length ? "mixed" : "open") : z.internet.length ? "named" : "closed";
+  }
+  return zones;
+}
+
+// ---- Drawing ----
+
+const BADGE = { closed: "No internet", named: "Named domains only", mixed: "Domains and any address", open: "Any address" };
+function badge(z) {
+  if (!z.namespaces.length) return `<span class="badge closed">No namespaces here</span>`;
+  if (z.level === "closed" && z.violations.length) return `<span class="badge mixed">Should be closed: ${plural(z.violations.length, "namespace")} break it</span>`;
+  return `<span class="badge ${z.actual === "mixed" ? "mixed" : z.actual}">${BADGE[z.actual]}</span>`;
+}
+
+function workloadRow(w) {
+  const e = w.egress;
+  const tag = { closed: ["closed", "none"], named: ["named", "domains"], any: ["open", "any address"] }[e.level];
+  const detail = e.level === "named" ? plural(e.domains.size + e.cidrs.size, "destination")
+    : e.level === "any" ? (e.ports.size ? "ports " + [...e.ports].sort(cmp).join(", ") : "all ports") : "";
+  const via = e.level === "closed" ? "" : w.gateway
+    ? `<div class="ns via-gw">via gateway ${esc(w.gateway.name)}</div>`
+    : `<div class="ns via-node">from the node address</div>`;
+  return `<tr><td><b>${esc(w.name)}</b><div class="ns">${esc(w.namespace)} · ${esc(w.kind)}</div></td>
+    <td class="r"><span class="tag ${tag[0]}">${tag[1]}</span>${detail ? `<div class="ns">${esc(detail)}</div>` : ""}${via}</td></tr>`;
+}
+
+const SHOWN = 8;
+function domainList(z) {
+  if (!z.domains.length) return `<p class="muted">None. No policy names a domain.</p>`;
+  const li = (x) => `<li><span class="mono">${esc(x.domain)}</span><span class="who">${esc(x.who.join(", "))}</span></li>`;
+  const rest = z.domains.slice(SHOWN);
+  return `<ul class="domains">${z.domains.slice(0, SHOWN).map(li).join("")}</ul>` +
+    (rest.length ? `<details><summary>Show the other ${rest.length}</summary><ul class="domains">${rest.map(li).join("")}</ul></details>` : "");
+}
+
+function anyList(z) {
+  if (!z.open.length) return `<p class="muted">No workload allows it.</p>`;
+  return z.open.map((w) => `<div class="alert" style="margin-bottom:6px"><b>${esc(w.name)}</b>: any address${w.egress.ports.size ? " on " + esc([...w.egress.ports].sort(cmp).join(", ")) : ""}</div>`).join("");
+}
+
+function zoneCard(z) {
+  const gwPart = z.internet.length ? `
+    <div class="fact"><b class="num">${z.viaGateway.length}</b><span>via gateway</span></div>
+    <div class="fact"><b class="num ${z.viaNode.length ? "warn" : ""}">${z.viaNode.length}</b><span>from node IP</span></div>` : "";
+  return `<article class="zone" id="z-${z.name}">
+    <div class="zone-head">
+      <div>
+        <div class="zone-title"><span class="dot" style="background:${z.color}"></span><h3>${z.name}</h3>${badge(z)}</div>
+        <p class="rule">${esc(z.rule)}</p>
+      </div>
+      <div class="facts">
+        <div class="fact"><b class="num">${z.namespaces.length}</b><span>namespaces</span></div>
+        <div class="fact"><b class="num">${z.workloads.length}</b><span>workloads</span></div>
+        <div class="fact"><b class="num">${z.domains.length}</b><span>public destinations</span></div>
+        <div class="fact"><b class="num ${z.open.length ? "bad" : ""}">${z.open.length}</b><span>any address</span></div>
+        ${gwPart}
+      </div>
+    </div>
+    ${z.viaNode.length ? `<div class="alert"><b>Leaves from the node address:</b> ${plural(z.viaNode.length, "workload")} with internet access ${z.viaNode.length === 1 ? "is" : "are"} not selected by an egress gateway policy, so the traffic shows as a node IP.</div>` : ""}
+    ${z.violations.map((v) => `<div class="alert bad"><b>Breaks the zone rule:</b> <code>${esc(v.ns)}</code> has a policy to ${v.any ? "any address" : ""}${v.any && v.domains ? " and " : ""}${v.domains ? plural(v.domains, "domain") : ""}. Run the workload in an agents or egress namespace.</div>`).join("")}
+    ${z.namespaces.length ? `<div><h4>Namespaces</h4><div class="chips">${z.namespaces.map((n) => `<span class="chip">${esc(n)}</span>`).join("")}</div></div>
+    <div class="grid">
+      <div><h4>Workloads and their internet access</h4>
+        ${z.workloads.length ? `<table><thead><tr><th>Workload</th><th class="r">Egress to the internet</th></tr></thead><tbody>${z.workloads.map(workloadRow).join("")}</tbody></table>` : `<p class="muted">No workloads.</p>`}</div>
+      <div><h4>Public destinations allowed (${z.domains.length})</h4>${domainList(z)}
+        <h4 style="margin-top:16px">Any address on the internet</h4>${anyList(z)}</div>
+    </div>` : ""}
+  </article>`;
+}
+
+function gatewayCard(d) {
+  const nodes = d.gateway_nodes.slice().sort((a, b) => cmp(a.name, b.name));
+  const policies = d.gateway_policies;
+  if (!nodes.length && !policies.length) return `<div class="zone"><div class="zone-title"><h3>Cilium egress gateway</h3><span class="badge mixed">No gateway policy</span></div><p class="rule">No <code>CiliumEgressGatewayPolicy</code> exists, so every workload leaves from the address of its node.</p></div>`;
+  const ready = nodes.filter((n) => n.ready).length;
+  const ip = (g) => g.egress_ip || "";
+  const nodeIps = (n) => [...new Set(policies.flatMap((p) => p.gateways.filter((g) => selects({ matchLabels: g.node_selector }, n.labels)).map(ip)))].filter(Boolean).join(", ");
+  const sel = (s) => [s.namespaceSelector && describe(s.namespaceSelector), s.podSelector && describe(s.podSelector)].filter(Boolean).join(" · ");
+  return `<div class="zone"><div class="zone-head"><div>
+      <div class="zone-title"><h3>Cilium egress gateway</h3><span class="badge ${ready === nodes.length && nodes.length ? "closed" : "open"}">${ready} of ${plural(nodes.length, "gateway node")} ready</span></div>
+      <p class="rule">Pods a gateway policy selects leave the cluster from a gateway address instead of the address of their node. A policy with no ready gateway node drops its traffic.</p></div></div>
+    <div class="grid">
+      <div><h4>Gateway nodes</h4>${nodes.length ? `<table><thead><tr><th>Node</th><th>Egress IP</th><th class="r">State</th></tr></thead><tbody>${nodes.map((n) => `<tr><td><b>${esc(n.name)}</b><div class="ns">${esc(GATEWAY_NODE_LABEL)}: ${esc(n.labels[GATEWAY_NODE_LABEL] || "")}</div></td><td class="mono">${esc(nodeIps(n))}</td><td class="r"><span class="tag ${n.ready ? "closed" : "open"}">${n.ready ? "Ready" : "NotReady"}</span></td></tr>`).join("")}</tbody></table>` : `<p class="muted">No node carries the label.</p>`}</div>
+      <div><h4>Policies</h4><table><thead><tr><th>Policy</th><th class="r">Selects</th></tr></thead><tbody>${policies.map((p) => `<tr><td><b>${esc(p.name)}</b>${p.excluded.length ? `<div class="ns">never to ${esc(p.excluded.join(", "))}</div>` : ""}</td><td class="r">${p.selectors.map((s) => esc(sel(s))).join("<br>")}</td></tr>`).join("")}</tbody></table></div>
+    </div></div>`;
+}
+
+// "zone in (agents, egress)" style text for a selector
+function describe(s) {
+  const parts = [];
+  for (const [k, v] of Object.entries(s.matchLabels || {})) parts.push(`${bare(k).replace("io.cilium.k8s.namespace.labels.", "")}=${v}`);
+  for (const e of s.matchExpressions || []) parts.push(`${bare(e.key).replace("io.cilium.k8s.namespace.labels.", "")} ${e.operator}${e.values ? " (" + e.values.join(", ") + ")" : ""}`);
+  return parts.join(", ");
+}
+
+function render(d) {
+  const zones = build(d);
+  const filled = zones.filter((z) => z.namespaces.length);
+  const totalNs = filled.reduce((a, z) => a + z.namespaces.length, 0);
+  const totalWl = filled.reduce((a, z) => a + z.workloads.length, 0);
+  const violations = zones.reduce((a, z) => a + z.violations.length, 0);
+  const viaNode = zones.reduce((a, z) => a + z.viaNode.length, 0);
+  const unzoned = d.namespaces.filter((n) => !n.zone).map((n) => n.name);
+  const chip = (cls, t) => `<span class="pill ${cls}">${t}</span>`;
+  document.getElementById("strip").innerHTML = [
+    chip("none", plural(filled.length, "zone") + " in use"), chip("none", plural(totalNs, "namespace")), chip("none", plural(totalWl, "workload")),
+    chip("ok", plural(zones.filter((z) => z.namespaces.length && z.actual === "closed").length, "zone") + " with no internet access"),
+    violations ? chip("warn", plural(violations, "namespace") + " breaking their zone rule") : "",
+    viaNode ? chip("warn", plural(viaNode, "internet workload") + " leave from a node IP") : "",
+  ].join("");
+  document.getElementById("gateway").innerHTML = gatewayCard(d);
+  document.getElementById("jump").innerHTML = zones.map((z) => `<a href="#z-${z.name}"><span class="dot" style="background:${z.color}"></span>${z.name} <span class="muted num">${z.namespaces.length}</span></a>`).join("");
+  document.getElementById("zones").innerHTML = zones.map(zoneCard).join("") +
+    (unzoned.length ? `<p class="foot">Without the zone label: ${esc(unzoned.join(", "))}. Their workloads are not listed.</p>` : "");
+  const b = document.getElementById("banner");
+  b.hidden = !d.failed.length;
+  b.textContent = d.failed.length ? "These lists could not be read, so the page is incomplete: " + d.failed.join(", ") : "";
+}
+
+let timer = null;
+function load() {
+  clearTimeout(timer);
+  fetch("api/v1/zones", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
+    .then((d) => { render(d); document.getElementById("updated").textContent = "Live from the kube-apiserver · " + new Date().toLocaleTimeString(); })
+    .catch((e) => { const b = document.getElementById("banner"); b.hidden = false; b.textContent = "Could not load the zones: " + e.message; })
+    .finally(() => { timer = setTimeout(load, REFRESH_MS); });
+}
+if (typeof document !== "undefined" && document.getElementById("refresh")) {
+  document.getElementById("refresh").addEventListener("click", load);
+  load();
+}
+</script>
+</body>
+</html>
