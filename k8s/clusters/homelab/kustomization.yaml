@@ -18,6 +18,7 @@ resources:
   - gitops-infra-image-policies.yaml
   - gitops-infra-registry-system.yaml
   - gitops-infra-mirror-signer-system.yaml
+  - gitops-infra-ingress-tunnel-system.yaml
   - gitops-infra-mirror-lists.yaml
   - gitops-infra-secret-store.yaml
   - gitops-infra-github-tokens-system.yaml
