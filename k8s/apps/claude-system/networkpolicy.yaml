@@ -118,13 +118,6 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
-    # NTP of the gateway the nodes sync with (patches/homelab/cluster/time-sync.yaml), to check what it answers
-    - toCIDR:
-        - 192.168.1.1/32
-      toPorts:
-        - ports:
-            - port: "123"
-              protocol: UDP
     # Kubernetes API (read-only through the ServiceAccount's RBAC)
     - toEntities:
         - kube-apiserver
