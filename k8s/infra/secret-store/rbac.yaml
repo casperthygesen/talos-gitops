@@ -465,6 +465,7 @@ rules:
       - secrets
     resourceNames:
       - claude-vm-upgrade-token
+      - claude-github-app
       - ghcr-pull
     verbs:
       - get
