@@ -191,7 +191,7 @@ mirror.gcr.io:
       - "1.76.1"
     redpandadata/connect:
       # renovate: datasource=docker depName=mirror.gcr.io/redpandadata/connect
-      - "4.121.0"
+      - "4.122.0"
     valkey/valkey:
       # renovate: datasource=docker depName=mirror.gcr.io/valkey/valkey
       - "9.2.2"
