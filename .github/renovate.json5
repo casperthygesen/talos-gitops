@@ -533,6 +533,13 @@
       "groupSlug": "go-indirect"
     },
     {
+      "description": "A Go major version is a different module path, so only the dependency that imports an indirect module can move to it. Renovate's update renames the go.mod line to a module nothing needs, which go mod tidy then drops in the next go-indirect pull request, and the two keep undoing each other.",
+      "matchManagers": ["gomod"],
+      "matchDepTypes": ["indirect"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
       "description": "Renovate itself (the renovate_version pin and the renovatebot/github-action) moves in one pull request and automerges for every update type, majors included. Last, so it wins over the rules above.",
       "matchPackageNames": ["renovate", "renovatebot/github-action"],
       "groupName": "renovate",
