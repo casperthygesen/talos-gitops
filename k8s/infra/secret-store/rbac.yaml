@@ -64,7 +64,6 @@ rules:
     resources:
       - secrets
     resourceNames:
-      - claude-github-app
       - ghcr-pull
     verbs:
       - get
@@ -112,7 +111,6 @@ rules:
       - bootc-mirror-runner-vm-upgrade-token
       - claude-vm-upgrade-token
       - homeserver-vm-upgrade-token
-      - claude-github-app
       - ghcr-pull
     verbs:
       - get
@@ -467,7 +465,6 @@ rules:
       - secrets
     resourceNames:
       - claude-vm-upgrade-token
-      - claude-github-app
       - ghcr-pull
     verbs:
       - get
@@ -535,4 +532,47 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: reader-homeserver-vm-system
+    namespace: secret-store-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-github-tokens-system
+  namespace: secret-store-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-github-tokens-system
+  namespace: secret-store-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - claude-github-app
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-github-tokens-system
+  namespace: secret-store-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-github-tokens-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-github-tokens-system
     namespace: secret-store-system

@@ -8,7 +8,6 @@ resources:
   - networkpolicy.yaml
   - pvc.yaml
   - deployment.yaml
-  - githubaccesstoken.yaml
   - externalsecret.yaml
   - claude-cloudflare.enc.yaml
   - omni-service-account.enc.yaml

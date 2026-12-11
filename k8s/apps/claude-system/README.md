@@ -12,8 +12,7 @@ claude.ai/code. No admin settings or environment key are needed. Docs: <https://
 | `jobs/` | The "Run jobs" page (below): a Redpanda Connect pod with its own ServiceAccount, RBAC and admission policy |
 | `prometheusrule.yaml` | The recorded expiry date of the Omni service account key as a metric series, and the warning (30 days) and critical (7 days) alerts on it |
 | `networkpolicy.yaml` | Cilium default deny, then DNS, the Kubernetes API and TCP 443 to the hosts Claude Code needs |
-| `githubaccesstoken.yaml` | External Secrets `GithubAccessToken` generator |
-| `externalsecret.yaml` | ExternalSecret that writes the one-hour GitHub App installation token into `claude-github-token` every 30 minutes |
+| `externalsecret.yaml` | ExternalSecret that copies the one-hour GitHub App installation token into `claude-github-token` every 30 minutes, read from `github-tokens-system` |
 | `deployment.yaml` | `claude-rc`: idles until a login exists, then runs `claude remote-control`; non-root, read-only root filesystem |
 | `claude-md/CLAUDE.md` | The only `CLAUDE.md` (user-level and repo notes together), generated into the `claude-md` ConfigMap by `kustomization.yaml` and symlinked to `~/.claude/CLAUDE.md` at pod start. Edit it in Git; the ConfigMap name hash rolls the pod |
 | `claude-md/skills/<name>/SKILL.md` | Task-specific runbooks split out of `CLAUDE.md`, generated into the `claude-skills` ConfigMap and mounted at `/etc/claude-skills` (items map each key to `<name>/SKILL.md`); copied into `~/.claude/skills/` at pod start |
@@ -33,9 +32,9 @@ The pod reads a token from the Secret `claude-github-token` and hands it to git 
 (the image's `gh` wrapper reads the same file, so the pod can push branches and open PRs; `api.github.com` is in the egress allowlist). A GitHub App keeps that Secret
 fresh, with a token that expires every hour.
 
-`githubaccesstoken.yaml` has External Secrets sign a JWT with the App's private key and exchange it for a
+The generator in `k8s/infra/github-tokens-system/githubaccesstoken.yaml` has External Secrets sign a JWT with the App's private key and exchange it for a
 one-hour installation token, with everything the App was granted on the repositories it is installed on (the request is not narrowed,
-so scope it in the App's settings). `externalsecret.yaml` writes that short-lived token to the Secret mounted by the pod.
+so scope it in the App's settings). The private key stays in `github-tokens-system`; `externalsecret.yaml` here copies only the token into the Secret mounted by the pod.
 
 1. Create the App (GitHub: Settings > Developer settings > GitHub Apps > New). Repository permissions:
    **Contents: read and write**, **Pull requests: read and write**, **Workflows: read and write**,
@@ -44,7 +43,7 @@ so scope it in the App's settings). `externalsecret.yaml` writes that short-live
 2. Generate a private key (downloads a `.pem`), install the App only on the repositories Claude should reach, and note the
    **App ID** (App settings page) and the **installation ID** (the number at the end of the installation's
    URL, `https://github.com/settings/installations/<id>`).
-3. Create the credentials Secret `claude-github-app` as a SOPS-encrypted file in `k8s/infra/secret-store/` (command and key rotation: "Secrets (SOPS)" in the root `readme.md`); an ExternalSecret copies it into `claude-system`.
+3. Create the credentials Secret `claude-github-app` as a SOPS-encrypted file in `k8s/infra/secret-store/` (command and key rotation: "Secrets (SOPS)" in the root `readme.md`); an ExternalSecret copies it into `github-tokens-system`.
 
 4. The first token is created when External Secrets syncs (within a minute of the apps reconciling). Check it:
 
