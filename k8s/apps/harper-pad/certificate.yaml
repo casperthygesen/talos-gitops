@@ -93,3 +93,21 @@ spec:
     name: harper-pad-db-ca
     kind: Issuer
     group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: harper-pad-db-client-ui
+  namespace: harper-pad-system
+spec:
+  secretName: harper-pad-db-client-ui
+  commonName: harper_ui
+  usages:
+    - client auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: harper-pad-db-ca
+    kind: Issuer
+    group: cert-manager.io
