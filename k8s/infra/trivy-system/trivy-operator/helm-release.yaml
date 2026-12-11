@@ -232,7 +232,7 @@ spec:
         - name: vex-cache
           image:
             # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vex-cache versioning=semver
-            reference: ghcr.io/casperthygesen/talos-gitops/vex-cache:0.0.0-20261210.1074.1@sha256:2154e71f5d275a02328f386882528176adaa90d64bc8a3f06e4fdc2dc4c90bef
+            reference: ghcr.io/casperthygesen/talos-gitops/vex-cache:0.0.0-20261211.1439.1@sha256:8f47a841ff636e5ba752e169a3adfa63ed93af98ef8f4e9e8e6d5e2bfc860f4d
             pullPolicy: IfNotPresent
         - name: ignore-file
           configMap:
