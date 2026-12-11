@@ -1,0 +1,86 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-claude-system
+  namespace: github-tokens-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-claude-system
+  namespace: github-tokens-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - claude-github-token
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-claude-system
+  namespace: github-tokens-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-claude-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-claude-system
+    namespace: github-tokens-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-agents-helpers-system
+  namespace: github-tokens-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-agents-helpers-system
+  namespace: github-tokens-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - cockpit-github-token
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-agents-helpers-system
+  namespace: github-tokens-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-agents-helpers-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-agents-helpers-system
+    namespace: github-tokens-system

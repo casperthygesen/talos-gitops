@@ -14,7 +14,6 @@ resources:
   - urlshare/service.yaml
   - urlshare/podmonitor.yaml
   - cockpit/rbac.yaml
-  - cockpit/githubaccesstoken.yaml
   - cockpit/externalsecret.yaml
   - cockpit/deployment.yaml
   - cockpit/pdb.yaml

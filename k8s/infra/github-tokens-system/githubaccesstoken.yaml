@@ -1,0 +1,44 @@
+# Short-lived (1h) installation tokens. The External Secrets controller of the egress zone calls GitHub; no pod runs in this namespace.
+---
+# No repositories or permissions are set, so the token gets everything the App was granted: narrow it in the App's settings or with
+# spec.repositories and spec.permissions.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: GithubAccessToken
+metadata:
+  name: claude-github-token
+  namespace: github-tokens-system
+spec:
+  appIDRef:
+    name: claude-github-app
+    key: app-id
+  installIDRef:
+    name: claude-github-app
+    key: installation-id
+  auth:
+    privateKey:
+      secretRef:
+        name: claude-github-app
+        key: private-key.pem
+---
+# Read-only: pull requests and issues on every repository the App is installed on.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: GithubAccessToken
+metadata:
+  name: cockpit-github-token
+  namespace: github-tokens-system
+spec:
+  appIDRef:
+    name: claude-github-app
+    key: app-id
+  installIDRef:
+    name: claude-github-app
+    key: installation-id
+  auth:
+    privateKey:
+      secretRef:
+        name: claude-github-app
+        key: private-key.pem
+  permissions:
+    pull_requests: read
+    issues: read
+    metadata: read
