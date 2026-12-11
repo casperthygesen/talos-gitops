@@ -90,7 +90,7 @@ spec:
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: agents-helpers-system
-            k8s:app: claude-urlshare
+            k8s:app: urlshare
       toPorts:
         - ports:
             - port: "8081"
@@ -101,19 +101,19 @@ spec:
             k8s:app: claude-usage
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: claude-trivy
+            k8s:app: trivy
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: claude-volumes
+            k8s:app: volumes
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: claude-garage-juicefs
+            k8s:app: garage-juicefs
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: claude-garage-shared
+            k8s:app: garage-shared
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: claude-registry
+            k8s:app: registry
       toPorts:
         - ports:
             - port: "8080"

@@ -50,7 +50,7 @@ spec:
             k8s:app: claude-rc
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: agents-helpers-system
-            k8s:app: claude-cockpit
+            k8s:app: cockpit
       toPorts:
         - ports:
             - port: "8080"

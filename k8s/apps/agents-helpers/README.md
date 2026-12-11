@@ -49,11 +49,11 @@ sequenceDiagram
 
 | Listener | Reached through | Endpoints |
 |---|---|---|
-| `:8080` page | Omni service exposer, `Service/claude-vm-upgrade` (port 50092, behind Omni login) | `GET /` the page, `GET /api/v1/status`, `POST /api/v1/vms/<vm>/upgrade` (needs the header `X-Requested-With: vm-upgrade-button`, so a form on another site cannot post it) |
-| `:8081` poll | MetalLB `claude-vm-upgrade-lb`, 192.168.1.244, plain HTTP; every request needs the `X-Upgrade-Token` of the VM in the path | `POST /api/v1/vms/<vm>/report`: the VM's booted and staged ostree deployment (also counts as a poll); `POST /api/v1/vms/<vm>/claim`: answers `{"upgrade": true}` once per click, then clears the flag |
+| `:8080` page | Omni service exposer, `Service/vm-upgrade` (port 50092, behind Omni login) | `GET /` the page, `GET /api/v1/status`, `POST /api/v1/vms/<vm>/upgrade` (needs the header `X-Requested-With: vm-upgrade-button`, so a form on another site cannot post it) |
+| `:8081` poll | MetalLB `vm-upgrade-lb`, 192.168.1.244, plain HTTP; every request needs the `X-Upgrade-Token` of the VM in the path | `POST /api/v1/vms/<vm>/report`: the VM's booted and staged ostree deployment (also counts as a poll); `POST /api/v1/vms/<vm>/claim`: answers `{"upgrade": true}` once per click, then clears the flag |
 
 `<vm>` is `claude-vm`, `homeserver` or `bootc-mirror-runner` (the list is `vm_names` in `redpanda-connect.yaml`); anything else is a 404. A further VM needs its name there, two more lines in
-the `/api/v1/status` handler, its pod selector in `CiliumNetworkPolicy/claude-vm-upgrade` (ingress and egress), a label in `index.html`, a token (a `Password`
+the `/api/v1/status` handler, its pod selector in `CiliumNetworkPolicy/vm-upgrade` (ingress and egress), a label in `index.html`, a token (a `Password`
 generator and `PushSecret` in `k8s/infra/secret-store/`, an entry in `vm-upgrade/externalsecret.yaml` plus a way into the guest (below), an env var in `deployment.yaml`), and the `dnsConfig` in the VM's `virtualmachine.yaml`.
 
 The flag lives 10 minutes and is cleared by the first claim, so one click is at most one upgrade; a pod restart drops an unclaimed click.
@@ -68,7 +68,7 @@ The listener answers 401 unless the header equals the token of the VM in the pat
 for itself, and a LAN host, a node's host-network process or a pod that is not a VM has no token. The `/healthz` path is open. Cilium does not inject the header:
 an L7 rule on a LoadBalancer address backed by a pod sends the pod's replies around Envoy, and the VM resets them.
 
-Ingress lets in the two VM pods and, for traffic source-NATed to the node the VM runs on, `host` and `remote-node` (`CiliumNetworkPolicy/claude-vm-upgrade`);
+Ingress lets in the two VM pods and, for traffic source-NATed to the node the VM runs on, `host` and `remote-node` (`CiliumNetworkPolicy/vm-upgrade`);
 the token, not the source address, is the authentication. Limits: the poll is plain HTTP, so a host in the path could answer `{"upgrade": true}` (bounded by each
 VM's one-upgrade-per-hour limit); the token is readable by root in its VM; it is compared with `==`, not in constant time. Rotating a token: delete the key in the
 `secret-store-system` namespace Secret; External Secrets regenerates it, Reloader restarts the listener, and the VM's file follows within kubelet's sync delay (about a
@@ -97,7 +97,7 @@ flowchart LR
     CL["claude-rc<br/>or a LAN host"] -->|"GET /?url=… via MetalLB 192.168.1.245"| API
     API -->|"202 pending, 200 page, 403, 502, 410"| CL
     YOU["You<br/>Omni login"] -->|"approve or reject the exact URL"| UI
-    subgraph POD["Pod claude-urlshare (Redpanda Connect)"]
+    subgraph POD["Pod urlshare (Redpanda Connect)"]
         API[":8081 api<br/>only records a request"]
         UI[":8080 page"]
         MEM[("bucket urlshare (garage-system), 24 h TTL<br/>index + body per id")]
@@ -116,14 +116,14 @@ A request is `pending` until you decide, then `approved`, `failed` (approve agai
 
 | Listener | Reached through | Endpoints |
 |---|---|---|
-| `:8081` api | MetalLB `claude-urlshare-lb`, 192.168.1.245, plain HTTP, only from `claude-rc` and 192.168.1.0/24 | `GET /?url=<URL-encoded URL>` (or `/<id>`): `200` the stored page, `202` pending (nothing fetched), `403` rejected, `502` fetch failed (`error` says why), `410` expired, `400` not an acceptable URL, `429` too many waiting |
-| `:8080` page | Omni service exposer, `Service/claude-urlshare` (port 50096, behind Omni login) | `GET /` the page, `GET /api/v1/requests`, `POST /api/v1/requests/<id>/approve\|reject`, `POST /api/v1/cache/clear` (deletes every stored page and the request list; both POSTs need `X-Requested-With: urlshare-approval`) |
+| `:8081` api | MetalLB `urlshare-lb`, 192.168.1.245, plain HTTP, only from `claude-rc` and 192.168.1.0/24 | `GET /?url=<URL-encoded URL>` (or `/<id>`): `200` the stored page, `202` pending (nothing fetched), `403` rejected, `502` fetch failed (`error` says why), `410` expired, `400` not an acceptable URL, `429` too many waiting |
+| `:8080` page | Omni service exposer, `Service/urlshare` (port 50096, behind Omni login) | `GET /` the page, `GET /api/v1/requests`, `POST /api/v1/requests/<id>/approve\|reject`, `POST /api/v1/cache/clear` (deletes every stored page and the request list; both POSTs need `X-Requested-With: urlshare-approval`) |
 
 - **Flow:** an unknown URL becomes `pending` and is not fetched. Approving fetches it (10 s timeout, redirects followed) and stores the HTML or plain
   text. Requests, decisions and pages live 24 h in the `urlshare` bucket of the shared Garage (three nodes, so not tied to one node; at most 100 requests), so they survive a restart and a reschedule.
   The file cache has no expiry of its own: the app deletes the page of each expired request, and a page whose request is no longer in the list
   (a crash between the two writes) is not cleaned up. Use Clear cache, or empty the bucket, to wipe everything.
-- **Where it can fetch from** is decided by `CiliumNetworkPolicy/claude-urlshare`, not by the app (Redpanda Connect cannot inspect the address it
+- **Where it can fetch from** is decided by `CiliumNetworkPolicy/urlshare`, not by the app (Redpanda Connect cannot inspect the address it
   connects to): TCP 80 and 443 to addresses outside the private, loopback, link-local and other special ranges, so a name that resolves to
   one, or a redirect to one, is dropped and the fetch fails. The app also refuses non-http(s) URLs, other ports, user names, IP literals and
   names such as `*.local`, and keeps only `text/html`, `application/xhtml+xml` and `text/plain`. Nothing is executed; pages are served with
@@ -132,11 +132,15 @@ A request is `pending` until you decide, then `approved`, `failed` (approve agai
   page is only bounded by the 10 s timeout and the 384Mi memory limit, and a fetch holds up other requests until it ends (one pipeline
   thread, so the list of requests is never written twice at once). The approval page has no login of its own: it is the Omni exposer's.
 - **Manual step:** a Cloudflare `A` record `urlshare` -> `192.168.1.245` (DNS only, like `vm-upgrade`). Inside the cluster
-  `http://claude-urlshare-lb.agents-helpers-system.svc/` works without it.
+  `http://urlshare-lb.agents-helpers-system.svc/` works without it.
+
+## Links in the pages
+
+The pages hold no hostnames or GitHub owner. `index.html` has `@@OMNI_URL@@`, `@@COCKPIT_URL@@`, `@@GITHUB_URL@@` and `@@GITHUB_ORG@@` placeholders that the pod fills from its environment when it serves the file; the Redpanda Connect configs read `GITHUB_ORG` the same way. The values come from the `page-links` ConfigMap (`configMapGenerator` in `kustomization.yaml`).
 
 ## Cockpit
 
-Status page for the cluster, GitHub and the homelab (issue #849), behind the Omni login (`Service/claude-cockpit`, port 50097). A Redpanda Connect pod:
+Status page for the cluster, GitHub and the homelab (issue #849), behind the Omni login (`Service/cockpit`, port 50097). A Redpanda Connect pod:
 `GET /api/v1/status` reads every source in parallel, one branch each, so a source that is down only leaves its own panel out. It sends only GETs and keeps
 no state.
 
@@ -145,7 +149,7 @@ Redpanda Connect is reused rather than a new runtime: the other pages here alrea
 ```mermaid
 flowchart LR
   you([Browser]) -->|HTTPS, Omni login| omni[Omni exposer]
-  omni -->|GET only| cockpit["claude-cockpit<br/>Redpanda Connect<br/>index.html, /api/v1/status"]
+  omni -->|GET only| cockpit["cockpit<br/>Redpanda Connect<br/>index.html, /api/v1/status"]
 
   cockpit -->|"drops, alerts, disk, Trivy"| prom[(VMSingle :8428)]
   cockpit -->|"GET /results.json"| polaris[polaris-dashboard :8080]
@@ -155,8 +159,8 @@ flowchart LR
   app[GitHub App] -->|"JWT, 1 h token"| es[ExternalSecret<br/>every 30 min]
   es -->|"mounted file"| cockpit
 
-  cockpit -->|"GET /api/v1/requests"| urlshare[claude-urlshare :8080]
-  cockpit -->|"GET /api/v1/status"| vmup[claude-vm-upgrade]
+  cockpit -->|"GET /api/v1/requests"| urlshare[urlshare :8080]
+  cockpit -->|"GET /api/v1/status"| vmup[vm-upgrade]
   cockpit -->|"latest image digest"| ghcr[ghcr.io :443]
   poller["claude-rc usage-poller :4195"] -->|"scraped (PodMonitor claude-rc)<br/>5 h and 7 d usage"| prom
 
@@ -167,14 +171,14 @@ flowchart LR
 | Panel | Source |
 |---|---|
 | Dropped traffic, firing alerts, disk | VMSingle and vmalert (`cilium:hubble_drop_policy_denied:total`, a recording rule over `hubble_drop_total` in `prometheusrule-cilium.yaml`; `/api/v1/alerts` from vmalert, `node_filesystem_*`). The Omni key, certificate and ExternalSecret alerts show under alerts |
-| Flux, Renovate runs | Kubernetes API (`claude-cockpit` ClusterRole: get and list on Kustomizations, HelmReleases, RenovateProjects and RenovateJobs) |
+| Flux, Renovate runs | Kubernetes API (`cockpit` ClusterRole: get and list on Kustomizations, HelmReleases, RenovateProjects and RenovateJobs) |
 | Polaris score | `polaris-dashboard` `/results.json` |
 | Trivy vulnerabilities | VMSingle, from the trivy-operator metrics (`trivy_image_vulnerabilities` for the counts per severity and the worst images, ranked most critical then high like the Trivy page, `trivy_vulnerability_id` for the critical findings with CVSS score and fixed version). The operator exports one series per container, so the queries take the `max` per `image_digest` first and an image run by several pods is counted once. Findings are per package, so one CVE in three packages counts three times. Critical is red, high amber, the rest only counted |
 | Pull requests, issues | GitHub search over all repositories of the owner the App is installed on (private ones included), with the cockpit's own one-hour read-only App token (`githubaccesstoken.yaml`, `externalsecret.yaml`) |
-| Running versions | `claude-vm-upgrade` `GET /api/v1/status`, compared with the digest of each VM's `latest` image in `ghcr.io`, read with the runner's `ghcr-pull` read:packages token (`homeserver-bootc` is a private package) |
-| Share URLs | `claude-urlshare` `GET /api/v1/requests` on the approval listener (read-only, never the page content): what waits for approval and what was decided in the last 24 hours. `CiliumNetworkPolicy/claude-urlshare` lets the cockpit pod in on `:8080` |
+| Running versions | `vm-upgrade` `GET /api/v1/status`, compared with the digest of each VM's `latest` image in `ghcr.io`, read with the runner's `ghcr-pull` read:packages token (`homeserver-bootc` is a private package) |
+| Share URLs | `urlshare` `GET /api/v1/requests` on the approval listener (read-only, never the page content): what waits for approval and what was decided in the last 24 hours. `CiliumNetworkPolicy/urlshare` lets the cockpit pod in on `:8080` |
 | Elevate Claude | `claude-elevate` `GET /api/v1/status` on the page listener: the active grants (tier, namespace, expiry), nothing else; the status's csrf value is dropped in the mapping. `CiliumNetworkPolicy/claude-elevate` lets the cockpit pod in on `:8080` |
-| Scheduled jobs | `claude-jobs` `GET /api/v1/status` on the page listener: namespace, name, schedule, time zone, suspended, last run; the csrf value is dropped in the mapping. The next run is computed in the page. `CiliumNetworkPolicy/claude-jobs` lets the cockpit pod in on `:8080` |
+| Scheduled jobs | `jobs` `GET /api/v1/status` on the page listener: namespace, name, schedule, time zone, suspended, last run; the csrf value is dropped in the mapping. The next run is computed in the page. `CiliumNetworkPolicy/jobs` lets the cockpit pod in on `:8080` |
 | Claude usage | VMSingle, from the `claude_plan_*` metrics the `usage-poller` container of `claude-rc` exports (see "Claude usage from the pod"): the last value of 24 hours, and `claude_plan_usage_polled_timestamp_seconds` for how old it is |
 
 ### On the iPhone Home Screen (cockpit and share URLs pages)

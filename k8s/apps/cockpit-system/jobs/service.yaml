@@ -3,17 +3,17 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: claude-jobs
+  name: jobs
   namespace: cockpit-system
   annotations:
     omni-kube-service-exposer.sidero.dev/icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxwYXRoIGQ9Ik05IDdsOCA1LTggNXoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=
     omni-kube-service-exposer.sidero.dev/label: "Run jobs"
     omni-kube-service-exposer.sidero.dev/port: "50098"
-    omni-kube-service-exposer.sidero.dev/prefix: claudejobs
+    omni-kube-service-exposer.sidero.dev/prefix: jobs
 spec:
   type: ClusterIP
   selector:
-    app: claude-jobs
+    app: jobs
   ports:
     - name: http
       port: 80

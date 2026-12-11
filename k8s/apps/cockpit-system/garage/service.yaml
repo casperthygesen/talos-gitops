@@ -2,17 +2,17 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: claude-garage-juicefs
+  name: garage-juicefs
   namespace: cockpit-system
   annotations:
     omni-kube-service-exposer.sidero.dev/icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgMTFsOC02IDggNnY4SDR6Ii8+PHBhdGggZD0iTTggMTl2LTZoOHY2TTggMTZoOCIvPjwvZz48L3N2Zz4=
     omni-kube-service-exposer.sidero.dev/label: "Garage JuiceFS"
     omni-kube-service-exposer.sidero.dev/port: "50100"
-    omni-kube-service-exposer.sidero.dev/prefix: claudegaragejuicefs
+    omni-kube-service-exposer.sidero.dev/prefix: garagejuicefs
 spec:
   type: ClusterIP
   selector:
-    app: claude-garage-juicefs
+    app: garage-juicefs
   ports:
     - name: http
       port: 80
@@ -24,17 +24,17 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: claude-garage-shared
+  name: garage-shared
   namespace: cockpit-system
   annotations:
     omni-kube-service-exposer.sidero.dev/icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgMTFsOC02IDggNnY4SDR6Ii8+PHBhdGggZD0iTTggMTl2LTZoOHY2TTggMTZoOCIvPjwvZz48L3N2Zz4=
     omni-kube-service-exposer.sidero.dev/label: "Garage shared"
     omni-kube-service-exposer.sidero.dev/port: "50101"
-    omni-kube-service-exposer.sidero.dev/prefix: claudegarageshared
+    omni-kube-service-exposer.sidero.dev/prefix: garageshared
 spec:
   type: ClusterIP
   selector:
-    app: claude-garage-shared
+    app: garage-shared
   ports:
     - name: http
       port: 80

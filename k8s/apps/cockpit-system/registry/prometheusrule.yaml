@@ -34,4 +34,4 @@ spec:
             severity: warning
           annotations:
             summary: The zot signature check has not succeeded for an hour
-            description: claude-registry in cockpit-system asks zot's search API every 5 minutes; check its logs for "signature check failed". ZotUntrustedImages says nothing while this fires.
+            description: registry in cockpit-system asks zot's search API every 5 minutes; check its logs for "signature check failed". ZotUntrustedImages says nothing while this fires.

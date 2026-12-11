@@ -227,43 +227,43 @@ const STALE_AFTER = 150; // seconds without a poll before a VM counts as not res
 const PULL_PX = 90; // how far a pull down from the top of the page has to go to refresh
 const MAX_ROWS = 5; // longest list shown in any panel; the rest is a count
 // The pages behind a panel, served by the Omni service exposer. A panel with an entry gets an "Open" link at its foot.
-const OMNI = "https://%s-portableinfo.workload.eu-central-1.omni.siderolabs.io/";
+const OMNI = "@@OMNI_URL@@";
 const GITHUB_PANELS = { "p-pull-requests": ["other", "Open pull requests"], "p-renovate-pull-requests": ["renovate", "Open pull requests"], "p-open-issues": ["issues", "Open issues"] };
 const OPEN = {
-  "p-running-versions": ["Open Update VMs", "claudevmupgrade"],
+  "p-running-versions": ["Open Update VMs", "vmupgrade"],
   "p-dropped-traffic": ["Open Hubble", "hubble"],
   "p-flux-reconciliation": ["Open Flux", "flux"],
   "p-polaris-score": ["Open Polaris", "polaris"],
   "p-renovate-runs": ["Open Renovate", "renovate"],
-  "p-share-urls": ["Open Share URLs", "claudeurlshare"],
+  "p-share-urls": ["Open Share URLs", "urlshare"],
   "p-claude-usage": ["Open Claude usage", "claudeusage"],
-  "p-registry": ["Open Registry", "clauderegistry"],
-  "p-trivy-vulnerabilities": ["Open Trivy vulnerabilities", "claudetrivy"],
+  "p-registry": ["Open Registry", "registry"],
+  "p-trivy-vulnerabilities": ["Open Trivy vulnerabilities", "trivy"],
   "p-elevate-claude": ["Open Elevate Claude", "claudeelevate"],
-  "p-scheduled-jobs": ["Open Run jobs", "claudejobs"],
-  "p-volumes": ["Open Volumes", "claudevolumes"],
-  "p-node-disks": ["Open Volumes", "claudevolumes", "#nodes"], // the page's Node capacity panel
+  "p-scheduled-jobs": ["Open Run jobs", "jobs"],
+  "p-volumes": ["Open Volumes", "volumes"],
+  "p-node-disks": ["Open Volumes", "volumes", "#nodes"], // the page's Node capacity panel
 };
 
 // A panel that links per row, not at its foot, still has its service's icon.
-const PANEL_ICONS = { "p-garage": "claudegarage" };
+const PANEL_ICONS = { "p-garage": "garage" };
 
 // The Omni icon of each service (base64 SVG, the same one the service annotation carries), shown in the header of the panel that links to it.
 const ICONS = {
-  claudevmupgrade: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iNCIgeT0iNSIgd2lkdGg9IjE2IiBoZWlnaHQ9IjExIiByeD0iMiIvPjxwYXRoIGQ9Ik05IDIwaDZNMTIgMTZ2NCIvPjxwYXRoIGQ9Ik0xMiAxM1Y4LjVNMTAgMTAuNWwyLTIgMiAyIi8+PC9nPjwvc3ZnPg==",
+  vmupgrade: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iNCIgeT0iNSIgd2lkdGg9IjE2IiBoZWlnaHQ9IjExIiByeD0iMiIvPjxwYXRoIGQ9Ik05IDIwaDZNMTIgMTZ2NCIvPjxwYXRoIGQ9Ik0xMiAxM1Y4LjVNMTAgMTAuNWwyLTIgMiAyIi8+PC9nPjwvc3ZnPg==",
   hubble: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2I0NTMwOSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTMuNSAxMlM3IDYgMTIgNnM4LjUgNiA4LjUgNi0zLjUgNi04LjUgNlMzLjUgMTIgMy41IDEyeiIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjIuNSIvPjwvZz48L3N2Zz4=",
   flux: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzRmNWJkNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE4IDlhNi41IDYuNSAwIDAgMC0xMS41LTEuNU02IDQuNXYzLjVoMy41Ii8+PHBhdGggZD0iTTYgMTVhNi41IDYuNSAwIDAgMCAxMS41IDEuNU0xOCAxOS41VjE2aC0zLjUiLz48L2c+PC9zdmc+",
   polaris: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzdjM2FlZCIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsMi40IDUgNS42LjctNC4xIDMuOCAxLjEgNS41TDEyIDE2LjMgNyAxOWwxLjEtNS41TDQgOS43IDkuNiA5eiIvPjwvZz48L3N2Zz4=",
   renovate: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzFhN2Y0YiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDE5VjZNNi41IDExLjVMMTIgNmw1LjUgNS41Ii8+PHBhdGggZD0iTTUgMTloMTQiLz48L2c+PC9zdmc+",
-  claudeurlshare: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEwIDE0YTQgNCAwIDAgMCA1LjcgMGwzLTNhNCA0IDAgMCAwLTUuNy01LjdsLTEgMSIvPjxwYXRoIGQ9Ik0xNCAxMGE0IDQgMCAwIDAtNS43IDBsLTMgM2E0IDQgMCAwIDAgNS43IDUuN2wxLTEiLz48L2c+PC9zdmc+",
+  urlshare: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEwIDE0YTQgNCAwIDAgMCA1LjcgMGwzLTNhNCA0IDAgMCAwLTUuNy01LjdsLTEgMSIvPjxwYXRoIGQ9Ik0xNCAxMGE0IDQgMCAwIDAtNS43IDBsLTMgM2E0IDQgMCAwIDAgNS43IDUuN2wxLTEiLz48L2c+PC9zdmc+",
   zotui: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzFmNjNiNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsNyA0djhsLTcgNC03LTRWOHoiLz48cGF0aCBkPSJNNSA4bDcgNCA3LTRNMTIgMTJ2OCIvPjwvZz48L3N2Zz4=",
   claudeusage: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTYgMTl2LTZNMTIgMTlWNk0xOCAxOXYtOSIvPjwvZz48L3N2Zz4=",
-  claudetrivy: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsNyAzdjVjMCA0LTMgNy03IDgtNC0xLTctNC03LThWN3oiLz48cGF0aCBkPSJNMTIgOXY0TTEyIDE2di4wMSIvPjwvZz48L3N2Zz4=",
+  trivy: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsNyAzdjVjMCA0LTMgNy03IDgtNC0xLTctNC03LThWN3oiLz48cGF0aCBkPSJNMTIgOXY0TTEyIDE2di4wMSIvPjwvZz48L3N2Zz4=",
   claudeelevate: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTYuNSAxMi41TDEyIDdsNS41IDUuNU02LjUgMThMMTIgMTIuNSAxNy41IDE4Ii8+PC9nPjwvc3ZnPg==",
-  claudejobs: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxwYXRoIGQ9Ik05IDdsOCA1LTggNXoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=",
-  clauderegistry: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsOCA0LTggNC04LTR6Ii8+PHBhdGggZD0iTTQgMTJsOCA0IDgtNCIvPjxwYXRoIGQ9Ik00IDE2bDggNCA4LTQiLz48L2c+PC9zdmc+",
-  claudegarage: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgMTFsOC02IDggNnY4SDR6Ii8+PHBhdGggZD0iTTggMTl2LTZoOHY2TTggMTZoOCIvPjwvZz48L3N2Zz4=",
-  claudevolumes: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGVsbGlwc2UgY3g9IjEyIiBjeT0iNyIgcng9IjYiIHJ5PSIyLjUiLz48cGF0aCBkPSJNNiA3djEwYzAgMS40IDIuNyAyLjUgNiAyLjVzNi0xLjEwMCA2LTIuNTAwVjciLz48cGF0aCBkPSJNNiAxMmMwIDEuNDAwIDIuNzAwIDIuNTAwIDYgMi41MDBzNi0xLjEwMCA2LTIuNTAwIi8+PC9nPjwvc3ZnPg==",
+  jobs: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxwYXRoIGQ9Ik05IDdsOCA1LTggNXoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=",
+  registry: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsOCA0LTggNC04LTR6Ii8+PHBhdGggZD0iTTQgMTJsOCA0IDgtNCIvPjxwYXRoIGQ9Ik00IDE2bDggNCA4LTQiLz48L2c+PC9zdmc+",
+  garage: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgMTFsOC02IDggNnY4SDR6Ii8+PHBhdGggZD0iTTggMTl2LTZoOHY2TTggMTZoOCIvPjwvZz48L3N2Zz4=",
+  volumes: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGVsbGlwc2UgY3g9IjEyIiBjeT0iNyIgcng9IjYiIHJ5PSIyLjUiLz48cGF0aCBkPSJNNiA3djEwYzAgMS40IDIuNyAyLjUgNiAyLjVzNi0xLjEwMCA2LTIuNTAwVjciLz48cGF0aCBkPSJNNiAxMmMwIDEuNDAwIDIuNzAwIDIuNTAwIDYgMi41MDBzNi0xLjEwMCA2LTIuNTAwIi8+PC9nPjwvc3ZnPg==",
 };
 
 // ---- Plain helpers: formatting, status levels and the data behind the panels ----
@@ -312,10 +312,10 @@ function cronWords(expr) {
 // The same filter the cockpit uses, as a GitHub search, so the "Open" link opens the whole list.
 function ghSearch(group, d) {
   const app = "author:app/" + d.github.renovate_app; // the Renovate GitHub App, from RENOVATE_APP on the pod
-  let q = "is:open archived:false user:casperthygesen";
+  let q = "is:open archived:false user:@@GITHUB_ORG@@";
   if (group === "issues") q += ' is:issue NOT "Dependency Dashboard" in:title';
   else q += " is:pr -is:draft" + (group === "renovate" ? " " + app : " -" + app);
-  return "https://github.com/search?type=issues&s=updated&o=desc&q=" + encodeURIComponent(q);
+  return "@@GITHUB_URL@@search?type=issues&s=updated&o=desc&q=" + encodeURIComponent(q);
 }
 function openLink(id, d) {
   // The GitHub panels link to the whole list on GitHub (the Renovate one too, not to the Renovate UI), and say how many the panel leaves out.
@@ -473,7 +473,7 @@ const Bar = ({ label, parts }) => html`<div class="bar" role="img" aria-label=${
 
 // Each item: { title, href?, state?, sub?, right? }. Only GitHub links are made clickable.
 const Rows = (items) => html`<ul class="rows">${items.map((it) => html`<li>
-    <span class="l">${it.href?.startsWith("https://github.com/")
+    <span class="l">${it.href?.startsWith("@@GITHUB_URL@@")
       ? html`<a href=${it.href} rel="noopener noreferrer" target="_blank">${it.title}</a>`
       : html`<strong class=${it.state ? "row-st" : nothing} data-st=${it.state ?? nothing}>${it.title}</strong>`}${it.sub ? html`<br />${Muted(it.sub)}` : nothing}</span>
     ${it.right ?? nothing}
@@ -925,7 +925,7 @@ const RenovateRunsPanel = (d) => {
       ].filter(Boolean);
       const lastRun = Date.parse(x.last_transition);
       // The Dependency Dashboard issue of the repo, found by search because the issue number is not in the data.
-      const repo = "https://github.com/casperthygesen/" + encodeURIComponent(x.project);
+      const repo = "@@GITHUB_URL@@" + "@@GITHUB_ORG@@/" + encodeURIComponent(x.project);
       return html`<li>
         <span class="l"><a href=${repo} rel="noopener noreferrer" target="_blank">${x.project}</a><br />${Muted(bits.join(" · ") || "no changes")}</span>
         <span class="run-st">${Pill(isFailed(x) ? "bad" : x.status === "completed" ? "ok" : "warn", x.status)}${lastRun > 0 ? html`<span class="muted num">${ago(secondsSince(lastRun))} ago</span>` : nothing}</span>
@@ -946,7 +946,7 @@ const VmBlock = ({ name, state, health, running, digest, staged, latest }) => ht
 const VersionsPanel = (d) => {
   const title = "Running versions";
   const vms = d.vm_upgrade?.vms;
-  if (!vms) return Unavailable({ title, source: "claude-vm-upgrade · /api/v1/status", d });
+  if (!vms) return Unavailable({ title, source: "vm-upgrade · /api/v1/status", d });
   const now = d.vm_upgrade.now || Math.round(Date.now() / 1000);
   let worst = "ok";
   let label = "reporting";
@@ -1004,7 +1004,7 @@ const SHARE_STATE ={ pending: "warn", approved: "ok", rejected: "none", failed: 
 const SharePanel = (d) => {
   const title = "Share URLs";
   const x = d.urlshare;
-  if (!x) return Unavailable({ title, source: "claude-urlshare · /api/v1/requests", d });
+  if (!x) return Unavailable({ title, source: "urlshare · /api/v1/requests", d });
   const hidden = x.total - x.items.length;
   const summary = [x.approved && `${x.approved} approved`, x.rejected && `${x.rejected} rejected`, x.failed && `${x.failed} failed`].filter(Boolean).join(" · ");
   return Panel({ title, state: x.pending ? "warn" : "ok", text: `${x.pending} waiting`, compact: x.total === 0, d }, html`
@@ -1025,7 +1025,7 @@ const GARAGES = [["juicefs", "juicefs-system"], ["shared", "garage-system"]];
 const garageDown = (g) => (g.nodes_up !== null && g.nodes_up < g.nodes) || g.quorum === false;
 const GARAGE_STATE = { safe: ["ok", "healthy"], wait: ["warn", "wait"], unknown: ["none", "unknown"] };
 const garageState = (g) => (!g ? ["none", "unavailable"] : garageDown(g) ? ["bad", "degraded"] : GARAGE_STATE[g.verdict]);
-const garageSummary = (key, g) => (!g ? `No answer from claude-garage-${key}`
+const garageSummary = (key, g) => (!g ? `No answer from garage-${key}`
   : g.verdict === "safe" ? `${g.nodes_up} of ${g.nodes} nodes, all replacement checks pass`
   : g.failing.length ? g.failing.join(" · ") : "Some data is missing, see the page");
 const GaragePanel = (d) => {
@@ -1034,7 +1034,7 @@ const GaragePanel = (d) => {
   const rank = ["bad", "warn", "none", "ok"];
   const [state, text] = rows.map((r) => garageState(r.g)).sort((a, b) => rank.indexOf(a[0]) - rank.indexOf(b[0]))[0];
   return Panel({ title: "Garage", state, text, compact: state === "ok", d }, html`<ul class="rows">${rows.map(({ key, ns, g }) => html`<li>
-    <span class="l"><a href=${OMNI.replace("%s", "claudegarage" + key)} rel="noopener noreferrer" target="_blank">${ns} →</a><br />${Muted(garageSummary(key, g))}</span>
+    <span class="l"><a href=${OMNI.replace("%s", "garage" + key)} rel="noopener noreferrer" target="_blank">${ns} →</a><br />${Muted(garageSummary(key, g))}</span>
     ${Pill(...garageState(g))}
   </li>`)}</ul>`);
 };
@@ -1062,7 +1062,7 @@ const ElevatePanel = (d) => {
 // The CronJobs the Run jobs page lists, soonest next run first; suspended ones last. The pill says what is running, else when the next run is.
 const JobsPanel = (d) => {
   const title = "Scheduled jobs";
-  if (!d.jobs) return Unavailable({ title, source: "claude-jobs · /api/v1/status", d });
+  if (!d.jobs) return Unavailable({ title, source: "jobs · /api/v1/status", d });
   const jobs = d.jobs.cronjobs
     .map((j) => ({ ...j, next: j.suspended ? null : cronNext(j.schedule, j.time_zone || "UTC") }))
     .sort((a, b) => (a.next ?? Infinity) - (b.next ?? Infinity) || compare(a.namespace + a.name, b.namespace + b.name));

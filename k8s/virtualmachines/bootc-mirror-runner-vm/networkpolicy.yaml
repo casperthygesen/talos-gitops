@@ -46,11 +46,11 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
-    # the Update VMs page (agents-helpers-system/vm-upgrade): the guest dials claude-vm-upgrade-lb, which Cilium translates to the pod
+    # the Update VMs page (agents-helpers-system/vm-upgrade): the guest dials vm-upgrade-lb, which Cilium translates to the pod
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: agents-helpers-system
-            k8s:app: claude-vm-upgrade
+            k8s:app: vm-upgrade
       toPorts:
         - ports:
             - port: "8081"

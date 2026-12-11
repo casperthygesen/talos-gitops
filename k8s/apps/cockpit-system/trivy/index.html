@@ -228,7 +228,7 @@ const SEVERITIES = [["critical", "Critical"], ["high", "High"], ["medium", "Medi
 const sevVar = (s) => `var(--sev-${s})`;
 const RANK = Object.fromEntries(SEVERITIES.map(([k], i) => [k, i]));
 const REFRESH_MS = 60000;
-const COCKPIT = "https://claudecockpit-portableinfo.workload.eu-central-1.omni.siderolabs.io/#p-trivy-vulnerabilities";
+const COCKPIT = "@@COCKPIT_URL@@#p-trivy-vulnerabilities";
 
 // ---- Helpers ----
 
@@ -276,8 +276,8 @@ const Bar = (c, max) => html`<div class="sevbar" role="img" aria-label=${SEVERIT
 
 // Dependency-Track names a project "<namespace>/<repository>" (the version is the tag). Its project list reads ?searchText=, so the link needs no lookup.
 // Only some images are tracked there; the search then shows no result.
-const DTRACK_HOME = "https://dtrack.portableinfo.cloud/";
-const DTRACK = "https://dtrack.portableinfo.cloud/projects?searchText=";
+const DTRACK_HOME = "@@DTRACK_URL@@";
+const DTRACK = "@@DTRACK_URL@@projects?searchText=";
 const dtrackLink = (r) => DTRACK + encodeURIComponent(r.ns + "/" + r.image.replace(/:[^:/]+$/, "").replace(/^[^/]+\.[^/]+\//, ""));
 
 // Scope of the Images panel: which severities the summary numbers, per-image totals and bars count. Every image is always listed.
@@ -348,7 +348,7 @@ const CveTable = (ui, set, all, sev, images) => {
 };
 
 // Open findings from Dependency-Track ranked KEV first, then EPSS, then CVSS (/api/v1/priority). A failure of this call leaves the other panels alone.
-const DTRACK_PROJECT = "https://dtrack.portableinfo.cloud/projects/";
+const DTRACK_PROJECT = "@@DTRACK_URL@@projects/";
 const pct = (x) => (x * 100 < 1 && x > 0 ? "<1" : String(Math.round(x * 100))) + "%";
 const PriorityPanel = (p, err) => html`<section class="panel">
   <div class="panel-head"><h2>Known exploited and likely exploited</h2></div>

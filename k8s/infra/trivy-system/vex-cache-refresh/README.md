@@ -57,7 +57,7 @@ scoped delete; those reports follow `scannerReportTTL` or a manual run.
 ## State and permissions
 
 - `vex-cache-state` (`configmap-state.yaml`): `data.built-at`, `data.ignore-sha256`, `data.policy-sha256` and `data.docs-sha256` are written by the job. The annotation `kustomize.toolkit.fluxcd.io/ssa: IfNotPresent` makes Flux create it once and never apply it again: without it each Flux reconcile removed `data.built-at`, so the job recorded "first run" and never rescanned.
-- Run it now: the Run jobs page in the cockpit lists it (namespace label `claude-jobs/run`, annotation `claude-jobs/description` in `cronjob.yaml`); a manual run skips the checks and always deletes all reports.
+- Run it now: the Run jobs page in the cockpit lists it (namespace label `jobs/run`, annotation `jobs/description` in `cronjob.yaml`); a manual run skips the checks and always deletes all reports.
 - `rbac.yaml`: list and delete `vulnerabilityreports` cluster-wide; get the ConfigMaps `trivy-ignorefile`, `trivy-ignorepolicy` and `vex-cache-state` in `trivy-system`, and patch only `vex-cache-state`.
 - The first run records the timestamp and deletes nothing.
 - A run started from the Run jobs page always deletes all reports, without the artifact or the guard, and leaves the stored timestamp alone (the next scheduled run may rescan once more).

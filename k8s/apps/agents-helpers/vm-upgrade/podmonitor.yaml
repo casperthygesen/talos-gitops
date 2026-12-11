@@ -3,14 +3,14 @@
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
-  name: claude-vm-upgrade
+  name: vm-upgrade
   namespace: agents-helpers-system
   labels:
     release: kube-prometheus-stack
 spec:
   selector:
     matchLabels:
-      app: claude-vm-upgrade
+      app: vm-upgrade
   podMetricsEndpoints:
     - port: metrics
       path: /metrics

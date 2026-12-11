@@ -1,5 +1,5 @@
 ---
-# Runs a CronJob now. No validation here: the API server decides (RBAC, the admission policy claude-job-runner) and failures answer 502 with the reason.
+# Runs a CronJob now. No validation here: the API server decides (RBAC, the admission policy job-runner) and failures answer 502 with the reason.
 # CSRF guard is a hash of the pod's token from the status, not a header: Connect copies query parameters into metadata.
 http:
   enabled: true
@@ -33,7 +33,7 @@ pipeline:
           processors:
             - mapping: |
                 meta content_type = "text/html; charset=utf-8"
-                root = file("/etc/connect/index.html")
+                root = file("/etc/connect/index.html").string().replace_all("@@COCKPIT_URL@@", env("OMNI_URL").replace_all("%s", "cockpit"))
 
         - check: '@http_server_request_path == "/healthz"'
           processors:
@@ -138,7 +138,7 @@ processor_resources:
       # status.active leaves out manual Jobs, so count the unfinished Jobs the CronJob owns; last_result is the outcome of the newest finished Job it owns (the history limits keep a few)
       - mapping: |
           root.csrf = @token.hash("sha256").encode("hex")
-          root.cronjobs = @cronjobs.filter(c -> @namespaces.filter(n -> n.metadata.name == c.metadata.namespace && n.metadata.labels.or({}).get("claude-jobs/run") == "true").length() > 0).map_each(c -> {
+          root.cronjobs = @cronjobs.filter(c -> @namespaces.filter(n -> n.metadata.name == c.metadata.namespace && n.metadata.labels.or({}).get("jobs/run") == "true").length() > 0).map_each(c -> {
             "namespace": c.metadata.namespace,
             "name": c.metadata.name,
             "schedule": c.spec.schedule,
@@ -147,9 +147,9 @@ processor_resources:
             "last_run": c.status.lastScheduleTime.or(""),
             "running": @jobs.filter(j -> j.metadata.ownerReferences.or([]).filter(o -> o.uid == c.metadata.uid).length() > 0 && j.status.conditions.or([]).filter(x -> (x.type == "Complete" || x.type == "Failed") && x.status == "True").length() == 0).length(),
             "last_result": @jobs.filter(j -> j.metadata.ownerReferences.or([]).filter(o -> o.uid == c.metadata.uid).length() > 0 && j.status.conditions.or([]).filter(x -> (x.type == "Complete" || x.type == "Failed") && x.status == "True").length() > 0).sort_by(j -> j.metadata.creationTimestamp).map_each(j -> if j.status.conditions.or([]).filter(x -> x.type == "Failed" && x.status == "True").length() > 0 { "failed" } else { "succeeded" }).index(-1).catch(""),
-            "description": c.metadata.annotations.or({}).get("claude-jobs/description").or(""),
-            "group": c.metadata.annotations.or({}).get("claude-jobs/group").or(""),
-            "order": c.metadata.annotations.or({}).get("claude-jobs/order").or("")
+            "description": c.metadata.annotations.or({}).get("jobs/description").or(""),
+            "group": c.metadata.annotations.or({}).get("jobs/group").or(""),
+            "order": c.metadata.annotations.or({}).get("jobs/order").or("")
           })
 
   - label: run_job
@@ -207,8 +207,8 @@ processor_resources:
             root = ""
           processors:
             - resource: get
-          result_map: 'meta opted_in = this.metadata.labels.or({}).get("claude-jobs/run").or("") == "true"'
-      - mapping: 'root = if !metadata("opted_in").bool() { throw("the namespace has not opted in (label claude-jobs/run)") } else { this }'
+          result_map: 'meta opted_in = this.metadata.labels.or({}).get("jobs/run").or("") == "true"'
+      - mapping: 'root = if !metadata("opted_in").bool() { throw("the namespace has not opted in (label jobs/run)") } else { this }'
       - branch:
           request_map: |
             meta path = "/apis/batch/v1/namespaces/" + this.namespace + "/cronjobs/" + this.cronjob

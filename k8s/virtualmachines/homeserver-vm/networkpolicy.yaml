@@ -24,12 +24,12 @@ spec:
     matchLabels:
       kubevirt.io/vm: homeserver-vm
   egress:
-    # vm-upgrade.portableinfo.cloud (claude-vm-upgrade-lb), translated to the pod. The poll authenticates itself with the token
+    # vm-upgrade.portableinfo.cloud (vm-upgrade-lb), translated to the pod. The poll authenticates itself with the token
     # cloud-init writes.
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: agents-helpers-system
-            k8s:app: claude-vm-upgrade
+            k8s:app: vm-upgrade
       toPorts:
         - ports:
             - port: "8081"

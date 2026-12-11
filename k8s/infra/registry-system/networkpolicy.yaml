@@ -78,11 +78,11 @@ spec:
         - matchLabels:
             # the cockpit reads the search API
             k8s:io.kubernetes.pod.namespace: agents-helpers-system
-            k8s:app: claude-cockpit
+            k8s:app: cockpit
         - matchLabels:
             # the Registry page reads the search API
             k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: claude-registry
+            k8s:app: registry
       toPorts:
         - ports:
             - port: "5000"

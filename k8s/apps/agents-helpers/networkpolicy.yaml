@@ -18,12 +18,12 @@ spec:
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: claude-vm-upgrade
+  name: vm-upgrade
   namespace: agents-helpers-system
 spec:
   endpointSelector:
     matchLabels:
-      app: claude-vm-upgrade
+      app: vm-upgrade
   ingress:
     - fromEntities:
         - host
@@ -35,7 +35,7 @@ spec:
     # the cockpit page reads the status (what the VMs run)
     - fromEndpoints:
         - matchLabels:
-            k8s:app: claude-cockpit
+            k8s:app: cockpit
       toPorts:
         - ports:
             - port: "8080"
@@ -102,12 +102,12 @@ spec:
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: claude-urlshare
+  name: urlshare
   namespace: agents-helpers-system
 spec:
   endpointSelector:
     matchLabels:
-      app: claude-urlshare
+      app: urlshare
   ingress:
     # 8081: a client on a node's own IP (a VM on that node) arrives as host/remote-node, not as a LAN CIDR
     - fromEntities:
@@ -122,7 +122,7 @@ spec:
     # the cockpit page lists the requests (read-only GET /api/v1/requests)
     - fromEndpoints:
         - matchLabels:
-            k8s:app: claude-cockpit
+            k8s:app: cockpit
       toPorts:
         - ports:
             - port: "8080"
@@ -131,7 +131,7 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: claude-system
             k8s:app: claude-rc
-        # the Claude VM dials claude-urlshare-lb, which Cilium translates to this pod
+        # the Claude VM dials urlshare-lb, which Cilium translates to this pod
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: claude-vm-system
             k8s:kubevirt.io/vm: claude-vm
@@ -190,12 +190,12 @@ spec:
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: claude-cockpit
+  name: cockpit
   namespace: agents-helpers-system
 spec:
   endpointSelector:
     matchLabels:
-      app: claude-cockpit
+      app: cockpit
   ingress:
     - fromEntities:
         - host
@@ -266,7 +266,7 @@ spec:
     # What the VMs run: the vm-upgrade pod's page listener
     - toEndpoints:
         - matchLabels:
-            k8s:app: claude-vm-upgrade
+            k8s:app: vm-upgrade
       toPorts:
         - ports:
             - port: "8080"
@@ -275,10 +275,10 @@ spec:
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: claude-garage-juicefs
+            k8s:app: garage-juicefs
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: claude-garage-shared
+            k8s:app: garage-shared
       toPorts:
         - ports:
             - port: "8080"
@@ -286,7 +286,7 @@ spec:
     # Share URLs: GET /api/v1/requests
     - toEndpoints:
         - matchLabels:
-            k8s:app: claude-urlshare
+            k8s:app: urlshare
       toPorts:
         - ports:
             - port: "8080"
@@ -304,7 +304,7 @@ spec:
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: claude-jobs
+            k8s:app: jobs
       toPorts:
         - ports:
             - port: "8080"

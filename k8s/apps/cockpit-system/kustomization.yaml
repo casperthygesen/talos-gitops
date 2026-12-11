@@ -38,6 +38,12 @@ resources:
   - jobs/service.yaml
   - jobs/podmonitor.yaml
 configMapGenerator:
+  # the links the pages serve: each page fills its @@TOKEN@@ placeholders from these at request time
+  - name: page-links
+    namespace: cockpit-system
+    literals:
+      - OMNI_URL=https://%s-portableinfo.workload.eu-central-1.omni.siderolabs.io/
+      - DTRACK_URL=https://dtrack.portableinfo.cloud/
   - name: claude-usage-connect-config
     namespace: cockpit-system
     options:
@@ -47,7 +53,7 @@ configMapGenerator:
     files:
       - usage/redpanda-connect.yaml
       - usage/index.html
-  - name: claude-trivy-connect-config
+  - name: trivy-connect-config
     namespace: cockpit-system
     options:
       annotations:
@@ -55,7 +61,7 @@ configMapGenerator:
     files:
       - trivy/redpanda-connect.yaml
       - trivy/index.html
-  - name: claude-volumes-connect-config
+  - name: volumes-connect-config
     namespace: cockpit-system
     options:
       annotations:
@@ -63,7 +69,7 @@ configMapGenerator:
     files:
       - volumes/redpanda-connect.yaml
       - volumes/index.html
-  - name: claude-garage-connect-config
+  - name: garage-connect-config
     namespace: cockpit-system
     options:
       annotations:
@@ -71,7 +77,7 @@ configMapGenerator:
     files:
       - garage/redpanda-connect.yaml
       - garage/index.html
-  - name: claude-registry-connect-config
+  - name: registry-connect-config
     namespace: cockpit-system
     options:
       annotations:
@@ -87,7 +93,7 @@ configMapGenerator:
     files:
       - elevate/redpanda-connect.yaml
       - elevate/index.html
-  - name: claude-jobs-connect-config
+  - name: jobs-connect-config
     namespace: cockpit-system
     options:
       annotations:

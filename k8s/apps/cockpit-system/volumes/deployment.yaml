@@ -2,17 +2,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: claude-volumes
+  name: volumes
   namespace: cockpit-system
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: claude-volumes
+      app: volumes
   template:
     metadata:
       labels:
-        app: claude-volumes
+        app: volumes
         prometheus-scrape: "true"
     spec:
       automountServiceAccountToken: false
@@ -34,6 +34,9 @@ spec:
               value: 200MiB # about 80% of the limit: Go does not read the cgroup limit
             - name: GOGC
               value: "50"
+          envFrom:
+            - configMapRef:
+                name: page-links
           ports:
             - name: http
               containerPort: 8080
@@ -70,4 +73,4 @@ spec:
           emptyDir: {}
         - name: config
           configMap:
-            name: claude-volumes-connect-config
+            name: volumes-connect-config

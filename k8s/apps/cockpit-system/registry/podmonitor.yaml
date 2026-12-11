@@ -3,14 +3,14 @@
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
-  name: claude-registry
+  name: registry
   namespace: cockpit-system
   labels:
     release: kube-prometheus-stack
 spec:
   selector:
     matchLabels:
-      app: claude-registry
+      app: registry
   podMetricsEndpoints:
     - port: metrics
       path: /metrics
