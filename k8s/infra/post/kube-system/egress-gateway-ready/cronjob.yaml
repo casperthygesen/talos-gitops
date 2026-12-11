@@ -13,8 +13,8 @@ spec:
   schedule: "* * * * *"
   # a run stuck on a node that just died must not block the next one
   concurrencyPolicy: Replace
-  successfulJobsHistoryLimit: 1
-  failedJobsHistoryLimit: 3
+  successfulJobsHistoryLimit: 10
+  failedJobsHistoryLimit: 10
   jobTemplate:
     spec:
       backoffLimit: 0
