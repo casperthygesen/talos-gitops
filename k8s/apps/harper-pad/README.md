@@ -12,7 +12,7 @@ operator        -> Cloudflare Access -> tunnel -> cloudflared (sidecar) -> harpe
 |---|---|
 | `harper-pad-db` | CloudNativePG cluster. Client-certificate auth only (cert-manager issues the certificates), no passwords |
 | `harper-pad-sync` | The API. Reached only from Traefik (`ingressroute.yaml` adds headers and a body cap) |
-| `harper-pad-admin` | Admin UI in `harper-pad-admin-system` (zone `edge`: the internet can reach it). No Service; listens on loopback and is reached only by its own `cloudflared` sidecar. The database client certificate and the pull secret are copies made by External Secrets |
+| `harper-pad-admin` | Admin UI in `harper-pad-admin-system` (zone `edge`: the internet can reach it). No Service; listens on loopback and is reached only by its own `cloudflared` sidecar. The database client certificate (`harper_ui`, no DDL, no notes) and the pull secret are copies made by External Secrets; it waits for the schema (`MIGRATIONS=wait`) |
 | `networkpolicy.yaml` | Default deny for the app pods, then only what is needed |
 
 Cloudflare owns DNS and TLS. There is no certificate or LAN address for the API.
@@ -83,6 +83,8 @@ kubectl -n harper-pad-system logs deploy/harper-pad-sync | grep -i cors
 ```
 
 ## Database owner
+
+The schema is applied by the Job `harper-pad-migrate` (`migrate-job.yaml`), the only user of the `harper_admin` certificate. A new image recreates the Job; the sync service and the admin UI wait until it has applied the migrations.
 
 `harper_admin` owns the database and runs the migrations (`harper-pad-admin` connects as it); `harper_sync` and `harper_ui` (the admin UI, which the internet can reach) are plain login roles that only
 the migrations' grants give rights to. `postgres-cluster.yaml` sets this for a new cluster with `initdb.owner`, which runs only once, and

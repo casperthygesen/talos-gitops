@@ -1,0 +1,79 @@
+# Applies the schema migrations as the database owner (harper_admin). The admin UI runs as harper_ui and the sync API as harper_sync,
+# neither can change the schema, so the owner's certificate is used here in core and nowhere else. A new image changes the pod
+# template, which a Job cannot take: Flux recreates it.
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: harper-pad-migrate
+  namespace: harper-pad-system
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled
+spec:
+  backoffLimit: 6
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels:
+        app: harper-pad-migrate
+    spec:
+      restartPolicy: Never
+      serviceAccountName: harper-pad-migrate
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: ghcr.io/casperthygesen/harper-pad-admin:v4.6.0@sha256:8447f6604f4939d63fee7075ec6c331c29218bba84d584d9746ca733ca1f38a0
+          args:
+            - migrate
+          env:
+            - name: PGHOST
+              value: harper-pad-db-rw
+            - name: PGPORT
+              value: "5432"
+            - name: PGDATABASE
+              value: harper
+            - name: PGUSER
+              value: harper_admin
+            - name: PGSSLMODE
+              value: verify-full
+            - name: PGSSLROOTCERT
+              value: /db-client/ca.crt
+            - name: PGSSLCERT
+              value: /db-client/tls.crt
+            - name: PGSSLKEY
+              value: /db-client/tls.key
+          volumeMounts:
+            - name: db-client
+              mountPath: /db-client
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - "ALL"
+      volumes:
+        - name: db-client
+          secret:
+            secretName: harper-pad-db-client-admin
+            defaultMode: 0440
+            items:
+              - key: tls.crt
+                path: tls.crt
+              - key: tls.key
+                path: tls.key
+              - key: ca.crt
+                path: ca.crt

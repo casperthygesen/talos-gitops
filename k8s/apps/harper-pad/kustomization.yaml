@@ -11,6 +11,7 @@ resources:
   - postgres-database.yaml
   - sync-deployment.yaml
   - sync-service.yaml
+  - migrate-job.yaml
   - networkpolicy.yaml
   - ciliumnetworkpolicy.yaml
   - podmonitor.yaml

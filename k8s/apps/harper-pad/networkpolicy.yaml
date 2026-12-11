@@ -13,6 +13,7 @@ spec:
         operator: In
         values:
           - harper-pad-sync
+          - harper-pad-migrate
   policyTypes:
     - Ingress
     - Egress
@@ -29,6 +30,7 @@ spec:
         operator: In
         values:
           - harper-pad-sync
+          - harper-pad-migrate
   policyTypes:
     - Egress
   egress:
@@ -97,6 +99,7 @@ spec:
                 operator: In
                 values:
                   - harper-pad-sync
+                  - harper-pad-migrate
       ports:
         - protocol: TCP
           port: 5432

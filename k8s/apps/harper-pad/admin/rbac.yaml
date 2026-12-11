@@ -18,7 +18,7 @@ rules:
     resources:
       - secrets
     resourceNames:
-      - harper-pad-db-client-admin
+      - harper-pad-db-client-ui
       - github-auth
     verbs:
       - get
