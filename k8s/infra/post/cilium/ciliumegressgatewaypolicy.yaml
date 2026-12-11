@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumegressgatewaypolicy_v2.json
 # Mirror runner VMs leave the cluster from 192.168.1.218 (talos-tba-msi) or 192.168.1.219 (talos-2jc-qux), never from a node address.
-# The gateway entries are the hook for failover: the node labels come from patches/homelab/nodes/<node>/egress-gateway.yaml.
+# The role label comes from patches/homelab/nodes/<node>/egress-gateway.yaml; the ready label from the CronJob kube-system/egress-gateway-ready,
+# so an entry stops matching a gateway node that is not Ready and its pods move to the other gateway.
 ---
 apiVersion: cilium.io/v2
 kind: CiliumEgressGatewayPolicy
@@ -28,13 +29,16 @@ spec:
     nodeSelector:
       matchLabels:
         portableinfo.cloud/egress-gateway: a
+        portableinfo.cloud/egress-gateway-ready: "true"
     egressIP: 192.168.1.218
   egressGateways:
     - nodeSelector:
         matchLabels:
           portableinfo.cloud/egress-gateway: a
+          portableinfo.cloud/egress-gateway-ready: "true"
       egressIP: 192.168.1.218
     - nodeSelector:
         matchLabels:
           portableinfo.cloud/egress-gateway: b
+          portableinfo.cloud/egress-gateway-ready: "true"
       egressIP: 192.168.1.219

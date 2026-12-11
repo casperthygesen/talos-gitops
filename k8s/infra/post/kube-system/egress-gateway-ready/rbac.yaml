@@ -1,0 +1,42 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: egress-gateway-ready
+  namespace: kube-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: egress-gateway-ready
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - nodes
+    verbs:
+      - get
+      - list
+  # the gateway nodes of k8s/infra/post/cilium/ciliumegressgatewaypolicy.yaml
+  - apiGroups:
+      - ""
+    resources:
+      - nodes
+    resourceNames:
+      - talos-tba-msi
+      - talos-2jc-qux
+    verbs:
+      - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: egress-gateway-ready
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: egress-gateway-ready
+subjects:
+  - kind: ServiceAccount
+    name: egress-gateway-ready
+    namespace: kube-system

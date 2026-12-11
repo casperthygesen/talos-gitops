@@ -13,6 +13,7 @@ resources:
   - metallb/ipaddresspool.yaml
   - metallb/l2advertisement.yaml
   - kube-system/ciliumnetworkpolicy.yaml
+  - kube-system/egress-gateway-ready/
   - registry-system/zot-certificate.yaml
   - registry-system/zot-client-ca-certificate.yaml
   - registry-system/zot-client-clusterissuer.yaml
