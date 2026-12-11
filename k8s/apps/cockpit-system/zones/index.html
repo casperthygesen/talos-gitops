@@ -114,6 +114,10 @@
   .dr .num { text-align: right; font-variant-numeric: tabular-nums; }
   .dr.idle { color: var(--muted); }
   @media (max-width: 640px) { .dr { grid-template-columns: minmax(0, 1fr) 3.2em; } .dr .bar { grid-column: 1 / -1; grid-row: 2; height: 4px; } .dr .mono { overflow-wrap: anywhere; } }
+  .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; padding: 2px; }
+  .seg button { all: unset; cursor: pointer; padding: 5px 12px; border-radius: 8px; color: var(--ink-2); font-size: var(--fs-md); white-space: nowrap; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   details.more-rows > summary { cursor: pointer; color: var(--accent); font-size: var(--fs-sm); padding-top: 4px; }
   ul.wls { list-style: none; margin: 0; padding: 0; }
   li.wl { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr) minmax(0, 15rem); gap: 6px 16px; padding: 12px 0; border-top: 1px solid var(--grid); align-items: start; }
@@ -135,7 +139,7 @@
   <a class="back" href="@@COCKPIT_URL@@">← Cockpit</a>
   <header>
     <div><h1>Zones</h1><p class="sub">How each zone reaches the internet, and what reaches it.</p></div>
-    <div class="hdr-r"><span id="updated" class="live" role="status"></span><button type="button" id="refresh">Refresh</button></div>
+    <div class="hdr-r"><span id="updated" class="live" role="status"></span><div class="seg" role="group" aria-label="Window" id="winSeg"><button type="button" data-win="hour">1 hour</button><button type="button" data-win="day">24 hours</button></div><button type="button" id="refresh">Refresh</button></div>
   </header>
   <div id="banner" role="alert" hidden></div>
   <section id="gateway" style="display:flex;flex-direction:column;gap:16px"></section>
@@ -147,7 +151,7 @@
   <details class="how"><summary>How to read this page</summary>
     <p>A zone is the namespace label <code>portableinfo.cloud/zone</code>. Internet access is read from the Cilium network policies in the namespace that select the workload: <code>toFQDNs</code> names a domain, <code>world</code> or <code>all</code> or a public CIDR allows any address. Kubernetes NetworkPolicies are not read. A workload leaves through the egress gateway when a <code>CiliumEgressGatewayPolicy</code> selects its pods, otherwise from the address of its node.</p>
     <p>Inbound covers the internet and the LAN only, not traffic inside the cluster: a Cloudflare tunnel container in the pod, a rule that admits a public CIDR, or a LoadBalancer Service whose policy admits a source outside the cluster (the LAN counts as <code>world</code>). Omni login marks a Service the Omni exposer publishes.</p>
-    <p>Flows and denied traffic are Hubble metrics of the last 24 hours. Flows are events Hubble saw leaving the workload for the internet (not bytes), matched by workload name. Denied is traffic the network policies dropped towards a peer with no workload (the internet, but also nodes). Workloads are Deployments, StatefulSets, DaemonSets, CronJobs and KubeVirt VMs.</p>
+    <p>Flows and denied traffic are Hubble metrics of the last hour or the last 24 hours, whichever the Window switch shows (1 hour is the default and is remembered in this browser). Flows are events Hubble saw leaving the workload for the internet (not bytes), matched by workload name. Denied is traffic the network policies dropped towards a peer with no workload (the internet, but also nodes). Workloads are Deployments, StatefulSets, DaemonSets, CronJobs and KubeVirt VMs.</p>
   </details>
 </main>
 
@@ -295,7 +299,7 @@ function build(d) {
     z.internet = z.workloads.filter((w) => w.egress.level !== "closed");
     z.viaGateway = z.internet.filter((w) => w.gateway);
     z.viaNode = z.internet.filter((w) => !w.gateway);
-    z.flowsDay = z.workloads.reduce((a, w) => a + (w.flows ? w.flows.day : 0), 0);
+    z.flowsDay = z.workloads.reduce((a, w) => a + (w.flows ? w.flows[win()] : 0), 0);
     z.flowsHour = z.workloads.reduce((a, w) => a + (w.flows ? w.flows.hour : 0), 0);
     z.actual = z.open.length ? (z.domains.length ? "mixed" : "open") : z.internet.length ? "named" : "closed";
   }
@@ -319,12 +323,16 @@ function overview(zones) {
     <td class="r num hide-sm">${z.namespaces.length}</td><td class="r num hide-sm">${z.workloads.length}</td><td class="r num hide-sm">${z.domains.length}</td>
     <td class="r num hide-sm">${z.hubbleFlows == null ? "" : compact(z.flowsDay)}</td>
     <td>${[z.fromInternet.length ? `<span class="chip open">internet ${z.fromInternet.length}</span>` : "", z.fromLan.length ? `<span class="chip named">LAN ${z.fromLan.length}</span>` : ""].filter(Boolean).join(" ") || `<span class="sm">none</span>`}</td></tr>`).join("");
-  return `<table><thead><tr><th>Zone</th><th>Internet egress</th><th class="r hide-sm">Namespaces</th><th class="r hide-sm">Workloads</th><th class="r hide-sm">Destinations</th><th class="r hide-sm">Flows, 24 h</th><th>Inbound</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table><thead><tr><th>Zone</th><th>Internet egress</th><th class="r hide-sm">Namespaces</th><th class="r hide-sm">Workloads</th><th class="r hide-sm">Destinations</th><th class="r hide-sm">Flows, ${WINDOWS[win()]}</th><th>Inbound</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-// Per-destination traffic from Hubble (events in 24 h), or null while the metric is not collected.
+// Per-destination traffic from Hubble (events in the chosen window), or null while the metric is not collected.
 // Rows and chips sort by it when present and by name otherwise, so no layout changes when it arrives.
-const destTraffic = (w, dest) => w.flows?.byDestination?.[dest] ?? null;
+const WINDOWS = { hour: "1 h", day: "24 h" };
+const win = () => (localStorage.getItem("zones.window") === "day" ? "day" : "hour");
+// Per-destination counts, when the API has them: flows.byDestination = { hour: { name: n }, day: { name: n } }.
+const destTraffic = (w, dest) => w.flows?.byDestination?.[win()]?.[dest] ?? null;
+const deniedOf = (w) => w.denied.map((x) => ({ ...x, n: win() === "day" ? x.count : x.hour })).filter((x) => x.n > 0);
 const byTraffic = (get) => (a, b) => (get(b) ?? -1) - (get(a) ?? -1) || cmp(a.name ?? a, b.name ?? b);
 
 function workloadsTable(shown) {
@@ -342,12 +350,12 @@ function workloadsTable(shown) {
     const list = !ranked ? `${shownD.map(chip).join("")}${rest.length ? `<details class="more"><summary class="chip">+${rest.length} more</summary><div class="chips">${rest.map(chip).join("")}</div></details>` : ""}`
       : "";
     const eg = !online ? `<span class="chip closed">no internet</span>`
-      : ranked ? `${anyChip ? `<div class="chips">${anyChip}</div>` : ""}<div class="dl"><div class="dl-head"><span>Destination</span><span>Lookups, 24 h</span></div>${dests.slice(0, 5).map((d, k) => line(d, traffic[k])).join("")}${dests.length > 5 ? `<details class="more-rows"><summary>${dests.length - 5} more</summary>${dests.slice(5).map((d, k) => line(d, traffic[k + 5])).join("")}</details>` : ""}</div>`
+      : ranked ? `${anyChip ? `<div class="chips">${anyChip}</div>` : ""}<div class="dl"><div class="dl-head"><span>Destination</span><span>Lookups, ${WINDOWS[win()]}</span></div>${dests.slice(0, 5).map((d, k) => line(d, traffic[k])).join("")}${dests.length > 5 ? `<details class="more-rows"><summary>${dests.length - 5} more</summary>${dests.slice(5).map((d, k) => line(d, traffic[k + 5])).join("")}</details>` : ""}</div>`
       : `<div class="chips">${anyChip}${list}</div>`;
-    const dn = w.denied.reduce((a, x) => a + x.count, 0);
+    const dd = deniedOf(w), dn = dd.reduce((a, x) => a + x.n, 0);
     const route = !online ? "" : w.gateway ? `<span class="route-gw">via gateway</span> <span class="sm">${esc(w.gateway.name)}</span>` : `<span class="route-node">from node IP</span>`;
-    const flows = !online || !hubbleOk ? "" : w.flows ? `<span class="sm num">${compact(w.flows.day)} flows in 24 h</span>` : `<span class="sm">no traffic in 24 h</span>`;
-    const denied = dn ? `<span class="sm num" title="${esc(w.denied.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.count).join("\n"))}">${compact(dn)} denied</span>` : "";
+    const flows = !online || !hubbleOk ? "" : w.flows ? `<span class="sm num">${compact(w.flows[win()])} flows in ${WINDOWS[win()]}</span>` : `<span class="sm">no traffic in ${WINDOWS[win()]}</span>`;
+    const denied = dn ? `<span class="sm num" title="${esc(dd.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.n).join("\n"))}">${compact(dn)} denied</span>` : "";
     const inb = [...w.inbound.internet.map((x) => `<span class="chip open" title="${esc(x.what)}">internet</span>`),
       ...w.inbound.lan.map((x) => `<span class="chip named" title="${esc(x.service + " " + x.ports.join(", ") + " from " + x.from)}">LAN ${esc(x.ips.join(", "))}</span>`),
       ...(w.inbound.omni.length ? [`<span class="chip" title="${esc(w.inbound.omni.join(", "))}">Omni login</span>`] : [])];
@@ -355,8 +363,8 @@ function workloadsTable(shown) {
       <div class="wl-main"><div class="dir-h"><span aria-hidden="true">&#8599;</span> Egress <span class="sm">to the internet</span></div>${eg}<div class="wl-meta">${[route, flows, denied].filter(Boolean).join(" · ")}</div></div>
       <div class="wl-in"><div class="dir-h"><span aria-hidden="true">&#8601;</span> Inbound <span class="sm">from outside</span></div>${inb.length ? `<div class="chips">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div></li>`;
   };
-  const quiet = (w) => w.egress.level === "closed" && !w.inbound.internet.length && !w.inbound.lan.length && !w.inbound.omni.length && !w.denied.length;
-  const active = shown.filter((w) => !quiet(w)).sort(byTraffic((w) => w.flows?.day ?? null));
+  const quiet = (w) => w.egress.level === "closed" && !w.inbound.internet.length && !w.inbound.lan.length && !w.inbound.omni.length && !deniedOf(w).length;
+  const active = shown.filter((w) => !quiet(w)).sort(byTraffic((w) => w.flows?.[win()] ?? null));
   const rest = shown.filter(quiet);
   return `${active.length ? `<ul class="wls">${active.map(row).join("")}</ul>` : ""}${rest.length ? `<details class="quiet"><summary>${plural(rest.length, "workload")} with no internet and no inbound</summary><ul class="wls">${rest.map(row).join("")}</ul></details>` : ""}`;
 }
@@ -387,7 +395,7 @@ function inboundList(items) {
 
 function zoneCard(z) {
   const shown = z.workloads;
-  const figs = [plural(z.workloads.length, "workload"), z.domains.length ? plural(z.domains.length, "destination") : "", z.hubbleFlows == null || !z.internet.length ? "" : `${compact(z.flowsDay)} flows`,
+  const figs = [plural(z.workloads.length, "workload"), z.domains.length ? plural(z.domains.length, "destination") : "", z.hubbleFlows == null || !z.internet.length ? "" : `${compact(z.flowsDay)} flows in ${WINDOWS[win()]}`,
     z.fromInternet.length ? `${z.fromInternet.length} from the internet` : "", z.fromLan.length ? `${z.fromLan.length} from the LAN` : ""].filter(Boolean);
   return `<section class="zone" id="z-${z.name}" style="--zc:${z.color}">
     <div class="zone-head">
@@ -484,6 +492,15 @@ function load() {
 
 if (typeof document !== "undefined" && document.getElementById("refresh")) {
   document.getElementById("refresh").addEventListener("click", load);
+  const syncWin = () => document.querySelectorAll("#winSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.win === win())));
+  document.getElementById("winSeg").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-win]");
+    if (!b) return;
+    localStorage.setItem("zones.window", b.dataset.win);
+    syncWin();
+    if (last) render(last.d);
+  });
+  syncWin();
   load();
 }
 </script>

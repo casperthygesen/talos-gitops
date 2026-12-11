@@ -179,7 +179,7 @@ processor_resources:
           result_map: |
             meta gateway_policies = this.items
             meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["ciliumegressgatewaypolicies"] } else { [] })
-      # Hubble: what the network policies denied in the last 24 hours, outbound to a peer with no workload (the internet and the nodes). Same series as the
+      # Hubble: what the network policies denied in the last 24 hours and the last hour (two queries), outbound to a peer with no workload (the internet and the nodes). Same series as the
       # cockpit's dropped-traffic panel, so the zot replies it leaves out are left out here too. A failed query leaves the list empty.
       - branch:
           request_map: 'root = ""'
@@ -197,6 +197,23 @@ processor_resources:
                     - mapping: 'root = {"data": {"result": []}, "failed": true}'
           result_map: |
             meta drops = this.data.result
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["hubble"] } else { [] })
+      - branch:
+          request_map: 'root = ""'
+          processors:
+            - for_each:
+                - http:
+                    url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! "sum by (source_namespace, source_workload, destination)(increase(cilium:hubble_drop_policy_denied:total{traffic_direction=\"egress\", destination_workload=\"\"}[1h])) > 0".escape_url_query() }'
+                    verb: GET
+                    timeout: 10s
+                - catch:
+                    - log:
+                        level: WARN
+                        message: hubble query failed
+                        fields_mapping: 'root.error = error()'
+                    - mapping: 'root = {"data": {"result": []}, "failed": true}'
+          result_map: |
+            meta drops_hour = this.data.result
             meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["hubble"] } else { [] })
       # Hubble flow events to the internet per source workload (destination reserved:world, forwarded), last 24 hours and last hour. The flow metric
       # names its source by workload name only (sourceContext=workload-name in the Cilium values), so the page matches on the name. Events, not bytes.
@@ -264,11 +281,13 @@ processor_resources:
         "day": r.value.index(1).number().round(),
         "hour": $hour.filter(x -> x.metric.source == r.metric.source).map_each(x -> x.value.index(1).number()).sum().round()
       }).filter(r -> r.workload != "")
+      let drops_hour = metadata("drops_hour").or([])
       root.drops = metadata("drops").or([]).map_each(r -> {
         "namespace": r.metric.source_namespace.or(""),
         "workload": r.metric.source_workload.or(""),
         "destination": r.metric.destination.or(""),
-        "count": r.value.index(1).number().round()
+        "count": r.value.index(1).number().round(),
+        "hour": $drops_hour.filter(x -> x.metric.source_namespace == r.metric.source_namespace && x.metric.source_workload == r.metric.source_workload && x.metric.destination == r.metric.destination).map_each(x -> x.value.index(1).number()).sum().round()
       }).filter(r -> r.namespace != "" && r.count > 0)
       # what can be reached from outside the cluster: LoadBalancer Services (the LAN) and the Services the Omni exposer publishes
       root.services = metadata("services").or([]).filter(s -> s.spec.type == "LoadBalancer" || s.metadata.annotations.or({}).keys().contains("omni-kube-service-exposer.sidero.dev/port")).map_each(s -> {
