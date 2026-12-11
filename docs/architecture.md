@@ -53,7 +53,7 @@ flowchart LR
     post --> kp["kyverno-policies<br/>(also after kyverno)"]
     post --> pw["post-workloads<br/>Dependency-Track DB, ingress routes<br/>(also after flux-system and<br/>dependency-track-system)"]
     post --> appc["app-controllers<br/>ARC, Renovate operator"]
-    appc --> apps["app-* and renovate<br/>(garage-system, juicefs-system, arc-runner,<br/>claude-system, harper-pad, adguard, ...)"]
+    appc --> apps["app-* and renovate<br/>(garage-system, juicefs-system, arc-runner,<br/>claude-system, agents-helpers, harper-pad, adguard, ...)"]
     post --> vm["virtualmachines<br/>(also after kubevirt)"]
 ```
 
@@ -96,7 +96,7 @@ Egress is an allowlist per namespace (kube-dns, `toFQDNs`), except the VMs and a
 |---|---|
 | `k8s/clusters/homelab/` | FluxInstance and one Flux Kustomization per infra or app directory, with `dependsOn` |
 | `k8s/infra/` | Platform: networking, storage, certificates, secrets, registry, policy, monitoring, KubeVirt |
-| `k8s/apps/` | Workloads: CI runners, JuiceFS, shared Garage, claude-system, harper-pad, AdGuard, shelly-mqtt, fileserver |
+| `k8s/apps/` | Workloads: CI runners, JuiceFS, shared Garage, claude-system, agents-helpers, harper-pad, AdGuard, shelly-mqtt, fileserver |
 | `k8s/virtualmachines/` | `claude-vm`, `homeserver-vm`, `talos-runner-vm` and `bootc-mirror-runner-vm` (KubeVirt) |
 | `patches/` | Talos machine config patches applied in Omni (CNI, KubePrism, hostDNS, Spegel, zot mirrors, LVM, racks, CRI device ownership) |
 | `images/`, `vex/`, `scripts/` | Container images built here, VEX statements, CI and helper scripts |

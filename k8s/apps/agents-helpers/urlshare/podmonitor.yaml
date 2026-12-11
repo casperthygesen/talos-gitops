@@ -4,7 +4,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
   name: claude-urlshare
-  namespace: claude-system
+  namespace: agents-helpers-system
   labels:
     release: kube-prometheus-stack
 spec:

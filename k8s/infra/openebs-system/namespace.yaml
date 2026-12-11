@@ -4,6 +4,7 @@ kind: Namespace
 metadata:
   name: openebs-system
   labels:
+    portableinfo.cloud/zone: core
     claude-elevate/assess: "true"
     # the node plugin runs lvm against the host's /dev
     pod-security.kubernetes.io/enforce: privileged

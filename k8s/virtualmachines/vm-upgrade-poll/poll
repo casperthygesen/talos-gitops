@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Run by vm-upgrade-poll.timer every minute (as root). Talks to the "Update VMs" page of the cluster (claude-system/vm-upgrade) as the VM
+# Run by vm-upgrade-poll.timer every minute (as root). Talks to the "Update VMs" page of the cluster (agents-helpers-system/vm-upgrade) as the VM
 # named in /etc/vm-upgrade-poll/vm.conf: report the booted and staged deployment, then claim; an answer {"upgrade": true} starts the
 # update unit of the image, which stages the update and reboots. Nothing from the answer is run or used as an argument.
 # Settings (the unit loads vm.conf as an EnvironmentFile; it is data, not code): VM_NAME, PAGE_URL (without /api/v1/...), UPDATE_UNIT,

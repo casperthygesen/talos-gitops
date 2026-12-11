@@ -4,7 +4,7 @@ apiVersion: generators.external-secrets.io/v1alpha1
 kind: GithubAccessToken
 metadata:
   name: claude-cockpit-github-token
-  namespace: claude-system
+  namespace: agents-helpers-system
 spec:
   appIDRef:
     name: claude-github-app

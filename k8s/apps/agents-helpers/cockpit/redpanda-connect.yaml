@@ -699,7 +699,7 @@ processor_resources:
               request_map: 'root = ""'
               processors:
                 - http:
-                    url: '${VM_UPGRADE_URL:http://claude-vm-upgrade.claude-system.svc}/api/v1/status'
+                    url: '${VM_UPGRADE_URL:http://claude-vm-upgrade.agents-helpers-system.svc}/api/v1/status'
                     verb: GET
                     timeout: 10s
               result_map: 'root.vm_upgrade = this'
@@ -739,7 +739,7 @@ processor_resources:
               request_map: 'root = ""'
               processors:
                 - http:
-                    url: '${URLSHARE_URL:http://claude-urlshare.claude-system.svc}/api/v1/requests'
+                    url: '${URLSHARE_URL:http://claude-urlshare.agents-helpers-system.svc}/api/v1/requests'
                     verb: GET
                     timeout: 10s
                 - mapping: |

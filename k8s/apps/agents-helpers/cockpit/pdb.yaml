@@ -5,7 +5,7 @@ apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: claude-cockpit
-  namespace: claude-system
+  namespace: agents-helpers-system
 spec:
   minAvailable: 1
   selector:

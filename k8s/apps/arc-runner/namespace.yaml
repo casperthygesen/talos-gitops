@@ -4,6 +4,7 @@ kind: Namespace
 metadata:
   name: arc-runners-system
   labels:
+    portableinfo.cloud/zone: core
     claude-elevate/ops: "true"
     claude-elevate/flux: "true"
     claude-elevate/storage: "true"

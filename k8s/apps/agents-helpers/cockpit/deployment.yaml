@@ -3,7 +3,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: claude-cockpit
-  namespace: claude-system
+  namespace: agents-helpers-system
 spec:
   replicas: 2
   strategy:
