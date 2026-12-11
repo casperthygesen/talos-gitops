@@ -1,9 +1,4 @@
----
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: dependency-track-config
-  namespace: dependency-track-system
+# The config Job runs in dependency-track-jobs-system (zone egress) and writes the key of the sbom-uploader team here.
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
@@ -22,10 +17,7 @@ rules:
     resources:
       - "secrets"
     resourceNames:
-      - "dependency-track-admin"
       - "dependency-track-api-key"
-      - "dependency-track-vex-api-key"
-      - "dependency-track-retire-api-key"
     verbs:
       - "get"
       - "update" # replace a key the API no longer accepts
@@ -42,37 +34,48 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: dependency-track-config
-    namespace: dependency-track-system
+    namespace: dependency-track-jobs-system
 ---
+# Read access for the External Secrets store of dependency-track-jobs-system, which copies the VulnCheck token (SOPS, vulncheck-token.enc.yaml).
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: dependency-track-retire
+  name: dependency-track-jobs-reader
   namespace: dependency-track-system
+automountServiceAccountToken: false
 ---
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
+kind: Role
 metadata:
-  name: dependency-track-retire
+  name: dependency-track-jobs-reader
+  namespace: dependency-track-system
 rules:
   - apiGroups:
-      - aquasecurity.github.io
+      - ""
     resources:
-      - sbomreports
+      - secrets
+    resourceNames:
+      - dependency-track-vulncheck
     verbs:
       - get
-      - list
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
 ---
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
+kind: RoleBinding
 metadata:
-  name: dependency-track-retire
+  name: dependency-track-jobs-reader
+  namespace: dependency-track-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: dependency-track-retire
+  kind: Role
+  name: dependency-track-jobs-reader
 subjects:
   - kind: ServiceAccount
-    name: dependency-track-retire
+    name: dependency-track-jobs-reader
     namespace: dependency-track-system
----

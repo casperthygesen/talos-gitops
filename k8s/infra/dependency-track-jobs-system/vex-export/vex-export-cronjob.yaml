@@ -6,7 +6,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: dependency-track-vex-export
-  namespace: dependency-track-system
+  namespace: dependency-track-jobs-system
   annotations:
     jobs/description: Exports the VEX decisions made in Dependency-Track and opens a pull request with the changed documents.
     jobs/group: Dependency-Track

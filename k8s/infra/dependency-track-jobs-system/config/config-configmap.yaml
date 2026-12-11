@@ -3,13 +3,14 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: dependency-track-config
-  namespace: dependency-track-system
+  namespace: dependency-track-jobs-system
 data:
   teams.json: |
     [
       {
         "name": "sbom-uploader",
         "secret": "dependency-track-api-key",
+        "namespace": "dependency-track-system",
         "permissions": ["BOM_UPLOAD", "PROJECT_CREATION_UPLOAD", "VIEW_PORTFOLIO", "PORTFOLIO_MANAGEMENT_CREATE"]
       },
       {

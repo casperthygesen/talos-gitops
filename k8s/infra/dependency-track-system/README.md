@@ -1,15 +1,22 @@
 # dependency-track-system
 
 - `dependency-track/`: Dependency-Track 5 with a single-instance CNPG PostgreSQL (`dependency-track-db`, `k8s/infra/post-workloads/dependency-track-system/`).
+- `../dependency-track-jobs-system/`: the config, retire and VEX-export CronJobs and the secrets they hold (zone `egress`, see below).
 - `sbom-hook/`: receives the trivy operator's webhook in `trivy-system` and uploads every SBOM to Dependency-Track, which queries `trivy-service.trivy-system:4954`.
   One project per image in a namespace and one version per tag, see "Projects" below.
+
+## Zones
+
+The namespace is zone `edge`: the internet reaches the UI (Cloudflare tunnel, Traefik) and the api-server fetches vulnerability feeds and package metadata from the internet. It holds no GitHub token and no Kubernetes write access.
+The jobs that do (`dependency-track-config`, `dependency-track-retire`, `dependency-track-vex-export`) run in `dependency-track-jobs-system` (zone `egress`, `../dependency-track-jobs-system/`) and call the api-server over the cluster network. The config Job writes the API key of the `sbom-uploader` team into this namespace through a Role.
+The VulnCheck token (SOPS) stays here, because Dependency-Track stores it in its database; an External Secrets store in `clustersecretstore.yaml` lets the jobs namespace copy it.
 
 ## Network policies
 
 `networkpolicy.yaml` denies all traffic in both directions for the namespace and then allows, per workload, what Hubble showed
 it needs. Dependency-Track may reach Postgres (5432), `trivy-service` in `trivy-system` (4954) and the vulnerability feeds;
-`sbom-hook` takes the webhook of the trivy operator (4195) and, like `dependency-track-config` and `dependency-track-vex-export`,
-reaches `dependency-track-api-server` (8080). The VEX exporter also needs HTTPS egress to GitHub.
+`sbom-hook` takes the webhook of the trivy operator (4195) and reaches `dependency-track-api-server` (8080), which also accepts Traefik, the pods of `dependency-track-jobs-system`, `claude-rc` and the cockpit Trivy page.
+The jobs' own policies are in `../dependency-track-jobs-system/networkpolicy.yaml`.
 
 ## Projects: one project per image in a namespace, one version per tag
 
@@ -24,7 +31,7 @@ come along for components that stay the same, and a decision on a component whos
 The registry host is not in the name (the retire job reads it from a table without it), so the same repository on two registries in one namespace shares a project.
 Workloads of one namespace that run the same image share the project; with different tags they are different versions.
 
-A version that is no longer running would stay active forever, so `dependency-track/retire-cronjob.yaml` (daily) marks it inactive when no
+A version that is no longer running would stay active forever, so `../dependency-track-jobs-system/retire/retire-cronjob.yaml` (daily) marks it inactive when no
 `SbomReport` has its namespace, repository and tag and it has had no upload for 2 days (it only touches projects tagged `kubernetes`, and retires nothing when the report list is short).
 Dependency-Track retention (`maintenance/projects.retention.type=AGE`, `projects.retention.days=30`, set in `config-configmap.yaml`) then deletes inactive versions
 after 30 days, with their decisions. A version that returns is activated again by its next upload (`isActive: true`). The key of the job is the team `project-retirer`;
@@ -36,7 +43,7 @@ Earlier layouts (`registry/repo` with digests, `namespace/workload/container` an
 ## Assessing findings from the claude-rc pod
 
 The `claude-triage` team (view portfolio and vulnerabilities, read/create/update analysis; no BOM upload, no admin) has its
-key in the Secret `dependency-track-claude-api-key` of `claude-system`, created once by `config-cronjob.yaml` and exposed to
+key in the Secret `dependency-track-claude-api-key` of `claude-system`, created once by `config-cronjob.yaml` (jobs) and exposed to
 the pod as `DT_API_KEY` (with `DT_URL`). A session records its assessment with `PUT /api/v1/analysis` (state, justification,
 response, comment); the daily VEX export then turns *not affected* decisions into a pull request. The key is never printed. The `cockpit-reader` team (view portfolio and vulnerabilities only) has its key in `dependency-track-cockpit-api-key` of `cockpit-system`, for the priority panel of the Trivy page.
 Sessions assess only findings that are not applicable to an image, as `NOT_AFFECTED` / `FALSE_POSITIVE` (also when a bump would fix them); they reach the VEX export. Applicable findings are left open, with or without a fix. CVEs that do not apply to any image go in `trivy-system/trivy-operator/ignore/trivyignore.yaml` instead, never assessed by hand: `trivy-system/vuln-policy-bundle/` turns that file into Dependency-Track vulnerability policies. See the `dependency-track` skill.
@@ -57,14 +64,13 @@ The UI is at `https://dtrack.portableinfo.cloud`: Cloudflare (with an Access pol
 calls the API on the same origin, so there is no CORS and no second hostname. In the tunnel's **Public hostname** tab add
 `dtrack.portableinfo.cloud` with service `HTTP` `traefik.ingress-system.svc:80`, and put a Cloudflare Access policy on it in Zero Trust.
 
-API clients on the LAN use `http://192.168.1.242:8080` through MetalLB (`dependency-track/service-lb.yaml`, plain HTTP,
-not routed through Traefik). Check the address is free in the pool (`192.168.1.221-254`) before merging.
+There is no LAN address: clients in the cluster use `dependency-track-api-server.dependency-track-system.svc:8080` and everyone else uses the hostname above.
 
 ## KEV: turning bare CVEs into "is this exploited?"
 
 Trivy itself has no KEV data, and trivy-operator reports (and its metrics) only carry severity/CVSS. KEV enrichment
 comes from Dependency-Track 5, which has two relevant pieces. Both are stored in its database, so Helm values cannot set
-them; `dependency-track/config-cronjob.yaml` (a CronJob every hour, and Reloader runs it when its ConfigMap changes) applies them through the REST API:
+them; `../dependency-track-jobs-system/config/config-cronjob.yaml` (a CronJob every hour, and Reloader runs it when its ConfigMap changes) applies them through the REST API:
 
 1. **KEV data sources**: CISA KEV and ENISA KEV are enabled. Dependency-Track then flags findings whose CVE (or alias) is
    known exploited, with the required action and a known-ransomware flag. It needs egress to `www.cisa.gov` and
@@ -84,8 +90,8 @@ an unknown one fails the Job. The telemetry default is set with `DT_TELEMETRY_SU
 it only seeds a fresh install. Dependency-Track has no declarative provisioning of the admin, teams or API keys
 ([upstream issue 6193](https://github.com/DependencyTrack/dependency-track/issues/6193)), hence the Job.
 
-External Secrets generates the admin password once (`k8s/infra/secret-store/`) and `external-secret-admin.yaml` copies it into
-`dependency-track-admin`, so it exists before the Job first runs. On the first run `config-cronjob.yaml` changes the built-in
+External Secrets generates the admin password once (`k8s/infra/secret-store/`) and `../dependency-track-jobs-system/config/external-secret-admin.yaml` copies it into
+`dependency-track-admin` of `dependency-track-jobs-system`, so it exists before the Job first runs. On the first run `config-cronjob.yaml` (jobs) changes the built-in
 `admin/admin` to it, creates the teams, stores their API keys and applies the settings above. To use your own password, change
 the key `password` in the Secret `dependency-track-admin` of the namespace `secret-store-system`. An existing installation just logs in
 with the Secret; the password is never reset. If the password was already changed by hand, the Job fails with a clear message:
@@ -94,12 +100,12 @@ put the current admin password in the `secret-store-system` Secret.
 | Secret | Keys | Created by | Used by |
 |---|---|---|---|
 | `dependency-track-kek` | `kek` | `external-secret-kek.yaml` (generated in `secret-store-system`) | api-server |
-| `dependency-track-admin` | `username`, `password` | `external-secret-admin.yaml` (generated in `secret-store-system`) | `config-cronjob.yaml` |
-| `dependency-track-api-key` | `api-key` (team `sbom-uploader`) | `config-cronjob.yaml` | `sbom-hook` |
-| `dependency-track-vex-api-key` | `api-key` (team `vex-exporter`) | `config-cronjob.yaml` | `vex-export-cronjob.yaml` |
-| `dependency-track-retire-api-key` | `api-key` (team `project-retirer`) | `config-cronjob.yaml` | `retire-cronjob.yaml` |
-| `dependency-track-vulncheck` | `api-token` | `vulncheck-token.enc.yaml` (SOPS) | `config-cronjob.yaml` |
-| `dependency-track-vex-github` | `token` | `external-secret-vex-github.yaml` (copied from `github-tokens-system`, where it is minted) | `vex-export-cronjob.yaml` |
+| `dependency-track-admin` | `username`, `password` | `external-secret-admin.yaml` (jobs; generated in `secret-store-system`) | `config-cronjob.yaml` (jobs) |
+| `dependency-track-api-key` | `api-key` (team `sbom-uploader`) | `config-cronjob.yaml` (jobs) | `sbom-hook` |
+| `dependency-track-vex-api-key` | `api-key` (team `vex-exporter`) | `config-cronjob.yaml` (jobs) | `vex-export-cronjob.yaml` (jobs) |
+| `dependency-track-retire-api-key` | `api-key` (team `project-retirer`) | `config-cronjob.yaml` (jobs) | `retire-cronjob.yaml` (jobs) |
+| `dependency-track-vulncheck` | `api-token` | `vulncheck-token.enc.yaml` (SOPS, in this namespace; the jobs namespace copies it) | `config-cronjob.yaml` (jobs) |
+| `dependency-track-vex-github` | `token` | `external-secret-vex-github.yaml` (jobs; copied from `github-tokens-system`, where it is minted) | `vex-export-cronjob.yaml` (jobs) |
 
 Teams keep their permissions (`sbom-uploader`: `BOM_UPLOAD`, `PROJECT_CREATION_UPLOAD`, `VIEW_PORTFOLIO`, `PORTFOLIO_MANAGEMENT_CREATE`; `vex-exporter`: `VIEW_PORTFOLIO`,
 `VULNERABILITY_ANALYSIS_READ`; `project-retirer`: `VIEW_PORTFOLIO`, `PORTFOLIO_MANAGEMENT_UPDATE`); permissions are only added. A key is created only when its Secret does not exist, and is never
@@ -116,7 +122,7 @@ A lost admin Secret is recovered by seeding it with the current admin password.
 
 Enabled (daily). Check its first pull request before merging it. Statements are per image repository, not per digest: the product is the project PURL without version and arch (`pkg:oci/<name>?repository_url=<registry>/<repo>`), so a decision covers every tag and digest of that repository. Only the latest deployed version of each project is exported (the version marked latest, else the newest upload): older tags are ignored, so their digests are not scanned. A *not affected* or *false positive* statement names the package without version and qualifiers, so it keeps holding when the image moves to a new package version; a *resolved* (fixed) statement keeps the version. The exporter reads all project pages (100 per page).
 
-`dependency-track/vex-export-cronjob.yaml` is a daily CronJob that turns the analysis decisions made in Dependency-Track (state
+`../dependency-track-jobs-system/vex-export/vex-export-cronjob.yaml` is a daily CronJob that turns the analysis decisions made in Dependency-Track (state
 *not affected*, *false positive* or *resolved* on a finding) into OpenVEX documents in `vex/pkg/oci/<registry>/<repository>/`
 of this repository, regenerates `vex/index.json` and opens a pull request from the branch `dependency-track/vex-export`.
 Merge it and the `vex-cache` image is rebuilt from `vex/`; the next scan job hides those findings. The exporter only changes
@@ -140,7 +146,7 @@ Without the Secret the Job is a dry run that prints the documents it would write
 4. Run it once instead of waiting for the schedule:
    `kubectl -n dependency-track-system create job --from=cronjob/dependency-track-vex-export vex-first` and read its logs.
 
-The API key comes from `config-cronjob.yaml` (team `vex-exporter`). Trivy identifies a scanned image by the PURL
+The API key comes from `config-cronjob.yaml` (jobs) (team `vex-exporter`). Trivy identifies a scanned image by the PURL
 `pkg:oci/<name>@<digest>?repository_url=<registry>/<repository>`. The export writes the product without the version, so one decision covers
 every tag and digest of the repository. Trivy (0.77.0) looks the document up in `index.json` by the scanned PURL without version and arch but with
 `repository_url`, then go-vex `PurlMatches` lets a statement product without a version match any version, so a pod that moves to a new tag or
@@ -149,4 +155,4 @@ digest keeps its decisions. Not tested end to end: the first merged export has t
 Findings come from the projects/SBOMs uploaded to Dependency-Track. `sbom-hook/` (Redpanda Connect) receives every
 `SbomReport` that trivy-operator produces or regenerates through its webhook (`operator.webhookBroadcastURL`) and uploads
 it, one project per image; reports are regenerated after `scannerReportTTL`, so nothing needs a second upload path. It
-uses the API key created by `config-cronjob.yaml`.
+uses the API key created by `config-cronjob.yaml` (jobs).

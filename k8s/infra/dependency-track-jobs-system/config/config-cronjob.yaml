@@ -5,7 +5,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: dependency-track-config
-  namespace: dependency-track-system
+  namespace: dependency-track-jobs-system
   annotations:
     jobs/description: Applies the Dependency-Track configuration (teams, API keys, properties, analyzers) and repairs drift. Safe to repeat.
     jobs/group: Dependency-Track
@@ -55,7 +55,7 @@ spec:
 
                   # admin password (the Secret may not exist for a minute on a fresh install)
                   pw=$(kubectl get secret dependency-track-admin -o jsonpath='{.data.password}' | base64 -d)
-                  [ -n "$pw" ] || { echo "Secret dependency-track-admin is not synced yet (kubectl -n dependency-track-system describe externalsecret dependency-track-admin)" >&2; exit 1; }
+                  [ -n "$pw" ] || { echo "Secret dependency-track-admin is not synced yet (kubectl -n dependency-track-jobs-system describe externalsecret dependency-track-admin)" >&2; exit 1; }
                   if [ "$(login "$pw")" != 200 ]; then
                     # first start: the built-in admin/admin must be changed
                     code=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$DT_URL/api/v1/user/forceChangePassword" \
@@ -101,7 +101,7 @@ spec:
                   jq -c '.[]' /config/teams.json > teams.jsonl
                   while read -r t; do
                     # shellcheck disable=SC2046
-                    ensure_team "$(echo "$t" | jq -r .name)" "$(echo "$t" | jq -r .secret)" "$(echo "$t" | jq -r '.namespace // "dependency-track-system"')" $(echo "$t" | jq -r '.permissions[]')
+                    ensure_team "$(echo "$t" | jq -r .name)" "$(echo "$t" | jq -r .secret)" "$(echo "$t" | jq -r '.namespace // "dependency-track-jobs-system"')" $(echo "$t" | jq -r '.permissions[]')
                   done < teams.jsonl
                   failed=0
 

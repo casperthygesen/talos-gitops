@@ -30,7 +30,6 @@ MetalLB L2 pool `192.168.1.221-254`, `autoAssign: false`. Cilium LB-IPAM and L2 
 |---|---|---|
 | `.240` | zot registry, 5000 TLS (internal CA), client certificates (mTLS) | `world`, host, remote-node, kube-apiserver. Anonymous clients read; writes need the identity `signer`, `mirror` or `build` |
 | `.241` | Mosquitto (shelly-mqtt), 8883 mTLS | The IoT network `192.168.7.0/24`; client certificate and topic ACL (`k8s/apps/shelly-mqtt/`) |
-| `.242` | Dependency-Track API, 8080 HTTP | `world`, host, remote-node, kube-apiserver. Own keys and logins |
 | `.243` | VMSingle (OTLP ingest and query API), 80 HTTP | `192.168.1.0/24`. Whole HTTP API including series deletion, no authentication |
 | `.244` | `vm-upgrade` poll listener, 80 HTTP | The two VM pods, host, remote-node. VM API paths need the per-VM token (*Virtual machines*), else 401; `/healthz` needs none |
 | `.245` | `urlshare` API, 80 | `192.168.1.0/24` |
@@ -65,11 +64,11 @@ Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as 
 | `core` | `cockpit-system` and everything not listed below | Platform, state and the control plane |
 | `agents` | `claude-system`, `agents-helpers-system`, `claude-vm-system` | Agent workloads and the helpers of the agent that reach the internet |
 | `workstation` | `homeserver-vm-system`, `dns-spike-system` | Hand-managed VMs |
-| `edge` | `arc-controller-system`, `arc-runners-system` of the `mirror-runner-a` cluster | Workloads exposed to untrusted networks (the internet, IoT devices), treated as compromised. They run in this cluster or in another |
-| `egress` | `external-secrets-system`, `github-tokens-system`, `mirror-signer-system`, `egress-test-system` | Trusted like `core` but allowed to reach the internet: the External Secrets controller (cluster-wide Secret access, calls `api.github.com`) and the image signer. Runs no CI or other arbitrary code, reaches only the hosts it needs and hands finished results inward. Namespaces of the core cluster |
+| `edge` | `arc-controller-system`, `arc-runners-system` of the `mirror-runner-a` cluster, `ingress-system`, `ingress-tunnel-system`, `harper-pad-admin-system`, `dependency-track-system` | Workloads exposed to untrusted networks (the internet, IoT devices), treated as compromised. They run in this cluster or in another |
+| `egress` | `external-secrets-system`, `github-tokens-system`, `mirror-signer-system`, `dependency-track-jobs-system`, `egress-test-system` | Trusted like `core` but allowed to reach the internet: the External Secrets controller (cluster-wide Secret access, calls `api.github.com`) and the image signer. Runs no CI or other arbitrary code, reaches only the hosts it needs and hands finished results inward. Namespaces of the core cluster |
 
 - `claude-system` holds `claude-rc` only; the status and break-glass pages (`claude-elevate`, `jobs` with cluster-wide rights, and the read-only pages) are in `cockpit-system`. `agents-helpers-system` holds `urlshare`, `cockpit` and `vm-upgrade`, which reach the internet. Elevate writes its tokens into a Secret in `claude-system`; that is the one write from `core` into `agents`.
-- The VAP `require-namespace-zone` (`k8s/infra/policy-system/`) requires one of the five values on a new namespace and rejects a change. `default`, `kube-*`, `flux-system` and `cilium-secrets` are exempt; `flux-system` is labelled `core` by the FluxInstance patch.
+- The VAP `require-namespace-zone` (`k8s/infra/policy-system/`) requires one of the five values on a namespace and rejects removing it. `default`, `kube-*`, `flux-system` and `cilium-secrets` are exempt; `flux-system` is labelled `core` by the FluxInstance patch.
 - The Polaris check `namespaceZoneLabel` applies the same rule to the manifests in CI and to namespaces that already exist, which the VAP does not re-check.
 - Polaris `nonCoreNamespaceNotPrivileged`: a namespace outside `core` enforces `baseline` or `restricted`, never `privileged`.
 - Kyverno `core-no-internet-egress` (warn and audit): a `core` namespace's Cilium or Kubernetes network policy must not allow FQDNs, `world`, `all` or a public CIDR. The warnings are the list of workloads left to move; the policy turns to Deny when the list is empty.
@@ -89,7 +88,7 @@ Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as 
 
 Every namespace sets its level (`grep -r pod-security.kubernetes.io k8s`) except `kube-system` and `flux-system`, which get Talos's built-in default (enforce `baseline`, audit and warn `restricted`, `kube-system` exempt), set *outside the repo*. Not `restricted`:
 
-- `baseline`: `policy-system`, `dependency-track-system`, `arc-controller-system`, `cdi-system`, `adguard-system`, `trivy-system`, `claude-vm-system`, `homeserver-vm-system`.
+- `baseline`: `policy-system`, `dependency-track-system`, `dependency-track-jobs-system`, `arc-controller-system`, `cdi-system`, `adguard-system`, `trivy-system`, `claude-vm-system`, `homeserver-vm-system`.
 - `privileged`: `arc-runners-system`, `metallb-system`, `openebs-system`, `registry-system`, `juicefs-system`, `kubevirt-system`, `kube-prometheus-stack-system`.
 
 Pods created at runtime (CNPG, ARC, Kyverno, CDI, Trivy scan jobs) are not in the repo; their namespace's level applies.
