@@ -1,0 +1,46 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/validatingpolicy_v1.json
+# The ClusterIssuer zot-client signs the certificates zot maps to its identities by common name, so who may request one is who may write
+# to zot. A Certificate for it needs an allowed common name in an allowed namespace; a CertificateRequest for it comes only from cert-manager.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: zot-client-certificates
+spec:
+  validationActions:
+    - Deny
+  # an outage must not block certificate renewals
+  failurePolicy: Ignore
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - cert-manager.io
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - certificates
+          - certificaterequests
+  matchConditions:
+    - name: zot-client-issuer
+      expression: >-
+        has(object.spec.issuerRef) && object.spec.issuerRef.name == 'zot-client' &&
+        object.spec.issuerRef.?kind.orValue('Issuer') == 'ClusterIssuer'
+  variables:
+    - name: identities
+      expression: "{'registry-system': ['signer', 'mirror'], 'arc-runners-system': ['mirror', 'build']}"
+  validations:
+    - expression: >-
+        object.kind != 'Certificate' ||
+        (object.metadata.namespace in variables.identities &&
+         object.spec.?commonName.orValue('') in variables.identities[object.metadata.namespace])
+      message: a Certificate of the ClusterIssuer zot-client needs a commonName that its namespace may hold (registry-system - signer, mirror; arc-runners-system - mirror, build)
+    - expression: >-
+        object.kind != 'CertificateRequest' ||
+        request.userInfo.username == 'system:serviceaccount:cert-manager-system:cert-manager'
+      message: a CertificateRequest of the ClusterIssuer zot-client is created by cert-manager from an allowed Certificate
