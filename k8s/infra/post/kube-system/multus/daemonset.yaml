@@ -34,7 +34,8 @@ spec:
         - name: kube-multus
           # renovate: datasource=docker depName=ghcr.io/k8snetworkplumbingwg/multus-cni versioning=regex:^v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-thick$
           image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.3.2-thick@sha256:109b885d8752fe7a7bc3b2371750bfad6789b8b8e2d0b0820b337386ba9b93c9
-          command: [ "/usr/src/multus-cni/bin/multus-daemon" ]
+          command:
+            - /usr/src/multus-cni/bin/multus-daemon
           resources:
             requests:
               cpu: "200m"
@@ -114,8 +115,8 @@ spec:
           configMap:
             name: multus-daemon-config
             items:
-            - key: daemon-config.json
-              path: daemon-config.json
+              - key: daemon-config.json
+                path: daemon-config.json
         - name: host-run
           hostPath:
             path: /run
