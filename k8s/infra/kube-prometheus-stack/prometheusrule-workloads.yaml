@@ -145,9 +145,9 @@ spec:
     - name: trust-bundle
       rules:
         - alert: TrustBundleConfigMapMissing
-          # trust-manager has not (yet) written both bundle ConfigMaps into an active namespace; new pods there wait for them (policy inject-trust-bundle)
+          # trust-manager has not (yet) written both bundle ConfigMaps into an active namespace; new pods there wait for them (policy inject-trust-bundle). Host cluster only: the homelab-runners guest has no trust-manager.
           expr: >-
-            (kube_namespace_status_phase{phase="Active"} == 1)
+            (kube_namespace_status_phase{phase="Active", cluster="homelab"} == 1)
             unless on (namespace)
             (count by (namespace)(kube_configmap_info{configmap=~"portableinfo-(internal-)?ca-bundle"}) == 2)
           for: 15m

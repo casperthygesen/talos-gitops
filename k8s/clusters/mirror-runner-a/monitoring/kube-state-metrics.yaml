@@ -83,10 +83,13 @@ spec:
           ports:
             - name: metrics
               containerPort: 8080
+            # /readyz is served on the telemetry port
+            - name: telemetry
+              containerPort: 8081
           readinessProbe:
             httpGet:
               path: /readyz
-              port: 8080
+              port: telemetry
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
