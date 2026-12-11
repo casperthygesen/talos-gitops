@@ -8,5 +8,6 @@ resources:
   - rbac.yaml
   - clustersecretstore.yaml
   - garage/
+  - readonly-keys/
   - ciliumnetworkpolicy.yaml
   - prometheusrule.yaml

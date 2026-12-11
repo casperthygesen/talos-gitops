@@ -290,6 +290,7 @@ rules:
       - renovate-s3-key
       - urlshare-s3-key
       - fileserver-s3-key
+      - fileserver-sync-s3-key
     verbs:
       - get
   # the store checks its own permissions when it is created
