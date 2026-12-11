@@ -114,6 +114,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: registry
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:app: zones
       toPorts:
         - ports:
             - port: "8080"
