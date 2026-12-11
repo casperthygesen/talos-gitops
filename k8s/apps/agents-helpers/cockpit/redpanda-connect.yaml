@@ -235,6 +235,7 @@ processor_resources:
                   "name": a.labels.alertname.or("unknown"),
                   "severity": a.labels.severity.or("none"),
                   "summary": a.annotations.summary.or("").slice(0, 160),
+                  "cluster": a.labels.cluster.or(""),
                   "since": a.activeAt.or("")
                 }).sort_by(a -> a.name)
 
@@ -293,7 +294,7 @@ processor_resources:
                 let classify = " * on (instance, chip) group_left (chip_name) "
                 # NVMe temp1 is the composite; other NVMe sensors can be stuck (talos-tba-msi temp3 reads a flat 81.9 °C)
                 let extra_nvme = "node_hwmon_temp_celsius{chip=~\"nvme_.*\", sensor!=\"temp1\"}"
-                let nodes = "max by (instance, node) (label_replace(kube_node_info{internal_ip!=\"\"}, \"instance\", \"$1:9100\", \"internal_ip\", \"(.*)\"))"
+                let nodes = "max by (instance, node) (label_replace(kube_node_info{cluster=\"homelab\", internal_ip!=\"\"}, \"instance\", \"$1:9100\", \"internal_ip\", \"(.*)\"))"
                 let node_join = " * on (instance) group_left (node) " + $nodes
                 let stats = [
                   {"name": "current", "aggregate": "max", "expr": $sensors + $classify + $current_chips},
@@ -301,7 +302,7 @@ processor_resources:
                   {"name": "max", "aggregate": "max", "expr": "max_over_time(" + $sensors + $range + ")" + $classify + $historical_chips},
                   {"name": "coverage", "aggregate": "min", "expr": "(count_over_time(" + $sensors + $range + ")" + $classify + $historical_chips + ") / " + $samples.string()}
                 ].map_each(s -> "label_replace(" + s.aggregate + " by (node, chip_name) (((" + s.expr + ") unless on (instance, chip, sensor) " + $extra_nvme + ")" + $node_join + "), \"stat\", \"" + s.name + "\", \"node\", \".*\")")
-                meta path = "/api/v1/query?query=" + ("group by (node) (kube_node_info) or " + $stats.join(" or ")).escape_url_query()
+                meta path = "/api/v1/query?query=" + ("group by (node) (kube_node_info{cluster=\"homelab\"}) or " + $stats.join(" or ")).escape_url_query()
                 root = ""
               processors:
                 - resource: prom_get
@@ -318,12 +319,12 @@ processor_resources:
 
             compute:
               request_map: |
-                let nodes = "group by (instance, node) (label_replace(kube_node_info{internal_ip!=\"\"}, \"instance\", \"$1:9100\", \"internal_ip\", \"(.*)\"))"
+                let nodes = "group by (instance, node) (label_replace(kube_node_info{cluster=\"homelab\", internal_ip!=\"\"}, \"instance\", \"$1:9100\", \"internal_ip\", \"(.*)\"))"
                 let node_join = " * on (instance) group_left (node) " + $nodes
-                let cpu = "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])))"
-                let memory = "100 * (1 - node_memory_MemAvailable_bytes / (node_memory_MemTotal_bytes > 0))"
+                let cpu = "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{cluster=\"homelab\", mode=\"idle\"}[5m])))"
+                let memory = "100 * (1 - node_memory_MemAvailable_bytes{cluster=\"homelab\"} / (node_memory_MemTotal_bytes{cluster=\"homelab\"} > 0))"
                 let stats = [{"name": "cpu", "expr": $cpu}, {"name": "memory", "expr": $memory}].map_each(s -> "label_replace(clamp(max by (node) ((" + s.expr + ")" + $node_join + "), 0, 100), \"resource\", \"" + s.name + "\", \"node\", \".*\")")
-                meta path = "/api/v1/query?query=" + ("group by (node) (kube_node_info) or " + $stats.join(" or ")).escape_url_query()
+                meta path = "/api/v1/query?query=" + ("group by (node) (kube_node_info{cluster=\"homelab\"}) or " + $stats.join(" or ")).escape_url_query()
                 root = ""
               processors:
                 - resource: prom_get
@@ -454,9 +455,9 @@ processor_resources:
                 let duration = if $window == "7d" { 604800 } else if $window == "1h" { 3600 } else { 86400 }
                 let step = if $window == "7d" { 7200 } else if $window == "1h" { 60 } else { 900 }
                 let query = """
-                  label_replace(clamp(max(100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])))), 0, 100), "resource", "cpu", "instance", ".*")
+                  label_replace(clamp(max(100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{cluster="homelab", mode="idle"}[5m])))), 0, 100), "resource", "cpu", "instance", ".*")
                   or
-                  label_replace(clamp(max(100 * (1 - node_memory_MemAvailable_bytes / (node_memory_MemTotal_bytes > 0))), 0, 100), "resource", "memory", "instance", ".*")
+                  label_replace(clamp(max(100 * (1 - node_memory_MemAvailable_bytes{cluster="homelab"} / (node_memory_MemTotal_bytes{cluster="homelab"} > 0))), 0, 100), "resource", "memory", "instance", ".*")
                 """
                 meta path = "/api/v1/query_range?query=" + $query.escape_url_query() + "&start=" + ($end - $duration).string() + "&end=" + $end.string() + "&step=" + $step.string()
                 root = ""
@@ -470,7 +471,7 @@ processor_resources:
 
             var_avail:
               request_map: |
-                meta path = "/api/v1/query?query=" + "node_filesystem_avail_bytes{mountpoint=\"/var\"} * on (instance) group_left (node) label_replace(kube_node_info, \"instance\", \"$1:9100\", \"internal_ip\", \"(.*)\")".escape_url_query()
+                meta path = "/api/v1/query?query=" + "node_filesystem_avail_bytes{cluster=\"homelab\", mountpoint=\"/var\"} * on (instance) group_left (node) label_replace(kube_node_info{cluster=\"homelab\"}, \"instance\", \"$1:9100\", \"internal_ip\", \"(.*)\")".escape_url_query()
                 root = ""
               processors:
                 - resource: prom_get
@@ -479,7 +480,7 @@ processor_resources:
 
             var_size:
               request_map: |
-                meta path = "/api/v1/query?query=" + "node_filesystem_size_bytes{mountpoint=\"/var\"} * on (instance) group_left (node) label_replace(kube_node_info, \"instance\", \"$1:9100\", \"internal_ip\", \"(.*)\")".escape_url_query()
+                meta path = "/api/v1/query?query=" + "node_filesystem_size_bytes{cluster=\"homelab\", mountpoint=\"/var\"} * on (instance) group_left (node) label_replace(kube_node_info{cluster=\"homelab\"}, \"instance\", \"$1:9100\", \"internal_ip\", \"(.*)\")".escape_url_query()
                 root = ""
               processors:
                 - resource: prom_get
