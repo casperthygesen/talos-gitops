@@ -4,5 +4,6 @@ kind: Namespace
 metadata:
   name: dns-spike-system
   labels:
+    portableinfo.cloud/zone: workstation
     pod-security.kubernetes.io/enforce: baseline
     pod-security.kubernetes.io/warn: baseline

@@ -56,6 +56,21 @@ Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are pu
   - `arc-runners-system`: about 80 named hosts (GitHub, registries, package hosts, mirrors, Sigstore).
 - Ingress from outside the pod network is per policy: `world` (zot, Dependency-Track api-server, AdGuard), `host` and `remote-node` (exposer, kubelet probes, some node-to-pod flows), `kube-apiserver` (webhooks), `192.168.1.0/24` (VMSingle, `claude-urlshare`, VM SSH).
 
+## Zones
+
+Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as `io.cilium.k8s.namespace.labels.portableinfo.cloud/zone`, not as a pod label, which anyone who can create a pod could set.
+
+| Zone | Namespaces | Meaning |
+|---|---|---|
+| `core` | everything not listed below | Platform, state and the control plane |
+| `agents` | `claude-system`, `claude-vm-system` | Agent workloads |
+| `workstation` | `homeserver-vm-system`, `dns-spike-system` | Hand-managed VMs |
+| `edge` | `arc-controller-system`, `arc-runners-system` of the `mirror-runner-a` cluster | Internet-facing workloads in a separate cluster, treated as compromised |
+
+- `claude-system` also holds core services (elevate, registry, Trivy, Garage); it is labelled by its agent workload and must be split before a policy keys on the zone.
+- The VAP `require-namespace-zone` (`k8s/infra/policy-system/`) requires one of the four values on a new namespace and rejects a change. `default`, `kube-*`, `flux-system` and `cilium-secrets` are exempt; `flux-system` is labelled `core` by the FluxInstance patch.
+- No network policy uses the label yet.
+
 ## Pod security
 
 ### Pod Security Admission

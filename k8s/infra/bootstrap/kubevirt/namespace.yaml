@@ -5,6 +5,7 @@ kind: Namespace
 metadata:
   name: kubevirt-system
   labels:
+    portableinfo.cloud/zone: core
     claude-elevate/assess: "true"
     kubevirt.io: ""
     pod-security.kubernetes.io/enforce: privileged
@@ -15,6 +16,7 @@ kind: Namespace
 metadata:
   name: cdi-system
   labels:
+    portableinfo.cloud/zone: core
     claude-elevate/assess: "true"
     cdi.kubevirt.io: ""
     pod-security.kubernetes.io/enforce: baseline
