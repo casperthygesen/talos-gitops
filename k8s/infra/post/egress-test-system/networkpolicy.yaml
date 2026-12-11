@@ -1,0 +1,19 @@
+# The echo server is the Raspberry Pi on the LAN (docs/egress-echo-pi/README.md). Its address is also in check.sh and
+# in the CiliumEgressGatewayPolicy egress-test.
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: egress-test
+  namespace: egress-test-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: egress-test
+  egress:
+    - toCIDR:
+        - 192.168.1.200/32
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

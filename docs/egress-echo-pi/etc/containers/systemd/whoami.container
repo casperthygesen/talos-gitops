@@ -1,0 +1,11 @@
+[Unit]
+Description=Echo server that reports the source address of a request
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=mirror.gcr.io/traefik/whoami:v1.11.0@sha256:200689790a0a0ea48ca45992e0450bc26ccab5307375b41c84dfc4f2475937ab
+PublishPort=8080:80
+
+[Install]
+WantedBy=multi-user.target

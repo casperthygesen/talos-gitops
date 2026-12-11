@@ -46,7 +46,7 @@ Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are pu
 
 ## Network
 
-- Cilium enforces policy on every endpoint, with WireGuard. No `hostFirewall`. The egress gateway (`k8s/infra/post/cilium/ciliumegressgatewaypolicy.yaml`) gives the zones `agents`, `egress` and `workstation` and the mirror runner VMs the source addresses 192.168.1.218 and .219. The CronJob `kube-system/egress-gateway-ready` removes the ready label from a gateway node that is not Ready, so the policy moves its pods to the other gateway.
+- Cilium enforces policy on every endpoint, with WireGuard. No `hostFirewall`. The egress gateway (`k8s/infra/post/cilium/ciliumegressgatewaypolicy.yaml`) gives the zones `agents`, `egress` and `workstation` and the mirror runner VMs the source addresses 192.168.1.218 and .219. The CronJob `kube-system/egress-gateway-ready` removes the ready label from a gateway node that is not Ready, so the policy moves its pods to the other gateway. The CronJob `egress-test-system/egress-test` calls an echo server on the LAN (`docs/egress-echo-pi/`) and fails unless the address it sees is a gateway address.
 - Not endpoints, so no policy: Cilium, MetalLB speaker, node-exporter, Omni exposer, control-plane static pods.
 - Namespaces start from default deny (`endpointSelector: {}`) plus per-workload allows. Own shapes: `kube-system`, `flux-system`, `harper-pad-system`.
 - Egress is an allowlist (kube-dns, the API where needed, `toFQDNs`), except:
@@ -66,7 +66,7 @@ Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as 
 | `agents` | `claude-system`, `agents-helpers-system`, `claude-vm-system` | Agent workloads and the helpers of the agent that reach the internet |
 | `workstation` | `homeserver-vm-system`, `dns-spike-system` | Hand-managed VMs |
 | `edge` | `arc-controller-system`, `arc-runners-system` of the `mirror-runner-a` cluster | Workloads exposed to untrusted networks (the internet, IoT devices), treated as compromised. They run in this cluster or in another |
-| `egress` | `external-secrets-system`, `github-tokens-system`, `mirror-signer-system` | Trusted like `core` but allowed to reach the internet: the External Secrets controller (cluster-wide Secret access, calls `api.github.com`) and the image signer. Runs no CI or other arbitrary code, reaches only the hosts it needs and hands finished results inward. Namespaces of the core cluster |
+| `egress` | `external-secrets-system`, `github-tokens-system`, `mirror-signer-system`, `egress-test-system` | Trusted like `core` but allowed to reach the internet: the External Secrets controller (cluster-wide Secret access, calls `api.github.com`) and the image signer. Runs no CI or other arbitrary code, reaches only the hosts it needs and hands finished results inward. Namespaces of the core cluster |
 
 - `claude-system` holds `claude-rc` only; the status and break-glass pages (`claude-elevate`, `jobs` with cluster-wide rights, and the read-only pages) are in `cockpit-system`. `agents-helpers-system` holds `urlshare`, `cockpit` and `vm-upgrade`, which reach the internet. Elevate writes its tokens into a Secret in `claude-system`; that is the one write from `core` into `agents`.
 - The VAP `require-namespace-zone` (`k8s/infra/policy-system/`) requires one of the five values on a new namespace and rejects a change. `default`, `kube-*`, `flux-system` and `cilium-secrets` are exempt; `flux-system` is labelled `core` by the FluxInstance patch.
