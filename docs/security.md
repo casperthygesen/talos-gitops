@@ -69,6 +69,7 @@ Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as 
 
 - `claude-system` holds `claude-rc` only; the status and break-glass pages (`claude-elevate`, `claude-jobs` with cluster-wide rights, and the read-only pages) are in `cockpit-system`. `agents-helpers-system` holds `claude-urlshare`, `claude-cockpit` and `claude-vm-upgrade`, which reach the internet. Elevate writes its tokens into a Secret in `claude-system`; that is the one write from `core` into `agents`.
 - The VAP `require-namespace-zone` (`k8s/infra/policy-system/`) requires one of the four values on a new namespace and rejects a change. `default`, `kube-*`, `flux-system` and `cilium-secrets` are exempt; `flux-system` is labelled `core` by the FluxInstance patch.
+- The Polaris check `namespaceZoneLabel` applies the same rule to the manifests in CI and to namespaces that already exist, which the VAP does not re-check.
 - No network policy uses the label yet.
 
 ## Pod security
