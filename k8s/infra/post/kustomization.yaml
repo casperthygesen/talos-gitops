@@ -3,6 +3,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - cilium/ciliumclusterwidenetworkpolicy.yaml
+  - cilium/ciliumegressgatewaypolicy.yaml
   #- cilium/cilium-loadbalancer-ip-pool.yaml
   #- cilium/cilium-l2-announcement-policy.yaml
   - cert-manager/

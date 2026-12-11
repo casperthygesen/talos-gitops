@@ -237,7 +237,7 @@ spec:
       enabled: false
     ipv4NativeRoutingCIDR: "10.244.0.0/16"
     egressGateway:
-      enabled: false
+      enabled: true
     bpf:
       masquerade: true
     # host-network pods are not endpoints, so this does not cover them

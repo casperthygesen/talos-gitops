@@ -1,0 +1,11 @@
+# Gateway node talos-2jc-qux for the egress gateway policy (k8s/infra/post/cilium/ciliumegressgatewaypolicy.yaml); 192.168.1.219 is not a DHCP address.
+# dhcp stays on so eno1 keeps its node address.
+machine:
+  nodeLabels:
+    portableinfo.cloud/egress-gateway: "b"
+  network:
+    interfaces:
+      - interface: eno1
+        dhcp: true
+        addresses:
+          - 192.168.1.219/32
