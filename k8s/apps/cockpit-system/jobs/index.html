@@ -88,7 +88,7 @@
 </head>
 <body>
 <main>
-  <div class="topline"><a class="back" href="https://claudecockpit-portableinfo.workload.eu-central-1.omni.siderolabs.io/">← Cockpit</a><span id="updated" class="stamp" role="status"></span></div>
+  <div class="topline"><a class="back" href="@@COCKPIT_URL@@">← Cockpit</a><span id="updated" class="stamp" role="status"></span></div>
   <h1>Run jobs</h1>
   <p class="sub">Scheduled CronJobs and when they run next. Run now starts one from its own template; Show logs reads the newest run's log.</p>
   <p id="error" class="banner" role="alert"></p>
@@ -148,7 +148,7 @@
     return isNaN(t) ? "never" : span(Date.now() - t) + " ago";
   }
 
-  // fixed order: groups by their lowest claude-jobs/order, jobs by claude-jobs/order inside a group, then by name; jobs without a group or order come last
+  // fixed order: groups by their lowest jobs/order, jobs by jobs/order inside a group, then by name; jobs without a group or order come last
   var NO_GROUP = "Other";
   function orderOf(j) { var n = parseInt(j.order, 10); return isNaN(n) ? Infinity : n; }
   function byName(a, b) { var x = a.namespace + "/" + a.name, y = b.namespace + "/" + b.name; return x < y ? -1 : x > y ? 1 : 0; }
@@ -213,7 +213,7 @@
     return box;
   }
 
-  // the description, group and order come from the CronJob's claude-jobs/description, claude-jobs/group and claude-jobs/order annotations
+  // the description, group and order come from the CronJob's jobs/description, jobs/group and jobs/order annotations
   function build() {
     var groups = grouped(), jobs = [];
     groups.forEach(function (g) { jobs = jobs.concat(g.jobs); });
@@ -249,7 +249,7 @@
       var label = j.namespace + "/" + j.name;
       b.setAttribute("aria-label", "Run now: " + label);
       li.appendChild(b);
-      li.appendChild(el("p", j.description || "No description. Add the annotation claude-jobs/description to the CronJob.", "desc"));
+      li.appendChild(el("p", j.description || "No description. Add the annotation jobs/description to the CronJob.", "desc"));
       var facts = el("div", undefined, "facts");
       [["Next run", "when"], ["Schedule", "sched"], ["Last run", "last"]].forEach(function (f) {
         var d = el("div", undefined, "fact");

@@ -70,8 +70,8 @@ spec:
             summary: "{{ $labels.namespace }}/{{ $labels.cronjob }} has not succeeded for more than two schedule intervals"
             description: "kubectl -n {{ $labels.namespace }} describe cronjob {{ $labels.cronjob }}; kubectl -n {{ $labels.namespace }} get jobs"
         - alert: CronJobSuspended
-          # a CronJob labelled claude-jobs/manual is started by hand (Run jobs page) and stays suspended
-          expr: kube_cronjob_spec_suspend == 1 unless on (namespace, cronjob) kube_cronjob_labels{label_claude_jobs_manual="true"}
+          # a CronJob labelled jobs/manual is started by hand (Run jobs page) and stays suspended
+          expr: kube_cronjob_spec_suspend == 1 unless on (namespace, cronjob) kube_cronjob_labels{label_jobs_manual="true"}
           for: 1h
           labels:
             severity: warning

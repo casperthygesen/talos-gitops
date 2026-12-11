@@ -9,9 +9,9 @@ metadata:
   name: juicefs-gc
   namespace: juicefs-system
   annotations:
-    claude-jobs/description: Weekly juicefs gc; gc --delete to remove leaked objects, expired trash and delayed deleted slices.
-    claude-jobs/group: Storage
-    claude-jobs/order: "50"
+    jobs/description: Weekly juicefs gc; gc --delete to remove leaked objects, expired trash and delayed deleted slices.
+    jobs/group: Storage
+    jobs/order: "50"
 spec:
   schedule: "0 4 * * 0"
   concurrencyPolicy: Forbid

@@ -7,11 +7,11 @@ metadata:
   name: garage-repair-blocks
   namespace: juicefs-system
   labels:
-    claude-jobs/manual: "true"
+    jobs/manual: "true"
   annotations:
-    claude-jobs/description: "Re-synchronise the data blocks on all Garage nodes (repair blocks); run after a data volume was replaced."
-    claude-jobs/group: Storage
-    claude-jobs/order: "61"
+    jobs/description: "Re-synchronise the data blocks on all Garage nodes (repair blocks); run after a data volume was replaced."
+    jobs/group: Storage
+    jobs/order: "61"
 spec:
   # started from the Run jobs page, never by the schedule
   suspend: true

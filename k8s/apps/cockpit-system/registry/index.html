@@ -252,8 +252,8 @@
 import { LitElement, html, nothing } from "lit";
 
 const REFRESH_MS = 60000;
-const COCKPIT = "https://claudecockpit-portableinfo.workload.eu-central-1.omni.siderolabs.io/#p-registry";
-const ZOT_UI = "https://zotui-portableinfo.workload.eu-central-1.omni.siderolabs.io/";
+const COCKPIT = "@@COCKPIT_URL@@#p-registry";
+const ZOT_UI = "@@OMNI_URL@@".replace("%s", "zotui");
 const TOP = 10;                  // images shown per registry before the fold
 const GIB = 2 ** 30;
 // A registry's colour comes from its name, so it never changes when another registry comes or goes. The registries in use have a fixed hue each,

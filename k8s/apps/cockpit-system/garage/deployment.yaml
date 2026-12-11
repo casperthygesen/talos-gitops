@@ -2,17 +2,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: claude-garage-juicefs
+  name: garage-juicefs
   namespace: cockpit-system
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: claude-garage-juicefs
+      app: garage-juicefs
   template:
     metadata:
       labels:
-        app: claude-garage-juicefs
+        app: garage-juicefs
         prometheus-scrape: "true"
     spec:
       automountServiceAccountToken: false
@@ -42,6 +42,9 @@ spec:
               value: http://garage.juicefs-system.svc:3903
             - name: GARAGE_NODES # the pod names, so a node that never connected still shows as missing
               value: garage-0,garage-1,garage-2
+          envFrom:
+            - configMapRef:
+                name: page-links
           ports:
             - name: http
               containerPort: 8080
@@ -81,27 +84,27 @@ spec:
           emptyDir: {}
         - name: config
           configMap:
-            name: claude-garage-connect-config
+            name: garage-connect-config
         - name: token
           secret:
-            secretName: claude-garage-juicefs-admin-token # externalsecret.yaml; read per request, without it the page says unknown
+            secretName: garage-juicefs-admin-token # externalsecret.yaml; read per request, without it the page says unknown
             optional: true
             defaultMode: 0440
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: claude-garage-shared
+  name: garage-shared
   namespace: cockpit-system
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: claude-garage-shared
+      app: garage-shared
   template:
     metadata:
       labels:
-        app: claude-garage-shared
+        app: garage-shared
         prometheus-scrape: "true"
     spec:
       automountServiceAccountToken: false
@@ -131,6 +134,9 @@ spec:
               value: http://garage.garage-system.svc:3903
             - name: GARAGE_NODES # the pod names, so a node that never connected still shows as missing
               value: garage-0,garage-1,garage-2
+          envFrom:
+            - configMapRef:
+                name: page-links
           ports:
             - name: http
               containerPort: 8080
@@ -170,9 +176,9 @@ spec:
           emptyDir: {}
         - name: config
           configMap:
-            name: claude-garage-connect-config
+            name: garage-connect-config
         - name: token
           secret:
-            secretName: claude-garage-shared-admin-token # externalsecret.yaml; read per request, without it the page says unknown
+            secretName: garage-shared-admin-token # externalsecret.yaml; read per request, without it the page says unknown
             optional: true
             defaultMode: 0440

@@ -33,7 +33,7 @@ spec:
             - port: "53"
               protocol: ANY
     # The LoadBalancer addresses the VM dials are translated to their pods, so a CIDR rule does not match them:
-    # otel.portableinfo.cloud (vmsingle-otlp-lb), urlshare (claude-urlshare-lb) and vm-upgrade.portableinfo.cloud (claude-vm-upgrade-lb).
+    # otel.portableinfo.cloud (vmsingle-otlp-lb), urlshare (urlshare-lb) and vm-upgrade.portableinfo.cloud (vm-upgrade-lb).
     # The poll authenticates itself with the token cloud-init writes.
     - toEndpoints:
         - matchLabels:
@@ -46,10 +46,10 @@ spec:
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: agents-helpers-system
-            k8s:app: claude-urlshare
+            k8s:app: urlshare
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: agents-helpers-system
-            k8s:app: claude-vm-upgrade
+            k8s:app: vm-upgrade
       toPorts:
         - ports:
             - port: "8081"

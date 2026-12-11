@@ -27,7 +27,7 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: claude-garage-shared
+            k8s:app: garage-shared
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: external-secrets-system
             k8s:app.kubernetes.io/name: external-secrets
@@ -48,7 +48,7 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: agents-helpers-system
-            app: claude-urlshare
+            app: urlshare
       toPorts:
         - ports:
             - port: "3900"

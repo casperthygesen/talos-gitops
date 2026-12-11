@@ -2,7 +2,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: claude-cockpit
+  name: cockpit
   namespace: agents-helpers-system
 spec:
   replicas: 2
@@ -13,11 +13,11 @@ spec:
       maxSurge: 1
   selector:
     matchLabels:
-      app: claude-cockpit
+      app: cockpit
   template:
     metadata:
       labels:
-        app: claude-cockpit
+        app: cockpit
       annotations:
         trust.portableinfo.cloud/public: "true" # api.github.com, ghcr.io
         configmap.reloader.stakater.com/reload: portableinfo-ca-bundle
@@ -28,8 +28,8 @@ spec:
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
-              app: claude-cockpit
-      serviceAccountName: claude-cockpit
+              app: cockpit
+      serviceAccountName: cockpit
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -49,6 +49,9 @@ spec:
             # The GitHub App Renovate runs as; the page filters its pull requests by it (author:app/<name>).
             - name: RENOVATE_APP
               value: renovatebot-private
+          envFrom:
+            - configMapRef:
+                name: page-links
           ports:
             - name: http
               containerPort: 8080
@@ -94,7 +97,7 @@ spec:
           emptyDir: {}
         - name: config
           configMap:
-            name: claude-cockpit-connect-config
+            name: cockpit-connect-config
         - name: registry-auth
           secret:
             secretName: ghcr-pull # the runner's read:packages token; homeserver-bootc is a private package
@@ -105,7 +108,7 @@ spec:
                 path: config.json
         - name: github-token
           secret:
-            secretName: claude-cockpit-github-token # minted by externalsecret.yaml
+            secretName: cockpit-github-token # minted by externalsecret.yaml
             optional: true
             defaultMode: 0440
         - name: kube-api-access

@@ -146,19 +146,19 @@ processor_resources:
                 - check: '@registry_auth != ""'
                   processors:
                     - http:
-                        url: 'https://ghcr.io/token?service=ghcr.io&scope=repository:casperthygesen/${! @image }:pull'
+                        url: 'https://ghcr.io/token?service=ghcr.io&scope=repository:${GITHUB_ORG}/${! @image }:pull'
                         verb: GET
                         headers:
                           Authorization: 'Basic ${! @registry_auth }'
                         timeout: 10s
                 - processors:
                     - http:
-                        url: 'https://ghcr.io/token?service=ghcr.io&scope=repository:casperthygesen/${! @image }:pull'
+                        url: 'https://ghcr.io/token?service=ghcr.io&scope=repository:${GITHUB_ORG}/${! @image }:pull'
                         verb: GET
                         timeout: 10s
           result_map: 'meta registry_token = this.token'
       - http:
-          url: 'https://ghcr.io/v2/casperthygesen/${! @image }/manifests/latest'
+          url: 'https://ghcr.io/v2/${GITHUB_ORG}/${! @image }/manifests/latest'
           verb: GET
           headers:
             Authorization: 'Bearer ${! @registry_token }'
@@ -232,7 +232,7 @@ processor_resources:
         processors:
           - mapping: |
               meta content_type = "text/html; charset=utf-8"
-              root = file("/etc/connect/index.html")
+              root = file("/etc/connect/index.html").string().replace_all("@@COCKPIT_URL@@", env("OMNI_URL").replace_all("%s", "cockpit"))
 
       - check: '@http_server_request_path == "/healthz"'
         processors:

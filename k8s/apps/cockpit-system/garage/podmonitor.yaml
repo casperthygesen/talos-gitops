@@ -3,14 +3,14 @@
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
-  name: claude-garage-juicefs
+  name: garage-juicefs
   namespace: cockpit-system
   labels:
     release: kube-prometheus-stack
 spec:
   selector:
     matchLabels:
-      app: claude-garage-juicefs
+      app: garage-juicefs
   podMetricsEndpoints:
     - port: metrics
       path: /metrics
@@ -19,14 +19,14 @@ spec:
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
-  name: claude-garage-shared
+  name: garage-shared
   namespace: cockpit-system
   labels:
     release: kube-prometheus-stack
 spec:
   selector:
     matchLabels:
-      app: claude-garage-shared
+      app: garage-shared
   podMetricsEndpoints:
     - port: metrics
       path: /metrics

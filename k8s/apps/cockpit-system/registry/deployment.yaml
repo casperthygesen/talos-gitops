@@ -2,20 +2,20 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: claude-registry
+  name: registry
   namespace: cockpit-system
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: claude-registry
+      app: registry
   template:
     metadata:
       labels:
-        app: claude-registry
+        app: registry
         prometheus-scrape: "true"
     spec:
-      serviceAccountName: claude-registry
+      serviceAccountName: registry
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -35,6 +35,9 @@ spec:
               value: 200MiB # about 80% of the limit: Go does not read the cgroup limit
             - name: GOGC
               value: "50"
+          envFrom:
+            - configMapRef:
+                name: page-links
           ports:
             - name: http
               containerPort: 8080
@@ -74,7 +77,7 @@ spec:
           emptyDir: {}
         - name: config
           configMap:
-            name: claude-registry-connect-config
+            name: registry-connect-config
         - name: kube-api-access
           projected:
             sources:

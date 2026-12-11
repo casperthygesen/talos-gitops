@@ -2,7 +2,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: claude-jobs
+  name: jobs
   namespace: cockpit-system
 spec:
   replicas: 1
@@ -10,13 +10,13 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      app: claude-jobs
+      app: jobs
   template:
     metadata:
       labels:
-        app: claude-jobs
+        app: jobs
     spec:
-      serviceAccountName: claude-job-runner
+      serviceAccountName: job-runner
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -31,6 +31,9 @@ spec:
             - -c
             - /etc/connect/redpanda-connect.yaml
             - --disable-telemetry
+          envFrom:
+            - configMapRef:
+                name: page-links
           ports:
             - name: http
               containerPort: 8080
@@ -70,7 +73,7 @@ spec:
           emptyDir: {}
         - name: config
           configMap:
-            name: claude-jobs-connect-config
+            name: jobs-connect-config
         - name: kube-api-access
           projected:
             sources:

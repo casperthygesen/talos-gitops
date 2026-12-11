@@ -26,7 +26,7 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: claude-garage-juicefs
+            k8s:app: garage-juicefs
       toPorts:
         - ports:
             - port: "3903"

@@ -3,14 +3,14 @@
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
-  name: claude-jobs
+  name: jobs
   namespace: cockpit-system
   labels:
     release: kube-prometheus-stack
 spec:
   selector:
     matchLabels:
-      app: claude-jobs
+      app: jobs
   podMetricsEndpoints:
     - port: metrics
       path: /metrics

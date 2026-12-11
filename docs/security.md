@@ -32,8 +32,8 @@ MetalLB L2 pool `192.168.1.221-254`, `autoAssign: false`. Cilium LB-IPAM and L2 
 | `.241` | Mosquitto (shelly-mqtt), 8883 mTLS | The IoT network `192.168.7.0/24`; client certificate and topic ACL (`k8s/apps/shelly-mqtt/`) |
 | `.242` | Dependency-Track API, 8080 HTTP | `world`, host, remote-node, kube-apiserver. Own keys and logins |
 | `.243` | VMSingle (OTLP ingest and query API), 80 HTTP | `192.168.1.0/24`. Whole HTTP API including series deletion, no authentication |
-| `.244` | `claude-vm-upgrade` poll listener, 80 HTTP | The two VM pods, host, remote-node. VM API paths need the per-VM token (*Virtual machines*), else 401; `/healthz` needs none |
-| `.245` | `claude-urlshare` API, 80 | `192.168.1.0/24` |
+| `.244` | `vm-upgrade` poll listener, 80 HTTP | The two VM pods, host, remote-node. VM API paths need the per-VM token (*Virtual machines*), else 401; `/healthz` needs none |
+| `.245` | `urlshare` API, 80 | `192.168.1.0/24` |
 | `.246` / `.247` | SSH to `claude-vm` / `homeserver-vm` | `192.168.1.0/24` |
 | `.253` | AdGuard Home DNS, 53, 853, 443 | `world`, `cluster` |
 
@@ -42,7 +42,7 @@ Policies: `networkpolicy.yaml` next to each workload.
 
 ### Omni service exposer
 
-Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are published by Omni's exposer on the host network (traffic arrives as `host` or `remote-node`). Access control is Omni's login (*outside the repo*). `claude-elevate` is one of them and grants break-glass RBAC; `claude-jobs` runs CronJobs now.
+Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are published by Omni's exposer on the host network (traffic arrives as `host` or `remote-node`). Access control is Omni's login (*outside the repo*). `claude-elevate` is one of them and grants break-glass RBAC; `jobs` runs CronJobs now.
 
 ## Network
 
@@ -52,9 +52,9 @@ Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are pu
 - Egress is an allowlist (kube-dns, the API where needed, `toFQDNs`), except:
   - `claude-vm`, `homeserver-vm`, CDI importer pods: any destination. `claude-vm`'s own gateway (*outside the repo*) limits the agent users to a host list; `homeserver-vm` has none.
   - `talos-runner-vm` has `toFQDNs` only: its guest asks the LAN router for DNS and Cilium's DNS proxy sits in front of it (a guest on the kube-dns ClusterIP gets no answers).
-  - `claude-urlshare`: any public address on TCP 80 and 443. `harper-pad-admin`: any public address on 7844 and 443.
+  - `urlshare`: any public address on TCP 80 and 443. `harper-pad-admin`: any public address on 7844 and 443.
   - `arc-runners-system`: about 80 named hosts (GitHub, registries, package hosts, mirrors, Sigstore).
-- Ingress from outside the pod network is per policy: `world` (zot, Dependency-Track api-server, AdGuard), `host` and `remote-node` (exposer, kubelet probes, some node-to-pod flows), `kube-apiserver` (webhooks), `192.168.1.0/24` (VMSingle, `claude-urlshare`, VM SSH).
+- Ingress from outside the pod network is per policy: `world` (zot, Dependency-Track api-server, AdGuard), `host` and `remote-node` (exposer, kubelet probes, some node-to-pod flows), `kube-apiserver` (webhooks), `192.168.1.0/24` (VMSingle, `urlshare`, VM SSH).
 
 ## Zones
 
@@ -68,7 +68,7 @@ Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as 
 | `edge` | `arc-controller-system`, `arc-runners-system` of the `mirror-runner-a` cluster | Internet-facing workloads in a separate cluster, treated as compromised |
 | `airlock` | none yet | Trusted and online: the one crossing between the internet and the air-gapped core. Holds trust keys such as the image signer, runs no CI or other arbitrary code, reaches only the hosts it needs and pushes into core over mTLS. A separate cluster, not a namespace of the core cluster |
 
-- `claude-system` holds `claude-rc` only; the status and break-glass pages (`claude-elevate`, `claude-jobs` with cluster-wide rights, and the read-only pages) are in `cockpit-system`. `agents-helpers-system` holds `claude-urlshare`, `claude-cockpit` and `claude-vm-upgrade`, which reach the internet. Elevate writes its tokens into a Secret in `claude-system`; that is the one write from `core` into `agents`.
+- `claude-system` holds `claude-rc` only; the status and break-glass pages (`claude-elevate`, `jobs` with cluster-wide rights, and the read-only pages) are in `cockpit-system`. `agents-helpers-system` holds `urlshare`, `cockpit` and `vm-upgrade`, which reach the internet. Elevate writes its tokens into a Secret in `claude-system`; that is the one write from `core` into `agents`.
 - The VAP `require-namespace-zone` (`k8s/infra/policy-system/`) requires one of the five values on a new namespace and rejects a change. `default`, `kube-*`, `flux-system` and `cilium-secrets` are exempt; `flux-system` is labelled `core` by the FluxInstance patch.
 - The Polaris check `namespaceZoneLabel` applies the same rule to the manifests in CI and to namespaces that already exist, which the VAP does not re-check.
 - Polaris `nonCoreNamespaceNotPrivileged`: a namespace outside `core` enforces `baseline` or `restricted`, never `privileged`.
@@ -115,7 +115,7 @@ Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`.
 
 - The VMs `claude-vm` and `homeserver-vm` (namespaces `claude-vm-system` and `homeserver-vm-system`) run in KubeVirt (masquerade; `claude-vm` forwards only port 22). Both namespaces opt in to the `ops` and `storage` elevate tiers.
 - `claude-vm` holds the same GitHub App credential as the `claude-rc` pod, via cloud-init.
-- The VMs poll `claude-vm-upgrade` over plain HTTP. Each VM sends its own `X-Upgrade-Token`, written root-only by the VM's cloud-init `bootcmd` on every boot (from the VM's cloud-init Secret; a rotated token needs a restart). The listener rejects a token that does not match the VM in the path.
+- The VMs poll `vm-upgrade` over plain HTTP. Each VM sends its own `X-Upgrade-Token`, written root-only by the VM's cloud-init `bootcmd` on every boot (from the VM's cloud-init Secret; a rotated token needs a restart). The listener rejects a token that does not match the VM in the path.
   On VM API paths the listener answers 401 unless the header matches the token of the VM in the path, so a VM acts only as itself. `/healthz` needs no token; sources the network policy rejects get no answer.
   Anything inside a VM can still make requests that get its token injected; a host in the path could answer `{"upgrade": true}`; the token is compared with `==` (`k8s/apps/agents-helpers/README.md`).
 
@@ -187,7 +187,7 @@ admitted unchanged.
 - `claude-rc` ServiceAccount `claude`: built-in `view` (no Secrets) plus read of nodes, PVs, StorageClasses, CRDs, ClusterRoles and bindings. No write verbs, no `pods/exec` (`k8s/apps/claude-system/rbac.yaml`).
 - The `claude-rc` pod also holds: the claude.ai login on a PVC; a one-hour GitHub App installation token (Contents, Pull requests, Workflows read/write on installed repositories); an Omni service account with role Reader (TTL 365 days); the Dependency-Track key of the `claude-triage` team (analysis read/create/update; no BOM upload, no admin); optionally a `read:packages` GHCR token and a read-only Cloudflare API token.
 - Elevate tiers (`ops`, `debug`, `storage`, `flux`; `k8s/apps/cockpit-system/clusterrole-elevated.yaml`) are bound per opted-in namespace (`claude-elevate/<tier>` label) by `claude-elevator` for a short-lived token. No tier patches workloads except `debug` on `pods/ephemeralcontainers`. `debug` (`pods/exec`, `attach`, `portforward`) is opted in by `adguard-system` and `shelly-mqtt` only.
-- `claude-elevator` can create ServiceAccounts, RoleBindings and tokens cluster-wide; the VAPs pin `bind`, `patch`, `delete` and `token` to the tier names. `claude-job-runner` (the jobs page) can create Jobs cluster-wide, only in namespaces labelled `claude-jobs/run` (VAP `claude-job-runner`).
+- `claude-elevator` can create ServiceAccounts, RoleBindings and tokens cluster-wide; the VAPs pin `bind`, `patch`, `delete` and `token` to the tier names. `job-runner` (the jobs page) can create Jobs cluster-wide, only in namespaces labelled `jobs/run` (VAP `job-runner`).
 
 ## Secrets
 
@@ -239,7 +239,7 @@ flowchart TB
 |---|---|
 | Network access from the internet | Only the five *Internet* entries; the rest has default-deny ingress |
 | Network access from the LAN | The LAN table plus host-network listeners (node-exporter 9100); others accept pod and node traffic as listed |
-| A connection out to an attacker host | FQDN allowlist, except the VMs, `claude-urlshare`, `harper-pad-admin`; broad list for runners (*Network*) |
+| A connection out to an attacker host | FQDN allowlist, except the VMs, `urlshare`, `harper-pad-admin`; broad list for runners (*Network*) |
 | A writable root filesystem, root, capabilities, privileged container, node access | Only the *Exceptions* and the runners; volumes can still be writable (*Container baseline*) |
 | A service account token | Not mounted on listed pods; otherwise check the pod's ServiceAccount |
 | Reading Secrets across namespaces | `claude` cannot read Secrets; the `secret-store*` stores read only their own namespace, and each reader only the Secrets named in its Role; `renovate-operator` reads Secrets by name only in `renovate-system` (Role, `rbac.ownNamespaceOnly`) |

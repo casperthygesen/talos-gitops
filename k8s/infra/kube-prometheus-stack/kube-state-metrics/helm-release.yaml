@@ -60,9 +60,9 @@ spec:
       - storageclasses
       - validatingwebhookconfigurations
       - volumeattachments
-    # lets an alert tell a CronJob that is suspended on purpose (claude-jobs/manual: "true") from one that was suspended by mistake
+    # lets an alert tell a CronJob that is suspended on purpose (jobs/manual: "true") from one that was suspended by mistake
     metricLabelsAllowlist:
-      - cronjobs=[claude-jobs/manual]
+      - cronjobs=[jobs/manual]
     podLabels:
       prometheus-scrape: "true"
     resources:

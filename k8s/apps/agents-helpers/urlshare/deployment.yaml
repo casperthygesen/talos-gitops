@@ -1,9 +1,9 @@
 ---
-# Its egress (CiliumNetworkPolicy/claude-urlshare) is the only thing that decides where pages can be fetched from.
+# Its egress (CiliumNetworkPolicy/urlshare) is the only thing that decides where pages can be fetched from.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: claude-urlshare
+  name: urlshare
   namespace: agents-helpers-system
 spec:
   replicas: 1
@@ -11,11 +11,11 @@ spec:
     type: Recreate # one writer: the request list is a single read-modify-write key in the bucket
   selector:
     matchLabels:
-      app: claude-urlshare
+      app: urlshare
   template:
     metadata:
       labels:
-        app: claude-urlshare
+        app: urlshare
         prometheus-scrape: "true"
       annotations:
         trust.portableinfo.cloud/public: "true" # fetches the shared URLs
@@ -50,6 +50,9 @@ spec:
                 secretKeyRef:
                   name: urlshare-s3-key
                   key: secret-access-key
+          envFrom:
+            - configMapRef:
+                name: page-links
           ports:
             - name: http
               containerPort: 8080
@@ -88,4 +91,4 @@ spec:
           emptyDir: {}
         - name: config
           configMap:
-            name: claude-urlshare-connect-config
+            name: urlshare-connect-config

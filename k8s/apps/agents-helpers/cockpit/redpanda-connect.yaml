@@ -40,7 +40,7 @@ pipeline:
           processors:
             - mapping: |
                 meta content_type = "text/html; charset=utf-8"
-                root = file("/etc/connect/index.html")
+                root = file("/etc/connect/index.html").string().replace_all("@@OMNI_URL@@", env("OMNI_URL")).replace_all("@@GITHUB_URL@@", env("GITHUB_URL")).replace_all("@@GITHUB_ORG@@", env("GITHUB_ORG"))
 
         - check: '@http_server_request_path == "/healthz"'
           processors:
@@ -100,7 +100,7 @@ processor_resources:
         Authorization: 'Bearer ${! @gh_token }'
         Accept: application/vnd.github+json
         X-GitHub-Api-Version: "2022-11-28"
-        User-Agent: claude-cockpit
+        User-Agent: cockpit
       timeout: 10s
 
   # The pull token uses the read:packages credential of ghcr-pull because homeserver-bootc is private.
@@ -119,14 +119,14 @@ processor_resources:
           request_map: 'root = ""'
           processors:
             - http:
-                url: 'https://ghcr.io/token?service=ghcr.io&scope=repository:casperthygesen/homeserver-bootc/${! @image }:pull'
+                url: 'https://ghcr.io/token?service=ghcr.io&scope=repository:${GITHUB_ORG}/homeserver-bootc/${! @image }:pull'
                 verb: GET
                 headers:
                   Authorization: 'Basic ${! @registry_auth }'
                 timeout: 10s
           result_map: 'meta registry_token = this.token'
       - http:
-          url: 'https://ghcr.io/v2/casperthygesen/homeserver-bootc/${! @image }/manifests/latest'
+          url: 'https://ghcr.io/v2/${GITHUB_ORG}/homeserver-bootc/${! @image }/manifests/latest'
           verb: GET
           headers:
             Authorization: 'Bearer ${! @registry_token }'
@@ -668,7 +668,7 @@ processor_resources:
 
             github:
               request_map: |
-                let q = "is:open archived:false -draft:true user:casperthygesen"
+                let q = "is:open archived:false -draft:true user:" + env("GITHUB_ORG")
                 meta path = "/search/issues?q=" + $q.escape_url_query() + "&per_page=100&sort=updated&order=desc"
                 root = ""
               processors:
@@ -699,7 +699,7 @@ processor_resources:
               request_map: 'root = ""'
               processors:
                 - http:
-                    url: '${VM_UPGRADE_URL:http://claude-vm-upgrade.agents-helpers-system.svc}/api/v1/status'
+                    url: '${VM_UPGRADE_URL:http://vm-upgrade.agents-helpers-system.svc}/api/v1/status'
                     verb: GET
                     timeout: 10s
               result_map: 'root.vm_upgrade = this'
@@ -709,7 +709,7 @@ processor_resources:
               request_map: 'root = ""'
               processors:
                 - http:
-                    url: '${GARAGE_JUICEFS_URL:http://claude-garage-juicefs.cockpit-system.svc}/api/v1/garage'
+                    url: '${GARAGE_JUICEFS_URL:http://garage-juicefs.cockpit-system.svc}/api/v1/garage'
                     verb: GET
                     timeout: 15s
                 - mapping: |
@@ -724,7 +724,7 @@ processor_resources:
               request_map: 'root = ""'
               processors:
                 - http:
-                    url: '${GARAGE_SHARED_URL:http://claude-garage-shared.cockpit-system.svc}/api/v1/garage'
+                    url: '${GARAGE_SHARED_URL:http://garage-shared.cockpit-system.svc}/api/v1/garage'
                     verb: GET
                     timeout: 15s
                 - mapping: |
@@ -739,7 +739,7 @@ processor_resources:
               request_map: 'root = ""'
               processors:
                 - http:
-                    url: '${URLSHARE_URL:http://claude-urlshare.agents-helpers-system.svc}/api/v1/requests'
+                    url: '${URLSHARE_URL:http://urlshare.agents-helpers-system.svc}/api/v1/requests'
                     verb: GET
                     timeout: 10s
                 - mapping: |
@@ -779,7 +779,7 @@ processor_resources:
               request_map: 'root = ""'
               processors:
                 - http:
-                    url: '${JOBS_URL:http://claude-jobs.cockpit-system.svc}/api/v1/status'
+                    url: '${JOBS_URL:http://jobs.cockpit-system.svc}/api/v1/status'
                     verb: GET
                     timeout: 10s
                 - mapping: |

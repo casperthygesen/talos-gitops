@@ -16,7 +16,7 @@ Overview of which workloads reach the internet and why, and how traffic gets in.
 
 | Workload | Ports | Why |
 |---|---|---|
-| `claude-urlshare` | 80, 443 | Fetches pages the owner shares. Private, loopback, link-local and CGNAT ranges are excluded |
+| `urlshare` | 80, 443 | Fetches pages the owner shares. Private, loopback, link-local and CGNAT ranges are excluded |
 | `harper-pad-admin` | 7844, 443 | Cloudflare tunnel and API |
 
 ### Named hosts only
@@ -36,15 +36,15 @@ Overview of which workloads reach the internet and why, and how traffic gets in.
 | `adguard-home` | DoH upstreams, blocklists | DNS upstreams and filter lists |
 | CoreDNS | LAN, public resolvers | Upstream DNS |
 | `claude-rc` | Anthropic, GitHub, documentation hosts | Agent and its references |
-| `claude-cockpit` | `api.github.com`, `ghcr.io` | Repository and image lookups |
-| `claude-vm-upgrade` | `ghcr.io` | Image lookups |
+| `cockpit` | `api.github.com`, `ghcr.io` | Repository and image lookups |
+| `vm-upgrade` | `ghcr.io` | Image lookups |
 
 Everything else has no route to the internet.
 
 ## Inbound
 
 - **Internet:** only through Cloudflare tunnels. `cloudflared` runs as an outbound sidecar in the Traefik pod, and `harper-pad-admin` has its own. There is no inbound port from the internet in the cluster; any router port forward is outside the repo.
-- **LAN:** MetalLB `LoadBalancer` addresses in `192.168.1.221-254` for zot, Dependency-Track API, VMSingle, AdGuard DNS, Mosquitto, `claude-urlshare`, `claude-vm-upgrade` and VM SSH. Each policy admits only its own LAN or IoT range, or `world` where the service is its own authority.
+- **LAN:** MetalLB `LoadBalancer` addresses in `192.168.1.221-254` for zot, Dependency-Track API, VMSingle, AdGuard DNS, Mosquitto, `urlshare`, `vm-upgrade` and VM SSH. Each policy admits only its own LAN or IoT range, or `world` where the service is its own authority.
 - **Node host network:** the Omni service exposer publishes annotated services. Access is Omni's login.
 
 Per-address policy and authentication: `docs/security.md`, *Reachability*.

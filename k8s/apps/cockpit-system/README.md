@@ -4,6 +4,10 @@ The status and break-glass pages the cockpit links to: usage, Trivy, Volumes, Ga
 
 `claude-rc` reads the pages over their `Service`; Elevate writes its tokens into the Secret `claude-elevated-kubeconfigs` in `claude-system` (`rbac.yaml` there), the one cross-namespace write.
 
+### Links in the pages
+
+The pages hold no hostnames. Each `index.html` has `@@OMNI_URL@@`, `@@COCKPIT_URL@@` and `@@DTRACK_URL@@` placeholders that the pod fills from its environment when it serves the file. The values come from the `page-links` ConfigMap (`configMapGenerator` in `kustomization.yaml`); `OMNI_URL` is the exposer address with `%s` for the service prefix.
+
 ### Usage page and API
 
 `usage/deployment.yaml` deploys a Redpanda Connect that holds no data: every request becomes PromQL against VictoriaMetrics.
@@ -27,7 +31,7 @@ From `claude-rc`: `curl -s http://claude-usage.cockpit-system.svc/api/v1/summary
 
 ### Trivy vulnerabilities page and API
 
-`trivy/` is the same pattern as `usage/`: a Redpanda Connect that holds no data and answers each request with PromQL against VictoriaMetrics (`Service/claude-trivy`, port 50099, prefix `claudetrivy`, LAN only, read-only).
+`trivy/` is the same pattern as `usage/`: a Redpanda Connect that holds no data and answers each request with PromQL against VictoriaMetrics (`Service/trivy`, port 50099, prefix `trivy`, LAN only, read-only).
 
 | Request | Answer |
 |---|---|
@@ -39,11 +43,11 @@ From `claude-rc`: `curl -s http://claude-usage.cockpit-system.svc/api/v1/summary
 
 Scan age is `time() - kube_customresource_vulnerabilityreport_created` (kube-state-metrics custom resource state, `k8s/infra/kube-prometheus-stack/`), joined to the trivy series on namespace and report name: the operator recreates the report on every rescan.
 Every query takes the `max` or `count` per image digest, because the operator can run twice during a rollout and exports one series per container. A failed query answers `502`.
-From `claude-rc`: `curl -s http://claude-trivy.cockpit-system.svc/api/v1/images`.
+From `claude-rc`: `curl -s http://trivy.cockpit-system.svc/api/v1/images`.
 
 ### Volumes page and API
 
-`volumes/` is the same pattern as `trivy/` (`Service/claude-volumes`, port 50090, prefix `claudevolumes`, LAN only, read-only). The cockpit's Volumes panel links to it ("Open Volumes").
+`volumes/` is the same pattern as `trivy/` (`Service/volumes`, port 50090, prefix `volumes`, LAN only, read-only). The cockpit's Volumes panel links to it ("Open Volumes").
 
 | Request | Answer |
 |---|---|
@@ -55,7 +59,7 @@ From `claude-rc`: `curl -s http://claude-trivy.cockpit-system.svc/api/v1/images`
 - Seconds until full is `(capacity - used) / deriv(used[12h])` for growing volumes only, and only when it is under 90 days. Runner scratch volumes grow in bursts: read it as a hint.
 - Volumes of storage class `juicefs` share one filesystem, so they are left out of the percentages, the table and the cockpit panel's ranking, and listed in the JuiceFS panel instead.
 - A metric that does not exist gives an empty list or `null` (the page then says "no metric"), not an error. A failed VMSingle answers `502`.
-From `claude-rc`: `curl -s http://claude-volumes.cockpit-system.svc/api/v1/volumes`.
+From `claude-rc`: `curl -s http://volumes.cockpit-system.svc/api/v1/volumes`.
 
 ### Garage page and API
 
@@ -64,8 +68,8 @@ From `claude-rc`: `curl -s http://claude-volumes.cockpit-system.svc/api/v1/volum
 
 | Cluster | Service, prefix | Port |
 |---|---|---|
-| `juicefs-system` | `claude-garage-juicefs`, `claudegaragejuicefs` | 50100 |
-| `garage-system` | `claude-garage-shared`, `claudegarageshared` | 50101 |
+| `juicefs-system` | `garage-juicefs`, `garagejuicefs` | 50100 |
+| `garage-system` | `garage-shared`, `garageshared` | 50101 |
 
 The cockpit's Garage panel lists both with a link to each, and the Garage volumes on the Volumes page link to their cluster's page.
 
@@ -86,7 +90,7 @@ copies to `cockpit-system`. To replace one, delete that Secret, then remove the 
 
 ### Registry page and API
 
-`registry/` is the same pattern as `volumes/` (`Service/claude-registry`, port 50089, prefix `clauderegistry`, LAN only, read-only). The cockpit's Registry panel links to it ("Open Registry"); the page links on to the zot UI.
+`registry/` is the same pattern as `volumes/` (`Service/registry`, port 50089, prefix `registry`, LAN only, read-only). The cockpit's Registry panel links to it ("Open Registry"); the page links on to the zot UI.
 
 | Request | Answer |
 |---|---|
@@ -97,9 +101,9 @@ copies to `cockpit-system`. To replace one, delete that Secret, then remove the 
 - A registry is the first path segment of the repository name (`ghcr.io`, `docker.io`, `pr`, ...), so a new upstream appears without a change here.
 - Requests are `increase(zot_http_repo_latency_seconds_count[7d])` per repository: manifests and blobs, pulls and zot's own syncs. `zot_repo_downloads_total` is not used because it does not move for kubelet pulls through the mirror (`docs/registry-mirrors.md`). Read the ranking, not the absolute numbers.
 - The search call asks for up to 1000 repositories, like the cockpit panel; the page warns when `total` is larger.
-- **Next GC.** The page applies the retention rules to the tag times the way zot's garbage collection does (`pkg/retention` in zot): the first policy matching the repository, each tag in the first `keepTags` entry whose patterns match, kept by the count and time rules of that entry. "Due for GC" tags fail all of them and go with the next GC run (`gcInterval`); "next GC in" is when the time rules of the soonest tag run out. A tag kept by a count rule has no time, it goes when newer pushes displace it. Cosign tags and untagged manifests are not looked at. The rules are read at run time from the ConfigMap (`ServiceAccount/claude-registry`, a Role in `registry-system` that gets only `zot-config`), so the page cannot differ from zot's config.
+- **Next GC.** The page applies the retention rules to the tag times the way zot's garbage collection does (`pkg/retention` in zot): the first policy matching the repository, each tag in the first `keepTags` entry whose patterns match, kept by the count and time rules of that entry. "Due for GC" tags fail all of them and go with the next GC run (`gcInterval`); "next GC in" is when the time rules of the soonest tag run out. A tag kept by a count rule has no time, it goes when newer pushes displace it. Cosign tags and untagged manifests are not looked at. The rules are read at run time from the ConfigMap (`ServiceAccount/registry`, a Role in `registry-system` that gets only `zot-config`), so the page cannot differ from zot's config.
 - A failed source is left out of the answer and the page says so. A failed zot gives no repository list; a failed VMSingle gives the list without request counts.
-From `claude-rc`: `curl -s http://claude-registry.cockpit-system.svc/api/v1/registry`.
+From `claude-rc`: `curl -s http://registry.cockpit-system.svc/api/v1/registry`.
 
 
 ### Elevate Claude (break-glass page)
@@ -135,17 +139,17 @@ Kubernetes API with the pod's own token; the routes and steps are in the pipelin
 
 ### Run jobs (CronJobs now)
 
-A page behind the Omni exposer (`Service/claude-jobs`, port 50098), in its own pod so that the elevator keeps no `jobs` rights. It lists the CronJobs of
+A page behind the Omni exposer (`Service/jobs`, port 50098), in its own pod so that the elevator keeps no `jobs` rights. It lists the CronJobs of
 the opted-in namespaces with their schedule, time zone, next run (computed in the browser with Croner; Kubernetes reports none) and last run, and runs
 one now (`POST /api/v1/jobs`), the way `kubectl create job --from=cronjob/<name>` does. The pod creates the Job from the CronJob's own template and
 owner reference; Claude's tokens get no `jobs` rights. **Show logs** on each job reads the last 300 lines of the newest run's pod (`GET /api/v1/logs?namespace=&cronjob=`;
 manual runs included; refreshes every 5 s until the run finishes). Routes and steps: `jobs/redpanda-connect.yaml`.
 
-- **Opt-in.** Only namespaces labelled `claude-jobs/run: "true"` (`dependency-track-system`, `trivy-system`, `juicefs-system`, `registry-system`); the page shows each CronJob's one-line description from its
-  annotation `claude-jobs/description` (add it to every CronJob in such a namespace). The annotations `claude-jobs/group` (a heading) and
-  `claude-jobs/order` (an integer) fix the order: the page lists the groups by their lowest order, the jobs of a group by order, then namespace and name; a CronJob without a group goes under "Other", last.
-- **Limits.** `ServiceAccount/claude-job-runner` can list namespaces, CronJobs and Jobs (a CronJob counts as running while a Job it owns is unfinished, manual ones included), get a CronJob, list pods, read pod logs and create Jobs, nothing else (the logs route checks the namespace label itself, as a ClusterRole cannot). The admission policy
-  `claude-job-runner` allows a Job only in an opted-in namespace, with the manual annotation, one CronJob owner. The policy cannot compare the pod spec
+- **Opt-in.** Only namespaces labelled `jobs/run: "true"` (`dependency-track-system`, `trivy-system`, `juicefs-system`, `registry-system`); the page shows each CronJob's one-line description from its
+  annotation `jobs/description` (add it to every CronJob in such a namespace). The annotations `jobs/group` (a heading) and
+  `jobs/order` (an integer) fix the order: the page lists the groups by their lowest order, the jobs of a group by order, then namespace and name; a CronJob without a group goes under "Other", last.
+- **Limits.** `ServiceAccount/job-runner` can list namespaces, CronJobs and Jobs (a CronJob counts as running while a Job it owns is unfinished, manual ones included), get a CronJob, list pods, read pod logs and create Jobs, nothing else (the logs route checks the namespace label itself, as a ClusterRole cannot). The admission policy
+  `job-runner` allows a Job only in an opted-in namespace, with the manual annotation, one CronJob owner. The policy cannot compare the pod spec
   with the CronJob's, so the pod's token (`create jobs` cluster-wide, gated by that label) is the trust boundary.
 - **Reach.** Only the Omni exposer, the cockpit (page port, read-only status; it drops the csrf value) and VMSingle (metrics port) reach the pod, never
   `claude-rc`. A POST must carry the `csrf` value from the status, as on the Elevate page. Starts are log lines and count in `jobs_requests{action}`.

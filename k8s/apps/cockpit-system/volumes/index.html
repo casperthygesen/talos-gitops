@@ -203,14 +203,14 @@
 import { LitElement, html, svg, nothing } from "lit";
 
 const REFRESH_MS = 60000;
-const COCKPIT = "https://claudecockpit-portableinfo.workload.eu-central-1.omni.siderolabs.io/#p-volumes";
+const COCKPIT = "@@COCKPIT_URL@@#p-volumes";
 const WARN = 75, BAD = 85;       // the cockpit's thresholds
 const FILLING_DAYS = 7;          // "filling" means full within this many days at the growth of the last 12 hours
 const JFS_CLASS = "juicefs", JFS_NS = "juicefs-system";
 // the page of each Garage cluster, by namespace
 const GARAGE_PAGES = {
-  "juicefs-system": "https://claudegaragejuicefs-portableinfo.workload.eu-central-1.omni.siderolabs.io/",
-  "garage-system": "https://claudegarageshared-portableinfo.workload.eu-central-1.omni.siderolabs.io/",
+  "juicefs-system": "@@OMNI_URL@@".replace("%s", "garagejuicefs"),
+  "garage-system": "@@OMNI_URL@@".replace("%s", "garageshared"),
 };
 const garagePage = (r) => (/^(data|meta)-garage-\d+$/.test(r.name) ? GARAGE_PAGES[r.ns] : undefined);
 const GIB = 2 ** 30;

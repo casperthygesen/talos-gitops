@@ -529,7 +529,7 @@ class UsageApp extends LitElement {
     const stamp = this.fetchedAt ? `Updated ${this.fetchedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "";
 
     return html`<main>
-      <div class="topline"><a class="back" href="https://claudecockpit-portableinfo.workload.eu-central-1.omni.siderolabs.io/">← Cockpit</a><span id="updated" class="stamp" role="status">${stamp}</span></div>
+      <div class="topline"><a class="back" href="@@COCKPIT_URL@@">← Cockpit</a><span id="updated" class="stamp" role="status">${stamp}</span></div>
       <header class="bar">
         <div><h1>Claude usage</h1><div class="sub" id="range">${range}</div></div>
         <div class="group">

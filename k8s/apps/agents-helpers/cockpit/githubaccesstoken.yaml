@@ -3,7 +3,7 @@
 apiVersion: generators.external-secrets.io/v1alpha1
 kind: GithubAccessToken
 metadata:
-  name: claude-cockpit-github-token
+  name: cockpit-github-token
   namespace: agents-helpers-system
 spec:
   appIDRef:

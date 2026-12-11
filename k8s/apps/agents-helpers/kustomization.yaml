@@ -21,7 +21,13 @@ resources:
   - cockpit/service.yaml
   - cockpit/podmonitor.yaml
 configMapGenerator:
-  - name: claude-vm-upgrade-connect-config
+  - name: page-links
+    namespace: agents-helpers-system
+    literals:
+      - OMNI_URL=https://%s-portableinfo.workload.eu-central-1.omni.siderolabs.io/
+      - GITHUB_URL=https://github.com/
+      - GITHUB_ORG=casperthygesen
+  - name: vm-upgrade-connect-config
     namespace: agents-helpers-system
     options:
       annotations:
@@ -29,7 +35,7 @@ configMapGenerator:
     files:
       - vm-upgrade/redpanda-connect.yaml
       - vm-upgrade/index.html
-  - name: claude-urlshare-connect-config
+  - name: urlshare-connect-config
     namespace: agents-helpers-system
     options:
       annotations:
@@ -37,7 +43,7 @@ configMapGenerator:
     files:
       - urlshare/redpanda-connect.yaml
       - urlshare/index.html
-  - name: claude-cockpit-connect-config
+  - name: cockpit-connect-config
     namespace: agents-helpers-system
     options:
       annotations:
