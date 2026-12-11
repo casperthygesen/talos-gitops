@@ -185,6 +185,8 @@ spec:
         # renovate: datasource=docker depName=quay.io/cilium/operator-generic versioning=docker
         tag: v1.20.5@sha256:c6e7de6665aa9701db86c4fe46828a75a0d167afe084a9ffb5bce34b2c4fa8c4
         useDigest: false
+      # the operator reads its settings (egress gateway CRD registration) at startup
+      rollOutPods: true
       replicas: ${CILIUM_OPERATOR_REPLICAS:=2}
       updateStrategy:
         rollingUpdate:
