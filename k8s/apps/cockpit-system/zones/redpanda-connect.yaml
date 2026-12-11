@@ -1,7 +1,8 @@
 ---
 # Zones page. Every request reads the Kubernetes API live (GET only, the zones ServiceAccount has no write verbs) and holds no data.
 # /api/v1/zones gives the namespaces with their zone, the workloads with their pod labels, the egress rules that reach the internet (toFQDNs,
-# the world and all entities, CIDRs) and the Cilium egress gateway policies and nodes; the page matches selectors in the browser.
+# the world and all entities, CIDRs), the ingress rules from outside the cluster, the LoadBalancer and Omni-exposed Services, and the Cilium
+# egress gateway policies and nodes; the page matches selectors in the browser.
 # A list that fails is empty and named in `failed`.
 http:
   enabled: true
@@ -151,6 +152,13 @@ processor_resources:
             meta virtualmachines = this.items
             meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["virtualmachines"] } else { [] })
       - branch:
+          request_map: 'meta path = "/api/v1/services"'
+          processors:
+            - resource: list
+          result_map: |
+            meta services = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["services"] } else { [] })
+      - branch:
           request_map: 'meta path = "/apis/cilium.io/v2/ciliumnetworkpolicies"'
           processors:
             - resource: list
@@ -226,11 +234,11 @@ processor_resources:
   # A Cilium policy has spec, specs or both; each gets its own endpoint selector. A `labels` key written with a dot needs the quoted path.
   - label: reduce
     mapping: |
-      let wl = metadata("deployments").or([]).map_each(w -> {"kind": "Deployment", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({})}).concat(
-        metadata("statefulsets").or([]).map_each(w -> {"kind": "StatefulSet", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({})}),
-        metadata("daemonsets").or([]).map_each(w -> {"kind": "DaemonSet", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({})}),
-        metadata("cronjobs").or([]).map_each(w -> {"kind": "CronJob", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.jobTemplate.spec.template.metadata.labels.or({})}),
-        metadata("virtualmachines").or([]).map_each(w -> {"kind": "VirtualMachine", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}).merge({"kubevirt.io/vm": w.metadata.name})}))
+      let wl = metadata("deployments").or([]).map_each(w -> {"kind": "Deployment", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}), "tunnel": w.spec.template.spec.containers.or([]).filter(c -> (c.name + " " + c.image).contains("cloudflared")).length() > 0}).concat(
+        metadata("statefulsets").or([]).map_each(w -> {"kind": "StatefulSet", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}), "tunnel": w.spec.template.spec.containers.or([]).filter(c -> (c.name + " " + c.image).contains("cloudflared")).length() > 0}),
+        metadata("daemonsets").or([]).map_each(w -> {"kind": "DaemonSet", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}), "tunnel": w.spec.template.spec.containers.or([]).filter(c -> (c.name + " " + c.image).contains("cloudflared")).length() > 0}),
+        metadata("cronjobs").or([]).map_each(w -> {"kind": "CronJob", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.jobTemplate.spec.template.metadata.labels.or({}), "tunnel": false}),
+        metadata("virtualmachines").or([]).map_each(w -> {"kind": "VirtualMachine", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}).merge({"kubevirt.io/vm": w.metadata.name}), "tunnel": false}))
       root.namespaces = metadata("namespaces").or([]).map_each(n -> {"name": n.metadata.name, "zone": n.metadata.labels.or({})."portableinfo.cloud/zone".or(""), "labels": n.metadata.labels.or({})})
       root.workloads = $wl
       root.policies = metadata("policies").or([]).concat(metadata("cluster_policies").or([])).map_each(p -> (if p.spec != null { [p.spec] } else { [] }).concat(p.specs.or([])).map_each(s -> {
@@ -238,13 +246,18 @@ processor_resources:
         "cluster_wide": p.metadata.namespace == null,
         "name": p.metadata.name,
         "selector": s.endpointSelector.or({}),
+        "ingress": s.ingress.or([]).filter(r -> r.icmps == null).map_each(r -> {
+          "entities": r.fromEntities.or([]).filter(e -> e == "world" || e == "all" || e == "host" || e == "remote-node"),
+          "cidrs": r.fromCIDR.or([]).concat(r.fromCIDRSet.or([]).map_each(c -> c.cidr.or(""))).filter(c -> c != ""),
+          "ports": r.toPorts.or([]).map_each(t -> t.ports.or([]).map_each(q -> q.port.or("") + if q.protocol.or("ANY") != "ANY" { "/" + q.protocol } else { "" })).flatten()
+        }).filter(r -> r.entities.length() + r.cidrs.length() > 0),
         "egress": s.egress.or([]).map_each(r -> {
           "fqdns": r.toFQDNs.or([]).map_each(f -> f.matchName.or(f.matchPattern.or(""))).filter(f -> f != ""),
           "entities": r.toEntities.or([]).filter(e -> e == "world" || e == "all" || e == "world-ipv4" || e == "world-ipv6"),
           "cidrs": r.toCIDR.or([]).concat(r.toCIDRSet.or([]).map_each(c -> c.cidr.or(""))).filter(c -> c != "" && !c.re_match("^(10\\.|127\\.|169\\.254\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|fc|fd|fe80|::1)")),
           "ports": r.toPorts.or([]).map_each(t -> t.ports.or([]).map_each(q -> q.port.or("") + if q.protocol.or("ANY") != "ANY" { "/" + q.protocol } else { "" })).flatten()
         }).filter(r -> r.fqdns.length() + r.entities.length() + r.cidrs.length() > 0)
-      })).flatten().filter(s -> s.egress.length() > 0)
+      })).flatten().filter(s -> s.egress.length() + s.ingress.length() > 0)
       let hour = metadata("flows_hour").or([])
       root.flows = metadata("flows_day").or([]).map_each(r -> {
         "workload": r.metric.source.or(""),
@@ -257,6 +270,16 @@ processor_resources:
         "destination": r.metric.destination.or(""),
         "count": r.value.index(1).number().round()
       }).filter(r -> r.namespace != "" && r.count > 0)
+      # what can be reached from outside the cluster: LoadBalancer Services (the LAN) and the Services the Omni exposer publishes
+      root.services = metadata("services").or([]).filter(s -> s.spec.type == "LoadBalancer" || s.metadata.annotations.or({}).keys().contains("omni-kube-service-exposer.sidero.dev/port")).map_each(s -> {
+        "namespace": s.metadata.namespace,
+        "name": s.metadata.name,
+        "type": s.spec.type.or("ClusterIP"),
+        "selector": s.spec.selector.or({}),
+        "ips": s.status.loadBalancer.ingress.or([]).map_each(i -> i.ip.or(i.hostname.or(""))).filter(i -> i != ""),
+        "ports": s.spec.ports.or([]).map_each(p -> p.port.string() + "/" + p.protocol.or("TCP")),
+        "omni": s.metadata.annotations.or({}).keys().contains("omni-kube-service-exposer.sidero.dev/port")
+      })
       root.cluster_policies = metadata("cluster_policies").or([]).map_each(p -> p.metadata.name)
       root.gateway_policies = metadata("gateway_policies").or([]).map_each(g -> {
         "name": g.metadata.name,
