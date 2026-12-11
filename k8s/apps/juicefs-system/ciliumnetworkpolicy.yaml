@@ -34,7 +34,7 @@ spec:
     # External Secrets creates the Garage page's token (webhook.yaml)
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: external-secrets-egress-system
+            k8s:io.kubernetes.pod.namespace: external-secrets-system
             k8s:app.kubernetes.io/name: external-secrets
       toPorts:
         - ports:

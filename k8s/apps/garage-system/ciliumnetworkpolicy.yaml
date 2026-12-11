@@ -29,7 +29,7 @@ spec:
             k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: garage-shared
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: external-secrets-egress-system
+            k8s:io.kubernetes.pod.namespace: external-secrets-system
             k8s:app.kubernetes.io/name: external-secrets
       toPorts:
         - ports:

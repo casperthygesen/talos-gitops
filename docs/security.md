@@ -66,7 +66,7 @@ Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as 
 | `agents` | `claude-system`, `agents-helpers-system`, `claude-vm-system` | Agent workloads and the helpers of the agent that reach the internet |
 | `workstation` | `homeserver-vm-system`, `dns-spike-system` | Hand-managed VMs |
 | `edge` | `arc-controller-system`, `arc-runners-system` of the `mirror-runner-a` cluster | Internet-facing workloads in a separate cluster, treated as compromised |
-| `egress` | `external-secrets-egress-system` | Trusted like `core` but allowed to reach the internet: the External Secrets controller (cluster-wide Secret access, calls `api.github.com`) and the image signer. Runs no CI or other arbitrary code, reaches only the hosts it needs and hands finished results inward. Namespaces of the core cluster |
+| `egress` | `external-secrets-system`, `github-tokens-system` | Trusted like `core` but allowed to reach the internet: the External Secrets controller (cluster-wide Secret access, calls `api.github.com`) and the image signer. Runs no CI or other arbitrary code, reaches only the hosts it needs and hands finished results inward. Namespaces of the core cluster |
 
 - `claude-system` holds `claude-rc` only; the status and break-glass pages (`claude-elevate`, `jobs` with cluster-wide rights, and the read-only pages) are in `cockpit-system`. `agents-helpers-system` holds `urlshare`, `cockpit` and `vm-upgrade`, which reach the internet. Elevate writes its tokens into a Secret in `claude-system`; that is the one write from `core` into `agents`.
 - The VAP `require-namespace-zone` (`k8s/infra/policy-system/`) requires one of the five values on a new namespace and rejects a change. `default`, `kube-*`, `flux-system` and `cilium-secrets` are exempt; `flux-system` is labelled `core` by the FluxInstance patch.
@@ -74,6 +74,13 @@ Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as 
 - Polaris `nonCoreNamespaceNotPrivileged`: a namespace outside `core` enforces `baseline` or `restricted`, never `privileged`.
 - Kyverno `core-no-internet-egress` (warn and audit): a `core` namespace's Cilium or Kubernetes network policy must not allow FQDNs, `world`, `all` or a public CIDR. The warnings are the list of workloads left to move; the policy turns to Deny when the list is empty.
 - No network policy uses the label yet.
+
+### Namespace names
+
+- A namespace is called `<component>-system` and holds one component or a closely tied set, for example `registry-system`, `github-tokens-system`.
+- The zone is the label and never part of the name. The label is immutable, so a component that must change zone gets a new namespace; a name with the zone in it would be a second copy of the label that can drift.
+- Name a namespace for what runs in it, not for who may reach the internet.
+- A namespace that holds only the keys and generated credentials of one purpose says so (`github-tokens-system`), so the policies that read from it stay narrow.
 
 ## Pod security
 
