@@ -11,14 +11,14 @@
   :root {
     color-scheme: light dark;
     --page: #f4f4f1; --surface: #ffffff; --ink: #141413; --ink-2: #4a4843; --muted: #6b6963; --grid: #e3e2da; --chip: #f4f4f1; --hover: #f0efe9;
-    --accent: #1f63b5; --ok: #1a7f4b; --ok-bg: #dff3e8; --warn: #8a5a00; --warn-bg: #fff4d6; --bad: #b3261e; --bad-bg: #fde4e1; --info-bg: #e3edf9;
+    --in: #6b3fb5; --in-bg: #efe8fa; --accent: #1f63b5; --ok: #1a7f4b; --ok-bg: #dff3e8; --warn: #8a5a00; --warn-bg: #fff4d6; --bad: #b3261e; --bad-bg: #fde4e1; --info-bg: #e3edf9;
     --font: system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
     --fs-sm: 12px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 24px;
   }
   @media (prefers-color-scheme: dark) {
     :root { --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781; --grid: #2c2c2a; --chip: #232321; --hover: #222220;
-      --accent: #3987e5; --ok: #3cc58a; --ok-bg: #12301f; --warn: #f2d98a; --warn-bg: #3a2f10; --bad: #ff8a80; --bad-bg: #3d1713; --info-bg: #14263d; }
+      --in: #b392f0; --in-bg: #241b3b; --accent: #3987e5; --ok: #3cc58a; --ok-bg: #12301f; --warn: #f2d98a; --warn-bg: #3a2f10; --bad: #ff8a80; --bad-bg: #3d1713; --info-bg: #14263d; }
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; background: var(--page); scroll-behavior: smooth; }
@@ -116,8 +116,14 @@
   @media (max-width: 640px) { .dr { grid-template-columns: minmax(0, 1fr) 3.2em; } .dr .bar { grid-column: 1 / -1; grid-row: 2; height: 4px; } .dr .mono { overflow-wrap: anywhere; } }
   details.more-rows > summary { cursor: pointer; color: var(--accent); font-size: var(--fs-sm); padding-top: 4px; }
   ul.wls { list-style: none; margin: 0; padding: 0; }
-  li.wl { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr) minmax(0, 14rem); gap: 6px 16px; padding: 12px 0; border-top: 1px solid var(--grid); align-items: start; }
+  li.wl { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr) minmax(0, 15rem); gap: 6px 16px; padding: 12px 0; border-top: 1px solid var(--grid); align-items: start; }
   li.wl:first-child { border-top: 0; }
+  .wl-main, .wl-in { border-radius: 10px; padding: 8px 12px 10px; border-left: 4px solid var(--accent); background: var(--info-bg); min-width: 0; }
+  .wl-in { border-left-color: var(--in); background: var(--in-bg); }
+  .dir-h { font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); margin-bottom: 6px; }
+  .wl-in .dir-h { color: var(--in); }
+  .dir-h .sm { text-transform: none; letter-spacing: 0; font-weight: 500; margin-left: 4px; }
+  .wl-main .chip, .wl-in .chip { background: var(--surface); }
   .wl-meta { margin-top: 6px; color: var(--muted); font-size: var(--fs-sm); }
   details.more { display: contents; } details.more summary { cursor: pointer; list-style: none; color: var(--accent); }
   details.more[open] summary { display: none; } details.more[open] .chips { display: contents; }
@@ -342,12 +348,12 @@ function workloadsTable(shown) {
     const route = !online ? "" : w.gateway ? `<span class="route-gw">via gateway</span> <span class="sm">${esc(w.gateway.name)}</span>` : `<span class="route-node">from node IP</span>`;
     const flows = !online || !hubbleOk ? "" : w.flows ? `<span class="sm num">${compact(w.flows.day)} flows in 24 h</span>` : `<span class="sm">no traffic in 24 h</span>`;
     const denied = dn ? `<span class="sm num" title="${esc(w.denied.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.count).join("\n"))}">${compact(dn)} denied</span>` : "";
-    const inb = [...w.inbound.internet.map((x) => `<span class="chip open" title="${esc(x.what)}">in: internet</span>`),
-      ...w.inbound.lan.map((x) => `<span class="chip named" title="${esc(x.service + " " + x.ports.join(", ") + " from " + x.from)}">in: LAN ${esc(x.ips.join(", "))}</span>`),
-      ...(w.inbound.omni.length ? [`<span class="chip" title="${esc(w.inbound.omni.join(", "))}">in: Omni login</span>`] : [])];
+    const inb = [...w.inbound.internet.map((x) => `<span class="chip open" title="${esc(x.what)}">internet</span>`),
+      ...w.inbound.lan.map((x) => `<span class="chip named" title="${esc(x.service + " " + x.ports.join(", ") + " from " + x.from)}">LAN ${esc(x.ips.join(", "))}</span>`),
+      ...(w.inbound.omni.length ? [`<span class="chip" title="${esc(w.inbound.omni.join(", "))}">Omni login</span>`] : [])];
     return `<li class="wl"><div class="wl-name"><b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div></div>
-      <div class="wl-main">${eg}<div class="wl-meta">${[route, flows, denied].filter(Boolean).join(" · ")}</div></div>
-      <div class="wl-in">${inb.length ? `<div class="chips">${inb.join("")}</div>` : ""}</div></li>`;
+      <div class="wl-main"><div class="dir-h"><span aria-hidden="true">&#8599;</span> Egress <span class="sm">to the internet</span></div>${eg}<div class="wl-meta">${[route, flows, denied].filter(Boolean).join(" · ")}</div></div>
+      <div class="wl-in"><div class="dir-h"><span aria-hidden="true">&#8601;</span> Inbound <span class="sm">from outside</span></div>${inb.length ? `<div class="chips">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div></li>`;
   };
   const quiet = (w) => w.egress.level === "closed" && !w.inbound.internet.length && !w.inbound.lan.length && !w.inbound.omni.length && !w.denied.length;
   const active = shown.filter((w) => !quiet(w)).sort(byTraffic((w) => w.flows?.day ?? null));
