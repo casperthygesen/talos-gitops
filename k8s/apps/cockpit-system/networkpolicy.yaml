@@ -413,7 +413,7 @@ spec:
     - toEntities:
         - kube-apiserver
 ---
-# Zones. Read-only, so the cockpit and claude-rc may read it too. It reads the API server only.
+# Zones. Read-only, so claude-rc may read it too. It reads the API server and VMSingle only.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -432,9 +432,6 @@ spec:
             - port: "8080"
               protocol: TCP
     - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: agents-helpers-system
-            k8s:app: cockpit
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: claude-system
             k8s:app: claude-rc

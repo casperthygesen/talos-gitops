@@ -17,7 +17,6 @@ It is exposed through the Omni service exposer (`omni-kube-service-exposer.sider
 | Request | Answer |
 |---|---|
 | `GET /` | the page (`usage/index.html`: totals, per-day columns by environment, cost and token mix by model, tables) |
-| `GET /api/v1/summary` | today (since 00:00 UTC), 7d and 30d: total and per environment |
 | `GET /api/v1/daily?days=30` | cost, tokens, sessions, commits and pull requests per UTC day and environment (2-90 days, today included) |
 | `GET /api/v1/breakdown?window=7d` | tokens, cost and lines changed per environment and model (`today`, `7d`, `30d`) |
 | `GET /api/v1/decisions?window=7d` | edit tool decisions per environment, tool, decision, language and source (top 50) |
@@ -156,13 +155,12 @@ manual runs included; refreshes every 5 s until the run finishes). Routes and st
 
 ### Zones page and API
 
-`zones/` (`Service/zones`, port 50102, prefix `zones`, read-only) shows each zone, the namespaces labelled into it, the workloads in them and how each reaches the internet. The cockpit's Zones panel links to it ("Open Zones").
+`zones/` (`Service/zones`, port 50102, prefix `zones`, read-only) shows each zone, the namespaces labelled into it, the workloads in them and how each reaches the internet. The cockpit's Dropped traffic panel links to it ("Open Zones").
 
 | Request | Answer |
 |---|---|
 | `GET /` | the page (`zones/index.html`): a distinct Cilium egress gateway panel (the policies, the gateway nodes with their egress IPs and Ready state, and the workloads that bypass it), the cluster-wide policies, then one card per zone: its rule, namespaces, workloads with their internet access and whether they leave through the gateway or from the node address, the public domains allowed with the workloads that use each, the workloads that allow any address, and per workload the Hubble flow events to the internet (24 h and last hour) and the traffic the policies denied |
 | `GET /api/v1/zones` | namespaces with their `portableinfo.cloud/zone`, workloads (Deployments, StatefulSets, DaemonSets, CronJobs, KubeVirt VMs) with their pod template labels, the Cilium egress rules that can reach the internet (`toFQDNs`, `world` or `all`, public CIDRs) per policy and endpoint selector, the `CiliumClusterwideNetworkPolicy` objects, Hubble flow events to the internet per source workload, the denied outbound traffic per source namespace and destination name, the `CiliumEgressGatewayPolicy` objects and the nodes labelled `portableinfo.cloud/egress-gateway` with their Ready state |
-| `GET /api/v1/summary` | the cockpit panel's counts: namespaces per zone, how many of them have a policy that reaches the internet, the cluster-wide policies that allow the internet, and the gateway nodes ready |
 | `GET /healthz` | `ok` |
 
 - **Live.** Every request reads the API server (`ClusterRole/zones`: get and list on namespaces, nodes, the workload kinds, Cilium policies and egress gateway policies; no Secrets, no write verbs). Nothing is stored. A list that fails (for example no KubeVirt) comes back empty and is named in `failed`; the page then says it is incomplete.
@@ -172,4 +170,4 @@ manual runs included; refreshes every 5 s until the run finishes). Routes and st
 - **Flows.** `increase(hubble_flows_processed_total{type="Trace", verdict="FORWARDED", destination="reserved:world"}[24h])` and `[1h]` summed by `source`. The Cilium values name a flow's source by workload name only (`sourceContext=workload-name`), so the page matches on the workload name and a name used in two namespaces shares its count. They are Hubble events, not bytes: Hubble has no byte metric, and no metric here names the domains a workload visited (the flow metric's destination is `reserved:world`). Domain names would need the Hubble `dns` metric (`dns:query;ignoreAAAA`) in the Cilium values. "No traffic seen in 24 h" is shown only while the query works.
 - **Denied traffic.** `increase(cilium:hubble_drop_policy_denied:total{traffic_direction="egress", destination_workload=""}[24h])` from VMSingle, the series the cockpit's dropped-traffic panel uses, summed per source namespace and `destination` (the DNS name Cilium knows). A peer without a workload is the internet but also a node, so read it as a hint. The Hubble flow and port metrics are not used: the page does not need them to say what a policy allows. A failed query leaves the list empty and is named in `failed`.
 - **No warnings.** The page states facts and raises none: drops are the `CiliumPolicyDenied` alert and the cockpit's dropped-traffic panel, node health the node alerts, and a `core` namespace that reaches the internet the Kyverno policy `core-no-internet-egress`.
-- **Reach.** The Omni exposer, the cockpit, `claude-rc` and VMSingle (metrics port).
+- **Reach.** The Omni exposer, `claude-rc` and VMSingle (metrics port). The cockpit has no Zones panel; its Dropped traffic panel links here.
