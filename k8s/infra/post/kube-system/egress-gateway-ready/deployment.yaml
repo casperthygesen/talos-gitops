@@ -7,6 +7,8 @@ metadata:
   namespace: kube-system
   labels:
     app.kubernetes.io/name: egress-gateway-ready
+  annotations:
+    reloader.stakater.com/auto: "true" # the script ConfigMap has no name hash and the loop keeps the old script in memory
 spec:
   replicas: 1
   strategy:

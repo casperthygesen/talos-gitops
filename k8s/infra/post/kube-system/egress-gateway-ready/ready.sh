@@ -66,7 +66,6 @@ reconcile() {
         fails[${node}]=0
       else
         fails[${node}]=$(( ${fails[${node}]:-0} + 1 ))
-        [ "${fails[${node}]}" -lt "${probe_fails}" ] || last_down[${node}]=${now}
       fi
     done
   fi
@@ -88,6 +87,11 @@ reconcile() {
   for node in "${names[@]}"; do
     f=${fails[${node}]:-0}
     reasons[${node}]="" states[${node}]=ok
+    # The recovery hold restarts on every failure of an unlabelled gateway and on a declared-down one;
+    # failures that are ignored because every gateway fails are not held against the gateways.
+    if [ "${use_probe}" = true ] && { [ "${f}" -ge "${probe_fails}" ] || { [ "${f}" -gt 0 ] && [ "${currents[${node}]}" != true ]; }; }; then
+      last_down[${node}]=${now}
+    fi
     if [ "${cordons[${node}]}" = true ]; then states[${node}]=cordoned reasons[${node}]="cordoned"
     elif [ "${statuses[${node}]}" != True ]; then states[${node}]=not-ready reasons[${node}]="Ready=${statuses[${node}]} for ${ages[${node}]}s"
     elif [ "${use_probe}" = true ] && [ "${f}" -ge "${probe_fails}" ]; then states[${node}]=down reasons[${node}]="kubelet port ${port} unreachable (${f} probes)"
@@ -96,8 +100,11 @@ reconcile() {
     elif [ "${use_probe}" = true ] && [ -n "${last_down[${node}]:-}" ] && [ $((now - last_down[${node}])) -lt "${hold}" ]; then
       states[${node}]=holding reasons[${node}]="kubelet probe was down $((now - last_down[${node}]))s ago (hold ${hold}s)"
     fi
-    # a suspect node keeps its label, so it still counts
-    case "${reasons[${node}]}" in ""|suspect) eligible=$((eligible + 1)) ;; esac
+    # a labelled suspect node keeps its label, so it still counts
+    case "${reasons[${node}]}" in
+      "") eligible=$((eligible + 1)) ;;
+      suspect) [ "${currents[${node}]}" != true ] || eligible=$((eligible + 1)) ;;
+    esac
   done
 
   for node in "${names[@]}"; do
