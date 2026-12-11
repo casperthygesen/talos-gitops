@@ -23,6 +23,12 @@ spec:
     - 10.0.0.0/8
     - 172.16.0.0/12
     - 192.168.0.0/16
+  # The CRD requires egressGateway; Cilium ignores it while egressGateways has entries.
+  egressGateway:
+    nodeSelector:
+      matchLabels:
+        portableinfo.cloud/egress-gateway: a
+    egressIP: 192.168.1.218
   egressGateways:
     - nodeSelector:
         matchLabels:
