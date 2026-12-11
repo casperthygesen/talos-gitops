@@ -51,25 +51,25 @@ spec:
             k8s:io.kubernetes.pod.namespace: claude-system
             k8s:app: claude-rc
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: claude-usage
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: agents-helpers-system
             k8s:app: claude-cockpit
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: claude-trivy
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: claude-volumes
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: claude-garage-juicefs
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: claude-garage-shared
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: claude-registry
       toPorts:
         - ports:

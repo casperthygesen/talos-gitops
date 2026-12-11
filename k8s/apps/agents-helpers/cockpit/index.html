@@ -795,7 +795,7 @@ const TrivyPanel = (d) => {
     ${Muted(`${images === undefined ? "Images" : images + " images scanned"}; findings are per package, counted once per image digest`)}`);
 };
 
-// A registry's colour comes from its name, as on the Registry page (k8s/apps/claude-system/registry/index.html): keep the two in step.
+// A registry's colour comes from its name, as on the Registry page (k8s/apps/cockpit-system/registry/index.html): keep the two in step.
 const REGISTRY_KNOWN = ["docker.io", "mirror.gcr.io", "ghcr.io", "gcr.io", "registry.k8s.io", "quay.io", "us-docker.pkg.dev", "buildcache", "pr", "ghcr-private"];
 const registryColor = (name) => {
   const i = REGISTRY_KNOWN.indexOf(name);

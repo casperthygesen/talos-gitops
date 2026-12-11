@@ -49,7 +49,7 @@ The target node N may be unhealthy (broken Pod, wrong claim); every other item m
 3. Start the `garage-repair-blocks` job from the Run jobs page (`k8s/apps/juicefs-system/garage-repair/`). It calls `LaunchRepairOperation` (`blocks`, all nodes) on the admin API with a token that has no other scope; its log lists the nodes that started the repair (`kubectl logs -n NS job/<job>`).
 4. Wait for `block_resync_queue_length == 0` and `block_resync_errored_blocks == 0`, and for the used bytes of `data-garage-N` to match the others (about 31 GiB took tens of minutes). Only then do the next node.
 
-The Garage page (`k8s/apps/claude-system/garage/`, linked from the cockpit) shows the checks of steps 2 and 4 and the progress of the repair.
+The Garage page (`k8s/apps/cockpit-system/garage/`, linked from the cockpit) shows the checks of steps 2 and 4 and the progress of the repair.
 
 ## Abort
 

@@ -69,7 +69,7 @@ spec:
             k8s:io.kubernetes.pod.namespace: claude-system
             k8s:app: claude-rc
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: claude-trivy
       toPorts:
         - ports:

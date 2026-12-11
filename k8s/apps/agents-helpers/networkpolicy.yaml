@@ -274,10 +274,10 @@ spec:
     # Garage: GET /api/v1/garage
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: claude-garage-juicefs
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: claude-garage-shared
       toPorts:
         - ports:
@@ -294,7 +294,7 @@ spec:
     # Elevate Claude: active grants (GET /api/v1/status)
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: claude-elevate
       toPorts:
         - ports:
@@ -303,7 +303,7 @@ spec:
     # Run jobs: scheduled jobs (GET /api/v1/status)
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: claude-jobs
       toPorts:
         - ports:

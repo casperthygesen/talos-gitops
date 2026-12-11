@@ -81,7 +81,7 @@ spec:
             k8s:app: claude-cockpit
         - matchLabels:
             # the Registry page reads the search API
-            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: claude-registry
       toPorts:
         - ports:

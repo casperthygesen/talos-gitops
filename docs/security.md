@@ -62,13 +62,13 @@ Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as 
 
 | Zone | Namespaces | Meaning |
 |---|---|---|
-| `core` | everything not listed below | Platform, state and the control plane |
+| `core` | `cockpit-system` and everything not listed below | Platform, state and the control plane |
 | `agents` | `claude-system`, `agents-helpers-system`, `claude-vm-system` | Agent workloads and the helpers of the agent that reach the internet |
 | `workstation` | `homeserver-vm-system`, `dns-spike-system` | Hand-managed VMs |
 | `edge` | `arc-controller-system`, `arc-runners-system` of the `mirror-runner-a` cluster | Internet-facing workloads in a separate cluster, treated as compromised |
 | `airlock` | none yet | Trusted and online: the one crossing between the internet and the air-gapped core. Holds trust keys such as the image signer, runs no CI or other arbitrary code, reaches only the hosts it needs and pushes into core over mTLS. A separate cluster, not a namespace of the core cluster |
 
-- `agents-helpers-system` holds `claude-urlshare`, `claude-cockpit` and `claude-vm-upgrade`. `claude-system` still holds the agent (`claude-rc`) next to operator pages, two of which carry cluster-wide privileges (`claude-elevate`, `claude-jobs`); it is labelled by the agent and must be split before a policy keys on the zone.
+- `claude-system` holds `claude-rc` only; the status and break-glass pages (`claude-elevate`, `claude-jobs` with cluster-wide rights, and the read-only pages) are in `cockpit-system`. `agents-helpers-system` holds `claude-urlshare`, `claude-cockpit` and `claude-vm-upgrade`, which reach the internet. Elevate writes its tokens into a Secret in `claude-system`; that is the one write from `core` into `agents`.
 - The VAP `require-namespace-zone` (`k8s/infra/policy-system/`) requires one of the five values on a new namespace and rejects a change. `default`, `kube-*`, `flux-system` and `cilium-secrets` are exempt; `flux-system` is labelled `core` by the FluxInstance patch.
 - The Polaris check `namespaceZoneLabel` applies the same rule to the manifests in CI and to namespaces that already exist, which the VAP does not re-check.
 - No network policy uses the label yet.
@@ -127,7 +127,7 @@ Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`.
 | `require-namespace-psa-enforce` | Native VAP | Blocks | Every Namespace sets a PSA enforce level. Exempt: system namespaces, `flux-system` |
 | `require-image-digest` | Native VAP | Blocks | Every container, init and ephemeral image has `@sha256:`. Exempt in `kube-system`: Talos and Omni generated pods |
 
-Kyverno policies run at admission only; running pods are not re-evaluated. Files: `k8s/infra/{image-policies,policy-system,post/kyverno-policies}/`. The elevate page adds blocking VAPs that bound its grants (`k8s/apps/claude-system/elevate/`), and the jobs page one that bounds the Jobs it creates (`jobs/`).
+Kyverno policies run at admission only; running pods are not re-evaluated. Files: `k8s/infra/{image-policies,policy-system,post/kyverno-policies}/`. The elevate page adds blocking VAPs that bound its grants (`k8s/apps/cockpit-system/elevate/`), and the jobs page one that bounds the Jobs it creates (`jobs/`).
 
 ### Trust bundle injection
 
@@ -183,7 +183,7 @@ admitted unchanged.
 - Flux is cluster-admin. Roles that can `pods/exec` (named in the Polaris exemptions): the Flux cluster-admin bindings, `flux-web-admin`, `flux-web-user` (wildcard read), the `cloudnative-pg` and `kubevirt-operator` operators, the `claude-debug` tier.
 - `claude-rc` ServiceAccount `claude`: built-in `view` (no Secrets) plus read of nodes, PVs, StorageClasses, CRDs, ClusterRoles and bindings. No write verbs, no `pods/exec` (`k8s/apps/claude-system/rbac.yaml`).
 - The `claude-rc` pod also holds: the claude.ai login on a PVC; a one-hour GitHub App installation token (Contents, Pull requests, Workflows read/write on installed repositories); an Omni service account with role Reader (TTL 365 days); the Dependency-Track key of the `claude-triage` team (analysis read/create/update; no BOM upload, no admin); optionally a `read:packages` GHCR token and a read-only Cloudflare API token.
-- Elevate tiers (`ops`, `debug`, `storage`, `flux`; `k8s/apps/claude-system/clusterrole-elevated.yaml`) are bound per opted-in namespace (`claude-elevate/<tier>` label) by `claude-elevator` for a short-lived token. No tier patches workloads except `debug` on `pods/ephemeralcontainers`. `debug` (`pods/exec`, `attach`, `portforward`) is opted in by `adguard-system` and `shelly-mqtt` only.
+- Elevate tiers (`ops`, `debug`, `storage`, `flux`; `k8s/apps/cockpit-system/clusterrole-elevated.yaml`) are bound per opted-in namespace (`claude-elevate/<tier>` label) by `claude-elevator` for a short-lived token. No tier patches workloads except `debug` on `pods/ephemeralcontainers`. `debug` (`pods/exec`, `attach`, `portforward`) is opted in by `adguard-system` and `shelly-mqtt` only.
 - `claude-elevator` can create ServiceAccounts, RoleBindings and tokens cluster-wide; the VAPs pin `bind`, `patch`, `delete` and `token` to the tier names. `claude-job-runner` (the jobs page) can create Jobs cluster-wide, only in namespaces labelled `claude-jobs/run` (VAP `claude-job-runner`).
 
 ## Secrets

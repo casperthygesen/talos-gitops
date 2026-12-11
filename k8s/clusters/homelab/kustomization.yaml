@@ -32,6 +32,7 @@ resources:
   - app-arc-runner.yaml
   - app-claude-system.yaml
   - app-agents-helpers.yaml
+  - app-cockpit-system.yaml
   - app-fileserver.yaml
   - app-garage-system.yaml
   - app-gha-cache.yaml
