@@ -83,7 +83,7 @@ There are three separate Garage clusters (registry images, JuiceFS blocks, app b
 
 | From | Path | Where it is defined |
 |---|---|---|
-| Internet | Cloudflare (Access) → outbound tunnel from the `cloudflared` sidecar → Traefik `:8000` → IngressRoutes (Dependency-Track, harper-pad sync, flux-hook) | `k8s/infra/controllers/traefik-system/`, `docs/security.md` |
+| Internet | Cloudflare (Access) → outbound tunnel from `cloudflared` (`ingress-tunnel-system`) → Traefik `:80` (`ingress-system`) → IngressRoutes (Dependency-Track, harper-pad sync, flux-hook) | `k8s/infra/controllers/ingress-system/`, `k8s/infra/ingress-tunnel-system/`, `docs/security.md` |
 | LAN | MetalLB L2 pool `192.168.1.221-254`, addresses assigned explicitly (zot `.240`, shelly-mqtt `.241`, Dependency-Track `.242`, VMSingle `.243`, upgrade listener `.244`, urlshare `.245`, VM SSH `.246` and `.247`, AdGuard `.253`) | `k8s/infra/post/metallb/` |
 | Operators | Omni service exposer (`claude-elevate`, break-glass RBAC) and `kubectl`/`talosctl` through Omni | `docs/security.md` |
 | Nodes pulling images | containerd → Spegel on the other nodes → zot `.240` → upstream registries | `docs/registry-mirrors.md` |

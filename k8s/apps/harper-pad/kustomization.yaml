@@ -12,8 +12,6 @@ resources:
   - postgres-database.yaml
   - sync-deployment.yaml
   - sync-service.yaml
-  - ingressroute.yaml
-  - middleware.yaml
   - admin-deployment.yaml
   - networkpolicy.yaml
   - ciliumnetworkpolicy.yaml

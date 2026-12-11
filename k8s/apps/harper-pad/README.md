@@ -4,7 +4,7 @@ Sync service, admin UI and database for [harper-pad](https://github.com/casperth
 (design: `docs/sync.md` in that repository).
 
 ```
-phone / desktop -> Cloudflare -> tunnel -> cloudflared + Traefik (traefik-system) -> harper-pad-sync -> harper-pad-db
+phone / desktop -> Cloudflare -> tunnel -> cloudflared (ingress-tunnel-system) -> Traefik (ingress-system) -> harper-pad-sync -> harper-pad-db
 operator        -> Cloudflare Access -> tunnel -> cloudflared (sidecar) -> harper-pad-admin (127.0.0.1) -> harper-pad-db
 ```
 
@@ -33,15 +33,12 @@ applied it, so bump both in one pull request.
 Two remotely managed tunnels are needed, so the admin app is never reachable through Traefik.
 Create them in Cloudflare Zero Trust (Networks > Tunnels) and copy each tunnel's token.
 
-### 1. Sync tunnel (runs in the Traefik pod)
+### 1. Sync tunnel (`ingress-tunnel-system`)
 
 In the tunnel's **Public hostname** tab add `harper-sync.portableinfo.cloud` with service
-`HTTP` `localhost:8000`. Cloudflare creates the DNS record.
+`HTTP` `traefik.ingress-system.svc:80`. Cloudflare creates the DNS record.
 
-Create the Secret `cloudflared-tunnel-token` as a SOPS-encrypted file (command: "Secrets (SOPS)" in the root `readme.md`).
-
-No restart is needed: the pod picks the Secret up when it appears, and Reloader restarts the
-Deployment when the token changes later.
+The token Secret and its handling are described in `k8s/infra/ingress-tunnel-system/README.md`.
 
 ### 2. Admin tunnel (sidecar in the admin pod)
 
@@ -55,7 +52,7 @@ The admin Deployment runs with `replicas: 1` and starts once this Secret exists.
 ### Check
 
 ```sh
-kubectl -n traefik-system logs deploy/traefik -c cloudflared | grep -i 'registered tunnel connection'
+kubectl -n ingress-tunnel-system logs deploy/cloudflared | grep -i 'registered tunnel connection'
 kubectl -n harper-pad-system logs deploy/harper-pad-admin -c cloudflared | grep -i 'registered tunnel connection'
 ```
 

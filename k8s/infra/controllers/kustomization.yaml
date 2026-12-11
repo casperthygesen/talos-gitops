@@ -8,5 +8,4 @@ resources:
   - metallb/
   - cnpg-system/
   - valkey-operator-system/
-  - traefik-system/
   - ingress-system/

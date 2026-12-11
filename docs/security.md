@@ -12,7 +12,7 @@ Facts for judging whether a vulnerability is exploitable here (Dependency-Track 
 
 ### Internet
 
-Only through a Cloudflare tunnel (outbound `cloudflared` sidecar in the Traefik pod). Traefik is `ClusterIP` and serves plain HTTP on `:8000` on all pod addresses; its network policy admits no ingress, so isolation is the policy, not a loopback bind. `kubernetesCRD` provider only, no dashboard, access logs off. Routes: `k8s/apps/harper-pad/ingressroute.yaml`, `k8s/infra/post-workloads/*/`. Middlewares (rate limit, body size, headers) sit next to them.
+Only through a Cloudflare tunnel (outbound `cloudflared` in `ingress-tunnel-system`, which holds the tunnel token and forwards to the Traefik Service). Traefik runs in `ingress-system` (zone `edge`, no Secrets, namespaced RBAC, watching only its own namespace) and serves plain HTTP on `:8000`; its network policy admits only the cloudflared pods, so isolation is the policy, not a loopback bind. Routes reach the apps through ExternalName Services; the apps' policies admit Traefik. `kubernetesCRD` provider only, no dashboard, access logs off. Routes: `k8s/infra/post-workloads/ingress-system/`. Middlewares (rate limit, body size, headers) sit next to them.
 
 | Hostname | Routed to | Control in front |
 |---|---|---|

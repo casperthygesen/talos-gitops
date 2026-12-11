@@ -94,7 +94,7 @@ spec:
   egress:
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: traefik-system
+            k8s:io.kubernetes.pod.namespace: ingress-system
             k8s:app.kubernetes.io/name: traefik
 ---
 apiVersion: cilium.io/v2
