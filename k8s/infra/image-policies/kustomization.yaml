@@ -6,3 +6,4 @@ resources:
   - validatingadmissionpolicybinding-require-image-digest.yaml
   - validatingpolicy-deny-world-egress.yaml
   - validatingpolicy-core-no-internet-egress.yaml
+  - validatingpolicy-zot-client-certificates.yaml
