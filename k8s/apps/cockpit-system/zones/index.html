@@ -106,7 +106,15 @@
   @media (max-width: 760px) { .gw-flow { grid-template-columns: minmax(0, 1fr); } .gw-arrow { transform: rotate(90deg); } }
   details.quiet { border-top: 1px solid var(--grid); padding-top: 10px; }
   details.quiet > summary { cursor: pointer; color: var(--accent); font-size: var(--fs-md); }
-  .chip .n { color: var(--muted); font-weight: 500; }
+  .dl { margin-top: 6px; max-width: 640px; }
+  .dl-head { display: flex; justify-content: space-between; color: var(--muted); font-size: var(--fs-sm); padding-bottom: 2px; }
+  .dr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(40px, 120px) 3.2em; gap: 10px; align-items: center; padding: 2px 0; font-size: var(--fs-md); }
+  .dr .mono { font-family: var(--mono); overflow-wrap: anywhere; }
+  .dr .bar { height: 6px; border-radius: 3px; background: var(--chip); overflow: hidden; } .dr .bar i { display: block; height: 100%; background: var(--zc); }
+  .dr .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .dr.idle { color: var(--muted); }
+  @media (max-width: 640px) { .dr { grid-template-columns: minmax(0, 1fr) 3.2em; } .dr .bar { grid-column: 1 / -1; grid-row: 2; height: 4px; } .dr .mono { overflow-wrap: anywhere; } }
+  details.more-rows > summary { cursor: pointer; color: var(--accent); font-size: var(--fs-sm); padding-top: 4px; }
   ul.wls { list-style: none; margin: 0; padding: 0; }
   li.wl { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr) minmax(0, 14rem); gap: 6px 16px; padding: 12px 0; border-top: 1px solid var(--grid); align-items: start; }
   li.wl:first-child { border-top: 0; }
@@ -318,10 +326,18 @@ function workloadsTable(shown) {
   const row = (w) => {
     const e = w.egress, online = e.level !== "closed";
     const dests = [...e.domains, ...e.cidrs].sort(byTraffic((d) => destTraffic(w, d)));
-    const chip = (d) => { const n = destTraffic(w, d); return `<span class="chip mono">${esc(d)}${n == null ? "" : ` <span class="n">${compact(n)}</span>`}</span>`; };
+    const traffic = dests.map((d) => destTraffic(w, d));
     const shownD = dests.slice(0, 3), rest = dests.slice(3);
+    const ranked = traffic.some((n) => n != null);
+    const chip = (d) => `<span class="chip mono">${esc(d)}</span>`;
+    const top = Math.max(1, ...traffic.map((n) => n || 0));
+    const line = (d, n) => `<div class="dr${n ? "" : " idle"}"><span class="mono">${esc(d)}</span><span class="bar"><i style="width:${n ? Math.max(3, Math.round((100 * n) / top)) : 0}%"></i></span><span class="num">${n ? compact(n) : "0"}</span></div>`;
+    const anyChip = e.level === "any" ? `<span class="chip open">any address${e.ports.size ? " · " + esc([...e.ports].sort(cmp).join(", ")) : ""}</span>` : "";
+    const list = !ranked ? `${shownD.map(chip).join("")}${rest.length ? `<details class="more"><summary class="chip">+${rest.length} more</summary><div class="chips">${rest.map(chip).join("")}</div></details>` : ""}`
+      : "";
     const eg = !online ? `<span class="chip closed">no internet</span>`
-      : `<div class="chips">${e.level === "any" ? `<span class="chip open">any address${e.ports.size ? " · " + esc([...e.ports].sort(cmp).join(", ")) : ""}</span>` : ""}${shownD.map(chip).join("")}${rest.length ? `<details class="more"><summary class="chip">+${rest.length} more</summary><div class="chips">${rest.map(chip).join("")}</div></details>` : ""}</div>`;
+      : ranked ? `${anyChip ? `<div class="chips">${anyChip}</div>` : ""}<div class="dl"><div class="dl-head"><span>Destination</span><span>Lookups, 24 h</span></div>${dests.slice(0, 5).map((d, k) => line(d, traffic[k])).join("")}${dests.length > 5 ? `<details class="more-rows"><summary>${dests.length - 5} more</summary>${dests.slice(5).map((d, k) => line(d, traffic[k + 5])).join("")}</details>` : ""}</div>`
+      : `<div class="chips">${anyChip}${list}</div>`;
     const dn = w.denied.reduce((a, x) => a + x.count, 0);
     const route = !online ? "" : w.gateway ? `<span class="route-gw">via gateway</span> <span class="sm">${esc(w.gateway.name)}</span>` : `<span class="route-node">from node IP</span>`;
     const flows = !online || !hubbleOk ? "" : w.flows ? `<span class="sm num">${compact(w.flows.day)} flows in 24 h</span>` : `<span class="sm">no traffic in 24 h</span>`;
