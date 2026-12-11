@@ -13,6 +13,7 @@ data:
       missingNetworkPolicy: ignore
       missingPodDisruptionBudget: ignore
       namespacePsaLabel: danger
+      namespaceZoneLabel: danger
       ociRepositoryViaZot: danger
       priorityClassNotSet: ignore
       pullPolicyNotAlways: ignore
@@ -133,6 +134,35 @@ data:
           - metadata
           type: object
         successMessage: Namespace sets pod-security.kubernetes.io/enforce
+        target: Namespace
+      namespaceZoneLabel:
+        category: Security
+        failureMessage: the label portableinfo.cloud/zone must be core, agents, workstation,
+          edge or airlock
+        schema:
+          $schema: https://json-schema.org/draft/2019-09/schema
+          properties:
+            metadata:
+              properties:
+                labels:
+                  properties:
+                    portableinfo.cloud/zone:
+                      enum:
+                      - core
+                      - agents
+                      - workstation
+                      - edge
+                      - airlock
+                  required:
+                  - portableinfo.cloud/zone
+                  type: object
+              required:
+              - labels
+              type: object
+          required:
+          - metadata
+          type: object
+        successMessage: Namespace sets portableinfo.cloud/zone
         target: Namespace
       ociRepositoryViaZot:
         category: Reliability
@@ -687,6 +717,11 @@ data:
         - flux-system
         rules:
         - namespacePsaLabel
+        - namespaceZoneLabel
+      - controllerNames:
+        - cilium-secrets
+        rules:
+        - namespaceZoneLabel
       - controllerNames:
         - openebs-lvm-node
         - openebs-lvm-controller
@@ -998,6 +1033,7 @@ data:
         - rolebindingClusterAdminRole
         - rolebindingRolePodExecAttach
       - controllerNames:
+        - claude-elevate-assess
         - claude-elevate-flux
         - claude-elevate-ops
         - claude-elevate-storage
