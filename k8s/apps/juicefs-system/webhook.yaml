@@ -1,4 +1,4 @@
-# Creates the admin tokens of the Garage page (k8s/apps/claude-system/garage/, read-only) and of the repair job (garage-repair/, LaunchRepairOperation only).
+# Creates the admin tokens of the Garage page (k8s/apps/cockpit-system/garage/, read-only) and of the repair job (garage-repair/, LaunchRepairOperation only).
 # Garage makes the value, so External Secrets asks for one with the cluster's adminToken; external-secrets.yaml runs each once (refreshPolicy: CreatedOnce).
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/generators.external-secrets.io/webhook_v1alpha1.json

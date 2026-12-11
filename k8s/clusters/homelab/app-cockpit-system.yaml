@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-cockpit-system
+  namespace: flux-system
+  labels:
+    gitops.homelab/tier: apps
+spec:
+  interval: 30m
+  retryInterval: 2m
+  prune: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+  dependsOn:
+    - name: gitops-infra-post
+    - name: app-controllers
+    - name: gitops-infra-secret-store
+  sourceRef:
+    kind: OCIRepository
+    name: flux-system
+  path: ../../k8s/apps/cockpit-system
+  postBuild:
+    substitute:
+      var_substitution_enabled: "true"

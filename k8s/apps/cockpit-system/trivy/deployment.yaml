@@ -1,0 +1,83 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: claude-trivy
+  namespace: cockpit-system
+  annotations:
+    secret.reloader.stakater.com/reload: dependency-track-claude-api-key
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: claude-trivy
+  template:
+    metadata:
+      labels:
+        app: claude-trivy
+        prometheus-scrape: "true"
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: connect
+          image: mirror.gcr.io/redpandadata/connect:4.121.0@sha256:e5b8dd2dfe5478633c007044937c52d840d6c89fb14941b5a266cda711235b00
+          args:
+            - -c
+            - /etc/connect/redpanda-connect.yaml
+            - --disable-telemetry
+          env:
+            - name: GOMEMLIMIT
+              value: 200MiB # about 80% of the limit: Go does not read the cgroup limit
+            - name: GOGC
+              value: "50"
+            - name: DT_URL
+              value: http://dependency-track-api-server.dependency-track-system.svc:8080
+            - name: DT_API_KEY # read-only use: the priority panel lists findings
+              valueFrom:
+                secretKeyRef:
+                  name: dependency-track-claude-api-key # created by the dependency-track-config CronJob (team claude-triage)
+                  key: api-key
+                  optional: true
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: metrics
+              containerPort: 4195
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: metrics
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: metrics
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: config
+              mountPath: /etc/connect
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: config
+          configMap:
+            name: claude-trivy-connect-config
