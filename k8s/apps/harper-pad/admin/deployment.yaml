@@ -87,7 +87,7 @@ spec:
       containers:
         - name: admin
 
-          image: ghcr.io/casperthygesen/harper-pad-admin:v4.5.1@sha256:fb1d071c535925b2d50dfd784b37193b4ab97f4117d265028e69e37241003462
+          image: ghcr.io/casperthygesen/harper-pad-admin:v4.6.0@sha256:8447f6604f4939d63fee7075ec6c331c29218bba84d584d9746ca733ca1f38a0
           env:
             - name: LISTEN_ADDR
               value: 127.0.0.1:9001
@@ -98,7 +98,10 @@ spec:
             - name: PGDATABASE
               value: harper
             - name: PGUSER
-              value: harper_admin
+              value: harper_ui
+            # the schema is applied by the harper-pad-migrate Job in harper-pad-system; this pod has no DDL rights
+            - name: MIGRATIONS
+              value: wait
             - name: PGSSLMODE
               value: verify-full
             - name: PGSSLROOTCERT
@@ -128,7 +131,7 @@ spec:
       volumes:
         - name: db-client
           secret:
-            secretName: harper-pad-db-client-admin
+            secretName: harper-pad-db-client-ui
             defaultMode: 0440
             items:
               - key: tls.crt
