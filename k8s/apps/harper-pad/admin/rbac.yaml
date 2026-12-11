@@ -1,4 +1,4 @@
-# Read access for the External Secrets store that copies two Secrets into harper-pad-admin-system.
+# Read access for the External Secrets store that copies three Secrets into harper-pad-admin-system.
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -19,6 +19,7 @@ rules:
       - secrets
     resourceNames:
       - harper-pad-db-client-ui
+      - harper-pad-admin-tunnel
       - github-auth
     verbs:
       - get

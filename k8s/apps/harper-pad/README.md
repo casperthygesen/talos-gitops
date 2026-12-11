@@ -45,9 +45,9 @@ The token Secret and its handling are described in `k8s/infra/ingress-tunnel-sys
 Add the admin hostname with service `HTTP` `localhost:9001`, then put a Cloudflare Access
 application with your OIDC login in front of that hostname (the app has no login of its own).
 
-Create the Secret `harper-pad-admin-tunnel` in `harper-pad-admin-system` as a SOPS-encrypted file (`admin/harper-pad-admin-tunnel.enc.yaml`, listed in `admin/kustomization.yaml`) (command: "Secrets (SOPS)" in the root `readme.md`).
+The token is the SOPS-encrypted Secret `harper-pad-admin-tunnel` in `harper-pad-system` (`admin-tunnel.enc.yaml`); External Secrets copies it into `harper-pad-admin-system`.
 
-The admin Deployment runs with `replicas: 1` and starts once this Secret exists.
+The admin Deployment runs with `replicas: 1` and starts once the copy exists.
 
 ### Check
 
