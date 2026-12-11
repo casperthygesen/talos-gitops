@@ -35,6 +35,8 @@ mounted through a generated ConfigMap: edit it there, not in the pod (pod change
 - Never push to `main`. Branch `claude/<short-topic>`, commit, push, and open the PR yourself with `gh pr create`,
   without waiting to be asked. Say what changed, why and how it was verified, and put the PR link in the final reply.
   If `gh` is unavailable, share `https://github.com/casperthygesen/talos-gitops/pull/new/<branch>`.
+- The `origin` remote of the clone can still name the old repository: pushes work and print "This repository moved". From a worktree,
+  `gh pr create` can then fail with "Head sha can't be blank": pass `--head claude/<topic> --base main`, and `-R casperthygesen/talos-gitops` to `gh pr view` or `gh pr checks` outside a repository.
 - Conventional Commits with a scope, e.g. `fix(claude-system): select the claude-rc pod in the egress policy`.
 - Forks are disabled: every pull request comes from a branch in this repository and can use its secrets and variables. Do not add fork
   handling to workflows, and do not mention forks in PRs, issues, reviews or answers.
@@ -93,7 +95,7 @@ edit or commit in the shared clone; give every task its own worktree.
 
 ## Skills
 
-Task-specific runbooks live in skills (`claude-md/skills/`): `cluster-alerts`, `cilium-drops`, `cluster-disk-usage`,
+Task-specific runbooks live in skills (`claude-md/skills/`): `cluster-alerts`, `cilium-drops`, `cluster-disk-usage`, `zot-mirror-check` (do nodes and the guest pull through zot),
 `polaris-report`, `image-inspect`, `bandwidth-test`, `ci-k8s-reference`, `urlshare`, `dependency-track`, `flux-schema` (validate manifests before committing), `govulncheck`, `svg-to-png`, `render-manifests` (regenerate `rendered/` on my PR branch). Guardrails that hold even if a skill is not
 loaded: `crane export` only through `govulncheck-image` or `image-files` (one image at a time, session scratchpad, never `/tmp`, `/workspace` or a node; `image-files` writes nothing to disk; extracted or printed files are never executed); `crane` is otherwise inspection only (never push, copy, tag, delete, append, mutate or flatten), signatures are read from zot's verdict in Prometheus (image-inspect skill); there is no cosign and no signing key here, bandwidth tests go only to
 `speed.cloudflare.com`, pages on an allowed host are fetched directly, pages the egress allowlist does not cover are read only through `urlshare` (never around it), and registry
