@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Keeps portableinfo.cloud/egress-gateway-ready=true on the gateway nodes that are Ready, schedulable, answer on the kubelet port and
 # have been stable for HOLD seconds. A Node event or the next wake-up runs a reconcile; every reconcile probes the kubelet port.
+# When no gateway is eligible the labels stay as they are: a gateway that may fail beats none.
 set -uo pipefail
 role=portableinfo.cloud/egress-gateway
 ready=portableinfo.cloud/egress-gateway-ready
@@ -82,22 +83,29 @@ reconcile() {
     probes_ignored=false; log INFO "kubelet probes answer again"
   fi
 
+  local -A reasons states
+  local eligible=0
   for node in "${names[@]}"; do
     f=${fails[${node}]:-0}
-    reason="" state=ok
-    if [ "${cordons[${node}]}" = true ]; then state=cordoned reason="cordoned"
-    elif [ "${statuses[${node}]}" != True ]; then state=not-ready reason="Ready=${statuses[${node}]} for ${ages[${node}]}s"
-    elif [ "${use_probe}" = true ] && [ "${f}" -ge "${probe_fails}" ]; then state=down reason="kubelet port ${port} unreachable (${f} probes)"
-    elif [ "${use_probe}" = true ] && [ "${f}" -gt 0 ]; then
-      # not down yet: keep the label as it is
-      log_change WARN "${node}" "suspect${f}" "kubelet probe failed ${f}/${probe_fails}"
-      continue
-    elif [ "${ages[${node}]}" -lt "${hold}" ]; then state=holding reason="Ready for ${ages[${node}]}s (hold ${hold}s)"
+    reasons[${node}]="" states[${node}]=ok
+    if [ "${cordons[${node}]}" = true ]; then states[${node}]=cordoned reasons[${node}]="cordoned"
+    elif [ "${statuses[${node}]}" != True ]; then states[${node}]=not-ready reasons[${node}]="Ready=${statuses[${node}]} for ${ages[${node}]}s"
+    elif [ "${use_probe}" = true ] && [ "${f}" -ge "${probe_fails}" ]; then states[${node}]=down reasons[${node}]="kubelet port ${port} unreachable (${f} probes)"
+    elif [ "${use_probe}" = true ] && [ "${f}" -gt 0 ]; then states[${node}]=suspect${f} reasons[${node}]=suspect
+    elif [ "${ages[${node}]}" -lt "${hold}" ]; then states[${node}]=holding reasons[${node}]="Ready for ${ages[${node}]}s (hold ${hold}s)"
     elif [ "${use_probe}" = true ] && [ -n "${last_down[${node}]:-}" ] && [ $((now - last_down[${node}])) -lt "${hold}" ]; then
-      state=holding reason="kubelet probe was down $((now - last_down[${node}]))s ago (hold ${hold}s)"
+      states[${node}]=holding reasons[${node}]="kubelet probe was down $((now - last_down[${node}]))s ago (hold ${hold}s)"
     fi
+    # a suspect node keeps its label, so it still counts
+    case "${reasons[${node}]}" in ""|suspect) eligible=$((eligible + 1)) ;; esac
+  done
 
-    if [ -z "${reason}" ]; then
+  for node in "${names[@]}"; do
+    reason=${reasons[${node}]}
+    if [ "${reason}" = suspect ]; then
+      # not down yet: keep the label as it is
+      log_change WARN "${node}" "${states[${node}]}" "kubelet probe failed ${fails[${node}]}/${probe_fails}"
+    elif [ -z "${reason}" ]; then
       log_change INFO "${node}" ok "eligible: Ready for ${ages[${node}]}s, kubelet probes clean"
       # The Cilium agent copies the Node labels to the CiliumNode, so the Node label is enough here.
       if [ "${currents[${node}]}" != true ]; then
@@ -105,8 +113,13 @@ reconcile() {
         k label node "${node}" "${ready}=true" --overwrite || log ERROR "${node}: FAILED to label the Node"
       fi
     else
-      log_change WARN "${node}" "${state}" "${reason}"
+      log_change WARN "${node}" "${states[${node}]}" "${reason}"
       if [ "${currents[${node}]}" != - ] || grep -qxF "${node}" <<< "${cn}"; then
+        # A gateway that is not eligible still beats none: with no eligible gateway the labels stay.
+        if [ "${eligible}" -eq 0 ]; then
+          log_change WARN all no-eligible "no gateway is eligible: labels unchanged"
+          continue
+        fi
         log WARN "${node}: ${reason}: remove ${ready} from the CiliumNode and the Node"
         # The CiliumNode first: its agent cannot do it when the node is down.
         k label ciliumnode "${node}" "${ready}-" || log ERROR "${node}: FAILED to unlabel the CiliumNode"
@@ -114,6 +127,7 @@ reconcile() {
       fi
     fi
   done
+  [ "${eligible}" -eq 0 ] || lastmsg[all]=
 }
 
 open_watch() { exec {wfd}< <(kubectl get nodes -l "${role}" --watch-only -o name 2>/dev/null); }
