@@ -880,6 +880,14 @@ data:
         - hostNetworkSet
         - hostPIDSet
         - hostPathSet
+        - insecureCapabilities
+        - linuxHardening
+        - livenessProbeMissing
+        - notReadOnlyRootFilesystem
+        - privilegeEscalationAllowed
+        - readinessProbeMissing
+        - runAsPrivileged
+        - runAsRootAllowed
       - controllerNames:
         - metallb-speaker
         rules:
