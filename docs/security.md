@@ -70,6 +70,8 @@ Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as 
 - `agents-helpers-system` holds `claude-urlshare`, `claude-cockpit` and `claude-vm-upgrade`. `claude-system` still holds the agent (`claude-rc`) next to operator pages, two of which carry cluster-wide privileges (`claude-elevate`, `claude-jobs`); it is labelled by the agent and must be split before a policy keys on the zone.
 - The VAP `require-namespace-zone` (`k8s/infra/policy-system/`) requires one of the four values on a new namespace and rejects a change. `default`, `kube-*`, `flux-system` and `cilium-secrets` are exempt; `flux-system` is labelled `core` by the FluxInstance patch.
 - The Polaris check `namespaceZoneLabel` applies the same rule to the manifests in CI and to namespaces that already exist, which the VAP does not re-check.
+- Polaris `nonCoreNamespaceNotPrivileged`: a namespace outside `core` enforces `baseline` or `restricted`, never `privileged`.
+- Kyverno `core-no-internet-egress` (warn and audit): a `core` namespace's Cilium or Kubernetes network policy must not allow FQDNs, `world`, `all` or a public CIDR. The warnings are the list of workloads left to move; the policy turns to Deny when the list is empty.
 - No network policy uses the label yet.
 
 ## Pod security
@@ -121,6 +123,7 @@ Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`.
 | Policy | Engine | On outage | Checks |
 |---|---|---|---|
 | `deny-world-egress` | Kyverno | Allows | Cilium policies may not allow `world` or `all`. Not applied in the VM namespaces. CIDR rules and Kubernetes NetworkPolicies not checked |
+| `core-no-internet-egress` | Kyverno | Allows | Network policies in `core` namespaces may not allow FQDNs, `world`, `all` or a public CIDR. Warns only |
 | `inject-trust-bundle` | Kyverno (mutating) | Allows | Mounts the trust-manager CA bundle into new pods, see below |
 | `require-trust-bundle-reload` | Kyverno | Warns | A workload whose pod template has `public` or `java` must name its bundle for Reloader, see below |
 | `require-namespace-psa-enforce` | Native VAP | Blocks | Every Namespace sets a PSA enforce level. Exempt: system namespaces, `flux-system` |

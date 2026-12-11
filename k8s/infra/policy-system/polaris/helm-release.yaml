@@ -86,6 +86,7 @@ spec:
         worldEgressClusterwidePolicy: danger
         namespacePsaLabel: danger
         namespaceZoneLabel: danger
+        nonCoreNamespaceNotPrivileged: danger
         # most pods need the token; the ones that do not are not worth a per-pod exemption
         automountServiceAccountToken: ignore
         missingNetworkPolicy: ignore
@@ -350,6 +351,44 @@ spec:
                           - agents
                           - workstation
                           - edge
+        # docs/security.md, Zones: only core may run privileged workloads
+        nonCoreNamespaceNotPrivileged:
+          successMessage: Namespace outside zone core does not enforce the privileged Pod Security level
+          failureMessage: a namespace of zone agents, workstation or edge must enforce baseline or restricted, not privileged
+          category: Security
+          target: Namespace
+          schema:
+            $schema: https://json-schema.org/draft/2019-09/schema
+            type: object
+            if:
+              required:
+                - metadata
+              properties:
+                metadata:
+                  type: object
+                  required:
+                    - labels
+                  properties:
+                    labels:
+                      type: object
+                      required:
+                        - portableinfo.cloud/zone
+                      properties:
+                        portableinfo.cloud/zone:
+                          enum:
+                            - agents
+                            - workstation
+                            - edge
+            then:
+              properties:
+                metadata:
+                  properties:
+                    labels:
+                      properties:
+                        pod-security.kubernetes.io/enforce:
+                          enum:
+                            - baseline
+                            - restricted
         # require-trust-bundle-reload
         trustBundleReload:
           successMessage: Workload reloads when the injected trust bundle changes
