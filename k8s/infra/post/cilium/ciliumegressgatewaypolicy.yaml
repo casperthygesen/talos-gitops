@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumegressgatewaypolicy_v2.json
-# The zones agents, egress and workstation (namespace label portableinfo.cloud/zone) leave the cluster from 192.168.1.218 (talos-tba-msi)
-# or 192.168.1.219 (talos-2jc-qux), never from a node address. The core zone has no internet access, so it is not selected.
+# The zones agents, egress and workstation (namespace label portableinfo.cloud/zone) leave the cluster from 192.168.1.218 (gateway a)
+# or 192.168.1.219 (gateway b), never from a node address. The core zone has no internet access, so it is not selected.
 # The role label comes from patches/homelab/nodes/<node>/egress-gateway.yaml; the ready label from the CronJob kube-system/egress-gateway-ready,
 # so an entry stops matching a gateway node that is not Ready and its pods move to the other gateway.
 ---
