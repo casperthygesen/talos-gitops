@@ -198,6 +198,8 @@ spec:
         - matchName: mcp.cloudflare.com
         # Omni (Talos API proxy for talosctl, read-only service account)
         - matchName: portableinfo.eu-central-1.omni.siderolabs.io
+        # Omni's Kubernetes proxy: the read-only kubeconfig of homelab-runners (README, "kubectl for homelab-runners")
+        - matchName: portableinfo.kubernetes.eu-central-1.omni.siderolabs.io
 
         # Claude Code itself: plugin installs and metadata, documentation lookups
         - matchName: downloads.claude.ai

@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - flux-system/
   - gitrepository.yaml
+  - rbac.yaml
   - gitops-bootstrap.yaml
   - arc-controller.yaml
   - arc-runners.yaml
