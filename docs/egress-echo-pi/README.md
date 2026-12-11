@@ -8,7 +8,8 @@ The Pi is a bootable container (fedora-bootc), built and flashed as in
 [Bootable containers on the Raspberry Pi 4](https://mrguitar.net/bootable-containers-on-the-raspberry-pi-4/). The guide uses Podman
 Desktop and the Raspberry Pi Imager; the commands below are the terminal equivalents, and the firmware and resize steps are the guide's.
 
-- `Containerfile` installs Cockpit and adds the user `core` with your SSH key (the build fails without `sshpubkey`).
+- `Containerfile` is based on `fedora-bootc:45`, as in homeserver-bootc. It installs Cockpit, sets the time zone and passwordless sudo for `wheel`
+  (both as in homeserver-bootc), and adds the user `core` with your SSH key (the build fails without `sshpubkey`).
 - `etc/containers/systemd/whoami.container` is a Podman quadlet: the echo server starts at boot and listens on port 8080.
 - The Pi has the fixed address 192.168.1.200: a UniFi fixed IP for its MAC address, outside the DHCP range (.6 to .199). The address
   is in `k8s/infra/post/egress-test-system/check.sh`, its `networkpolicy.yaml` and
@@ -51,7 +52,7 @@ The Pi 4 needs U-Boot, the firmware and the device tree files on the EFI partiti
 
 ```sh
 #!/bin/bash
-RELEASE=40
+RELEASE=45
 mkdir -p /tmp/efi/boot/efi
 dnf install -y --downloadonly --release=$RELEASE --forcearch=aarch64 --destdir=/tmp/efi/ uboot-images-armv8 bcm283x-firmware bcm283x-overlays
 for rpm in /tmp/efi/*rpm; do rpm2cpio $rpm | cpio -idv -D /tmp/efi/; done
@@ -59,7 +60,7 @@ mv /tmp/efi/usr/share/uboot/rpi_arm64/u-boot.bin /tmp/efi/boot/efi/rpi-u-boot.bi
 ```
 
 ```sh
-podman run -ti --rm -v "$(pwd)/tmp:/tmp" quay.io/fedora/fedora-bootc:latest /tmp/fetch_efi.sh
+podman run -ti --rm -v "$(pwd)/tmp:/tmp" quay.io/fedora/fedora-bootc:45 /tmp/fetch_efi.sh
 ```
 
 Re-insert the card, find its FAT partition (the small one with the label `EFI-SYSTEM`), and copy the files into its root:
