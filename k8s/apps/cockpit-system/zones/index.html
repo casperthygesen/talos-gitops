@@ -57,9 +57,6 @@
   .facts { display: flex; flex-wrap: wrap; gap: 8px 24px; }
   .fact b { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -.02em; display: block; line-height: 1.1; }
   .fact span { font-size: var(--fs-sm); color: var(--muted); }
-  .alert { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 8px 12px; }
-  .alert.bad { background: var(--bad-bg); color: var(--bad); }
-  .alert b { font-weight: 650; }
   .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; }
   @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
   .grid > div { min-width: 0; }
@@ -78,7 +75,7 @@
   ul.domains .who { color: var(--muted); font-size: var(--fs-sm); text-align: right; }
   details summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 6px 0; min-height: 32px; }
   .foot { color: var(--muted); font-size: var(--fs-sm); }
-  .via-gw { color: var(--ok); } .via-node { color: var(--bad); font-weight: 600; }
+  .via-gw { color: var(--ok); } .via-node { color: var(--ink-2); font-weight: 600; }
   #banner { background: var(--bad-bg); color: var(--bad); border-radius: 10px; padding: 8px 12px; }
   /* The egress gateway panel: its own colour, a heavier border and a flow of pods, gateway nodes and the internet */
   .gw { border: 2px solid var(--accent); background: linear-gradient(180deg, var(--info-bg), var(--surface) 140px); border-radius: 16px; padding: 0; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
@@ -86,7 +83,6 @@
   .gw-head h3 { color: #fff; letter-spacing: .02em; display: flex; align-items: center; gap: 10px; }
   .gw-head svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .gw-head .badge { background: rgba(255,255,255,.92); color: #141413; }
-  .gw-head .badge.open { color: var(--bad); } .gw-head .badge.closed { color: var(--ok); }
   .gw-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
   .gw-flow { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, .45fr); gap: 8px; align-items: stretch; }
   .gw-flow .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -94,11 +90,10 @@
   .gw-arrow { align-self: center; text-align: center; color: var(--accent); font-size: 22px; font-weight: 700; }
   .gw-box { background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; padding: 8px 10px; min-width: 0; }
   .gw-node { border-left: 4px solid var(--ok); }
-  .gw-node.down { border-left-color: var(--bad); }
+  .gw-node.down { border-left-color: var(--calm, #77756f); }
   .gw-ip { font-family: var(--mono); font-size: var(--fs-lg); font-weight: 700; }
   .gw-net { background: var(--accent); color: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; padding: 8px; text-align: center; }
-  .gw-direct { border: 2px dashed var(--bad); background: var(--bad-bg); color: var(--bad); border-radius: 10px; padding: 8px 12px; }
-  .gw-direct.none { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .gw-direct { border: 2px dashed var(--accent); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 12px; }
   @media (max-width: 760px) { .gw-flow { grid-template-columns: minmax(0, 1fr); } .gw-arrow { transform: rotate(90deg); } }
   button { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 1px solid var(--grid); border-radius: 10px; min-height: 36px; padding: 2px 14px; cursor: pointer; }
 </style>
@@ -115,7 +110,7 @@
   <section id="gateway" style="display:flex;flex-direction:column;gap:16px"></section>
   <nav id="jump" class="jump" aria-label="Zones"></nav>
   <div id="zones" style="display:flex;flex-direction:column;gap:16px"></div>
-  <p class="foot">A zone is the namespace label <code>portableinfo.cloud/zone</code>. Internet access is read from the Cilium network policies in the namespace that select the workload: <code>toFQDNs</code> names a domain, <code>world</code> or <code>all</code> or a public CIDR allows an address. Kubernetes NetworkPolicies are not read. Denied traffic is the Hubble metric of packets the network policies dropped, outbound to a peer with no workload (the internet, but also nodes), grouped by the destination name Cilium knows. A workload leaves through the egress gateway when a <code>CiliumEgressGatewayPolicy</code> selects its pods, otherwise from the address of its node. Workloads are Deployments, StatefulSets, DaemonSets, CronJobs and KubeVirt VMs.</p>
+  <p class="foot">A zone is the namespace label <code>portableinfo.cloud/zone</code>. Internet access is read from the Cilium network policies in the namespace that select the workload: <code>toFQDNs</code> names a domain, <code>world</code> or <code>all</code> or a public CIDR allows an address. Kubernetes NetworkPolicies are not read. Flows and denied traffic are Hubble metrics of the last 24 hours. Flows are events Hubble saw leaving the workload for the internet (not bytes), matched by workload name. Denied is traffic the network policies dropped towards a peer with no workload (the internet, but also nodes). A workload leaves through the egress gateway when a <code>CiliumEgressGatewayPolicy</code> selects its pods, otherwise from the address of its node. Workloads are Deployments, StatefulSets, DaemonSets, CronJobs and KubeVirt VMs.</p>
 </main>
 
 <script>
@@ -205,7 +200,10 @@ function build(d) {
     if (!z) continue;
     const e = egressOf(w, nsLabels[w.namespace], d.policies);
     const gw = e.level === "closed" ? null : gatewayOf(w, nsLabels[w.namespace], d.gateway_policies);
-    z.workloads.push({ ...w, egress: e, gateway: gw });
+    // Hubble names a flow's source by workload name alone, so a name used in two namespaces shares its count
+    const f = d.flows.find((x) => x.workload === w.name);
+    const denied = d.drops.filter((x) => x.namespace === w.namespace && x.workload === w.name).sort((a, b) => b.count - a.count);
+    z.workloads.push({ ...w, egress: e, gateway: gw, flows: f || null, denied });
   }
   for (const z of zones) {
     z.workloads.sort((a, b) => cmp(a.namespace + "/" + a.name, b.namespace + "/" + b.name));
@@ -216,7 +214,6 @@ function build(d) {
       d.policies.filter((p) => p.namespace === ns).forEach((p) => p.egress.forEach((r) => { r.fqdns.forEach((f) => doms.add(f)); if (r.entities.length || r.cidrs.some(isAnyCidr)) any = true; }));
       return { ns, domains: doms.size, any };
     });
-    if (z.name === "core") z.violations = z.online;
     // domain -> the workloads that may call it
     const dm = new Map();
     for (const w of z.workloads) for (const dom of [...w.egress.domains, ...w.egress.cidrs]) (dm.get(dom) || dm.set(dom, []).get(dom)).push(w.name);
@@ -225,12 +222,8 @@ function build(d) {
     z.internet = z.workloads.filter((w) => w.egress.level !== "closed");
     z.viaGateway = z.internet.filter((w) => w.gateway);
     z.viaNode = z.internet.filter((w) => !w.gateway);
-    // denied outbound traffic of the zone's namespaces (Hubble), destinations added up over the workloads
-    const mine = d.drops.filter((r) => z.namespaces.includes(r.namespace));
-    const dd = new Map();
-    for (const r of mine) { const k = r.destination || "no DNS name"; const e = dd.get(k) || { destination: k, count: 0, who: new Set() }; e.count += r.count; e.who.add(r.workload || r.namespace); dd.set(k, e); }
-    z.dropTotal = mine.reduce((a, r) => a + r.count, 0);
-    z.dropTop = [...dd.values()].sort((a, b) => b.count - a.count || cmp(a.destination, b.destination)).slice(0, 5);
+    z.flowsDay = z.workloads.reduce((a, w) => a + (w.flows ? w.flows.day : 0), 0);
+    z.flowsHour = z.workloads.reduce((a, w) => a + (w.flows ? w.flows.hour : 0), 0);
     z.actual = z.open.length ? (z.domains.length ? "mixed" : "open") : z.internet.length ? "named" : "closed";
   }
   return zones;
@@ -241,10 +234,11 @@ function build(d) {
 const BADGE = { closed: "No internet", named: "Named domains only", mixed: "Domains and any address", open: "Any address" };
 function badge(z) {
   if (!z.namespaces.length) return `<span class="badge closed">No namespaces here</span>`;
-  if (z.level === "closed" && z.violations.length) return `<span class="badge mixed">Should be closed: ${plural(z.violations.length, "namespace")} break it</span>`;
   return `<span class="badge ${z.actual === "mixed" ? "mixed" : z.actual}">${BADGE[z.actual]}</span>`;
 }
 
+const compact = (n) => (n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(Math.round(n)));
+let hubbleOk = true; // false when the flow query failed: then "no traffic" would be a guess
 function workloadRow(w) {
   const e = w.egress;
   const tag = { closed: ["closed", "none"], named: ["named", "domains"], any: ["open", "any address"] }[e.level];
@@ -253,8 +247,13 @@ function workloadRow(w) {
   const via = e.level === "closed" ? "" : w.gateway
     ? `<div class="ns via-gw">via gateway ${esc(w.gateway.name)}</div>`
     : `<div class="ns via-node">from the node address</div>`;
+  const traffic = e.level === "closed" || !hubbleOk ? "" : w.flows
+    ? `<div class="ns num">${compact(w.flows.day)} flows in 24 h · ${compact(w.flows.hour)} in the last hour</div>`
+    : `<div class="ns">no traffic seen in 24 h</div>`;
+  const dn = w.denied.reduce((a, x) => a + x.count, 0);
+  const denied = dn ? `<div class="ns">${compact(dn)} denied in 24 h: ${esc(w.denied.slice(0, 2).map((x) => x.destination || "no DNS name").join(", "))}${w.denied.length > 2 ? ", …" : ""}</div>` : "";
   return `<tr><td><b>${esc(w.name)}</b><div class="ns">${esc(w.namespace)} · ${esc(w.kind)}</div></td>
-    <td class="r"><span class="tag ${tag[0]}">${tag[1]}</span>${detail ? `<div class="ns">${esc(detail)}</div>` : ""}${via}</td></tr>`;
+    <td class="r"><span class="tag ${tag[0]}">${tag[1]}</span>${detail ? `<div class="ns">${esc(detail)}</div>` : ""}${via}${traffic}${denied}</td></tr>`;
 }
 
 const SHOWN = 8;
@@ -268,20 +267,13 @@ function domainList(z) {
 
 function anyList(z) {
   if (!z.open.length) return `<p class="muted">No workload allows it.</p>`;
-  return z.open.map((w) => `<div class="alert" style="margin-bottom:6px"><b>${esc(w.name)}</b>: any address${w.egress.ports.size ? " on " + esc([...w.egress.ports].sort(cmp).join(", ")) : ""}</div>`).join("");
-}
-
-const nf = (n) => Math.round(n).toLocaleString("en");
-function dropList(z) {
-  if (!z.dropTotal) return `<p class="muted">Nothing denied in the last 24 hours.</p>`;
-  return `<p style="margin:0 0 6px"><b class="num ${z.name === "core" ? "bad" : "warn"}">${nf(z.dropTotal)}</b> packets denied</p><ul class="domains">${z.dropTop.map((x) =>
-    `<li><span class="mono">${esc(x.destination)}</span><span class="who">${nf(x.count)} · ${esc([...x.who].sort(cmp).join(", "))}</span></li>`).join("")}</ul>`;
+  return z.open.map((w) => `<div class="gw-box" style="margin-bottom:6px"><b>${esc(w.name)}</b>: any address${w.egress.ports.size ? " on " + esc([...w.egress.ports].sort(cmp).join(", ")) : ""}</div>`).join("");
 }
 
 function zoneCard(z) {
   const gwPart = z.internet.length ? `
     <div class="fact"><b class="num">${z.viaGateway.length}</b><span>via gateway</span></div>
-    <div class="fact"><b class="num ${z.viaNode.length ? "warn" : ""}">${z.viaNode.length}</b><span>from node IP</span></div>` : "";
+    <div class="fact"><b class="num">${z.viaNode.length}</b><span>from node IP</span></div>` : "";
   return `<article class="zone" id="z-${z.name}">
     <div class="zone-head">
       <div>
@@ -292,19 +284,17 @@ function zoneCard(z) {
         <div class="fact"><b class="num">${z.namespaces.length}</b><span>namespaces</span></div>
         <div class="fact"><b class="num">${z.workloads.length}</b><span>workloads</span></div>
         <div class="fact"><b class="num">${z.domains.length}</b><span>public destinations</span></div>
-        <div class="fact"><b class="num ${z.open.length ? "bad" : ""}">${z.open.length}</b><span>any address</span></div>
+        <div class="fact"><b class="num">${z.open.length}</b><span>any address</span></div>
+        ${hubbleOk && z.internet.length ? `<div class="fact"><b class="num">${compact(z.flowsDay)}</b><span>flows to the internet, 24 h</span></div>` : ""}
         ${gwPart}
       </div>
     </div>
-    ${z.viaNode.length ? `<div class="alert"><b>Leaves from the node address:</b> ${plural(z.viaNode.length, "workload")} with internet access ${z.viaNode.length === 1 ? "is" : "are"} not selected by an egress gateway policy, so the traffic shows as a node IP.</div>` : ""}
-    ${z.violations.map((v) => `<div class="alert bad"><b>Breaks the zone rule:</b> <code>${esc(v.ns)}</code> has a policy to ${v.any ? "any address" : ""}${v.any && v.domains ? " and " : ""}${v.domains ? plural(v.domains, "domain") : ""}. Run the workload in an agents or egress namespace.</div>`).join("")}
     ${z.namespaces.length ? `<div><h4>Namespaces</h4><div class="chips">${z.namespaces.map((n) => `<span class="chip">${esc(n)}</span>`).join("")}</div></div>
     <div class="grid">
       <div><h4>Workloads and their internet access</h4>
         ${z.workloads.length ? `<table><thead><tr><th>Workload</th><th class="r">Egress to the internet</th></tr></thead><tbody>${z.workloads.map(workloadRow).join("")}</tbody></table>` : `<p class="muted">No workloads.</p>`}</div>
       <div><h4>Public destinations allowed (${z.domains.length})</h4>${domainList(z)}
-        <h4 style="margin-top:16px">Any address on the internet</h4>${anyList(z)}
-        <h4 style="margin-top:16px">Denied outbound, last 24 h (Hubble)</h4>${dropList(z)}</div>
+        <h4 style="margin-top:16px">Any address on the internet</h4>${anyList(z)}</div>
     </div>` : ""}
   </article>`;
 }
@@ -315,7 +305,7 @@ function gatewayCard(d, zones) {
   const policies = d.gateway_policies;
   const internet = zones.flatMap((z) => z.internet.map((w) => ({ w, zone: z.name })));
   const direct = internet.filter((x) => !x.w.gateway);
-  if (!nodes.length && !policies.length) return `<div class="gw"><div class="gw-head"><h3>${GW_ICON}Cilium egress gateway</h3><span class="badge open">No gateway policy</span></div>
+  if (!nodes.length && !policies.length) return `<div class="gw"><div class="gw-head"><h3>${GW_ICON}Cilium egress gateway</h3><span class="badge closed">No gateway policy</span></div>
     <div class="gw-body"><p class="rule">No <code>CiliumEgressGatewayPolicy</code> exists, so every workload with internet access leaves from the address of its node (${internet.length}).</p></div></div>`;
   const ready = nodes.filter((n) => n.ready).length;
   const sel = (s) => [s.namespaceSelector && describe(s.namespaceSelector), s.podSelector && describe(s.podSelector)].filter(Boolean).join(" · ");
@@ -326,14 +316,14 @@ function gatewayCard(d, zones) {
       <div class="ns">${p.selectors.map((x) => esc(sel(x))).join("<br>")}</div>${p.excluded.length ? `<div class="ns">never to ${esc(p.excluded.join(", "))}</div>` : ""}</div>`;
   }).join("");
   const nodeBoxes = nodes.length ? nodes.map((n) => `<div class="gw-box gw-node ${n.ready ? "" : "down"}"><div class="gw-ip">${esc(ipsOf(n).join(", ") || "no egress IP")}</div>
-      <div><b>${esc(n.name)}</b> <span class="tag ${n.ready ? "closed" : "open"}">${n.ready ? "Ready" : "NotReady"}</span></div>
+      <div><b>${esc(n.name)}</b> <span class="tag ${n.ready ? "closed" : ""}">${n.ready ? "Ready" : "NotReady"}</span></div>
       <div class="ns">${esc(GATEWAY_NODE_LABEL)}: ${esc(n.labels[GATEWAY_NODE_LABEL] || "")}</div></div>`).join("") : `<div class="gw-box muted">No node carries the label ${esc(GATEWAY_NODE_LABEL)}.</div>`;
   const byZone = {}; direct.forEach((x) => { byZone[x.zone] = (byZone[x.zone] || 0) + 1; });
   const directText = direct.length
-    ? `<b>${plural(direct.length, "workload")}</b> with internet access bypass the gateway and leave from the address of their node: ${esc(Object.entries(byZone).map(([z, n]) => z + " " + n).join(", "))}.`
+    ? `<b>${plural(direct.length, "workload")}</b> with internet access ${direct.length === 1 ? "is" : "are"} not selected by a gateway policy and ${direct.length === 1 ? "leaves" : "leave"} from the address of the node: ${esc(Object.entries(byZone).map(([z, n]) => z + " " + n).join(", "))}.`
     : `Every workload with internet access leaves through the gateway.`;
   return `<div class="gw"><div class="gw-head"><h3>${GW_ICON}Cilium egress gateway</h3>
-      <span class="badge ${ready === nodes.length && nodes.length ? "closed" : "open"}">${ready} of ${plural(nodes.length, "gateway node")} ready</span></div>
+      <span class="badge closed">${ready} of ${plural(nodes.length, "gateway node")} ready</span></div>
     <div class="gw-body">
       <p class="rule" style="margin:0">Pods that a gateway policy selects leave the cluster from a gateway address instead of the address of their node. A policy with no ready gateway node drops its traffic.</p>
       <div class="gw-flow">
@@ -341,7 +331,7 @@ function gatewayCard(d, zones) {
         <div class="col"><h4>Leave from</h4>${nodeBoxes}</div><div class="gw-arrow" aria-hidden="true">→</div>
         <div class="col"><h4>&nbsp;</h4><div class="gw-net">Internet</div></div>
       </div>
-      <div class="gw-direct ${direct.length ? "" : "none"}">${directText}</div>
+      <div class="gw-direct">${directText}</div>
     </div></div>`;
 }
 
@@ -351,8 +341,8 @@ function clusterCard(d) {
   if (!names.length) return "";
   const granting = new Set(d.policies.filter((p) => p.cluster_wide).map((p) => p.name));
   return `<div class="zone"><h3>Cluster-wide policies</h3>
-    <p class="rule">${granting.size ? `<b class="bad">${plural(granting.size, "cluster-wide policy", "cluster-wide policies")} allow the internet</b>, for every pod they select, in every zone.` : "None of them allows the internet: they only open the health checks, ICMP and metrics scraping inside the cluster."}</p>
-    <div class="chips">${names.map((n) => `<span class="chip">${esc(n)}${granting.has(n) ? ` <b class="bad">internet</b>` : ""}</span>`).join("")}</div></div>`;
+    <p class="rule">${granting.size ? `<b>${plural(granting.size, "cluster-wide policy", "cluster-wide policies")} allow the internet</b>, for every pod they select, in every zone.` : "None of them allows the internet: they only open the health checks, ICMP and metrics scraping inside the cluster."}</p>
+    <div class="chips">${names.map((n) => `<span class="chip">${esc(n)}${granting.has(n) ? ` <b>internet</b>` : ""}</span>`).join("")}</div></div>`;
 }
 
 // "zone in (agents, egress)" style text for a selector
@@ -364,20 +354,16 @@ function describe(s) {
 }
 
 function render(d) {
+  hubbleOk = !d.failed.some((f) => f.startsWith("hubble"));
   const zones = build(d);
   const filled = zones.filter((z) => z.namespaces.length);
   const totalNs = filled.reduce((a, z) => a + z.namespaces.length, 0);
   const totalWl = filled.reduce((a, z) => a + z.workloads.length, 0);
-  const violations = zones.reduce((a, z) => a + z.violations.length, 0);
-  const viaNode = zones.reduce((a, z) => a + z.viaNode.length, 0);
   const unzoned = d.namespaces.filter((n) => !n.zone).map((n) => n.name);
   const chip = (cls, t) => `<span class="pill ${cls}">${t}</span>`;
   document.getElementById("strip").innerHTML = [
     chip("none", plural(filled.length, "zone") + " in use"), chip("none", plural(totalNs, "namespace")), chip("none", plural(totalWl, "workload")),
     chip("ok", plural(zones.filter((z) => z.namespaces.length && z.actual === "closed").length, "zone") + " with no internet access"),
-    violations ? chip("warn", plural(violations, "namespace") + " breaking their zone rule") : "",
-    zones.some((z) => z.name === "core" && z.dropTotal) ? chip("warn", "core is trying to reach the internet") : "",
-    viaNode ? chip("warn", plural(viaNode, "internet workload") + " leave from a node IP") : "",
   ].join("");
   document.getElementById("gateway").innerHTML = gatewayCard(d, zones) + clusterCard(d);
   document.getElementById("jump").innerHTML = zones.map((z) => `<a href="#z-${z.name}"><span class="dot" style="background:${z.color}"></span>${z.name} <span class="muted num">${z.namespaces.length}</span></a>`).join("");

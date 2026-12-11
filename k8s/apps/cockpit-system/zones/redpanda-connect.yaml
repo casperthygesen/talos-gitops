@@ -196,6 +196,36 @@ processor_resources:
           result_map: |
             meta drops = this.data.result
             meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["hubble"] } else { [] })
+      # Hubble flow events to the internet per source workload (destination reserved:world, forwarded), last 24 hours and last hour. The flow metric
+      # names its source by workload name only (sourceContext=workload-name in the Cilium values), so the page matches on the name. Events, not bytes.
+      - branch:
+          request_map: 'root = ""'
+          processors:
+            - for_each:
+                - http:
+                    url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! "sum by (source)(increase(hubble_flows_processed_total{type=\"Trace\", verdict=\"FORWARDED\", destination=\"reserved:world\"}[24h])) > 0".escape_url_query() }'
+                    verb: GET
+                    timeout: 10s
+                - catch:
+                    - log:
+                        level: WARN
+                        message: hubble flow query failed
+                        fields_mapping: 'root.error = error()'
+                    - mapping: 'root = {"data": {"result": []}, "failed": true}'
+          result_map: |
+            meta flows_day = this.data.result
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["hubble flows"] } else { [] })
+      - branch:
+          request_map: 'root = ""'
+          processors:
+            - for_each:
+                - http:
+                    url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! "sum by (source)(increase(hubble_flows_processed_total{type=\"Trace\", verdict=\"FORWARDED\", destination=\"reserved:world\"}[1h])) > 0".escape_url_query() }'
+                    verb: GET
+                    timeout: 10s
+                - catch:
+                    - mapping: 'root = {"data": {"result": []}, "failed": true}'
+          result_map: 'meta flows_hour = this.data.result'
       - mapping: 'root = ""'
 
   # The message becomes the page's data. Rules to endpoints and the cluster entities are left out of the egress rules, and so are deny rules.
@@ -221,6 +251,12 @@ processor_resources:
           "ports": r.toPorts.or([]).map_each(t -> t.ports.or([]).map_each(q -> q.port.or("") + if q.protocol.or("ANY") != "ANY" { "/" + q.protocol } else { "" })).flatten()
         }).filter(r -> r.fqdns.length() + r.entities.length() + r.cidrs.length() > 0)
       })).flatten().filter(s -> s.egress.length() > 0)
+      let hour = metadata("flows_hour").or([])
+      root.flows = metadata("flows_day").or([]).map_each(r -> {
+        "workload": r.metric.source.or(""),
+        "day": r.value.index(1).number().round(),
+        "hour": $hour.filter(x -> x.metric.source == r.metric.source).map_each(x -> x.value.index(1).number()).sum().round()
+      }).filter(r -> r.workload != "")
       root.drops = metadata("drops").or([]).map_each(r -> {
         "namespace": r.metric.source_namespace.or(""),
         "workload": r.metric.source_workload.or(""),
@@ -252,7 +288,6 @@ processor_resources:
         "namespaces": $zone_of.filter(n -> n.zone == z).length(),
         "online_namespaces": $zone_of.filter(n -> n.zone == z && n.online).length()
       })
-      root.core_violations = $zone_of.filter(n -> n.zone == "core" && n.online).map_each(n -> n.name)
       root.cluster_wide_internet = this.policies.filter(p -> p.cluster_wide).map_each(p -> p.name).unique()
       root.gateway = {
         "policies": this.gateway_policies.length(),
