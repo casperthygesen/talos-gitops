@@ -158,7 +158,7 @@ mirror.gcr.io:
       - "1.38-musl"
     library/docker:
       # renovate: datasource=docker depName=mirror.gcr.io/library/docker
-      - "29.10.1-dind"
+      - "29.10.2-dind"
     library/eclipse-mosquitto:
       # renovate: datasource=docker depName=mirror.gcr.io/library/eclipse-mosquitto
       - "2.1.4-alpine"

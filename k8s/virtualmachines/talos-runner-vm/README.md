@@ -46,9 +46,9 @@ The cluster runs the ARC controller and the scale set `arc-mirror-a` (everything
 [`k8s/clusters/mirror-runner-a/README.md`](../../../k8s/clusters/mirror-runner-a/README.md)). A second Flux in the guest applies them from this repository. One-time bring-up, from the repository root with `.envrc` loaded, with the kubeconfig of the Omni cluster `homelab-runners`
 ([`config/homelab-runners-kubeconfig.yaml`](../../../config/homelab-runners-kubeconfig.yaml)):
 
-1. Install Flux. The CLI installs only its own version (`flux --version`; the host's Flux Operator runs the version of [`k8s/clusters/homelab/flux-instance.yaml`](../../../k8s/clusters/homelab/flux-instance.yaml), which can differ):
+1. Install Flux, at the version of the host's (later upgrades come from Git):
    ```sh
-   flux install --components=source-controller,kustomize-controller,helm-controller --kubeconfig config/homelab-runners-kubeconfig.yaml
+   kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml apply --server-side -k k8s/clusters/mirror-runner-a/flux-system
    kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml -n flux-system get pods   # three controllers Running
    ```
 2. The age key of the cluster, which decrypts `github-app-auth`. It is in Git, encrypted to the host's key ([`k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml`](../../../k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml); its public key is in [`.sops.yaml`](../../../.sops.yaml)):
@@ -65,7 +65,7 @@ The cluster runs the ARC controller and the scale set `arc-mirror-a` (everything
    Actions, Runners of the repository.
 
 The node pulls images from zot only, never from upstream: an image that zot lacks fails to pull. Before upgrading Kubernetes or Talos in this cluster, check that the images of the new version are in the
-[mirror lists](../../../.github/mirror/). The installer image (`factory.talos.dev`) and the charts of the guest's Flux come straight from upstream, through the VM's egress allowlist ([`networkpolicy.yaml`](networkpolicy.yaml)).
+[mirror lists](../../../.github/mirror/). The installer image (`factory.talos.dev`) comes straight from upstream, through the VM's egress allowlist ([`networkpolicy.yaml`](networkpolicy.yaml)).
 
 ## Check the registry patches
 

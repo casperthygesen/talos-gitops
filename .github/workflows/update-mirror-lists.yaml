@@ -1,9 +1,10 @@
 name: Update the generated mirror list entries
 
-# Writes the entries of .github/mirror/ that follow from another pin:
+# Writes the files that follow from another pin:
 #   - the images Talos pulls, from .github/mirror/talos.env (or the talosctl version in mise.toml), to mirrored-images-talos.yaml
 #     (scripts/ci/update-mirror-talos.py)
 #   - the tags of the Flux controllers, from distribution.version of the FluxInstance, in mirrored-images.yaml (scripts/ci/update-mirror-flux.sh)
+#   - the Flux of the homelab-runners cluster, from the same distribution.version (scripts/ci/update-guest-flux.sh)
 # A Renovate PR gets the update as a commit, as render-manifests.yaml does for the charts; any other PR must already contain it.
 # mirror-images.yaml checks the lists on the new commit and mirrors what they name.
 on:
@@ -18,6 +19,8 @@ on:
       - "k8s/clusters/homelab/flux-instance.yaml"
       - "scripts/ci/update-mirror-talos.py"
       - "scripts/ci/update-mirror-flux.sh"
+      - "scripts/ci/update-guest-flux.sh"
+      - "k8s/clusters/mirror-runner-a/flux-system/**"
       - "scripts/ci/check-mirror-lists.py"
       - ".github/workflows/update-mirror-lists.yaml"
 
@@ -57,10 +60,10 @@ jobs:
           ref: ${{ github.head_ref || github.ref_name }}
           token: ${{ steps.app-token.outputs.token }}
 
-      - name: Install talosctl, flux-operator and yq
+      - name: Install talosctl, flux, flux-operator and yq
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          install_args: "talosctl aqua:controlplaneio-fluxcd/flux-operator yq"
+          install_args: "talosctl flux2 aqua:controlplaneio-fluxcd/flux-operator yq"
           # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
           cache: ${{ runner.environment != 'self-hosted' }}
 
@@ -75,25 +78,29 @@ jobs:
       - name: Update the Flux controller tags
         run: ./scripts/ci/update-mirror-flux.sh
 
+      - name: Update the Flux of homelab-runners
+        run: ./scripts/ci/update-guest-flux.sh
+
       - name: Fail on an out-of-date list
         if: ${{ env.COMMIT_UPDATE != 'true' }}
         run: |
-          if [[ -n "$(git status --porcelain -- .github/mirror)" ]]; then
-            git --no-pager diff -- .github/mirror
-            echo "::error::A mirror list is out of date. Run 'make update-mirror-talos update-mirror-flux' and commit the result."
+          paths=(.github/mirror k8s/clusters/mirror-runner-a/flux-system)
+          if [[ -n "$(git status --porcelain -- "${paths[@]}")" ]]; then
+            git --no-pager diff --stat -- "${paths[@]}"
+            echo "::error::A generated file is out of date. Run 'make update-mirror-talos update-mirror-flux update-guest-flux' and commit the result."
             exit 1
           fi
 
       - name: Stage the changes
         if: ${{ env.COMMIT_UPDATE == 'true' }}
-        run: git add .github/mirror/mirrored-images-talos.yaml .github/mirror/mirrored-images.yaml
+        run: git add .github/mirror/mirrored-images-talos.yaml .github/mirror/mirrored-images.yaml k8s/clusters/mirror-runner-a/flux-system
 
       # via the GitHub API, so the commit is signed (Verified) and authored by the Renovate app
       - uses: qoomon/actions--create-commit@7102b1a8b3cb8716dc70dbeb6d774c375d779d2f # v1.2.5
         if: ${{ env.COMMIT_UPDATE == 'true' }}
         id: commit
         with:
-          message: "chore: update the generated mirror list entries"
+          message: "chore: update the generated mirror list entries and guest Flux"
           skip-empty: true
           token: ${{ steps.app-token.outputs.token }}
 

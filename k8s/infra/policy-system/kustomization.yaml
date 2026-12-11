@@ -9,5 +9,7 @@ resources:
   - rbac.yaml
   - validatingadmissionpolicy-namespace-psa-label.yaml
   - validatingadmissionpolicybinding-namespace-psa-label.yaml
+  - validatingadmissionpolicy-namespace-zone-label.yaml
+  - validatingadmissionpolicybinding-namespace-zone-label.yaml
   - polaris-refresh-resourcesetinputprovider.yaml
   - polaris-refresh-resourceset.yaml

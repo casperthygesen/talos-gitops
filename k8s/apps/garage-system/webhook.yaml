@@ -1,4 +1,4 @@
-# Creates the read-only admin token of the Garage page (k8s/apps/claude-system/garage/). Garage makes the value, so External Secrets asks
+# Creates the read-only admin token of the Garage page (k8s/apps/cockpit-system/garage/). Garage makes the value, so External Secrets asks
 # for one with the cluster's adminToken; external-secrets.yaml runs this once (refreshPolicy: CreatedOnce).
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/generators.external-secrets.io/webhook_v1alpha1.json

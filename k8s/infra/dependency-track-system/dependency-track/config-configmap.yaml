@@ -27,6 +27,12 @@ data:
         "secret": "dependency-track-claude-api-key",
         "namespace": "claude-system",
         "permissions": ["VIEW_PORTFOLIO", "VIEW_VULNERABILITY", "VULNERABILITY_ANALYSIS_READ", "VULNERABILITY_ANALYSIS_CREATE", "VULNERABILITY_ANALYSIS_UPDATE"]
+      },
+      {
+        "name": "cockpit-reader",
+        "secret": "dependency-track-cockpit-api-key",
+        "namespace": "cockpit-system",
+        "permissions": ["VIEW_PORTFOLIO", "VIEW_VULNERABILITY"]
       }
     ]
   properties.json: |

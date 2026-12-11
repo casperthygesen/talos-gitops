@@ -85,6 +85,8 @@ spec:
         worldEgressNetworkPolicy: danger
         worldEgressClusterwidePolicy: danger
         namespacePsaLabel: danger
+        namespaceZoneLabel: danger
+        nonCoreNamespaceNotPrivileged: danger
         # most pods need the token; the ones that do not are not worth a per-pod exemption
         automountServiceAccountToken: ignore
         missingNetworkPolicy: ignore
@@ -321,6 +323,74 @@ spec:
                           - privileged
                           - baseline
                           - restricted
+        # require-namespace-zone
+        namespaceZoneLabel:
+          successMessage: Namespace sets portableinfo.cloud/zone
+          failureMessage: the label portableinfo.cloud/zone must be core, agents, workstation, edge or airlock
+          category: Security
+          target: Namespace
+          schema:
+            $schema: https://json-schema.org/draft/2019-09/schema
+            type: object
+            required:
+              - metadata
+            properties:
+              metadata:
+                type: object
+                required:
+                  - labels
+                properties:
+                  labels:
+                    type: object
+                    required:
+                      - portableinfo.cloud/zone
+                    properties:
+                      portableinfo.cloud/zone:
+                        enum:
+                          - core
+                          - agents
+                          - workstation
+                          - edge
+                          - airlock
+        # docs/security.md, Zones: only core may run privileged workloads
+        nonCoreNamespaceNotPrivileged:
+          successMessage: Namespace outside zone core does not enforce the privileged Pod Security level
+          failureMessage: a namespace of zone agents, workstation, edge or airlock must enforce baseline or restricted, not privileged
+          category: Security
+          target: Namespace
+          schema:
+            $schema: https://json-schema.org/draft/2019-09/schema
+            type: object
+            if:
+              required:
+                - metadata
+              properties:
+                metadata:
+                  type: object
+                  required:
+                    - labels
+                  properties:
+                    labels:
+                      type: object
+                      required:
+                        - portableinfo.cloud/zone
+                      properties:
+                        portableinfo.cloud/zone:
+                          enum:
+                            - agents
+                            - workstation
+                            - edge
+                            - airlock
+            then:
+              properties:
+                metadata:
+                  properties:
+                    labels:
+                      properties:
+                        pod-security.kubernetes.io/enforce:
+                          enum:
+                            - baseline
+                            - restricted
         # require-trust-bundle-reload
         trustBundleReload:
           successMessage: Workload reloads when the injected trust bundle changes
@@ -764,6 +834,12 @@ spec:
             - flux-system
           rules:
             - namespacePsaLabel
+            - namespaceZoneLabel
+        # cilium-secrets is created by the Cilium chart, which sets no zone label
+        - controllerNames:
+            - cilium-secrets
+          rules:
+            - namespaceZoneLabel
         # the node plugin runs lvm against the host's /dev and mounts into the kubelet directory; the controller's sidecars run as root
         - namespace: openebs-system
           controllerNames:
@@ -840,17 +916,6 @@ spec:
             - notification-controller
             - source-controller
           rules: []
-        # k8s/clusters/mirror-runner-a has no zot: its charts come from ghcr.io (the homelab OCIRepositories share these names)
-        - namespace: arc-controller-system
-          controllerNames:
-            - gha-runner-scale-set-controller
-          rules:
-            - ociRepositoryViaZot
-        - namespace: arc-runners-system
-          controllerNames:
-            - arc-runners-system
-          rules:
-            - ociRepositoryViaZot
         # Cluster-admin by design: Flux reconciles everything
         - controllerNames:
             - cluster-reconciler-flux-system

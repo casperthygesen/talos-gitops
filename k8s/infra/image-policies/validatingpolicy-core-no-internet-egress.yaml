@@ -1,0 +1,69 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/validatingpolicy_v1.json
+# A namespace of zone core must not reach the internet: no toFQDNs, no world or all entity, no public CIDR (Cilium), no public ipBlock (NetworkPolicy).
+# A NetworkPolicy egress rule without `to` allows every destination and counts as a violation.
+# Warn and Audit only: today's rules in core namespaces are the migration list (docs/security.md, Zones). Switch to Deny when the list is empty.
+# Namespaces without the zone label (kube-system, flux-system's own, default) are not matched. Only admission is checked: the cluster has no policy reports.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: core-no-internet-egress
+spec:
+  validationActions:
+    - Warn
+    - Audit
+  # an outage must not block network policy changes
+  failurePolicy: Ignore
+  evaluation:
+    background:
+      enabled: false
+  webhookConfiguration:
+    timeoutSeconds: 10
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - cilium.io
+        apiVersions:
+          - v2
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - ciliumnetworkpolicies
+      - apiGroups:
+          - networking.k8s.io
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - networkpolicies
+  matchConditions:
+    - name: namespace-is-core
+      expression: namespaceObject.metadata.?labels["portableinfo.cloud/zone"].orValue("") == "core"
+  variables:
+    # RFC 1918 addresses with a prefix that keeps the whole block private (10.0.0.0/7 would include 11.0.0.0/8)
+    - name: private
+      expression: >-
+        r'^(10\.[0-9]+\.[0-9]+\.[0-9]+(/([89]|[12][0-9]|3[0-2]))?|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+(/(1[2-9]|2[0-9]|3[0-2]))?|192\.168\.[0-9]+\.[0-9]+(/(1[6-9]|2[0-9]|3[0-2]))?)$'
+  validations:
+    - expression: >-
+        object.kind != 'CiliumNetworkPolicy' || !has(object.spec) || !has(object.spec.egress) ||
+        object.spec.egress.all(r, !has(r.toFQDNs) &&
+          !r.?toEntities.orValue([]).exists(e, e in ['world', 'world-ipv4', 'world-ipv6', 'all']) &&
+          r.?toCIDR.orValue([]).all(c, c.matches(variables.private)) &&
+          r.?toCIDRSet.orValue([]).all(c, c.?cidr.orValue('0.0.0.0/0').matches(variables.private)))
+      message: a core namespace must not reach the internet (toFQDNs, toEntities world or all, a public toCIDR or toCIDRSet in spec.egress); run the workload in an agents or edge namespace
+    - expression: >-
+        object.kind != 'CiliumNetworkPolicy' || !has(object.specs) ||
+        object.specs.all(s, !has(s.egress) || s.egress.all(r, !has(r.toFQDNs) &&
+          !r.?toEntities.orValue([]).exists(e, e in ['world', 'world-ipv4', 'world-ipv6', 'all']) &&
+          r.?toCIDR.orValue([]).all(c, c.matches(variables.private)) &&
+          r.?toCIDRSet.orValue([]).all(c, c.?cidr.orValue('0.0.0.0/0').matches(variables.private))))
+      message: a core namespace must not reach the internet (specs[].egress); run the workload in an agents or edge namespace
+    - expression: >-
+        object.kind != 'NetworkPolicy' || !has(object.spec) || !has(object.spec.egress) ||
+        object.spec.egress.all(r, has(r.to) && size(r.to) > 0 && r.to.all(t, !has(t.ipBlock) ||
+          t.ipBlock.cidr.matches(variables.private)))
+      message: a core namespace must not reach the internet (a public ipBlock in spec.egress); run the workload in an agents or edge namespace

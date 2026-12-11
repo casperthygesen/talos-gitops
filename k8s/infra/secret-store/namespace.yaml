@@ -7,4 +7,5 @@ metadata:
     # never pruned: deleting the namespace deletes the generated secrets
     kustomize.toolkit.fluxcd.io/prune: disabled
   labels:
+    portableinfo.cloud/zone: core
     pod-security.kubernetes.io/enforce: restricted
