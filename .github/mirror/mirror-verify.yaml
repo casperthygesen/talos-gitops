@@ -80,9 +80,6 @@ rules:
   - repos: "ghcr.io/siderolabs/*"
     certificate-identity-regexp: '(@siderolabs\.com$|^releasemgr-svc@talos-production\.iam\.gserviceaccount\.com$)'
     certificate-oidc-issuer: https://accounts.google.com
-  # no cosign signature and no attestation for the release images (v4.3.2-thick)
-  - repos: ghcr.io/k8snetworkplumbingwg/multus-cni
-    unsigned: true
   - repos: ghcr.io/spegel-org/spegel
     github: spegel-org/spegel
     workflow: release.yaml

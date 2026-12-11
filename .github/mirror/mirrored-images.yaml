@@ -92,9 +92,6 @@ ghcr.io:
     henrywhitaker3/adguard-exporter:
       # renovate: datasource=docker depName=ghcr.io/henrywhitaker3/adguard-exporter
       - "v1.2.3"
-    k8snetworkplumbingwg/multus-cni:
-      # renovate: datasource=docker depName=ghcr.io/k8snetworkplumbingwg/multus-cni versioning=regex:^v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-thick$
-      - "v4.3.2-thick"
     kyverno/kyverno:
       # renovate: datasource=docker depName=ghcr.io/kyverno/kyverno
       - "v1.20.0"
