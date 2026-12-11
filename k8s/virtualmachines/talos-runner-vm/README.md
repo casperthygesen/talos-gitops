@@ -65,7 +65,7 @@ The cluster runs the ARC controller and the scale set `arc-mirror-a` (everything
    Actions, Runners of the repository.
 
 The node pulls images from zot only, never from upstream: an image that zot lacks fails to pull. Before upgrading Kubernetes or Talos in this cluster, check that the images of the new version are in the
-[mirror lists](../../../.github/mirror/). The installer image (`factory.talos.dev`) and the charts of the guest's Flux come straight from upstream, through the VM's egress allowlist ([`networkpolicy.yaml`](networkpolicy.yaml)).
+[mirror lists](../../../.github/mirror/). The installer image (`factory.talos.dev`) comes straight from upstream, through the VM's egress allowlist ([`networkpolicy.yaml`](networkpolicy.yaml)).
 
 ## Check the registry patches
 
