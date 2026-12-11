@@ -5,7 +5,7 @@ metadata:
   name: claude-trivy
   namespace: cockpit-system
   annotations:
-    secret.reloader.stakater.com/reload: dependency-track-claude-api-key
+    secret.reloader.stakater.com/reload: dependency-track-cockpit-api-key
 spec:
   replicas: 1
   selector:
@@ -41,7 +41,7 @@ spec:
             - name: DT_API_KEY # read-only use: the priority panel lists findings
               valueFrom:
                 secretKeyRef:
-                  name: dependency-track-claude-api-key # created by the dependency-track-config CronJob (team claude-triage)
+                  name: dependency-track-cockpit-api-key # created by the dependency-track-config CronJob (team cockpit-reader, read-only)
                   key: api-key
                   optional: true
           ports:

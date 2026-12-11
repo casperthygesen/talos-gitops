@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
   - networkpolicy.yaml
   - clusterrole-elevated.yaml
+  - dependency-track/rbac.yaml
   - usage/deployment.yaml
   - usage/service.yaml
   - usage/podmonitor.yaml
