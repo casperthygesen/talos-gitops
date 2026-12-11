@@ -23,7 +23,6 @@ Overview of which workloads reach the internet and why, and how traffic gets in.
 
 | Workload | Destinations | Why |
 |---|---|---|
-| Flux controllers | GitHub, `ghcr.io`, quay | Sources and OCI artifacts |
 | `arc-controller-system`, `arc-runners-system` | GitHub, registries, OS package mirrors | Runner control plane and CI jobs |
 | `renovate-system` | GitHub, registries | Dependency updates |
 | `dependency-track-system` | Vulnerability feeds, package registries | Vulnerability and component data |

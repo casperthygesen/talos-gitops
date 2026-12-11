@@ -120,33 +120,13 @@ spec:
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: flux-system-egress-world-operator
+  name: flux-system-egress-zot-operator
   namespace: flux-system
 spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: flux-operator
   egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: kube-dns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: ANY
-          rules:
-            dns:
-              - matchPattern: "*"
-    - toFQDNs:
-        - matchName: github.com
-        - matchName: api.github.com
-        - matchPattern: "*.githubusercontent.com"
-        - matchName: ghcr.io
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
     # distribution.artifact through zot (k8s/clusters/homelab/flux-instance.yaml)
     - toEndpoints:
         - matchLabels:
@@ -156,6 +136,7 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
+
 ---
 # OCIRepositories pull their charts through zot, which has to admit flux-system as well (k8s/infra/registry-system/networkpolicy.yaml).
 apiVersion: cilium.io/v2
@@ -175,42 +156,4 @@ spec:
       toPorts:
         - ports:
             - port: "5000"
-              protocol: TCP
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: flux-system-egress-world-controllers
-  namespace: flux-system
-spec:
-  endpointSelector:
-    matchExpressions:
-      - key: app
-        operator: In
-        values:
-          - source-controller
-          - kustomize-controller
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: kube-dns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: ANY
-          rules:
-            dns:
-              - matchPattern: "*"
-    # Through zot (flux-system-egress-zot) these are not needed. They are the fallback of a cluster without zot, where
-    # the ZOT_MIRROR_* variables in k8s/clusters/homelab/cluster-vars.env are unset and the OCIRepositories pull from upstream.
-    - toFQDNs:
-        - matchName: github.com
-        - matchPattern: "*.githubusercontent.com"
-        - matchName: ghcr.io
-        - matchName: quay.io
-        - matchPattern: "cdn*.quay.io"
-      toPorts:
-        - ports:
-            - port: "443"
               protocol: TCP
