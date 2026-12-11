@@ -1,41 +1,140 @@
 #!/usr/bin/env bash
-# Keeps portableinfo.cloud/egress-gateway-ready=true on the gateway nodes that have been Ready for at least HOLD seconds.
-set -euo pipefail
+# Keeps portableinfo.cloud/egress-gateway-ready=true on the gateway nodes that are Ready, schedulable, answer on the kubelet port and
+# have been stable for HOLD seconds. A Node event or the next wake-up runs a reconcile; every reconcile probes the kubelet port.
+set -uo pipefail
 role=portableinfo.cloud/egress-gateway
 ready=portableinfo.cloud/egress-gateway-ready
-hold=120
+hold=120          # seconds a node must be Ready and probe-clean before it gets the label
+wake=3            # longest wait for a Node event
+probe_gap=2       # shortest time between two probe rounds, so a burst of events counts as one failure
+probe_timeout=2
+probe_fails=3     # consecutive failed probes that count as down
+port=10250
+heartbeat=/work/alive
 
 log() { echo "$(date -u +%FT%TZ) $1 ${*:2}"; }
+k() { kubectl --request-timeout=10s "$@"; }
 
-# node, Ready for at least HOLD seconds, Ready status, seconds since the last Ready transition
-nodes=$(kubectl get nodes -l "${role}" -o json | jq -r --argjson now "$(date +%s)" --argjson hold "${hold}" '
-  .items[]
-  | (.status.conditions[] | select(.type == "Ready")) as $c
-  | ($now - ($c.lastTransitionTime | fromdateiso8601)) as $age
-  | [.metadata.name, ($c.status == "True" and $age >= $hold), $c.status, $age]
-  | @tsv')
+declare -A fails last_down lastmsg
+last_probe=0
+probes_ignored=false
 
-if [ -z "${nodes}" ]; then
-  log WARN "no node has the label ${role}: nothing to do"
-  exit 0
-fi
+# Logs when the state of a key changes, not on every wake-up: log_change LEVEL KEY STATE DETAIL
+log_change() { [ "${lastmsg[$2]:-}" = "$3" ] || { lastmsg[$2]=$3; log "$1" "$2: $4"; }; }
 
-# A failed write must not stop the other gateways: every node is reconciled, then the run fails.
-rc=0
-while IFS=$'\t' read -r node ok status age; do
-  [ -n "${node}" ] || continue
-  # Cilium reads the labels of the CiliumNode for the policy, so both objects carry the label.
-  # Both are written on every run: a run that stopped between them is repaired by the next one.
-  if [ "${ok}" = true ]; then
-    log INFO "${node}: Ready for ${age}s (hold ${hold}s): set ${ready}=true on the Node and the CiliumNode"
-    kubectl label node "${node}" "${ready}=true" --overwrite || { log ERROR "${node}: FAILED to label the Node"; rc=1; }
-    kubectl label ciliumnode "${node}" "${ready}=true" --overwrite || { log ERROR "${node}: FAILED to label the CiliumNode"; rc=1; }
-  else
-    log WARN "${node}: Ready=${status} for ${age}s (hold ${hold}s): remove ${ready} from the CiliumNode and the Node"
-    kubectl label ciliumnode "${node}" "${ready}-" || { log ERROR "${node}: FAILED to unlabel the CiliumNode"; rc=1; }
-    kubectl label node "${node}" "${ready}-" || { log ERROR "${node}: FAILED to unlabel the Node"; rc=1; }
+# A refused connection proves the host is up; only a timeout or an unreachable host counts as down.
+probe() {
+  local err
+  err=$(timeout "${probe_timeout}" bash -c 'exec 3<>"/dev/tcp/$1/$2"' _ "$1" "${port}" 2>&1) && return 0
+  [[ "${err}" == *"Connection refused"* ]]
+}
+
+reconcile() {
+  local now rows cn node ip status age cordoned current f reason
+  local -a names=()
+  local -A ips statuses ages cordons currents
+  local total=0 dead=0 use_probe=true
+
+  now=$(date +%s)
+  rows=$(k get nodes -l "${role}" -o json | jq -r --argjson now "${now}" --arg ready "${ready}" '
+    .items[]
+    | (.status.conditions[] | select(.type == "Ready")) as $c
+    | [.metadata.name,
+       ([.status.addresses[] | select(.type == "InternalIP") | .address][0] // "-"),
+       $c.status,
+       ($now - ($c.lastTransitionTime | fromdateiso8601)),
+       (.spec.unschedulable // false),
+       (.metadata.labels[$ready] // "-")]
+    | @tsv') || { log ERROR "cannot list the gateway nodes: labels unchanged"; return 1; }
+  # CiliumNodes that carry the label; the agent of a dead node cannot clear its own.
+  cn=$(k get ciliumnodes -l "${role}" -o json | jq -r --arg ready "${ready}" '
+    .items[] | select(.metadata.labels[$ready] != null) | .metadata.name') ||
+    { log ERROR "cannot list the gateway CiliumNodes: labels unchanged"; return 1; }
+
+  if [ -z "${rows}" ]; then log_change WARN all none "no node has the label ${role}: nothing to do"; return 0; fi
+  while IFS=$'\t' read -r node ip status age cordoned current; do
+    names+=("${node}"); ips[${node}]=${ip}; statuses[${node}]=${status}; ages[${node}]=${age}
+    cordons[${node}]=${cordoned}; currents[${node}]=${current}
+  done <<< "${rows}"
+
+  if [ $((now - last_probe)) -ge "${probe_gap}" ]; then
+    last_probe=${now}
+    for node in "${names[@]}"; do
+      [ "${ips[${node}]}" != - ] || continue
+      if probe "${ips[${node}]}"; then
+        fails[${node}]=0
+      else
+        fails[${node}]=$(( ${fails[${node}]:-0} + 1 ))
+        [ "${fails[${node}]}" -lt "${probe_fails}" ] || last_down[${node}]=${now}
+      fi
+    done
   fi
-done <<< "${nodes}"
 
-if [ "${rc}" -eq 0 ]; then log INFO "done"; else log ERROR "finished with errors"; fi
-exit "${rc}"
+  for node in "${names[@]}"; do
+    total=$((total + 1))
+    [ "${fails[${node}]:-0}" -lt "${probe_fails}" ] || dead=$((dead + 1))
+  done
+  # Every probe failing points at this pod's own network, not at the gateways: fall back to the Node conditions.
+  if [ "${dead}" -eq "${total}" ] && [ "${total}" -gt 0 ]; then
+    use_probe=false
+    if [ "${probes_ignored}" = false ]; then probes_ignored=true; log WARN "all ${total} gateways fail the kubelet probe: probes ignored, Node conditions decide"; fi
+  elif [ "${probes_ignored}" = true ]; then
+    probes_ignored=false; log INFO "kubelet probes answer again"
+  fi
+
+  for node in "${names[@]}"; do
+    f=${fails[${node}]:-0}
+    reason="" state=ok
+    if [ "${cordons[${node}]}" = true ]; then state=cordoned reason="cordoned"
+    elif [ "${statuses[${node}]}" != True ]; then state=not-ready reason="Ready=${statuses[${node}]} for ${ages[${node}]}s"
+    elif [ "${use_probe}" = true ] && [ "${f}" -ge "${probe_fails}" ]; then state=down reason="kubelet port ${port} unreachable (${f} probes)"
+    elif [ "${use_probe}" = true ] && [ "${f}" -gt 0 ]; then
+      # not down yet: keep the label as it is
+      log_change WARN "${node}" "suspect${f}" "kubelet probe failed ${f}/${probe_fails}"
+      continue
+    elif [ "${ages[${node}]}" -lt "${hold}" ]; then state=holding reason="Ready for ${ages[${node}]}s (hold ${hold}s)"
+    elif [ "${use_probe}" = true ] && [ -n "${last_down[${node}]:-}" ] && [ $((now - last_down[${node}])) -lt "${hold}" ]; then
+      state=holding reason="kubelet probe was down $((now - last_down[${node}]))s ago (hold ${hold}s)"
+    fi
+
+    if [ -z "${reason}" ]; then
+      log_change INFO "${node}" ok "eligible: Ready for ${ages[${node}]}s, kubelet probes clean"
+      # The Cilium agent copies the Node labels to the CiliumNode, so the Node label is enough here.
+      if [ "${currents[${node}]}" != true ]; then
+        log INFO "${node}: set ${ready}=true on the Node"
+        k label node "${node}" "${ready}=true" --overwrite || log ERROR "${node}: FAILED to label the Node"
+      fi
+    else
+      log_change WARN "${node}" "${state}" "${reason}"
+      if [ "${currents[${node}]}" != - ] || grep -qxF "${node}" <<< "${cn}"; then
+        log WARN "${node}: ${reason}: remove ${ready} from the CiliumNode and the Node"
+        # The CiliumNode first: its agent cannot do it when the node is down.
+        k label ciliumnode "${node}" "${ready}-" || log ERROR "${node}: FAILED to unlabel the CiliumNode"
+        k label node "${node}" "${ready}-" || log ERROR "${node}: FAILED to unlabel the Node"
+      fi
+    fi
+  done
+}
+
+open_watch() { exec {wfd}< <(kubectl get nodes -l "${role}" --watch-only -o name 2>/dev/null); }
+
+wait_event() {
+  local rc=0
+  read -r -t "${wake}" -u "${wfd}" _ || rc=$?
+  if [ "${rc}" -eq 0 ]; then
+    while read -r -t 0.2 -u "${wfd}" _; do :; done
+  elif [ "${rc}" -le 128 ]; then
+    # EOF: the watch ended (server timeout, API restart); open a new one
+    exec {wfd}<&-
+    sleep 1
+    open_watch
+  fi
+}
+
+# The watch is opened before the first reconcile, so no event falls between the two.
+open_watch
+while true; do
+  touch "${heartbeat}"
+  reconcile
+  wait_event
+done

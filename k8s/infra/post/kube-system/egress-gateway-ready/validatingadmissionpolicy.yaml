@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/admissionregistration.k8s.io/validatingadmissionpolicy_v1.json
-# The CronJob egress-gateway-ready may patch any Node and CiliumNode (RBAC cannot limit a patch to a label), but an update from its
+# The Deployment egress-gateway-ready may patch any Node and CiliumNode (RBAC cannot limit a patch to a label), but an update from its
 # ServiceAccount may change only the label portableinfo.cloud/egress-gateway-ready, and only to "true".
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy
@@ -40,7 +40,7 @@ spec:
     - expression: >-
         variables.labels.all(k, k == variables.key || (k in variables.oldLabels && variables.oldLabels[k] == variables.labels[k])) &&
         variables.oldLabels.all(k, k == variables.key || k in variables.labels)
-      message: the CronJob egress-gateway-ready may change only the label portableinfo.cloud/egress-gateway-ready
+      message: the Deployment egress-gateway-ready may change only the label portableinfo.cloud/egress-gateway-ready
     - expression: >-
         !(variables.key in variables.labels) || variables.labels[variables.key] == 'true'
       message: the label portableinfo.cloud/egress-gateway-ready may only be "true"
@@ -49,4 +49,4 @@ spec:
         object.metadata.?annotations.orValue({}) == oldObject.metadata.?annotations.orValue({}) &&
         object.metadata.?finalizers.orValue([]) == oldObject.metadata.?finalizers.orValue([]) &&
         object.metadata.?ownerReferences.orValue([]) == oldObject.metadata.?ownerReferences.orValue([])
-      message: the CronJob egress-gateway-ready may not change anything but the label
+      message: the Deployment egress-gateway-ready may not change anything but the label
