@@ -22,6 +22,10 @@
             {
               "users": ["signer", "mirror"],
               "actions": ["read", "create", "update"]
+            },
+            {
+              "users": ["build"],
+              "actions": ["read"]
             }
           ],
           "anonymousPolicy": ["read"]
