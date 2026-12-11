@@ -22,6 +22,10 @@ spec:
       retries: 3
   values:
     installCRDs: true
+    crds:
+      annotations:
+        # keeps the CRDs, and with them every ExternalSecret, when the release is uninstalled
+        helm.sh/resource-policy: keep
     podLabels:
       prometheus-scrape: "true"
     # the controller calls api.github.com (the webhook and cert controller below stay internal)
