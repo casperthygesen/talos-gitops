@@ -131,7 +131,7 @@ kubectl --kubeconfig homelab-runners.kubeconfig get nodes                       
 
 Put the file in `claude-guest-kubeconfig.enc.yaml` (SOPS, "Secrets (SOPS)" in the root `readme.md`) under the key `homelab-runners.kubeconfig`, add it to `kustomization.yaml`, delete the local copy, and check that its `server:`
 host is the one the network policy allows. The token cannot be revoked on its own: Omni can only delete the signing key (`omnictl delete jwtpublickeys <kid>`), which invalidates every token signed in the same window,
-so a leak means a new kubeconfig for each of them. It expires after 365 days: renew by creating a new one the same way and replacing the Secret; Reloader is not set, the file updates in the running pod.
+so a leak means a new kubeconfig for each of them. It expires after 365 days (`prometheusrule.yaml` alerts 30 and 7 days before the date recorded there): renew by creating a new one the same way, replacing the Secret and updating that date in the same PR; Reloader is not set, the file updates in the running pod.
 
 ## Check what the pod can and cannot do
 

@@ -12,6 +12,7 @@ resources:
   - externalsecret.yaml
   - claude-cloudflare.enc.yaml
   - omni-service-account.enc.yaml
+  - claude-guest-kubeconfig.enc.yaml
   - prometheusrule.yaml
   - usage-poller/podmonitor.yaml
 configMapGenerator:
