@@ -1,0 +1,60 @@
+# Fails when traffic to the LAN echo server does not leave from an egress gateway address; the CronJobLastRunFailed alert reports it.
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: egress-test
+  namespace: egress-test-system
+  annotations:
+    jobs/description: Calls the echo server on the LAN and fails unless it sees the source address of an egress gateway.
+    jobs/group: Cilium
+    jobs/order: "20"
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 60
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: egress-test
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: check
+              # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
+              image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261209.693@sha256:6fb550f00a50d1ee551da6ea331961011701fcff6edb56d0e9ec2f62be91f9e3
+              command:
+                - bash
+                - /scripts/check.sh
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 64Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+          volumes:
+            - name: scripts
+              configMap:
+                name: egress-test

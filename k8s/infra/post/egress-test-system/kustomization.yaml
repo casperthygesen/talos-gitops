@@ -1,0 +1,17 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: egress-test-system
+resources:
+  - namespace.yaml
+  - networkpolicy.yaml
+  - cronjob.yaml
+configMapGenerator:
+  - name: egress-test
+    files:
+      - check.sh
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled # shell uses $ freely
+generatorOptions:
+  disableNameSuffixHash: true

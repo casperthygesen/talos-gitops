@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - cilium/ciliumclusterwidenetworkpolicy.yaml
   - cilium/ciliumegressgatewaypolicy.yaml
+  - cilium/ciliumegressgatewaypolicy-egress-test.yaml
   #- cilium/cilium-loadbalancer-ip-pool.yaml
   #- cilium/cilium-l2-announcement-policy.yaml
   - cert-manager/
@@ -14,6 +15,7 @@ resources:
   - metallb/l2advertisement.yaml
   - kube-system/ciliumnetworkpolicy.yaml
   - kube-system/egress-gateway-ready/
+  - egress-test-system/
   - registry-system/zot-certificate.yaml
   - registry-system/zot-client-ca-certificate.yaml
   - registry-system/zot-client-clusterissuer.yaml

@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumegressgatewaypolicy_v2.json
+# Traffic of egress-test-system to the echo server on the LAN (the Raspberry Pi) leaves from a gateway address. online-workloads
+# excludes 192.168.0.0/16, so this policy names the one LAN address; the most specific destination wins.
+---
+apiVersion: cilium.io/v2
+kind: CiliumEgressGatewayPolicy
+metadata:
+  name: egress-test
+spec:
+  selectors:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: egress-test-system
+  destinationCIDRs:
+    - 192.168.1.200/32
+  # The CRD requires egressGateway; Cilium ignores it while egressGateways has entries.
+  egressGateway:
+    nodeSelector:
+      matchLabels:
+        portableinfo.cloud/egress-gateway: a
+        portableinfo.cloud/egress-gateway-ready: "true"
+    egressIP: 192.168.1.218
+  egressGateways:
+    - nodeSelector:
+        matchLabels:
+          portableinfo.cloud/egress-gateway: a
+          portableinfo.cloud/egress-gateway-ready: "true"
+      egressIP: 192.168.1.218
+    - nodeSelector:
+        matchLabels:
+          portableinfo.cloud/egress-gateway: b
+          portableinfo.cloud/egress-gateway-ready: "true"
+      egressIP: 192.168.1.219
