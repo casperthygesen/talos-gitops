@@ -33,7 +33,7 @@ spec:
     - toEntities:
         - kube-apiserver
 ---
-# Dependency-Track API (192.168.1.242, the LB IP, is seen as world).
+# Dependency-Track API (192.168.1.242, the LB IP, is inside the LAN range).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -45,10 +45,16 @@ spec:
       app.kubernetes.io/name: dependency-track-api-server
   ingress:
     - fromEntities:
-        - world
         - host
         - remote-node
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # the LAN, not `world`: that entity includes the internet
+    - fromCIDR:
+        - 192.168.1.0/24
       toPorts:
         - ports:
             - port: "8080"
