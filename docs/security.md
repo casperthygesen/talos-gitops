@@ -66,9 +66,10 @@ Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as 
 | `agents` | `claude-system`, `agents-helpers-system`, `claude-vm-system` | Agent workloads and the helpers of the agent that reach the internet |
 | `workstation` | `homeserver-vm-system`, `dns-spike-system` | Hand-managed VMs |
 | `edge` | `arc-controller-system`, `arc-runners-system` of the `mirror-runner-a` cluster | Internet-facing workloads in a separate cluster, treated as compromised |
+| `airlock` | none yet | Trusted and online: the one crossing between the internet and the air-gapped core. Holds trust keys such as the image signer, runs no CI or other arbitrary code, reaches only the hosts it needs and pushes into core over mTLS. A separate cluster, not a namespace of the core cluster |
 
 - `claude-system` holds `claude-rc` only; the status and break-glass pages (`claude-elevate`, `claude-jobs` with cluster-wide rights, and the read-only pages) are in `cockpit-system`. `agents-helpers-system` holds `claude-urlshare`, `claude-cockpit` and `claude-vm-upgrade`, which reach the internet. Elevate writes its tokens into a Secret in `claude-system`; that is the one write from `core` into `agents`.
-- The VAP `require-namespace-zone` (`k8s/infra/policy-system/`) requires one of the four values on a new namespace and rejects a change. `default`, `kube-*`, `flux-system` and `cilium-secrets` are exempt; `flux-system` is labelled `core` by the FluxInstance patch.
+- The VAP `require-namespace-zone` (`k8s/infra/policy-system/`) requires one of the five values on a new namespace and rejects a change. `default`, `kube-*`, `flux-system` and `cilium-secrets` are exempt; `flux-system` is labelled `core` by the FluxInstance patch.
 - The Polaris check `namespaceZoneLabel` applies the same rule to the manifests in CI and to namespaces that already exist, which the VAP does not re-check.
 - No network policy uses the label yet.
 

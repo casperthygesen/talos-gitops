@@ -30,7 +30,7 @@ spec:
         request.operation == "UPDATE" ? oldObject.metadata.?labels["portableinfo.cloud/zone"].orValue("") : ""
   validations:
     - expression: >-
-        variables.zone in ["core", "agents", "workstation", "edge"] || (request.operation == "UPDATE" && variables.oldZone == "" && variables.zone == "")
-      message: the label portableinfo.cloud/zone must be core, agents, workstation or edge
+        variables.zone in ["core", "agents", "workstation", "edge", "airlock"] || (request.operation == "UPDATE" && variables.oldZone == "" && variables.zone == "")
+      message: the label portableinfo.cloud/zone must be core, agents, workstation, edge or airlock
     - expression: variables.oldZone == "" || variables.zone == variables.oldZone
       message: the label portableinfo.cloud/zone cannot be changed or removed

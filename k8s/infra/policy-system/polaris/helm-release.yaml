@@ -325,7 +325,7 @@ spec:
         # require-namespace-zone
         namespaceZoneLabel:
           successMessage: Namespace sets portableinfo.cloud/zone
-          failureMessage: the label portableinfo.cloud/zone must be core, agents, workstation or edge
+          failureMessage: the label portableinfo.cloud/zone must be core, agents, workstation, edge or airlock
           category: Security
           target: Namespace
           schema:
@@ -350,6 +350,7 @@ spec:
                           - agents
                           - workstation
                           - edge
+                          - airlock
         # require-trust-bundle-reload
         trustBundleReload:
           successMessage: Workload reloads when the injected trust bundle changes
