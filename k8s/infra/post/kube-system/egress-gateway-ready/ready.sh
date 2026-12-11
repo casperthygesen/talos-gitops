@@ -9,28 +9,33 @@ hold=120
 
 reconcile() {
   touch /work/alive
-  kubectl get nodes -l "${role}" -o json | jq -r --arg label "${ready}" --argjson hold "${hold}" --argjson now "$(date +%s)" '
-    [.items[]
-     | (.status.conditions[] | select(.type == "Ready")) as $condition
-     | ($now - ($condition.lastTransitionTime | fromdateiso8601)) as $readyFor
-     | (.spec.unschedulable // false) as $cordoned
-     | {name: .metadata.name,
-        eligible: ($condition.status == "True" and $readyFor >= $hold and ($cordoned | not)),
-        labelled: (.metadata.labels[$label] == "true")}] as $gateways
-    | ($gateways | any(.eligible)) as $anyEligible
-    | $gateways[]
-    | select($anyEligible and .eligible != .labelled)
-    | "\(.eligible) \(.name)"' |
-  while read -r eligible node; do
-    echo "$(date -u +%FT%TZ) ${node}: eligible=${eligible}"
-    if [ "${eligible}" = true ]; then
-      # the Cilium agent copies the Node labels to the CiliumNode
-      kubectl label node "${node}" "${ready}=true" --overwrite
-    else
-      # the agent of a dead node cannot clear its CiliumNode; the Node keeps the label until that worked, so the next pass retries
-      kubectl label ciliumnode "${node}" "${ready}-" && kubectl label node "${node}" "${ready}-"
-    fi
-  done
+  local nodes eligible labelled node
+  nodes=$(kubectl get nodes -l "${role}" -o json) || return 0
+
+  # names of the gateways that are Ready for at least HOLD seconds and not cordoned
+  eligible=$(jq -r --argjson now "$(date +%s)" --argjson hold "${hold}" '
+    .items[]
+    | select(.spec.unschedulable | not)
+    | select(any(.status.conditions[]; .type == "Ready" and .status == "True" and $now - (.lastTransitionTime | fromdateiso8601) >= $hold))
+    | .metadata.name' <<< "${nodes}" | sort)
+  # names of the gateways that carry the label
+  labelled=$(jq -r --arg label "${ready}" '.items[] | select(.metadata.labels[$label] == "true") | .metadata.name' <<< "${nodes}" | sort)
+
+  [ -n "${eligible}" ] || return 0
+
+  # eligible without the label
+  while read -r node; do
+    echo "$(date -u +%FT%TZ) ${node}: eligible"
+    # the Cilium agent copies the Node labels to the CiliumNode
+    kubectl label node "${node}" "${ready}=true" --overwrite
+  done < <(comm -23 <(printf '%s' "${eligible}") <(printf '%s' "${labelled}"))
+
+  # labelled but not eligible
+  while read -r node; do
+    echo "$(date -u +%FT%TZ) ${node}: not eligible"
+    # the agent of a dead node cannot clear its CiliumNode; the Node keeps the label until that worked, so the next pass retries
+    kubectl label ciliumnode "${node}" "${ready}-" && kubectl label node "${node}" "${ready}-"
+  done < <(comm -13 <(printf '%s' "${eligible}") <(printf '%s' "${labelled}"))
 }
 
 { kubectl get nodes -l "${role}" --watch-only -o name & while true; do echo; sleep 10; done; } |
