@@ -1,0 +1,21 @@
+---
+# Presented by the build runners when they write to zot (identity "build").
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: zot-client-build
+  namespace: arc-runners-system
+spec:
+  secretName: zot-client-build
+  commonName: build
+  duration: 2160h
+  renewBefore: 720h
+  usages:
+    - client auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: zot-client
+    kind: ClusterIssuer
