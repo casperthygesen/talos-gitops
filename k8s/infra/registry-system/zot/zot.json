@@ -24,7 +24,7 @@
               "actions": ["read", "create", "update"]
             }
           ],
-          "anonymousPolicy": ["read", "create", "update", "delete"]
+          "anonymousPolicy": ["read"]
         }
       },
       "metrics": {
