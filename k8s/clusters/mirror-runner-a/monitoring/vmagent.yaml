@@ -1,0 +1,172 @@
+# Scrapes this cluster and remote-writes to the VMSingle of the host cluster through its LoadBalancer vmsingle-otlp-lb
+# (192.168.1.243, which Cilium translates to the vmsingle pod: talos-runner-vm-egress, and the vmsingle policy admits the VM).
+# Every series carries cluster="homelab-runners".
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vmagent
+  namespace: monitoring-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: vmagent
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - nodes
+      - nodes/metrics
+      - pods
+    verbs:
+      - get
+      - list
+      - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: vmagent
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: vmagent
+subjects:
+  - kind: ServiceAccount
+    name: vmagent
+    namespace: monitoring-system
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vmagent
+  namespace: monitoring-system
+data:
+  scrape.yml: |
+    global:
+      scrape_interval: 1m
+    scrape_configs:
+      - job_name: kubelet
+        scheme: https
+        authorization:
+          credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        # Talos kubelet serving certificates are self-signed
+        tls_config:
+          insecure_skip_verify: true
+        kubernetes_sd_configs:
+          - role: node
+        metric_relabel_configs:
+          - source_labels: [__name__]
+            regex: kubelet_running_(pods|containers)|kubelet_volume_stats_.*|kubelet_node_name|kubelet_pod_start_duration_seconds_.*
+            action: keep
+      - job_name: cadvisor
+        scheme: https
+        metrics_path: /metrics/cadvisor
+        authorization:
+          credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        tls_config:
+          insecure_skip_verify: true
+        kubernetes_sd_configs:
+          - role: node
+        metric_relabel_configs:
+          - source_labels: [__name__]
+            regex: container_(cpu_usage_seconds_total|cpu_cfs_throttled_periods_total|cpu_cfs_periods_total|memory_working_set_bytes|memory_rss|memory_oom_events_total|network_(receive|transmit)_bytes_total|fs_(reads|writes)_bytes_total)|machine_(cpu_cores|memory_bytes)
+            action: keep
+          # series of the pod sandbox and of cgroups above the containers
+          - source_labels: [container]
+            regex: ""
+            action: drop
+      - job_name: node-exporter
+        kubernetes_sd_configs:
+          - role: pod
+            selectors:
+              - role: pod
+                label: app.kubernetes.io/name=node-exporter
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_host_ip]
+            replacement: $1:9100
+            target_label: __address__
+          - source_labels: [__meta_kubernetes_pod_node_name]
+            target_label: node
+      - job_name: kube-state-metrics
+        honor_labels: true
+        static_configs:
+          - targets:
+              - kube-state-metrics.monitoring-system.svc:8080
+      - job_name: vmagent
+        static_configs:
+          - targets:
+              - localhost:8429
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vmagent
+  namespace: monitoring-system
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vmagent
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: vmagent
+    spec:
+      serviceAccountName: vmagent
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: vmagent
+          # renovate: datasource=docker depName=quay.io/victoriametrics/vmagent versioning=docker
+          image: quay.io/victoriametrics/vmagent:v1.158.0@sha256:3eeb7e7607687d926a2d70379575e0e087715a61a1d779c5e808ab7ca87c69d3
+          args:
+            - -promscrape.config=/config/scrape.yml
+            - -promscrape.configCheckInterval=1m
+            - -remoteWrite.url=http://192.168.1.243/api/v1/write
+            - -remoteWrite.label=cluster=homelab-runners
+            - -remoteWrite.tmpDataPath=/queue
+            - -remoteWrite.maxDiskUsagePerURL=256MiB
+          ports:
+            - name: http
+              containerPort: 8429
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 192Mi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: queue
+              mountPath: /queue
+      volumes:
+        - name: config
+          configMap:
+            name: vmagent
+        # the queue holds samples while the host's VMSingle is unreachable; it is lost with the pod
+        - name: queue
+          emptyDir:
+            sizeLimit: 512Mi

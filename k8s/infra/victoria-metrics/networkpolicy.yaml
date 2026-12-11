@@ -87,6 +87,19 @@ spec:
         - ports:
             - port: "8429"
               protocol: TCP
+    # the vmagent of the homelab-runners guest cluster remote-writes through the same LB; the runners there are untrusted, so only the write path is open
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: arc-runners-system
+            k8s:kubevirt.io/vm: talos-runner-vm
+      toPorts:
+        - ports:
+            - port: "8429"
+              protocol: TCP
+          rules:
+            http:
+              - method: POST
+                path: /api/v1/write
   egress:
     - toEntities:
         - cluster

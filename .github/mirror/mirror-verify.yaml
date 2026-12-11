@@ -226,6 +226,7 @@ rules:
       - quay.io/kubevirt/*
       - quay.io/prometheus/*
       - quay.io/victoriametrics/victoria-metrics
+      - quay.io/victoriametrics/vmagent
       - quay.io/victoriametrics/vmalert
       - ghcr.io/actions/gha-runner-scale-set-controller
       - ghcr.io/falcondev-oss/github-actions-cache-server

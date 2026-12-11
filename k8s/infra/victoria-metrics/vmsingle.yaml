@@ -11,6 +11,9 @@ spec:
     tag: v1.158.0@sha256:ba4d76cc1259e3cd11333778b303a9ba3e0929c7d6331888596abb056b31e4af
   retentionPeriod: 30d
   scrapeInterval: 1m
+  # Added to every scraped series that has no cluster label; the guest cluster's vmagent sets cluster="homelab-runners" on what it pushes.
+  externalLabels:
+    cluster: homelab
   # Scrapes every VMServiceScrape, VMPodScrape and VMRule's targets in all namespaces, including the ones converted from the Prometheus operator's objects.
   selectAllByDefault: true
   # The operator defaults VMSingle to ingest-only, which turns scraping off.

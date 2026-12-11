@@ -46,6 +46,16 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
+    # Metrics of the guest: its vmagent remote-writes to vmsingle-otlp-lb (192.168.1.243), which Cilium translates to the vmsingle pod,
+    # so a CIDR rule would not match (the Claude VM reaches the same LB).
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
+      toPorts:
+        - ports:
+            - port: "8429"
+              protocol: TCP
     # SideroLink of the Omni account. The join config enables the gRPC tunnel (grpc_tunnel=true in its apiUrl), which carries
     # WireGuard inside the HTTPS connection, so this one name on 443 is all Omni needs. Without the tunnel the API hands the
     # guest plain WireGuard peer addresses that no DNS answer names, and toFQDNs cannot allow them.

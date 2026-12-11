@@ -304,6 +304,9 @@ quay.io:
     victoriametrics/vmalert:
       # renovate: datasource=docker depName=quay.io/victoriametrics/vmalert
       - "v1.158.0"
+    victoriametrics/vmagent:
+      # renovate: datasource=docker depName=quay.io/victoriametrics/vmagent
+      - "v1.158.0"
 registry.k8s.io:
   images:
     coredns/coredns:

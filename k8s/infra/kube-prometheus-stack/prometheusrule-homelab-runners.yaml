@@ -1,0 +1,51 @@
+# Series of the guest cluster homelab-runners carry cluster="homelab-runners" (its vmagent remote-writes them). The generic node, workload and
+# filesystem alerts match them too; these rules cover what only the guest needs.
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: homelab-runners-alerts
+  namespace: kube-prometheus-stack-system
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: homelab-runners
+      rules:
+        - alert: HomelabRunnersNoMetrics
+          expr: (max(up{cluster="homelab-runners", job="node-exporter"}) or vector(0)) == 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: No metrics from the homelab-runners cluster for 15m
+            description: Its vmagent in monitoring-system does not reach vmsingle, or node-exporter is down. VirtualMachineNotRunning tells whether the VM is up; kubectl --kubeconfig /etc/homelab-runners-kubeconfig/homelab-runners.kubeconfig -n monitoring-system logs deploy/vmagent shows the remote-write errors.
+        - alert: HomelabRunnersMemoryLow
+          expr: |
+            node_memory_MemAvailable_bytes{cluster="homelab-runners"}
+            / node_memory_MemTotal_bytes{cluster="homelab-runners"} < 0.1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Less than 10% of the memory of the homelab-runners node is available
+            description: 'The VM has 10 GiB, and every runner is limited to 1 GiB (k8s/clusters/mirror-runner-a/README.md). Available: {{ $value | humanizePercentage }}.'
+        - alert: HomelabRunnersContainerOOMKilled
+          expr: |
+            kube_pod_container_status_last_terminated_reason{cluster="homelab-runners", reason="OOMKilled"} == 1
+            and on (namespace, pod, container)
+            increase(kube_pod_container_status_restarts_total{cluster="homelab-runners"}[15m]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }} container {{ $labels.container }} was OOM-killed in homelab-runners"
+            description: kubectl --kubeconfig /etc/homelab-runners-kubeconfig/homelab-runners.kubeconfig -n {{ $labels.namespace }} describe pod {{ $labels.pod }}
+        - alert: HomelabRunnersListenerMissing
+          expr: |
+            (max(kube_pod_status_phase{cluster="homelab-runners", namespace="arc-controller-system", pod=~".+-listener", phase="Running"}) or vector(0)) == 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: The ARC listener of the homelab-runners cluster is not running
+            description: Without the listener no runner is scaled up; kubectl --kubeconfig /etc/homelab-runners-kubeconfig/homelab-runners.kubeconfig -n arc-controller-system get pods shows its state.
