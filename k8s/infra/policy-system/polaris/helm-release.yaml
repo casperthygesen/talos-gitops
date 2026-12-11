@@ -326,7 +326,7 @@ spec:
         # require-namespace-zone
         namespaceZoneLabel:
           successMessage: Namespace sets portableinfo.cloud/zone
-          failureMessage: the label portableinfo.cloud/zone must be core, agents, workstation or edge
+          failureMessage: the label portableinfo.cloud/zone must be core, agents, workstation, edge or airlock
           category: Security
           target: Namespace
           schema:
@@ -351,10 +351,11 @@ spec:
                           - agents
                           - workstation
                           - edge
+                          - airlock
         # docs/security.md, Zones: only core may run privileged workloads
         nonCoreNamespaceNotPrivileged:
           successMessage: Namespace outside zone core does not enforce the privileged Pod Security level
-          failureMessage: a namespace of zone agents, workstation or edge must enforce baseline or restricted, not privileged
+          failureMessage: a namespace of zone agents, workstation, edge or airlock must enforce baseline or restricted, not privileged
           category: Security
           target: Namespace
           schema:
@@ -379,6 +380,7 @@ spec:
                             - agents
                             - workstation
                             - edge
+                            - airlock
             then:
               properties:
                 metadata:
