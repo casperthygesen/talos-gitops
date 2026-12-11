@@ -10,6 +10,8 @@ metadata:
     jobs/group: Cilium
     jobs/order: "20"
 spec:
+  # Suspended until the Raspberry Pi echo server runs (docs/egress-echo-pi/README.md); remove this line then.
+  suspend: true
   schedule: "*/5 * * * *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
