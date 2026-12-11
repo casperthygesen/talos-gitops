@@ -22,7 +22,6 @@ resources:
   - gitops-infra-dependency-track-system.yaml
   - gitops-infra-trivy-system.yaml
   - gitops-infra-reloader-system.yaml
-  #- gitops-infra-external-dns.yaml
   - gitops-infra-kubevirt.yaml
   - gitops-infra-post.yaml
   - gitops-infra-kyverno-policies.yaml

@@ -237,8 +237,6 @@
         "!quay.io/victoriametrics/operator",
         "!registry.k8s.io/coredns/coredns",
         "!registry.k8s.io/etcd",
-        "!registry.k8s.io/external-dns/charts/external-dns",
-        "!registry.k8s.io/external-dns/external-dns",
         "!registry.k8s.io/kube-apiserver",
         "!registry.k8s.io/kube-controller-manager",
         "!registry.k8s.io/kube-proxy",

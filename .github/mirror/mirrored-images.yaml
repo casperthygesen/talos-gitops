@@ -309,9 +309,6 @@ registry.k8s.io:
     coredns/coredns:
       # renovate: datasource=docker depName=registry.k8s.io/coredns/coredns
       - "v1.15.0"
-    external-dns/external-dns:
-      # renovate: datasource=docker depName=registry.k8s.io/external-dns/external-dns
-      - "v0.24.0"
     kube-state-metrics/kube-state-metrics:
       # renovate: datasource=docker depName=registry.k8s.io/kube-state-metrics/kube-state-metrics
       - "v2.20.0"

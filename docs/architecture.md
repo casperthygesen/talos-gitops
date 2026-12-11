@@ -43,7 +43,7 @@ flowchart LR
     ctrl --> ss["secret-store-system"]
     ctrl --> polsys["policy-system"]
     polsys --> kyv["kyverno"] --> imgp["image-policies"] --> kv["kubevirt"]
-    ctrl --> free["reloader, victoria-metrics,<br/>external-dns"]
+    ctrl --> free["reloader, victoria-metrics"]
     ss --> sec["trivy-system,<br/>dependency-track-system"]
     cil --> post["gitops-infra-post<br/>Cilium and MetalLB pools,<br/>registry and KubeVirt config"]
     leaf --> post
