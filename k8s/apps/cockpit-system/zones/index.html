@@ -104,6 +104,9 @@
   .gw-net { background: var(--accent); color: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; padding: 8px; text-align: center; }
   .gw-direct { border: 2px dashed var(--accent); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 12px; }
   @media (max-width: 760px) { .gw-flow { grid-template-columns: minmax(0, 1fr); } .gw-arrow { transform: rotate(90deg); } }
+  details.quiet { border-top: 1px solid var(--grid); padding-top: 10px; }
+  details.quiet > summary { cursor: pointer; color: var(--accent); font-size: var(--fs-md); }
+  .chip .n { color: var(--muted); font-weight: 500; }
   ul.wls { list-style: none; margin: 0; padding: 0; }
   li.wl { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr) minmax(0, 14rem); gap: 6px 16px; padding: 12px 0; border-top: 1px solid var(--grid); align-items: start; }
   li.wl:first-child { border-top: 0; }
@@ -305,14 +308,20 @@ function overview(zones) {
   return `<table><thead><tr><th>Zone</th><th>Internet egress</th><th class="r hide-sm">Namespaces</th><th class="r hide-sm">Workloads</th><th class="r hide-sm">Destinations</th><th class="r hide-sm">Flows, 24 h</th><th>Inbound</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+// Per-destination traffic from Hubble (events in 24 h), or null while the metric is not collected.
+// Rows and chips sort by it when present and by name otherwise, so no layout changes when it arrives.
+const destTraffic = (w, dest) => w.flows?.byDestination?.[dest] ?? null;
+const byTraffic = (get) => (a, b) => (get(b) ?? -1) - (get(a) ?? -1) || cmp(a.name ?? a, b.name ?? b);
+
 function workloadsTable(shown) {
   if (!shown.length) return `<div class="empty">No workloads.</div>`;
   const row = (w) => {
     const e = w.egress, online = e.level !== "closed";
-    const dests = [...e.domains, ...e.cidrs].sort(cmp);
+    const dests = [...e.domains, ...e.cidrs].sort(byTraffic((d) => destTraffic(w, d)));
+    const chip = (d) => { const n = destTraffic(w, d); return `<span class="chip mono">${esc(d)}${n == null ? "" : ` <span class="n">${compact(n)}</span>`}</span>`; };
     const shownD = dests.slice(0, 3), rest = dests.slice(3);
     const eg = !online ? `<span class="chip closed">no internet</span>`
-      : `<div class="chips">${e.level === "any" ? `<span class="chip open">any address${e.ports.size ? " · " + esc([...e.ports].sort(cmp).join(", ")) : ""}</span>` : ""}${shownD.map((d) => `<span class="chip mono">${esc(d)}</span>`).join("")}${rest.length ? `<details class="more"><summary class="chip">+${rest.length} more</summary><div class="chips">${rest.map((d) => `<span class="chip mono">${esc(d)}</span>`).join("")}</div></details>` : ""}</div>`;
+      : `<div class="chips">${e.level === "any" ? `<span class="chip open">any address${e.ports.size ? " · " + esc([...e.ports].sort(cmp).join(", ")) : ""}</span>` : ""}${shownD.map(chip).join("")}${rest.length ? `<details class="more"><summary class="chip">+${rest.length} more</summary><div class="chips">${rest.map(chip).join("")}</div></details>` : ""}</div>`;
     const dn = w.denied.reduce((a, x) => a + x.count, 0);
     const route = !online ? "" : w.gateway ? `<span class="route-gw">via gateway</span> <span class="sm">${esc(w.gateway.name)}</span>` : `<span class="route-node">from node IP</span>`;
     const flows = !online || !hubbleOk ? "" : w.flows ? `<span class="sm num">${compact(w.flows.day)} flows in 24 h</span>` : `<span class="sm">no traffic in 24 h</span>`;
@@ -324,7 +333,10 @@ function workloadsTable(shown) {
       <div class="wl-main">${eg}<div class="wl-meta">${[route, flows, denied].filter(Boolean).join(" · ")}</div></div>
       <div class="wl-in">${inb.length ? `<div class="chips">${inb.join("")}</div>` : ""}</div></li>`;
   };
-  return `<ul class="wls">${shown.map(row).join("")}</ul>`;
+  const quiet = (w) => w.egress.level === "closed" && !w.inbound.internet.length && !w.inbound.lan.length && !w.inbound.omni.length && !w.denied.length;
+  const active = shown.filter((w) => !quiet(w)).sort(byTraffic((w) => w.flows?.day ?? null));
+  const rest = shown.filter(quiet);
+  return `${active.length ? `<ul class="wls">${active.map(row).join("")}</ul>` : ""}${rest.length ? `<details class="quiet"><summary>${plural(rest.length, "workload")} with no internet and no inbound</summary><ul class="wls">${rest.map(row).join("")}</ul></details>` : ""}`;
 }
 
 function destinationsOf(shown) {
