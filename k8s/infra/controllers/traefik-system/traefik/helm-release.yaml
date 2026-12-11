@@ -116,10 +116,21 @@ spec:
       websecure:
         expose:
           default: false # TLS ends at Cloudflare
+    # Namespaced RBAC: Roles in the namespaces below instead of a ClusterRole that reads every Secret, ConfigMap and node of the cluster.
+    # Traefik reads no Secret (TLS ends at Cloudflare, no middleware uses one); an empty secretResourceNames grants every Secret of the
+    # namespaces, so it names one that does not exist. A new route in another namespace needs that namespace in the list.
+    rbac:
+      namespaced: true
+      secretResourceNames:
+        - traefik-reads-no-secrets
     providers:
       kubernetesCRD:
         enabled: true
         allowCrossNamespace: false
+        namespaces:
+          - dependency-track-system
+          - flux-system
+          - harper-pad-system
       kubernetesIngress:
         enabled: false
     ingressRoute:
