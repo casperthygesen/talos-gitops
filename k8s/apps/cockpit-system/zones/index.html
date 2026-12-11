@@ -445,7 +445,7 @@ function gatewayCard(d, zones) {
 function clusterCard(d) {
   const names = d.cluster_policies.slice().sort(cmp);
   if (!names.length) return "";
-  const granting = new Set(d.policies.filter((p) => p.cluster_wide).map((p) => p.name));
+  const granting = new Set(d.policies.filter((p) => p.cluster_wide && p.egress.length).map((p) => p.name));
   return `<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px"><h3>Cluster-wide policies</h3>
     <p class="rule">${granting.size ? `<b>${plural(granting.size, "cluster-wide policy", "cluster-wide policies")} allow the internet</b>, for every pod they select, in every zone.` : "None of them allows the internet: they only open the health checks, ICMP and metrics scraping inside the cluster."}</p>
     <div class="chips">${names.map((n) => `<span class="chip">${esc(n)}${granting.has(n) ? ` <b>internet</b>` : ""}</span>`).join("")}</div></div>`;

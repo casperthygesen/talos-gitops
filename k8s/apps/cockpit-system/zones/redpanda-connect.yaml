@@ -244,7 +244,9 @@ processor_resources:
                     timeout: 10s
                 - catch:
                     - mapping: 'root = {"data": {"result": []}, "failed": true}'
-          result_map: 'meta flows_hour = this.data.result'
+          result_map: |
+            meta flows_hour = this.data.result
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["hubble flows"] } else { [] })
       - mapping: 'root = ""'
 
   # The message becomes the page's data. Rules to endpoints and the cluster entities are left out of the egress rules, and so are deny rules.
