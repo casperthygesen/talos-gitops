@@ -58,6 +58,13 @@ spec:
             - name: HOME
               value: /work
           # the loop touches /work/alive on every pass; a stuck loop is restarted
+          readinessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - '[ $(( $(date +%s) - $(stat -c %Y /work/alive) )) -lt 60 ]'
+            periodSeconds: 20
           livenessProbe:
             exec:
               command:
