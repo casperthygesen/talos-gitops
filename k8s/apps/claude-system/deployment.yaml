@@ -263,6 +263,8 @@ spec:
                 path: cilium-drops/SKILL.md
               - key: cluster-disk-usage.md
                 path: cluster-disk-usage/SKILL.md
+              - key: zot-mirror-check.md
+                path: zot-mirror-check/SKILL.md
               - key: polaris-report.md
                 path: polaris-report/SKILL.md
               - key: image-inspect.md
