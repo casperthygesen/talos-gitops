@@ -14,7 +14,6 @@ spec:
   dependsOn:
     - name: gitops-infra-bootstrap
     - name: gitops-infra-secret-store
-    - name: gitops-infra-github-tokens-system
     - name: gitops-infra-dependency-track-system
   sourceRef:
     kind: OCIRepository
