@@ -12,12 +12,14 @@ R=casperthygesen/talos-gitops
 gh workflow run render-manifests.yaml -R $R --ref claude/<topic> -f render_all=true
 sleep 10; gh run list -R $R --workflow render-manifests.yaml --branch claude/<topic> -L 1
 gh run watch <run-id> -R $R --exit-status
+before=$(git -C /workspace/wt-<topic> rev-parse HEAD)   # before the pull, to see what the render commit added
 git -C /workspace/wt-<topic> pull --rebase origin claude/<topic>   # the render commit is on the branch: pull before the next push
+git -C /workspace/wt-<topic> diff --stat $before HEAD
 ```
 
 - Always `render_all=true`. With `false` a manual run renders nothing and succeeds without a commit.
 - Only on a branch I created (`claude/*`), never `main` or another session's branch. The workflow pushes `chore: render manifests` with the Renovate App token (a push of mine would not start the other checks), so it is a normal commit: no force-push, pull with rebase before pushing again.
-- The commit only holds files under `rendered/` and what the render scripts write. Read `git diff --stat origin/claude/<topic> HEAD` after the pull: a file the pull request did not cause means `main` is stale (a Polaris or chart change that merged without its render). Say so in the pull request; merge `main` into the branch first if `main` has since fixed it.
+- The commit only holds files under `rendered/` and what the render scripts write. Read the `diff --stat` above (after the pull the branch equals `origin/claude/<topic>`, so a diff against that is empty): a file the pull request did not cause means `main` is stale (a Polaris or chart change that merged without its render). Say so in the pull request; merge `main` into the branch first if `main` has since fixed it.
 - Two open pull requests that change the same rendered files conflict. Merge the first, merge `main` into the second, then run the workflow on it.
 - Why a check failed: `gh pr checks <n> -R $R`, then `gh api repos/$R/actions/jobs/<job-id>/logs --allow-escape-sequences | sed 's/\x1b\[[0-9;]*[a-zA-Z]//g' | grep -E '^\S+ +( M|\?\?)|##\[error\]'` lists the files the render changed. `DIRS` in that log names the directories it rendered.
 - Say in the final reply that the render commit was added and which files it touched. The `update-mirror-lists.yaml` workflow works the same way for the mirror lists and the guest Flux (`gh workflow run update-mirror-lists.yaml --ref claude/<topic>`).
