@@ -4,7 +4,6 @@ kind: Kustomization
 resources:
   - secret.enc.yaml
   - deployment.yaml
-  - certificate.yaml
   - exporter-deployment.yaml
   - podmonitor.yaml
   - service.yaml

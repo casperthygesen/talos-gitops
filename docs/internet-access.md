@@ -27,12 +27,11 @@ Overview of which workloads reach the internet and why, and how traffic gets in.
 | `arc-controller-system`, `arc-runners-system` | GitHub, registries, OS package mirrors | Runner control plane and CI jobs |
 | `renovate-system` | GitHub, registries | Dependency updates |
 | `dependency-track-system` | Vulnerability feeds, package registries | Vulnerability and component data |
-| `cert-manager` | Let's Encrypt, Cloudflare API, public resolvers | ACME DNS-01 |
 | `external-secrets` | `api.github.com` | GitHub access token generator |
 | `kyverno` | `ghcr.io`, Sigstore | Image signature verification |
 | `gha-cache` | GitHub Actions hosts | Actions cache protocol |
 | `fileserver` | `*.r2.cloudflarestorage.com` | R2 object storage |
-| `traefik` | Cloudflare tunnel, `api.cloudflare.com`, `1.1.1.1` | Tunnel to Cloudflare |
+| `cloudflared` (`ingress-tunnel-system`) | Cloudflare tunnel, `api.cloudflare.com`, `1.1.1.1` | Tunnel to Cloudflare |
 | `adguard-home` | DoH upstreams, blocklists | DNS upstreams and filter lists |
 | CoreDNS | LAN, public resolvers | Upstream DNS |
 | `claude-rc` | Anthropic, GitHub, documentation hosts | Agent and its references |

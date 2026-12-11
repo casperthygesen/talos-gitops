@@ -84,11 +84,6 @@ spec:
             - containerPort: 3000
               name: http
               protocol: TCP
-            - containerPort: 443
-              name: https
-              protocol: TCP
-            - containerPort: 853
-              name: dns-tls
           volumeMounts:
             - name: tmp
               mountPath: /tmp
@@ -96,9 +91,7 @@ spec:
               mountPath: /opt/adguardhome/work/
             - name: adguard-config
               mountPath: /opt/adguardhome/conf/
-            - name: adguard-tls-cert
-              mountPath: /opt/adguardhome/conf/tls/
-          # The binary has file capability cap_net_bind_service=+eip to bind 53/443/853 as non-root. That needs the
+          # The binary has file capability cap_net_bind_service=+eip to bind 53 as non-root. That needs the
           # capability in the bounding set and no_new_privs off, so allowPrivilegeEscalation must stay true or exec fails.
           securityContext:
             allowPrivilegeEscalation: true
@@ -134,9 +127,6 @@ spec:
         - name: initial-config
           configMap:
             name: adguard-initial-config
-        - name: adguard-tls-cert
-          secret:
-            secretName: adguard-tls-cert
         - name: adguard-data
           ephemeral:
             volumeClaimTemplate:

@@ -35,7 +35,7 @@ MetalLB L2 pool `192.168.1.221-254`, `autoAssign: false`. Cilium LB-IPAM and L2 
 | `.244` | `vm-upgrade` poll listener, 80 HTTP | The two VM pods, host, remote-node. VM API paths need the per-VM token (*Virtual machines*), else 401; `/healthz` needs none |
 | `.245` | `urlshare` API, 80 | `192.168.1.0/24` |
 | `.246` / `.247` | SSH to `claude-vm` / `homeserver-vm` | `192.168.1.0/24` |
-| `.253` | AdGuard Home DNS, 53, 853, 443 | `world`, `cluster` |
+| `.253` | AdGuard Home DNS, 53 | `world`, `cluster` |
 
 Host-network pods listen on node addresses and no pod policy covers them; node-exporter serves plain HTTP on `<node IP>:9100`. LAN reach to node addresses is the router's call (*outside the repo*).
 Policies: `networkpolicy.yaml` next to each workload.
@@ -204,7 +204,7 @@ admitted unchanged.
 - Committed secrets are SOPS/age encrypted (`.sops.yaml`), checked in CI. Flux decrypts with `flux-system/sops-age`; the age key is outside Git.
 - Generated secrets never enter Git (Dependency-Track KEK and admin password, fileserver upload token, per-VM poll tokens, Garage keys). They come from External Secrets in `secret-store-system`. Each consuming namespace has its own read-only ClusterSecretStore (`secret-store-<namespace>`, usable only from that namespace), backed by a ServiceAccount whose Role can `get` only the named Secrets it needs; the writer store `secret-store` is usable only from `secret-store-system` itself, for the PushSecrets.
 - Losing the Dependency-Track KEK makes its encrypted content unreadable.
-- Certificates: internal CA (`portableinfo-root-ca`) for zot, Hubble and the runners' trust bundle; Let's Encrypt DNS-01 through Cloudflare for AdGuard. harper-pad's database uses client certificates.
+- Certificates: internal CA (`portableinfo-root-ca`) for zot, Hubble and the runners' trust bundle; no public certificates. harper-pad's database uses client certificates.
 
 ## Supply chain
 

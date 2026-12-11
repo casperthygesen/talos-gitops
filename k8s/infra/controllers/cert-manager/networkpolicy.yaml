@@ -34,46 +34,6 @@ spec:
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: cert-manager-controller-egress-world
-  namespace: cert-manager-system
-spec:
-  endpointSelector:
-    matchLabels:
-      app.kubernetes.io/name: cert-manager
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: kube-dns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: ANY
-          rules:
-            dns:
-              - matchPattern: "*"
-    - toFQDNs:
-        - matchName: acme-v02.api.letsencrypt.org
-        - matchName: acme-staging-v02.api.letsencrypt.org
-        - matchName: api.cloudflare.com
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
-    # DNS-01 self-check against the public resolvers
-    - toCIDRSet:
-        - cidr: 1.1.1.1/32
-        - cidr: 1.0.0.1/32
-        - cidr: 8.8.8.8/32
-        - cidr: 8.8.4.4/32
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: ANY
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
   name: cert-manager-webhook-ingress
   namespace: cert-manager-system
 spec:

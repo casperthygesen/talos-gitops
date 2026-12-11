@@ -42,7 +42,7 @@ spec:
     matchLabels:
       app: adguard-home
   ingress:
-    # DNS, DoT, DoH
+    # DNS
     - fromEntities:
         - world
         - cluster
@@ -50,10 +50,6 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-            - port: "853"
-              protocol: TCP
-            - port: "443"
-              protocol: TCP
     # Web UI: Omni service exposer (host network) and the exporter
     - fromEntities:
         - host

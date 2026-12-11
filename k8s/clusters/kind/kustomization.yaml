@@ -101,15 +101,6 @@ patches:
                 name: cloudflared-tunnel-token
           - target:
               kind: Secret
-              name: cloudflare-api-token-secret
-            patch: |
-              $patch: delete
-              apiVersion: v1
-              kind: Secret
-              metadata:
-                name: cloudflare-api-token-secret
-          - target:
-              kind: Secret
               name: dependency-track-vex-github-app
             patch: |
               $patch: delete
