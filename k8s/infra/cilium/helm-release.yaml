@@ -217,6 +217,9 @@ spec:
     dashboards:
       enabled: true
     kubeProxyReplacement: true
+    # Multus (k8s/infra/post/kube-system/multus) wraps the Cilium CNI config; an exclusive Cilium would rename it
+    cni:
+      exclusive: false
     # services are translated per packet in pods: socket-LB never sees a KubeVirt guest's connections, which then leave the node
     # untranslated (a LoadBalancer address announced by the VM's own node gets no answer)
     socketLB:
