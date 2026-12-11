@@ -12,6 +12,10 @@ spec:
   retryInterval: 2m
   prune: true
   wait: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
   timeout: 10m
   dependsOn:
     - name: gitops-infra-bootstrap

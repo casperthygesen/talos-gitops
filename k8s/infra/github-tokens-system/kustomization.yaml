@@ -7,3 +7,4 @@ resources:
   - clustersecretstore.yaml
   - githubaccesstoken.yaml
   - externalsecret.yaml
+  - vex-github-app.enc.yaml
