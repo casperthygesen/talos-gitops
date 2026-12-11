@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the ConfigMaps of the mirror signer into copies of k8s/infra/registry-system/mirror-signer and mirror-lists, before the manifests are pushed.
+"""Write the ConfigMaps of the mirror signer into copies of k8s/infra/mirror-signer-system/mirror-signer and mirror-lists, before the manifests are pushed.
 
   gen-mirror-signer-configmap.py <mirror-signer directory> <mirror-lists directory>
 
@@ -46,7 +46,7 @@ def block(name: str, text: str) -> list[str]:
 
 
 def configmap(name: str, files: dict[str, str]) -> list[str]:
-    lines = ["---", "apiVersion: v1", "kind: ConfigMap", "metadata:", f"  name: {name}", "  namespace: registry-system", "data:"]
+    lines = ["---", "apiVersion: v1", "kind: ConfigMap", "metadata:", f"  name: {name}", "  namespace: mirror-signer-system", "data:"]
     for key, text in files.items():
         lines += block(key, text)
     return lines

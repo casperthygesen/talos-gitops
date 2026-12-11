@@ -43,6 +43,6 @@ jobs:
       tag-prefix: signer
       version-arg: COSIGN_VERSION
       extra-paths: |
-        k8s/infra/registry-system/mirror-signer/signer.py
+        k8s/infra/mirror-signer-system/mirror-signer/signer.py
       build-contexts: |
         repo=.

@@ -1,4 +1,4 @@
-# The mirror signer (k8s/infra/registry-system/mirror-signer): python3 with PyYAML, cosign and skopeo, nothing else. Canonical's chiselled
+# The mirror signer (k8s/infra/mirror-signer-system/mirror-signer): python3 with PyYAML, cosign and skopeo, nothing else. Canonical's chiselled
 # Python rock (Ubuntu 24.04, Python 3.12): no shell, no package manager, only the packages Python needs. The code (signer.py) comes from
 # a ConfigMap, the CronJob sets the command.
 
@@ -43,7 +43,7 @@ ENV PYTHONPATH=/deps
 COPY smoke_test.py /tmp/smoke_test.py
 # signer.py is checked for syntax against this Python (named build context "repo")
 # hadolint ignore=DL3022
-COPY --from=repo k8s/infra/registry-system/mirror-signer/signer.py /tmp/signer.py
+COPY --from=repo k8s/infra/mirror-signer-system/mirror-signer/signer.py /tmp/signer.py
 RUN ["python3", "/tmp/smoke_test.py"]
 
 FROM base

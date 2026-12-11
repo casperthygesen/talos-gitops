@@ -62,7 +62,7 @@ jobs:
           mkdir -p deploy
           cp -r k8s deploy/k8s
           # the lists and the code of the mirror signer are ConfigMaps of the artifact, not files of the repository
-          python3 scripts/ci/gen-mirror-signer-configmap.py deploy/k8s/infra/registry-system/mirror-signer deploy/k8s/infra/registry-system/mirror-lists
+          python3 scripts/ci/gen-mirror-signer-configmap.py deploy/k8s/infra/mirror-signer-system/mirror-signer deploy/k8s/infra/mirror-signer-system/mirror-lists
           digest_url="$(flux push artifact "${OCI_REPO}:$(git rev-parse --short HEAD)" \
             --path="./deploy" \
             --source="$(git config --get remote.origin.url)" \

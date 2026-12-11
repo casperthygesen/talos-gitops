@@ -1,0 +1,12 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mirror-signer-system
+  labels:
+    portableinfo.cloud/zone: egress
+    claude-elevate/assess: "true"
+    claude-elevate/ops: "true"
+    claude-elevate/flux: "true"
+    jobs/run: "true" # the mirror-signer CronJob
+    pod-security.kubernetes.io/enforce: restricted

@@ -566,7 +566,7 @@
     },
     {
       "description": "The mirror-signer Job runs on a mirror copy, and nodes pull only signed copies. Its own image moves in a pull request of its own, together with its own entry of the mirror list (depName mirror-signer-runner), apart from the bump of the same image everywhere else: that bump starts a Job on the old, signed image, which signs the new digest, and the old tag stays listed until this pull request. The check of mirror-signer-image.yaml fails until the signature is there; re-run it after the other bump.",
-      "matchFileNames": ["k8s/infra/registry-system/mirror-signer/cronjob.yaml"],
+      "matchFileNames": ["k8s/infra/mirror-signer-system/mirror-signer/cronjob.yaml"],
       "groupName": "mirror-signer image",
       "groupSlug": "mirror-signer-image"
     },

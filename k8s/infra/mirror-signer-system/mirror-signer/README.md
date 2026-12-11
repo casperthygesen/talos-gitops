@@ -68,7 +68,7 @@ the same way, with the key alone, and so does zot's `trust` extension behind `Zo
 | `cronjob.yaml` | Runs `signer.py` in the `mirror-signer` image (chiselled Python with cosign, skopeo and PyYAML; no shell). |
 | `secret.enc.yaml` | `mirror-signer-key`: `cosign.key`, `cosign.password` (SOPS). |
 | `cosign.pub` | Public half of `cosign.key`, ConfigMap `mirror-signer-pub`. |
-| `zot-ca.crt` | CA of zot's certificate. The client certificate is `zot-client-signer` (`../../post/registry-system/`), which zot maps to the identity allowed to write signatures. |
+| `zot-ca.crt` | CA of zot's certificate. The client certificate is `zot-client-signer` (`../../post/mirror-signer-system/`), which zot maps to the identity allowed to write signatures. |
 
 The lists are the ConfigMap `mirror-lists` (`../mirror-lists`, its own Flux Kustomization), also generated at publish. The same
 directory holds `mirror-source` (`source.json`: commit, repository, ref, run URL and list hash of the publish run, mounted at `/source`).

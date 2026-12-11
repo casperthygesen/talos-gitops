@@ -4,7 +4,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: mirror-signer
-  namespace: registry-system
+  namespace: mirror-signer-system
   annotations:
     reloader.stakater.com/auto: "true"
     # source.json changes with every commit; only a change of the lists or the code starts a Job
