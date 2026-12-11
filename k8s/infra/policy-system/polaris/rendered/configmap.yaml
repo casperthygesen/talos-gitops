@@ -875,6 +875,12 @@ data:
         - hostPIDSet
         - hostPathSet
       - controllerNames:
+        - kube-multus-ds
+        rules:
+        - hostNetworkSet
+        - hostPIDSet
+        - hostPathSet
+      - controllerNames:
         - metallb-speaker
         rules:
         - hostNetworkSet
