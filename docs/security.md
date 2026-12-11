@@ -133,8 +133,8 @@ Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`.
 |---|---|---|---|
 | `deny-world-egress` | Kyverno | Allows | Cilium policies may not allow `world` or `all`. Not applied in the VM namespaces. CIDR rules and Kubernetes NetworkPolicies not checked |
 | `core-no-internet-egress` | Kyverno | Allows | Network policies in `core` namespaces may not allow FQDNs, `world`, `all` or a public CIDR. Warns only |
-| `core-no-internet-ingress` | Kyverno | Allows | Network policies in `core` namespaces may not accept `world`, `all` or a public CIDR as a source, or an ingress rule without `from`. Warns only |
-| `egress-no-external-ingress` | Kyverno | Allows | Network policies in `egress` namespaces may not accept `world`, `all`, any CIDR, or an ingress rule without `from`. Warns only |
+| `core-no-internet-ingress` | Kyverno | Allows | Network policies in `core` namespaces may not accept `world`, `all` or a CIDR outside the LAN, the pod range and the service range, or an ingress rule that names ports but no source. Warns only |
+| `egress-no-external-ingress` | Kyverno | Allows | Network policies in `egress` namespaces may not accept `world`, `all`, any CIDR, or an ingress rule that names ports but no source. Warns only |
 | `inject-trust-bundle` | Kyverno (mutating) | Allows | Mounts the trust-manager CA bundle into new pods, see below |
 | `require-trust-bundle-reload` | Kyverno | Warns | A workload whose pod template has `public` or `java` must name its bundle for Reloader, see below |
 | `require-namespace-psa-enforce` | Native VAP | Blocks | Every Namespace sets a PSA enforce level. Exempt: system namespaces, `flux-system` |
