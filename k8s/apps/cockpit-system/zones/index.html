@@ -110,7 +110,7 @@
   <section id="gateway" style="display:flex;flex-direction:column;gap:16px"></section>
   <nav id="jump" class="jump" aria-label="Zones"></nav>
   <div id="zones" style="display:flex;flex-direction:column;gap:16px"></div>
-  <p class="foot">A zone is the namespace label <code>portableinfo.cloud/zone</code>. Internet access is read from the Cilium network policies in the namespace that select the workload: <code>toFQDNs</code> names a domain, <code>world</code> or <code>all</code> or a public CIDR allows an address. Kubernetes NetworkPolicies are not read. Flows and denied traffic are Hubble metrics of the last 24 hours. Flows are events Hubble saw leaving the workload for the internet (not bytes), matched by workload name. Denied is traffic the network policies dropped towards a peer with no workload (the internet, but also nodes). A workload leaves through the egress gateway when a <code>CiliumEgressGatewayPolicy</code> selects its pods, otherwise from the address of its node. Workloads are Deployments, StatefulSets, DaemonSets, CronJobs and KubeVirt VMs.</p>
+  <p class="foot">A zone is the namespace label <code>portableinfo.cloud/zone</code>. Internet access is read from the Cilium network policies in the namespace that select the workload: <code>toFQDNs</code> names a domain, <code>world</code> or <code>all</code> or a public CIDR allows an address. Kubernetes NetworkPolicies are not read. Flows and denied traffic are Hubble metrics of the last 24 hours. Flows are events Hubble saw leaving the workload for the internet (not bytes), matched by workload name. Denied is traffic the network policies dropped towards a peer with no workload (the internet, but also nodes). A workload leaves through the egress gateway when a <code>CiliumEgressGatewayPolicy</code> selects its pods, otherwise from the address of its node. Inbound covers the internet and the LAN only, not traffic inside the cluster: a Cloudflare tunnel container in the pod, a rule that admits a public CIDR, or a LoadBalancer Service whose policy admits a source outside the cluster (the LAN counts as <code>world</code>). Omni login marks a Service the Omni exposer publishes. Workloads are Deployments, StatefulSets, DaemonSets, CronJobs and KubeVirt VMs.</p>
 </main>
 
 <script>
@@ -188,6 +188,39 @@ function gatewayOf(w, nsLabels, gatewayPolicies) {
   return gatewayPolicies.find((g) => g.selectors.some((s) => selects(s.podSelector, labels) && selects(s.namespaceSelector, nsLabels))) || null;
 }
 
+// ---- Inbound: what can be reached from outside the cluster ----
+
+const portsText = (ports) => (ports.length ? ports.join(", ") : "all ports");
+// Reachable from the internet: a Cloudflare tunnel in the pod, or a rule that admits a public CIDR. From the LAN: a LoadBalancer Service whose
+// policy admits `world` (the LAN counts as world) or a private CIDR. From the Omni exposer: an annotated Service whose policy admits the nodes.
+// Cluster-internal ingress and cluster-wide policies (health checks, ICMP, metrics) are not looked at.
+function inboundOf(w, nsLabels, d) {
+  const labels = podLabels(w, nsLabels);
+  const out = { internet: [], lan: [], omni: [] };
+  if (w.tunnel) out.internet.push({ what: "Cloudflare tunnel" });
+  const world = new Set(), cidrs = new Set();
+  let nodes = false, anyWorld = false;
+  for (const p of d.policies) {
+    if (p.cluster_wide || p.namespace !== w.namespace || !selects(p.selector, labels)) continue;
+    for (const r of p.ingress) {
+      if (r.entities.includes("world") || r.entities.includes("all")) anyWorld = true;
+      if (r.entities.includes("host") || r.entities.includes("remote-node")) nodes = true;
+      r.cidrs.forEach((c) => cidrs.add(c));
+      r.ports.forEach((q) => world.add(q));
+    }
+  }
+  const publicCidrs = [...cidrs].filter((c) => isAnyCidr(c) || isPublicCidr(c));
+  const privateCidrs = [...cidrs].filter((c) => !publicCidrs.includes(c));
+  publicCidrs.forEach((c) => out.internet.push({ what: "CIDR " + c }));
+  for (const svc of d.services) {
+    if (svc.namespace !== w.namespace || !Object.keys(svc.selector).length || !selects({ matchLabels: svc.selector }, labels)) continue;
+    if (svc.type === "LoadBalancer" && (anyWorld || privateCidrs.length))
+      out.lan.push({ service: svc.name, ips: svc.ips, ports: svc.ports, from: anyWorld ? "any host outside the cluster" : privateCidrs.join(", ") });
+    if (svc.omni && nodes) out.omni.push(svc.name);
+  }
+  return out;
+}
+
 // ---- The model the page draws ----
 
 function build(d) {
@@ -203,7 +236,7 @@ function build(d) {
     // Hubble names a flow's source by workload name alone, so a name used in two namespaces shares its count
     const f = d.flows.find((x) => x.workload === w.name);
     const denied = d.drops.filter((x) => x.namespace === w.namespace && x.workload === w.name).sort((a, b) => b.count - a.count);
-    z.workloads.push({ ...w, egress: e, gateway: gw, flows: f || null, denied });
+    z.workloads.push({ ...w, egress: e, gateway: gw, flows: f || null, denied, inbound: inboundOf(w, nsLabels[w.namespace], d) });
   }
   for (const z of zones) {
     z.workloads.sort((a, b) => cmp(a.namespace + "/" + a.name, b.namespace + "/" + b.name));
@@ -218,6 +251,8 @@ function build(d) {
     const dm = new Map();
     for (const w of z.workloads) for (const dom of [...w.egress.domains, ...w.egress.cidrs]) (dm.get(dom) || dm.set(dom, []).get(dom)).push(w.name);
     z.domains = [...dm.entries()].sort((a, b) => cmp(a[0], b[0])).map(([domain, who]) => ({ domain, who: [...new Set(who)].sort(cmp) }));
+    z.fromInternet = z.workloads.filter((w) => w.inbound.internet.length);
+    z.fromLan = z.workloads.filter((w) => w.inbound.lan.length);
     z.open = z.workloads.filter((w) => w.egress.level === "any");
     z.internet = z.workloads.filter((w) => w.egress.level !== "closed");
     z.viaGateway = z.internet.filter((w) => w.gateway);
@@ -252,7 +287,9 @@ function workloadRow(w) {
     : `<div class="ns">no traffic seen in 24 h</div>`;
   const dn = w.denied.reduce((a, x) => a + x.count, 0);
   const denied = dn ? `<div class="ns">${compact(dn)} denied in 24 h: ${esc(w.denied.slice(0, 2).map((x) => x.destination || "no DNS name").join(", "))}${w.denied.length > 2 ? ", …" : ""}</div>` : "";
-  return `<tr><td><b>${esc(w.name)}</b><div class="ns">${esc(w.namespace)} · ${esc(w.kind)}</div></td>
+  const inb = [w.inbound.internet.length ? "internet (" + w.inbound.internet.map((x) => x.what).join(", ") + ")" : "",
+    w.inbound.lan.length ? "LAN " + w.inbound.lan.flatMap((x) => x.ips).join(", ") : "", w.inbound.omni.length ? "Omni login" : ""].filter(Boolean);
+  return `<tr><td><b>${esc(w.name)}</b><div class="ns">${esc(w.namespace)} · ${esc(w.kind)}</div>${inb.length ? `<div class="ns">inbound: ${esc(inb.join(" · "))}</div>` : ""}</td>
     <td class="r"><span class="tag ${tag[0]}">${tag[1]}</span>${detail ? `<div class="ns">${esc(detail)}</div>` : ""}${via}${traffic}${denied}</td></tr>`;
 }
 
@@ -263,6 +300,15 @@ function domainList(z) {
   const rest = z.domains.slice(SHOWN);
   return `<ul class="domains">${z.domains.slice(0, SHOWN).map(li).join("")}</ul>` +
     (rest.length ? `<details><summary>Show the other ${rest.length}</summary><ul class="domains">${rest.map(li).join("")}</ul></details>` : "");
+}
+
+function inboundList(z) {
+  const items = [
+    ...z.fromInternet.flatMap((w) => w.inbound.internet.map((x) => ({ who: w.name, where: "Internet", detail: x.what }))),
+    ...z.fromLan.flatMap((w) => w.inbound.lan.map((x) => ({ who: x.service === w.name ? w.name : w.name + " (" + x.service + ")", where: "LAN", detail: (x.ips.join(", ") || "no address yet") + " · " + portsText(x.ports) + " · from " + x.from }))),
+  ];
+  if (!items.length) return `<p class="muted">Nothing here is reachable from the internet or the LAN.</p>`;
+  return `<ul class="domains">${items.map((i) => `<li><span><b>${esc(i.who)}</b> <span class="tag ${i.where === "Internet" ? "open" : "named"}">${i.where}</span></span><span class="who">${esc(i.detail)}</span></li>`).join("")}</ul>`;
 }
 
 function zoneCard(z) {
@@ -280,6 +326,8 @@ function zoneCard(z) {
         <div class="fact"><b class="num">${z.workloads.length}</b><span>workloads</span></div>
         <div class="fact"><b class="num">${z.domains.length}</b><span>public destinations</span></div>
         <div class="fact"><b class="num">${z.open.length}</b><span>any address</span></div>
+        <div class="fact"><b class="num">${z.fromInternet.length}</b><span>inbound, internet</span></div>
+        <div class="fact"><b class="num">${z.fromLan.length}</b><span>inbound, LAN</span></div>
         ${hubbleOk && z.internet.length ? `<div class="fact"><b class="num">${compact(z.flowsDay)}</b><span>flows to the internet, 24 h</span></div>` : ""}
         ${gwPart}
       </div>
@@ -288,7 +336,8 @@ function zoneCard(z) {
     <div class="grid">
       <div><h4>Workloads and their internet access</h4>
         ${z.workloads.length ? `<table><thead><tr><th>Workload</th><th class="r">Egress to the internet</th></tr></thead><tbody>${z.workloads.map(workloadRow).join("")}</tbody></table>` : `<p class="muted">No workloads.</p>`}</div>
-      <div><h4>Public destinations allowed (${z.domains.length})</h4>${domainList(z)}</div>
+      <div><h4>Public destinations allowed (${z.domains.length})</h4>${domainList(z)}
+        <h4 style="margin-top:16px">Inbound from the internet and the LAN</h4>${inboundList(z)}</div>
     </div>` : ""}
   </article>`;
 }
