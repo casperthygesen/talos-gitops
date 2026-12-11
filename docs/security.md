@@ -158,7 +158,7 @@ admitted unchanged.
   KubeVirt `virt-launcher` pods (an annotation on a VM template would mark every running VM as needing a restart). `kube-system` is mutated.
 - **Public CAs are opt-in.** There is no audit mode: a pod that calls a public site without `public: "true"` fails TLS after its next restart.
   Add it to every workload with `world` egress (`toFQDNs` or `world` in its network policy). Carrying it: ARC controller, runners and listeners,
-  Renovate, external-secrets, Traefik, external-dns, Dependency-Track, gha-cache, AdGuard, fileserver, `claude-rc`, agents-helpers-system
+  Renovate, external-secrets, Traefik, Dependency-Track, gha-cache, AdGuard, fileserver, `claude-rc`, agents-helpers-system
   urlshare, cockpit and vm-upgrade, CDI importers.
 - **Restarts:** a subPath mount does not follow the ConfigMap and `reloader.stakater.com/auto` cannot see the injected volume, so put
   `configmap.reloader.stakater.com/reload: <bundle name>` on the workload or its pod template. Reloader skips bare pods and Jobs. The policy

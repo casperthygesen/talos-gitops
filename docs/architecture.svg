@@ -84,8 +84,6 @@
 <text x="644.25" y="611.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">trust-manager</text>
 <rect x="320.0" y="628" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
 <text x="425.75" y="648.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">External Secrets</text>
-<rect x="538.5" y="628" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
-<text x="644.25" y="648.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">external-dns</text>
 <rect x="320.0" y="665" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>
 <text x="425.75" y="685.0" font-size="12" font-weight="500" fill="#0f2a4a" text-anchor="middle">Kyverno</text>
 <rect x="538.5" y="665" width="211.5" height="30" rx="8" fill="#dff1f0" stroke="#a5d6d2" stroke-width="2"/>

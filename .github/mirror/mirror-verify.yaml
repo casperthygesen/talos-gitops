@@ -156,8 +156,6 @@ rules:
       - registry.k8s.io/coredns/coredns
       - registry.k8s.io/etcd
       - registry.k8s.io/pause
-      - registry.k8s.io/external-dns/external-dns
-      - registry.k8s.io/external-dns/charts/external-dns
       - registry.k8s.io/kube-state-metrics/kube-state-metrics
       - registry.k8s.io/metrics-server/metrics-server
       - registry.k8s.io/networking/kube-network-policies
