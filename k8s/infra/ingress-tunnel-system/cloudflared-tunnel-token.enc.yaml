@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+type: Opaque
+metadata:
+  name: null
+  namespace: ingress-tunnel-system
+data:
+  token: ENC[AES256_GCM,data:DQ3KM9Pt4G/szfeay65K7RNigBDxZalXU24BtwuthakdHFpIo/TFU8Cpi4K4V7LMJL0r27pMT2bLI+1W8Lz0uUfOttaaB0Kib4Uq0/4LJ3WobTP6L9K0nEntIu7O7iV4YfjHNUYU9rtE+QkOoJRWczVP4NB38SnRIsdCM5esCkHkX2Z6Rnoqx05O+V5VqsB5JiLPsWvO10za0tvBikHwCawiqGxqmmFpHQJr2z0d4ZyxnmHXru7UaARFuCl6KWMICWzslNGQpHm8Cpwh5JiaTp4J8afY0evBtTTPSS6UodMxfEQW172XryOhXtgA+4XbrG5biABNAkE=,iv:LmQzEz9n+CelVmApzimar3dTVKEH/BUAY0S7kIZeP90=,tag:FP7qDTM3a5uamPPVY7L7mw==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBZWFNYc25udnhkeUpxSE5Z
+        eXlSd0h3R3o2czlVSjNTL2tRdHFLRm5oUlY0Cm9KSkpiWWJVRFFheTdQODZVREFn
+        VGg3VFRkZnEvTEJaeVpWUTUrcW1mY2sKLS0tICtzSjUrM0EzdjVjSlg0UjUvL0c3
+        QzVzQXJNTU1ENHNlUlhnZzgwREJML1EK18sijOEWIyGxzLA4UK9/4oxEHyMajtGJ
+        Q2hDHWHKlbskGr3oCyPMzritwgveSH24z45L8CM8J/wQSqP6aGy2TQ==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1qth3nzg27zdmlzpjl2gedzmt0e5nly84q82knja3fcq365kw6u9qeecy6j
+  encrypted_regex: ^(data|stringData)$
+  lastmodified: "2026-12-11T18:54:03Z"
+  mac: ENC[AES256_GCM,data:ZYZzq77h3FAJu0ZN3wh/8FmO3OkJzDbrByu91HLYBgTRRtiuhykI+h/c2zfc5qCPWJT/ZXKCAOfRMp/JWoCN+dAeaKxN+SKM54Ylh/8W4QcoegYzDTSrY7lwdBuwyXzV1xzZy5juVO9X0U+Tb5p1r0PgkkASuM1ns2wuyv/WGfA=,iv:p+ksdI6VCi5SWRiEjGw6nV3m7z31m4u+odGKifuNU5A=,tag:9mgtqkK/9nU4f0yqkBKaRw==,type:str]
+  version: 3.13.3
