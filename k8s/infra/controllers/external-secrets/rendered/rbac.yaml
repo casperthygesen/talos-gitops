@@ -3,14 +3,14 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: external-secrets-egress-controller
+  name: external-secrets-controller
   labels:
     helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets
     app.kubernetes.io/instance: external-secrets
     app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
-  namespace: external-secrets-egress-system
+  namespace: external-secrets-system
 rules:
   - apiGroups:
       - "external-secrets.io"
@@ -158,7 +158,7 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: external-secrets-egress-view
+  name: external-secrets-view
   labels:
     helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets
@@ -168,7 +168,7 @@ metadata:
     rbac.authorization.k8s.io/aggregate-to-view: "true"
     rbac.authorization.k8s.io/aggregate-to-edit: "true"
     rbac.authorization.k8s.io/aggregate-to-admin: "true"
-  namespace: external-secrets-egress-system
+  namespace: external-secrets-system
 rules:
   - apiGroups:
       - "external-secrets.io"
@@ -212,7 +212,7 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: external-secrets-egress-edit
+  name: external-secrets-edit
   labels:
     helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets
@@ -221,7 +221,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     rbac.authorization.k8s.io/aggregate-to-edit: "true"
     rbac.authorization.k8s.io/aggregate-to-admin: "true"
-  namespace: external-secrets-egress-system
+  namespace: external-secrets-system
 rules:
   - apiGroups:
       - "external-secrets.io"
@@ -269,7 +269,7 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: external-secrets-egress-servicebindings
+  name: external-secrets-servicebindings
   labels:
     servicebinding.io/controller: "true"
     helm.sh/chart: external-secrets-2.15.0
@@ -277,7 +277,7 @@ metadata:
     app.kubernetes.io/instance: external-secrets
     app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
-  namespace: external-secrets-egress-system
+  namespace: external-secrets-system
 rules:
   - apiGroups:
       - "external-secrets.io"
@@ -293,29 +293,29 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: external-secrets-egress-controller
+  name: external-secrets-controller
   labels:
     helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets
     app.kubernetes.io/instance: external-secrets
     app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
-  namespace: external-secrets-egress-system
+  namespace: external-secrets-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: external-secrets-egress-controller
+  name: external-secrets-controller
 subjects:
-  - name: external-secrets-egress
-    namespace: external-secrets-egress-system
+  - name: external-secrets
+    namespace: external-secrets-system
     kind: ServiceAccount
 ---
 # Source: external-secrets/templates/rbac.yaml
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: external-secrets-egress-leaderelection
-  namespace: external-secrets-egress-system
+  name: external-secrets-leaderelection
+  namespace: external-secrets-system
   labels:
     helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets
@@ -353,8 +353,8 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: external-secrets-egress-leaderelection
-  namespace: external-secrets-egress-system
+  name: external-secrets-leaderelection
+  namespace: external-secrets-system
   labels:
     helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets
@@ -364,8 +364,8 @@ metadata:
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: external-secrets-egress-leaderelection
+  name: external-secrets-leaderelection
 subjects:
   - kind: ServiceAccount
-    name: external-secrets-egress
-    namespace: external-secrets-egress-system
+    name: external-secrets
+    namespace: external-secrets-system
