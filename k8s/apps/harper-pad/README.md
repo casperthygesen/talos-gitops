@@ -84,7 +84,7 @@ kubectl -n harper-pad-system logs deploy/harper-pad-sync | grep -i cors
 
 ## Database owner
 
-The schema is applied by the Job `harper-pad-migrate` (`migrate-job.yaml`), the only user of the `harper_admin` certificate. A new image recreates the Job; the sync service and the admin UI wait until it has applied the migrations.
+The schema is applied by the Job `harper-pad-migrate` (`migrate-job.yaml`), the only user of the `harper_admin` certificate. A new image recreates the Job. The sync Deployment uses `Recreate`, so its old pod stops before the new one starts, and the new pod stays unready until the migrations are applied: sync is down for that time. The admin UI waits the same way.
 
 `harper_admin` owns the database and runs the migrations (`harper-pad-migrate` connects as it); `harper_sync` and `harper_ui` (the admin UI, which the internet can reach) are plain login roles that only
 the migrations' grants give rights to. `postgres-cluster.yaml` sets this for a new cluster with `initdb.owner`, which runs only once, and
@@ -107,7 +107,7 @@ If some tables are owned by `harper_sync`, move them:
 kubectl -n harper-pad-system exec harper-pad-db-1 -c postgres -- psql -d harper -c "REASSIGN OWNED BY harper_sync TO harper_admin"
 ```
 
-then check that `harper-pad-admin` starts without a migration error (`kubectl -n harper-pad-admin-system logs deploy/harper-pad-admin -c admin`) and that
-`harper-pad-sync` becomes ready. A database you do not need to keep can instead be deleted and left for the controller to create again: there
+then check that `harper-pad-migrate` completed without an error (`kubectl -n harper-pad-system logs job/harper-pad-migrate`) and that
+`harper-pad-sync` becomes ready. A Job that already completed does not run again: after a reset, delete it (`kubectl -n harper-pad-system delete job harper-pad-migrate`, an `ops` grant) and Flux recreates it on the next reconcile. A database you do not need to keep can instead be deleted and left for the controller to create again: there
 are no backups on purpose, because every device keeps a full copy of its drafts and Sync all repopulates an empty server, but every device
 token goes with it and each device has to enroll again.
