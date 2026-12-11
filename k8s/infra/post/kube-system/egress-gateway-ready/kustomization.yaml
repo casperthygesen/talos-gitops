@@ -6,13 +6,13 @@ resources:
   - rbac.yaml
   - validatingadmissionpolicy.yaml
   - validatingadmissionpolicybinding.yaml
-  - cronjob.yaml
+  - deployment.yaml
 configMapGenerator:
   - name: egress-gateway-ready
     files:
-      - ready.sh
+      - ready.py
     options:
       annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled # shell uses $ freely
+        kustomize.toolkit.fluxcd.io/substitute: disabled # the script uses $ and {} freely
 generatorOptions:
   disableNameSuffixHash: true

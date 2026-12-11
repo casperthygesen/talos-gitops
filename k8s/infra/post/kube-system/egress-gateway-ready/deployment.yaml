@@ -1,0 +1,100 @@
+# Watches the gateway nodes and removes the egress gateway label from one that is not Ready, so the policy moves its pods to the other gateway.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: egress-gateway-ready
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: egress-gateway-ready
+  annotations:
+    reloader.stakater.com/auto: "true" # the script ConfigMap has no name hash and the loop keeps the old script in memory
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: egress-gateway-ready
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: egress-gateway-ready
+    spec:
+      priorityClassName: platform
+      serviceAccountName: egress-gateway-ready
+      # off the gateway nodes: it must keep running when one of them dies
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: portableinfo.cloud/egress-gateway
+                    operator: DoesNotExist
+      # leave a dead node after seconds, not the default five minutes
+      tolerations:
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 10
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 10
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: ready
+          image: mirror.gcr.io/library/python:3.15-alpine@sha256:b46dfd4fb463bacd6f036b9d3aa7022cd407eefcee67e238ae25d8ce5817b4e3
+          command:
+            - python3
+            - /scripts/ready.py
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+          # the loop touches /work/alive on every pass; a stuck loop is restarted
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - '[ $(( $(date +%s) - $(stat -c %Y /work/alive) )) -lt 60 ]'
+            periodSeconds: 20
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - '[ $(( $(date +%s) - $(stat -c %Y /work/alive) )) -lt 60 ]'
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 2
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+            - name: work
+              mountPath: /work
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: scripts
+          configMap:
+            name: egress-gateway-ready
+        - name: work
+          emptyDir:
+            sizeLimit: 16Mi
