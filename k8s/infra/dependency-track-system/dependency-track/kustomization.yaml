@@ -4,7 +4,6 @@ kind: Kustomization
 resources:
   - external-secret-kek.yaml
   - external-secret-admin.yaml
-  - vex-github-githubaccesstoken.yaml
   - external-secret-vex-github.yaml
   - vulncheck-token.enc.yaml
   - config-configmap.yaml
@@ -12,7 +11,6 @@ resources:
   - config-cronjob.yaml
   - vex-export-cronjob.yaml
   - retire-cronjob.yaml
-  - vex-github-app.enc.yaml
   - service-lb.yaml
   - helm-release.yaml
   - helm-repository.yaml

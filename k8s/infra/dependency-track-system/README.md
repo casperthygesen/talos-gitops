@@ -99,7 +99,7 @@ put the current admin password in the `secret-store-system` Secret.
 | `dependency-track-vex-api-key` | `api-key` (team `vex-exporter`) | `config-cronjob.yaml` | `vex-export-cronjob.yaml` |
 | `dependency-track-retire-api-key` | `api-key` (team `project-retirer`) | `config-cronjob.yaml` | `retire-cronjob.yaml` |
 | `dependency-track-vulncheck` | `api-token` | `vulncheck-token.enc.yaml` (SOPS) | `config-cronjob.yaml` |
-| `dependency-track-vex-github` | `token` | `external-secret-vex-github.yaml` (minted from `dependency-track-vex-github-app`) | `vex-export-cronjob.yaml` |
+| `dependency-track-vex-github` | `token` | `external-secret-vex-github.yaml` (copied from `github-tokens-system`, where it is minted) | `vex-export-cronjob.yaml` |
 
 Teams keep their permissions (`sbom-uploader`: `BOM_UPLOAD`, `PROJECT_CREATION_UPLOAD`, `VIEW_PORTFOLIO`, `PORTFOLIO_MANAGEMENT_CREATE`; `vex-exporter`: `VIEW_PORTFOLIO`,
 `VULNERABILITY_ANALYSIS_READ`; `project-retirer`: `VIEW_PORTFOLIO`, `PORTFOLIO_MANAGEMENT_UPDATE`); permissions are only added. A key is created only when its Secret does not exist, and is never
@@ -133,10 +133,10 @@ Without the Secret the Job is a dry run that prints the documents it would write
    else off. Untick "Webhook active". Never make it a bypass actor in a ruleset.
 2. Generate a private key (`.pem`), install the App only on `talos-gitops`, and note the **App ID** and the **installation ID**
    (the number at the end of the installation's URL, `https://github.com/settings/installations/<id>`).
-3. The Secret `dependency-track-vex-github-app` in `dependency-track-system`, with the keys `app-id`, `installation-id` and
-   `private-key.pem`, is the SOPS-encrypted `dependency-track/vex-github-app.enc.yaml` (same procedure as `claude-github-app`,
-   "Secrets (SOPS)" in the root `readme.md`). External Secrets
-   turns it into the one-hour token `dependency-track-vex-github` (`kubectl -n dependency-track-system get externalsecret dependency-track-vex-github`).
+3. The Secret `dependency-track-vex-github-app` in `github-tokens-system`, with the keys `app-id`, `installation-id` and
+   `private-key.pem`, is the SOPS-encrypted `k8s/infra/github-tokens-system/vex-github-app.enc.yaml` (same procedure as `claude-github-app`,
+   "Secrets (SOPS)" in the root `readme.md`). External Secrets turns it there into the one-hour token and
+   `dependency-track-system` copies the token (`kubectl -n dependency-track-system get externalsecret dependency-track-vex-github`).
 4. Run it once instead of waiting for the schedule:
    `kubectl -n dependency-track-system create job --from=cronjob/dependency-track-vex-export vex-first` and read its logs.
 
