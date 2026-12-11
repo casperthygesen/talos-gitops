@@ -3,8 +3,8 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: external-secrets-egress-webhook
-  namespace: external-secrets-egress-system
+  name: external-secrets-webhook
+  namespace: external-secrets-system
   labels:
     helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets-webhook
@@ -48,7 +48,7 @@ spec:
           args:
             - webhook
             - --port=10250
-            - --dns-name=external-secrets-egress-webhook.external-secrets-egress-system.svc
+            - --dns-name=external-secrets-webhook.external-secrets-system.svc
             - --cert-dir=/tmp/certs
             - --check-interval=5m
             - --metrics-addr=:8080
@@ -96,5 +96,5 @@ spec:
       volumes:
         - name: certs
           secret:
-            secretName: external-secrets-egress-webhook
+            secretName: external-secrets-webhook
       priorityClassName: platform

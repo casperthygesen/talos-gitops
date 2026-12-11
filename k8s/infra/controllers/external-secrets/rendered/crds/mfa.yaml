@@ -9,7 +9,7 @@ metadata:
   labels:
     external-secrets.io/component: controller
   name: mfas.generators.external-secrets.io
-  namespace: external-secrets-egress-system
+  namespace: external-secrets-system
 spec:
   group: generators.external-secrets.io
   names:
