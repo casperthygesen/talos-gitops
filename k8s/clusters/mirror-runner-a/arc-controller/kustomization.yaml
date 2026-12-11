@@ -5,3 +5,12 @@ resources:
   - namespace.yaml
   - helm-repository.yaml
   - helm-release.yaml
+# ca.crt is the public certificate of portableinfo-root-ca, which signs the certificate of zot (the same as the ca of patches/shared/zot-mirrors.yaml).
+# source-controller takes it from a Secret (certSecretRef of the OCIRepository).
+generatorOptions:
+  disableNameSuffixHash: true
+secretGenerator:
+  - name: zot-source-ca
+    namespace: arc-controller-system
+    files:
+      - ca.crt

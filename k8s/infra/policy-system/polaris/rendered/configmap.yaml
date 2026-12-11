@@ -833,16 +833,6 @@ data:
         namespace: flux-system
         rules: []
       - controllerNames:
-        - gha-runner-scale-set-controller
-        namespace: arc-controller-system
-        rules:
-        - ociRepositoryViaZot
-      - controllerNames:
-        - arc-runners-system
-        namespace: arc-runners-system
-        rules:
-        - ociRepositoryViaZot
-      - controllerNames:
         - cluster-reconciler-flux-system
         - flux-operator
         - flux-operator-cluster-admin
