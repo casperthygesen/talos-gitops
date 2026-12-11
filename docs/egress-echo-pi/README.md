@@ -4,35 +4,45 @@ A Raspberry Pi 4 on the LAN runs `traefik/whoami`. It answers with a `RemoteAddr
 `egress-test-system/egress-test` calls it and fails unless that address is an egress gateway address (192.168.1.218 or .219).
 A node address, or the address of a pod, means the traffic did not leave through the gateway.
 
-The Pi is a bootable container (fedora-bootc), built and flashed as in
+The Pi is a bootable container (fedora-bootc), flashed as in
 [Bootable containers on the Raspberry Pi 4](https://mrguitar.net/bootable-containers-on-the-raspberry-pi-4/). The guide uses Podman
 Desktop and the Raspberry Pi Imager; the commands below are the terminal equivalents, and the firmware and resize steps are the guide's.
 
-- `Containerfile` is based on `fedora-bootc:45`, as in homeserver-bootc. It installs Cockpit, sets the time zone and passwordless sudo for `wheel`
-  (both as in homeserver-bootc), and adds the user `core` with your SSH key (the build fails without `sshpubkey`).
+- CI builds the image from `images/egress-echo-pi/` for arm64 (`.github/workflows/build-egress-echo-pi.yaml`) and pushes it, signed keyless,
+  to `ghcr.io/casperthygesen/talos-gitops/egress-echo-pi`. The package is public. The image has no user and no secret.
+- `images/egress-echo-pi/Dockerfile` is based on `fedora-bootc:45`, as in homeserver-bootc, with passwordless sudo for `wheel` and the
+  time zone of homeserver-bootc. It has only `COPY` layers, so CI builds it without emulation.
 - `etc/containers/systemd/whoami.container` is a Podman quadlet: the echo server starts at boot and listens on port 8080.
 - The Pi has the fixed address 192.168.1.200: a UniFi fixed IP for its MAC address, outside the DHCP range (.6 to .199). The address
   is in `k8s/infra/post/egress-test-system/check.sh`, its `networkpolicy.yaml` and
   `k8s/infra/post/cilium/ciliumegressgatewaypolicy-egress-test.yaml`.
 
-## 1. Build the image
-
-Run from `docs/egress-echo-pi`. `sudo` puts the image in root's storage, where bootc-image-builder reads it. On an x86 host, `--arch arm64`
-needs `qemu-user-static`.
+## 1. Pull the image
 
 ```sh
-sudo podman build --arch arm64 --build-arg sshpubkey="$(cat ~/.ssh/id_ed25519.pub)" -t localhost/egress-echo-pi:latest .
+sudo podman pull --arch arm64 ghcr.io/casperthygesen/talos-gitops/egress-echo-pi:latest
 ```
 
 ## 2. Create the raw disk image
 
+The user `core` and its SSH key come from the bootc-image-builder config, so the image stays free of keys. Save this as `config.toml`:
+
+```toml
+[[customizations.user]]
+name = "core"
+key = "ssh-ed25519 AAAA... you@host"
+groups = ["wheel"]
+```
+
 ```sh
 mkdir -p output
 sudo podman run --rm -it --privileged --pull=newer --security-opt label=type:unconfined_t \
+  -v "$(pwd)/config.toml:/config.toml:ro" \
   -v "$(pwd)/output:/output" \
   -v /var/lib/containers/storage:/var/lib/containers/storage \
   quay.io/centos-bootc/bootc-image-builder:latest \
-  --type raw --target-arch arm64 localhost/egress-echo-pi:latest
+  --type raw --target-arch arm64 \
+  ghcr.io/casperthygesen/talos-gitops/egress-echo-pi:latest
 ```
 
 The image is `output/image/disk.raw`, with a 10 GB root partition.
@@ -98,8 +108,8 @@ The answer has a `RemoteAddr:` line with that host's own address.
 
 ## Updates
 
-Push a new build to a registry and switch the Pi to it; later pushes of the same tag update it with `bootc upgrade`:
+The disk image tracks `ghcr.io/casperthygesen/talos-gitops/egress-echo-pi:latest`, which CI updates on every change to `images/egress-echo-pi/`. On the Pi:
 
 ```sh
-sudo bootc switch <registry>/<user>/<image>:<tag>
+sudo bootc upgrade --apply
 ```
