@@ -5,26 +5,30 @@
 set -uo pipefail
 role=portableinfo.cloud/egress-gateway
 ready=portableinfo.cloud/egress-gateway-ready
-
-k() { kubectl --request-timeout=10s "$@"; }
+hold=120
 
 reconcile() {
   touch /work/alive
-  k get nodes -l "${role}" -o json | jq -r --arg l "${ready}" --argjson now "$(date +%s)" '
+  kubectl get nodes -l "${role}" -o json | jq -r --arg label "${ready}" --argjson hold "${hold}" --argjson now "$(date +%s)" '
     [.items[]
-     | (.status.conditions[] | select(.type == "Ready")) as $c
+     | (.status.conditions[] | select(.type == "Ready")) as $condition
+     | ($now - ($condition.lastTransitionTime | fromdateiso8601)) as $readyFor
+     | (.spec.unschedulable // false) as $cordoned
      | {name: .metadata.name,
-        ok: ($c.status == "True" and $now - ($c.lastTransitionTime | fromdateiso8601) >= 120 and (.spec.unschedulable | not)),
-        on: (.metadata.labels[$l] == "true")}] as $g
-    | if any($g[]; .ok) then $g[] | select(.ok != .on) | "\(.ok) \(.name)" else empty end' |
-  while read -r ok node; do
-    echo "$(date -u +%FT%TZ) ${node}: eligible=${ok}"
-    if [ "${ok}" = true ]; then
+        eligible: ($condition.status == "True" and $readyFor >= $hold and ($cordoned | not)),
+        labelled: (.metadata.labels[$label] == "true")}] as $gateways
+    | ($gateways | any(.eligible)) as $anyEligible
+    | $gateways[]
+    | select($anyEligible and .eligible != .labelled)
+    | "\(.eligible) \(.name)"' |
+  while read -r eligible node; do
+    echo "$(date -u +%FT%TZ) ${node}: eligible=${eligible}"
+    if [ "${eligible}" = true ]; then
       # the Cilium agent copies the Node labels to the CiliumNode
-      k label node "${node}" "${ready}=true" --overwrite
+      kubectl label node "${node}" "${ready}=true" --overwrite
     else
       # the agent of a dead node cannot clear its CiliumNode; the Node keeps the label until that worked, so the next pass retries
-      k label ciliumnode "${node}" "${ready}-" && k label node "${node}" "${ready}-"
+      kubectl label ciliumnode "${node}" "${ready}-" && kubectl label node "${node}" "${ready}-"
     fi
   done
 }
