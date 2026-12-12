@@ -11,3 +11,4 @@ resources:
   - readonly-keys/
   - ciliumnetworkpolicy.yaml
   - prometheusrule.yaml
+  - service.yaml

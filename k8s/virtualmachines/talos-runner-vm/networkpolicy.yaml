@@ -46,6 +46,15 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
+    # Garage S3 (Renovate's repository cache): the guest dials garage-s3-lb 192.168.1.248, which Cilium translates to a Garage pod
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: garage-system
+            k8s:app.kubernetes.io/name: garage
+      toPorts:
+        - ports:
+            - port: "3900"
+              protocol: TCP
     # Metrics of the guest: its vmagent remote-writes to vmsingle-otlp-lb (192.168.1.243), which Cilium translates to the vmsingle pod,
     # so a CIDR rule would not match (the Claude VM reaches the same LB).
     - toEndpoints:
