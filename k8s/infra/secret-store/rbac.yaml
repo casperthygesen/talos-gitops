@@ -155,6 +155,7 @@ rules:
       - secrets
     resourceNames:
       - renovate-s3-key
+      - renovate-isolated-job-cache-credentials
     verbs:
       - get
   # the store checks its own permissions when it is created
