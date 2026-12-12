@@ -1,0 +1,19 @@
+# The address of renovate-job-cache-lb on the host (service.yaml).
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/endpointslice-discovery-v1.json
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: renovate-job-cache-lan
+  namespace: renovate-system
+  labels:
+    kubernetes.io/service-name: renovate-job-cache
+    endpointslice.kubernetes.io/managed-by: gitops
+addressType: IPv4
+ports:
+  - name: valkey
+    port: 6379
+    protocol: TCP
+endpoints:
+  - addresses:
+      - 192.168.1.249

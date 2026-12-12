@@ -11,7 +11,7 @@ repository (public `GitRepository`, no credentials). The host's Flux never reads
 | `arc-controller.yaml`, `arc-runners.yaml` | the `Kustomization`s of the two directories below |
 | `arc-controller/` | `gha-runner-scale-set-controller` |
 | `monitoring/` | vmagent, node-exporter and kube-state-metrics in `monitoring-system`; the vmagent remote-writes to the host's VMSingle with `cluster="homelab-runners"` (see Metrics) |
-| `renovate/` | the namespace `renovate-system` and the Role that lets the host push its Garage key (`renovate-isolated-s3-key`, see Secret pusher) |
+| `renovate/` | the namespace `renovate-system`, the Role that lets the host push its Secrets (see Secret pusher), and the Service `renovate-job-cache` that points at the host's job cache (192.168.1.249) |
 | `arc-runners/` | the scale set (copy of the light set of `k8s/apps/arc-runner/`: no Docker, no privileges, runner image with skopeo); `work` and `tmp` are `emptyDir` |
 
 ## Metrics

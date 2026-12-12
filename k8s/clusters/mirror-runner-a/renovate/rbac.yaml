@@ -20,6 +20,7 @@ rules:
       - secrets
     resourceNames:
       - renovate-isolated-s3-key
+      - renovate-isolated-job-cache-credentials
     verbs:
       - get
       - update
