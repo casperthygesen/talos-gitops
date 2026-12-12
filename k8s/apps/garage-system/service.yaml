@@ -1,0 +1,21 @@
+# S3 for the homelab-runners guest cluster (VM talos-runner-vm), which reaches the LAN but not cluster Services. Cilium translates
+# the address to a Garage pod, so the guest's egress rule and the Garage ingress rule name the pods, not the address.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: garage-s3-lb
+  namespace: garage-system
+  annotations:
+    metallb.io/loadBalancerIPs: 192.168.1.248
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 3900
+      targetPort: s3-api
+      protocol: TCP
+      name: s3-api
+  selector:
+    app.kubernetes.io/name: garage
+    app.kubernetes.io/instance: garage
+    app.kubernetes.io/component: garage

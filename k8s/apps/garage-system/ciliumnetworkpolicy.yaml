@@ -1,7 +1,7 @@
 # Cilium rather than NetworkPolicy: Garage needs the Kubernetes API (peer discovery), which plain NetworkPolicy cannot allow under
 # Cilium's kube-proxy replacement.
 ---
-# S3 (3900) only from the app pods that own a bucket; RPC (3901) and admin (3903) between Garage pods, including the configure Job, and from the Garage page and External Secrets.
+# S3 (3900) only from the app pods that own a bucket and the guest VM; RPC (3901) and admin (3903) between Garage pods, including the configure Job, and from the Garage page and External Secrets.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -58,6 +58,15 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: fileserver-system
             app: fileserver
+      toPorts:
+        - ports:
+            - port: "3900"
+              protocol: TCP
+    # the homelab-runners guest (Renovate and its repository cache), through garage-s3-lb
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: arc-runners-system
+            k8s:kubevirt.io/vm: talos-runner-vm
       toPorts:
         - ports:
             - port: "3900"
