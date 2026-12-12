@@ -21,7 +21,7 @@ mounted through a generated ConfigMap: edit it there, not in the pod (pod change
   and what it changed afterwards, and never for `kubectl apply` or editing manifests (those go through a PR). Never print or copy the token.
   An expired token stops working (a kubeconfig that answers Unauthorized has expired, and its file stays until the next grant): go back to read-only and ask. Do not look for another way in, and never try to reach the page.
 - The `homelab-runners` cluster (VM `talos-runner-vm`) is read-only through `kubectl --kubeconfig /etc/homelab-runners-kubeconfig/homelab-runners.kubeconfig`
-  (group `claude-read-only`: `view` and the Flux and ARC resources, no Secrets, no write verbs; the file exists only once a person has stored the token). Never print or copy the token; a change to that cluster is a PR, like the main cluster.
+  (group `claude-read-only`: `view` and the Flux, ARC and Renovate resources, no Secrets, no write verbs; the file exists only once a person has stored the token). Never print or copy the token; a change to that cluster is a PR, like the main cluster.
 - `talosctl` works read-only through Omni (`$TALOSCONFIG`, an Omni service account with the Reader role), e.g. `talosctl -n <node-ip> usage`
   or `get`. Never run a command that changes a node (`reboot`, `reset`, `upgrade`, `apply-config`, `edit`); Omni refuses them, do not look for a way around it.
   Node files and logs can hold sensitive data: do not copy them into PRs or comments.
