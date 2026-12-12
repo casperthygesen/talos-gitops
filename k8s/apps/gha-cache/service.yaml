@@ -1,0 +1,20 @@
+# For the runner VMs, which cannot resolve cluster names: a VM dials 192.168.1.250, which Cilium translates to the cache pod, so
+# the VM's egress rule names the pod (k8s:app.kubernetes.io/name: github-actions-cache-server), not the address.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gha-cache-lb
+  namespace: gha-cache-system
+  annotations:
+    metallb.io/loadBalancerIPs: 192.168.1.250
+spec:
+  type: LoadBalancer
+  ports:
+    - name: cache
+      port: 3000
+      targetPort: cache
+      protocol: TCP
+  selector:
+    app.kubernetes.io/instance: gha-cache
+    app.kubernetes.io/name: github-actions-cache-server
