@@ -12,4 +12,4 @@ resources:
   - ciliumnetworkpolicy.yaml
   - prometheusrule.yaml
   - service.yaml
-  - renovate-guest-s3-key.enc.yaml
+  - renovate-vcluster-s3-key.enc.yaml

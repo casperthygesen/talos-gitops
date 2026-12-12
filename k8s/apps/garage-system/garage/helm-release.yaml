@@ -111,7 +111,7 @@ spec:
         - name: renovate
         - name: urlshare
         - name: fileserver
-        - name: renovate-guest
+        - name: renovate-vcluster
       keys:
         renovate:
           secretName: renovate-s3-key
@@ -131,13 +131,13 @@ spec:
           secretKey: secret-access-key
           buckets:
             - fileserver
-        # the key of the homelab-runners guest; SOPS files in git (the guest has no access to the cluster store), not the store
-        renovate-guest:
-          secretName: renovate-guest-s3-key
+        # the key of the homelab-runners virtual cluster; SOPS files in git (it has no access to the cluster store), not the store
+        renovate-vcluster:
+          secretName: renovate-vcluster-s3-key
           keyId: access-key-id
           secretKey: secret-access-key
           buckets:
-            - renovate-guest
+            - renovate-vcluster
       # static musl busybox, copied into the Garage image (no libc)
       toolsImage:
         repository: mirror.gcr.io/library/busybox
