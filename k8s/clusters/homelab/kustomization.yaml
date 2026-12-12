@@ -42,7 +42,6 @@ resources:
   - app-gha-cache.yaml
   - app-harper-pad.yaml
   - app-juicefs-system.yaml
-  - renovate.yaml
   - app-shelly-mqtt.yaml
   - virtualmachines.yaml
 configMapGenerator:

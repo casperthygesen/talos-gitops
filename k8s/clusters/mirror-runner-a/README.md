@@ -1,7 +1,7 @@
 # mirror-runner-a
 
-Workloads of the single-node Talos cluster `homelab-runners` in Omni (VM `talos-runner-vm`, `k8s/virtualmachines/talos-runner-vm/`): the ARC controller and one
-scale set, `arc-mirror-a`, with the labels `arc-mirror-a` and `arc-mirror`. A second Flux in that cluster applies `k8s/clusters/mirror-runner-a/` from this
+Workloads of the single-node Talos cluster `homelab-runners` in Omni (VM `talos-runner-vm`, `k8s/virtualmachines/talos-runner-vm/`): the ARC controller, one
+scale set, `arc-mirror-a`, with the labels `arc-mirror-a` and `arc-mirror`, and Renovate (operator and jobs). A second Flux in that cluster applies `k8s/clusters/mirror-runner-a/` from this
 repository (public `GitRepository`, no credentials). The host's Flux never reads these paths.
 
 | Path | What |
@@ -11,7 +11,8 @@ repository (public `GitRepository`, no credentials). The host's Flux never reads
 | `arc-controller.yaml`, `arc-runners.yaml` | the `Kustomization`s of the two directories below |
 | `arc-controller/` | `gha-runner-scale-set-controller` |
 | `monitoring/` | vmagent, node-exporter and kube-state-metrics in `monitoring-system`; the vmagent remote-writes to the host's VMSingle with `cluster="homelab-runners"` (see Metrics) |
-| `renovate/` | the namespace `renovate-system`, the Role that lets the host push its Secrets (see Secret pusher), and the Service `renovate-job-cache` that points at the host's job cache (192.168.1.249) |
+| `renovate/` | the namespace `renovate-system`, the Renovate operator (chart from zot) and its UI Service, the Role that lets the host push its Secrets (see Secret pusher), and the Service `renovate-job-cache` that points at the host's job cache (192.168.1.249) |
+| `renovate-jobs/` | the `RenovateJob` (own Kustomization `renovate-jobs`, after `renovate`, because it needs the operator's CRDs) |
 | `arc-runners/` | the scale set (copy of the light set of `k8s/apps/arc-runner/`: no Docker, no privileges, runner image with skopeo); `work` and `tmp` are `emptyDir` |
 
 ## Metrics
@@ -30,6 +31,8 @@ This cluster has no SOPS key and nothing under `k8s/clusters/mirror-runner-a/` i
 | `github-app-auth` | `arc-runners-system` | the Secret of the homelab scale sets |
 | `zot-client` | `arc-runners-system` | the cert-manager Secret `zot-client-mirror-runner-a` |
 | `renovate-isolated-s3-key` | `renovate-system` | Password generators in the cluster store (`k8s/infra/secret-store/`) |
+| `renovate-isolated-job-cache-credentials` | `renovate-system` | Password generator in the cluster store; the job cache's ACL user `renovate-isolated` |
+| `github-app-credentials` | `renovate-system` | the Renovate GitHub App, SOPS on the host (`k8s/apps/controllers/renovate-operator/`) |
 
 The PushSecrets are in `k8s/infra/homelab-runners-secrets/pushsecret.yaml`.
 
@@ -62,6 +65,24 @@ rm secret-pusher.kubeconfig
 Add `homelab-runners-secret-pusher.enc.yaml` to `k8s/infra/secret-store/kustomization.yaml` and set the expiry date of `homelab-runners-secret-pusher` in `k8s/apps/claude-system/prometheusrule.yaml` (alerts 30 and 7 days before) in the same PR.
 The token cannot be revoked on its own (Omni can only delete the signing key, which also invalidates the other tokens signed in that window). Renew it the same way.
 
+## Renovate
+
+The Renovate operator and its jobs run here, for the repositories in `discoveryFilters` of `renovate-jobs/renovatejob.yaml`. What they use from the host:
+
+- **Repository cache and logs:** the Garage bucket `renovate-isolated` at `http://192.168.1.248:3900` (`garage-s3-lb`); the operator keeps the last run's log per project there (`logStorage.mode: s3`).
+- **Package cache:** `renovate-job-cache` through the Service of that name (`renovate/service.yaml`, 192.168.1.249), as the ACL user `renovate-isolated`. Its certificate is signed by
+  `portableinfo-root-ca` (`renovate/ca.crt`), which the jobs trust through `NODE_EXTRA_CA_CERTS`; the public CAs come from the image.
+  Renovate waits forever for a Valkey it cannot reach, so the global config probes the cache first and leaves it out of the run when it does not answer.
+- **UI:** `Service/renovate-operator-ui` through Omni's workload proxy (port 50095, Omni login), which must be enabled for `homelab-runners` in Omni. Sessions are kept in a cookie (no Valkey).
+- **Metrics and alerts:** the vmagent scrapes the operator (`renovate-operator.renovate-system.svc:8080`); the rules are on the host (`k8s/infra/kube-prometheus-stack/prometheusrule-renovate.yaml`).
+  kube-state-metrics adds what the operator's metrics leave out (`renovate_project_info` with status and result, `renovate_project_last_transition_timestamp_seconds`,
+  `renovate_project_pr_activity`, `renovate_job_info` with the schedule); the cockpit's Renovate panel reads both from VictoriaMetrics.
+- **Egress:** the VM's allowlist (`k8s/virtualmachines/talos-runner-vm/networkpolicy.yaml`) has the registries, package indexes and chart repositories Renovate reads; a job that fails to connect shows as a drop in Hubble.
+
+Every repository in `discoveryFilters` loads its `renovate.json5` as repo config here, so a global-only option in one (`allowedCommands`, `platform`, `hostRules`, ...) is an error:
+those live in the inline global config of the `RenovateJob` and, for the GitHub Actions fallback (`.github/workflows/renovate.yaml`, daily), in each repository's
+`.github/workflows/renovate-config.js`. Keep the two in step. To fall back to Actions, set `spec.suspend: true` on the `RenovateJob` and run the workflow more often.
+
 ## Bring-up
 
 Run the commands from the repository root with `.envrc` loaded.
@@ -73,7 +94,8 @@ Run the commands from the repository root with `.envrc` loaded.
 
 ## Things to know
 
-- **Memory and disk:** the VM has 4 vCPU, 10 GiB and a 50 GiB disk. Talos, Kubernetes, Flux and ARC take about 2.5 GiB, so a runner is limited to 1 GiB, `maxRunners` is 6 and `minRunners` is 2 (two warm runners). The `emptyDir` volumes of six runners (4 GiB `work`, 1 GiB `tmp`) take at most 30 GiB of the disk.
+- **Memory and disk:** the VM has 4 vCPU, 10 GiB and a 50 GiB disk. Talos, Kubernetes, Flux and ARC take about 2.5 GiB; a runner is limited to 1 GiB (`maxRunners` 2, `minRunners` 1), a Renovate job to 2 GiB (parallelism 2) and the operator to 256 MiB, about 8.8 GiB at the limits.
+  Disk: 5 GiB `emptyDir` per runner and per Renovate job (scratch 2 GiB, `/opt/containerbase` 3 GiB), about 24 GiB in the worst case of 44.9 GiB.
 - **Egress:** all pod egress goes through the VM's name allowlist (`k8s/virtualmachines/talos-runner-vm/networkpolicy.yaml`); a missing name shows as a drop in Hubble.
 - **Charts:** source-controller pulls them from zot (`192.168.1.240:5000`), with no fallback to `ghcr.io`: `arc-controller.yaml` and `arc-runners.yaml` set `ZOT_MIRROR_GHCR`, and the OCIRepositories trust zot's CA
   through the Secret `zot-source-ca`. While zot does not hold the charts (an empty zot), set `ZOT_MIRROR_GHCR` to `ghcr.io` in the `postBuild` of both: without a `postBuild` Flux leaves the `${...}` in the url unsubstituted.

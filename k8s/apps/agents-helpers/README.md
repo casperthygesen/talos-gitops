@@ -171,7 +171,8 @@ flowchart LR
 | Panel | Source |
 |---|---|
 | Dropped traffic, firing alerts, disk | VMSingle and vmalert (`cilium:hubble_drop_policy_denied:total`, a recording rule over `hubble_drop_total` in `prometheusrule-cilium.yaml`; `/api/v1/alerts` from vmalert, `node_filesystem_*`). The Omni key, certificate and ExternalSecret alerts show under alerts |
-| Flux, Renovate runs | Kubernetes API (`cockpit` ClusterRole: get and list on Kustomizations, HelmReleases, RenovateProjects and RenovateJobs) |
+| Flux | Kubernetes API (`cockpit` ClusterRole: get and list on Kustomizations and HelmReleases) |
+| Renovate runs | VMSingle, series of the isolated cluster (`cluster="homelab-runners"`): kube-state-metrics' `renovate_project_*` and `renovate_job_info`, the operator's `last_execution_duration_seconds` and `renovatejob_suspended` |
 | Polaris score | `polaris-dashboard` `/results.json` |
 | Trivy vulnerabilities | VMSingle, from the trivy-operator metrics (`trivy_image_vulnerabilities` for the counts per severity and the worst images, ranked most critical then high like the Trivy page, `trivy_vulnerability_id` for the critical findings with CVSS score and fixed version). The operator exports one series per container, so the queries take the `max` per `image_digest` first and an image run by several pods is counted once. Findings are per package, so one CVE in three packages counts three times. Critical is red, high amber, the rest only counted |
 | Pull requests, issues | GitHub search over all repositories of the owner the App is installed on (private ones included), with the cockpit's own one-hour read-only App token (generated in `github-tokens-system`, copied by `cockpit/externalsecret.yaml`) |

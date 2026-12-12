@@ -1,3 +1,5 @@
+# The Renovate operator, without Valkey: UI sessions in a cookie, the last run's log per project and the repository cache in
+# Garage (bucket renovate-isolated, garage-s3-lb on the host). Secrets are pushed from the host (README, "Secret pusher").
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -10,12 +12,9 @@ spec:
   chartRef:
     kind: OCIRepository
     name: renovate-operator
-  dependsOn:
-    - name: valkey-resources
   install:
     remediation:
       retries: 3
-    createNamespace: true
   upgrade:
     remediation:
       retries: 3
@@ -25,61 +24,38 @@ spec:
     image:
       # renovate: datasource=docker depName=ghcr.io/mogenius/renovate-operator versioning=docker
       tag: 7.2.0@sha256:78b16525ca33a2f4df287a26a33b4168cdac0f06374900690f4789c618c011ea
-    # The CRDs are part of the release (not a kubectl hook Job, which would need egress)
+    # The CRDs are part of the release (not a kubectl hook Job, which would need another image)
     crd:
       mode: template
     # Role and RoleBinding only: a ClusterRole would let the operator read every Secret in the cluster
     rbac:
       ownNamespaceOnly: true
-    deployment:
-      annotations:
-        secret.reloader.stakater.com/reload: renovate-valkey-credentials
-      podLabels:
-        prometheus-scrape: "true"
-      podAnnotations:
-        configmap.reloader.stakater.com/reload: portableinfo-ca-bundle # the bundle is injected by Kyverno, invisible to auto
-        trust.portableinfo.cloud/public: "true" # api.github.com
     resources:
       requests:
         cpu: 50m
         memory: 64Mi
       limits:
         memory: 256Mi
-    externalKeyValueStore:
-      host: valkey-renovate.renovate-system.svc.cluster.local
-      cluster: true
-      useTls: true
-      username: renovate
-      existingSecret:
-        name: renovate-valkey-credentials
-        passwordKey: password
-    # Repository cache in Garage
     s3:
-      bucket: renovate
-      endpoint: http://garage.garage-system.svc.cluster.local:3900
+      bucket: renovate-isolated
+      endpoint: http://192.168.1.248:3900
       region: garage
       forcePathStyle: true
       cachePrefix: renovate-cache
-      existingSecret: renovate-s3-key
+      existingSecret: renovate-isolated-s3-key
     config:
       defaultJobActiveDeadlineSeconds: 1500
       globalParallelismLimit: 2
       deleteSuccessfulJobs: true
       jobTTLSecondsAfterFinished: 3600
-      # Renovate's cluster cache client currently applies TLS only to discovery.
       forwardCacheToJobs: false
       forwardS3CacheToJobs: true
-      # Last run's log per project for the UI.
       logStorage:
-        mode: valkey
+        mode: s3
       podLabelTemplates:
         renovate-job: "true"
-        # RenovateJob has no pod annotations; the Kyverno policy reads this as a label too. The jobs reach GitHub and
-        # the package registries, so they need the public CAs.
-        trust.portableinfo.cloud/public: "true"
+    # scraped by the vmagent in monitoring/ (no ServiceMonitor CRD here)
     metrics:
       enabled: true
       serviceMonitor:
-        enabled: true
-        labels:
-          release: kube-prometheus-stack
+        enabled: false

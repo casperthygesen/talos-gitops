@@ -5,8 +5,6 @@ kind: Deployment
 metadata:
   name: renovate-operator
   namespace: renovate-system
-  annotations:
-    secret.reloader.stakater.com/reload: renovate-valkey-credentials
 spec:
   replicas: 1
   revisionHistoryLimit: 10
@@ -17,10 +15,6 @@ spec:
     metadata:
       labels:
         app: renovate-operator
-        prometheus-scrape: "true"
-      annotations:
-        configmap.reloader.stakater.com/reload: portableinfo-ca-bundle
-        trust.portableinfo.cloud/public: "true"
     spec:
       serviceAccountName: renovate-operator
       securityContext:
@@ -84,21 +78,6 @@ spec:
                   fieldPath: metadata.namespace
             - name: LEADER_ELECTION_ID
               value: "renovate-operator-leader"
-            - name: VALKEY_HOST
-              value: "valkey-renovate.renovate-system.svc.cluster.local"
-            - name: VALKEY_PORT
-              value: "6379"
-            - name: VALKEY_USERNAME
-              value: "renovate"
-            - name: VALKEY_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: renovate-valkey-credentials
-                  key: password
-            - name: VALKEY_TLS
-              value: "true"
-            - name: VALKEY_CLUSTER
-              value: "true"
             - name: SESSION_STORE
               value: "cookie"
             - name: SESSION_DURATION
@@ -128,15 +107,15 @@ spec:
             - name: GLOBAL_PARALLELISM_LIMIT
               value: "2"
             - name: POD_LABEL_TEMPLATES
-              value: "{\"renovate-job\":\"true\",\"trust.portableinfo.cloud/public\":\"true\"}"
+              value: "{\"renovate-job\":\"true\"}"
             - name: LOG_STORE_MODE
-              value: "valkey"
+              value: "s3"
             - name: S3_BUCKET
-              value: "renovate"
+              value: "renovate-isolated"
             - name: S3_REGION
               value: "garage"
             - name: S3_ENDPOINT
-              value: "http://garage.garage-system.svc.cluster.local:3900"
+              value: "http://192.168.1.248:3900"
             - name: S3_FORCE_PATH_STYLE
               value: "true"
             - name: S3_LOG_PREFIX
@@ -150,15 +129,15 @@ spec:
             - name: S3_ACCESS_KEY_ID
               valueFrom:
                 secretKeyRef:
-                  name: "renovate-s3-key"
+                  name: "renovate-isolated-s3-key"
                   key: "access-key-id"
             - name: S3_SECRET_ACCESS_KEY
               valueFrom:
                 secretKeyRef:
-                  name: "renovate-s3-key"
+                  name: "renovate-isolated-s3-key"
                   key: "secret-access-key"
             - name: S3_CREDENTIALS_SECRET_NAME
-              value: "renovate-s3-key"
+              value: "renovate-isolated-s3-key"
             - name: S3_ACCESS_KEY_ID_SECRET_KEY
               value: "access-key-id"
             - name: S3_SECRET_ACCESS_KEY_SECRET_KEY

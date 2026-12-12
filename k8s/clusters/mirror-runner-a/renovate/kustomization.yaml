@@ -6,3 +6,20 @@ resources:
   - rbac.yaml
   - service.yaml
   - endpointslice.yaml
+  - helm-repository.yaml
+  - helm-release.yaml
+  - ui-service.yaml
+# ca.crt is the public certificate of portableinfo-root-ca: it signs zot's certificate (source-controller, Secret) and the job
+# cache's (the Renovate jobs, ConfigMap and NODE_EXTRA_CA_CERTS).
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+  - name: portableinfo-root-ca
+    namespace: renovate-system
+    files:
+      - ca.crt
+secretGenerator:
+  - name: zot-source-ca
+    namespace: renovate-system
+    files:
+      - ca.crt

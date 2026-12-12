@@ -1,4 +1,4 @@
-# Workload objects only, no Secrets.
+# Workload objects and the Renovate operator's custom resources, no Secrets.
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -35,6 +35,22 @@ rules:
       - batch
     resources:
       - jobs
+    verbs:
+      - list
+      - watch
+  # the custom resource metrics discover their kinds through the CRDs
+  - apiGroups:
+      - apiextensions.k8s.io
+    resources:
+      - customresourcedefinitions
+    verbs:
+      - list
+      - watch
+  - apiGroups:
+      - renovate-operator.mogenius.com
+    resources:
+      - renovatejobs
+      - renovateprojects
     verbs:
       - list
       - watch
@@ -80,6 +96,59 @@ spec:
           args:
             - --port=8080
             - --resources=daemonsets,deployments,jobs,namespaces,nodes,persistentvolumeclaims,pods,replicasets,statefulsets
+            # the per-project status, result and PR counts that the operator's own metrics leave out, for the cockpit's Renovate panel
+            - --custom-resource-state-config
+            - |
+              kind: CustomResourceStateMetrics
+              spec:
+                resources:
+                  - groupVersionKind:
+                      group: renovate-operator.mogenius.com
+                      version: v1alpha1
+                      kind: RenovateProject
+                    metricNamePrefix: renovate_project
+                    labelsFromPath:
+                      namespace: [metadata, namespace]
+                      project: [spec, project]
+                    metrics:
+                      - name: info
+                        help: Status and result of the last run
+                        each:
+                          type: Info
+                          info:
+                            labelsFromPath:
+                              status: [status, status]
+                              result: [status, renovateResultStatus]
+                      - name: last_transition_timestamp_seconds
+                        help: Time of the last status change
+                        each:
+                          type: Gauge
+                          gauge:
+                            path: [status, lastTransition]
+                      # the prs list is not a number and is skipped
+                      - name: pr_activity
+                        help: Pull requests of the last run by action
+                        each:
+                          type: Gauge
+                          gauge:
+                            path: [status, prActivity]
+                            labelFromKey: action
+                  - groupVersionKind:
+                      group: renovate-operator.mogenius.com
+                      version: v1alpha1
+                      kind: RenovateJob
+                    metricNamePrefix: renovate_job
+                    labelsFromPath:
+                      namespace: [metadata, namespace]
+                      renovate_job: [metadata, name]
+                    metrics:
+                      - name: info
+                        help: Cron schedule
+                        each:
+                          type: Info
+                          info:
+                            labelsFromPath:
+                              schedule: [spec, schedule]
           ports:
             - name: metrics
               containerPort: 8080

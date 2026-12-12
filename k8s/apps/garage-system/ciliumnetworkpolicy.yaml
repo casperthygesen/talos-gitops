@@ -35,15 +35,6 @@ spec:
         - ports:
             - port: "3903"
               protocol: TCP
-    # renovate: the job pods read and write the repository cache
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: renovate-system
-            renovate-job: "true"
-      toPorts:
-        - ports:
-            - port: "3900"
-              protocol: TCP
     # urlshare: the request index and the stored pages
     - fromEndpoints:
         - matchLabels:

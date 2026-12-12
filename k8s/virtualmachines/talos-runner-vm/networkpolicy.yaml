@@ -109,24 +109,11 @@ spec:
         - ports:
             - port: "123"
               protocol: UDP
-    # Upstream registries and GitHub, for the mirror jobs of the runner (the node pulls images, and the isolated cluster's Flux its charts, from zot)
+    # Upstream on 443, one rule per group. Mirror jobs: the runner's mirror workflows (the node pulls images, and the isolated
+    # cluster's Flux its charts, from zot). Renovate: the operator and its jobs. A connection that fails shows as a drop in
+    # Hubble (skill cilium-drops).
+    # GitHub: git, API, releases and raw files (mirror jobs, Renovate) and the runner's Actions service
     - toFQDNs:
-        - matchName: docker.io
-        - matchName: registry-1.docker.io
-        - matchName: auth.docker.io
-        - matchName: production.cloudfront.docker.com
-        - matchName: production.cloudflare.docker.com
-        - matchName: mirror.gcr.io
-        - matchName: ghcr.io
-        - matchName: pkg-containers.githubusercontent.com
-        - matchName: gcr.io
-        - matchName: quay.io
-        - matchPattern: "cdn*.quay.io"
-        - matchPattern: "*.cloudfront.net"
-        - matchName: registry.k8s.io
-        - matchName: cdn.registry.k8s.io
-        - matchPattern: "*.pkg.dev"
-        - matchPattern: "prod-registry-k8s-io-*.s3.dualstack.*.amazonaws.com"
         - matchName: github.com
         - matchPattern: "**.github.com"
         - matchPattern: "**.githubusercontent.com"
@@ -135,18 +122,89 @@ spec:
         # artifacts and caches of the runner
         - matchPattern: "*.blob.core.windows.net"
         - matchName: github-cloud.s3.amazonaws.com
-        # pip in workflow steps
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # Container registries and their blob CDNs (mirror jobs copy images, Renovate looks up tags and digests)
+    - toFQDNs:
+        # Docker Hub
+        - matchName: docker.io
+        - matchName: index.docker.io
+        - matchName: registry-1.docker.io
+        - matchName: auth.docker.io
+        - matchName: hub.docker.com
+        - matchName: production.cloudfront.docker.com
+        - matchName: production.cloudflare.docker.com
+        # Google
+        - matchName: mirror.gcr.io
+        - matchName: gcr.io
+        - matchPattern: "*.pkg.dev"
+        # GitHub
+        - matchName: ghcr.io
+        - matchName: pkg-containers.githubusercontent.com
+        # Quay
+        - matchName: quay.io
+        - matchPattern: "cdn*.quay.io"
+        - matchPattern: "*.quay.io"
+        - matchPattern: "*.cloudfront.net"
+        # Kubernetes: registry.k8s.io redirects to Artifact Registry (*.pkg.dev) and S3
+        - matchName: registry.k8s.io
+        - matchName: cdn.registry.k8s.io
+        - matchPattern: "prod-registry-k8s-io-*.s3.dualstack.*.amazonaws.com"
+        # Fedora (casperthygesen/kglance builds on registry.fedoraproject.org/fedora, blobs come from its CDN), Red Hat, Microsoft, Chainguard
+        - matchName: registry.fedoraproject.org
+        - matchName: cdn.registry.fedoraproject.org
+        - matchName: registry.access.redhat.com
+        - matchName: mcr.microsoft.com
+        - matchName: cgr.dev
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # Helm chart repositories (Renovate looks up chart versions)
+    - toFQDNs:
+        - matchName: helm.cilium.io
+        - matchName: kubernetes-sigs.github.io
+        - matchName: charts.fairwinds.com
+        - matchName: charts.redpanda.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # Package indexes (Renovate looks up versions; pip in workflow steps of the mirror jobs)
+    - toFQDNs:
+        # npm
+        - matchName: registry.npmjs.org
+        # Go modules
+        - matchName: proxy.golang.org
+        - matchName: sum.golang.org
+        # Cargo
+        - matchName: crates.io
+        - matchName: index.crates.io
+        # PyPI
         - matchName: pypi.org
         - matchName: files.pythonhosted.org
-        # tool downloads of mise (the Install steps of the mirror workflows) and the signature checks of its aqua backend
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # Tool downloads
+    - toFQDNs:
+        # mise in the Install steps of the mirror workflows
         - matchName: mise.jdx.dev
         - matchName: mise-versions.jdx.dev
         - matchName: get.helm.sh
         - matchName: dl.k8s.io
+        # the signature checks of mise's aqua backend
         - matchName: fulcio.sigstore.dev
         - matchName: rekor.sigstore.dev
         - matchName: tuf-repo-cdn.sigstore.dev
         - matchName: timestamp.sigstore.dev
+        # Renovate's containerbase installs tools at run time (gomodTidy needs go); nodejs.org is the Node.js release index
+        - matchName: containerbase.github.io
+        - matchName: nodejs.org
+        - matchName: storage.googleapis.com
       toPorts:
         - ports:
             - port: "443"

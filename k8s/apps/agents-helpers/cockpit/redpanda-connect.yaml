@@ -848,41 +848,49 @@ processor_resources:
                 - resource: prom_get
               result_map: 'root.usage.received_at = this.data.result.index(0).value.index(1).number().round().catch(null)'
 
+            # Renovate runs in the isolated cluster: its operator and kube-state-metrics series, one partial object per series, assigned by project
             renovate:
               request_map: |
-                meta path = "/apis/renovate-operator.mogenius.com/v1alpha1/renovateprojects"
+                meta path = "/api/v1/query?query=" + "{__name__=~\"renovate_project_info|renovate_project_last_transition_timestamp_seconds|renovate_project_pr_activity|renovate_operator_last_execution_duration_seconds\",cluster=\"homelab-runners\"}".escape_url_query()
                 root = ""
               processors:
-                - resource: login
-                - resource: kube_get
+                - resource: prom_get
                 - mapping: |
-                    root.projects = this.items.or([]).map_each(i -> {
-                      "project": i.spec.project.or("unknown").split("/").index(-1),
-                      "status": i.status.status.or("unknown"),
-                      "result": i.status.renovateResultStatus.or(""),
-                      "last_transition": i.status.lastTransition.or(""),
-                      "duration": i.status.duration.or(""),
-                      "needs_approval": i.status.prActivity.needsApproval.or(0),
-                      "automerged": i.status.prActivity.automerged.or(0),
-                      "created": i.status.prActivity.created.or(0),
-                      "updated": i.status.prActivity.updated.or(0),
-                      "unchanged": i.status.prActivity.unchanged.or(0)
+                    let by = this.data.result.or([]).filter(x -> x.metric.project.or("") != "").fold({}, acc -> acc.tally.assign({
+                      (acc.value.metric.project): match acc.value.metric.__name__ {
+                        "renovate_project_info" => {"status": acc.value.metric.status.or("unknown"), "result": acc.value.metric.result.or("")},
+                        "renovate_project_last_transition_timestamp_seconds" => {"last_transition": acc.value.value.index(1).number()},
+                        "renovate_project_pr_activity" => {(acc.value.metric.action): acc.value.value.index(1).number()},
+                        _ => {"duration": acc.value.value.index(1).number()},
+                      }
+                    }))
+                    root.projects = $by.key_values().map_each(kv -> kv.value.merge({"key": kv.key})).map_each(p -> {
+                      "project": p.key.split("/").index(-1),
+                      "status": p.status.or("unknown"),
+                      "result": p.result.or(""),
+                      "last_transition": if p.last_transition.or(0) > 0 { p.last_transition.ts_format("2006-01-02T15:04:05Z07:00", "UTC") } else { "" },
+                      "duration": if p.duration == null { "" } else if p.duration.round() >= 60 { (p.duration.round() / 60).floor().string() + "m" + (p.duration.round() % 60).string() + "s" } else { p.duration.round().string() + "s" },
+                      "needs_approval": p.needsApproval.or(0),
+                      "automerged": p.automerged.or(0),
+                      "created": p.created.or(0),
+                      "updated": p.updated.or(0),
+                      "unchanged": p.unchanged.or(0)
                     }).sort_by(p -> p.project)
               result_map: 'root.renovate = this'
 
             renovate_jobs:
               request_map: |
-                meta path = "/apis/renovate-operator.mogenius.com/v1alpha1/renovatejobs"
+                meta path = "/api/v1/query?query=" + "{__name__=~\"renovate_job_info|renovate_operator_renovatejob_suspended\",cluster=\"homelab-runners\"}".escape_url_query()
                 root = ""
               processors:
-                - resource: login
-                - resource: kube_get
+                - resource: prom_get
                 - mapping: |
-                    root.jobs = this.items.or([]).map_each(i -> {
-                      "schedule": i.spec.schedule.or(""),
-                      "suspend": i.spec.suspend.or(false)
+                    let r = this.data.result.or([])
+                    root = $r.filter(x -> x.metric.__name__ == "renovate_job_info").map_each(i -> {
+                      "schedule": i.metric.schedule.or(""),
+                      "suspend": $r.filter(s -> s.metric.__name__ == "renovate_operator_renovatejob_suspended" && s.metric.renovate_job.or("") == i.metric.renovate_job.or("")).index(0).value.index(1).number().catch(0) == 1
                     })
-              result_map: 'root.renovate_jobs = this.jobs'
+              result_map: 'root.renovate_jobs = this'
       - catch:
           - log:
               level: WARN

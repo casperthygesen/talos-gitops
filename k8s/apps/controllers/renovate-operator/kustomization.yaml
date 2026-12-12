@@ -2,18 +2,12 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - helm-release.yaml
-  - helm-repository.yaml
   - namespace.yaml
   - networkpolicy.yaml
   - valkey-operator-rolebinding.yaml
   - external-secrets.yaml
-  - password.yaml
-  - valkey-cluster/certificate.yaml
-  - ui-service.yaml
+  - github-app-credentials.enc.yaml
   - job-cache/certificate.yaml
   - job-cache/podmonitor.yaml
   - job-cache/valkeycluster.yaml
   - job-cache/service.yaml
-  - valkey-cluster/helm-repository.yaml
-  - valkey-cluster/helm-release.yaml

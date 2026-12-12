@@ -21,6 +21,7 @@ rules:
     resourceNames:
       - renovate-isolated-s3-key
       - renovate-isolated-job-cache-credentials
+      - github-app-credentials
     verbs:
       - get
       - update
