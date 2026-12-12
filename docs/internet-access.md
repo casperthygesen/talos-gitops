@@ -24,7 +24,7 @@ Overview of which workloads reach the internet and why, and how traffic gets in.
 | Workload | Destinations | Why |
 |---|---|---|
 | `arc-controller-system`, `arc-runners-system` | GitHub, registries, OS package mirrors | Runner control plane and CI jobs |
-| `renovate-system` | GitHub, registries | Dependency updates |
+| Renovate, in the isolated cluster's VM `talos-runner-vm` (`arc-runners-system`) | GitHub, registries, package indexes, chart repositories | Dependency updates |
 | `dependency-track-system` | Vulnerability feeds, package registries | Vulnerability and component data |
 | `dependency-track-jobs-system` | `github.com`, `api.github.com` | The VEX export opens a pull request |
 | `cert-manager` | Let's Encrypt, Cloudflare API, public resolvers | ACME DNS-01 |

@@ -31,9 +31,9 @@ spec:
       - arc-mirror-a
       - arc-mirror
 
-    # the VM has 10 GiB: about 2.5 GiB for Talos, Kubernetes, Flux and ARC, and up to 6 runners at 1 GiB each; two runners stay warm
-    maxRunners: 6
-    minRunners: 2
+    # the VM has 10 GiB: about 2.5 GiB for Talos, Kubernetes, Flux and ARC, up to 2 runners at 1 GiB each (one stays warm) and Renovate (2 jobs at 2 GiB)
+    maxRunners: 2
+    minRunners: 1
 
     githubConfigSecret: github-app-auth
     containerMode: {}

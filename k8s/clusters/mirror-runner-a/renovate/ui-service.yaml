@@ -1,4 +1,4 @@
-# The operator's UI (port 8081), for the Omni service exposer (Omni login). The NetworkPolicy lets in nothing else.
+# The operator's UI (port 8081), for Omni's workload proxy (Omni login). Workload proxying must be enabled for the cluster in Omni.
 ---
 apiVersion: v1
 kind: Service

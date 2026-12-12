@@ -25,14 +25,6 @@ rules:
     verbs:
       - get
       - list
-  - apiGroups:
-      - renovate-operator.mogenius.com
-    resources:
-      - renovateprojects
-      - renovatejobs
-    verbs:
-      - get
-      - list
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding

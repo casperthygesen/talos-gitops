@@ -1,6 +1,7 @@
-# The package lookup cache of the Renovate jobs. Not ValkeyCluster/renovate: Renovate's cluster client applies TLS only to
-# discovery, so the jobs use the plain client, which does not follow redirects. One shard without a replica is one pod that
-# owns every slot and never redirects. The jobs run without the cache when it is down (renovatejob.yaml).
+# The package lookup cache of the Renovate jobs in the isolated cluster, which reach it through renovate-job-cache-lb. Renovate's
+# cluster client applies TLS only to discovery, so the jobs use the plain client, which does not follow redirects: one shard
+# without a replica is one pod that owns every slot and never redirects. The jobs run without the cache when it is down
+# (k8s/clusters/mirror-runner-a/renovate-jobs/renovatejob.yaml).
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/valkey.io/valkeycluster_v1alpha1.json
 apiVersion: valkey.io/v1alpha1
@@ -23,15 +24,7 @@ spec:
   image: mirror.gcr.io/valkey/valkey:9.2.2@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
   acl:
     users:
-      - name: renovate
-        password:
-          type: Secret
-          secret:
-            name: renovate-job-cache-credentials
-            keys:
-              - password
-        permissions: "~* +@connection +get +set +del"
-      # the isolated cluster's jobs; its own password, generated in the cluster store and pushed there (k8s/infra/homelab-runners-secrets/)
+      # the isolated cluster's jobs; the password is generated in the cluster store and pushed there (k8s/infra/homelab-runners-secrets/)
       - name: renovate-isolated
         password:
           type: Secret

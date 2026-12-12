@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+---
+# Own Kustomization: the RenovateJob needs the CRDs of the operator release in renovate, so its first dry run can fail until
+# they exist (retries every 2 minutes).
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: renovate-jobs
+  namespace: flux-system
+spec:
+  interval: 30m
+  retryInterval: 2m
+  prune: true
+  dependsOn:
+    - name: renovate
+  sourceRef:
+    kind: GitRepository
+    name: gitops
+  path: ./k8s/clusters/mirror-runner-a/renovate-jobs

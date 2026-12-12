@@ -158,8 +158,7 @@ admitted unchanged.
 | `trust.portableinfo.cloud/public: "true"` | Mount the public bundle instead of the internal-only one |
 | `trust.portableinfo.cloud/java: "true"` | Also mount `ca-bundle.p12` at `/etc/trust-bundle/` and append `-Djavax.net.ssl.trustStore*` to `JAVA_TOOL_OPTIONS` |
 
-- **Where to set:** the pod template (Helm `podAnnotations`), not the Deployment. Use labels where the owner cannot annotate: Renovate job pods
-  (`podLabelTemplates`) and CDI importer pods (the `dataVolumeTemplates` carry the label; CDI copies all labels DataVolume to PVC to pod but only a
+- **Where to set:** the pod template (Helm `podAnnotations`), not the Deployment. Use labels where the owner cannot annotate: CDI importer pods (the `dataVolumeTemplates` carry the label; CDI copies all labels DataVolume to PVC to pod but only a
   fixed list of annotations, and an existing DataVolume is not updated).
 - **Switch:** `TRUST_INJECT` in `k8s/clusters/homelab/cluster-vars.env` (default false; the homelab cluster sets `true`). A cluster built from empty leaves it off, with the
   `ZOT_MIRROR_*` variables, until trust-manager has synced the Bundles; pods created meanwhile pick the bundle up on restart.
@@ -167,7 +166,7 @@ admitted unchanged.
   KubeVirt `virt-launcher` pods (an annotation on a VM template would mark every running VM as needing a restart). `kube-system` is mutated.
 - **Public CAs are opt-in.** There is no audit mode: a pod that calls a public site without `public: "true"` fails TLS after its next restart.
   Add it to every workload with `world` egress (`toFQDNs` or `world` in its network policy). Carrying it: ARC controller, runners and listeners,
-  Renovate, external-secrets, Traefik, Dependency-Track, gha-cache, AdGuard, fileserver, `claude-rc`, agents-helpers-system
+  external-secrets, Traefik, Dependency-Track, gha-cache, AdGuard, fileserver, `claude-rc`, agents-helpers-system
   urlshare, cockpit and vm-upgrade, CDI importers.
 - **Restarts:** a subPath mount does not follow the ConfigMap and `reloader.stakater.com/auto` cannot see the injected volume, so put
   `configmap.reloader.stakater.com/reload: <bundle name>` on the workload or its pod template. Reloader skips bare pods and Jobs. The policy

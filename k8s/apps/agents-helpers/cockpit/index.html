@@ -909,7 +909,7 @@ const IssuesPanel = (d) => GitHubPanel({ title: "Open issues", group: "issues", 
 
 const RenovateRunsPanel = (d) => {
   const title = "Renovate runs";
-  if (!d.renovate) return Unavailable({ title, source: "Kubernetes API · renovateprojects", d });
+  if (!d.renovate) return Unavailable({ title, source: "VictoriaMetrics · renovate_project_*", d });
   const ps = d.renovate.projects;
   const approval = ps.reduce((n, x) => n + x.needs_approval, 0);
   const failed = ps.filter(isFailed).length;

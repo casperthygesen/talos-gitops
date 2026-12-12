@@ -10,3 +10,4 @@ resources:
   - arc-runners.yaml
   - monitoring.yaml
   - renovate.yaml
+  - renovate-jobs.yaml

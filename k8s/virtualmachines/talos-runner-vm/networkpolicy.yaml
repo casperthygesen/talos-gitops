@@ -151,6 +151,33 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+    # Renovate (operator and jobs): the registries, package indexes, chart repositories and tool downloads it reads beyond the
+    # names above. A job that fails to connect shows as a drop in Hubble (skill cilium-drops).
+    - toFQDNs:
+        - matchName: hub.docker.com
+        - matchName: index.docker.io
+        - matchPattern: "*.quay.io"
+        - matchName: registry.fedoraproject.org
+        - matchName: cdn.registry.fedoraproject.org
+        - matchName: registry.access.redhat.com
+        - matchName: mcr.microsoft.com
+        - matchName: cgr.dev
+        - matchName: registry.npmjs.org
+        - matchName: proxy.golang.org
+        - matchName: sum.golang.org
+        - matchName: crates.io
+        - matchName: index.crates.io
+        - matchName: nodejs.org
+        - matchName: storage.googleapis.com
+        - matchName: containerbase.github.io
+        - matchName: kubernetes-sigs.github.io
+        - matchName: helm.cilium.io
+        - matchName: charts.fairwinds.com
+        - matchName: charts.redpanda.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
 ---
 # CDI importer pod (pulls the image from factory.talos.dev; the CDI controller reads its progress)
 apiVersion: cilium.io/v2

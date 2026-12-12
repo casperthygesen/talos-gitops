@@ -98,6 +98,13 @@ data:
         static_configs:
           - targets:
               - localhost:8429
+      # the alerts in k8s/infra/kube-prometheus-stack/prometheusrule-renovate.yaml and the cockpit's Renovate panel read these
+      - job_name: renovate-operator
+        static_configs:
+          - targets:
+              - renovate-operator.renovate-system.svc:8080
+            labels:
+              namespace: renovate-system
 ---
 apiVersion: apps/v1
 kind: Deployment
