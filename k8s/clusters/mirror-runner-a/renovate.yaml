@@ -9,6 +9,9 @@ spec:
   interval: 30m
   retryInterval: 2m
   prune: true
+  # renovate-jobs depends on this one and needs the operator's CRDs, which the HelmRelease installs
+  wait: true
+  timeout: 5m
   sourceRef:
     kind: GitRepository
     name: gitops
