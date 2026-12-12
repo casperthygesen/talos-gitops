@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: renovate-guest-s3-key
+  namespace: renovate-system
+type: Opaque
+stringData:
+  access-key-id: ENC[AES256_GCM,data:PFcZfXrZe3G5JeY/K+Xsah9O8ozdctYDP6g=,iv:k/8RbbrToXeYdnvnlilXAhuD11uTzGSEKZMUO75486A=,tag:PUiUb8sahl+y52ef2krQJw==,type:str]
+  secret-access-key: ENC[AES256_GCM,data:5UaR03O27BMhnLE+HndFgqbuXUnG+nebu0YzWnSgBxBpXD13QRWK9vCcfWdQMkFFQULM4prTa+GILN5nzEaVEA==,iv:4wA/j7pt+0D0h9Eq8vKSbNo/JqDkS4lZoL9riIeHhUA=,tag:wz5/mSiGdrbp22l192RnsA==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB5Z21UT29ldE1kVjAyblRm
+        clVoSlNCK0ErVUpXelViT2hCTEdEanFJczJrCmdxQ2M5ZTNtdG9GZGJadW5lbTBS
+        OUdxa3ZaQmFmZnFvdFhxdkx0NXJQcVEKLS0tIEFoeU1FSzBCcVVqQkFNY3FoWXNr
+        dEpYNGpneitzWnJ6OUtzVVpHL1c3aU0K4tH/Kz9X5ZfhiZt37ZjFoB88s+CKuPhX
+        uvOu/1X/O6EfgHhFJF4mpbDm0QZSOFyAZxQ06FNmZCuG0NVu2YsBdg==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1sd4xxe8692qyu439yc4q6v98n9cjce9n6vvldhl0x34r8n2xtp3qyasd36
+  encrypted_regex: ^(data|stringData)$
+  lastmodified: "2026-12-12T09:54:21Z"
+  mac: ENC[AES256_GCM,data:h/xmaFMsOMhoRS7L2TkyODX6/GknkJF1wpvtWmejNs8En0c9c/uhM66Vi+ekqo33T2YbukDmAbDklETMPZMnpCD6SZin4ZaeyMBYriZiL+tuWSlesEQHCM7nRshAPW7ASCBTd/51Vz/awWTQ5qzAoLUpDq/hvpgXR3WR6LqEIL8=,iv:nS4Itt/jYyzZEwab6D548n+mlVjkVVWhbv1/stsbk18=,tag:WBWIgwQyRwAiXr4joX4nNg==,type:str]
+  version: 3.13.3
