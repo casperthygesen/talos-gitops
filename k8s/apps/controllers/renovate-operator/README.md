@@ -5,7 +5,7 @@ Renovate (operator and jobs) runs in the isolated cluster `homelab-runners` (`k8
 
 | Part | What |
 |---|---|
-| `job-cache/` | `ValkeyCluster/renovate-job-cache`, the package lookup cache, behind `renovate-job-cache-lb` (192.168.1.249) with the certificate name `renovate-job-cache.renovate-system.svc`; ACL user `renovate-isolated` |
+| `job-cache/` | `ValkeyCluster/renovate-job-cache`, the package lookup cache, behind `renovate-job-cache-lb` (192.168.1.249) with that address in its certificate; ACL user `renovate-isolated` |
 | `external-secrets.yaml` | the password of `renovate-isolated`, from the cluster store (the same value is pushed into the isolated cluster) |
 | `github-app-credentials.enc.yaml` | the Renovate GitHub App (`APP_ID`, `INSTALL_ID`, `PEM`; label `renovate-operator.mogenius.com/allow-ref: "true"`), SOPS on the host because a GitHub App key cannot be generated; pushed into the isolated cluster |
 | `networkpolicy.yaml` | the cache admits the Valkey operator and the isolated cluster's VM |
