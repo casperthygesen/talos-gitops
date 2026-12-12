@@ -1,0 +1,40 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/validatingpolicy_v1.json
+# A namespace of zone edge is treated as compromised, so its network policies must not reach the API server, the nodes or the cluster as a whole. Name the
+# pods it needs instead. Warn and Audit only: the warnings are the list of edge workloads to review and allow one by one. Only admission is checked.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: edge-no-api-access
+spec:
+  validationActions:
+    - Warn
+    - Audit
+  # an outage must not block changes
+  failurePolicy: Ignore
+  evaluation:
+    background:
+      enabled: false
+  webhookConfiguration:
+    timeoutSeconds: 10
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - "cilium.io"
+        apiVersions:
+          - v2
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - ciliumnetworkpolicies
+  matchConditions:
+    - name: namespace-is-edge
+      expression: namespaceObject.metadata.?labels["portableinfo.cloud/zone"].orValue("") == "edge"
+  validations:
+    - expression: >-
+        object.kind != 'CiliumNetworkPolicy' || !has(object.spec) || !has(object.spec.egress) || object.spec.egress.all(r, !r.?toEntities.orValue([]).exists(e, e in ['kube-apiserver', 'cluster', 'host', 'remote-node', 'all']))
+      message: an edge namespace must not reach the API server, the nodes or the whole cluster (toEntities kube-apiserver, cluster, host, remote-node or all in spec.egress); name the pods it needs
+    - expression: >-
+        object.kind != 'CiliumNetworkPolicy' || !has(object.specs) || object.specs.all(s, !has(s.egress) || s.egress.all(r, !r.?toEntities.orValue([]).exists(e, e in ['kube-apiserver', 'cluster', 'host', 'remote-node', 'all'])))
+      message: an edge namespace must not reach the API server, the nodes or the whole cluster (specs[].egress, same checks)
