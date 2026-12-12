@@ -740,6 +740,9 @@ data:
         - omni-kube-service-exposer
         rules:
         - imageDigest
+      - namespace: isolated-cluster-images
+        rules:
+        - imageDigest
       - namespace: claude-vm-system
         rules:
         - worldEgressNetworkPolicy
