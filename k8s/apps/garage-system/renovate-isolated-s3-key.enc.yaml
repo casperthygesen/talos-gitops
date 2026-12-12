@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: renovate-isolated-s3-key
+  namespace: garage-system
+type: Opaque
+stringData:
+  access-key-id: ENC[AES256_GCM,data:M0A0sLjjFuf4YNf9OcgaXelvHqmUHI5+KWk=,iv:q+YpJ1w2F3ebOo7p/JWz4yRiP0hwqEXD/RxWt18gH68=,tag:GJMFNwlNM8vPYuZwhrn16Q==,type:str]
+  secret-access-key: ENC[AES256_GCM,data:BYzJC2ZpIONyoKiLR5jSAniCzAFAbu+4F5wBqN260NPyscZ0by1cg5L+1BgpkOcMwKFmFC2Qb+DsXAbmbFQ9ZQ==,iv:izM6rpV7qLPd8a9m1493cDzJUYw0EwXgwxl2u4+/FiY=,tag:QUBd7NGwhINheZBiFp+x2g==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBrTjU5M1JHMTFxb2Z3aTk1
+        TUNOV2RuTUZUSTd4ZEJFUWxhMWtWWis5WEVjCmpzQkM2UFhvYXVFZEE2Y3Z0bmRS
+        MFFQUW1uTDNyOHRwdG5XUlV2dUFHaXcKLS0tIHB5WTFHV21HWlE4QVRXbmhrdisx
+        NFdJUWZ6cUtqLzdYNTNPNmFWMnVxeU0Ks9XcE2UVvYl4Slta7SBdSl+XiN5RFZ4G
+        MlEcx6iZOgrqYLVLXYxUtt8vcCQ1fUJzPI3A+8SoqGQgLvv4N193bg==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1qth3nzg27zdmlzpjl2gedzmt0e5nly84q82knja3fcq365kw6u9qeecy6j
+  encrypted_regex: ^(data|stringData)$
+  lastmodified: "2026-12-12T10:06:43Z"
+  mac: ENC[AES256_GCM,data:J0JIYLzXbpfl769eAbDgKZ1suA0teU902fm5GMfeo6UUZusvJK1K4Lu/Hd0o/DHSuzv/g4NgJ5vTKHKSahApmGKPVwbDISKCPRzIZ2/cb0hQYnVhwDV0orDFCmdMHHpPqqi/EsdbZtan3V/qboYGb/W1Yc6+J0kWxzkufpQ7nN8=,iv:cx1trG88fWhYfs1H/+Br8Mt6OgPby+vIOeI008QCOGA=,tag:nrE9ilBpy5/U8ea/A7L4rQ==,type:str]
+  version: 3.13.3
