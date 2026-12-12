@@ -29,7 +29,7 @@ The cluster has its own age key, not the host's. Files under `k8s/clusters/mirro
 
 ## Secret pusher
 
-The host's External Secrets writes Secrets into this cluster with `PushSecret`s through one store per namespace, `homelab-runners-<namespace>` (`k8s/infra/secret-store/clustersecretstore.yaml`).
+The host's External Secrets writes Secrets into this cluster with `PushSecret`s through one store per namespace, `homelab-runners-<namespace>` (`k8s/infra/homelab-runners-secrets/`, a Flux Kustomization without `wait` so a failed push never holds back the host).
 It reaches the cluster through Omni's Kubernetes proxy with a static Omni token for the group `secret-pusher`. The `rbac.yaml` of `arc-runners/` and `renovate/` allow that group to create Secrets in their namespace and to get and update only the Secrets the Role names.
 Generated values (keys, passwords) come from the host's cluster store (`k8s/infra/secret-store/`), so the host and this cluster use the same value and none is in Git.
 A Secret that is pushed must be named there, and must not also be in a kustomization here, or Flux and the push overwrite each other.
