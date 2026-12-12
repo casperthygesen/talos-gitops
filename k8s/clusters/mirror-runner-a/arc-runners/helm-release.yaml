@@ -95,7 +95,7 @@ spec:
           - name: zot-ca
             configMap:
               name: zot-ca
-          # the Secret zot-client (zot-client.enc.yaml) is optional so that the runners start before it is provisioned; they then write to zot anonymously
+          # the Secret zot-client (pushed from the host, README "Secret pusher") is optional so that the runners start before it arrives; they then write to zot anonymously
           - name: zot-certs-d
             projected:
               sources:

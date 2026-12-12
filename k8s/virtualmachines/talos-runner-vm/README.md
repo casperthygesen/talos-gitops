@@ -51,15 +51,12 @@ The cluster runs the ARC controller and the scale set `arc-mirror-a` (everything
    kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml apply --server-side -k k8s/clusters/mirror-runner-a/flux-system
    kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml -n flux-system get pods   # three controllers Running
    ```
-2. The age key of the cluster, which decrypts `github-app-auth`. It is in Git, encrypted to the host's key ([`k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml`](../../../k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml); its public key is in [`.sops.yaml`](../../../.sops.yaml)):
-   ```sh
-   sops -d --extract '["data"]["age.agekey"]' k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml | base64 -d |
-     kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml -n flux-system create secret generic sops-age --from-file=age.agekey=/dev/stdin
-   ```
-3. The Flux objects of the cluster:
+2. The Flux objects of the cluster:
    ```sh
    kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml apply -k k8s/clusters/mirror-runner-a   # once: gitops-bootstrap then applies the directory from Git
    ```
+3. The Secrets (`github-app-auth`, `zot-client`, `renovate-isolated-s3-key`) are pushed from the host; the cluster has no SOPS key
+   ([`k8s/clusters/mirror-runner-a/README.md`](../../../k8s/clusters/mirror-runner-a/README.md), "Secret pusher").
 4. Check: `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml get gitrepository,kustomization -n flux-system` and
    `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml -n arc-runners-system get pods` (the runners) and `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml -n arc-controller-system get pods` (the controller and the scale set listener); the scale set shows up under Settings,
    Actions, Runners of the repository.

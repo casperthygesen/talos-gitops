@@ -9,11 +9,6 @@ spec:
   interval: 30m
   retryInterval: 2m
   prune: true
-  # age key of this cluster only (Secret sops-age, created by hand): the host's key is not in the isolated cluster
-  decryption:
-    provider: sops
-    secretRef:
-      name: sops-age
   dependsOn:
     - name: arc-controller
   sourceRef:
