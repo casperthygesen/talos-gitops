@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/mirror.gcr.io/juicedata/mount",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-10T05:43:46Z",
-  "version": 11,
+  "timestamp": "2026-12-12T05:43:54Z",
+  "version": 12,
   "statements": [
     {
       "vulnerability": {
@@ -5640,27 +5640,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2026-119373 in libsqlite3-0 3.40.1-2+deb12u2: SQLite before 3.54.0 built with FTS5 contains a heap buffer overflow in fts5MergeRowidLists() that undersizes the output buffer when merging detail=none prefix doclists. Attackers who can populate a detail=none FTS5 table with negative rowids and run a prefix MATCH query can write past the allocation, corrupting heap memory and crashing the process. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain libsqlite3-0. The package is installed but no process in the mount pod or its jobs loads or runs it."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-119374"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsqlite3-0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libsqlite3-0"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "CVE-2026-119374 in libsqlite3-0 3.40.1-2+deb12u2: SQLite before 3.54.0 built with FTS5 contains a heap buffer overflow in fts5DoSecureDelete() that allows attackers to write past the leaf page buffer via crafted footer key offsets. Attackers can supply a database file with a corrupted FTS5 index that, when deleted from with secure-delete enabled, corrupts heap memory and crashes the application. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain libsqlite3-0. The package is installed but no process in the mount pod or its jobs loads or runs it."
     },
     {
       "vulnerability": {
@@ -11944,8 +11923,7 @@
         }
       ],
       "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "CVE-2026-97031 in stdlib go1.25.14: a crafted TLS ClientHello with multiple ECH outer extension references exhausts memory in the server process. Checked with govulncheck v1.10.0 in source mode (go1.25.14, linux/amd64, cgo, tags ceph,fdb,gluster) on github.com/juicedata/juicefs at 46af7afa9f81, the clean revision recorded in /usr/local/bin/juicefs of the pinned image (sha256:4177c77b); workflow run https://github.com/cthtrifork/talos-gitops/actions/runs/45971803567. It needs a crypto/tls server. The mount pod's listeners are the metrics http.Serve on a plain net.Listen tcp socket (cmd/mount.go:131) and the debug agent http.ListenAndServe on loopback (cmd/main.go:336); there is no tls.Listen, ServeTLS or h2c outside pkg/fs/http.go (WebDAV, started only from cmd/webdav.go:100) and the sync cluster mode, which this pod does not run. The pod's only TLS use is the client connection to Postgres (pgx, sslmode=verify-full); a TLS client does not parse a ClientHello. Deployment (k8s/apps/juicefs-system/external-secrets.yaml): metaurl is postgres://juicefs@juicefs-meta-rw...:5432 with sslmode=verify-full and sslrootcert=/etc/juicefs-pg/ca.crt, storage is s3 with bucket http://garage.juicefs-system.svc:3900/juicefs (plain HTTP); the mount pod runs only 'juicefs format' and 'mount.juicefs'."
+      "impact_statement": "TLS server Encrypted Client Hello is opt-in (Config.EncryptedClientHelloKeys) and no image configures it"
     },
     {
       "vulnerability": {

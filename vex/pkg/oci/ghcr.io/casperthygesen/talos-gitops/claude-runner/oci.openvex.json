@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/casperthygesen/talos-gitops/claude-runner",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-10T05:43:46Z",
-  "version": 4,
+  "timestamp": "2026-12-12T05:43:54Z",
+  "version": 5,
   "statements": [
     {
       "vulnerability": {
@@ -973,27 +973,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-78669"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/net"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:golang/golang.org/x/net"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "inline_mitigations_already_exist",
-      "impact_statement": "GO-2026-6611 (CVE-2026-78669): a malicious HTTP/2 peer can cause excessive CPU use in an HTTP/2 client or server by opening many streams and sending many small SETTINGS_INITIAL_WINDOW_SIZE frames (CPU only, no data exposure). The attacker needs to be the HTTP/2 peer of a kubectl connection, or to connect to a kubectl listener. Server role: the only listener in kubectl v1.37.4 is `kubectl proxy` (pkg/proxy/proxy_server.go: a plain http.Server on a net.Listener, no TLS and no h2c; git grep finds no ServeTLS or h2c), which no session runs, and pod exposure (checked): the claude container declares no ports, no Service selects claude-rc, the CiliumNetworkPolicy claude-egress-allowlist has ingress [] under claude-default-deny, and hostNetwork is unset, so no peer can open a connection to any process in the pod. Client role: kubectl's only peer in this pod is the kube-apiserver; the egress policy admits the kube-apiserver entity for it and kubectl is not pointed at other hosts (every kubeconfig here, in-cluster or elevated, names the API server). A hostile peer would therefore have to be the cluster's own API server. govulncheck source mode v1.10.0 on k8s.io/kubernetes at f81a9c5f95912fd97b7c8aa4966301aeae84a253 reports this id as affected through the client transport, which is the path this record covers. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubectl, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283803755."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-94439"
       },
       "products": [
@@ -1221,27 +1200,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
       "impact_statement": "GO-2026-6866 (CVE-2026-97045): Check all ancestor namespace transitions when rendering raw text in html in golang.org/x/net. It matters only if the program calls the affected functions with attacker-controlled input. govulncheck source mode v1.10.0 on github.com/fluxcd/flux-schema at e7bbf7df6b65276c0b208162ff4d6d6c2ca57eb5 (the revision recorded in the binary, built with go1.27.4) reports vulnerable code not present: none of the advisory's vulnerable symbols (golang.org/x/net/html: Render, childTextNodesAreLiteral) is part of the flux-schema build. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/flux-schema, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283411940. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not present."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-97045"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/claude-runner?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fclaude-runner",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/net"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:golang/golang.org/x/net"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "GO-2026-6866 (CVE-2026-97045): Check all ancestor namespace transitions when rendering raw text in html in golang.org/x/net. It matters only if the program renders HTML with those functions from attacker-controlled input. govulncheck source mode v1.10.0 on k8s.io/kubernetes (kubectl) at f81a9c5f95912fd97b7c8aa4966301aeae84a253 (the revision recorded in the binary, built with go1.26.11) reports vulnerable code not in execute path: the vulnerable symbols (golang.org/x/net/html: Render, childTextNodesAreLiteral) are not called, no call path from the kubectl main package reaches them. Image claude-runner@sha256:78b4fb05d40c57e818dd13ce38c5e4b60d0a49e99f8e489c98af3bfd5c0a0ab9, binary /usr/local/bin/kubectl, run https://github.com/casperthygesen/talos-gitops/actions/runs/48283803755. Binary mode lists this id under symbol results; source mode, which the govulncheck skill ranks above binary mode, reports it not reachable."
     }
   ]
 }

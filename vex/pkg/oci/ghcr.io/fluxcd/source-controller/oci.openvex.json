@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/fluxcd/source-controller",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-10T05:43:46Z",
-  "version": 5,
+  "timestamp": "2026-12-12T05:43:54Z",
+  "version": 6,
   "statements": [
     {
       "vulnerability": {
@@ -25,87 +25,6 @@
       ],
       "status": "not_affected",
       "impact_statement": "gdal infback9 bug matched to zlib by mistake; gdal is not in any image"
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-56854"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/source-controller?repository_url=ghcr.io%2Ffluxcd%2Fsource-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/crypto"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:golang/golang.org/x/crypto"
-        }
-      ],
-      "status": "not_affected",
-      "impact_statement": "x/crypto ssh code, no SSH client, server or agent is used in any image"
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-56857"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/source-controller?repository_url=ghcr.io%2Ffluxcd%2Fsource-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:golang/stdlib"
-        }
-      ],
-      "status": "not_affected",
-      "impact_statement": "Windows-only (os.Root junction); all images are Linux"
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-78661"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/source-controller?repository_url=ghcr.io%2Ffluxcd%2Fsource-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/golang.org/x/net"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:golang/golang.org/x/net"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "inline_mitigations_already_exist",
-      "impact_statement": "CVE-2026-78661 is in x/net/html parsing. Not verified whether the binary links it. No untrusted HTML reaches this workload: default-deny CiliumNetworkPolicy, ingress only from kube-apiserver/node/cluster, egress only to named hosts (GitHub, ghcr, quay, Let's Encrypt, Cloudflare API). Fix: x/net v0.62.0 via Renovate."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-97031"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/source-controller?repository_url=ghcr.io%2Ffluxcd%2Fsource-controller",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:golang/stdlib"
-        }
-      ],
-      "status": "not_affected",
-      "impact_statement": "TLS server Encrypted Client Hello is opt-in (Config.EncryptedClientHelloKeys) and no image configures it"
     }
   ]
 }

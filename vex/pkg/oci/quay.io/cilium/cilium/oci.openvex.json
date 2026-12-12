@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/quay.io/cilium/cilium",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-06T20:49:03Z",
-  "version": 6,
+  "timestamp": "2026-12-12T05:43:54Z",
+  "version": 7,
   "statements": [
     {
       "vulnerability": {
@@ -810,27 +810,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "rust-coreutils: the id utility prints wrong groups. Nothing in this pod runs id (not in the agent source, init scripts or inline commands); cp, mv and rm resolve to the GNU gnucp/gnumv/gnurm binaries. Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-35371"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/ubuntu/rust-coreutils"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/ubuntu/rust-coreutils"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "rust-coreutils: the id utility pretty-print uses the wrong GID. Nothing in this pod runs id (not in the agent source, init scripts or inline commands). Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
     },
     {
       "vulnerability": {

@@ -1,10 +1,10 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/mirror.gcr.io/library/traefik",
+  "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/docker-hub-cache/nginxinc/nginx-unprivileged",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-06T20:49:03Z",
-  "version": 4,
+  "timestamp": "2026-12-12T05:43:53Z",
+  "version": 1,
   "statements": [
     {
       "vulnerability": {
@@ -12,7 +12,7 @@
       },
       "products": [
         {
-          "@id": "pkg:oci/traefik?repository_url=mirror.gcr.io%2Flibrary%2Ftraefik",
+          "@id": "pkg:oci/nginx-unprivileged?repository_url=docker-hub-cache%2Fnginxinc%2Fnginx-unprivileged",
           "subcomponents": [
             {
               "@id": "pkg:apk/alpine/zlib"
