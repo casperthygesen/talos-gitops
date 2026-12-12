@@ -96,7 +96,8 @@ func publicHandler(s *Store) http.Handler {
 	return mux
 }
 
-// uploadHandler: PUT /v1/files/<name>?visibility=public|private with the bearer token. The same name and visibility replaces the file.
+// uploadHandler: PUT /v1/files/<name>?visibility=private with the bearer token. The same name replaces the file. Public is refused: the token
+// is held by CI jobs, and only a person publishes a file (admin page).
 func uploadHandler(s *Store, a *TokenAuth, max int64) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("PUT /v1/files/{name}", func(w http.ResponseWriter, r *http.Request) {
@@ -113,6 +114,10 @@ func uploadHandler(s *Store, a *TokenAuth, max int64) http.Handler {
 		name := r.PathValue("name")
 		if !vis.valid() {
 			http.Error(w, "visibility must be public or private", http.StatusBadRequest)
+			return
+		}
+		if vis == Public {
+			http.Error(w, "uploads are private; make the file public on the admin page", http.StatusForbidden)
 			return
 		}
 		body := http.MaxBytesReader(w, r.Body, max)

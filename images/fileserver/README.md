@@ -8,7 +8,7 @@ container that copies `public/` to Cloudflare R2, which serves the downloads.
 |---|---|---|---|
 | `--mode=public` | 8080 | `public/` prefix only | `GET /<name>`, no listing. Not deployed: R2 serves the downloads |
 | `--mode=admin` | 8081 | whole bucket | List, upload, download, delete, move between public and private, show the upload token. No login: only Omni reaches it |
-| `--mode=upload` | 8082 | whole bucket | `PUT /v1/files/<name>?visibility=public\|private` with the bearer token. Cluster-internal |
+| `--mode=upload` | 8082 | whole bucket | `PUT /v1/files/<name>` with the bearer token; private only (403 for `visibility=public`). Cluster-internal |
 
 ```mermaid
 flowchart TB
@@ -45,7 +45,7 @@ flowchart TB
 - **Names** are one plain name: `fs.ValidPath`, at most 255 bytes, no `/` or `\`, no control characters, not starting with `.`.
   The object key is `public/<name>` or `private/<name>`, so a name cannot reach another prefix.
 - **Visibility is the key prefix.** A name lives under only one of `public/` and `private/` (409 otherwise). Uploading the same name with
-  the same visibility replaces the file. Uploads default to private. A visibility change is a server-side copy, then a delete (a multipart copy above 5 GiB).
+  the same visibility replaces the file. The upload API writes only private; a person makes a file public on the admin page. A visibility change is a server-side copy, then a delete (a multipart copy above 5 GiB).
 - **Writes are atomic**: the body is streamed to S3 as a multipart upload (16 MiB parts, one buffered in memory at a time, so about
   16 MiB per upload). Only `CompleteMultipartUpload` makes the object visible; any error, too large a body or a
   checksum mismatch aborts the upload. An optional `X-Content-SHA256` header is checked before completing (422 on a mismatch).
