@@ -13,6 +13,8 @@ spec:
   dnsNames:
     - valkey-renovate-job-cache.renovate-system.svc.cluster.local
     - "*.valkey-renovate-job-cache.renovate-system.svc.cluster.local"
+    # the name the isolated cluster dials (its Service of the same name points at renovate-job-cache-lb)
+    - renovate-job-cache.renovate-system.svc
   usages:
     - digital signature
     - key encipherment

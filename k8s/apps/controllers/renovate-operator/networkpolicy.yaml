@@ -206,6 +206,10 @@ spec:
             k8s:io.kubernetes.pod.namespace: valkey-operator-system
             app.kubernetes.io/name: valkey-operator
             app.kubernetes.io/instance: valkey-operator
+        # the isolated cluster, through renovate-job-cache-lb
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: arc-runners-system
+            k8s:kubevirt.io/vm: talos-runner-vm
       toPorts:
         - ports:
             - port: "6379"
