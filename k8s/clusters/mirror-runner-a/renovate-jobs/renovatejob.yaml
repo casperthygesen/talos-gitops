@@ -1,5 +1,5 @@
 # Renovate for the casperthygesen repos in discoveryFilters. No credentials in the config: the token comes from the GitHub App
-# (github-app-credentials, pushed from the host). The package cache is the host's renovate-job-cache (renovate/service.yaml).
+# (github-app-credentials, pushed from the host). The package cache is the host's renovate-job-cache (renovate-job-cache-lb).
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/renovate-operator.mogenius.com/renovatejob_v1alpha1.json
 apiVersion: renovate-operator.mogenius.com/v1alpha1
@@ -55,13 +55,13 @@ spec:
   renovateConfig:
     fileName: config.js
     inline: |
-      const cacheHost = 'renovate-job-cache.renovate-system.svc';
+      const cacheHost = '192.168.1.249'; // renovate-job-cache-lb on the host; its certificate carries the address
       const cachePassword = process.env.JOB_CACHE_PASSWORD;
 
       // Renovate retries a Valkey it cannot reach forever, so the cache is only configured when it answers
       const cacheAnswers = () =>
         new Promise((resolve) => {
-          const socket = require('node:tls').connect({ host: cacheHost, port: 6379, servername: cacheHost });
+          const socket = require('node:tls').connect({ host: cacheHost, port: 6379 });
           const done = (up) => {
             clearTimeout(timer);
             socket.destroy();

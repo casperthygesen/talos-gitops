@@ -11,7 +11,7 @@ repository (public `GitRepository`, no credentials). The host's Flux never reads
 | `arc-controller.yaml`, `arc-runners.yaml` | the `Kustomization`s of the two directories below |
 | `arc-controller/` | `gha-runner-scale-set-controller` |
 | `monitoring/` | vmagent, node-exporter and kube-state-metrics in `monitoring-system`; the vmagent remote-writes to the host's VMSingle with `cluster="homelab-runners"` (see Metrics) |
-| `renovate/` | the namespace `renovate-system`, the Renovate operator (chart from zot) and its UI Service, the Role that lets the host push its Secrets (see Secret pusher), and the Service `renovate-job-cache` that points at the host's job cache (192.168.1.249) |
+| `renovate/` | the namespace `renovate-system`, the Renovate operator (chart from zot) and its UI Service, the Role that lets the host push its Secrets (see Secret pusher) |
 | `renovate-jobs/` | the `RenovateJob` (own Kustomization `renovate-jobs`, after `renovate`, because it needs the operator's CRDs) |
 | `arc-runners/` | the scale set (copy of the light set of `k8s/apps/arc-runner/`: no Docker, no privileges, runner image with skopeo); `work` and `tmp` are `emptyDir` |
 
@@ -70,7 +70,7 @@ The token cannot be revoked on its own (Omni can only delete the signing key, wh
 The Renovate operator and its jobs run here, for the repositories in `discoveryFilters` of `renovate-jobs/renovatejob.yaml`. What they use from the host:
 
 - **Repository cache and logs:** the Garage bucket `renovate-isolated` at `http://192.168.1.248:3900` (`garage-s3-lb`); the operator keeps the last run's log per project there (`logStorage.mode: s3`).
-- **Package cache:** `renovate-job-cache` through the Service of that name (`renovate/service.yaml`, 192.168.1.249), as the ACL user `renovate-isolated`. Its certificate is signed by
+- **Package cache:** `renovate-job-cache` at `rediss://192.168.1.249:6379` (`renovate-job-cache-lb`), as the ACL user `renovate-isolated`. Its certificate carries that address and is signed by
   `portableinfo-root-ca` (`renovate/ca.crt`), which the jobs trust through `NODE_EXTRA_CA_CERTS`; the public CAs come from the image.
   Renovate waits forever for a Valkey it cannot reach, so the global config probes the cache first and leaves it out of the run when it does not answer.
 - **UI:** `Service/renovate-operator-ui` through Omni's workload proxy (port 50095, Omni login), which must be enabled for `homelab-runners` in Omni. Sessions are kept in a cookie (no Valkey).
