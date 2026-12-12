@@ -80,7 +80,7 @@ spec:
         - name: zot-ca
           configMap:
             name: portableinfo-internal-ca-bundle
-        # the drop-in of the runner unit (runner-site.conf): copied into the guest on every boot
+        # the drop-in of the runner unit (runner-site.conf) and boot.sh, which copies it into the guest on every boot
         - name: runner-site
           configMap:
             name: bootc-pool-runner-site
@@ -88,35 +88,16 @@ spec:
           cloudInitNoCloud:
             userData: |
               #cloud-config
-              # bootcmd runs on every boot and before github-runner-image-load.service, which pulls the Image= of the drop-in; write_files and
-              # runcmd run once per instance (KubeVirt keeps the instance id of a VM). Disks are found by their serial through the by-id path.
+              # bootcmd runs on every boot: boot.sh from the ConfigMap disk, copied first so the disk can be unmounted. write_files and
+              # runcmd run once per instance (KubeVirt keeps the instance id of a VM).
               bootcmd:
                 - |
                   udevadm settle
-                  m() { install -d /run/$1; mount -o ro /dev/disk/by-id/virtio-$2 /run/$1; }
-                  m zot-ca ZOTCABUNDLE00001
-                  m runner-site RUNNERSITE000001
-                  install -d /etc/github-runner /etc/containers/certs.d/192.168.1.240:5000 /etc/containers/systemd/github-runner@.container.d
-                  cp /run/zot-ca/ca-bundle.crt /etc/github-runner/zot-ca.crt
-                  cp /run/zot-ca/ca-bundle.crt /etc/containers/certs.d/192.168.1.240:5000/ca.crt
-                  cp /run/runner-site/10-site.conf /etc/containers/systemd/github-runner@.container.d/10-site.conf
-                  umount /run/zot-ca /run/runner-site
-                  # the runner units and the loader also log to the serial console (guest-console-log): there is no exec into the guest;
-                  # the container's own output reaches those streams only with the passthrough log driver
-                  for u in github-runner@ github-runner-image-load; do
-                    install -d /etc/systemd/system/$u.service.d
-                    printf '[Service]\nStandardOutput=journal+console\nStandardError=journal+console\n' > /etc/systemd/system/$u.service.d/30-console.conf
-                  done
-                  printf '[Container]\nLogDriver=passthrough\n' > /etc/containers/systemd/github-runner@.container.d/30-console.conf
-                  restorecon -R /etc/github-runner /etc/containers /etc/systemd/system || true
-                  systemctl daemon-reload
-              # chronyd polls the addresses it resolved at start long after Cilium forgets the DNS answer, so the policy allows
-              # Cloudflare's fixed NTP addresses by CIDR and chronyd uses only those instead of Fedora's pool.
-                - |
-                  sed -i -e '/^pool /d' -e '/^server 162\.159\.200\./d' /etc/chrony.conf
-                  printf 'server 162.159.200.1 iburst\nserver 162.159.200.123 iburst\n' >> /etc/chrony.conf
-                  restorecon /etc/chrony.conf || true
-                  systemctl try-restart chronyd || true
+                  install -d /run/runner-site /run/site
+                  mount -o ro /dev/disk/by-id/virtio-RUNNERSITE000001 /run/runner-site
+                  cp /run/runner-site/* /run/site/
+                  umount /run/runner-site
+                  bash /run/site/boot.sh
               runcmd:
                 - ["sh", "-ec", "mkdir -p /run/app-secret; mount -o ro /dev/disk/by-id/virtio-GITHUBAPPSECRET001 /run/app-secret; github-runner-seed-app --scope repo:casperthygesen/talos-gitops --app-id $(cat /run/app-secret/github_app_id) --installation-id $(cat /run/app-secret/github_app_installation_id) --instances 2 --labels self-hosted,Linux,X64,bootc-pool /run/app-secret/github_app_private_key; umount /run/app-secret"]
   dataVolumeTemplates:

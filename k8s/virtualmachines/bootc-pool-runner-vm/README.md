@@ -13,8 +13,10 @@ The runners appear in GitHub under the label `bootc-pool`.
 
 ## Runner image and drop-in
 
-`runner-site.conf` is the drop-in of the runner unit (ConfigMap `bootc-pool-runner-site`, attached as a disk). The cloud-init `bootcmd` copies it
-and the CA of zot's certificate into the guest on every boot, before `github-runner-image-load.service` pulls the drop-in's `Image=`:
+`runner-site.conf` is the drop-in of the runner unit. It and `boot.sh` are the ConfigMap `bootc-pool-runner-site`, attached as a disk. On every boot
+the cloud-init `bootcmd` runs `boot.sh`, which copies the drop-in and the CA of zot's certificate into the guest before
+`github-runner-image-load.service` pulls the drop-in's `Image=`. The steps are a script on the disk because KubeVirt limits the user data to
+2048 bytes. The drop-in:
 
 - `Image=` is `github-actions-runner-docker` (the `ci` target plus the Docker daemon) by zot's address, pinned by tag and digest. Renovate bumps it
   and its tag in `.github/mirror/mirrored-images.yaml` together; zot only has what the mirror list copies.
@@ -27,7 +29,7 @@ not at a reboot of the guest.
 ## Logs
 
 There is no exec into the guest, so the runner units and `github-runner-image-load.service` log to the serial console as well as the journal
-(a `bootcmd` drop-in): `kubectl -n arc-runners-system logs -l kubevirt.io/vm=bootc-pool-runner-vm -c guest-console-log`.
+(drop-ins from `boot.sh`): `kubectl -n arc-runners-system logs -l kubevirt.io/vm=bootc-pool-runner-vm -c guest-console-log`.
 
 ## Egress
 
