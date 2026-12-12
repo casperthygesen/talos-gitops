@@ -59,7 +59,7 @@ spec:
             description: Whatever uses it stops working at expiry. Renew it now ({{ $labels.runbook }}).
     - name: homelab-runners-secret-pusher
       rules:
-        # 2027-12-12 00:00 UTC, approximate: set it to the token's creation plus 8760h
+        # the token's creation plus 8760h (README, "Secret pusher")
         - record: omni_kubeconfig_token_expiry_timestamp_seconds
           expr: vector(1828569600)
           labels:
