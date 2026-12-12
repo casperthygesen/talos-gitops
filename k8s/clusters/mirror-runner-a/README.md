@@ -73,7 +73,7 @@ The Renovate operator and its jobs run here, for the repositories in `discoveryF
 - **Package cache:** `renovate-job-cache` at `rediss://192.168.1.249:6379` (`renovate-job-cache-lb`), as the ACL user `renovate-isolated`. Its certificate carries that address and is signed by
   `portableinfo-root-ca` (`renovate/ca.crt`), which the jobs trust through `NODE_EXTRA_CA_CERTS`; the public CAs come from the image.
   Renovate waits forever for a Valkey it cannot reach, so the global config probes the cache first and leaves it out of the run when it does not answer.
-- **UI:** `Service/renovate-operator-ui` through Omni's workload proxy (port 50095, Omni login), which must be enabled for `homelab-runners` in Omni. Sessions are kept in a cookie (no Valkey).
+- **UI:** `Service/renovate-operator-ui` through Omni's workload proxy (prefix `renovateisolated`, port 50095, Omni login), which must be enabled for `homelab-runners` in Omni. Sessions are kept in a cookie (no Valkey).
 - **Metrics and alerts:** the vmagent scrapes the operator (`renovate-operator.renovate-system.svc:8080`); the rules are on the host (`k8s/infra/kube-prometheus-stack/prometheusrule-renovate.yaml`).
   kube-state-metrics adds what the operator's metrics leave out (`renovate_project_info` with status and result, `renovate_project_last_transition_timestamp_seconds`,
   `renovate_project_pr_activity`, `renovate_job_info` with the schedule); the cockpit's Renovate panel reads both from VictoriaMetrics.
