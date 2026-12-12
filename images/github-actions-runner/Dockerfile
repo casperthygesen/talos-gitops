@@ -25,7 +25,7 @@ ARG DOCKER_VERSION=29.10.1
 # renovate: datasource=github-releases depName=docker/buildx
 ARG BUILDX_VERSION=0.39.1
 # renovate: datasource=github-releases depName=jdx/mise
-ARG MISE_VERSION=2026.12.5
+ARG MISE_VERSION=2026.12.6
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # hadolint ignore=DL3008
 RUN apt-get update \
