@@ -46,7 +46,7 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
-    # Garage S3 (Renovate's repository cache): the guest dials garage-s3-lb 192.168.1.248, which Cilium translates to a Garage pod
+    # Garage S3 (Renovate's repository cache): the VM dials garage-s3-lb 192.168.1.248, which Cilium translates to a Garage pod
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: garage-system
