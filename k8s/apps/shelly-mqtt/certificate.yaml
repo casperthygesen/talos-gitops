@@ -10,9 +10,11 @@ spec:
   isCA: true
   commonName: shelly-mqtt-ca
   secretName: shelly-mqtt-ca
+  duration: 87600h
   privateKey:
     algorithm: ECDSA
     size: 256
+    rotationPolicy: Never # the devices trust this key; the default since cert-manager 1.18 is Always, which replaces it at every renewal
   issuerRef:
     name: portableinfo-pmx01-root-ca-bootstrap
     kind: ClusterIssuer
