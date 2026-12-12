@@ -55,7 +55,7 @@ spec:
         - ports:
             - port: "3900"
               protocol: TCP
-    # Metrics of the guest: its vmagent remote-writes to vmsingle-otlp-lb (192.168.1.243), which Cilium translates to the vmsingle pod,
+    # Metrics of the isolated cluster: its vmagent remote-writes to vmsingle-otlp-lb (192.168.1.243), which Cilium translates to the vmsingle pod,
     # so a CIDR rule would not match (the Claude VM reaches the same LB).
     - toEndpoints:
         - matchLabels:
@@ -74,7 +74,7 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
-    # Image Factory (installer images for upgrades) and the Talos discovery service (cluster discovery of the guest cluster)
+    # Image Factory (installer images for upgrades) and the Talos discovery service (cluster discovery of the isolated cluster)
     - toFQDNs:
         - matchName: factory.talos.dev
         - matchName: discovery.talos.dev
@@ -100,7 +100,7 @@ spec:
         - ports:
             - port: "123"
               protocol: UDP
-    # Upstream registries and GitHub, for the mirror jobs of the runner (the node pulls images, and the guest's Flux its charts, from zot)
+    # Upstream registries and GitHub, for the mirror jobs of the runner (the node pulls images, and the isolated cluster's Flux its charts, from zot)
     - toFQDNs:
         - matchName: docker.io
         - matchName: registry-1.docker.io

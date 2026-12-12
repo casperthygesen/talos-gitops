@@ -43,7 +43,7 @@ In Omni, create a cluster with the machine as its only control plane node (no wo
 ## Workloads in the cluster
 
 The cluster runs the ARC controller and the scale set `arc-mirror-a` (everything in [`k8s/clusters/mirror-runner-a/`](../../../k8s/clusters/mirror-runner-a/), details in
-[`k8s/clusters/mirror-runner-a/README.md`](../../../k8s/clusters/mirror-runner-a/README.md)). A second Flux in the guest applies them from this repository. One-time bring-up, from the repository root with `.envrc` loaded, with the kubeconfig of the Omni cluster `homelab-runners`
+[`k8s/clusters/mirror-runner-a/README.md`](../../../k8s/clusters/mirror-runner-a/README.md)). A second Flux in the isolated cluster applies them from this repository. One-time bring-up, from the repository root with `.envrc` loaded, with the kubeconfig of the Omni cluster `homelab-runners`
 ([`config/homelab-runners-kubeconfig.yaml`](../../../config/homelab-runners-kubeconfig.yaml)):
 
 1. Install Flux, at the version of the host's (later upgrades come from Git):
