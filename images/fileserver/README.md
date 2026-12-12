@@ -1,8 +1,7 @@
 # fileserver
 
 An admin page and a CI upload API in one static Go binary. Files live in an S3 bucket (the shared
-Garage, path-style) accessed with [minio-go](https://github.com/minio/minio-go), the only direct dependency (`go.mod`). State is the key prefix a file is under, so there is no database. The pod (`k8s/apps/fileserver`) runs the `admin` and `upload` modes as two containers, plus an `r2-sync`
-container that copies `public/` to Cloudflare R2, which serves the downloads.
+Garage, path-style) accessed with [minio-go](https://github.com/minio/minio-go), the only direct dependency (`go.mod`). State is the key prefix a file is under, so there is no database. The pod (`k8s/apps/fileserver`) runs the `admin` and `upload` modes as two containers. A separate Deployment, `fileserver-sync` in `fileserver-sync-system` (zone egress), copies `public/` to Cloudflare R2 with a read-only key; R2 serves the downloads.
 
 | Mode | Port | Mounts | What it does |
 |---|---|---|---|
@@ -18,12 +17,12 @@ flowchart TB
     ES["External Secrets<br/>new token every 30 days"]
     RL["Reloader"]
     subgraph POD["Pod fileserver (fileserver-system)"]
-        SYNC["r2-sync<br/>reads public/"]
         ADM["admin :8081<br/>shows the token"]
         UPL["upload :8082<br/>checks the token"]
     end
     S1[("Secret fileserver-system/<br/>fileserver-upload-token")]
     S2[("Secret arc-runners-system/<br/>fileserver-upload-token")]
+    SYNC["fileserver-sync (fileserver-sync-system)<br/>reads public/, read-only key"]
     subgraph BKT["Garage bucket"]
         D1["public/"]
         D2["private/"]
