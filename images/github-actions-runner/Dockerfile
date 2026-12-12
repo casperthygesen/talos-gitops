@@ -48,9 +48,10 @@ RUN base="https://github.com/actions/runner-container-hooks/releases/download/v$
 # the runner's bundled Node trees each ship a full npm whose dependencies Trivy reports; the runner only executes `node`
 RUN rm -rf externals/node2?/lib/node_modules externals/node2?/bin/npm externals/node2?/bin/npx externals/node2?/bin/corepack
 
-# only the Docker client: there is no daemon in the image, `docker buildx` talks to a remote BuildKit
+# the Docker client goes into /usr/local/bin; the daemon binaries of the same tarball wait in /docker-daemon for the docker target
 RUN curl -fsSL -o docker.tgz "https://download.docker.com/linux/static/stable/x86_64/docker-${DOCKER_VERSION}.tgz" \
-  && tar xzf docker.tgz --strip-components=1 -C /usr/local/bin docker/docker && rm docker.tgz \
+  && tar xzf docker.tgz --strip-components=1 -C /usr/local/bin docker/docker \
+  && mkdir /docker-daemon && tar xzf docker.tgz --strip-components=1 -C /docker-daemon --exclude=docker/docker && rm docker.tgz \
   && base="https://github.com/docker/buildx/releases/download/v${BUILDX_VERSION}" \
   && curl -fsSL -o docker-buildx "${base}/buildx-v${BUILDX_VERSION}.linux-amd64" \
   && echo "$(curl -fsSL "${base}/checksums.txt" | awk -v f="*buildx-v${BUILDX_VERSION}.linux-amd64" '$2==f{print $1}')  docker-buildx" | sha256sum -c - \
@@ -177,6 +178,17 @@ RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN,required=false \
 FROM ci AS smoke-ci
 COPY --chmod=0755 smoke-test.sh /tmp/smoke-test.sh
 RUN /tmp/smoke-test.sh ci
+
+# ---- docker: ci plus the Docker daemon (dockerd, containerd, runc), for the runner VMs of github-runner-bootc, whose entrypoint
+# starts dockerd in the runner container. The ARC scale sets keep ci: they run a DinD sidecar.
+FROM ci AS docker
+USER root
+COPY --from=fetch /docker-daemon/ /usr/local/bin/
+USER runner
+
+FROM docker AS smoke-docker
+COPY --chmod=0755 smoke-test.sh /tmp/smoke-test.sh
+RUN /tmp/smoke-test.sh docker
 
 # the last stage is the default target
 FROM ci
