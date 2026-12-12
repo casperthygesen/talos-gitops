@@ -25,6 +25,8 @@ kind: CronJob
 metadata:
   name: homelab-runners
   namespace: isolated-cluster-images
+  labels:
+    jobs/manual: "true" # suspended on purpose: CronJobSuspended skips it
 spec:
   suspend: true
   schedule: "0 0 1 1 *"
