@@ -11,6 +11,7 @@ repository (public `GitRepository`, no credentials). The host's Flux never reads
 | `arc-controller.yaml`, `arc-runners.yaml` | the `Kustomization`s of the two directories below |
 | `arc-controller/` | `gha-runner-scale-set-controller` |
 | `monitoring/` | vmagent, node-exporter and kube-state-metrics in `monitoring-system`; the vmagent remote-writes to the host's VMSingle with `cluster="homelab-runners"` (see Metrics) |
+| `renovate/` | the namespace `renovate-system` and the Role that lets the host push its Garage key (`renovate-isolated-s3-key`, see Secret pusher) |
 | `arc-runners/` | the scale set (copy of the light set of `k8s/apps/arc-runner/`: no Docker, no privileges, runner image with skopeo); `work` and `tmp` are `emptyDir` |
 
 ## Metrics
@@ -28,8 +29,9 @@ The cluster has its own age key, not the host's. Files under `k8s/clusters/mirro
 
 ## Secret pusher
 
-The host's External Secrets writes Secrets into this cluster with `PushSecret`s through the store `homelab-runners-arc-runners-system` (`k8s/infra/secret-store/clustersecretstore.yaml`).
-It reaches the cluster through Omni's Kubernetes proxy with a static Omni token for the group `secret-pusher`. `arc-runners/rbac.yaml` allows that group to create Secrets in `arc-runners-system` and to get and update only the Secrets the Role names.
+The host's External Secrets writes Secrets into this cluster with `PushSecret`s through one store per namespace, `homelab-runners-<namespace>` (`k8s/infra/secret-store/clustersecretstore.yaml`).
+It reaches the cluster through Omni's Kubernetes proxy with a static Omni token for the group `secret-pusher`. The `rbac.yaml` of `arc-runners/` and `renovate/` allow that group to create Secrets in their namespace and to get and update only the Secrets the Role names.
+Generated values (keys, passwords) come from the host's cluster store (`k8s/infra/secret-store/`), so the host and this cluster use the same value and none is in Git.
 A Secret that is pushed must be named there, and must not also be in a kustomization here, or Flux and the push overwrite each other.
 
 Without `--groups` Omni gives the token `system:masters`, so always pass it. Create the token on your machine, check it, and store it from the repository root with `.envrc` loaded:

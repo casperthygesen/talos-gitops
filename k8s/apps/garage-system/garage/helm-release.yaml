@@ -131,9 +131,9 @@ spec:
           secretKey: secret-access-key
           buckets:
             - fileserver
-        # the key of the isolated cluster homelab-runners; SOPS files in git (it has no access to the cluster store), not the store
+        # the key of Renovate in the isolated cluster homelab-runners, which gets the same value by a PushSecret
         renovate-isolated:
-          secretName: renovate-isolated-s3-key
+          secretName: renovate-isolated-key
           keyId: access-key-id
           secretKey: secret-access-key
           buckets:
