@@ -1,4 +1,4 @@
-# S3 for the homelab-runners virtual cluster (VM talos-runner-vm), which reaches the LAN but not cluster Services. Cilium translates
+# S3 for the isolated cluster homelab-runners (VM talos-runner-vm), which reaches the LAN but not cluster Services. Cilium translates
 # the address to a Garage pod, so the VM's egress rule and the Garage ingress rule name the pods, not the address.
 ---
 apiVersion: v1
