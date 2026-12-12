@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-10T05:43:46Z",
-  "version": 8,
+  "timestamp": "2026-12-12T05:43:54Z",
+  "version": 9,
   "statements": [
     {
       "vulnerability": {
@@ -1370,27 +1370,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2026-119373 in libsqlite3-0 3.40.1-2+deb12u1: SQLite before 3.54.0 built with FTS5 contains a heap buffer overflow in fts5MergeRowidLists() that undersizes the output buffer when merging detail=none prefix doclists. Evidence read with image-files from the pinned image (sha256:1b5e3667). Programs the driver runs and what they link (ELF DT_NEEDED): juicefs-csi-driver and jfsmount are static; /usr/local/bin/juicefs links libfdb_c (foundationdb-clients), librados2 and libgfapi0; mount, umount, findmnt, bash, dash, rm, cp and tini link only libc, libmount, libblkid, libsmartcols, libudev, libselinux, libacl, libattr and libtinfo; the startup Python 3.9 script loads libssl3 and zlib1g (_ssl, _hashlib, zlib). The Depends closure of those packages in /var/lib/dpkg/status has 73 of 315 packages and does not contain libsqlite3-0. The driver's exec calls are juicefs, mount/umount, rm, sh and bash (source grep of cmd/ and pkg/ at v0.34.0, including mount-utils), plus the startup juicefs script. The package is installed but no process in the pod loads or runs it."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-119374"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsqlite3-0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libsqlite3-0"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "CVE-2026-119374 in libsqlite3-0 3.40.1-2+deb12u1: SQLite before 3.54.0 built with FTS5 contains a heap buffer overflow in fts5DoSecureDelete() that allows attackers to write past the leaf page buffer via crafted footer key offsets. Evidence read with image-files from the pinned image (sha256:1b5e3667). Programs the driver runs and what they link (ELF DT_NEEDED): juicefs-csi-driver and jfsmount are static; /usr/local/bin/juicefs links libfdb_c (foundationdb-clients), librados2 and libgfapi0; mount, umount, findmnt, bash, dash, rm, cp and tini link only libc, libmount, libblkid, libsmartcols, libudev, libselinux, libacl, libattr and libtinfo; the startup Python 3.9 script loads libssl3 and zlib1g (_ssl, _hashlib, zlib). The Depends closure of those packages in /var/lib/dpkg/status has 73 of 315 packages and does not contain libsqlite3-0. The driver's exec calls are juicefs, mount/umount, rm, sh and bash (source grep of cmd/ and pkg/ at v0.34.0, including mount-utils), plus the startup juicefs script. The package is installed but no process in the pod loads or runs it."
     },
     {
       "vulnerability": {
