@@ -40,7 +40,27 @@ spec:
         spec:
           restartPolicy: Never
           automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
           containers:
+"""
+
+# Nothing runs; the fields are what the Polaris audit asks of every container.
+CONTAINER = """\
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 16Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
 """
 
 
@@ -66,7 +86,7 @@ def render() -> str:
         names[name] = ref
     out = HEADER
     for name, ref in names.items():
-        out += f"            - name: {name}\n              image: {ref}\n              command:\n                - /nonexistent\n"
+        out += f"            - name: {name}\n              image: {ref}\n              command:\n                - /nonexistent\n" + CONTAINER
     return out
 
 
