@@ -10,3 +10,4 @@ resources:
   - ghcr-pull.enc.yaml
   - pushsecret.yaml
   - networkpolicy.yaml
+  - homelab-runners-secret-pusher.enc.yaml

@@ -61,7 +61,7 @@ spec:
       rules:
         # the token's creation plus 8760h (README, "Secret pusher")
         - record: omni_kubeconfig_token_expiry_timestamp_seconds
-          expr: vector(1828569600)
+          expr: vector(1828623600)
           labels:
             kubeconfig: homelab-runners-secret-pusher
             runbook: k8s/clusters/mirror-runner-a/README.md, "Secret pusher"
