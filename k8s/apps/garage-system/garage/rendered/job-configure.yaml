@@ -128,6 +128,16 @@ spec:
                 secretKeyRef:
                   name: renovate-s3-key
                   key: secret-access-key
+            - name: KEY_ID_RENOVATE_GUEST
+              valueFrom:
+                secretKeyRef:
+                  name: renovate-guest-s3-key
+                  key: access-key-id
+            - name: SECRET_KEY_RENOVATE_GUEST
+              valueFrom:
+                secretKeyRef:
+                  name: renovate-guest-s3-key
+                  key: secret-access-key
             - name: KEY_ID_URLSHARE
               valueFrom:
                 secretKeyRef:
