@@ -1,4 +1,5 @@
-# Expiry dates of the Omni credentials of claude-rc (README, "talosctl" and "kubectl for homelab-runners"): update the date when the credential is renewed.
+# Expiry dates of the Omni credentials of claude-rc (README, "talosctl" and "kubectl for homelab-runners") and of the isolated cluster's secret pusher
+# (k8s/clusters/mirror-runner-a/README.md, "Secret pusher"): update the date when the credential is renewed.
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
@@ -39,6 +40,7 @@ spec:
           expr: vector(1828512000)
           labels:
             kubeconfig: homelab-runners
+            runbook: k8s/apps/claude-system/README.md, "kubectl for homelab-runners"
         - alert: OmniKubeconfigTokenExpiring
           expr: omni_kubeconfig_token_expiry_timestamp_seconds - time() < 30 * 86400
           for: 1h
@@ -46,7 +48,7 @@ spec:
             severity: warning
           annotations:
             summary: The Omni kubeconfig token for {{ $labels.kubeconfig }} expires in {{ $value | humanizeDuration }}
-            description: Create a new one, replace claude-homelab-runners-kubeconfig.enc.yaml and the date in k8s/apps/claude-system/prometheusrule.yaml (README, "kubectl for homelab-runners").
+            description: Create a new one, replace its Secret and the date in k8s/apps/claude-system/prometheusrule.yaml ({{ $labels.runbook }}).
         - alert: OmniKubeconfigTokenExpiresSoon
           expr: omni_kubeconfig_token_expiry_timestamp_seconds - time() < 7 * 86400
           for: 1h
@@ -54,4 +56,12 @@ spec:
             severity: critical
           annotations:
             summary: The Omni kubeconfig token for {{ $labels.kubeconfig }} expires in {{ $value | humanizeDuration }}
-            description: kubectl for homelab-runners in claude-rc stops working at expiry. Renew it now (README, "kubectl for homelab-runners").
+            description: Whatever uses it stops working at expiry. Renew it now ({{ $labels.runbook }}).
+    - name: homelab-runners-secret-pusher
+      rules:
+        # 2027-12-12 00:00 UTC, approximate: set it to the token's creation plus 8760h
+        - record: omni_kubeconfig_token_expiry_timestamp_seconds
+          expr: vector(1828569600)
+          labels:
+            kubeconfig: homelab-runners-secret-pusher
+            runbook: k8s/clusters/mirror-runner-a/README.md, "Secret pusher"

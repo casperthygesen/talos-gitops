@@ -26,6 +26,34 @@ The cluster has its own age key, not the host's. Files under `k8s/clusters/mirro
 `sops-age` in the isolated cluster's `flux-system`, and a backup of it, encrypted to the **host's** key, is `k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml`
 (not in a kustomization, so the host cluster never creates it).
 
+## Secret pusher
+
+The host's External Secrets writes Secrets into this cluster with `PushSecret`s through the store `homelab-runners-arc-runners-system` (`k8s/infra/secret-store/clustersecretstore.yaml`).
+It reaches the cluster through Omni's Kubernetes proxy with a static Omni token for the group `secret-pusher`. `arc-runners/rbac.yaml` allows that group to create Secrets in `arc-runners-system` and to get and update only the Secrets the Role names.
+A Secret that is pushed must be named there, and must not also be in a kustomization here, or Flux and the push overwrite each other.
+
+Without `--groups` Omni gives the token `system:masters`, so always pass it. Create the token on your machine, check it, and store it from the repository root with `.envrc` loaded:
+
+```sh
+omnictl kubeconfig --service-account -c homelab-runners --user secret-pusher --groups secret-pusher --ttl 8760h --force --merge=false secret-pusher.kubeconfig
+kubectl --kubeconfig secret-pusher.kubeconfig auth can-i create secrets -n arc-runners-system             # yes
+kubectl --kubeconfig secret-pusher.kubeconfig auth can-i get secrets/zot-client -n arc-runners-system     # yes
+kubectl --kubeconfig secret-pusher.kubeconfig auth can-i get secrets -n arc-runners-system                # no
+kubectl --kubeconfig secret-pusher.kubeconfig auth can-i '*' '*' -A                                       # no
+(
+  set -eo pipefail
+  out=k8s/infra/secret-store/homelab-runners-secret-pusher.enc.yaml
+  yq '.users[0].user.token' secret-pusher.kubeconfig | tr -d '\n' \
+    | kubectl create secret generic homelab-runners-secret-pusher -n secret-store-system --from-file=token=/dev/stdin --dry-run=client -o yaml \
+    | sops encrypt --filename-override $out --input-type yaml --output-type yaml /dev/stdin > $out.new
+  mv $out.new $out
+)
+rm secret-pusher.kubeconfig
+```
+
+Add `homelab-runners-secret-pusher.enc.yaml` to `k8s/infra/secret-store/kustomization.yaml` and set the expiry date of `homelab-runners-secret-pusher` in `k8s/apps/claude-system/prometheusrule.yaml` (alerts 30 and 7 days before) in the same PR.
+The token cannot be revoked on its own (Omni can only delete the signing key, which also invalidates the other tokens signed in that window). Renew it the same way.
+
 ## Bring-up
 
 Run the commands from the repository root with `.envrc` loaded.

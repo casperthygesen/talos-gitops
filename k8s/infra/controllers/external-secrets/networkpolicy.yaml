@@ -1,4 +1,5 @@
-# api.github.com is for the GithubAccessToken generator, Garage for the Webhook generator of the Garage page token; the Kubernetes provider only talks to the API server.
+# api.github.com is for the GithubAccessToken generator, Garage for the Webhook generator of the Garage page token; the Kubernetes provider talks to the API server
+# and, for the push-only store of the isolated cluster, to Omni's Kubernetes proxy.
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
 apiVersion: cilium.io/v2
@@ -47,6 +48,23 @@ spec:
   egress:
     - toFQDNs:
         - matchName: api.github.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: external-secrets-controller-egress-omni
+  namespace: external-secrets-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: external-secrets
+  egress:
+    - toFQDNs:
+        - matchName: portableinfo.kubernetes.eu-central-1.omni.siderolabs.io
       toPorts:
         - ports:
             - port: "443"
