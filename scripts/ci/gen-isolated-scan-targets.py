@@ -45,13 +45,22 @@ spec:
 
 
 def render() -> str:
-    refs: set[str] = set()
+    # A chart bump changes helm-release.yaml before its rendered/ output is regenerated, so the two can name different tags of one
+    # image: the values are authoritative and a rendered reference is used only for an image that no hand-written file names.
+    written: dict[str, str] = {}
+    rendered: dict[str, str] = {}
     for path in sorted(SOURCE.rglob("*.y*ml")):
-        if path.name != "helm-default-values.yaml":
-            refs.update(extract.images_in(path.read_text()))
+        if path.name == "helm-default-values.yaml":
+            continue
+        target = rendered if "rendered" in path.parts else written
+        for ref in extract.images_in(path.read_text()):
+            repo = extract.repository(ref)
+            if target.setdefault(repo, ref) != ref:
+                sys.exit(f"{repo} has two references under {SOURCE}: {target[repo]} and {ref}")
+    images = {**rendered, **written}
     names: dict[str, str] = {}
-    for ref in sorted(refs):
-        name = extract.repository(ref).rpartition("/")[2]
+    for repo, ref in sorted(images.items()):
+        name = repo.rpartition("/")[2]
         if name in names:
             sys.exit(f"two images are named {name}: {names[name]} and {ref}")
         names[name] = ref
