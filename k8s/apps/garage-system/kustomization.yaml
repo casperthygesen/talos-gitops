@@ -11,3 +11,5 @@ resources:
   - readonly-keys/
   - ciliumnetworkpolicy.yaml
   - prometheusrule.yaml
+  - service.yaml
+  - renovate-isolated-s3-key.enc.yaml
