@@ -16,3 +16,4 @@ resources:
   - github-app-auth.enc.yaml
   - certificate.yaml
   - zot-client-certificate.yaml
+  - pushsecret.yaml

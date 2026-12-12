@@ -23,16 +23,20 @@ The remote-write queue is an `emptyDir` of at most 512 MiB, lost with the pod. T
 
 ## Secrets
 
-The cluster has its own age key, not the host's. Files under `k8s/clusters/mirror-runner-a/` are encrypted to its public key only (`.sops.yaml`). The private key is the Secret
-`sops-age` in the isolated cluster's `flux-system`, and a backup of it, encrypted to the **host's** key, is `k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml`
-(not in a kustomization, so the host cluster never creates it).
+This cluster has no SOPS key and nothing under `k8s/clusters/mirror-runner-a/` is encrypted. Every Secret is created or issued on the host and pushed here (Secret pusher):
+
+| Secret | Namespace | Source on the host |
+|---|---|---|
+| `github-app-auth` | `arc-runners-system` | the Secret of the homelab scale sets (`k8s/apps/arc-runner/pushsecret.yaml`) |
+| `zot-client` | `arc-runners-system` | the cert-manager Secret `zot-client-mirror-runner-a` (`k8s/infra/post/registry-system/zot-client-mirror-runner-a-pushsecret.yaml`) |
+| `renovate-isolated-s3-key` | `renovate-system` | Password generators in the cluster store (`k8s/infra/secret-store/`) |
 
 ## Secret pusher
 
 The host's External Secrets writes Secrets into this cluster with `PushSecret`s through one store per namespace, `homelab-runners-<namespace>` (`k8s/infra/secret-store/clustersecretstore.yaml`).
 It reaches the cluster through Omni's Kubernetes proxy with a static Omni token for the group `secret-pusher`. The `rbac.yaml` of `arc-runners/` and `renovate/` allow that group to create Secrets in their namespace and to get and update only the Secrets the Role names.
 Generated values (keys, passwords) come from the host's cluster store (`k8s/infra/secret-store/`), so the host and this cluster use the same value and none is in Git.
-A Secret that is pushed must be named there, and must not also be in a kustomization here, or Flux and the push overwrite each other.
+A Secret that is pushed must be named there, and must not also be in a kustomization here, or Flux and the push overwrite each other. The pushes refresh hourly, so a new or changed value arrives within an hour.
 
 Without `--groups` Omni gives the token `system:masters`, so always pass it. Create the token on your machine, check it, and store it from the repository root with `.envrc` loaded:
 
@@ -62,11 +66,8 @@ Run the commands from the repository root with `.envrc` loaded.
 
 1. Install Flux:
    `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml apply --server-side -k k8s/clusters/mirror-runner-a/flux-system`.
-2. The age key, from its backup:
-   `sops -d --extract '["data"]["age.agekey"]' k8s/apps/arc-runner/mirror-runner-a-sops-age.enc.yaml | base64 -d | kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml -n flux-system create secret generic sops-age --from-file=age.agekey=/dev/stdin`.
-3. `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml apply -k k8s/clusters/mirror-runner-a` (once: `gitops-bootstrap` then applies this directory from Git).
-4. GitHub credential of the scale set: Secret `github-app-auth` (keys `github_app_id`, `github_app_installation_id`, `github_app_private_key`; the GitHub App the homelab scale sets use, namespace `arc-runners-system`) in
-   `arc-runners/github-app-auth.enc.yaml`, encrypted to this cluster's key, and listed in `arc-runners/kustomization.yaml`.
+2. `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml apply -k k8s/clusters/mirror-runner-a` (once: `gitops-bootstrap` then applies this directory from Git).
+3. The Secrets arrive from the host once the Roles exist, if the pusher token is valid (Secret pusher). The scale set waits for `github-app-auth`.
 
 ## Things to know
 
@@ -78,19 +79,5 @@ Run the commands from the repository root with `.envrc` loaded.
 ## zot client certificate
 
 The runners write to zot as the identity `mirror` with a client certificate. cert-manager issues it on the host (`k8s/infra/post/registry-system/zot-client-mirror-runner-a-certificate.yaml`,
-three years, renewed after two); this cluster has no cert-manager, so the Secret is exported once into `arc-runners/zot-client.enc.yaml`. Without that file the runners start and write anonymously.
-Run it after the Certificate exists on the host (the Secret appears once Flux has applied it), from the repository root with `.envrc` loaded and the host's kubeconfig; a failed step leaves no file behind:
-
-```sh
-(
-  set -eo pipefail
-  out=k8s/clusters/mirror-runner-a/arc-runners
-  kubectl -n registry-system get secret zot-client-mirror-runner-a -o json \
-    | jq '{apiVersion:"v1",kind:"Secret",metadata:{name:"zot-client",namespace:"arc-runners-system"},type:"Opaque",data:{"tls.crt":.data["tls.crt"],"tls.key":.data["tls.key"]}}' \
-    | sops encrypt --filename-override $out/zot-client.enc.yaml --input-type json --output-type yaml /dev/stdin > $out/zot-client.enc.yaml.new
-  mv $out/zot-client.enc.yaml.new $out/zot-client.enc.yaml
-  yq -i '.resources += ["zot-client.enc.yaml"]' $out/kustomization.yaml
-)
-```
-
-Commit both files. After cert-manager renews the certificate (two years after it was issued), repeat the first command; the old copy is valid for another year.
+three years, renewed after two) and the host pushes the whole Secret here as `zot-client` (type `kubernetes.io/tls`, with `ca.crt`), so a renewal arrives without a manual step.
+Without it the runners start and write to zot anonymously.
