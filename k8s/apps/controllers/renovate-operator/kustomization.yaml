@@ -14,5 +14,6 @@ resources:
   - job-cache/certificate.yaml
   - job-cache/podmonitor.yaml
   - job-cache/valkeycluster.yaml
+  - job-cache/service.yaml
   - valkey-cluster/helm-repository.yaml
   - valkey-cluster/helm-release.yaml
