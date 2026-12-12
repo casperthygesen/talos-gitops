@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Smoke tests of a runner image variant (light, bootc or ci): every tool the workflows call starts, the runner is complete, and
+# Smoke tests of a runner image variant (light, bootc, ci or docker): every tool the workflows call starts, the runner is complete, and
 # skopeo copies what the mirror needs. Runs as the runner user during the image build (Dockerfile stages smoke-<variant>). It
 # needs no network and no container runtime. Prints every failure, then exits non-zero.
-# Usage: smoke-test.sh light|bootc|ci
+# Usage: smoke-test.sh light|bootc|ci|docker
 # shellcheck disable=SC2016,SC2086 # bash -c scripts are single-quoted on purpose; the version flags are split on purpose
 set -uo pipefail
 
-variant="${1:?usage: smoke-test.sh light|bootc|ci}"
+variant="${1:?usage: smoke-test.sh light|bootc|ci|docker}"
 case "${variant}" in
-  light | bootc | ci) ;;
+  light | bootc | ci | docker) ;;
   *)
     echo "unknown variant ${variant}" >&2
     exit 2
@@ -17,7 +17,11 @@ esac
 # is <variant>...: the image under test is one of them
 is() {
   local v
-  for v in "$@"; do [[ "${v}" == "${variant}" ]] && return 0; done
+  for v in "$@"; do
+    [[ "${v}" == "${variant}" ]] && return 0
+    # docker is ci plus the daemon
+    [[ "${v}" == ci && "${variant}" == docker ]] && return 0
+  done
   return 1
 }
 
@@ -78,11 +82,20 @@ check "libatomic1 for Node 25+" bash -c 'ldconfig -p | grep -q libatomic.so.1'
 
 check "docker config" jq -e '.auths' /home/runner/.docker/config.json
 if is ci; then
-  # the Docker client (no daemon here)
+  # the Docker client
   version docker
   check "docker buildx" docker buildx version
 else
   check "no docker client in ${variant}" test ! -e /usr/local/bin/docker
+fi
+if is docker; then
+  # the daemon github-runner-bootc starts in the runner container, with what it needs to run containers
+  version dockerd
+  version containerd
+  version runc
+  check "docker-proxy and docker-init" bash -c 'test -x /usr/local/bin/docker-proxy && test -x /usr/local/bin/docker-init'
+else
+  check "no Docker daemon in ${variant}" test ! -e /usr/local/bin/dockerd
 fi
 
 # --- tools of the common layer

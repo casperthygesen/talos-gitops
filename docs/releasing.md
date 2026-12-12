@@ -1,6 +1,6 @@
 # Releasing
 
-The images `github-actions-runner`, `github-actions-runner-light`, `github-actions-runner-bootc`, `mirror-signer`, `claude-runner`, `tools`, `fileserver` and `mosquitto-exporter` in `images/` are built, signed and released
+The images `github-actions-runner`, `github-actions-runner-light`, `github-actions-runner-bootc`, `github-actions-runner-docker`, `mirror-signer`, `claude-runner`, `tools`, `fileserver` and `mosquitto-exporter` in `images/` are built, signed and released
 automatically. There is no draft to publish and no repo-wide version.
 
 ## Write Conventional Commit PR titles
@@ -17,6 +17,7 @@ Each image has a small workflow that calls `.github/workflows/build-release-imag
 | `github-actions-runner` | `build-github-actions-runner.yaml` | change to `images/github-actions-runner/**` or `mise.toml`, weekly, manual |
 | `github-actions-runner-light` | `build-github-actions-runner-light.yaml` | as `github-actions-runner` (target `light` of the same Dockerfile) |
 | `github-actions-runner-bootc` | `build-github-actions-runner-bootc.yaml` | as `github-actions-runner` (target `bootc`) |
+| `github-actions-runner-docker` | `build-github-actions-runner-docker.yaml` | as `github-actions-runner` (target `docker`: `ci` plus the Docker daemon) |
 | `mirror-signer`         | `build-mirror-signer.yaml`         | change to `images/mirror-signer/**` or `signer.py`, weekly, manual |
 | `claude-runner`         | `build-claude-runner.yaml`         | change to `images/claude-runner/**`, weekly, manual  |
 | `tools`                 | `build-tools.yaml`                 | change to `images/tools/**`, weekly, manual          |
@@ -40,6 +41,7 @@ The inputs of an image are pinned (base digests, tool versions), except OS packa
 | `github-actions-runner` | actions/runner (`ARG RUNNER_VERSION`)                               | `2.338.2-20261114.58`    | `runner-2.338.2-20261114.58`  |
 | `github-actions-runner-light` | actions/runner (`ARG RUNNER_VERSION`)                         | `2.338.2-20261114.58`    | `light-runner-2.338.2-20261114.58` |
 | `github-actions-runner-bootc` | actions/runner (`ARG RUNNER_VERSION`)                         | `2.338.2-20261114.58`    | `bootc-runner-2.338.2-20261114.58` |
+| `github-actions-runner-docker` | actions/runner (`ARG RUNNER_VERSION`)                        | `2.338.2-20261114.58`    | `docker-runner-2.338.2-20261114.58` |
 | `mirror-signer`         | cosign (`ARG COSIGN_VERSION`)                                       | `3.1.6-20261114.58`      | `signer-3.1.6-20261114.58`    |
 | `claude-runner`         | Claude Code (`ARG CLAUDE_CODE_VERSION`)                             | `2.1.311-20261114.58`    | `claude-2.1.311-20261114.58`  |
 | `tools`                 | our own version (`ARG TOOLS_VERSION`, bumped by hand)               | `2.0.0-20261201.80`      | `tools-2.0.0-20261201.80`     |
