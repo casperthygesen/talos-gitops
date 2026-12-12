@@ -57,7 +57,7 @@ def render() -> str:
         names[name] = ref
     out = HEADER
     for name, ref in names.items():
-        out += f"            - name: {name}\n              image: {ref}\n              command: [\"/nonexistent\"]\n"
+        out += f"            - name: {name}\n              image: {ref}\n              command:\n                - /nonexistent\n"
     return out
 
 

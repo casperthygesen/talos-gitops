@@ -24,31 +24,41 @@ spec:
           containers:
             - name: gha-runner-scale-set-controller
               image: ghcr.io/actions/gha-runner-scale-set-controller:0.15.1@sha256:4b51a20db717b194e2f3fa96cfe2ddcb21602811f79053c75fd1a383517b9f90
-              command: ["/nonexistent"]
+              command:
+                - /nonexistent
             - name: github-actions-runner
               image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261212.1470@sha256:d53a35686353a8e250184f289e497983af94217d28d764d62ade9d55d8589309
-              command: ["/nonexistent"]
+              command:
+                - /nonexistent
             - name: helm-controller
               image: ghcr.io/fluxcd/helm-controller:v1.7.2
-              command: ["/nonexistent"]
+              command:
+                - /nonexistent
             - name: kustomize-controller
               image: ghcr.io/fluxcd/kustomize-controller:v1.10.2
-              command: ["/nonexistent"]
+              command:
+                - /nonexistent
             - name: source-controller
               image: ghcr.io/fluxcd/source-controller:v1.10.2
-              command: ["/nonexistent"]
+              command:
+                - /nonexistent
             - name: renovate-operator
               image: ghcr.io/mogenius/renovate-operator:7.2.0@sha256:78b16525ca33a2f4df287a26a33b4168cdac0f06374900690f4789c618c011ea
-              command: ["/nonexistent"]
+              command:
+                - /nonexistent
             - name: renovate
               image: ghcr.io/renovatebot/renovate:45.19.0@sha256:b67ab160f2a7644924de421240ab488f04d827b8fd2ebe56b5c0043755026bf4
-              command: ["/nonexistent"]
+              command:
+                - /nonexistent
             - name: node-exporter
               image: quay.io/prometheus/node-exporter:v1.13.1-distroless@sha256:dbc46b5381ae47c5634a6ad16d7b4862191979b0ba4f4cfbdee85e5aa2fcd1e3
-              command: ["/nonexistent"]
+              command:
+                - /nonexistent
             - name: vmagent
               image: quay.io/victoriametrics/vmagent:v1.158.0@sha256:3eeb7e7607687d926a2d70379575e0e087715a61a1d779c5e808ab7ca87c69d3
-              command: ["/nonexistent"]
+              command:
+                - /nonexistent
             - name: kube-state-metrics
               image: registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.21.0@sha256:f087de8d12aa88c73469aaec9e72371c299bab95ee662144ba7a31ce848b0b47
-              command: ["/nonexistent"]
+              command:
+                - /nonexistent
