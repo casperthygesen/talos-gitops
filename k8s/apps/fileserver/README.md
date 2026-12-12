@@ -1,6 +1,6 @@
 # fileserver
 
-An admin page and a CI upload API in one pod. Public downloads are served by Cloudflare R2. The app: `images/fileserver/README.md`.
+An admin page and a CI upload API in one pod (`fileserver-system`, zone core), and the R2 sync in its own namespace (`fileserver-sync-system`, zone egress). Public downloads are served by Cloudflare R2. The app: `images/fileserver/README.md`.
 
 | Port | Service | Reached by |
 |---|---|---|
@@ -11,15 +11,15 @@ Downloads: `https://shared-files.portableinfo.cloud/<name>`, the R2 bucket `home
 
 ## Downloads from R2
 
-The `r2-sync` container copies `public/` of the Garage bucket `fileserver` to a Cloudflare R2 bucket every minute (`rclone sync`, so a file deleted or moved to
+The `fileserver-sync` Deployment (`sync/`) copies `public/` of the Garage bucket `fileserver` to a Cloudflare R2 bucket every minute (`rclone sync`, so a file deleted or moved to
 private here is removed from the bucket too). Cloudflare serves the bucket on `shared-files.portableinfo.cloud`, so downloads never reach
-the pod or Garage. It stays idle until the Secret `fileserver-r2` exists.
+the pod or Garage. It stays idle until the Secret `fileserver-r2` exists. It reads Garage with the read-only key `fileserver-sync-s3-key`.
 
 1. Cloudflare > R2: create a bucket, an API token with Object Read & Write on that bucket only, and note the account's S3 endpoint.
 2. Put `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT` (`https://<account-id>.r2.cloudflarestorage.com`) and
-   `R2_BUCKET` in `fileserver-r2.enc.yaml` (SOPS). Reloader restarts the pod. The Garage bucket is the source of truth, one way: a file deleted or made private here disappears from R2
+   `R2_BUCKET` in `fileserver-r2.enc.yaml` (SOPS, namespace `fileserver-system`). An ExternalSecret copies it into `fileserver-sync-system`, and Reloader restarts the pod. The Garage bucket is the source of truth, one way: a file deleted or made private here disappears from R2
    within a minute or two. A sync that would delete more than 50 files fails (`--max-delete 50`) and is retried; raise it for a bulk clean-up.
-3. Check `kubectl -n fileserver-system logs deploy/fileserver -c r2-sync` until the first sync has finished.
+3. Check `kubectl -n fileserver-sync-system logs deploy/fileserver-sync` until the first sync has finished.
 4. Cloudflare: bucket > Settings > Custom domains > `shared-files.portableinfo.cloud`, a WAF rate-limiting rule and a Transform Rule for
    HSTS and `nosniff`.
 

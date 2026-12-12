@@ -53,6 +53,15 @@ spec:
         - ports:
             - port: "3900"
               protocol: TCP
+    # fileserver-sync (zone egress): the public/ files, with a read-only key
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: fileserver-sync-system
+            app: fileserver-sync
+      toPorts:
+        - ports:
+            - port: "3900"
+              protocol: TCP
     # the isolated cluster homelab-runners (Renovate and its repository cache), through garage-s3-lb
     - fromEndpoints:
         - matchLabels:

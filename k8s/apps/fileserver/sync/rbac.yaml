@@ -1,0 +1,44 @@
+# Read access for the store fileserver-sync-system, which copies the R2 credentials (SOPS, fileserver-r2.enc.yaml).
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fileserver-sync-reader
+  namespace: fileserver-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: fileserver-sync-reader
+  namespace: fileserver-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - fileserver-r2
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: fileserver-sync-reader
+  namespace: fileserver-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: fileserver-sync-reader
+subjects:
+  - kind: ServiceAccount
+    name: fileserver-sync-reader
+    namespace: fileserver-system
