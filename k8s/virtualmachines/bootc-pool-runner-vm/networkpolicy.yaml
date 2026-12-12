@@ -1,0 +1,215 @@
+# Egress is an allowlist by name, enforced by the host's Cilium. The guest asks the LAN router for DNS
+# (virtualmachine.yaml), and the DNS rule below puts Cilium's DNS proxy in front of the router, which is how toFQDNs learns
+# the addresses. The upstream rules are those of the ARC runner pods (k8s/apps/arc-runner/networkpolicy.yaml), whose jobs move here.
+# No ingress: nothing in the LAN needs to reach the VM.
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: bootc-pool-runner-vm-default-deny
+  namespace: arc-runners-system
+spec:
+  endpointSelector:
+    matchLabels:
+      kubevirt.io/vm: bootc-pool-runner-vm
+  ingress:
+    - {}
+  egress:
+    - {}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: bootc-pool-runner-vm-egress
+  namespace: arc-runners-system
+spec:
+  endpointSelector:
+    matchLabels:
+      kubevirt.io/vm: bootc-pool-runner-vm
+  egress:
+    - toCIDR:
+        - 192.168.1.1/32
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    # zot: the runner image and the jobs' pulls; the guest dials zot-lb 192.168.1.240, which Cilium translates to a zot pod
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: registry-system
+            k8s:app.kubernetes.io/name: zot
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP
+    # gha-cache: the guest dials gha-cache-lb 192.168.1.250, which Cilium translates to the cache pod
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: gha-cache-system
+            k8s:app.kubernetes.io/name: github-actions-cache-server
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
+    # NTP of chronyd: Cloudflare's fixed anycast addresses (developers.cloudflare.com/time-services/ntp/usage), set in the cloud-init
+    # bootcmd. By CIDR because chronyd keeps polling an address long after Cilium forgets its DNS answer, which toFQDNs then drops.
+    - toCIDR:
+        - 162.159.200.1/32
+        - 162.159.200.123/32
+      toPorts:
+        - ports:
+            - port: "123"
+              protocol: UDP
+    # ICMP destination unreachable that the VM sends to the Actions service when its packets arrive after the
+    # connection has closed; only these names, only this type
+    - toFQDNs:
+        - matchPattern: "*.actions.githubusercontent.com"
+      icmps:
+        - fields:
+            - family: IPv4
+              type: DestinationUnreachable
+    # The OS image (`bootc upgrade`) comes from ghcr.io and pkg-containers.githubusercontent.com, which the first rule below lists.
+    - toFQDNs:
+        # GitHub runner communication
+        - matchName: github.com
+        - matchPattern: "**.github.com"
+        - matchPattern: "**.githubusercontent.com"
+        - matchPattern: "*.blob.core.windows.net"
+        - matchName: datreeio.github.io
+        # flux-schema CRD catalogs (scripts/validate.sh, scripts/ci/build-flux-paths.sh)
+        - matchName: schemas.fluxoperator.dev
+        - matchName: github-cloud.s3.amazonaws.com
+        - matchName: ghcr.io
+
+        # Container registries
+        - matchName: quay.io
+        - matchPattern: "*.quay.io"
+        - matchName: mirror.gcr.io
+        - matchName: gcr.io
+        - matchName: registry.k8s.io
+        - matchName: registry-1.docker.io
+        - matchName: auth.docker.io
+        - matchName: production.cloudflare.docker.com
+        - matchName: production.cloudfront.docker.com
+        - matchName: mcr.microsoft.com
+        - matchName: registry.access.redhat.com
+        # Sigstore
+        - matchName: fulcio.sigstore.dev
+        - matchName: rekor.sigstore.dev
+        - matchName: tuf-repo-cdn.sigstore.dev
+        - matchName: timestamp.sigstore.dev
+
+        # Tool downloads
+        - matchName: mise.jdx.dev
+        - matchName: mise-versions.jdx.dev
+        - matchName: get.helm.sh
+        - matchName: dl.k8s.io
+        - matchName: helm.cilium.io
+
+        - matchName: charts.fairwinds.com
+        # mise's aqua backend fetches the cosign public key that verifies polaris >= 10.2.0 (validate.yaml polaris job)
+        - matchName: artifacts.fairwinds.com
+        - matchName: kubernetes-sigs.github.io
+        - matchName: juicedata.github.io
+        - matchName: charts.redpanda.com
+        - matchName: aka.ms
+        - matchName: packages.microsoft.com
+        - matchName: download.docker.com
+        - matchName: json.schemastore.org
+        - matchName: downloads.claude.ai
+        - matchName: storage.googleapis.com
+
+        # govulncheck-source workflow: Go toolchain, modules and the vulnerability database
+        - matchName: go.dev
+        - matchName: dl.google.com
+        - matchName: proxy.golang.org
+        - matchName: sum.golang.org
+        - matchName: vuln.go.dev
+
+        # image builds: apk and pip in images/tools and images/claude-runner
+        - matchName: dl-cdn.alpinelinux.org
+        - matchName: cdn.alpinelinux.org
+        - matchName: pypi.org
+        - matchName: files.pythonhosted.org
+
+        # copa checks the end-of-life date of the base OS
+        - matchName: endoflife.date
+
+        - matchName: registry.npmjs.org
+        - matchName: cdn.playwright.dev
+        - matchName: playwright.download.prss.microsoft.com
+
+        - matchName: zed.dev
+        - matchName: cloud.zed.dev
+        # VS Code extension marketplace (homeserver-gui e2e VM; its traffic leaves from the runner pod)
+        - matchName: marketplace.visualstudio.com
+        - matchPattern: "*.gallery.vsassets.io"
+        - matchPattern: "*.gallerycdn.vsassets.io"
+
+        - matchName: formulae.brew.sh
+        # Fedora and RPM Fusion repos. The Containerfiles pin repos to these hosts, so metalink mirrors need no entry.
+        - matchName: mirrors.dotsrc.org
+        # claude-vm.containerfile pulls from Fedora's own host: mirrors.dotsrc.org refused connections during image builds
+        - matchName: dl.fedoraproject.org
+        - matchName: mirrors.fedoraproject.org
+        - matchName: codecs.fedoraproject.org
+        - matchName: download1.rpmfusion.org
+        - matchName: download.copr.fedorainfracloud.org
+        # COPR redirects to packages.redhat.com and its S3 bucket
+        - matchName: packages.redhat.com
+        - matchName: copr-pulp-prod.s3.amazonaws.com
+        # Terra (luciole in homeserver-gui.containerfile)
+        - matchName: repos.fyralabs.com
+        # repos.fyralabs.com redirects here
+        - matchName: tetsudou.fyralabs.com
+        - matchName: repo.linrunner.de
+        - matchName: repo.warpnine.de
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # apt
+    - toFQDNs:
+        - matchName: archive.ubuntu.com
+        - matchName: security.ubuntu.com
+        - matchName: ports.ubuntu.com
+        - matchName: ppa.launchpadcontent.net
+        # Debian images patched by copa (images/patched)
+        - matchName: deb.debian.org
+        - matchName: security.debian.org
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+    # Cisco's openh264 RPMs, plain HTTP only
+    - toFQDNs:
+        - matchName: ciscobinary.openh264.org
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+    # CRL/OCSP checks of VS Code extension signatures; dropped, each check waits 30 to 60 s
+    - toFQDNs:
+        - matchName: ocsp.digicert.com
+        - matchName: crl3.digicert.com
+        - matchName: crl.microsoft.com
+        - matchName: www.microsoft.com
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+    # NetworkManager connectivity check in the homeserver-gui VM
+    - toFQDNs:
+        - matchName: fedoraproject.org
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP

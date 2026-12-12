@@ -84,7 +84,7 @@ There are three separate Garage clusters (registry images, JuiceFS blocks, app b
 | From | Path | Where it is defined |
 |---|---|---|
 | Internet | Cloudflare (Access) → outbound tunnel from `cloudflared` (`ingress-tunnel-system`) → Traefik `:80` (`ingress-system`) → IngressRoutes (Dependency-Track, harper-pad sync, flux-hook) | `k8s/infra/controllers/ingress-system/`, `k8s/infra/ingress-tunnel-system/`, `docs/security.md` |
-| LAN | MetalLB L2 pool `192.168.1.221-254`, addresses assigned explicitly (zot `.240`, shelly-mqtt `.241`, VMSingle `.243`, upgrade listener `.244`, urlshare `.245`, VM SSH `.246` and `.247`, AdGuard `.253`) | `k8s/infra/post/metallb/` |
+| LAN | MetalLB L2 pool `192.168.1.221-254`, addresses assigned explicitly (zot `.240`, shelly-mqtt `.241`, VMSingle `.243`, upgrade listener `.244`, urlshare `.245`, VM SSH `.246` and `.247`, Garage S3 `.248`, Renovate job cache `.249`, gha-cache `.250`, AdGuard `.253`) | `k8s/infra/post/metallb/` |
 | Operators | Omni service exposer (`claude-elevate`, break-glass RBAC) and `kubectl`/`talosctl` through Omni | `docs/security.md` |
 | Nodes pulling images | containerd → Spegel on the other nodes → zot `.240` → upstream registries | `docs/registry-mirrors.md` |
 
@@ -97,6 +97,6 @@ Egress is an allowlist per namespace (kube-dns, `toFQDNs`), except the VMs and a
 | `k8s/clusters/homelab/` | FluxInstance and one Flux Kustomization per infra or app directory, with `dependsOn` |
 | `k8s/infra/` | Platform: networking, storage, certificates, secrets, registry, policy, monitoring, KubeVirt |
 | `k8s/apps/` | Workloads: CI runners, JuiceFS, shared Garage, claude-system, cockpit-system, agents-helpers, harper-pad, AdGuard, shelly-mqtt, fileserver |
-| `k8s/virtualmachines/` | `claude-vm`, `homeserver-vm`, `talos-runner-vm` and `bootc-mirror-runner-vm` (KubeVirt) |
+| `k8s/virtualmachines/` | `claude-vm`, `homeserver-vm`, `talos-runner-vm`, `bootc-mirror-runner-vm` and `bootc-pool-runner-vm` (KubeVirt) |
 | `patches/` | Talos machine config patches applied in Omni (CNI, KubePrism, hostDNS, Spegel, zot mirrors, LVM, racks, CRI device ownership) |
 | `images/`, `vex/`, `scripts/` | Container images built here, VEX statements, CI and helper scripts |

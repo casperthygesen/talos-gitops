@@ -8,5 +8,10 @@ resources:
   - validatingpolicy-core-no-internet-egress.yaml
   - validatingpolicy-core-no-internet-ingress.yaml
   - validatingpolicy-egress-no-external-ingress.yaml
+  - validatingpolicy-edge-no-api-access.yaml
+  - validatingpolicy-edge-restricted-psa.yaml
+  - validatingpolicy-edge-no-broad-rbac.yaml
+  - validatingpolicy-edge-no-wide-cidr-egress.yaml
+  - validatingpolicy-edge-no-service-account-token.yaml
   - validatingadmissionpolicy-zot-client-certificates.yaml
   - validatingadmissionpolicybinding-zot-client-certificates.yaml
