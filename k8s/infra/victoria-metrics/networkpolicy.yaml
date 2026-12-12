@@ -87,7 +87,7 @@ spec:
         - ports:
             - port: "8429"
               protocol: TCP
-    # the vmagent of the homelab-runners guest cluster remote-writes through the same LB; the runners there are untrusted, so only the write path is open
+    # the vmagent of the isolated cluster homelab-runners remote-writes through the same LB; the runners there are untrusted, so only the write path is open
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: arc-runners-system

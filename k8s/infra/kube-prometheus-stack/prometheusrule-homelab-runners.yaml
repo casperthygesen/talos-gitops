@@ -1,5 +1,5 @@
-# Series of the guest cluster homelab-runners carry cluster="homelab-runners" (its vmagent remote-writes them). The generic node, workload and
-# filesystem alerts match them too; these rules cover what only the guest needs.
+# Series of the isolated cluster homelab-runners carry cluster="homelab-runners" (its vmagent remote-writes them). The generic node, workload and
+# filesystem alerts match them too; these rules cover what only the isolated cluster needs.
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule

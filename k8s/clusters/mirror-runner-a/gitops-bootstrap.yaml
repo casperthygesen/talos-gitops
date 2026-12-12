@@ -1,4 +1,4 @@
-# The guest's Flux applies its own Flux objects from Git (like gitops-bootstrap of k8s/clusters/homelab): after the one-time
+# The isolated cluster's Flux applies its own Flux objects from Git (like gitops-bootstrap of k8s/clusters/homelab): after the one-time
 # `kubectl apply -k` of this directory (README.md), a change here reaches the cluster without a manual apply.
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 ---

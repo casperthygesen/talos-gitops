@@ -3,7 +3,7 @@
 SHELL = /usr/bin/env bash
 
 # Define phony targets to avoid file conflicts
-.PHONY: render-manifests-incremental render-manifests update-mirror-talos update-mirror-flux update-guest-flux render-manifests-zot zot-up zot-down kind-up kind-verify kind-down
+.PHONY: render-manifests-incremental render-manifests update-mirror-talos update-mirror-flux update-isolated-flux render-manifests-zot zot-up zot-down kind-up kind-verify kind-down
 
 PROJECT_ROOT := $(shell git rev-parse --show-toplevel)
 export CONTEXT=$(BUILD_CONTEXT)
@@ -52,8 +52,8 @@ update-mirror-flux:
 	./scripts/ci/update-mirror-flux.sh
 
 # Renders the Flux of the homelab-runners cluster at the same distribution.version (needs flux and yq)
-update-guest-flux:
-	./scripts/ci/update-guest-flux.sh
+update-isolated-flux:
+	./scripts/ci/update-isolated-flux.sh
 
 # A local zot with the cluster's pull-through caches (scripts/zot/compose.yaml), to render the way an in-cluster runner does
 # (docs/registry-mirrors.md). The first render fills the cache from upstream, later ones read it.

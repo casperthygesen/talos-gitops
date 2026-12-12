@@ -9,7 +9,7 @@ spec:
   interval: 30m
   retryInterval: 2m
   prune: true
-  # age key of this cluster only (Secret sops-age, created by hand): the host's key is not in the guest
+  # age key of this cluster only (Secret sops-age, created by hand): the host's key is not in the isolated cluster
   decryption:
     provider: sops
     secretRef:
@@ -20,7 +20,7 @@ spec:
     kind: GitRepository
     name: gitops
   path: ./k8s/clusters/mirror-runner-a/arc-runners
-  # the charts come from zot (docs/registry-mirrors.md); the guest reaches it by its LAN address
+  # the charts come from zot (docs/registry-mirrors.md); the isolated cluster reaches it by its LAN address
   postBuild:
     substitute:
       ZOT_MIRROR_GHCR: 192.168.1.240:5000/ghcr.io

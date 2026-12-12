@@ -4,7 +4,7 @@ name: Update the generated mirror list entries
 #   - the images Talos pulls, from .github/mirror/talos.env (or the talosctl version in mise.toml), to mirrored-images-talos.yaml
 #     (scripts/ci/update-mirror-talos.py)
 #   - the tags of the Flux controllers, from distribution.version of the FluxInstance, in mirrored-images.yaml (scripts/ci/update-mirror-flux.sh)
-#   - the Flux of the homelab-runners cluster, from the same distribution.version (scripts/ci/update-guest-flux.sh)
+#   - the Flux of the homelab-runners cluster, from the same distribution.version (scripts/ci/update-isolated-flux.sh)
 # A Renovate PR gets the update as a commit, as render-manifests.yaml does for the charts; any other PR must already contain it.
 # mirror-images.yaml checks the lists on the new commit and mirrors what they name.
 on:
@@ -19,7 +19,7 @@ on:
       - "k8s/clusters/homelab/flux-instance.yaml"
       - "scripts/ci/update-mirror-talos.py"
       - "scripts/ci/update-mirror-flux.sh"
-      - "scripts/ci/update-guest-flux.sh"
+      - "scripts/ci/update-isolated-flux.sh"
       - "k8s/clusters/mirror-runner-a/flux-system/**"
       - "scripts/ci/check-mirror-lists.py"
       - ".github/workflows/update-mirror-lists.yaml"
@@ -79,7 +79,7 @@ jobs:
         run: ./scripts/ci/update-mirror-flux.sh
 
       - name: Update the Flux of homelab-runners
-        run: ./scripts/ci/update-guest-flux.sh
+        run: ./scripts/ci/update-isolated-flux.sh
 
       - name: Fail on an out-of-date list
         if: ${{ env.COMMIT_UPDATE != 'true' }}
@@ -87,7 +87,7 @@ jobs:
           paths=(.github/mirror k8s/clusters/mirror-runner-a/flux-system)
           if [[ -n "$(git status --porcelain -- "${paths[@]}")" ]]; then
             git --no-pager diff --stat -- "${paths[@]}"
-            echo "::error::A generated file is out of date. Run 'make update-mirror-talos update-mirror-flux update-guest-flux' and commit the result."
+            echo "::error::A generated file is out of date. Run 'make update-mirror-talos update-mirror-flux update-isolated-flux' and commit the result."
             exit 1
           fi
 
@@ -100,7 +100,7 @@ jobs:
         if: ${{ env.COMMIT_UPDATE == 'true' }}
         id: commit
         with:
-          message: "chore: update the generated mirror list entries and guest Flux"
+          message: "chore: update the generated mirror list entries and the isolated cluster's Flux"
           skip-empty: true
           token: ${{ steps.app-token.outputs.token }}
 
