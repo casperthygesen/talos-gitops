@@ -801,8 +801,17 @@ func TestUploadWithToken(t *testing.T) {
 	if c := send("Bearer tok", "/v1/files/a?visibility=private"); c != 201 { // CI always overwrites
 		t.Errorf("overwrite: %d", c)
 	}
-	if c := send("Bearer tok", "/v1/files/a?visibility=public"); c != 409 {
-		t.Errorf("clash: %d", c)
+	if c := send("Bearer tok", "/v1/files/a?visibility=public"); c != 403 {
+		t.Errorf("public upload: %d", c)
+	}
+	if c := send("Bearer tok", "/v1/files/new?visibility=public"); c != 403 {
+		t.Errorf("new public upload: %d", c)
+	}
+	if _, err := s.Put("pub", Public, strings.NewReader("x"), 1<<20, 1, ""); err != nil {
+		t.Fatal(err)
+	}
+	if c := send("Bearer tok", "/v1/files/pub?visibility=private"); c != 409 {
+		t.Errorf("clash with a public file: %d", c)
 	}
 	if c := send("Bearer tok", "/v1/files/x?visibility=nope"); c != 400 {
 		t.Errorf("bad visibility: %d", c)
@@ -887,7 +896,7 @@ func TestMetrics(t *testing.T) {
 	h := reg.instrument("upload", uploadHandler(s, a, 1<<20))
 	for _, c := range []struct{ auth, path string }{
 		{"Bearer tok", "/v1/files/a?visibility=private"},
-		{"Bearer tok", "/v1/files/a?visibility=public"}, // clash
+		{"Bearer tok", "/v1/files/a?visibility=public"}, // refused
 		{"", "/v1/files/b"}, // unauthorized
 	} {
 		req := httptest.NewRequest("PUT", c.path, strings.NewReader("data"))
@@ -904,7 +913,7 @@ func TestMetrics(t *testing.T) {
 	out := rec.Body.String()
 	for _, want := range []string{
 		`fileserver_http_requests_total{mode="upload",method="PUT",code="201"} 1`,
-		`fileserver_http_requests_total{mode="upload",method="PUT",code="409"} 1`,
+		`fileserver_http_requests_total{mode="upload",method="PUT",code="403"} 1`,
 		`fileserver_http_requests_total{mode="upload",method="PUT",code="401"} 1`,
 		`fileserver_uploads_total{result="ok"} 1`,
 		`fileserver_uploads_total{result="clash"} 1`,
