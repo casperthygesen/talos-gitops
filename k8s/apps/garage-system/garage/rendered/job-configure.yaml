@@ -128,15 +128,15 @@ spec:
                 secretKeyRef:
                   name: renovate-s3-key
                   key: secret-access-key
-            - name: KEY_ID_RENOVATE_GUEST
+            - name: KEY_ID_RENOVATE_VCLUSTER
               valueFrom:
                 secretKeyRef:
-                  name: renovate-guest-s3-key
+                  name: renovate-vcluster-s3-key
                   key: access-key-id
-            - name: SECRET_KEY_RENOVATE_GUEST
+            - name: SECRET_KEY_RENOVATE_VCLUSTER
               valueFrom:
                 secretKeyRef:
-                  name: renovate-guest-s3-key
+                  name: renovate-vcluster-s3-key
                   key: secret-access-key
             - name: KEY_ID_URLSHARE
               valueFrom:
