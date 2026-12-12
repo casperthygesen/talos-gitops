@@ -126,6 +126,14 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+    # ICMP destination unreachable that the VM sends to the Actions service when its packets arrive after the
+    # connection has closed; only these names, only this type
+    - toFQDNs:
+        - matchPattern: "*.actions.githubusercontent.com"
+      icmps:
+        - fields:
+            - family: IPv4
+              type: DestinationUnreachable
     # Container registries and their blob CDNs (mirror jobs copy images, Renovate looks up tags and digests)
     - toFQDNs:
         # Docker Hub
