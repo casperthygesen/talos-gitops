@@ -288,6 +288,7 @@ rules:
     resourceNames:
       - garage-system-secrets
       - renovate-s3-key
+      - renovate-isolated-s3-key
       - urlshare-s3-key
       - fileserver-s3-key
       - fileserver-sync-s3-key

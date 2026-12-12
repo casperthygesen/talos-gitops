@@ -9,3 +9,4 @@ resources:
   - arc-controller.yaml
   - arc-runners.yaml
   - monitoring.yaml
+  - renovate.yaml
