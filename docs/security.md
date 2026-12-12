@@ -34,6 +34,9 @@ MetalLB L2 pool `192.168.1.221-254`, `autoAssign: false`. Cilium LB-IPAM and L2 
 | `.244` | `vm-upgrade` poll listener, 80 HTTP | The two VM pods, host, remote-node. VM API paths need the per-VM token (*Virtual machines*), else 401; `/healthz` needs none |
 | `.245` | `urlshare` API, 80 | `192.168.1.0/24` |
 | `.246` / `.247` | SSH to `claude-vm` / `homeserver-vm` | `192.168.1.0/24` |
+| `.248` | Garage S3 API, 3900 HTTP | The VM `talos-runner-vm` and the app pods; S3 key per bucket |
+| `.249` | Renovate job cache (Valkey), 6379 TLS (internal CA, IP SAN) | The VM `talos-runner-vm`; ACL user `renovate-isolated` and password |
+| `.250` | gha-cache (Actions cache protocol), 3000 HTTP | Pods of `arc-runners-system`, runner VMs there by their own egress rule; the job's Actions token, verified against GitHub's keys |
 | `.253` | AdGuard Home DNS, 53, 853, 443 | `world`, `cluster` |
 
 Host-network pods listen on node addresses and no pod policy covers them; node-exporter serves plain HTTP on `<node IP>:9100`. LAN reach to node addresses is the router's call (*outside the repo*).

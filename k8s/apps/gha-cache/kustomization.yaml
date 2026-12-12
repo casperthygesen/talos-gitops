@@ -8,6 +8,7 @@ resources:
   - certificate.yaml
   - postgres-cluster.yaml
   - helm-release.yaml
+  - service.yaml
   - networkpolicy.yaml
   - pvc.yaml
   - podmonitor.yaml
