@@ -11,6 +11,7 @@ spec:
   commonName: shelly-mqtt-ca
   secretName: shelly-mqtt-ca
   duration: 87600h
+  renewBefore: 8760h
   privateKey:
     algorithm: ECDSA
     size: 256
