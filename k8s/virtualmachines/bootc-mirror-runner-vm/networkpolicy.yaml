@@ -106,6 +106,14 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+    # ICMP destination unreachable that the VM sends to the Actions service when its packets arrive after the
+    # connection has closed; only these names, only this type
+    - toFQDNs:
+        - matchPattern: "*.actions.githubusercontent.com"
+      icmps:
+        - fields:
+            - family: IPv4
+              type: DestinationUnreachable
     # apt fetches the package lists and packages over plain HTTP (signed by the archive keys)
     - toFQDNs:
         - matchName: archive.ubuntu.com
