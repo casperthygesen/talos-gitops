@@ -55,6 +55,15 @@ spec:
         - ports:
             - port: "3900"
               protocol: TCP
+    # Renovate's package cache: the VM dials renovate-job-cache-lb 192.168.1.249, which Cilium translates to the cache pod
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: renovate-system
+            k8s:valkey.io/cluster: renovate-job-cache
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
     # Metrics of the isolated cluster: its vmagent remote-writes to vmsingle-otlp-lb (192.168.1.243), which Cilium translates to the vmsingle pod,
     # so a CIDR rule would not match (the Claude VM reaches the same LB).
     - toEndpoints:

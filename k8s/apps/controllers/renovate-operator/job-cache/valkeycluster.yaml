@@ -31,6 +31,15 @@ spec:
             keys:
               - password
         permissions: "~* +@connection +get +set +del"
+      # the isolated cluster's jobs; its own password, a SOPS file in git (it has no access to the cluster store)
+      - name: renovate-isolated
+        password:
+          type: Secret
+          secret:
+            name: renovate-isolated-job-cache-credentials
+            keys:
+              - password
+        permissions: "~* +@connection +get +set +del"
   networking:
     discovery:
       preferredEndpointType: Hostname

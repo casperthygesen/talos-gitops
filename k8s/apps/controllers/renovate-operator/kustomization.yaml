@@ -16,3 +16,5 @@ resources:
   - job-cache/valkeycluster.yaml
   - valkey-cluster/helm-repository.yaml
   - valkey-cluster/helm-release.yaml
+  - job-cache/service.yaml
+  - renovate-isolated-job-cache-credentials.enc.yaml
