@@ -21,8 +21,13 @@ and the CA of zot's certificate into the guest on every boot, before `github-run
 - `ACTIONS_RESULTS_URL` is `gha-cache-lb` (192.168.1.250), and `RUNNER_COMMAND` puts `use-cache-server` in front of `run.sh`.
 - The CA is mounted into the runner container, where `RUNNER_UPDATE_CA_CERTS=1` adds it to the trust store.
 
-A KubeVirt disk is fixed when the VM starts, so a changed drop-in (a Renovate bump included) takes effect at the next start of the VM, not at a
-reboot of the guest.
+A KubeVirt disk is fixed when the VM starts, so a changed drop-in (a Renovate bump included) or user data takes effect at the next start of the VM,
+not at a reboot of the guest.
+
+## Logs
+
+There is no exec into the guest, so the runner units and `github-runner-image-load.service` log to the serial console as well as the journal
+(a `bootcmd` drop-in): `kubectl -n arc-runners-system logs -l kubevirt.io/vm=bootc-pool-runner-vm -c guest-console-log`.
 
 ## Egress
 
