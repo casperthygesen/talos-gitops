@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/validatingpolicy_v1.json
-# In a namespace of zone edge, a Role must not read every Secret (secrets or * with get, list, watch or *, and no resourceNames), and a RoleBinding must not bind
+# In a namespace of zone edge, a Role must not read every Secret (the core API group or *, secrets or *, with get, list, watch or *, and no resourceNames), and a RoleBinding must not bind
 # cluster-admin, admin or edit. A ClusterRoleBinding, or a RoleBinding in another namespace that names an edge ServiceAccount, is not seen here: this policy only
 # looks at the namespace of the object. Warn and Audit only.
 apiVersion: policies.kyverno.io/v1
@@ -35,8 +35,8 @@ spec:
       expression: namespaceObject.metadata.?labels["portableinfo.cloud/zone"].orValue("") == "edge"
   validations:
     - expression: >-
-        object.kind != 'Role' || !has(object.rules) || object.rules.all(r, !(r.?resources.orValue([]).exists(x, x in ['secrets', '*']) && r.?verbs.orValue([]).exists(v, v in ['get', 'list', 'watch', '*']) && !has(r.resourceNames)))
-      message: a Role in an edge namespace must not read every Secret (secrets or * with get, list, watch or *, without resourceNames)
+        object.kind != 'Role' || !has(object.rules) || object.rules.all(r, !(r.?apiGroups.orValue([]).exists(g, g in ['', '*']) && r.?resources.orValue([]).exists(x, x in ['secrets', '*']) && r.?verbs.orValue([]).exists(v, v in ['get', 'list', 'watch', '*']) && !has(r.resourceNames)))
+      message: a Role in an edge namespace must not read every Secret (core API group or *, secrets or *, with get, list, watch or *, without resourceNames)
     - expression: >-
         object.kind != 'RoleBinding' || !(object.roleRef.kind == 'ClusterRole' && object.roleRef.name in ['cluster-admin', 'admin', 'edit'])
       message: a RoleBinding in an edge namespace must not bind the ClusterRole cluster-admin, admin or edit
