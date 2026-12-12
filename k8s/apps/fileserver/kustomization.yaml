@@ -6,6 +6,7 @@ resources:
   - serviceaccount.yaml
   - external-secrets.yaml
   - fileserver-r2.enc.yaml
+  - sync
   - deployment.yaml
   - service.yaml
   - networkpolicy.yaml

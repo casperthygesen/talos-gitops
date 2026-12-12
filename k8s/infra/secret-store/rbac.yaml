@@ -622,3 +622,46 @@ subjects:
   - kind: ServiceAccount
     name: reader-github-tokens-system
     namespace: secret-store-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-fileserver-sync-system
+  namespace: secret-store-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-fileserver-sync-system
+  namespace: secret-store-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - fileserver-sync-s3-key
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-fileserver-sync-system
+  namespace: secret-store-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-fileserver-sync-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-fileserver-sync-system
+    namespace: secret-store-system

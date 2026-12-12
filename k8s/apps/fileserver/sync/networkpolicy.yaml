@@ -1,0 +1,52 @@
+# Default deny both ways. The namespace accepts no connections (zone egress: the cluster only, and nothing here listens).
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fileserver-sync-default-deny
+  namespace: fileserver-sync-system
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fileserver-sync
+  namespace: fileserver-sync-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: fileserver-sync
+  egress:
+    # the public/ files of the fileserver bucket in the shared Garage (read-only key; its policy allows these pods)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: garage-system
+            app.kubernetes.io/name: garage
+      toPorts:
+        - ports:
+            - port: "3900"
+              protocol: TCP
+    # <account-id>.r2.cloudflarestorage.com. The DNS rule lets Cilium learn the addresses.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.r2.cloudflarestorage.com"
+    - toFQDNs:
+        - matchPattern: "*.r2.cloudflarestorage.com"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

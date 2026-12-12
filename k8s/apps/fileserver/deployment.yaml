@@ -22,7 +22,6 @@ spec:
         app.kubernetes.io/name: fileserver
         prometheus-scrape: "true"
       annotations:
-        trust.portableinfo.cloud/public: "true" # r2-sync reaches Cloudflare R2
         configmap.reloader.stakater.com/reload: portableinfo-ca-bundle
     spec:
       serviceAccountName: fileserver
@@ -159,77 +158,7 @@ spec:
               mountPath: /var/run/fileserver-token
               readOnly: true
 
-        # Copies public/ of the Garage bucket to the R2 bucket every minute (idle until Secret fileserver-r2 exists). Garage is the
-        # source of truth: deletions propagate, but --max-delete 50 stops an empty or unreachable source from emptying the bucket.
-        - name: r2-sync
-          # renovate: datasource=docker depName=mirror.gcr.io/rclone/rclone versioning=docker
-          image: mirror.gcr.io/rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
-          command:
-            - sh
-            - -ec
-            - |
-              until [ -n "$R2_BUCKET" ]; do date +%s > /state/alive; echo "no fileserver-r2 Secret yet"; sleep 60; done
-              export RCLONE_CONFIG_R2_TYPE=s3 RCLONE_CONFIG_R2_PROVIDER=Cloudflare
-              export RCLONE_CONFIG_R2_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
-              export RCLONE_CONFIG_R2_ENDPOINT="$R2_ENDPOINT" RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true
-              export RCLONE_CONFIG_GARAGE_TYPE=s3 RCLONE_CONFIG_GARAGE_PROVIDER=Other RCLONE_CONFIG_GARAGE_REGION=garage
-              export RCLONE_CONFIG_GARAGE_ENDPOINT=http://garage.garage-system.svc.cluster.local:3900 RCLONE_CONFIG_GARAGE_NO_CHECK_BUCKET=true
-              export RCLONE_CONFIG_GARAGE_ACCESS_KEY_ID="$S3_ACCESS_KEY_ID" RCLONE_CONFIG_GARAGE_SECRET_ACCESS_KEY="$S3_SECRET_ACCESS_KEY"
-              while true; do
-                date +%s > /state/alive
-                rclone sync garage:fileserver/public "R2:$R2_BUCKET" --max-delete 50 --transfers 2 --checksum --stats-one-line -v || echo "sync failed"
-                sleep 60
-              done
-          env:
-            - name: S3_ACCESS_KEY_ID
-              valueFrom:
-                secretKeyRef:
-                  name: fileserver-s3-key
-                  key: access-key-id
-            - name: S3_SECRET_ACCESS_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: fileserver-s3-key
-                  key: secret-access-key
-          envFrom:
-            - secretRef:
-                name: fileserver-r2
-                optional: true
-          # A sync stuck for 30 minutes restarts the container; readiness only checks that the loop started.
-          livenessProbe:
-            exec:
-              command:
-                - sh
-                - -c
-                - '[ $(( $(date +%s) - $(cat /state/alive) )) -lt 1800 ]'
-            initialDelaySeconds: 30
-            periodSeconds: 60
-          readinessProbe:
-            exec:
-              command:
-                - test
-                - -s
-                - /state/alive
-          securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop:
-                - "ALL"
-          resources:
-            requests:
-              cpu: 50m
-              memory: 64Mi
-            limits:
-              memory: 256Mi
-          volumeMounts:
-            - name: state
-              mountPath: /state
-
       volumes:
-        - name: state
-          emptyDir:
-            sizeLimit: 1Mi
         # TOKEN_DIR is unset: the default path is used, and the name trips Polaris' sensitiveContainerEnvVar.
         # optional: uploads are refused until the first sync.
         - name: token
