@@ -27,6 +27,10 @@ metadata:
   namespace: isolated-cluster-images
   labels:
     jobs/manual: "true" # suspended on purpose: CronJobSuspended skips it
+  annotations:
+    jobs/description: Never runs. Its containers are the images of the homelab-runners cluster, so trivy-operator scans them.
+    jobs/group: Trivy
+    jobs/order: "50"
 spec:
   suspend: true
   schedule: "0 0 1 1 *"
