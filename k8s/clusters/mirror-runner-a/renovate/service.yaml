@@ -1,0 +1,14 @@
+# Renovate's package cache (renovate-job-cache) runs in the host cluster behind renovate-job-cache-lb (192.168.1.249). A Service without a
+# selector and its EndpointSlice give it a name here that its certificate covers (renovate-job-cache.renovate-system.svc), so TLS verifies.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: renovate-job-cache
+  namespace: renovate-system
+spec:
+  ports:
+    - name: valkey
+      port: 6379
+      targetPort: 6379
+      protocol: TCP
