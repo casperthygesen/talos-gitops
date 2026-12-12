@@ -27,9 +27,11 @@ This cluster has no SOPS key and nothing under `k8s/clusters/mirror-runner-a/` i
 
 | Secret | Namespace | Source on the host |
 |---|---|---|
-| `github-app-auth` | `arc-runners-system` | the Secret of the homelab scale sets (`k8s/apps/arc-runner/pushsecret.yaml`) |
-| `zot-client` | `arc-runners-system` | the cert-manager Secret `zot-client-mirror-runner-a` (`k8s/infra/post/registry-system/zot-client-mirror-runner-a-pushsecret.yaml`) |
+| `github-app-auth` | `arc-runners-system` | the Secret of the homelab scale sets |
+| `zot-client` | `arc-runners-system` | the cert-manager Secret `zot-client-mirror-runner-a` |
 | `renovate-isolated-s3-key` | `renovate-system` | Password generators in the cluster store (`k8s/infra/secret-store/`) |
+
+The PushSecrets are in `k8s/infra/homelab-runners-secrets/pushsecret.yaml`.
 
 ## Secret pusher
 

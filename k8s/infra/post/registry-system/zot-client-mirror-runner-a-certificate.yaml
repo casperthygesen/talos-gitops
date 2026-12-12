@@ -1,6 +1,6 @@
 ---
 # The client certificate of the mirror-runner-a runners (identity "mirror"). They run in the isolated cluster, so the Secret is pushed there
-# as zot-client (zot-client-mirror-runner-a-pushsecret.yaml).
+# as zot-client (k8s/infra/homelab-runners-secrets/pushsecret.yaml).
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cert-manager.io/certificate_v1.json
 apiVersion: cert-manager.io/v1
 kind: Certificate
