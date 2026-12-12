@@ -97,3 +97,5 @@ runs:
         TRIVY_VEX: ${{ inputs.vex }}
         TRIVY_SHOW_SUPPRESSED: ${{ inputs.vex != '' }}
         TRIVY_IMAGE_SRC: ${{ runner.environment == 'self-hosted' && 'remote' || 'docker,containerd,podman,remote' }}
+        # Trivy writes the layers it scans to the temp directory; /tmp of the mirror runners is a 1 GiB emptyDir, the work volume is larger
+        TMPDIR: ${{ runner.temp }}
