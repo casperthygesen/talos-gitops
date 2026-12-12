@@ -33,6 +33,10 @@ spec:
     # the job cache's certificate is signed by portableinfo-root-ca; the public CAs come from the image
     - name: NODE_EXTRA_CA_CERTS
       value: /etc/portableinfo-root-ca/ca.crt
+    # mirror.gcr.io matches Renovate's Google registry check, whose credential lookup would probe the GCP metadata server
+    # (169.254.169.254), which the VM's egress drops; none skips that probe
+    - name: METADATA_SERVER_DETECTION
+      value: none
   provider:
     name: github
   skipForks: true
