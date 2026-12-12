@@ -1,0 +1,66 @@
+# Asks cert-manager to reissue the CA now, as `cmctl renew` does: it sets the Issuing condition of the Certificate. The key stays (rotationPolicy Never) and the
+# certificate gets the 10-year duration. It does nothing when the certificate has more than a year left, so a rerun is harmless.
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: shelly-mqtt-ca-renew
+  namespace: cert-manager-system
+  annotations:
+    # a changed pod template is immutable: let Flux recreate the Job
+    kustomize.toolkit.fluxcd.io/force: enabled
+    kustomize.toolkit.fluxcd.io/substitute: disabled # the script uses $ freely
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 300
+  template:
+    spec:
+      restartPolicy: Never
+      serviceAccountName: shelly-mqtt-ca-renew
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: renew
+          # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
+          image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261209.693@sha256:6fb550f00a50d1ee551da6ea331961011701fcff6edb56d0e9ec2f62be91f9e3
+          command:
+            - bash
+            - -ec
+            - |
+              ns=shelly-mqtt-system
+              name=shelly-mqtt-ca
+              json=$(kubectl -n "$ns" get certificate "$name" -o json)
+              left=$(( $(date -d "$(jq -r .status.notAfter <<<"$json")" +%s) - $(date +%s) ))
+              if [ "$left" -gt 31536000 ]; then
+                echo "$name has more than a year left: nothing to do"
+                exit 0
+              fi
+              conds=$(jq -c --arg now "$(date -u +%FT%TZ)" '[.status.conditions[] | select(.type != "Issuing")] + [{type: "Issuing", status: "True", reason: "ManuallyTriggered", message: "Certificate re-issuance manually triggered", lastTransitionTime: $now, observedGeneration: .metadata.generation}]' <<<"$json")
+              kubectl -n "$ns" patch certificate "$name" --subresource=status --type=merge -p "{\"status\":{\"conditions\":$conds}}"
+              echo "reissue of $name requested"
+          env:
+            - name: HOME
+              value: /work
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: work
+              mountPath: /work
+      volumes:
+        - name: work
+          emptyDir:
+            sizeLimit: 8Mi

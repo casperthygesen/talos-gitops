@@ -5,6 +5,8 @@ resources:
   - namespace.yaml
   - certificate.yaml
   - issuer.yaml
+  - rbac.yaml
+  - ca-renew-job.yaml
   - mosquitto-deployment.yaml
   - service.yaml
   - networkpolicy.yaml

@@ -1,0 +1,44 @@
+# The Job ca-renew-job.yaml runs in cert-manager-system (zone egress) and may only trigger a reissue of this one Certificate.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: shelly-mqtt-ca-renew
+  namespace: cert-manager-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: shelly-mqtt-ca-renew
+  namespace: shelly-mqtt-system
+rules:
+  - apiGroups:
+      - cert-manager.io
+    resources:
+      - certificates
+    resourceNames:
+      - shelly-mqtt-ca
+    verbs:
+      - get
+  - apiGroups:
+      - cert-manager.io
+    resources:
+      - certificates/status
+    resourceNames:
+      - shelly-mqtt-ca
+    verbs:
+      - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: shelly-mqtt-ca-renew
+  namespace: shelly-mqtt-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: shelly-mqtt-ca-renew
+subjects:
+  - kind: ServiceAccount
+    name: shelly-mqtt-ca-renew
+    namespace: cert-manager-system
