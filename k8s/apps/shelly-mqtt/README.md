@@ -11,7 +11,7 @@ The H&T sleeps with Wi-Fi off between wakes, so it cannot be scraped; the device
 
 ## Device setup (manual, once)
 
-1. Export `ca.crt`, `tls.crt` and `tls.key` of Secret `mqtt-client-shelly-ht`. Keep the key out of chats, PRs and the repo.
+1. Export `tls.crt` of Secret `shelly-mqtt-ca` (the CA certificate; its key stays in the cluster) and `tls.crt` and `tls.key` of Secret `mqtt-client-shelly-ht`. Keep the key out of chats, PRs and the repo. Do not use the `ca.crt` inside `mqtt-client-shelly-ht`: it is the CA certificate at the time the client certificate was issued and can be older.
 2. Upload them to the Shelly while it is awake (reset button, or setup mode). Method names: see Shelly's "SSL support for outbound connections".
 3. `Mqtt.SetConfig`: `enable: true`, `server: "192.168.1.241:8883"`, `ssl_ca: "user_ca.pem"`, `use_client_cert: true`,
    `status_ntf: true`, `topic_prefix: "shelly/ht-1"`.
