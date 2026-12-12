@@ -4,3 +4,5 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - rbac.yaml
+  - service.yaml
+  - endpointslice.yaml
