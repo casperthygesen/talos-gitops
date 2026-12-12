@@ -101,7 +101,12 @@ spec:
                   cp /run/zot-ca/ca-bundle.crt /etc/containers/certs.d/192.168.1.240:5000/ca.crt
                   cp /run/runner-site/10-site.conf /etc/containers/systemd/github-runner@.container.d/10-site.conf
                   umount /run/zot-ca /run/runner-site
-                  restorecon -R /etc/github-runner /etc/containers || true
+                  # the runner units and the loader also log to the serial console (guest-console-log): there is no exec into the guest
+                  for u in github-runner@ github-runner-image-load; do
+                    install -d /etc/systemd/system/$u.service.d
+                    printf '[Service]\nStandardOutput=journal+console\nStandardError=journal+console\n' > /etc/systemd/system/$u.service.d/30-console.conf
+                  done
+                  restorecon -R /etc/github-runner /etc/containers /etc/systemd/system || true
                   systemctl daemon-reload
               # chronyd polls the addresses it resolved at start long after Cilium forgets the DNS answer, so the policy allows
               # Cloudflare's fixed NTP addresses by CIDR and chronyd uses only those instead of Fedora's pool.
