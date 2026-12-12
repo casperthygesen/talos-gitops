@@ -59,6 +59,23 @@ Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are pu
 
 Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as `io.cilium.k8s.namespace.labels.portableinfo.cloud/zone`, not as a pod label, which anyone who can create a pod could set.
 
+### Purpose
+
+A zone is a trust level. It says how much damage a compromise of the workload does, what the workload may reach and who may reach it. It is not a measure of whether something can be reached at all: a workload that the cluster or the operator reaches is not `edge` for that reason.
+
+- `core` holds state, Secrets and the control plane. It is trusted, so nothing untrusted talks to it and it parses no untrusted data. The end state is no internet path in either direction.
+- `edge` receives input from networks that are not trusted (the internet, IoT devices and other untrusted LAN clients) or fetches and parses untrusted internet data. It is assumed compromised: it holds only what it needs, and the blast radius is limited by narrow flows. A service that IoT devices talk to is `edge` even with no internet-facing port.
+- `egress` is trusted like `core` but may reach the internet, because it holds long-lived credentials (the image signer, the GitHub token minters). It runs no CI or other arbitrary code, accepts nothing from outside the cluster and hands finished results inward.
+- `agents` and `workstation` are their own kinds: agent workloads, and hand-managed VMs.
+
+To place a workload, ask in this order:
+
+1. Does an untrusted party connect to it, or does it parse untrusted data? Then it is `edge`.
+2. Does it hold long-lived credentials and need the internet? Then it is `egress`, and it runs no code from outside.
+3. Otherwise it is `core`. If a `core` workload needs the internet, split the internet-facing part into `edge` or `egress` and move the result inward: `fileserver` (core) and `fileserver-sync` (egress), or `dependency-track-system` (edge) and `dependency-track-jobs-system` (egress).
+
+Flows between zones follow trust. `core` may accept a call from `edge` only when it is narrow: authenticated, one port, least privilege (the fileserver upload API takes private-only writes from edge runners).
+
 | Zone | Namespaces | Meaning |
 |---|---|---|
 | `core` | `cockpit-system` and everything not listed below | Platform, state and the control plane |
