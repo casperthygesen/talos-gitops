@@ -17,7 +17,7 @@ RUN cargo install resvg --version "${RESVG_VERSION}" --locked --root /out
 # a BuildKit cache mount, which the build workflow keeps in the GitHub runner cache (buildkit-cache-dance, hosted runners).
 FROM mirror.gcr.io/library/alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS mise
 # renovate: datasource=github-releases depName=jdx/mise
-ARG MISE_VERSION=2026.12.5
+ARG MISE_VERSION=2026.12.6
 RUN apk add --no-cache bash curl ca-certificates font-dejavu
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # mise itself, checksum verified against the release's SHASUMS256.txt
