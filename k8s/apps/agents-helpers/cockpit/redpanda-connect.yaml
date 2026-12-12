@@ -869,7 +869,7 @@ processor_resources:
                       "status": p.status.or("unknown"),
                       "result": p.result.or(""),
                       "last_transition": if p.last_transition.or(0) > 0 { p.last_transition.ts_format("2006-01-02T15:04:05Z07:00", "UTC") } else { "" },
-                      "duration": if p.duration == null { "" } else if p.duration >= 60 { (p.duration / 60).floor().string() + "m" + (p.duration.round() % 60).string() + "s" } else { p.duration.round().string() + "s" },
+                      "duration": if p.duration == null { "" } else if p.duration.round() >= 60 { (p.duration.round() / 60).floor().string() + "m" + (p.duration.round() % 60).string() + "s" } else { p.duration.round().string() + "s" },
                       "needs_approval": p.needsApproval.or(0),
                       "automerged": p.automerged.or(0),
                       "created": p.created.or(0),
