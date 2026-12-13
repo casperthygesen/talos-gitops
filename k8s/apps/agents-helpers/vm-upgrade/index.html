@@ -115,7 +115,7 @@
   var LABELS = { 'claude-vm': 'Claude VM', 'homeserver': 'Home server', 'bootc-mirror-runner': 'Mirror runner (bootc)', 'bootc-build-runner': 'Build runner (bootc)' };
   var GROUP_LABELS = { 'github-runner-bootc': 'github-runner-bootc VMs', 'workstation': 'Workstation VMs' };
   var cards = {};          // vm name -> { el, pending, online, confirming }
-  var groups = {};         // group key ('' for none) -> { section, grid }
+  var groups = Object.create(null);  // group key ('' for none) -> { section, grid }
 
   // The group is the VM_GROUP of the VM's poller settings (reported with the status); VMs without one go last, under "Other VMs".
   function groupEl(key) {
@@ -124,7 +124,7 @@
     section.className = 'group';
     var title = document.createElement('h2');
     title.className = 'group-title';
-    title.textContent = key ? (GROUP_LABELS[key] || key) : 'Other VMs';
+    title.textContent = key ? (Object.prototype.hasOwnProperty.call(GROUP_LABELS, key) ? GROUP_LABELS[key] : key) : 'Other VMs';
     var grid = document.createElement('div');
     grid.className = 'cards';
     section.appendChild(title);

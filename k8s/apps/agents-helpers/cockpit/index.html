@@ -944,6 +944,10 @@ const RenovateRunsPanel = (d) => {
 const VM_NAMES = { "claude-vm": "Claude VM", homeserver: "Home server", "bootc-mirror-runner": "Mirror runner", "bootc-build-runner": "Build runner" };
 // The groups a VM reports (VM_GROUP of its poller settings); the order is by name, the VMs without a group last.
 const VM_GROUPS = { workstation: "Workstation", "github-runner-bootc": "github-runner-bootc" };
+// The group of each VM by name, for a VM whose report has expired or not arrived (the reported group wins); the names are vm_names of the vm-upgrade pipeline.
+const VM_DEFAULT_GROUP = { "claude-vm": "workstation", homeserver: "workstation", "bootc-mirror-runner": "github-runner-bootc", "bootc-build-runner": "github-runner-bootc" };
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const groupOf = (name, vms) => vms[name]?.vm?.group || (own(VM_DEFAULT_GROUP, name) ? VM_DEFAULT_GROUP[name] : "");
 // Only the VMs of this group are shown (VM_PANEL_GROUP); empty shows every VM.
 const vmGroup = () => document.querySelector('meta[name="vm-group"]')?.content || "";
 // One VM as on the Update VMs page: a name with its health, then Running / Staged / Latest, each a value with its digest below.
@@ -963,7 +967,7 @@ const VersionsPanel = (d) => {
   const only = vmGroup();
   let worst = "ok";
   let label = "reporting";
-  const blocks = Object.keys(vms).filter((name) => !only || vms[name]?.vm?.group === only).sort().map((name) => {
+  const blocks = Object.keys(vms).filter((name) => !only || groupOf(name, vms) === only).sort().map((name) => {
     const x = vms[name] || {};
     const vm = x.vm || {};
     const age = x.last_poll_at ? now - x.last_poll_at : null;
@@ -974,8 +978,8 @@ const VersionsPanel = (d) => {
     else if (state === "warn" && worst !== "bad") { worst = "warn"; label = vm.staged_version ? "Reboot pending" : "Update available"; }
     const health = age === null ? "has not reported" : age > STALE_AFTER ? `last poll ${ago(age)} ago` : `polled ${ago(age)} ago`;
     return {
-      group: vm.group || "",
-      name: VM_NAMES[name] || name,
+      group: groupOf(name, vms),
+      name: own(VM_NAMES, name) ? VM_NAMES[name] : name,
       state,
       health,
       running: vm.booted_version || "unknown",
@@ -988,7 +992,7 @@ const VersionsPanel = (d) => {
   const titled = groups.length > 1 || groups[0] !== "";
   return Panel({ title, state: blocks.length ? worst : "none", text: blocks.length ? label : "no VMs", d }, html`
     ${groups.map((g) => html`<div class="vm-group">
-      ${titled ? html`<div class="vm-group-title">${g ? VM_GROUPS[g] || g : "Other VMs"}</div>` : nothing}
+      ${titled ? html`<div class="vm-group-title">${g ? own(VM_GROUPS, g) ? VM_GROUPS[g] : g : "Other VMs"}</div>` : nothing}
       ${blocks.filter((b) => b.group === g).map(VmBlock)}
     </div>`)}
     ${!blocks.length ? Muted(`No VM of the Update VMs page is in the group ${only || "(any)"}.`) : nothing}
