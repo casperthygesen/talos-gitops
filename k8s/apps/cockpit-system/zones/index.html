@@ -65,6 +65,7 @@
   .chip.open { background: var(--bad-bg); border-color: transparent; color: var(--bad); }
   .chip.mixed { background: var(--warn-bg); border-color: transparent; color: var(--warn); }
   .chip.mono { font-family: var(--mono); font-weight: 500; }
+  .inbs { display: flex; flex-direction: column; gap: 6px; } .inb .sm { margin-top: 2px; overflow-wrap: anywhere; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   /* zone cards */
   .zones { display: flex; flex-direction: column; gap: 12px; }
@@ -100,6 +101,7 @@
   .gw-box { background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; padding: 8px 10px; min-width: 0; }
   .gw-node { border-left: 4px solid var(--ok); }
   .gw-node.down { border-left-color: var(--calm, #77756f); }
+  .gw .ns { margin-top: 2px; }
   .gw-ip { font-family: var(--mono); font-size: var(--fs-lg); font-weight: 700; }
   .gw-net { background: var(--accent); color: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; padding: 8px; text-align: center; }
   .gw-direct { border: 2px dashed var(--accent); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 12px; }
@@ -143,12 +145,14 @@
   <section><h2>Overview</h2><div id="overview" class="card tbl-wrap"></div></section>
   <section>
     <h2>Zones</h2>
+    <p class="sub" style="margin:0 0 12px">Workloads are listed from highest to lowest exposure: the worst thing that can reach them plus how far they can reach out. Red chips are open to any address or any host outside the cluster, amber is limited, green is closed.</p>
     <div id="zones" class="zones"></div>
   </section>
   <details class="how"><summary>How to read this page</summary>
+    <p>Workloads are sorted by a risk weight. Inbound counts the worst source: Omni login 1, a LoadBalancer reachable from named private ranges 2, a LoadBalancer reachable from any host outside the cluster or the internet (a tunnel or a public CIDR) 3. Egress adds listed domains 1 or any address 3. A higher sum comes first; equal sums sort by flows, then by name.</p>
     <p>A zone is the namespace label <code>portableinfo.cloud/zone</code>. Internet access is read from the Cilium network policies in the namespace that select the workload: <code>toFQDNs</code> names a domain, <code>world</code> or <code>all</code> or a public CIDR allows any address. Kubernetes NetworkPolicies are not read. A workload leaves through the egress gateway when a <code>CiliumEgressGatewayPolicy</code> selects its pods, otherwise from the address of its node.</p>
     <p>Inbound covers the internet and the LAN only, not traffic inside the cluster: a Cloudflare tunnel container in the pod, a rule that admits a public CIDR, or a LoadBalancer Service whose policy admits a source outside the cluster (the LAN counts as <code>world</code>). Omni login marks a Service the Omni exposer publishes.</p>
-    <p>Flows and denied traffic are Hubble metrics of the last hour or the last 24 hours, whichever the Window switch shows (1 hour is the default and is remembered in this browser). Flows are events Hubble saw leaving the workload for the internet (not bytes), matched by workload name. Denied is traffic the network policies dropped towards a peer with no workload (the internet, but also nodes). Workloads are Deployments, StatefulSets, DaemonSets, CronJobs and KubeVirt VMs.</p>
+    <p>Flows and blocked traffic are Hubble metrics of the last hour or the last 24 hours, whichever the Window switch shows (1 hour is the default and is remembered in this browser). Flows are events Hubble saw leaving the workload for the internet (not bytes), matched by workload name. Blocked is traffic the network policies dropped towards a peer with no workload (the internet, but also nodes). Workloads are Deployments, StatefulSets, DaemonSets, CronJobs and KubeVirt VMs.</p>
   </details>
 </main>
 
@@ -229,7 +233,7 @@ function gatewayOf(w, nsLabels, gatewayPolicies) {
 
 // ---- Inbound: what can be reached from outside the cluster ----
 
-const portsText = (ports) => (ports.length ? ports.join(", ") : "all ports");
+const ANY_OUTSIDE = "any host outside the cluster";
 // Reachable from the internet: a Cloudflare tunnel in the pod, or a rule that admits a public CIDR. From the LAN: a LoadBalancer Service whose
 // policy admits `world` (the LAN counts as world) or a private CIDR. From the Omni exposer: an annotated Service whose policy admits the nodes.
 // Cluster-internal ingress and cluster-wide policies (health checks, ICMP, metrics) are not looked at.
@@ -254,7 +258,7 @@ function inboundOf(w, nsLabels, d) {
   for (const svc of d.services) {
     if (svc.namespace !== w.namespace || !Object.keys(svc.selector).length || !selects({ matchLabels: svc.selector }, labels)) continue;
     if (svc.type === "LoadBalancer" && (anyWorld || privateCidrs.length))
-      out.lan.push({ service: svc.name, ips: svc.ips, ports: svc.ports, from: anyWorld ? "any host outside the cluster" : privateCidrs.join(", ") });
+      out.lan.push({ service: svc.name, ips: svc.ips, ports: svc.ports, from: anyWorld ? ANY_OUTSIDE : privateCidrs.join(", ") });
     if (svc.omni && nodes) out.omni.push(svc.name);
   }
   return out;
@@ -307,7 +311,7 @@ function build(d) {
 
 const compact = (n) => (n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(Math.round(n)));
 let hubbleOk = true; // false when the flow query failed: then "no traffic" would be a guess
-const EGRESS = { closed: ["closed", "No internet"], named: ["named", "Named domains"], mixed: ["mixed", "Domains and any address"], open: ["open", "Any address"] };
+const EGRESS = { closed: ["closed", "No internet"], named: ["named", "Listed domains"], mixed: ["mixed", "Listed domains and any address"], open: ["open", "Any address"] };
 // what the reader opened or chose; it survives the refresh
 let last = null; // { d, zones }
 
@@ -319,7 +323,7 @@ function overview(zones) {
     <td>${egressChip(z)}</td>
     <td class="r num hide-sm">${z.namespaces.length}</td><td class="r num hide-sm">${z.workloads.length}</td><td class="r num hide-sm">${z.domains.length}</td>
     <td class="r num hide-sm">${z.hubbleFlows == null ? "" : compact(z.flowsDay)}</td>
-    <td>${[z.fromInternet.length ? `<span class="chip open">internet ${z.fromInternet.length}</span>` : "", z.fromLan.length ? `<span class="chip named">LAN ${z.fromLan.length}</span>` : ""].filter(Boolean).join(" ") || `<span class="sm">none</span>`}</td></tr>`).join("");
+    <td>${[z.fromInternet.length ? `<span class="chip open">Internet ${z.fromInternet.length}</span>` : "", z.fromLan.length ? `<span class="chip ${z.fromLan.some((w) => w.inbound.lan.some((x) => x.from === ANY_OUTSIDE)) ? "open" : "mixed"}">LAN ${z.fromLan.length}</span>` : ""].filter(Boolean).join(" ") || `<span class="sm">none</span>`}</td></tr>`).join("");
   return `<table><thead><tr><th>Zone</th><th>Internet egress</th><th class="r hide-sm">Namespaces</th><th class="r hide-sm">Workloads</th><th class="r hide-sm">Destinations</th><th class="r hide-sm">Flows, ${WINDOWS[win()]}</th><th>Inbound</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
@@ -330,6 +334,13 @@ const win = () => (localStorage.getItem("zones.window") === "day" ? "day" : "hou
 // Per-destination counts, when the API has them: flows.byDestination = { hour: { name: n }, day: { name: n } }.
 const destTraffic = (w, dest) => w.flows?.byDestination?.[win()]?.[dest] ?? null;
 const deniedOf = (w) => w.denied.map((x) => ({ ...x, n: win() === "day" ? x.count : x.hour })).filter((x) => x.n > 0);
+// Risk weight of a workload: how exposed it is from outside plus how far it may reach out. Each direction counts its worst source.
+// Inbound: Omni login 1, a LoadBalancer reachable from named private ranges 2, from any host outside the cluster (Traefik) or the internet (tunnel, public CIDR) 3.
+// Egress: named domains 1, any address 3. The sum sorts the rows, highest first.
+const RISK_INBOUND = (w) => Math.max(0, ...w.inbound.internet.map(() => 3), ...w.inbound.lan.map((x) => (x.from === ANY_OUTSIDE ? 3 : 2)), ...w.inbound.omni.map(() => 1));
+const RISK_EGRESS = { closed: 0, named: 1, mixed: 3, any: 3 };
+const riskOf = (w) => RISK_INBOUND(w) + (RISK_EGRESS[w.egress.level] ?? 0);
+const byRisk = (a, b) => riskOf(b) - riskOf(a) || (b.flows?.[win()] ?? -1) - (a.flows?.[win()] ?? -1) || cmp(a.name, b.name);
 const byTraffic = (get) => (a, b) => (get(b) ?? -1) - (get(a) ?? -1) || cmp(a.name ?? a, b.name ?? b);
 
 function workloadsTable(shown) {
@@ -343,51 +354,28 @@ function workloadsTable(shown) {
     const chip = (d) => `<span class="chip mono">${esc(d)}</span>`;
     const top = Math.max(1, ...traffic.map((n) => n || 0));
     const line = (d, n) => `<div class="dr${n ? "" : " idle"}"><span class="mono">${esc(d)}</span><span class="bar"><i style="width:${n ? Math.max(3, Math.round((100 * n) / top)) : 0}%"></i></span><span class="num">${n ? compact(n) : "0"}</span></div>`;
-    const anyChip = e.level === "any" ? `<span class="chip open">any address${e.ports.size ? " · " + esc([...e.ports].sort(cmp).join(", ")) : ""}</span>` : "";
+    const anyChip = e.level === "any" ? `<span class="chip open">Any address${e.ports.size ? " · " + esc([...e.ports].sort(cmp).join(", ")) : ""}</span>` : "";
     const list = !ranked ? `${shownD.map(chip).join("")}${rest.length ? `<details class="more"><summary class="chip">+${rest.length} more</summary><div class="chips">${rest.map(chip).join("")}</div></details>` : ""}`
       : "";
-    const eg = !online ? `<span class="chip closed">no internet</span>`
-      : ranked ? `${anyChip ? `<div class="chips">${anyChip}</div>` : ""}<div class="dl"><div class="dl-head"><span>Destination</span><span>Lookups, ${WINDOWS[win()]}</span></div>${dests.slice(0, 5).map((d, k) => line(d, traffic[k])).join("")}${dests.length > 5 ? `<details class="more-rows"><summary>${dests.length - 5} more</summary>${dests.slice(5).map((d, k) => line(d, traffic[k + 5])).join("")}</details>` : ""}</div>`
+    const eg = !online ? `<span class="chip closed">No internet</span>`
+      : ranked ? `${anyChip ? `<div class="chips">${anyChip}</div>` : ""}<div class="dl"><div class="dl-head"><span>Destination</span><span>Flows, ${WINDOWS[win()]}</span></div>${dests.slice(0, 5).map((d, k) => line(d, traffic[k])).join("")}${dests.length > 5 ? `<details class="more-rows"><summary>${dests.length - 5} more</summary>${dests.slice(5).map((d, k) => line(d, traffic[k + 5])).join("")}</details>` : ""}</div>`
       : `<div class="chips">${anyChip}${list}</div>`;
     const dd = deniedOf(w), dn = dd.reduce((a, x) => a + x.n, 0);
-    const route = !online ? "" : w.gateway ? `<span class="route-gw">via gateway</span> <span class="sm">${esc(w.gateway.name)}</span>` : `<span class="route-node">from node IP</span>`;
-    const flows = !online || !hubbleOk ? "" : w.flows ? `<span class="sm num">${compact(w.flows[win()])} flows in ${WINDOWS[win()]}</span>` : `<span class="sm">no traffic in ${WINDOWS[win()]}</span>`;
-    const denied = dn ? `<span class="sm num" title="${esc(dd.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.n).join("\n"))}">${compact(dn)} denied</span>` : "";
-    const inb = [...w.inbound.internet.map((x) => `<span class="chip open" title="${esc(x.what)}">internet</span>`),
-      ...w.inbound.lan.map((x) => `<span class="chip named" title="${esc(x.service + " " + x.ports.join(", ") + " from " + x.from)}">LAN ${esc(x.ips.join(", "))}</span>`),
-      ...(w.inbound.omni.length ? [`<span class="chip" title="${esc(w.inbound.omni.join(", "))}">Omni login</span>`] : [])];
+    const route = !online ? "" : w.gateway ? `<span class="route-gw" title="Policy ${esc(w.gateway.name)}">via gateway</span>` : `<span class="route-node">from the node's address</span>`;
+    const flows = !online || !hubbleOk ? "" : w.flows ? `<span class="sm num">${compact(w.flows[win()])} flows in ${WINDOWS[win()]}</span>` : `<span class="sm">0 flows in ${WINDOWS[win()]}</span>`;
+    const denied = dn ? `<span class="sm num" title="${esc(dd.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.n).join("\n"))}">${compact(dn)} blocked</span>` : "";
+    const item = (cls, label, detail, tip) => `<div class="inb"><span class="chip ${cls}" title="${esc(tip || detail)}">${label}</span><div class="sm">${esc(detail)}</div></div>`;
+    const inb = [...w.inbound.internet.map((x) => item("open", "Internet", x.what)),
+      ...w.inbound.lan.map((x) => item(x.from === ANY_OUTSIDE ? "open" : "mixed", `LAN ${esc(x.ips.join(", "))}`, `${x.service} · ${x.ports.join(", ") || "all ports"} · from ${x.from}`)),
+      ...w.inbound.omni.map((x) => item("mixed", "Omni login", `Service ${x}`))];
     return `<li class="wl"><div class="wl-name"><b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div></div>
-      <div class="wl-in"><div class="dir-h"><span aria-hidden="true">&#8601;</span> Inbound <span class="sm">from outside</span></div>${inb.length ? `<div class="chips">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div>
+      <div class="wl-in"><div class="dir-h"><span aria-hidden="true">&#8601;</span> Inbound <span class="sm">from outside</span></div>${inb.length ? `<div class="inbs">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div>
       <div class="wl-main"><div class="dir-h"><span aria-hidden="true">&#8599;</span> Egress <span class="sm">to the internet</span></div>${eg}<div class="wl-meta">${[route, flows, denied].filter(Boolean).join(" · ")}</div></div></li>`;
   };
   const quiet = (w) => w.egress.level === "closed" && !w.inbound.internet.length && !w.inbound.lan.length && !w.inbound.omni.length && !deniedOf(w).length;
-  const active = shown.filter((w) => !quiet(w)).sort(byTraffic((w) => w.flows?.[win()] ?? null));
+  const active = shown.filter((w) => !quiet(w)).sort(byRisk);
   const rest = shown.filter(quiet);
   return `${active.length ? `<ul class="wls">${active.map(row).join("")}</ul>` : ""}${rest.length ? `<details class="quiet"><summary>${plural(rest.length, "workload")} with no internet and no inbound</summary><ul class="wls">${rest.map(row).join("")}</ul></details>` : ""}`;
-}
-
-function destinationsOf(shown) {
-  const m = new Map();
-  for (const w of shown) for (const dom of [...w.egress.domains, ...w.egress.cidrs]) (m.get(dom) || m.set(dom, new Set()).get(dom)).add(w.name);
-  return [...m.entries()].sort((a, b) => cmp(a[0], b[0])).map(([domain, who]) => ({ domain, who: [...who].sort(cmp) }));
-}
-function destinationsList(dest) {
-  if (!dest.length) return `<div class="empty">No policy names a domain.</div>`;
-  return `<ul class="list">${dest.map((x) => `<li><span class="mono">${esc(x.domain)}</span><span class="sm">${esc(x.who.join(", "))}</span></li>`).join("")}</ul>`;
-}
-
-function inboundItems(shown) {
-  const items = [];
-  for (const w of shown) {
-    w.inbound.internet.forEach((x) => items.push({ who: w.name, tag: ["open", "Internet"], detail: x.what }));
-    w.inbound.lan.forEach((x) => items.push({ who: x.service === w.name ? w.name : `${w.name} (${x.service})`, tag: ["named", "LAN"], detail: `${x.ips.join(", ") || "no address yet"} · ${portsText(x.ports)} · from ${x.from}` }));
-    w.inbound.omni.forEach((s) => items.push({ who: w.name, tag: ["", "Omni login"], detail: `Service ${s}, through the nodes` }));
-  }
-  return items;
-}
-function inboundList(items) {
-  if (!items.length) return `<div class="empty">Nothing here is reachable from the internet or the LAN.</div>`;
-  return `<ul class="list">${items.map((i) => `<li><span><b>${esc(i.who)}</b> <span class="chip ${i.tag[0]}">${i.tag[1]}</span></span><span class="sm">${esc(i.detail)}</span></li>`).join("")}</ul>`;
 }
 
 function zoneCard(z) {
@@ -405,6 +393,31 @@ function zoneCard(z) {
   </section>`;
 }
 
+// Label values of a selector for one key, from matchLabels or an In expression; the Cilium namespace-label prefix is ignored.
+const selVals = (sel, key) => {
+  if (!sel) return [];
+  const k = (x) => bare(x).replace("io.cilium.k8s.namespace.labels.", "");
+  const out = [];
+  for (const [x, v] of Object.entries(sel.matchLabels || {})) if (k(x) === key) out.push(v);
+  for (const e of sel.matchExpressions || []) if (k(e.key) === key && e.operator === "In") out.push(...(e.values || []));
+  return out;
+};
+// What a gateway selector picks, in plain words; a selector with no known shape falls back to its labels.
+function gatewayScope(selectors) {
+  const zones = [], lines = [];
+  for (const s of selectors) {
+    const z = selVals(s.namespaceSelector, "portableinfo.cloud/zone"), vms = selVals(s.podSelector, "kubevirt.io/vm");
+    const ns = [...selVals(s.namespaceSelector, "kubernetes.io/metadata.name"), ...selVals(s.podSelector, "io.kubernetes.pod.namespace")];
+    if (z.length && !s.podSelector) zones.push(...z);
+    else if (vms.length) lines.push(`VMs ${vms.join(", ")}${ns.length ? " in " + ns.join(", ") : ""}`);
+    else if (ns.length) lines.push(`Namespace ${ns.join(", ")}`);
+    else lines.push([s.namespaceSelector && describe(s.namespaceSelector), s.podSelector && describe(s.podSelector)].filter(Boolean).join(" · "));
+  }
+  return [...(zones.length ? [`Zones ${[...new Set(zones)].join(", ")}`] : []), ...lines];
+}
+const PRIVATE_RANGES = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"];
+const skipText = (ex) => (PRIVATE_RANGES.every((r) => ex.includes(r)) && ex.length === PRIVATE_RANGES.length ? "Not for private (LAN) addresses" : "Not for " + ex.join(", "));
+
 const GW_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6"/><path d="M20 5v14"/></svg>`;
 function gatewayCard(d, zones) {
   const nodes = d.gateway_nodes.slice().sort((a, b) => cmp(a.name, b.name));
@@ -414,16 +427,15 @@ function gatewayCard(d, zones) {
   if (!nodes.length && !policies.length) return `<div class="gw"><div class="gw-head"><h3>${GW_ICON}Cilium egress gateway</h3><span class="chip">No gateway policy</span></div>
     <div class="gw-body"><p class="rule">No <code>CiliumEgressGatewayPolicy</code> exists, so every workload with internet access leaves from the address of its node (${internet.length}).</p></div></div>`;
   const ready = nodes.filter((n) => n.ready).length;
-  const sel = (s) => [s.namespaceSelector && describe(s.namespaceSelector), s.podSelector && describe(s.podSelector)].filter(Boolean).join(" · ");
   const ipsOf = (n) => [...new Set(policies.flatMap((p) => p.gateways.filter((g) => selects({ matchLabels: g.node_selector }, n.labels)).map((g) => g.egress_ip)))].filter(Boolean);
-  const pol = policies.map((p) => {
-    const mine = internet.filter((x) => x.w.gateway && x.w.gateway.name === p.name);
-    return `<div class="gw-box"><b>${esc(p.name)}</b> <span class="muted">${plural(mine.length, "workload")}</span>
-      <div class="ns">${p.selectors.map((x) => esc(sel(x))).join("<br>")}</div>${p.excluded.length ? `<div class="ns">never to ${esc(p.excluded.join(", "))}</div>` : ""}</div>`;
-  }).join("");
+  const usage = policies.map((p) => ({ p, n: internet.filter((x) => x.w.gateway && x.w.gateway.name === p.name).length }));
+  const unused = usage.filter((x) => !x.n).map((x) => x.p.name);
+  const pol = usage.filter((x) => x.n).map(({ p, n }) => `<div class="gw-box"><b>${plural(n, "workload")}</b>
+      <div class="ns">${gatewayScope(p.selectors).map(esc).join("<br>")}</div>${p.excluded.length ? `<div class="ns muted">${esc(skipText(p.excluded))}</div>` : ""}<div class="ns sm muted">Policy ${esc(p.name)}</div></div>`).join("")
+    + (unused.length ? `<div class="sm muted">No workload uses ${esc(unused.join(", "))}.</div>` : "");
   const nodeBoxes = nodes.length ? nodes.map((n) => `<div class="gw-box gw-node ${n.ready ? "" : "down"}"><div class="gw-ip">${esc(ipsOf(n).join(", ") || "no egress IP")}</div>
-      <div><b>${esc(n.name)}</b> <span class="chip ${n.ready ? "closed" : ""}">${n.ready ? "Ready" : "NotReady"}</span></div>
-      <div class="ns">${esc(GATEWAY_NODE_LABEL)}: ${esc(n.labels[GATEWAY_NODE_LABEL] || "")}</div></div>`).join("") : `<div class="gw-box muted">No node carries the label ${esc(GATEWAY_NODE_LABEL)}.</div>`;
+      <div title="${esc(GATEWAY_NODE_LABEL + ": " + (n.labels[GATEWAY_NODE_LABEL] || ""))}"><b>${esc(n.name)}</b> <span class="chip ${n.ready ? "closed" : "open"}">${n.ready ? "Ready" : "NotReady"}</span></div>
+</div>`).join("") : `<div class="gw-box muted">No node carries the label ${esc(GATEWAY_NODE_LABEL)}.</div>`;
   const byZone = {}; direct.forEach((x) => { byZone[x.zone] = (byZone[x.zone] || 0) + 1; });
   const directText = direct.length
     ? `<b>${plural(direct.length, "workload")}</b> with internet access ${direct.length === 1 ? "is" : "are"} not selected by a gateway policy and ${direct.length === 1 ? "leaves" : "leave"} from the address of the node: ${esc(Object.entries(byZone).map(([z, n]) => z + " " + n).join(", "))}.`
@@ -431,10 +443,10 @@ function gatewayCard(d, zones) {
   return `<div class="gw"><div class="gw-head"><h3>${GW_ICON}Cilium egress gateway</h3>
       <span class="chip">${ready} of ${plural(nodes.length, "gateway node")} ready</span></div>
     <div class="gw-body">
-      <p class="rule" style="margin:0">Pods that a gateway policy selects leave the cluster from a gateway address instead of the address of their node. A policy with no ready gateway node drops its traffic.</p>
+      <p class="rule" style="margin:0">Workloads listed here reach the internet from a fixed address instead of the address of their node. With no ready gateway node their internet traffic is dropped.</p>
       <div class="gw-flow">
-        <div class="col"><h4>Selected by</h4>${pol}</div><div class="gw-arrow" aria-hidden="true">→</div>
-        <div class="col"><h4>Leave from</h4>${nodeBoxes}</div><div class="gw-arrow" aria-hidden="true">→</div>
+        <div class="col"><h4>Workloads</h4>${pol}</div><div class="gw-arrow" aria-hidden="true">→</div>
+        <div class="col"><h4>Exit address</h4>${nodeBoxes}</div><div class="gw-arrow" aria-hidden="true">→</div>
         <div class="col"><h4>&nbsp;</h4><div class="gw-net">Internet</div></div>
       </div>
       <div class="gw-direct">${directText}</div>
@@ -448,7 +460,7 @@ function clusterCard(d) {
   const granting = new Set(d.policies.filter((p) => p.cluster_wide && p.egress.length).map((p) => p.name));
   return `<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px"><h3>Cluster-wide policies</h3>
     <p class="rule">${granting.size ? `<b>${plural(granting.size, "cluster-wide policy", "cluster-wide policies")} allow the internet</b>, for every pod they select, in every zone.` : "None of them allows the internet: they only open the health checks, ICMP and metrics scraping inside the cluster."}</p>
-    <div class="chips">${names.map((n) => `<span class="chip">${esc(n)}${granting.has(n) ? ` <b>internet</b>` : ""}</span>`).join("")}</div></div>`;
+    <div class="chips">${names.map((n) => `<span class="chip${granting.has(n) ? " open" : ""}">${esc(n)}${granting.has(n) ? ` <b>internet</b>` : ""}</span>`).join("")}</div></div>`;
 }
 
 // "zone in (agents, egress)" style text for a selector

@@ -1,6 +1,6 @@
 # The privileged runner pool (issue #2454): a github-runner-bootc host whose runners use the image github-actions-runner-docker
-# (runner-site.conf) and carry the label bootc-pool. The disk is the containerDisk of github-runner-bootc; cloud-init seeds the GitHub
-# App from the Secret github-app-auth, attached as a disk.
+# (runner-site.conf) and carry the label bootc-pool. The disk is the containerDisk of github-runner-bootc; cloud-init (a Secret, because it carries the
+# poll token) seeds the GitHub App from the Secret github-app-auth, attached as a disk.
 ---
 apiVersion: kubevirt.io/v1
 kind: VirtualMachine
@@ -54,6 +54,10 @@ spec:
               serial: RUNNERSITE000001
               disk:
                 bus: virtio
+            - name: upgrade-poll
+              serial: UPGRADEPOLL00001
+              disk:
+                bus: virtio
           interfaces:
             - name: default
               masquerade: {}
@@ -84,22 +88,15 @@ spec:
         - name: runner-site
           configMap:
             name: bootc-pool-runner-site
+        # the poller of the Update VMs page (the shared files of ../vm-upgrade-poll plus this VM's vm.conf, kustomization.yaml): copied into the guest by cloud-init
+        - name: upgrade-poll
+          configMap:
+            name: bootc-pool-upgrade-poll
         - name: cloudinitdisk
           cloudInitNoCloud:
-            userData: |
-              #cloud-config
-              # bootcmd runs on every boot: boot.sh from the ConfigMap disk, copied first so the disk can be unmounted. write_files and
-              # runcmd run once per instance (KubeVirt keeps the instance id of a VM).
-              bootcmd:
-                - |
-                  udevadm settle
-                  install -d /run/runner-site /run/site
-                  mount -o ro /dev/disk/by-id/virtio-RUNNERSITE000001 /run/runner-site
-                  cp /run/runner-site/* /run/site/
-                  umount /run/runner-site
-                  bash /run/site/boot.sh
-              runcmd:
-                - ["sh", "-ec", "mkdir -p /run/app-secret; mount -o ro /dev/disk/by-id/virtio-GITHUBAPPSECRET001 /run/app-secret; github-runner-seed-app --scope repo:casperthygesen/talos-gitops --app-id $(cat /run/app-secret/github_app_id) --installation-id $(cat /run/app-secret/github_app_installation_id) --instances 2 --labels self-hosted,Linux,X64,bootc-pool /run/app-secret/github_app_private_key; umount /run/app-secret"]
+            # Secret bootc-pool-runner-vm-cloud-init (externalsecret.yaml); the pod waits in ContainerCreating until it exists.
+            secretRef:
+              name: bootc-pool-runner-vm-cloud-init
   dataVolumeTemplates:
     - metadata:
         name: bootc-pool-runner-vm-rootdisk
