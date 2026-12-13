@@ -30,6 +30,7 @@ input:
         http_server:
           address: 0.0.0.0:8080
           path: /
+          timeout: 30s # as the cockpit listener; the default is 5s
           allowed_verbs:
             - GET
             - POST
@@ -98,7 +99,8 @@ processor_resources:
             verb: GET
             headers:
               Authorization: 'Bearer ${! @token }'
-            timeout: 5s
+            timeout: 3s
+            retries: 0 # a failure falls through to the catch below at once, well inside the listener's deadline
             tls:
               enabled: true
               root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
