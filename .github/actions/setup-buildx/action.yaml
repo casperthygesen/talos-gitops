@@ -13,9 +13,10 @@ runs:
         # renovate: datasource=docker depName=moby/buildkit
         image: moby/buildkit:v0.35.1@sha256:baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c
       run: |
-        # on the private runner Docker Hub is not reachable: the image comes through zot
+        # on the private runner Docker Hub is not reachable: the image comes through zot (ZOT_HOST is set on the runner VMs, which
+        # reach zot by its LAN address; the runner pods use the cluster name)
         if [[ "${RUNNER_ENVIRONMENT}" == self-hosted ]]; then
-          echo "driver-opts=image=zot.registry-system.svc.cluster.local:5000/mirror.gcr.io/${image}" >> "$GITHUB_OUTPUT"
+          echo "driver-opts=image=${ZOT_HOST:-zot.registry-system.svc.cluster.local:5000}/mirror.gcr.io/${image}" >> "$GITHUB_OUTPUT"
         fi
     - name: BuildKit config
       id: config
@@ -23,9 +24,9 @@ runs:
       shell: bash
       # buildx copies the key pair into the BuildKit container; the file is added only where the runner pod carries the zot client certificate
       run: |
-        host=zot.registry-system.svc.cluster.local:5000
+        host="${ZOT_HOST:-zot.registry-system.svc.cluster.local:5000}"
         certs="/etc/containers/certs.d/${host}"
-        cp .github/buildkitd-zot.toml "${RUNNER_TEMP}/buildkitd.toml"
+        sed "s#zot.registry-system.svc.cluster.local:5000#${host}#g" .github/buildkitd-zot.toml > "${RUNNER_TEMP}/buildkitd.toml"
         if [[ -r "${certs}/client.cert" && -r "${certs}/client.key" ]]; then
           printf '\n  [[registry."%s".keypair]]\n    key = "%s/client.key"\n    cert = "%s/client.cert"\n' "${host}" "${certs}" "${certs}" >> "${RUNNER_TEMP}/buildkitd.toml"
         fi

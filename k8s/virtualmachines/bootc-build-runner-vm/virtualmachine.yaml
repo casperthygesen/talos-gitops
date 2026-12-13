@@ -53,6 +53,10 @@ spec:
               serial: RUNNERSITE000001
               disk:
                 bus: virtio
+            - name: zot-client
+              serial: ZOTCLIENT0000001
+              disk:
+                bus: virtio
             - name: upgrade-poll
               serial: UPGRADEPOLL00001
               disk:
@@ -83,6 +87,11 @@ spec:
         - name: zot-ca
           configMap:
             name: portableinfo-internal-ca-bundle
+        # the client certificate of zot's identity "build" (cert-manager Secret zot-client-build-vm: tls.crt, tls.key): boot.sh copies it into the guest
+        # and a drop-in mounts it into the runner container, where BuildKit presents it to zot (setup-buildx)
+        - name: zot-client
+          secret:
+            secretName: zot-client-build-vm
         # the drop-in of the runner unit (runner-site.conf) and boot.sh, which copies it into the guest on every boot
         - name: runner-site
           configMap:
