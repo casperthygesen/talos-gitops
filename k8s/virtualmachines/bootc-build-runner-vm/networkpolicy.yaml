@@ -186,6 +186,8 @@ spec:
         - matchName: archive.ubuntu.com
         - matchName: security.ubuntu.com
         - matchName: ports.ubuntu.com
+        # add-apt-repository of the runner images asks the Launchpad API for the PPA before it reads the archive
+        - matchName: api.launchpad.net
         - matchName: ppa.launchpadcontent.net
         # Debian images patched by copa (images/patched)
         - matchName: deb.debian.org
