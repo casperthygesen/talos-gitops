@@ -66,6 +66,11 @@ spec:
                 secretKeyRef:
                   name: vm-upgrade-tokens
                   key: bootc-build-runner
+            - name: VM_TOKEN_BOOTC_E2E_RUNNER
+              valueFrom:
+                secretKeyRef:
+                  name: vm-upgrade-tokens
+                  key: bootc-e2e-runner
           readinessProbe:
             httpGet:
               path: /ready

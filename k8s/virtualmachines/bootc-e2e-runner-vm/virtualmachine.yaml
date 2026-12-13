@@ -1,0 +1,130 @@
+# The privileged runner VM of the label bootc-e2e (issue #2454, one VM per label): a github-runner-bootc host whose runners use the image
+# github-actions-runner-docker (runner-site.conf). The disk is the containerDisk of github-runner-bootc; cloud-init (a Secret, because it carries the
+# poll token) seeds the GitHub App from the Secret github-app-auth, attached as a disk.
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: bootc-e2e-runner-vm
+  namespace: arc-runners-system
+spec:
+  runStrategy: Always
+  template:
+    metadata:
+      labels:
+        kubevirt.io/vm: bootc-e2e-runner-vm
+    spec:
+      # Batch work: never preempts another pod and is the first to give way (PriorityClass low)
+      priorityClassName: low
+      # Any node that can run VMs: the scheduler places it by the memory request (the disk then ties it to that node)
+      nodeSelector:
+        kubevirt.io/schedulable: "true"
+      # The guest asks the LAN router for DNS; the network policy puts Cilium's DNS proxy in front of it. The kube-dns
+      # ClusterIP does not answer a guest.
+      dnsPolicy: None
+      dnsConfig:
+        nameservers:
+          - 192.168.1.1
+      domain:
+        firmware:
+          bootloader:
+            efi:
+              secureBoot: false
+        cpu:
+          cores: 2
+        memory:
+          guest: 10Gi
+        devices:
+          logSerialConsole: true
+          disks:
+            - name: rootdisk
+              disk:
+                bus: virtio
+            - name: cloudinitdisk
+              disk:
+                bus: virtio
+            - name: app-secret
+              serial: GITHUBAPPSECRET001
+              disk:
+                bus: virtio
+            - name: zot-ca
+              serial: ZOTCABUNDLE00001
+              disk:
+                bus: virtio
+            - name: runner-site
+              serial: RUNNERSITE000001
+              disk:
+                bus: virtio
+            - name: zot-client
+              serial: ZOTCLIENT0000001
+              disk:
+                bus: virtio
+            - name: upgrade-poll
+              serial: UPGRADEPOLL00001
+              disk:
+                bus: virtio
+          interfaces:
+            - name: default
+              masquerade: {}
+              model: virtio
+              # the guest only makes outbound connections; the namespace policy admits no ingress
+        resources:
+          requests:
+            memory: 10Gi
+          limits:
+            memory: 11Gi
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: rootdisk
+          dataVolume:
+            name: bootc-e2e-runner-vm-rootdisk
+        # the files github_app_id, github_app_installation_id and github_app_private_key of the ARC scale sets' App, read-only
+        - name: app-secret
+          secret:
+            secretName: github-app-auth
+        # the CA of zot's certificate (trust-manager bundle, file ca-bundle.crt): for the host's pull of the runner image and, mounted
+        # into the runner container, for the jobs
+        - name: zot-ca
+          configMap:
+            name: portableinfo-internal-ca-bundle
+        # the client certificate of zot's identity "build" (cert-manager Secret zot-client-e2e-vm: tls.crt, tls.key): boot.sh copies it into the guest
+        # and a drop-in mounts it into the runner container, where BuildKit presents it to zot (setup-buildx)
+        - name: zot-client
+          secret:
+            secretName: zot-client-e2e-vm
+        # the drop-in of the runner unit (runner-site.conf) and boot.sh, which copies it into the guest on every boot
+        - name: runner-site
+          configMap:
+            name: bootc-e2e-runner-site
+        # the poller of the Update VMs page (the shared files of ../vm-upgrade-poll plus this VM's vm.conf, kustomization.yaml): copied into the guest by cloud-init
+        - name: upgrade-poll
+          configMap:
+            name: bootc-e2e-upgrade-poll
+        - name: cloudinitdisk
+          cloudInitNoCloud:
+            # Secret bootc-e2e-runner-vm-cloud-init (externalsecret.yaml); the pod waits in ContainerCreating until it exists.
+            secretRef:
+              name: bootc-e2e-runner-vm-cloud-init
+  dataVolumeTemplates:
+    - metadata:
+        name: bootc-e2e-runner-vm-rootdisk
+        labels:
+          # DataVolume label -> PVC -> importer pod: gives the importer the public CA bundle (policy inject-trust-bundle).
+          trust.portableinfo.cloud/public: "true"
+      spec:
+        source:
+          registry:
+            # published by publish-containerdisk.yaml of github-runner-bootc (weekly, `latest`); the virtual size of the disk is 80G
+            url: docker://ghcr.io/casperthygesen/github-runner-bootc/containerdisk:latest
+        storage:
+          accessModes:
+            - ReadWriteOnce
+          storageClassName: lvm-fast
+          # a filesystem volume: the CDI importer cannot open a raw block volume here (#1883)
+          volumeMode: Filesystem
+          resources:
+            requests:
+              # the root filesystem does not grow into a larger volume (github-runner-bootc docs/install.md): the size of the disk
+              storage: 80Gi
