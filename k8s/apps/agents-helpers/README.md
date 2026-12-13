@@ -56,6 +56,8 @@ sequenceDiagram
 the `/api/v1/status` handler, its pod selector in `CiliumNetworkPolicy/vm-upgrade` (ingress and egress), a label in `index.html`, a token (a `Password`
 generator and `PushSecret` in `k8s/infra/secret-store/`, an entry in `vm-upgrade/externalsecret.yaml` plus a way into the guest (below), an env var in `deployment.yaml`), and the `dnsConfig` in the VM's `virtualmachine.yaml`.
 
+The page groups the cards by the `group` a VM reports, which is `VM_GROUP` in the VM's `vm-upgrade-poll.conf` (the two `github-runner-bootc` VMs set `github-runner-bootc`; a VM without one is listed last under "Other VMs"). The service has no Kubernetes API access, so the group comes from the guest's report, and it appears once the VM has started with the new poller files (a Secret or ConfigMap disk is read at VM start).
+
 The flag lives 10 minutes and is cleared by the first claim, so one click is at most one upgrade; a pod restart drops an unclaimed click.
 The poll listener has no way to queue an upgrade, and the page listener has no `claim`.
 

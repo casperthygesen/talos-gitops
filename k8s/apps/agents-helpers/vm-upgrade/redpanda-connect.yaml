@@ -305,7 +305,7 @@ processor_resources:
           - resource: clear_flag
           - mapping: 'root = {"upgrade": @upgrade}'
 
-      # The body is whatever the VM sends: keep three known fields, only plain characters, short. The page shows them as text.
+      # The body is whatever the VM sends: keep four known fields, only plain characters, short. The page shows them as text.
       - check: '@http_server_verb == "POST" && @action == "report" && @vm != ""'
         processors:
           - mapping: |
@@ -316,7 +316,8 @@ processor_resources:
               meta vm_status = {
                 "booted_version": $b.booted_version.or("").apply("clean"),
                 "booted_digest": $b.booted_digest.or("").apply("clean"),
-                "staged_version": $b.staged_version.or("").apply("clean")
+                "staged_version": $b.staged_version.or("").apply("clean"),
+                "group": $b.group.or("").apply("clean")
               }
           - branch:
               request_map: 'root = @vm_status'

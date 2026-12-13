@@ -29,7 +29,9 @@
   body { margin: 0; background: var(--page); color: var(--ink); font: var(--fs-lg)/1.5 var(--font);
          padding: 24px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); display: flex; justify-content: center; }
   main { width: 100%; max-width: 960px; }
-  #cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
+  .group + .group { margin-top: 28px; }
+  .group-title { margin: 0 0 12px; font-size: var(--fs-md); font-weight: 600; color: var(--ink-2); }
   .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
   .head h2 { margin: 0; }
   .badge { font-size: var(--fs-md); font-weight: 600; padding: 2px 10px; border-radius: 999px; color: var(--warn); background: var(--warn-bg); white-space: nowrap; }
@@ -111,7 +113,34 @@
 (function () {
   var STALE_AFTER = 150;   // seconds without a poll before a VM counts as not responding (the timers run every 60 s)
   var LABELS = { 'claude-vm': 'Claude VM', 'homeserver': 'Home server', 'bootc-mirror-runner': 'Mirror runner (bootc)', 'bootc-build-runner': 'Build runner (bootc)' };
+  var GROUP_LABELS = { 'github-runner-bootc': 'github-runner-bootc VMs' };
   var cards = {};          // vm name -> { el, pending, online, confirming }
+  var groups = {};         // group key ('' for none) -> { section, grid }
+
+  // The group is the VM_GROUP of the VM's poller settings (reported with the status); VMs without one go last, under "Other VMs".
+  function groupEl(key) {
+    if (groups[key]) return groups[key];
+    var section = document.createElement('section');
+    section.className = 'group';
+    var title = document.createElement('h2');
+    title.className = 'group-title';
+    title.textContent = key ? (GROUP_LABELS[key] || key) : 'Other VMs';
+    var grid = document.createElement('div');
+    grid.className = 'cards';
+    section.appendChild(title);
+    section.appendChild(grid);
+    groups[key] = { key: key, section: section, title: title, grid: grid };
+    return groups[key];
+  }
+
+  function place(c, key) {
+    var g = groupEl(key);
+    if (c.el.parentNode !== g.grid) g.grid.appendChild(c.el);
+    var root = document.getElementById('cards');
+    if (groups['']) groups[''].title.hidden = Object.keys(groups).length === 1;
+    Object.keys(groups).sort(function (a, b) { return a === '' ? 1 : b === '' ? -1 : a.localeCompare(b); })
+      .forEach(function (k) { root.appendChild(groups[k].section); });
+  }
 
   function ago(t, now) {
     if (!t) return 'never';
@@ -139,7 +168,6 @@
         .catch(function () { c.confirming = false; c.hint.className = 'hint warn'; c.hint.textContent = 'Failed: could not reach the page.'; render(c); });
     });
     c.cancel.addEventListener('click', function () { c.confirming = false; render(c); });
-    document.getElementById('cards').appendChild(el);
     cards[name] = c;
     return c;
   }
@@ -205,7 +233,12 @@
       document.getElementById('error').textContent = '';
       var loading = document.getElementById('loading'); if (loading) loading.remove();
       document.getElementById('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      Object.keys(d.vms).forEach(function (name) { update(card(name), d.vms[name], d.now); });
+      Object.keys(d.vms).forEach(function (name) {
+        var c = card(name);
+        place(c, (d.vms[name].vm && d.vms[name].vm.group) || '');
+        update(c, d.vms[name], d.now);
+      });
+      Object.keys(groups).forEach(function (k) { if (!groups[k].grid.children.length) { groups[k].section.remove(); delete groups[k]; } });
       var need = Object.keys(cards).filter(function (n) { return cards[n].needs; }).length;
       document.title = need ? 'Update VMs (' + need + ' to update)' : 'Update VMs';
     }).catch(function () { var l = document.getElementById('loading'); if (l) l.textContent = 'Status unavailable.'; document.getElementById('error').textContent = Object.keys(cards).length ? 'Status unavailable: the cards show the last data received.' : 'Status unavailable.'; });
