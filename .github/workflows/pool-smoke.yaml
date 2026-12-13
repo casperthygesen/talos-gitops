@@ -85,3 +85,32 @@ jobs:
         with:
           context: /tmp/smoke-build
           cache-from: type=gha,scope=build-smoke
+
+  # An artifact goes through the same results service as the cache: upload in one job, download in another.
+  upload:
+    runs-on: bootc-build
+    timeout-minutes: 10
+    steps:
+      - name: Write the file
+        run: |
+          mkdir -p /tmp/smoke-artifact
+          echo hello > /tmp/smoke-artifact/hello.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smoke-hello-${{ github.run_id }}
+          path: /tmp/smoke-artifact/hello.txt
+          retention-days: 1
+
+  download:
+    needs: upload
+    runs-on: bootc-build
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smoke-hello-${{ github.run_id }}
+          path: /tmp/smoke-download
+      - name: Echo the file
+        run: |
+          cat /tmp/smoke-download/hello.txt
+          [[ "$(cat /tmp/smoke-download/hello.txt)" == hello ]]
