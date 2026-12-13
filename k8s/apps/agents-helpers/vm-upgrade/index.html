@@ -117,7 +117,7 @@
   var cards = {};          // vm name -> { el, pending, online, confirming }
   var groups = Object.create(null);  // group key ('' for none) -> { section, grid }
 
-  // The group is the VM_GROUP of the VM's poller settings (reported with the status); VMs without one go last, under "Other VMs".
+  // The group of a VM is `groups` of the status (fixed in the vm-upgrade pipeline); VMs without one go last, under "Other VMs".
   function groupEl(key) {
     if (groups[key]) return groups[key];
     var section = document.createElement('section');
@@ -238,7 +238,7 @@
       document.getElementById('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       Object.keys(d.vms).forEach(function (name) {
         var c = card(name);
-        place(c, (d.vms[name].vm && d.vms[name].vm.group) || '');
+        place(c, (d.groups && d.groups[name]) || '');
         update(c, d.vms[name], d.now);
       });
       Object.keys(groups).forEach(function (k) { if (!groups[k].grid.children.length) { groups[k].section.remove(); delete groups[k]; } });

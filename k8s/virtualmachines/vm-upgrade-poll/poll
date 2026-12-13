@@ -3,8 +3,7 @@
 # named in /etc/vm-upgrade-poll/vm.conf: report the booted and staged deployment, then claim; an answer {"upgrade": true} starts the
 # update unit of the image, which stages the update and reboots. Nothing from the answer is run or used as an argument.
 # Settings (the unit loads vm.conf as an EnvironmentFile; it is data, not code): VM_NAME, PAGE_URL (without /api/v1/...), UPDATE_UNIT,
-# MIN_INTERVAL (seconds between claims), ERROR_UNITS (space-separated units whose failure feeds last_error), VM_GROUP (optional: the page
-# groups the cards of VMs with the same value).
+# MIN_INTERVAL (seconds between claims), ERROR_UNITS (space-separated units whose failure feeds last_error).
 set -euo pipefail
 
 : "${VM_NAME:?}" "${PAGE_URL:?}" "${UPDATE_UNIT:?}" "${MIN_INTERVAL:?}"
@@ -34,7 +33,7 @@ for u in ${ERROR_UNITS:-}; do
     fi
 done
 err="$(tail -c 400 <<<"${err%$'\n'}")"
-status="$(jq -c --arg e "$err" --arg g "${VM_GROUP:-}" '. + {last_error: $e, group: $g}' <<<"${status:-{\}}" 2>/dev/null || echo "${status:-{\}}")"
+status="$(jq -c --arg e "$err" '. + {last_error: $e}' <<<"${status:-{\}}" 2>/dev/null || echo "${status:-{\}}")"
 
 if ! poll_curl --fail --silent --show-error --max-time 10 --request POST --header 'Content-Type: application/json' \
     --data "${status:-{\}}" "$url/report" >/dev/null; then
