@@ -73,6 +73,13 @@ spec:
         - ports:
             - port: "123"
               protocol: UDP
+    # the pool of the stock chrony.conf, which chronyd asks until boot.sh has replaced it with the two addresses above
+    - toFQDNs:
+        - matchName: 2.fedora.pool.ntp.org
+      toPorts:
+        - ports:
+            - port: "123"
+              protocol: UDP
     # ICMP destination unreachable that the VM sends to the Actions service when its packets arrive after the
     # connection has closed; only these names, only this type
     - toFQDNs:
