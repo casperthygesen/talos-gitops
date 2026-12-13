@@ -55,15 +55,6 @@ spec:
         - ports:
             - port: "3000"
               protocol: TCP
-    # the Update VMs page (agents-helpers-system/vm-upgrade): the guest dials vm-upgrade-lb, which Cilium translates to the pod
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: agents-helpers-system
-            k8s:app: vm-upgrade
-      toPorts:
-        - ports:
-            - port: "8081"
-              protocol: TCP
     # NTP of chronyd: Cloudflare's fixed anycast addresses (developers.cloudflare.com/time-services/ntp/usage), set in the cloud-init
     # bootcmd. By CIDR because chronyd keeps polling an address long after Cilium forgets its DNS answer, which toFQDNs then drops.
     - toCIDR:

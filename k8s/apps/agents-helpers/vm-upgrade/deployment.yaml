@@ -61,11 +61,6 @@ spec:
                 secretKeyRef:
                   name: vm-upgrade-tokens
                   key: bootc-mirror-runner
-            - name: VM_TOKEN_BOOTC_POOL_RUNNER
-              valueFrom:
-                secretKeyRef:
-                  name: vm-upgrade-tokens
-                  key: bootc-pool-runner
           readinessProbe:
             httpGet:
               path: /ready

@@ -26,14 +26,6 @@ the cloud-init `bootcmd` runs `boot.sh`, which copies the drop-in and the CA of 
 A KubeVirt disk is fixed when the VM starts, so a changed drop-in (a Renovate bump included) or user data takes effect at the next start of the VM,
 not at a reboot of the guest.
 
-## OS updates
-
-The guest reports to the Update VMs page (`k8s/apps/agents-helpers/`, name `bootc-pool-runner`) and runs `github-runner-update.service` when its button is
-pressed, like `bootc-mirror-runner-vm/`. The poller files are the shared `../vm-upgrade-poll/` plus this VM's `vm-upgrade-poll.conf`, in the ConfigMap
-`bootc-pool-upgrade-poll` (the kustomization renames the shared one, because the mirror VM merges its own settings into a ConfigMap of the same name in
-this namespace). The poll token comes from the cloud-init Secret (`externalsecret.yaml`); a rotated token needs a restart of the VM. Egress to the page is
-a rule in `networkpolicy.yaml`.
-
 ## Logs
 
 There is no exec into the guest, so the runner units and `github-runner-image-load.service` log to the serial console as well as the journal
