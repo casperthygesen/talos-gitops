@@ -100,6 +100,7 @@
   .gw-box { background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; padding: 8px 10px; min-width: 0; }
   .gw-node { border-left: 4px solid var(--ok); }
   .gw-node.down { border-left-color: var(--calm, #77756f); }
+  .gw .ns { margin-top: 2px; }
   .gw-ip { font-family: var(--mono); font-size: var(--fs-lg); font-weight: 700; }
   .gw-net { background: var(--accent); color: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; padding: 8px; text-align: center; }
   .gw-direct { border: 2px dashed var(--accent); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 12px; }
@@ -388,6 +389,31 @@ function zoneCard(z) {
   </section>`;
 }
 
+// Label values of a selector for one key, from matchLabels or an In expression; the Cilium namespace-label prefix is ignored.
+const selVals = (sel, key) => {
+  if (!sel) return [];
+  const k = (x) => bare(x).replace("io.cilium.k8s.namespace.labels.", "");
+  const out = [];
+  for (const [x, v] of Object.entries(sel.matchLabels || {})) if (k(x) === key) out.push(v);
+  for (const e of sel.matchExpressions || []) if (k(e.key) === key && e.operator === "In") out.push(...(e.values || []));
+  return out;
+};
+// What a gateway selector picks, in plain words; a selector with no known shape falls back to its labels.
+function gatewayScope(selectors) {
+  const zones = [], lines = [];
+  for (const s of selectors) {
+    const z = selVals(s.namespaceSelector, "portableinfo.cloud/zone"), vms = selVals(s.podSelector, "kubevirt.io/vm");
+    const ns = [...selVals(s.namespaceSelector, "kubernetes.io/metadata.name"), ...selVals(s.podSelector, "io.kubernetes.pod.namespace")];
+    if (z.length && !s.podSelector) zones.push(...z);
+    else if (vms.length) lines.push(`VMs ${vms.join(", ")}${ns.length ? " in " + ns.join(", ") : ""}`);
+    else if (ns.length) lines.push(`Namespace ${ns.join(", ")}`);
+    else lines.push([s.namespaceSelector && describe(s.namespaceSelector), s.podSelector && describe(s.podSelector)].filter(Boolean).join(" · "));
+  }
+  return [...(zones.length ? [`Zones ${[...new Set(zones)].join(", ")}`] : []), ...lines];
+}
+const PRIVATE_RANGES = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"];
+const skipText = (ex) => (PRIVATE_RANGES.every((r) => ex.includes(r)) && ex.length === PRIVATE_RANGES.length ? "Not for private (LAN) addresses" : "Not for " + ex.join(", "));
+
 const GW_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6"/><path d="M20 5v14"/></svg>`;
 function gatewayCard(d, zones) {
   const nodes = d.gateway_nodes.slice().sort((a, b) => cmp(a.name, b.name));
@@ -397,16 +423,15 @@ function gatewayCard(d, zones) {
   if (!nodes.length && !policies.length) return `<div class="gw"><div class="gw-head"><h3>${GW_ICON}Cilium egress gateway</h3><span class="chip">No gateway policy</span></div>
     <div class="gw-body"><p class="rule">No <code>CiliumEgressGatewayPolicy</code> exists, so every workload with internet access leaves from the address of its node (${internet.length}).</p></div></div>`;
   const ready = nodes.filter((n) => n.ready).length;
-  const sel = (s) => [s.namespaceSelector && describe(s.namespaceSelector), s.podSelector && describe(s.podSelector)].filter(Boolean).join(" · ");
   const ipsOf = (n) => [...new Set(policies.flatMap((p) => p.gateways.filter((g) => selects({ matchLabels: g.node_selector }, n.labels)).map((g) => g.egress_ip)))].filter(Boolean);
-  const pol = policies.map((p) => {
-    const mine = internet.filter((x) => x.w.gateway && x.w.gateway.name === p.name);
-    return `<div class="gw-box"><b>${esc(p.name)}</b> <span class="muted">${plural(mine.length, "workload")}</span>
-      <div class="ns">${p.selectors.map((x) => esc(sel(x))).join("<br>")}</div>${p.excluded.length ? `<div class="ns">never to ${esc(p.excluded.join(", "))}</div>` : ""}</div>`;
-  }).join("");
+  const usage = policies.map((p) => ({ p, n: internet.filter((x) => x.w.gateway && x.w.gateway.name === p.name).length }));
+  const unused = usage.filter((x) => !x.n).map((x) => x.p.name);
+  const pol = usage.filter((x) => x.n).map(({ p, n }) => `<div class="gw-box"><b>${esc(p.name)}</b> <span class="muted">${plural(n, "workload")}</span>
+      <div class="ns">${gatewayScope(p.selectors).map(esc).join("<br>")}</div>${p.excluded.length ? `<div class="ns muted">${esc(skipText(p.excluded))}</div>` : ""}</div>`).join("")
+    + (unused.length ? `<div class="sm muted">No workload uses ${esc(unused.join(", "))}.</div>` : "");
   const nodeBoxes = nodes.length ? nodes.map((n) => `<div class="gw-box gw-node ${n.ready ? "" : "down"}"><div class="gw-ip">${esc(ipsOf(n).join(", ") || "no egress IP")}</div>
-      <div><b>${esc(n.name)}</b> <span class="chip ${n.ready ? "closed" : "open"}">${n.ready ? "Ready" : "NotReady"}</span></div>
-      <div class="ns">${esc(GATEWAY_NODE_LABEL)}: ${esc(n.labels[GATEWAY_NODE_LABEL] || "")}</div></div>`).join("") : `<div class="gw-box muted">No node carries the label ${esc(GATEWAY_NODE_LABEL)}.</div>`;
+      <div title="${esc(GATEWAY_NODE_LABEL + ": " + (n.labels[GATEWAY_NODE_LABEL] || ""))}"><b>${esc(n.name)}</b> <span class="chip ${n.ready ? "closed" : "open"}">${n.ready ? "Ready" : "NotReady"}</span></div>
+</div>`).join("") : `<div class="gw-box muted">No node carries the label ${esc(GATEWAY_NODE_LABEL)}.</div>`;
   const byZone = {}; direct.forEach((x) => { byZone[x.zone] = (byZone[x.zone] || 0) + 1; });
   const directText = direct.length
     ? `<b>${plural(direct.length, "workload")}</b> with internet access ${direct.length === 1 ? "is" : "are"} not selected by a gateway policy and ${direct.length === 1 ? "leaves" : "leave"} from the address of the node: ${esc(Object.entries(byZone).map(([z, n]) => z + " " + n).join(", "))}.`
@@ -414,10 +439,10 @@ function gatewayCard(d, zones) {
   return `<div class="gw"><div class="gw-head"><h3>${GW_ICON}Cilium egress gateway</h3>
       <span class="chip">${ready} of ${plural(nodes.length, "gateway node")} ready</span></div>
     <div class="gw-body">
-      <p class="rule" style="margin:0">Pods that a gateway policy selects leave the cluster from a gateway address instead of the address of their node. A policy with no ready gateway node drops its traffic.</p>
+      <p class="rule" style="margin:0">Workloads listed here reach the internet from a fixed address instead of the address of their node. With no ready gateway node their internet traffic is dropped.</p>
       <div class="gw-flow">
-        <div class="col"><h4>Selected by</h4>${pol}</div><div class="gw-arrow" aria-hidden="true">→</div>
-        <div class="col"><h4>Leave from</h4>${nodeBoxes}</div><div class="gw-arrow" aria-hidden="true">→</div>
+        <div class="col"><h4>Workloads</h4>${pol}</div><div class="gw-arrow" aria-hidden="true">→</div>
+        <div class="col"><h4>Exit address</h4>${nodeBoxes}</div><div class="gw-arrow" aria-hidden="true">→</div>
         <div class="col"><h4>&nbsp;</h4><div class="gw-net">Internet</div></div>
       </div>
       <div class="gw-direct">${directText}</div>
