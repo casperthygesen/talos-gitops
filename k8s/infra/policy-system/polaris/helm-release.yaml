@@ -813,6 +813,10 @@ spec:
             - omni-kube-service-exposer
           rules:
             - imageDigest
+        # The CronJob never runs; its images are those of the isolated cluster, pinned (or not) where that cluster's manifests set them
+        - namespace: isolated-cluster-images
+          rules:
+            - imageDigest
         # Cilium policies in these namespaces may allow world egress: claude-vm has its own egress gateway, homeserver-vm has no fixed host list
         - namespace: claude-vm-system
           rules:
