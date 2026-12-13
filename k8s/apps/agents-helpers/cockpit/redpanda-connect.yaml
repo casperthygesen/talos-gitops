@@ -40,7 +40,7 @@ pipeline:
           processors:
             - mapping: |
                 meta content_type = "text/html; charset=utf-8"
-                root = file("/etc/connect/index.html").string().replace_all("@@OMNI_URL@@", env("OMNI_URL").not_null()).replace_all("@@GITHUB_URL@@", env("GITHUB_URL").not_null()).replace_all("@@GITHUB_ORG@@", env("GITHUB_ORG").not_null())
+                root = file("/etc/connect/index.html").string().replace_all("@@OMNI_URL@@", env("OMNI_URL").not_null()).replace_all("@@GITHUB_URL@@", env("GITHUB_URL").not_null()).replace_all("@@GITHUB_ORG@@", env("GITHUB_ORG").not_null()).replace_all("@@VM_GROUP@@", env("VM_PANEL_GROUP").or("").escape_html())
 
         - check: '@http_server_request_path == "/healthz"'
           processors:

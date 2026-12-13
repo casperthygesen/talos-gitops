@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # Run by the cloud-init bootcmd on every boot, before github-runner-image-load.service pulls the Image= of the drop-in, from a
-# copy of the ConfigMap disk bootc-pool-runner-site in /run/site (the user data of a VirtualMachine is limited to 2048 bytes).
+# copy of the ConfigMap disk bootc-build-runner-site in /run/site (the user data of a VirtualMachine is limited to 2048 bytes).
 set -euo pipefail
 site=/run/site
 
@@ -11,6 +11,20 @@ cp /run/zot-ca/ca-bundle.crt /etc/github-runner/zot-ca.crt
 cp /run/zot-ca/ca-bundle.crt /etc/containers/certs.d/192.168.1.240:5000/ca.crt
 umount /run/zot-ca
 cp "$site/10-site.conf" /etc/containers/systemd/github-runner@.container.d/10-site.conf
+
+# the client certificate of zot's identity "build", mounted where BuildKit looks for it (the key is world-readable: the runner user in the
+# container is not root and the disk is only the certificate of this VM); the disk is fixed at the start of the VM, so a renewed certificate
+# needs a restart (alert BuildRunnerVMCertificateStale)
+install -d /run/zot-client /etc/github-runner/zot-client
+mount -o ro /dev/disk/by-id/virtio-ZOTCLIENT0000001 /run/zot-client
+cp /run/zot-client/tls.crt /run/zot-client/tls.key /etc/github-runner/zot-client/
+umount /run/zot-client
+chmod 0644 /etc/github-runner/zot-client/tls.key
+cat >/etc/containers/systemd/github-runner@.container.d/20-zot-client.conf <<'DROPIN'
+[Container]
+Mount=type=bind,source=/etc/github-runner/zot-client/tls.crt,destination=/etc/containers/certs.d/zot.registry-system.svc.cluster.local:5000/client.cert,ro=true
+Mount=type=bind,source=/etc/github-runner/zot-client/tls.key,destination=/etc/containers/certs.d/zot.registry-system.svc.cluster.local:5000/client.key,ro=true
+DROPIN
 
 # the runner units and the loader also log to the serial console (guest-console-log): there is no exec into the guest;
 # the container's own output reaches those streams only with the passthrough log driver

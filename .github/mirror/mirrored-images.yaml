@@ -35,7 +35,7 @@ ghcr.io:
       - "0.0.0-20261212.1571"
     casperthygesen/talos-gitops/github-actions-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
-      - "2.338.2-20261212.1470"
+      - "2.338.2-20261213.1712"
     casperthygesen/talos-gitops/github-actions-runner-bootc:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc versioning=semver
       - "2.338.2-20261212.991"
@@ -44,7 +44,7 @@ ghcr.io:
       - "2.338.2-20261212.39"
     casperthygesen/talos-gitops/github-actions-runner-light:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light versioning=semver
-      - "2.338.2-20261210.586"
+      - "2.338.2-20261213.1230"
     casperthygesen/talos-gitops/mirror-signer:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mirror-signer versioning=semver
       - "3.1.6-20261211.828"
@@ -85,13 +85,13 @@ ghcr.io:
     fluxcd/helm-controller:
       # The four fluxcd controllers are those of distribution.version in k8s/clusters/homelab/flux-instance.yaml: no "# renovate:" line,
       # .github/workflows/update-mirror-lists.yaml sets their tags (`make update-mirror-flux`)
-      - "v1.7.2"
+      - "v1.7.3"
     fluxcd/kustomize-controller:
-      - "v1.10.2"
+      - "v1.10.3"
     fluxcd/notification-controller:
-      - "v1.10.1"
-    fluxcd/source-controller:
       - "v1.10.2"
+    fluxcd/source-controller:
+      - "v1.10.3"
     henrywhitaker3/adguard-exporter:
       # renovate: datasource=docker depName=ghcr.io/henrywhitaker3/adguard-exporter
       - "v1.2.3"

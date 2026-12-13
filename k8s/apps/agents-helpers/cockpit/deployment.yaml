@@ -49,6 +49,9 @@ spec:
             # The GitHub App Renovate runs as; the page filters its pull requests by it (author:app/<name>).
             - name: RENOVATE_APP
               value: renovatebot-private
+            # The Running versions panel shows only the VMs of this group (VM_GROUP of the VM's poller settings); empty shows every VM.
+            - name: VM_PANEL_GROUP
+              value: workstation
           envFrom:
             - configMapRef:
                 name: page-links
