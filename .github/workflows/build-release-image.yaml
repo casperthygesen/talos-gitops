@@ -182,7 +182,7 @@ jobs:
     needs: [changes, stale]
     if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.build == 'true' || needs.stale.outputs.build == 'true') }}
     name: Build and publish (${{ inputs.image || inputs.name }})
-    runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
+    runs-on: bootc-build # test only, do not merge
     timeout-minutes: 30
     outputs:
       digest: ${{ steps.build-push.outputs.digest }}
