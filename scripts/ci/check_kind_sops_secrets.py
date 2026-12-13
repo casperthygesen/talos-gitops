@@ -41,7 +41,7 @@ def kind_rules():
     return deleted, by_name, by_label
 
 
-def sops_secrets(path: str):
+def encrypted_resource_names(path: str):
     built = subprocess.run(["kustomize", "build", path], check=True, capture_output=True, text=True).stdout
     return [d["metadata"]["name"] for d in yaml.safe_load_all(built) if d and d.get("kind") == "Secret" and "sops" in d]
 
@@ -60,7 +60,7 @@ def main() -> int:
             if any(f"{k}={v}" in by_label for k, v in labels.items()):
                 continue
             path = re.sub(r"^(\.\./)+", "", spec["path"])
-            for resource_name in sops_secrets(path):
+            for resource_name in encrypted_resource_names(path):
                 if resource_name not in deleted:
                     print(f"::error file={KIND}::Secret {resource_name} ({path}, Kustomization {name}) is SOPS encrypted and kind does not delete it", file=sys.stderr)
                     failed = True
