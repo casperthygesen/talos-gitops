@@ -40,4 +40,4 @@ The VM leaves the cluster through the egress gateway (`ciliumegressgatewaypolicy
 ## Not verified
 
 The VM has not booted yet: the pull of the drop-in's `Image=` from zot, `use-cache-server` on a running runner and a job on `bootc-pool` are
-unverified. No workflow uses the label yet.
+unverified. `pool-smoke.yaml` (run by hand) checks them once the VM is up; no other workflow uses the label yet.

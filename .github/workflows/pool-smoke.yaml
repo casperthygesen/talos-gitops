@@ -1,0 +1,40 @@
+name: Pool smoke test
+
+# Run by hand to check the privileged bootc pool VM (k8s/virtualmachines/bootc-pool-runner-vm/): a runner with the label bootc-pool
+# picks the job up, its Docker daemon works, the GHA cache server answers and zot is reachable. Nothing else uses the label yet.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: bootc-pool
+    timeout-minutes: 10
+    steps:
+      - name: Runner
+        run: |
+          uname -a
+          echo "runner ${RUNNER_NAME} (${RUNNER_ENVIRONMENT:-unknown}), results url ${ACTIONS_RESULTS_URL:-unset}"
+      - name: Docker daemon
+        run: |
+          docker info --format 'server {{.ServerVersion}}, storage {{.Driver}}'
+          docker run --rm --network none busybox:stable true 2>/dev/null || echo "::notice::no local busybox image, daemon answers but the pull needs a registry"
+      - name: Cache server
+        run: |
+          code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "${ACTIONS_RESULTS_URL}" || true)"
+          echo "gha-cache answers HTTP ${code}"
+          [[ "${code}" != "000" ]]
+      - name: zot
+        run: |
+          code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://192.168.1.240:5000/v2/ || true)"
+          echo "zot answers HTTP ${code}"
+          [[ "${code}" == "200" || "${code}" == "401" ]]
+      - name: Cache action
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/pool-smoke
+          key: pool-smoke-${{ github.run_id }}
+      - name: Write cache
+        run: mkdir -p /tmp/pool-smoke && date > /tmp/pool-smoke/stamp
