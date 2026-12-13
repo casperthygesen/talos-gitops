@@ -262,6 +262,8 @@ processor_resources:
           - mapping: |
               root.now = now().ts_unix()
               root.vms = {"claude-vm": @state_claude_vm, "homeserver": @state_homeserver, "bootc-mirror-runner": @state_bootc_mirror_runner, "bootc-build-runner": @state_bootc_build_runner, "bootc-e2e-runner": @state_bootc_e2e_runner, "bootc-iso-runner": @vm_state}
+              # the group of each VM on the pages, fixed here like vm_names
+              root.groups = {"claude-vm": "workstation", "homeserver": "workstation", "bootc-mirror-runner": "github-runner-bootc", "bootc-build-runner": "github-runner-bootc", "bootc-e2e-runner": "github-runner-bootc", "bootc-iso-runner": "github-runner-bootc"}
 
       # A form on another site cannot add a custom header without a CORS preflight, which this server never answers.
       - check: '@http_server_verb == "POST" && @action == "upgrade" && metadata("X-Requested-With").or("") != "vm-upgrade-button"'
@@ -311,7 +313,7 @@ processor_resources:
           - resource: clear_flag
           - mapping: 'root = {"upgrade": @upgrade}'
 
-      # The body is whatever the VM sends: keep four known fields, only plain characters, short. The page shows them as text.
+      # The body is whatever the VM sends: keep three known fields, only plain characters, short. The page shows them as text.
       - check: '@http_server_verb == "POST" && @action == "report" && @vm != ""'
         processors:
           - mapping: |
@@ -322,8 +324,7 @@ processor_resources:
               meta vm_status = {
                 "booted_version": $b.booted_version.or("").apply("clean"),
                 "booted_digest": $b.booted_digest.or("").apply("clean"),
-                "staged_version": $b.staged_version.or("").apply("clean"),
-                "group": $b.group.or("").apply("clean")
+                "staged_version": $b.staged_version.or("").apply("clean")
               }
           - branch:
               request_map: 'root = @vm_status'
