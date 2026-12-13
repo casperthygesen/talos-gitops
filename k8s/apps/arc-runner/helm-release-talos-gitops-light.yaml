@@ -68,7 +68,7 @@ spec:
         containers:
           - name: runner
             # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light versioning=semver
-            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light:2.338.2-20261210.586@sha256:79a6e33eba479e051a7f6233aef1166c8b56b688f896a3f2d86ea4f77cc6c33a
+            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light:2.338.2-20261213.1198@sha256:54f259f538f3e836f27f0e09518392ebf11519271ad12f1891f5464596a1ed3d
             imagePullPolicy: IfNotPresent
             command:
               - /usr/local/bin/use-cache-server
