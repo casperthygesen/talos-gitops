@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
   - networkpolicy.yaml
   - externalsecret.yaml
+  - vm-upgrade/rbac.yaml
   - vm-upgrade/deployment.yaml
   - vm-upgrade/externalsecret.yaml
   - vm-upgrade/service.yaml

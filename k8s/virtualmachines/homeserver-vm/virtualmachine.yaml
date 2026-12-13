@@ -7,6 +7,9 @@ kind: VirtualMachine
 metadata:
   name: homeserver-vm
   namespace: homeserver-vm-system
+  annotations:
+    vm-upgrade.portableinfo.cloud/name: homeserver
+    vm-upgrade.portableinfo.cloud/group: workstation
 spec:
   runStrategy: Always
   template:
