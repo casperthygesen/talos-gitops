@@ -60,6 +60,7 @@ jobs:
           files: |
             k8s/**
             scripts/validate.sh
+            scripts/ci/check_kind_sops_secrets.py
             scripts/ci/build-flux-paths.sh
             .fluxschema.yml
             mise.toml
@@ -129,9 +130,11 @@ jobs:
       - name: Install tools
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          install_args: "github:fluxcd/flux-schema"
+          install_args: "github:fluxcd/flux-schema kustomize"
       - name: Validate manifests
         run: ./scripts/validate.sh
+      - name: kind deletes the Secrets that only exist encrypted
+        run: python3 scripts/ci/check_kind_sops_secrets.py
 
   kustomize:
     needs: changes
