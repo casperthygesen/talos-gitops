@@ -58,6 +58,7 @@ jobs:
     if: needs.changes.outputs.relevant == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 20
     steps:
+      # --- the runner and its tools
       - name: Checkout
         timeout-minutes: 2
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -71,11 +72,8 @@ jobs:
         if: runner.environment == 'self-hosted'
         timeout-minutes: 1
         run: |
-          case "${ACTIONS_RESULTS_URL:-}" in
-            http://gha-cache.gha-cache-system.svc.cluster.local:*) ;;
-            *) echo "::error::ACTIONS_RESULTS_URL is '${ACTIONS_RESULTS_URL:-unset}', not the in-cluster cache server"; exit 1 ;;
-          esac
-          echo "count=$(curl -fsS --max-time 20 "${ACTIONS_RESULTS_URL}metrics" | awk '/^cache_(requests|uploads)_total/ {n += $NF} END {print n + 0}')" >> "${GITHUB_OUTPUT}"
+          count="$(./scripts/ci/e2e/cache-requests.sh count)"
+          echo "count=${count}" >> "${GITHUB_OUTPUT}"
       - name: Install tools
         timeout-minutes: 5
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
@@ -86,29 +84,43 @@ jobs:
         timeout-minutes: 1
         env:
           BEFORE: ${{ steps.cache_before.outputs.count }}
-        run: |
-          after="$(curl -fsS --max-time 20 "${ACTIONS_RESULTS_URL}metrics" | awk '/^cache_(requests|uploads)_total/ {n += $NF} END {print n + 0}')"
-          echo "cache server requests and uploads: ${BEFORE} -> ${after}"
-          # the counters restart at 0 when the cache server restarts, so a lower value is traffic too, as long as it is above 0
-          [ "${after}" -gt 0 ] && [ "${after}" -ne "${BEFORE}" ] || { echo "::error::the mise cache did not go through the in-cluster cache server"; exit 1; }
+        run: ./scripts/ci/e2e/cache-requests.sh check "${BEFORE}"
+      # --- the cluster: kind with Flux (scripts/kind/up.sh)
       - name: Build Flux Kustomization paths
         timeout-minutes: 3
         run: ./scripts/ci/build-flux-paths.sh k8s/clusters/homelab
+      # for up.sh and every verify.sh stage (scripts/kind/lib.sh)
+      - name: Set the kind environment
+        run: |
+          {
+            echo "E2E_CI=${{ runner.environment == 'self-hosted' && 'true' || 'false' }}" # the parts of the ARC runner: scripts/ci/e2e/hooks.sh
+            echo "KIND_RUNTIME=docker" # rootful podman is the laptop default; the runners have Docker
+            echo "KIND_KUBECONFIG=/home/runner/.kube/config" # where kubectl looks in the later steps
+          } >> "${GITHUB_ENV}"
       - name: Create the kind cluster and let Flux bring the cluster up
         timeout-minutes: 15
-        env:
-          E2E_CI: ${{ runner.environment == 'self-hosted' && 'true' || 'false' }} # the parts of the ARC runner: scripts/ci/e2e/hooks.sh
-          KIND_RUNTIME: docker # rootful podman is the laptop default (scripts/kind/lib.sh); the runners have Docker
-          KIND_KUBECONFIG: /home/runner/.kube/config # where kubectl looks in the later steps
         run: ./scripts/kind/up.sh
-      - name: Verify the cluster
-        timeout-minutes: 20
-        env:
-          E2E_CI: ${{ runner.environment == 'self-hosted' && 'true' || 'false' }}
-          KIND_RUNTIME: docker # rootful podman is the laptop default (scripts/kind/lib.sh); the runners have Docker
-          KIND_KUBECONFIG: /home/runner/.kube/config # where kubectl looks in the later steps
-        run: ./scripts/kind/verify.sh
+      # --- the checks (scripts/kind/verify.sh, one step per stage)
+      - name: Verify that Flux applied the cluster directory
+        timeout-minutes: 3
+        run: ./scripts/kind/verify.sh sync
+      - name: Verify that no Kustomization depends on a suspended one
+        timeout-minutes: 1
+        run: ./scripts/kind/verify.sh suspended
+      - name: Verify that the Kustomizations are Ready
+        timeout-minutes: 12
+        run: ./scripts/kind/verify.sh kustomizations
+      - name: Verify that the HelmReleases are Ready
+        timeout-minutes: 12
+        run: ./scripts/kind/verify.sh helmreleases
+      - name: Verify that Flux took over Cilium and CoreDNS
+        timeout-minutes: 2
+        run: ./scripts/kind/verify.sh takeover
+      - name: Verify that the apps dry-run against the API server
+        timeout-minutes: 3
+        run: ./scripts/kind/verify.sh apps
 
+      # --- what the run left behind, for the log
       - name: Setup Flux CLI
         timeout-minutes: 2
         if: always()

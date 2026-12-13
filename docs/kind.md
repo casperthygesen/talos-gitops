@@ -1,7 +1,7 @@
 # A local cluster with Flux (kind)
 
 `make kind-up` creates a single-node kind cluster and lets Flux bring the homelab cluster up in it, the way it runs on Talos.
-`make kind-verify` waits for Flux and checks the result. The e2e workflow (`.github/workflows/e2e.yaml`) runs the same scripts.
+`make kind-verify` waits for Flux and checks the result in stages (`scripts/kind/verify.sh <stage>` runs one; the head of the script lists them). The e2e workflow (`.github/workflows/e2e.yaml`) runs the same scripts.
 
 ```sh
 make kind-up              # Flux syncs your working tree, uncommitted changes included
