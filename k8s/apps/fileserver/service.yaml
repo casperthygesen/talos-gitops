@@ -32,3 +32,21 @@ spec:
     - name: http
       port: 8082
       targetPort: upload
+---
+# For the runner VM bootc-iso-runner-vm, which cannot resolve cluster names: it dials 192.168.1.251, which Cilium translates to the pod, so
+# the VM's egress rule names the pod, not the address. The ingress rule of the pod for arc-runners-system covers the VM.
+apiVersion: v1
+kind: Service
+metadata:
+  name: fileserver-upload-lb
+  namespace: fileserver-system
+  annotations:
+    metallb.io/loadBalancerIPs: 192.168.1.251
+spec:
+  type: LoadBalancer
+  selector:
+    app: fileserver
+  ports:
+    - name: http
+      port: 8082
+      targetPort: upload

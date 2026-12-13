@@ -1,7 +1,7 @@
 # bootc-iso-runner-vm on KubeVirt
 
 The privileged runner VM of the label `bootc-iso` (issue #2454, one VM per runner label): a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with 1 ephemeral runner
-instances for `casperthygesen/github-runner-bootc`, label `bootc-iso`. A job is root on the host (privileged runner container with a Docker daemon), so the
+instances for `casperthygesen/github-runner-bootc`, label `bootc-iso`. A job is root on the host (privileged runner container; the image is the podman one of the ARC iso set, so the site drop-in replaces the unit's `/entrypoint`, which needs dockerd), so the
 host holds nothing but its runners. 2 vCPU, 8 GiB (the ISO set has a 12 GiB limit; its peak over 14 days was 6 GiB), on any node that runs VMs, an 80Gi `lvm-fast` filesystem volume, UEFI, pod network with no ingress, in
 `arc-runners-system`.
 
@@ -38,6 +38,15 @@ pressed, like `bootc-mirror-runner-vm/`. The poller files are the shared `../vm-
 `bootc-iso-upgrade-poll` (the kustomization renames the shared one, because the mirror VM merges its own settings into a ConfigMap of the same name in
 this namespace). The poll token comes from the cloud-init Secret (`externalsecret.yaml`); a rotated token needs a restart of the VM. Egress to the page is
 a rule in `networkpolicy.yaml`.
+
+## Uploads to the fileserver
+
+The ISO job builds and uploads in one job, so the guest holds `FILESERVER_TOKEN` (every job on this runner can read it; the repository is
+public, so keep write access and the `file-upload` environment gate as for the ARC set). The cloud-init bootcmd writes it to
+`/etc/github-runner/fileserver.env` from the cluster store (`externalsecret.yaml`, key `fileserver-upload-token`), read by the drop-in. The
+guest dials `fileserver-upload-lb` 192.168.1.251:8082 (`k8s/apps/fileserver/service.yaml`), which Cilium translates to the pod; the egress rule is in
+`networkpolicy.yaml`. The token is rotated every 30 days and read at boot only: restart the VM after a rotation (an upload with the old
+token fails with 401).
 
 ## Logs
 
