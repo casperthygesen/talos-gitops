@@ -1,6 +1,6 @@
 # Renovate's host side
 
-Renovate (operator and jobs) runs in the isolated cluster `homelab-runners` (`k8s/clusters/mirror-runner-a/README.md`, "Renovate").
+Renovate (operator and jobs) runs in the isolated cluster `homelab-runners` (`k8s/clusters/homelab-runners/README.md`, "Renovate").
 `renovate-system` here keeps what it uses from the host:
 
 | Part | What |

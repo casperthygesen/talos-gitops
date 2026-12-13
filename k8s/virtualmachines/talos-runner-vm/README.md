@@ -42,21 +42,21 @@ In Omni, create a cluster with the machine as its only control plane node (no wo
 
 ## Workloads in the cluster
 
-The cluster runs the ARC controller and the scale set `arc-mirror-a` (everything in [`k8s/clusters/mirror-runner-a/`](../../../k8s/clusters/mirror-runner-a/), details in
-[`k8s/clusters/mirror-runner-a/README.md`](../../../k8s/clusters/mirror-runner-a/README.md)). A second Flux in the isolated cluster applies them from this repository. One-time bring-up, from the repository root with `.envrc` loaded, with the kubeconfig of the Omni cluster `homelab-runners`
+The cluster runs the ARC controller and the scale set `arc-mirror-a` (everything in [`k8s/clusters/homelab-runners/`](../../../k8s/clusters/homelab-runners/), details in
+[`k8s/clusters/homelab-runners/README.md`](../../../k8s/clusters/homelab-runners/README.md)). A second Flux in the isolated cluster applies them from this repository. One-time bring-up, from the repository root with `.envrc` loaded, with the kubeconfig of the Omni cluster `homelab-runners`
 ([`config/homelab-runners-kubeconfig.yaml`](../../../config/homelab-runners-kubeconfig.yaml)):
 
 1. Install Flux, at the version of the host's (later upgrades come from Git):
    ```sh
-   kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml apply --server-side -k k8s/clusters/mirror-runner-a/flux-system
+   kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml apply --server-side -k k8s/clusters/homelab-runners/flux-system
    kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml -n flux-system get pods   # three controllers Running
    ```
 2. The Flux objects of the cluster:
    ```sh
-   kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml apply -k k8s/clusters/mirror-runner-a   # once: gitops-bootstrap then applies the directory from Git
+   kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml apply -k k8s/clusters/homelab-runners   # once: gitops-bootstrap then applies the directory from Git
    ```
 3. The Secrets (`github-app-auth`, `zot-client`, `renovate-isolated-s3-key`) are pushed from the host; the cluster has no SOPS key
-   ([`k8s/clusters/mirror-runner-a/README.md`](../../../k8s/clusters/mirror-runner-a/README.md), "Secret pusher").
+   ([`k8s/clusters/homelab-runners/README.md`](../../../k8s/clusters/homelab-runners/README.md), "Secret pusher").
 4. Check: `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml get gitrepository,kustomization -n flux-system` and
    `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml -n arc-runners-system get pods` (the runners) and `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml -n arc-controller-system get pods` (the controller and the scale set listener); the scale set shows up under Settings,
    Actions, Runners of the repository.

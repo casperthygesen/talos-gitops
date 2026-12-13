@@ -115,8 +115,8 @@ the GitHub token, and node files and logs read with `talosctl` are input Claude 
 
 ## kubectl for homelab-runners (read-only, through Omni)
 
-The single-node cluster in `talos-runner-vm` (`k8s/clusters/mirror-runner-a/`) is reached through Omni's Kubernetes proxy with a static token that carries the group
-`claude-read-only`. The cluster binds that group to `view` (no Secrets) and `claude-extra-view` in `k8s/clusters/mirror-runner-a/rbac.yaml`, which its own Flux applies. If the Secret
+The single-node cluster in `talos-runner-vm` (`k8s/clusters/homelab-runners/`) is reached through Omni's Kubernetes proxy with a static token that carries the group
+`claude-read-only`. The cluster binds that group to `view` (no Secrets) and `claude-extra-view` in `k8s/clusters/homelab-runners/rbac.yaml`, which its own Flux applies. If the Secret
 `claude-homelab-runners-kubeconfig` exists, it is mounted at `/etc/homelab-runners-kubeconfig/homelab-runners.kubeconfig`; use it with `kubectl --kubeconfig`. Egress: Omni's Kubernetes proxy name only.
 
 Without `--groups` Omni gives such a token `system:masters`, which is cluster-admin on `homelab-runners`, so always pass it. **Create** the token on your machine, check it, and store it:

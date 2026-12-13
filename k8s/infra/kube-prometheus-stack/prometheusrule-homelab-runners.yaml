@@ -29,7 +29,7 @@ spec:
             severity: warning
           annotations:
             summary: Less than 10% of the memory of the homelab-runners node is available
-            description: 'The VM has 10 GiB, and every runner is limited to 1 GiB (k8s/clusters/mirror-runner-a/README.md). Available: {{ $value | humanizePercentage }}.'
+            description: 'The VM has 10 GiB, and every runner is limited to 1 GiB (k8s/clusters/homelab-runners/README.md). Available: {{ $value | humanizePercentage }}.'
         - alert: HomelabRunnersContainerOOMKilled
           expr: |
             kube_pod_container_status_last_terminated_reason{cluster="homelab-runners", reason="OOMKilled"} == 1
