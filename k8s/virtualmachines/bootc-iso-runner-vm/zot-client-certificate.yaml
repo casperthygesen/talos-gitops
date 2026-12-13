@@ -1,0 +1,22 @@
+---
+# Presented by the jobs of this VM when they write to zot (identity "build": the layer cache buildcache/** and pr/**).
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: zot-client-iso-vm
+  namespace: arc-runners-system
+spec:
+  secretName: zot-client-iso-vm
+  commonName: build
+  # the guest copies the Secret disk at the start of the VM, so a year (renewed after 11 months) like the mirror VM
+  duration: 8760h
+  renewBefore: 720h
+  usages:
+    - client auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: zot-client
+    kind: ClusterIssuer

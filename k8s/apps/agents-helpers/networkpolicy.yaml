@@ -56,6 +56,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: arc-runners-system
             k8s:kubevirt.io/vm: bootc-e2e-runner-vm
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: arc-runners-system
+            k8s:kubevirt.io/vm: bootc-iso-runner-vm
       toPorts:
         - ports:
             - port: "8081"
@@ -105,6 +108,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: arc-runners-system
             k8s:kubevirt.io/vm: bootc-e2e-runner-vm
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: arc-runners-system
+            k8s:kubevirt.io/vm: bootc-iso-runner-vm
     - toEntities:
         - host
         - remote-node
