@@ -60,9 +60,9 @@ def main() -> int:
             if any(f"{k}={v}" in by_label for k, v in labels.items()):
                 continue
             path = re.sub(r"^(\.\./)+", "", spec["path"])
-            for secret in sops_secrets(path):
-                if secret not in deleted:
-                    print(f"::error file={KIND}::Secret {secret} ({path}, Kustomization {name}) is SOPS encrypted and kind does not delete it", file=sys.stderr)
+            for resource_name in sops_secrets(path):
+                if resource_name not in deleted:
+                    print(f"::error file={KIND}::Secret {resource_name} ({path}, Kustomization {name}) is SOPS encrypted and kind does not delete it", file=sys.stderr)
                     failed = True
     return 1 if failed else 0
 
