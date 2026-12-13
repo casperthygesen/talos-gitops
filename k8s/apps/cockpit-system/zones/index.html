@@ -65,6 +65,7 @@
   .chip.open { background: var(--bad-bg); border-color: transparent; color: var(--bad); }
   .chip.mixed { background: var(--warn-bg); border-color: transparent; color: var(--warn); }
   .chip.mono { font-family: var(--mono); font-weight: 500; }
+  .inbs { display: flex; flex-direction: column; gap: 6px; } .inb .sm { margin-top: 2px; overflow-wrap: anywhere; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   /* zone cards */
   .zones { display: flex; flex-direction: column; gap: 12px; }
@@ -144,12 +145,14 @@
   <section><h2>Overview</h2><div id="overview" class="card tbl-wrap"></div></section>
   <section>
     <h2>Zones</h2>
+    <p class="sub" style="margin:0 0 12px">Workloads are listed from highest to lowest exposure: the worst thing that can reach them plus how far they can reach out. Red chips are open to any address or any host outside the cluster, amber is limited, green is closed.</p>
     <div id="zones" class="zones"></div>
   </section>
   <details class="how"><summary>How to read this page</summary>
+    <p>Workloads are sorted by a risk weight. Inbound counts the worst source: Omni login 1, a LoadBalancer reachable from named private ranges 2, a LoadBalancer reachable from any host outside the cluster or the internet (a tunnel or a public CIDR) 3. Egress adds listed domains 1 or any address 3. A higher sum comes first; equal sums sort by flows, then by name.</p>
     <p>A zone is the namespace label <code>portableinfo.cloud/zone</code>. Internet access is read from the Cilium network policies in the namespace that select the workload: <code>toFQDNs</code> names a domain, <code>world</code> or <code>all</code> or a public CIDR allows any address. Kubernetes NetworkPolicies are not read. A workload leaves through the egress gateway when a <code>CiliumEgressGatewayPolicy</code> selects its pods, otherwise from the address of its node.</p>
     <p>Inbound covers the internet and the LAN only, not traffic inside the cluster: a Cloudflare tunnel container in the pod, a rule that admits a public CIDR, or a LoadBalancer Service whose policy admits a source outside the cluster (the LAN counts as <code>world</code>). Omni login marks a Service the Omni exposer publishes.</p>
-    <p>Flows and denied traffic are Hubble metrics of the last hour or the last 24 hours, whichever the Window switch shows (1 hour is the default and is remembered in this browser). Flows are events Hubble saw leaving the workload for the internet (not bytes), matched by workload name. Denied is traffic the network policies dropped towards a peer with no workload (the internet, but also nodes). Workloads are Deployments, StatefulSets, DaemonSets, CronJobs and KubeVirt VMs.</p>
+    <p>Flows and blocked traffic are Hubble metrics of the last hour or the last 24 hours, whichever the Window switch shows (1 hour is the default and is remembered in this browser). Flows are events Hubble saw leaving the workload for the internet (not bytes), matched by workload name. Blocked is traffic the network policies dropped towards a peer with no workload (the internet, but also nodes). Workloads are Deployments, StatefulSets, DaemonSets, CronJobs and KubeVirt VMs.</p>
   </details>
 </main>
 
@@ -308,7 +311,7 @@ function build(d) {
 
 const compact = (n) => (n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(Math.round(n)));
 let hubbleOk = true; // false when the flow query failed: then "no traffic" would be a guess
-const EGRESS = { closed: ["closed", "No internet"], named: ["named", "Named domains"], mixed: ["mixed", "Domains and any address"], open: ["open", "Any address"] };
+const EGRESS = { closed: ["closed", "No internet"], named: ["named", "Listed domains"], mixed: ["mixed", "Listed domains and any address"], open: ["open", "Any address"] };
 // what the reader opened or chose; it survives the refresh
 let last = null; // { d, zones }
 
@@ -355,17 +358,18 @@ function workloadsTable(shown) {
     const list = !ranked ? `${shownD.map(chip).join("")}${rest.length ? `<details class="more"><summary class="chip">+${rest.length} more</summary><div class="chips">${rest.map(chip).join("")}</div></details>` : ""}`
       : "";
     const eg = !online ? `<span class="chip closed">No internet</span>`
-      : ranked ? `${anyChip ? `<div class="chips">${anyChip}</div>` : ""}<div class="dl"><div class="dl-head"><span>Destination</span><span>Lookups, ${WINDOWS[win()]}</span></div>${dests.slice(0, 5).map((d, k) => line(d, traffic[k])).join("")}${dests.length > 5 ? `<details class="more-rows"><summary>${dests.length - 5} more</summary>${dests.slice(5).map((d, k) => line(d, traffic[k + 5])).join("")}</details>` : ""}</div>`
+      : ranked ? `${anyChip ? `<div class="chips">${anyChip}</div>` : ""}<div class="dl"><div class="dl-head"><span>Destination</span><span>Flows, ${WINDOWS[win()]}</span></div>${dests.slice(0, 5).map((d, k) => line(d, traffic[k])).join("")}${dests.length > 5 ? `<details class="more-rows"><summary>${dests.length - 5} more</summary>${dests.slice(5).map((d, k) => line(d, traffic[k + 5])).join("")}</details>` : ""}</div>`
       : `<div class="chips">${anyChip}${list}</div>`;
     const dd = deniedOf(w), dn = dd.reduce((a, x) => a + x.n, 0);
-    const route = !online ? "" : w.gateway ? `<span class="route-gw" title="Policy ${esc(w.gateway.name)}">via gateway</span>` : `<span class="route-node">from node IP</span>`;
-    const flows = !online || !hubbleOk ? "" : w.flows ? `<span class="sm num">${compact(w.flows[win()])} flows in ${WINDOWS[win()]}</span>` : `<span class="sm">no traffic in ${WINDOWS[win()]}</span>`;
-    const denied = dn ? `<span class="sm num" title="${esc(dd.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.n).join("\n"))}">${compact(dn)} denied</span>` : "";
-    const inb = [...w.inbound.internet.map((x) => `<span class="chip open" title="${esc(x.what)}">Internet</span>`),
-      ...w.inbound.lan.map((x) => `<span class="chip ${x.from === ANY_OUTSIDE ? "open" : "mixed"}" title="${esc(x.service + " " + x.ports.join(", ") + " from " + x.from)}">LAN ${esc(x.ips.join(", "))}</span>`),
-      ...(w.inbound.omni.length ? [`<span class="chip mixed" title="${esc(w.inbound.omni.join(", "))}">Omni login</span>`] : [])];
+    const route = !online ? "" : w.gateway ? `<span class="route-gw" title="Policy ${esc(w.gateway.name)}">via gateway</span>` : `<span class="route-node">from the node's address</span>`;
+    const flows = !online || !hubbleOk ? "" : w.flows ? `<span class="sm num">${compact(w.flows[win()])} flows in ${WINDOWS[win()]}</span>` : `<span class="sm">0 flows in ${WINDOWS[win()]}</span>`;
+    const denied = dn ? `<span class="sm num" title="${esc(dd.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.n).join("\n"))}">${compact(dn)} blocked</span>` : "";
+    const item = (cls, label, detail, tip) => `<div class="inb"><span class="chip ${cls}" title="${esc(tip || detail)}">${label}</span><div class="sm">${esc(detail)}</div></div>`;
+    const inb = [...w.inbound.internet.map((x) => item("open", "Internet", x.what)),
+      ...w.inbound.lan.map((x) => item(x.from === ANY_OUTSIDE ? "open" : "mixed", `LAN ${esc(x.ips.join(", "))}`, `${x.service} · ${x.ports.join(", ") || "all ports"} · from ${x.from}`)),
+      ...w.inbound.omni.map((x) => item("mixed", "Omni login", `Service ${x}`))];
     return `<li class="wl"><div class="wl-name"><b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div></div>
-      <div class="wl-in"><div class="dir-h"><span aria-hidden="true">&#8601;</span> Inbound <span class="sm">from outside</span></div>${inb.length ? `<div class="chips">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div>
+      <div class="wl-in"><div class="dir-h"><span aria-hidden="true">&#8601;</span> Inbound <span class="sm">from outside</span></div>${inb.length ? `<div class="inbs">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div>
       <div class="wl-main"><div class="dir-h"><span aria-hidden="true">&#8599;</span> Egress <span class="sm">to the internet</span></div>${eg}<div class="wl-meta">${[route, flows, denied].filter(Boolean).join(" · ")}</div></div></li>`;
   };
   const quiet = (w) => w.egress.level === "closed" && !w.inbound.internet.length && !w.inbound.lan.length && !w.inbound.omni.length && !deniedOf(w).length;
