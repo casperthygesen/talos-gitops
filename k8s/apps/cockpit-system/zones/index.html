@@ -336,7 +336,7 @@ const deniedOf = (w) => w.denied.map((x) => ({ ...x, n: win() === "day" ? x.coun
 const RISK_INBOUND = (w) => Math.max(0, ...w.inbound.internet.map(() => 3), ...w.inbound.lan.map((x) => (x.from === "any host outside the cluster" ? 3 : 2)), ...w.inbound.omni.map(() => 1));
 const RISK_EGRESS = { closed: 0, named: 1, mixed: 3, any: 3 };
 const riskOf = (w) => RISK_INBOUND(w) + (RISK_EGRESS[w.egress.level] ?? 0);
-const RISK_LEVEL = (n) => (n >= 3 ? ["open", "high risk"] : n >= 1 ? ["named", "medium risk"] : ["closed", "low risk"]);
+const RISK_LEVEL = (n) => (n >= 3 ? ["open", "high risk"] : n >= 1 ? ["mixed", "medium risk"] : ["closed", "low risk"]);
 const byRisk = (a, b) => riskOf(b) - riskOf(a) || (b.flows?.[win()] ?? -1) - (a.flows?.[win()] ?? -1) || cmp(a.name, b.name);
 const byTraffic = (get) => (a, b) => (get(b) ?? -1) - (get(a) ?? -1) || cmp(a.name ?? a, b.name ?? b);
 
