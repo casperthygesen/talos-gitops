@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # Run by the cloud-init bootcmd on every boot, before github-runner-image-load.service pulls the Image= of the drop-in, from a
-# copy of the ConfigMap disk bootc-pool-runner-site in /run/site (the user data of a VirtualMachine is limited to 2048 bytes).
+# copy of the ConfigMap disk bootc-build-runner-site in /run/site (the user data of a VirtualMachine is limited to 2048 bytes).
 set -euo pipefail
 site=/run/site
 

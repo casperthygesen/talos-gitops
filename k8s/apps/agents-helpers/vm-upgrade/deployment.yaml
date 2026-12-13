@@ -65,7 +65,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: vm-upgrade-tokens
-                  key: bootc-pool-runner
+                  key: bootc-build-runner
           readinessProbe:
             httpGet:
               path: /ready

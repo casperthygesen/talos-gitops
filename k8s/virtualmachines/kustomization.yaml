@@ -9,4 +9,4 @@ resources:
   - homeserver-vm/
   - talos-runner-vm/
   - bootc-mirror-runner-vm/
-  - bootc-pool-runner-vm/
+  - bootc-build-runner-vm/

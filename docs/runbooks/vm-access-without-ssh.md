@@ -4,8 +4,8 @@ Applies to the VMs that nobody can log into by default:
 
 | VM | Namespace | OS | Account in the image | Guide |
 |---|---|---|---|---|
-| `bootc-pool-runner-vm` | `arc-runners-system` | [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) (Fedora bootc) | none | [bootc VMs](#bootc-vms-mirror-and-pool) |
-| `bootc-mirror-runner-vm` | `arc-runners-system` | github-runner-bootc | none | [bootc VMs](#bootc-vms-mirror-and-pool) |
+| `bootc-build-runner-vm` | `arc-runners-system` | [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) (Fedora bootc) | none | [bootc VMs](#bootc-vms-mirror-and-build) |
+| `bootc-mirror-runner-vm` | `arc-runners-system` | github-runner-bootc | none | [bootc VMs](#bootc-vms-mirror-and-build) |
 | `talos-runner-vm` | `arc-runners-system` | Talos Linux | none, and no shell or SSH at all | [Talos VM](#talos-runner-vm) |
 
 `claude-vm` and `homeserver-vm` have SSH seeded (`k8s/virtualmachines/claude-vm/README.md`); they are not covered here.
@@ -24,7 +24,7 @@ Applies to the VMs that nobody can log into by default:
   deny it here (the VM's default deny admits no ingress, and `kubevirt-default-deny` in `k8s/infra/kubevirt/networkpolicy.yaml` allows egress only to DNS, the API
   server and `kubevirt-system`). See [Temporary network allowance](#temporary-network-allowance).
 
-## bootc VMs (mirror and pool)
+## bootc VMs (mirror and build)
 
 The image carries no user, password or SSH key (`docs/install.md` of github-runner-bootc: "If you lose access, reinstall"). `sshd` runs, but the
 disk authorizes only a throwaway key, so nobody can log in. A login prompt on the console is of no use: there is no account to type.
@@ -34,9 +34,9 @@ disk authorizes only a throwaway key, so nobody can log in. A login prompt on th
 Nothing here changes the guest, and none of it needs an account.
 
 ```sh
-export NS=arc-runners-system VM=bootc-pool-runner-vm   # or bootc-mirror-runner-vm
+export NS=arc-runners-system VM=bootc-build-runner-vm   # or bootc-mirror-runner-vm
 
-# boot, cloud-init and the runner units (the pool VM also logs github-runner@ and the image load there)
+# boot, cloud-init and the runner units (the build VM also logs github-runner@ and the image load there)
 kubectl -n $NS logs -l kubevirt.io/vm=$VM -c guest-console-log --tail=200
 
 # what the guest agent reports: OS, hostname, addresses, file systems, logged-in users (qemu-guest-agent is enabled in the image)
@@ -53,20 +53,20 @@ kubectl -n $NS get vm $VM
   live (leave with `Ctrl+]`), but it ends at a `login:` prompt.
 - The Update VMs page (`vm-upgrade`) shows whether the guest still reports its booted and staged deployment. A VM whose last poll is old is not running
   the poller or has no network.
-- GitHub shows whether the runners registered: Settings, Actions, Runners of `casperthygesen/talos-gitops` (both VMs register there, with the label `bootc-pool` or `arc-mirror`).
+- GitHub shows whether the runners registered: Settings, Actions, Runners of `casperthygesen/talos-gitops` (both VMs register there, with the label `bootc-build` or `arc-mirror`).
 
 ### 2. Get a shell: seed a key through cloud-init
 
 `cloud-init` runs `users` and `ssh_authorized_keys` once per instance, and KubeVirt keeps the instance id of a VM, so adding them to the user data of an existing
 VM does nothing. A `bootcmd` runs on every boot, so use that. cloud-init's NoCloud documentation says a changed seed needs a new instance id or a fresh disk;
-on `bootc-pool-runner-vm` a restarted VM did run a changed `bootcmd` (the poller was added to the user data and ran after the restart), so the seed is read again
+on `bootc-build-runner-vm` a restarted VM did run a changed `bootcmd` (the poller was added to the user data and ran after the restart), so the seed is read again
 at the start of a VMI here. Confirm it before you rely on it: after the restart, look in the console log for the `bootcmd` output, or try the login; if the key
 was not added, stop at step 4 and use the recreate below, which gives the guest a fresh disk.
 
 1. Check the runners are idle (`casperthygesen/talos-gitops`, Settings, Actions, Runners): the restart in step 4 kills a running job.
 2. Make a key for this: `ssh-keygen -t ed25519 -f ~/.ssh/vm-break-glass -C "break-glass $(date +%F)"`.
 3. Add the public key to the user data. It is in Git, so this is a pull request, and Flux and External Secrets would overwrite a hand edit within the refresh interval (1 h).
-   - `bootc-mirror-runner-vm` and `bootc-pool-runner-vm`: `externalsecret.yaml` of the VM, a new first item under `bootcmd:`:
+   - `bootc-mirror-runner-vm` and `bootc-build-runner-vm`: `externalsecret.yaml` of the VM, a new first item under `bootcmd:`:
 
      ```yaml
      - |
@@ -76,7 +76,7 @@ was not added, stop at step 4 and use the recreate below, which gives the guest 
        restorecon -R /root/.ssh || true
      ```
 
-     The pool VM's user data is a Secret only from the pull request that adds it to the Update VMs page; before that it is inline in `virtualmachine.yaml`
+     The build VM's user data is a Secret only from the pull request that adds it to the Update VMs page; before that it is inline in `virtualmachine.yaml`
      (`spec.template.spec.volumes[cloudinitdisk].cloudInitNoCloud.userData`), where it counts against KubeVirt's 2048 byte limit.
    - A public key is not a secret, so it is safe in Git. Never put a password or private key there.
 4. After Flux has applied it (the Secret changes within the refresh interval; `kubectl -n $NS get externalsecret`), restart the VM, because KubeVirt reads the user data
@@ -113,7 +113,7 @@ Recreate the VM: it keeps no state that is not in Git or GitHub. Do the steps in
 and the new import cannot start:
 
 ```sh
-export NS=arc-runners-system VM=bootc-pool-runner-vm   # the VM you are recreating: the names below follow it
+export NS=arc-runners-system VM=bootc-build-runner-vm   # the VM you are recreating: the names below follow it
 flux suspend kustomization gitops-virtualmachines        # or Flux starts the VM again
 virtctl -n $NS stop $VM
 kubectl -n $NS wait --for=delete vmi/$VM --timeout=5m
@@ -141,7 +141,7 @@ here, and the pod needs an image that zot has and a policy exemption for `losetu
 delete them afterwards (Flux does not prune what is not in its inventory, so a forgotten policy stays).
 
 ```sh
-export NS=arc-runners-system VM=bootc-pool-runner-vm PORT=22   # PORT=50000 for the Talos maintenance API of talos-runner-vm
+export NS=arc-runners-system VM=bootc-build-runner-vm PORT=22   # PORT=50000 for the Talos maintenance API of talos-runner-vm
 kubectl apply -f - <<YAML
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy

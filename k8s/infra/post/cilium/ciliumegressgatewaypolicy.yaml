@@ -28,7 +28,7 @@ spec:
             operator: In
             values:
               - bootc-mirror-runner-vm
-              - bootc-pool-runner-vm
+              - bootc-build-runner-vm
               - talos-runner-vm
   destinationCIDRs:
     - 0.0.0.0/0

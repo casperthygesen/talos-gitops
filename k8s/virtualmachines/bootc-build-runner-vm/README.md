@@ -1,19 +1,19 @@
-# bootc-pool-runner-vm on KubeVirt
+# bootc-build-runner-vm on KubeVirt
 
-The privileged runner pool (issue #2454): a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with 2 ephemeral runner
-instances for `casperthygesen/talos-gitops`, label `bootc-pool`. A job is root on the host (privileged runner container with a Docker daemon), so the
-host holds nothing but its runners. 2 vCPU, 12 GiB, on `talos-vt2-qp8`, an 80Gi `lvm-fast` filesystem volume, UEFI, pod network with no ingress, in
+The privileged runner VM of the label `bootc-build` (issue #2454, one VM per runner label): a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with 2 ephemeral runner
+instances for `casperthygesen/talos-gitops`, label `bootc-build`. A job is root on the host (privileged runner container with a Docker daemon), so the
+host holds nothing but its runners. 2 vCPU, 8 GiB (the limits of the build set it replaces: 6 GiB runner and 6 GiB Docker daemon per job), on any node that runs VMs, an 80Gi `lvm-fast` filesystem volume, UEFI, pod network with no ingress, in
 `arc-runners-system`.
 
 ## Bring-up
 
 Like `bootc-mirror-runner-vm/` (its README has the GitHub App requirements): Flux creates the VM, CDI imports the containerDisk, and at the first
 boot cloud-init (the user data in `virtualmachine.yaml`) stores the App of `github-app-auth` with `github-runner-seed-app` and starts the instances.
-The runners appear in GitHub under the label `bootc-pool`.
+The runners appear in GitHub under the label `bootc-build`.
 
 ## Runner image and drop-in
 
-`runner-site.conf` is the drop-in of the runner unit. It and `boot.sh` are the ConfigMap `bootc-pool-runner-site`, attached as a disk. On every boot
+`runner-site.conf` is the drop-in of the runner unit. It and `boot.sh` are the ConfigMap `bootc-build-runner-site`, attached as a disk. On every boot
 the cloud-init `bootcmd` runs `boot.sh`, which copies the drop-in and the CA of zot's certificate into the guest before
 `github-runner-image-load.service` pulls the drop-in's `Image=`. The steps are a script on the disk because KubeVirt limits the user data to
 2048 bytes. The drop-in:
@@ -28,16 +28,16 @@ not at a reboot of the guest.
 
 ## OS updates
 
-The guest reports to the Update VMs page (`k8s/apps/agents-helpers/`, name `bootc-pool-runner`) and runs `github-runner-update.service` when its button is
+The guest reports to the Update VMs page (`k8s/apps/agents-helpers/`, name `bootc-build-runner`) and runs `github-runner-update.service` when its button is
 pressed, like `bootc-mirror-runner-vm/`. The poller files are the shared `../vm-upgrade-poll/` plus this VM's `vm-upgrade-poll.conf`, in the ConfigMap
-`bootc-pool-upgrade-poll` (the kustomization renames the shared one, because the mirror VM merges its own settings into a ConfigMap of the same name in
+`bootc-build-upgrade-poll` (the kustomization renames the shared one, because the mirror VM merges its own settings into a ConfigMap of the same name in
 this namespace). The poll token comes from the cloud-init Secret (`externalsecret.yaml`); a rotated token needs a restart of the VM. Egress to the page is
 a rule in `networkpolicy.yaml`.
 
 ## Logs
 
 There is no exec into the guest, so the runner units and `github-runner-image-load.service` log to the serial console as well as the journal
-(drop-ins from `boot.sh`): `kubectl -n arc-runners-system logs -l kubevirt.io/vm=bootc-pool-runner-vm -c guest-console-log`.
+(drop-ins from `boot.sh`): `kubectl -n arc-runners-system logs -l kubevirt.io/vm=bootc-build-runner-vm -c guest-console-log`.
 
 ## Egress
 
@@ -47,5 +47,5 @@ The VM leaves the cluster through the egress gateway (`ciliumegressgatewaypolicy
 
 ## Not verified
 
-The VM has not booted yet: the pull of the drop-in's `Image=` from zot, `use-cache-server` on a running runner and a job on `bootc-pool` are
+The VM has not booted yet: the pull of the drop-in's `Image=` from zot, `use-cache-server` on a running runner and a job on `bootc-build` are
 unverified. No workflow uses the label yet.

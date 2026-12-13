@@ -7,12 +7,12 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: bootc-pool-runner-vm-default-deny
+  name: bootc-build-runner-vm-default-deny
   namespace: arc-runners-system
 spec:
   endpointSelector:
     matchLabels:
-      kubevirt.io/vm: bootc-pool-runner-vm
+      kubevirt.io/vm: bootc-build-runner-vm
   ingress:
     - {}
   egress:
@@ -21,12 +21,12 @@ spec:
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: bootc-pool-runner-vm-egress
+  name: bootc-build-runner-vm-egress
   namespace: arc-runners-system
 spec:
   endpointSelector:
     matchLabels:
-      kubevirt.io/vm: bootc-pool-runner-vm
+      kubevirt.io/vm: bootc-build-runner-vm
   egress:
     - toCIDR:
         - 192.168.1.1/32
