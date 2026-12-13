@@ -41,3 +41,21 @@ jobs:
           key: pool-smoke-${{ github.run_id }}
       - name: Write cache
         run: mkdir -p /tmp/pool-smoke && date > /tmp/pool-smoke/stamp
+
+  # A second job restores what the first saved in its post step: a real hit, not only a write.
+  restore:
+    needs: smoke
+    runs-on: bootc-pool
+    timeout-minutes: 10
+    steps:
+      - name: Restore cache
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/pool-smoke
+          key: pool-smoke-${{ github.run_id }}
+          fail-on-cache-miss: true
+      - name: Check the restored file
+        run: |
+          echo "cache hit: ${{ steps.cache.outputs.cache-hit }}"
+          cat /tmp/pool-smoke/stamp
