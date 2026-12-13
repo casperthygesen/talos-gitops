@@ -1,6 +1,6 @@
 name: Build and release the GitHub Actions runner image (light)
 
-# Caller of build-release-image.yaml.
+# Caller of build-release-image.yaml (cold-cache build test, do not merge).
 on:
   push:
     branches:
