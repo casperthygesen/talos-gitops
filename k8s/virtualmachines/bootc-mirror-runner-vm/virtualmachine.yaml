@@ -14,6 +14,8 @@ spec:
       labels:
         kubevirt.io/vm: bootc-mirror-runner-vm
     spec:
+      # Batch work: never preempts another pod and is the first to give way (PriorityClass low)
+      priorityClassName: low
       # Only nodes with /dev/kvm (virt-handler labels them schedulable)
       nodeSelector:
         kubevirt.io/schedulable: "true"
