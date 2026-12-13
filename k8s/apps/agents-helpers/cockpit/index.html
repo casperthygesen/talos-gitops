@@ -941,11 +941,11 @@ const RenovateRunsPanel = (d) => {
     })}</ul>`);
 };
 
-const VM_NAMES = { "claude-vm": "Claude VM", homeserver: "Home server", "bootc-mirror-runner": "Mirror runner", "bootc-build-runner": "Build runner" };
+const VM_NAMES = { "claude-vm": "Claude VM", homeserver: "Home server", "bootc-mirror-runner": "Mirror runner", "bootc-build-runner": "Build runner", "bootc-e2e-runner": "E2E runner" };
 // The groups a VM reports (VM_GROUP of its poller settings); the order is by name, the VMs without a group last.
 const VM_GROUPS = { workstation: "Workstation", "github-runner-bootc": "github-runner-bootc" };
 // The group of each VM by name, for a VM whose report has expired or not arrived (the reported group wins); the names are vm_names of the vm-upgrade pipeline.
-const VM_DEFAULT_GROUP = { "claude-vm": "workstation", homeserver: "workstation", "bootc-mirror-runner": "github-runner-bootc", "bootc-build-runner": "github-runner-bootc" };
+const VM_DEFAULT_GROUP = { "claude-vm": "workstation", homeserver: "workstation", "bootc-mirror-runner": "github-runner-bootc", "bootc-build-runner": "github-runner-bootc", "bootc-e2e-runner": "github-runner-bootc" };
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const groupOf = (name, vms) => vms[name]?.vm?.group || (own(VM_DEFAULT_GROUP, name) ? VM_DEFAULT_GROUP[name] : "");
 // Only the VMs of this group are shown (VM_PANEL_GROUP); empty shows every VM.

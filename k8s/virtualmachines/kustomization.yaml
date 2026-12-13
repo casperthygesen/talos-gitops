@@ -10,3 +10,4 @@ resources:
   - talos-runner-vm/
   - bootc-mirror-runner-vm/
   - bootc-build-runner-vm/
+  - bootc-e2e-runner-vm/

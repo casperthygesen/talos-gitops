@@ -29,6 +29,7 @@ spec:
             values:
               - bootc-mirror-runner-vm
               - bootc-build-runner-vm
+              - bootc-e2e-runner-vm
               - talos-runner-vm
   destinationCIDRs:
     - 0.0.0.0/0
