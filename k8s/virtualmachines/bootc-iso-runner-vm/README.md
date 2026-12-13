@@ -1,7 +1,7 @@
 # bootc-iso-runner-vm on KubeVirt
 
 The privileged runner VM of the label `bootc-iso` (issue #2454, one VM per runner label): a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with 1 ephemeral runner
-instances for `casperthygesen/github-runner-bootc`, label `bootc-iso`. A job is root on the host (privileged runner container; the image is the podman one (`github-actions-runner-bootc`), so the site drop-in replaces the unit's `/entrypoint`, which needs dockerd), so the
+instances for `casperthygesen/github-runner-bootc`, label `bootc-iso`. A job is root on the host (privileged runner container; the image is the podman one (`github-actions-runner-bootc`), so the site drop-in replaces the unit's `/entrypoint`, which needs dockerd, with `entrypoint.sh`, which also delegates the cgroup controllers to nested containers), so the
 host holds nothing but its runners. 2 vCPU, 8 GiB (the ISO set has a 12 GiB limit; its peak over 14 days was 6 GiB), on any node that runs VMs, an 80Gi `lvm-fast` filesystem volume, UEFI, pod network with no ingress, in
 `arc-runners-system`.
 
