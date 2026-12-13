@@ -16,7 +16,14 @@ runs:
         # on the private runner Docker Hub is not reachable: the image comes through zot (ZOT_HOST is set on the runner VMs, which
         # reach zot by its LAN address; the runner pods use the cluster name)
         if [[ "${RUNNER_ENVIRONMENT}" == self-hosted ]]; then
-          echo "driver-opts=image=${ZOT_HOST:-zot.registry-system.svc.cluster.local:5000}/mirror.gcr.io/${image}" >> "$GITHUB_OUTPUT"
+          {
+            echo "driver-opts<<DRIVER_OPTS"
+            echo "image=${ZOT_HOST:-zot.registry-system.svc.cluster.local:5000}/mirror.gcr.io/${image}"
+            # on the runner VMs the cache server hands out URLs under its cluster name, which only the runner container resolves
+            # (AddHost= of its site drop-in): BuildKit shares its network, and so its /etc/hosts, to save and load the type=gha cache
+            if [[ -n "${ZOT_HOST:-}" ]]; then echo "network=host"; fi
+            echo "DRIVER_OPTS"
+          } >> "$GITHUB_OUTPUT"
         fi
     - name: BuildKit config
       id: config
