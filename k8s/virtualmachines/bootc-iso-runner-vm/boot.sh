@@ -11,6 +11,7 @@ cp /run/zot-ca/ca-bundle.crt /etc/github-runner/zot-ca.crt
 cp /run/zot-ca/ca-bundle.crt /etc/containers/certs.d/192.168.1.240:5000/ca.crt
 umount /run/zot-ca
 cp "$site/10-site.conf" /etc/containers/systemd/github-runner@.container.d/10-site.conf
+install -m 0755 "$site/entrypoint.sh" /etc/github-runner/entrypoint.sh
 install -d -o 1001 -g 1001 /var/lib/github-runner/1/bib
 
 # the client certificate of zot's identity "build", mounted where BuildKit looks for it (the key is world-readable: the runner user in the
