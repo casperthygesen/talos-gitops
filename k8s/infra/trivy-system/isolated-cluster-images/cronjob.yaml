@@ -43,7 +43,7 @@ spec:
                   drop:
                     - ALL
             - name: github-actions-runner
-              image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261212.1470@sha256:d53a35686353a8e250184f289e497983af94217d28d764d62ade9d55d8589309
+              image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261213.1677@sha256:9f669639b1941a162901ea683ef4a3a50750963be56f9f2dac9186f1e3aa0197
               command:
                 - /nonexistent
               resources:
