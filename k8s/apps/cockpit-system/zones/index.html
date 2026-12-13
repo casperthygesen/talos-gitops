@@ -332,11 +332,10 @@ const destTraffic = (w, dest) => w.flows?.byDestination?.[win()]?.[dest] ?? null
 const deniedOf = (w) => w.denied.map((x) => ({ ...x, n: win() === "day" ? x.count : x.hour })).filter((x) => x.n > 0);
 // Risk weight of a workload: how exposed it is from outside plus how far it may reach out. Each direction counts its worst source.
 // Inbound: Omni login 1, a LoadBalancer reachable from named private ranges 2, from any host outside the cluster (Traefik) or the internet (tunnel, public CIDR) 3.
-// Egress: named domains 1, any address 3. The sum sorts the rows; 0 is low, 1 to 2 medium, 3 and up high.
+// Egress: named domains 1, any address 3. The sum sorts the rows, highest first.
 const RISK_INBOUND = (w) => Math.max(0, ...w.inbound.internet.map(() => 3), ...w.inbound.lan.map((x) => (x.from === "any host outside the cluster" ? 3 : 2)), ...w.inbound.omni.map(() => 1));
 const RISK_EGRESS = { closed: 0, named: 1, mixed: 3, any: 3 };
 const riskOf = (w) => RISK_INBOUND(w) + (RISK_EGRESS[w.egress.level] ?? 0);
-const RISK_LEVEL = (n) => (n >= 3 ? ["open", "high risk"] : n >= 1 ? ["mixed", "medium risk"] : ["closed", "low risk"]);
 const byRisk = (a, b) => riskOf(b) - riskOf(a) || (b.flows?.[win()] ?? -1) - (a.flows?.[win()] ?? -1) || cmp(a.name, b.name);
 const byTraffic = (get) => (a, b) => (get(b) ?? -1) - (get(a) ?? -1) || cmp(a.name ?? a, b.name ?? b);
 
@@ -364,7 +363,7 @@ function workloadsTable(shown) {
     const inb = [...w.inbound.internet.map((x) => `<span class="chip open" title="${esc(x.what)}">internet</span>`),
       ...w.inbound.lan.map((x) => `<span class="chip named" title="${esc(x.service + " " + x.ports.join(", ") + " from " + x.from)}">LAN ${esc(x.ips.join(", "))}</span>`),
       ...(w.inbound.omni.length ? [`<span class="chip" title="${esc(w.inbound.omni.join(", "))}">Omni login</span>`] : [])];
-    return `<li class="wl"><div class="wl-name"><b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div><span class="chip ${RISK_LEVEL(riskOf(w))[0]}" title="inbound ${RISK_INBOUND(w)} + egress ${RISK_EGRESS[w.egress.level] ?? 0}">${RISK_LEVEL(riskOf(w))[1]}</span></div>
+    return `<li class="wl"><div class="wl-name"><b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div></div>
       <div class="wl-in"><div class="dir-h"><span aria-hidden="true">&#8601;</span> Inbound <span class="sm">from outside</span></div>${inb.length ? `<div class="chips">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div>
       <div class="wl-main"><div class="dir-h"><span aria-hidden="true">&#8599;</span> Egress <span class="sm">to the internet</span></div>${eg}<div class="wl-meta">${[route, flows, denied].filter(Boolean).join(" · ")}</div></div></li>`;
   };
