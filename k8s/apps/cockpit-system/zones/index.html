@@ -84,9 +84,6 @@
   ul.list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 9px 0; border-top: 1px solid var(--grid); }
   ul.list li:first-child { border-top: 0; }
   .route-gw { color: var(--ok); font-weight: 600; } .route-node { color: var(--ink-2); font-weight: 600; }
-  details.how { color: var(--muted); font-size: var(--fs-sm); }
-  details.how summary { cursor: pointer; color: var(--accent); font-weight: 600; }
-  details.how p { max-width: 60rem; }
   /* The egress gateway panel: its own colour, a heavier border and a flow of pods, gateway nodes and the internet */
   .gw { border: 2px solid var(--accent); background: linear-gradient(180deg, var(--info-bg), var(--surface) 140px); border-radius: 16px; padding: 0; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
   .gw-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; background: var(--accent); color: #fff; padding: 10px 16px; }
@@ -148,12 +145,6 @@
     <p class="sub" style="margin:0 0 12px">Workloads are listed from highest to lowest exposure: the worst thing that can reach them plus how far they can reach out. Red chips are open to any address or any host outside the cluster, amber is limited, green is closed.</p>
     <div id="zones" class="zones"></div>
   </section>
-  <details class="how"><summary>How to read this page</summary>
-    <p>Workloads are sorted by a risk weight. Inbound counts the worst source: Omni login 1, a LoadBalancer reachable from named private ranges 2, a LoadBalancer reachable from any host outside the cluster or the internet (a tunnel or a public CIDR) 3. Egress adds listed domains 1 or any address 3. A higher sum comes first; equal sums sort by flows, then by name.</p>
-    <p>A zone is the namespace label <code>portableinfo.cloud/zone</code>. Internet access is read from the Cilium network policies in the namespace that select the workload: <code>toFQDNs</code> names a domain, <code>world</code> or <code>all</code> or a public CIDR allows any address. Kubernetes NetworkPolicies are not read. A workload leaves through the egress gateway when a <code>CiliumEgressGatewayPolicy</code> selects its pods, otherwise from the address of its node.</p>
-    <p>Inbound covers the internet and the LAN only, not traffic inside the cluster: a Cloudflare tunnel container in the pod, a rule that admits a public CIDR, or a LoadBalancer Service whose policy admits a source outside the cluster (the LAN counts as <code>world</code>). Omni login marks a Service the Omni exposer publishes.</p>
-    <p>Flows and blocked traffic are Hubble metrics of the last hour or the last 24 hours, whichever the Window switch shows (1 hour is the default and is remembered in this browser). Flows are events Hubble saw leaving the workload for the internet (not bytes), matched by workload name. Blocked is traffic the network policies dropped towards a peer with no workload (the internet, but also nodes). Workloads are Deployments, StatefulSets, DaemonSets, CronJobs and KubeVirt VMs.</p>
-  </details>
 </main>
 
 <script>
