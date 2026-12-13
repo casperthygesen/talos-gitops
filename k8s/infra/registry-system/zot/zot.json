@@ -20,12 +20,43 @@
         "**": {
           "policies": [
             {
-              "users": ["signer", "mirror"],
+              "users": ["signer"],
               "actions": ["read", "create", "update"]
+            },
+            {
+              "users": ["mirror"],
+              "actions": ["read", "create"]
             },
             {
               "users": ["build"],
               "actions": ["read"]
+            }
+          ],
+          "anonymousPolicy": ["read"]
+        },
+        "ghcr.io/aquasecurity/trivy-db": {
+          "policies": [
+            {
+              "users": ["mirror"],
+              "actions": ["read", "create", "update"]
+            }
+          ],
+          "anonymousPolicy": ["read"]
+        },
+        "ghcr.io/aquasecurity/trivy-java-db": {
+          "policies": [
+            {
+              "users": ["mirror"],
+              "actions": ["read", "create", "update"]
+            }
+          ],
+          "anonymousPolicy": ["read"]
+        },
+        "ghcr.io/casperthygesen/manifests/**": {
+          "policies": [
+            {
+              "users": ["mirror"],
+              "actions": ["read", "create", "update"]
             }
           ],
           "anonymousPolicy": ["read"]
