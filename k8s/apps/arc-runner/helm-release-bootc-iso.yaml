@@ -37,7 +37,7 @@ spec:
     scaleSetLabels:
       - arc-github-runner-bootc-iso
 
-    maxRunners: 1
+    maxRunners: 0 # the iso jobs run on bootc-iso-runner-vm (same label); the pod's volume ran out of quota
     minRunners: 0
 
     githubConfigSecret: github-app-auth
