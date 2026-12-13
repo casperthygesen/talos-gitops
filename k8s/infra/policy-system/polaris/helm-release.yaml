@@ -991,7 +991,6 @@ spec:
         - namespace: arc-runners-system
           controllerNames:
             - arc-homeserver-bootc-build
-            - arc-github-runner-bootc-iso
             - arc-talos-gitops-e2e
             - arc-talos-gitops-build
           rules:
@@ -1010,14 +1009,12 @@ spec:
         - namespace: arc-runners-system
           controllerNames:
             - arc-homeserver-bootc-build
-            - arc-github-runner-bootc-iso
           rules:
             - hostPathSet
         # the runner image writes to /etc and patches Runner.Worker.dll; the chart has no probe values for runner pods
         - namespace: arc-runners-system
           controllerNames:
             - arc-homeserver-bootc-build
-            - arc-github-runner-bootc-iso
             - arc-github-runner-bootc-upload
             - arc-talos-gitops-e2e
             - arc-talos-gitops-build

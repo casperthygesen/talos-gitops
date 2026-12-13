@@ -134,9 +134,9 @@ Beyond the Polaris exemptions, Cilium is in `k8s/infra/cilium/rendered/`:
 
 Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`.
 
-- All scale sets except `arc-github-runner-bootc-upload` and `arc-talos-gitops-light` have a privileged container; `arc-homeserver-bootc-build`, `arc-github-runner-bootc-iso` also mount hostPath `/dev` (root on the node).
-- `arc-github-runner-bootc-iso` and `arc-talos-gitops-e2e` serve public repositories.
-- `arc-homeserver-bootc-build`, `arc-github-runner-bootc-iso` and `arc-github-runner-bootc-upload` can read `FILESERVER_TOKEN` (fileserver upload, private only: a person makes a file public on the admin page); the talos-gitops scale sets cannot.
+- All scale sets except `arc-github-runner-bootc-upload` and `arc-talos-gitops-light` have a privileged container; `arc-homeserver-bootc-build` also mounts hostPath `/dev` (root on the node).
+- `arc-talos-gitops-e2e` serves public repositories (and the runner VM `bootc-iso-runner-vm`, outside ARC, serves `github-runner-bootc`).
+- `arc-homeserver-bootc-build`, `arc-github-runner-bootc-upload` and the VM `bootc-iso-runner-vm` can read `FILESERVER_TOKEN` (fileserver upload, private only: a person makes a file public on the admin page); the talos-gitops scale sets cannot.
 - Controls *outside the repo*: owner-only write access, approval for outside collaborators' runs, `environment: file-upload`.
 
 ### Virtual machines

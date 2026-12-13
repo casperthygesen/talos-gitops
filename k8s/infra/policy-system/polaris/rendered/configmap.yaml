@@ -893,7 +893,6 @@ data:
         - hostPathSet
       - controllerNames:
         - arc-homeserver-bootc-build
-        - arc-github-runner-bootc-iso
         - arc-talos-gitops-e2e
         - arc-talos-gitops-build
         namespace: arc-runners-system
@@ -910,13 +909,11 @@ data:
         - runAsRootAllowed
       - controllerNames:
         - arc-homeserver-bootc-build
-        - arc-github-runner-bootc-iso
         namespace: arc-runners-system
         rules:
         - hostPathSet
       - controllerNames:
         - arc-homeserver-bootc-build
-        - arc-github-runner-bootc-iso
         - arc-github-runner-bootc-upload
         - arc-talos-gitops-e2e
         - arc-talos-gitops-build
