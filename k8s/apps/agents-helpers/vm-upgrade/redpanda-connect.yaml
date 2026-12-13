@@ -56,7 +56,7 @@ pipeline:
     - mapping: |
         let vm_names = ["claude-vm", "homeserver", "bootc-mirror-runner", "bootc-build-runner", "bootc-e2e-runner"]
         let tokens = {"claude-vm": env("VM_TOKEN_CLAUDE_VM").or(""), "homeserver": env("VM_TOKEN_HOMESERVER").or(""), "bootc-mirror-runner": env("VM_TOKEN_BOOTC_MIRROR_RUNNER").or(""), "bootc-build-runner": env("VM_TOKEN_BOOTC_POOL_RUNNER").or(""), "bootc-e2e-runner": env("VM_TOKEN_BOOTC_E2E_RUNNER").or("")}
-        let m = @http_server_request_path.re_find_object("^/api/v1/vms/(?P<vm>[a-z-]+)/(?P<action>[a-z]+)$")
+        let m = @http_server_request_path.re_find_object("^/api/v1/vms/(?P<vm>[a-z0-9-]+)/(?P<action>[a-z]+)$")
         let vm = if $vm_names.contains($m.vm.or("")) { $m.vm } else { "" }
         let token = if $vm == "" { "" } else { $tokens.get($vm).or("") }
         meta vm = $vm
