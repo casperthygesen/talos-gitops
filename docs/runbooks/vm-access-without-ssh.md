@@ -15,12 +15,14 @@ Applies to the VMs that nobody can log into by default:
 - Use the owner's kubeconfig (`config/kubeconfig.yaml`, loaded by `.envrc`). The Elevate tiers (`k8s/apps/cockpit-system/clusterrole-elevated.yaml`) do not
   grant the KubeVirt subresources `console`, `portforward` and `vnc`, so a token from the Elevate page is not enough.
 - `virtctl` is not in `mise.toml`. Download the release that matches the cluster's KubeVirt from
-  <https://github.com/kubevirt/kubevirt/releases> (`kubectl -n kubevirt get kubevirt -o jsonpath='{.items[0].status.observedKubeVirtVersion}'`).
+  <https://github.com/kubevirt/kubevirt/releases> (`kubectl -n kubevirt-system get kubevirt -o jsonpath='{.items[0].status.observedKubeVirtVersion}'`).
   The Claude VM cannot reach the cluster, so run these steps on your own machine.
 - The VMs run on the `homelab` cluster. `talos-runner-vm` is also the single node of the Omni cluster `homelab-runners`, which has its own kubeconfig
   (`config/homelab-runners-kubeconfig.yaml`).
-- `virtctl console`, `port-forward` and `ssh` go through the Kubernetes API and `virt-handler`, not through the VM pod's network policy, which admits no ingress.
-  (Not verified on this cluster: if a step is refused, check the API server's audit log before changing a network policy.)
+- `virtctl console` and the `guestosinfo`, `fslist` and `userlist` calls need no network allowance. `virtctl port-forward` and `virtctl ssh` do: `virt-api` (namespace
+  `kubevirt-system`) dials the launcher pod directly ([`dialers.go`](https://github.com/kubevirt/kubevirt/blob/v1.10.0/pkg/virt-api/rest/dialers.go)), and both sides
+  deny it here (the VM's default deny admits no ingress, and `kubevirt-default-deny` in `k8s/infra/kubevirt/networkpolicy.yaml` allows egress only to DNS, the API
+  server and `kubevirt-system`). See [Temporary network allowance](#temporary-network-allowance).
 
 ## bootc VMs (mirror and pool)
 
@@ -51,14 +53,17 @@ kubectl -n $NS get vm $VM
   live (leave with `Ctrl+]`), but it ends at a `login:` prompt.
 - The Update VMs page (`vm-upgrade`) shows whether the guest still reports its booted and staged deployment. A VM whose last poll is old is not running
   the poller or has no network.
-- GitHub shows whether the runners registered: Settings, Actions, Runners of the repository (`bootc-pool` or `arc-mirror`).
+- GitHub shows whether the runners registered: Settings, Actions, Runners of `casperthygesen/talos-gitops` (both VMs register there, with the label `bootc-pool` or `arc-mirror`).
 
 ### 2. Get a shell: seed a key through cloud-init
 
 `cloud-init` runs `users` and `ssh_authorized_keys` once per instance, and KubeVirt keeps the instance id of a VM, so adding them to the user data of an existing
-VM does nothing. A `bootcmd` runs on every boot, so use that.
+VM does nothing. A `bootcmd` runs on every boot, so use that. cloud-init's NoCloud documentation says a changed seed needs a new instance id or a fresh disk;
+on `bootc-pool-runner-vm` a restarted VM did run a changed `bootcmd` (the poller was added to the user data and ran after the restart), so the seed is read again
+at the start of a VMI here. Confirm it before you rely on it: after the restart, look in the console log for the `bootcmd` output, or try the login; if the key
+was not added, stop at step 4 and use the recreate below, which gives the guest a fresh disk.
 
-1. Check the runners are idle (GitHub, Settings, Actions, Runners): the restart in step 4 kills a running job.
+1. Check the runners are idle (`casperthygesen/talos-gitops`, Settings, Actions, Runners): the restart in step 4 kills a running job.
 2. Make a key for this: `ssh-keygen -t ed25519 -f ~/.ssh/vm-break-glass -C "break-glass $(date +%F)"`.
 3. Add the public key to the user data. It is in Git, so this is a pull request, and Flux and External Secrets would overwrite a hand edit within the refresh interval (1 h).
    - `bootc-mirror-runner-vm` and `bootc-pool-runner-vm`: `externalsecret.yaml` of the VM, a new first item under `bootcmd:`:
@@ -76,7 +81,7 @@ VM does nothing. A `bootcmd` runs on every boot, so use that.
    - A public key is not a secret, so it is safe in Git. Never put a password or private key there.
 4. After Flux has applied it (the Secret changes within the refresh interval; `kubectl -n $NS get externalsecret`), restart the VM, because KubeVirt reads the user data
    at start: `virtctl -n $NS restart $VM`. The guest keeps its disk; the runners come back by themselves.
-5. Log in as `root` (Fedora's sshd allows root with a key and not with a password, which is what `--root-ssh-authorized-keys` of github-runner-bootc relies on):
+5. Open the [temporary network allowance](#temporary-network-allowance), then log in as `root` (Fedora's sshd allows root with a key and not with a password, which is what `--root-ssh-authorized-keys` of github-runner-bootc relies on):
 
    ```sh
    virtctl -n $NS ssh -i ~/.ssh/vm-break-glass root@vmi/$VM
@@ -104,18 +109,87 @@ the guest only as long as you need it, and treat any key that stayed in a guest 
 
 ### 3. The guest does not boot, or the step above cannot reach it
 
-Recreate the VM: it keeps no state that is not in Git or GitHub. Delete the DataVolume and PVC (`bootc-pool-runner-vm-rootdisk` and the PVC of the same name,
-through the Elevate page or the owner's kubeconfig); KubeVirt creates them again, CDI imports a fresh disk and cloud-init seeds the runners at the first boot.
-Remove the old runners in GitHub if they are still listed (`k8s/virtualmachines/bootc-mirror-runner-vm/README.md`, "Recreate").
+Recreate the VM: it keeps no state that is not in Git or GitHub. Do the steps in this order, or the PVC stays `Terminating` while the launcher pod still mounts it
+and the new import cannot start:
+
+```sh
+export NS=arc-runners-system VM=bootc-pool-runner-vm   # the VM you are recreating: the names below follow it
+flux suspend kustomization gitops-virtualmachines        # or Flux starts the VM again
+virtctl -n $NS stop $VM
+kubectl -n $NS wait --for=delete vmi/$VM --timeout=5m
+kubectl -n $NS wait --for=delete pod -l kubevirt.io/vm=$VM --timeout=5m
+kubectl -n $NS delete datavolume ${VM}-rootdisk
+kubectl -n $NS delete pvc ${VM}-rootdisk --ignore-not-found
+flux resume kustomization gitops-virtualmachines         # Flux recreates the DataVolume from the template and starts the VM
+```
+
+CDI imports a fresh disk and cloud-init seeds the runners at the first boot. Remove the old runners in GitHub if they are still listed
+(`k8s/virtualmachines/bootc-mirror-runner-vm/README.md`, "Recreate").
 
 If the disk itself must be read (for example to see why it does not boot), stop the VM, mount the PVC's `disk.img` in a pod and read it offline. This was not tried
 here, and the pod needs an image that zot has and a policy exemption for `losetup`, so prefer the recreate:
 
-1. Suspend Flux for the VM first, or it starts the VM again: `flux suspend kustomization <name>` for the one that holds `k8s/virtualmachines`, then `virtctl -n $NS stop $VM`.
+1. Suspend Flux for the VM first, or it starts the VM again: `flux suspend kustomization gitops-virtualmachines`, then `virtctl -n $NS stop $VM` and wait for the VMI and the launcher pod to go.
 2. In a privileged pod with the PVC mounted: `losetup -fP --show /pvc/disk.img`, `lsblk`, mount the xfs root partition read-only.
 3. The deployment is under `ostree/deploy/default/deploy/<hash>.0/`; the root user's home is `ostree/deploy/default/var/roothome/` (`/root` is a link to `/var/roothome`). Logs of the
    last boot are in `ostree/deploy/default/var/log/journal/`.
 4. Unmount, `losetup -d`, delete the pod, `flux resume`, start the VM.
+
+## Temporary network allowance
+
+`virtctl port-forward` and `virtctl ssh` need two policies for the length of the session. Neither exists in Git: apply them by hand with the owner's kubeconfig and
+delete them afterwards (Flux does not prune what is not in its inventory, so a forgotten policy stays).
+
+```sh
+export NS=arc-runners-system VM=bootc-pool-runner-vm PORT=22   # PORT=50000 for the Talos maintenance API of talos-runner-vm
+kubectl apply -f - <<YAML
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: break-glass-ingress-${VM}
+  namespace: ${NS}
+spec:
+  endpointSelector:
+    matchLabels:
+      kubevirt.io/vm: ${VM}
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kubevirt-system
+            k8s:kubevirt.io: virt-api
+      toPorts:
+        - ports:
+            - port: "${PORT}"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: break-glass-egress-${VM}
+  namespace: kubevirt-system
+spec:
+  endpointSelector:
+    matchLabels:
+      kubevirt.io: virt-api
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ${NS}
+            k8s:kubevirt.io/vm: ${VM}
+      toPorts:
+        - ports:
+            - port: "${PORT}"
+              protocol: TCP
+YAML
+
+# when you are done
+kubectl -n $NS delete ciliumnetworkpolicy break-glass-ingress-${VM}
+kubectl -n kubevirt-system delete ciliumnetworkpolicy break-glass-egress-${VM}
+```
+
+The ingress rule admits only `virt-api` on one port, and the egress rule lets only `virt-api` out to that one VM, so nothing else in the LAN or the cluster gets in.
+The labels are those I expect on the `virt-api` pods of KubeVirt v1.10.0 (`k8s/infra/kubevirt/`); not verified. If the tunnel is still refused, check them with
+`kubectl -n kubevirt-system get pods --show-labels` and look for a drop from `virt-api` with `hubble observe --namespace kubevirt-system --verdict DROPPED`.
 
 ## talos-runner-vm
 
@@ -143,12 +217,12 @@ talosctl --cluster homelab-runners -n talos-runner-vm pcap --interface eth0 | tc
 - The guest reaches Omni over SideroLink through the egress allowlist, so Omni and `talosctl` work only while the guest has network. If the machine never
   registers, read the console log first: a missing name in `k8s/virtualmachines/talos-runner-vm/networkpolicy.yaml` is the usual cause (its README, "Things to know").
 - Before the machine has joined (maintenance mode), the Talos API answers without credentials on port 50000. Reach it through the API server:
-  `virtctl -n arc-runners-system port-forward vmi/talos-runner-vm 50000:50000`, then `talosctl --insecure -n 127.0.0.1 -e 127.0.0.1 version`. Not tried here.
-- A machine that does not recover: recreate it (delete the DataVolume and PVC, `k8s/virtualmachines/talos-runner-vm/README.md`, "Things to know"). `firmware.uuid` is
+  `virtctl -n arc-runners-system port-forward vmi/talos-runner-vm 50000:50000` (after the [temporary network allowance](#temporary-network-allowance) with `PORT=50000`), then `talosctl --insecure -n 127.0.0.1 -e 127.0.0.1 version`. Not tried here.
+- A machine that does not recover: recreate it with the steps of [bootc VMs, step 3](#3-the-guest-does-not-boot-or-the-step-above-cannot-reach-it) (`VM=talos-runner-vm`: suspend `gitops-virtualmachines`, stop the VM, wait for the VMI and pod to go, then delete the DataVolume and PVC; `k8s/virtualmachines/talos-runner-vm/README.md`, "Things to know"). `firmware.uuid` is
   fixed, so Omni recognises the machine again.
 
 ## Not verified
 
-None of this was run from the Claude VM, which has no cluster access. The `virtctl` subresource calls through the network policy, `virtctl ssh` as `root`, root login with a
+None of this was run from the Claude VM, which has no cluster access. The two temporary policies (the `virt-api` labels and that nothing else is needed), `virtctl ssh` as `root`, root login with a
 key on the Fedora sshd of the image, the offline disk walk and the maintenance-mode `talosctl` call are from the KubeVirt, Talos and github-runner-bootc documentation and
 the repository, not from a run. The `kubectl logs ... guest-console-log` and `talosctl ... ls` commands are the ones the existing READMEs use.
