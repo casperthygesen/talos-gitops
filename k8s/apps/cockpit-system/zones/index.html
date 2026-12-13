@@ -358,7 +358,7 @@ function workloadsTable(shown) {
       : ranked ? `${anyChip ? `<div class="chips">${anyChip}</div>` : ""}<div class="dl"><div class="dl-head"><span>Destination</span><span>Lookups, ${WINDOWS[win()]}</span></div>${dests.slice(0, 5).map((d, k) => line(d, traffic[k])).join("")}${dests.length > 5 ? `<details class="more-rows"><summary>${dests.length - 5} more</summary>${dests.slice(5).map((d, k) => line(d, traffic[k + 5])).join("")}</details>` : ""}</div>`
       : `<div class="chips">${anyChip}${list}</div>`;
     const dd = deniedOf(w), dn = dd.reduce((a, x) => a + x.n, 0);
-    const route = !online ? "" : w.gateway ? `<span class="route-gw">via gateway</span> <span class="sm">${esc(w.gateway.name)}</span>` : `<span class="route-node">from node IP</span>`;
+    const route = !online ? "" : w.gateway ? `<span class="route-gw" title="Policy ${esc(w.gateway.name)}">via gateway</span>` : `<span class="route-node">from node IP</span>`;
     const flows = !online || !hubbleOk ? "" : w.flows ? `<span class="sm num">${compact(w.flows[win()])} flows in ${WINDOWS[win()]}</span>` : `<span class="sm">no traffic in ${WINDOWS[win()]}</span>`;
     const denied = dn ? `<span class="sm num" title="${esc(dd.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.n).join("\n"))}">${compact(dn)} denied</span>` : "";
     const inb = [...w.inbound.internet.map((x) => `<span class="chip open" title="${esc(x.what)}">Internet</span>`),
@@ -426,8 +426,8 @@ function gatewayCard(d, zones) {
   const ipsOf = (n) => [...new Set(policies.flatMap((p) => p.gateways.filter((g) => selects({ matchLabels: g.node_selector }, n.labels)).map((g) => g.egress_ip)))].filter(Boolean);
   const usage = policies.map((p) => ({ p, n: internet.filter((x) => x.w.gateway && x.w.gateway.name === p.name).length }));
   const unused = usage.filter((x) => !x.n).map((x) => x.p.name);
-  const pol = usage.filter((x) => x.n).map(({ p, n }) => `<div class="gw-box"><b>${esc(p.name)}</b> <span class="muted">${plural(n, "workload")}</span>
-      <div class="ns">${gatewayScope(p.selectors).map(esc).join("<br>")}</div>${p.excluded.length ? `<div class="ns muted">${esc(skipText(p.excluded))}</div>` : ""}</div>`).join("")
+  const pol = usage.filter((x) => x.n).map(({ p, n }) => `<div class="gw-box"><b>${plural(n, "workload")}</b>
+      <div class="ns">${gatewayScope(p.selectors).map(esc).join("<br>")}</div>${p.excluded.length ? `<div class="ns muted">${esc(skipText(p.excluded))}</div>` : ""}<div class="ns sm muted">Policy ${esc(p.name)}</div></div>`).join("")
     + (unused.length ? `<div class="sm muted">No workload uses ${esc(unused.join(", "))}.</div>` : "");
   const nodeBoxes = nodes.length ? nodes.map((n) => `<div class="gw-box gw-node ${n.ready ? "" : "down"}"><div class="gw-ip">${esc(ipsOf(n).join(", ") || "no egress IP")}</div>
       <div title="${esc(GATEWAY_NODE_LABEL + ": " + (n.labels[GATEWAY_NODE_LABEL] || ""))}"><b>${esc(n.name)}</b> <span class="chip ${n.ready ? "closed" : "open"}">${n.ready ? "Ready" : "NotReady"}</span></div>
