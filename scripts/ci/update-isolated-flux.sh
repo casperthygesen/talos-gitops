@@ -4,7 +4,7 @@
 set -euo pipefail
 
 version="$(yq '.spec.distribution.version' k8s/clusters/homelab/flux-instance.yaml)"
-out=k8s/clusters/mirror-runner-a/flux-system/rendered/gotk-components.yaml
+out=k8s/clusters/homelab-runners/flux-system/rendered/gotk-components.yaml
 
 manifests="$(flux install --export --version="v${version}" --components=source-controller,kustomize-controller,helm-controller)"
 printf '%s\n' "${manifests}" > "${out}"

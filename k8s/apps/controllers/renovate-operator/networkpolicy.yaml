@@ -1,4 +1,4 @@
-# Default deny, then per-component allows. Renovate itself runs in the isolated cluster (k8s/clusters/mirror-runner-a/renovate/);
+# Default deny, then per-component allows. Renovate itself runs in the isolated cluster (k8s/clusters/homelab-runners/renovate/);
 # only its package cache is here.
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json

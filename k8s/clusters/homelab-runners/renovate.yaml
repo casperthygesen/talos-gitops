@@ -15,7 +15,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: gitops
-  path: ./k8s/clusters/mirror-runner-a/renovate
+  path: ./k8s/clusters/homelab-runners/renovate
   # the chart comes from zot (docs/registry-mirrors.md); the isolated cluster reaches it by its LAN address
   postBuild:
     substitute:

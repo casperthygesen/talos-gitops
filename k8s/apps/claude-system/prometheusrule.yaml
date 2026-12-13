@@ -1,5 +1,5 @@
 # Expiry dates of the Omni credentials of claude-rc (README, "talosctl" and "kubectl for homelab-runners") and of the isolated cluster's secret pusher
-# (k8s/clusters/mirror-runner-a/README.md, "Secret pusher"): update the date when the credential is renewed.
+# (k8s/clusters/homelab-runners/README.md, "Secret pusher"): update the date when the credential is renewed.
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
@@ -64,4 +64,4 @@ spec:
           expr: vector(1828623600)
           labels:
             kubeconfig: homelab-runners-secret-pusher
-            runbook: k8s/clusters/mirror-runner-a/README.md, "Secret pusher"
+            runbook: k8s/clusters/homelab-runners/README.md, "Secret pusher"

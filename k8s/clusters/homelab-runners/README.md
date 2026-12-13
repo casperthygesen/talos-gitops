@@ -1,7 +1,7 @@
-# mirror-runner-a
+# homelab-runners
 
 Workloads of the single-node Talos cluster `homelab-runners` in Omni (VM `talos-runner-vm`, `k8s/virtualmachines/talos-runner-vm/`): the ARC controller, one
-scale set, `arc-mirror-a`, with the labels `arc-mirror-a` and `arc-mirror`, and Renovate (operator and jobs). A second Flux in that cluster applies `k8s/clusters/mirror-runner-a/` from this
+scale set, `arc-mirror-a`, with the labels `arc-mirror-a` and `arc-mirror`, and Renovate (operator and jobs). A second Flux in that cluster applies `k8s/clusters/homelab-runners/` from this
 repository (public `GitRepository`, no credentials). The host's Flux never reads these paths.
 
 | Path | What |
@@ -24,7 +24,7 @@ The remote-write queue is an `emptyDir` of at most 512 MiB, lost with the pod. T
 
 ## Secrets
 
-This cluster has no SOPS key and nothing under `k8s/clusters/mirror-runner-a/` is encrypted. Every Secret is created or issued on the host and pushed here (Secret pusher):
+This cluster has no SOPS key and nothing under `k8s/clusters/homelab-runners/` is encrypted. Every Secret is created or issued on the host and pushed here (Secret pusher):
 
 | Secret | Namespace | Source on the host |
 |---|---|---|
@@ -88,8 +88,8 @@ those live in the inline global config of the `RenovateJob` and, for the GitHub 
 Run the commands from the repository root with `.envrc` loaded.
 
 1. Install Flux:
-   `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml apply --server-side -k k8s/clusters/mirror-runner-a/flux-system`.
-2. `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml apply -k k8s/clusters/mirror-runner-a` (once: `gitops-bootstrap` then applies this directory from Git).
+   `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml apply --server-side -k k8s/clusters/homelab-runners/flux-system`.
+2. `kubectl --kubeconfig config/homelab-runners-kubeconfig.yaml apply -k k8s/clusters/homelab-runners` (once: `gitops-bootstrap` then applies this directory from Git).
 3. The Secrets arrive from the host once the Roles exist, if the pusher token is valid (Secret pusher). The scale set waits for `github-app-auth`.
 
 ## Things to know
