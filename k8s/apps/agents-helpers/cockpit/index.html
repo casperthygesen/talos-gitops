@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="vm-pattern" content="@@VM_PATTERN@@">
 <!-- Added to the iPhone Home Screen the page opens full screen, without Safari's bars. The status bar stays "default" (dark text on a
      light bar, light text on a dark one, following the system), because "black-translucent" would put white text on the light page.
      There is no manifest on purpose: the page sits behind the Omni login, which a manifest request does not carry cookies for.
@@ -192,6 +193,8 @@
   main:not(.ready) > nav, main:not(.ready) > section { display: none; }
   .vm { padding-top: 10px; border-top: 1px solid var(--grid); }
   .vm:first-of-type { padding-top: 0; border-top: 0; }
+  .vm-group + .vm-group { margin-top: 16px; }
+  .vm-group-title { margin-bottom: 8px; color: var(--ink-2); font-weight: 600; }
   .vm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; }
   .vm dl { display: grid; grid-template-columns: 5em 1fr; gap: 6px 12px; margin: 8px 0 0; }
   .vm dt { color: var(--ink-2); }
@@ -938,7 +941,14 @@ const RenovateRunsPanel = (d) => {
     })}</ul>`);
 };
 
-const VM_NAMES = { "claude-vm": "Claude VM", homeserver: "Home server" };
+const VM_NAMES = { "claude-vm": "Claude VM", homeserver: "Home server", "bootc-mirror-runner": "Mirror runner", "bootc-build-runner": "Build runner" };
+// The groups a VM reports (VM_GROUP of its poller settings); the order is by name, the VMs without a group last.
+const VM_GROUPS = { workstation: "Workstation", "github-runner-bootc": "github-runner-bootc" };
+// The VMs of the panel: the names of the Update VMs page that match this regular expression (the whole name), from VM_PANEL_PATTERN.
+const vmPattern = () => {
+  const src = document.querySelector('meta[name="vm-pattern"]')?.content || ".*";
+  try { return { re: new RegExp("^(?:" + src + ")$"), src }; } catch { return { re: null, src }; }
+};
 // One VM as on the Update VMs page: a name with its health, then Running / Staged / Latest, each a value with its digest below.
 const VmBlock = ({ name, state, health, running, digest, staged, latest }) => html`<div class="vm">
   <div class="vm-head"><strong class="row-st" data-st=${state}>${name}</strong>${Muted(health)}</div>
@@ -953,19 +963,21 @@ const VersionsPanel = (d) => {
   const vms = d.vm_upgrade?.vms;
   if (!vms) return Unavailable({ title, source: "vm-upgrade · /api/v1/status", d });
   const now = d.vm_upgrade.now || Math.round(Date.now() / 1000);
+  const { re, src } = vmPattern();
   let worst = "ok";
   let label = "reporting";
-  const blocks = ["claude-vm", "homeserver"].map((name) => {
+  const blocks = Object.keys(vms).filter((name) => !re || re.test(name)).sort().map((name) => {
     const x = vms[name] || {};
     const vm = x.vm || {};
     const age = x.last_poll_at ? now - x.last_poll_at : null;
-    const latest = d.vm_images?.[name]?.digest;
-    const behind = latest && vm.booted_digest && latest !== vm.booted_digest && !vm.staged_version;
+    const latest = d.vm_images?.[name]?.digest || x.latest_digest;
+    const behind = latest && vm.booted_digest && !latest.startsWith(vm.booted_digest.slice(0, 12)) && !vm.staged_version;
     const state = age === null || age > STALE_AFTER ? "bad" : vm.staged_version || behind ? "warn" : "ok";
     if (state === "bad") { worst = "bad"; label = "not responding"; }
     else if (state === "warn" && worst !== "bad") { worst = "warn"; label = vm.staged_version ? "Reboot pending" : "Update available"; }
     const health = age === null ? "has not reported" : age > STALE_AFTER ? `last poll ${ago(age)} ago` : `polled ${ago(age)} ago`;
     return {
+      group: vm.group || "",
       name: VM_NAMES[name] || name,
       state,
       health,
@@ -975,9 +987,16 @@ const VersionsPanel = (d) => {
       latest: !latest ? { text: "unknown" } : behind ? { text: "Newer image", cls: "warn" } : { text: "Up to date", cls: "ok" },
     };
   });
-  return Panel({ title, state: worst, text: label, d }, html`
-    ${blocks.map(VmBlock)}
-    ${!d.vm_images ? Muted("The registry did not answer, so newer images are not shown.") : nothing}`);
+  const groups = [...new Set(blocks.map((b) => b.group))].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
+  const titled = groups.length > 1 || groups[0] !== "";
+  return Panel({ title, state: blocks.length ? worst : "none", text: blocks.length ? label : "no VMs", d }, html`
+    ${groups.map((g) => html`<div class="vm-group">
+      ${titled ? html`<div class="vm-group-title">${g ? VM_GROUPS[g] || g : "Other VMs"}</div>` : nothing}
+      ${blocks.filter((b) => b.group === g).map(VmBlock)}
+    </div>`)}
+    ${!blocks.length ? Muted(`No VM of the Update VMs page matches ${src}.`) : nothing}
+    ${!re ? Muted(`VM_PANEL_PATTERN ${src} is not a valid regular expression, so every VM is shown.`) : nothing}
+    ${!d.vm_images && !blocks.some((b) => b.latest.text !== "unknown") ? Muted("The registry did not answer, so newer images are not shown.") : nothing}`);
 };
 
 // The usage: a bar for the window closer to its limit, the other as a line.

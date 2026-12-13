@@ -49,6 +49,9 @@ spec:
             # The GitHub App Renovate runs as; the page filters its pull requests by it (author:app/<name>).
             - name: RENOVATE_APP
               value: renovatebot-private
+            # The Running versions panel shows the VMs of the Update VMs page whose name matches this regular expression (a whole-name match).
+            - name: VM_PANEL_PATTERN
+              value: ".*"
           envFrom:
             - configMapRef:
                 name: page-links
