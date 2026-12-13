@@ -20,6 +20,7 @@ spec:
         trust.portableinfo.cloud/public: "true" # ghcr.io
         configmap.reloader.stakater.com/reload: portableinfo-ca-bundle
     spec:
+      serviceAccountName: vm-upgrade
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -105,7 +106,21 @@ spec:
             - name: registry-auth
               mountPath: /etc/registry-auth
               readOnly: true
+            - name: kube-api-access
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
       volumes:
+        - name: kube-api-access
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  expirationSeconds: 3600
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
         - name: tmp
           emptyDir: {}
         - name: config

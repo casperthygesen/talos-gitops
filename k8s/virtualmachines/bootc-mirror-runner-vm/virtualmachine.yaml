@@ -7,6 +7,9 @@ kind: VirtualMachine
 metadata:
   name: bootc-mirror-runner-vm
   namespace: arc-runners-system
+  labels:
+    vm-upgrade.portableinfo.cloud/name: bootc-mirror-runner
+    vm-upgrade.portableinfo.cloud/group: github-runner-bootc
 spec:
   runStrategy: Always
   template:
