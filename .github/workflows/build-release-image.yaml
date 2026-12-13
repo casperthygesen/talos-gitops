@@ -453,7 +453,7 @@ jobs:
 
   trivy-db:
     name: Trivy database
-    if: ${{ github.event_name == 'schedule' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ false }} # test only: skip the Trivy database queue, do not merge
     uses: ./.github/workflows/update-trivy-db.yaml
     with:
       hosted_runners: ${{ inputs.hosted_runners == true }}
