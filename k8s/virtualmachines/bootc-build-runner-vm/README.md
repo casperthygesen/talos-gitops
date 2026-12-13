@@ -9,7 +9,7 @@ host holds nothing but its runners. 2 vCPU, 8 GiB (the limits of the build set i
 
 Like `bootc-mirror-runner-vm/` (its README has the GitHub App requirements): Flux creates the VM, CDI imports the containerDisk, and at the first
 boot cloud-init (the user data in `virtualmachine.yaml`) stores the App of `github-app-auth` with `github-runner-seed-app` and starts the instances.
-The runners appear in GitHub under the label `bootc-build`.
+The runners carry the labels `bootc-build`, `arc-talos-gitops-build` and `ubuntu-latest`: the last two are those of the ARC build set (`k8s/apps/arc-runner/helm-release-talos-gitops-scan.yaml`), so the VM adds runners to that pool and the workflows do not change. Like the ARC runners, they share `ubuntu-latest` with the GitHub-hosted runners.
 
 ## Runner image and drop-in
 
@@ -52,5 +52,4 @@ The VM leaves the cluster through the egress gateway (`ciliumegressgatewaypolicy
 
 ## Not verified
 
-The VM has not booted yet: the pull of the drop-in's `Image=` from zot, `use-cache-server` on a running runner and a job on `bootc-build` are
-unverified. No workflow uses the label yet.
+A job that lands on this VM instead of an ARC runner meets differences the ARC runners do not have: the egress policy here, the Docker daemon and layer cache of the VM, and 2 runners at 8 GiB where the ARC set has 4. Builds with a cold zot build cache reach hosts such as `api.launchpad.net` (the `add-apt-repository` of the runner images) that neither policy allows.
