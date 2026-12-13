@@ -153,6 +153,15 @@ patches:
               kind: Secret
               metadata:
                 name: ghcr-pull
+          - target:
+              kind: Secret
+              name: homelab-runners-secret-pusher
+            patch: |
+              $patch: delete
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: homelab-runners-secret-pusher
 
   # The HelmReleases that Flux runs in kind. Every other one of the infra tier is suspended (the Kustomizations still apply);
   # bootstrap, controllers, post and post-workloads have no tier label and run all of theirs. Add a name here to run another.
@@ -184,7 +193,8 @@ patches:
 
   # No Kyverno and no apps: the apps tier is checked by a server-side dry-run (scripts/kind/verify.sh), these wait for CRDs
   # that no suspended release creates. gitops-virtualmachines needs the KubeVirt
-  # CRDs and depends on the suspended app-arc-runner, which is never Ready.
+  # CRDs and depends on the suspended app-arc-runner, which is never Ready. gitops-infra-homelab-runners-secrets pushes into
+  # the isolated cluster, which kind does not have, and depends on app-arc-runner too.
   - target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
@@ -199,7 +209,7 @@ patches:
   - target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
-      name: ^(app-controllers|renovate|gitops-infra-image-policies|gitops-infra-kyverno-policies|gitops-virtualmachines|gitops-infra-github-tokens-system)$
+      name: ^(app-controllers|renovate|gitops-infra-image-policies|gitops-infra-kyverno-policies|gitops-virtualmachines|gitops-infra-github-tokens-system|gitops-infra-homelab-runners-secrets)$
     patch: |-
       apiVersion: kustomize.toolkit.fluxcd.io/v1
       kind: Kustomization

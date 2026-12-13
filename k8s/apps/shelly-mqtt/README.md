@@ -11,7 +11,7 @@ The H&T sleeps with Wi-Fi off between wakes, so it cannot be scraped; the device
 
 ## Device setup (manual, once)
 
-1. Export `ca.crt`, `tls.crt` and `tls.key` of Secret `mqtt-client-shelly-ht`. Keep the key out of chats, PRs and the repo.
+1. Export `tls.crt` of Secret `shelly-mqtt-ca` (the CA certificate; its key stays in the cluster) and `tls.crt` and `tls.key` of Secret `mqtt-client-shelly-ht`. Keep the key out of chats, PRs and the repo. Do not use the `ca.crt` inside `mqtt-client-shelly-ht`: it is the CA certificate at the time the client certificate was issued and can be older.
 2. Upload them to the Shelly while it is awake (reset button, or setup mode). Method names: see Shelly's "SSL support for outbound connections".
 3. `Mqtt.SetConfig`: `enable: true`, `server: "192.168.1.241:8883"`, `ssl_ca: "user_ca.pem"`, `use_client_cert: true`,
    `status_ntf: true`, `topic_prefix: "shelly/ht-1"`.
@@ -24,4 +24,4 @@ The client certificate lasts 2 years and the device cannot renew it: repeat the 
 
 ## Keeping the CA stable
 
-The devices trust this CA and hold a client certificate signed by it, and cannot be updated remotely. The CA key is the Secret `shelly-mqtt-ca`: never delete it, and when the namespace moves, copy it first (a Secret of type `kubernetes.io/tls` with the `cert-manager.io/*` annotations, so cert-manager adopts it). A new CA means redoing the upload on every device.
+The devices trust this CA and hold a client certificate signed by it, and cannot be updated remotely. The CA key is the Secret `shelly-mqtt-ca`: never delete it, and when the namespace moves, copy it first (a Secret of type `kubernetes.io/tls` with the `cert-manager.io/*` annotations, so cert-manager adopts it). A new CA means redoing the upload on every device. The CA Certificate sets `rotationPolicy: Never` so that a renewal keeps the key: cert-manager 1.18 and later default to `Always`, which would leave every device with a CA it no longer trusts. The namespace is zone `edge` (IoT devices connect to it), so no pod there mounts the CA key and no ServiceAccount token is mounted. The controllers with cluster-wide Secret access (cert-manager, External Secrets, Reloader) can still read it. Keep it that way.

@@ -1,5 +1,5 @@
 # Read-only access for the group `claude-read-only` of the Omni kubeconfig of claude-rc (k8s/apps/claude-system/README.md, "kubectl for homelab-runners"):
-# built-in `view` (deliberately no Secrets) plus nodes, storage, RBAC objects, CRDs and the Flux and ARC resources. No write verb, no pods/exec.
+# built-in `view` (deliberately no Secrets) plus nodes, storage, RBAC objects, CRDs and the Flux, ARC and Renovate resources. No write verb, no pods/exec.
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/clusterrole-rbac-v1.json
 apiVersion: rbac.authorization.k8s.io/v1
@@ -55,6 +55,7 @@ rules:
       - source.toolkit.fluxcd.io
       - notification.toolkit.fluxcd.io
       - actions.github.com
+      - renovate-operator.mogenius.com
     resources:
       - "*"
     verbs:

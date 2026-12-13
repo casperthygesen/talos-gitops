@@ -34,6 +34,9 @@ MetalLB L2 pool `192.168.1.221-254`, `autoAssign: false`. Cilium LB-IPAM and L2 
 | `.244` | `vm-upgrade` poll listener, 80 HTTP | The two VM pods, host, remote-node. VM API paths need the per-VM token (*Virtual machines*), else 401; `/healthz` needs none |
 | `.245` | `urlshare` API, 80 | `192.168.1.0/24` |
 | `.246` / `.247` | SSH to `claude-vm` / `homeserver-vm` | `192.168.1.0/24` |
+| `.248` | Garage S3 API, 3900 HTTP | The VM `talos-runner-vm` and the app pods; S3 key per bucket |
+| `.249` | Renovate job cache (Valkey), 6379 TLS (internal CA, IP SAN) | The VM `talos-runner-vm`; ACL user `renovate-isolated` and password |
+| `.250` | gha-cache (Actions cache protocol), 3000 HTTP | Pods of `arc-runners-system`, runner VMs there by their own egress rule; the job's Actions token, verified against GitHub's keys |
 | `.253` | AdGuard Home DNS, 53, 853, 443 | `world`, `cluster` |
 
 Host-network pods listen on node addresses and no pod policy covers them; node-exporter serves plain HTTP on `<node IP>:9100`. LAN reach to node addresses is the router's call (*outside the repo*).
@@ -59,12 +62,29 @@ Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are pu
 
 Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as `io.cilium.k8s.namespace.labels.portableinfo.cloud/zone`, not as a pod label, which anyone who can create a pod could set.
 
+### Purpose
+
+A zone is a trust level. It says how much damage a compromise of the workload does, what the workload may reach and who may reach it. It is not a measure of whether something can be reached at all: a workload that the cluster or the operator reaches is not `edge` for that reason.
+
+- `core` holds state, Secrets and the control plane. It is trusted, so nothing untrusted talks to it and it parses no untrusted data. The end state is no internet path in either direction.
+- `edge` receives input from networks that are not trusted (the internet, IoT devices and other untrusted LAN clients) or fetches and parses untrusted internet data. It is assumed compromised: it holds only what it needs, and the blast radius is limited by narrow flows. A service that IoT devices talk to is `edge` even with no internet-facing port.
+- `egress` is trusted like `core` but may reach the internet, because it holds long-lived credentials (the image signer, the GitHub token minters). It runs no CI or other arbitrary code, accepts nothing from outside the cluster and hands finished results inward.
+- `agents` and `workstation` are their own kinds: agent workloads, and hand-managed VMs.
+
+To place a workload, ask in this order:
+
+1. Does an untrusted party connect to it, or does it parse untrusted data? Then it is `edge`.
+2. Does it hold long-lived credentials and need the internet? Then it is `egress`, and it runs no code from outside.
+3. Otherwise it is `core`. If a `core` workload needs the internet, split the internet-facing part into `edge` or `egress` and move the result inward: `fileserver` (core) and `fileserver-sync` (egress), or `dependency-track-system` (edge) and `dependency-track-jobs-system` (egress).
+
+Flows between zones follow trust. `core` may accept a call from `edge` only when it is narrow: authenticated, one port, least privilege (the fileserver upload API takes private-only writes from edge runners).
+
 | Zone | Namespaces | Meaning |
 |---|---|---|
 | `core` | `cockpit-system` and everything not listed below | Platform, state and the control plane |
 | `agents` | `claude-system`, `agents-helpers-system`, `claude-vm-system` | Agent workloads and the helpers of the agent that reach the internet |
 | `workstation` | `homeserver-vm-system`, `dns-spike-system` | Hand-managed VMs |
-| `edge` | `arc-controller-system`, `arc-runners-system` of the `mirror-runner-a` cluster, `ingress-system`, `ingress-tunnel-system`, `harper-pad-admin-system`, `dependency-track-system`, `gha-cache-system`, `renovate-system` | Workloads exposed to untrusted networks (the internet, IoT devices), treated as compromised. They run in this cluster or in another |
+| `edge` | `arc-controller-system`, `arc-runners-system` of the `mirror-runner-a` cluster, `ingress-system`, `ingress-tunnel-system`, `harper-pad-admin-system`, `dependency-track-system`, `gha-cache-system`, `renovate-system`, `adguard-system`, `shelly-mqtt-system` | Workloads exposed to untrusted networks (the internet, IoT devices), treated as compromised. They run in this cluster or in another |
 | `egress` | `external-secrets-system`, `github-tokens-system`, `mirror-signer-system`, `dependency-track-jobs-system`, `arc-controller-system` (this cluster), `egress-test-system` | Trusted like `core` but allowed to reach the internet: the External Secrets controller (cluster-wide Secret access, calls `api.github.com`) and the image signer. Runs no CI or other arbitrary code, reaches only the hosts it needs and hands finished results inward. Namespaces of the core cluster |
 
 - `claude-system` holds `claude-rc` only; the status and break-glass pages (`claude-elevate`, `jobs` with cluster-wide rights, and the read-only pages) are in `cockpit-system`. `agents-helpers-system` holds `urlshare`, `cockpit` and `vm-upgrade`, which reach the internet. Elevate writes its tokens into a Secret in `claude-system`; that is the one write from `core` into `agents`.
@@ -72,6 +92,7 @@ Every namespace carries `portableinfo.cloud/zone`. Network policy selects it as 
 - The Polaris check `namespaceZoneLabel` applies the same rule to the manifests in CI and to namespaces that already exist, which the VAP does not re-check.
 - Polaris `nonCoreNamespaceNotPrivileged`: a namespace outside `core` enforces `baseline` or `restricted`, never `privileged`.
 - Kyverno `core-no-internet-egress` (warn and audit): a `core` namespace's Cilium or Kubernetes network policy must not allow FQDNs, `world`, `all` or a public CIDR. The warnings are the list of workloads left to move; the policy turns to Deny when the list is empty.
+- Kyverno `edge-no-api-access`, `edge-restricted-psa`, `edge-no-broad-rbac`, `edge-no-wide-cidr-egress` and `edge-no-service-account-token` (warn and audit) check an `edge` namespace: no egress to the API server, nodes or the whole cluster, the `restricted` Pod Security level (`adguard-system` excepted), no Role that reads every Secret and no RoleBinding to `cluster-admin`, `admin` or `edit`, no `/0` CIDR egress, and no ServiceAccount token unless a pod asks for it. They see only the object and its own namespace, so a ClusterRoleBinding, or a RoleBinding elsewhere that names an edge ServiceAccount, is not checked. The warnings are the list of edge workloads to review.
 - Ingress: `core` accepts connections from the cluster and the LAN (192.168.1.0/24) only, and `egress` from the cluster only (pods, the API server for webhooks, the nodes). The internet never connects inward to either zone. Cilium's `world` entity includes the internet, so a core policy names the LAN as `fromCIDR 192.168.1.0/24`, and an egress policy has no `world` and no CIDR. Kyverno `core-no-internet-ingress` and `egress-no-external-ingress` (warn and audit) check this the way the egress policy does; they turn to Deny when their lists are empty.
 - No network policy uses the label yet.
 
