@@ -94,20 +94,35 @@ jobs:
       - name: Build Flux Kustomization paths
         timeout-minutes: 3
         run: ./scripts/ci/build-flux-paths.sh k8s/clusters/homelab
+      # for up.sh and every verify.sh stage (scripts/kind/lib.sh)
+      - name: Set the kind environment
+        run: |
+          {
+            echo "E2E_CI=${{ runner.environment == 'self-hosted' && 'true' || 'false' }}" # the parts of the ARC runner: scripts/ci/e2e/hooks.sh
+            echo "KIND_RUNTIME=docker" # rootful podman is the laptop default; the runners have Docker
+            echo "KIND_KUBECONFIG=/home/runner/.kube/config" # where kubectl looks in the later steps
+          } >> "${GITHUB_ENV}"
       - name: Create the kind cluster and let Flux bring the cluster up
         timeout-minutes: 15
-        env:
-          E2E_CI: ${{ runner.environment == 'self-hosted' && 'true' || 'false' }} # the parts of the ARC runner: scripts/ci/e2e/hooks.sh
-          KIND_RUNTIME: docker # rootful podman is the laptop default (scripts/kind/lib.sh); the runners have Docker
-          KIND_KUBECONFIG: /home/runner/.kube/config # where kubectl looks in the later steps
         run: ./scripts/kind/up.sh
-      - name: Verify the cluster
-        timeout-minutes: 20
-        env:
-          E2E_CI: ${{ runner.environment == 'self-hosted' && 'true' || 'false' }}
-          KIND_RUNTIME: docker # rootful podman is the laptop default (scripts/kind/lib.sh); the runners have Docker
-          KIND_KUBECONFIG: /home/runner/.kube/config # where kubectl looks in the later steps
-        run: ./scripts/kind/verify.sh
+      - name: Verify that Flux applied the cluster directory
+        timeout-minutes: 3
+        run: ./scripts/kind/verify.sh sync
+      - name: Verify that no Kustomization depends on a suspended one
+        timeout-minutes: 1
+        run: ./scripts/kind/verify.sh suspended
+      - name: Verify that the Kustomizations are Ready
+        timeout-minutes: 12
+        run: ./scripts/kind/verify.sh kustomizations
+      - name: Verify that the HelmReleases are Ready
+        timeout-minutes: 12
+        run: ./scripts/kind/verify.sh helmreleases
+      - name: Verify that Flux took over Cilium and CoreDNS
+        timeout-minutes: 2
+        run: ./scripts/kind/verify.sh takeover
+      - name: Verify that the apps dry-run against the API server
+        timeout-minutes: 3
+        run: ./scripts/kind/verify.sh apps
 
       - name: Setup Flux CLI
         timeout-minutes: 2
