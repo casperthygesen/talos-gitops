@@ -1,23 +1,22 @@
-# The privileged runner pool (issue #2454): a github-runner-bootc host whose runners use the image github-actions-runner-docker
-# (runner-site.conf) and carry the label bootc-pool. The disk is the containerDisk of github-runner-bootc; cloud-init (a Secret, because it carries the
+# The privileged runner VM of the label bootc-build (issue #2454, one VM per label): a github-runner-bootc host whose runners use the image
+# github-actions-runner-docker (runner-site.conf). The disk is the containerDisk of github-runner-bootc; cloud-init (a Secret, because it carries the
 # poll token) seeds the GitHub App from the Secret github-app-auth, attached as a disk.
 ---
 apiVersion: kubevirt.io/v1
 kind: VirtualMachine
 metadata:
-  name: bootc-pool-runner-vm
+  name: bootc-build-runner-vm
   namespace: arc-runners-system
 spec:
   runStrategy: Always
   template:
     metadata:
       labels:
-        kubevirt.io/vm: bootc-pool-runner-vm
+        kubevirt.io/vm: bootc-build-runner-vm
     spec:
-      # The node without VMs that has the memory (issue #2454, decision 1)
+      # Any node that can run VMs: the scheduler places it by the memory request (the disk then ties it to that node)
       nodeSelector:
         kubevirt.io/schedulable: "true"
-        kubernetes.io/hostname: talos-vt2-qp8
       # The guest asks the LAN router for DNS; the network policy puts Cilium's DNS proxy in front of it. The kube-dns
       # ClusterIP does not answer a guest.
       dnsPolicy: None
@@ -32,7 +31,7 @@ spec:
         cpu:
           cores: 2
         memory:
-          guest: 12Gi
+          guest: 8Gi
         devices:
           logSerialConsole: true
           disks:
@@ -54,6 +53,10 @@ spec:
               serial: RUNNERSITE000001
               disk:
                 bus: virtio
+            - name: zot-client
+              serial: ZOTCLIENT0000001
+              disk:
+                bus: virtio
             - name: upgrade-poll
               serial: UPGRADEPOLL00001
               disk:
@@ -65,16 +68,16 @@ spec:
               # the guest only makes outbound connections; the namespace policy admits no ingress
         resources:
           requests:
-            memory: 12Gi
+            memory: 8Gi
           limits:
-            memory: 13Gi
+            memory: 9Gi
       networks:
         - name: default
           pod: {}
       volumes:
         - name: rootdisk
           dataVolume:
-            name: bootc-pool-runner-vm-rootdisk
+            name: bootc-build-runner-vm-rootdisk
         # the files github_app_id, github_app_installation_id and github_app_private_key of the ARC scale sets' App, read-only
         - name: app-secret
           secret:
@@ -84,22 +87,27 @@ spec:
         - name: zot-ca
           configMap:
             name: portableinfo-internal-ca-bundle
+        # the client certificate of zot's identity "build" (cert-manager Secret zot-client-build-vm: tls.crt, tls.key): boot.sh copies it into the guest
+        # and a drop-in mounts it into the runner container, where BuildKit presents it to zot (setup-buildx)
+        - name: zot-client
+          secret:
+            secretName: zot-client-build-vm
         # the drop-in of the runner unit (runner-site.conf) and boot.sh, which copies it into the guest on every boot
         - name: runner-site
           configMap:
-            name: bootc-pool-runner-site
+            name: bootc-build-runner-site
         # the poller of the Update VMs page (the shared files of ../vm-upgrade-poll plus this VM's vm.conf, kustomization.yaml): copied into the guest by cloud-init
         - name: upgrade-poll
           configMap:
-            name: bootc-pool-upgrade-poll
+            name: bootc-build-upgrade-poll
         - name: cloudinitdisk
           cloudInitNoCloud:
-            # Secret bootc-pool-runner-vm-cloud-init (externalsecret.yaml); the pod waits in ContainerCreating until it exists.
+            # Secret bootc-build-runner-vm-cloud-init (externalsecret.yaml); the pod waits in ContainerCreating until it exists.
             secretRef:
-              name: bootc-pool-runner-vm-cloud-init
+              name: bootc-build-runner-vm-cloud-init
   dataVolumeTemplates:
     - metadata:
-        name: bootc-pool-runner-vm-rootdisk
+        name: bootc-build-runner-vm-rootdisk
         labels:
           # DataVolume label -> PVC -> importer pod: gives the importer the public CA bundle (policy inject-trust-bundle).
           trust.portableinfo.cloud/public: "true"

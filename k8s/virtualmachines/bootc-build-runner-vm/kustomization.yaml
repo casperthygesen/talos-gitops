@@ -7,8 +7,9 @@ resources:
   - externalsecret.yaml
   - virtualmachine.yaml
   - networkpolicy.yaml
+  - zot-client-certificate.yaml
 configMapGenerator:
-  - name: bootc-pool-runner-site
+  - name: bootc-build-runner-site
     files:
       - 10-site.conf=runner-site.conf
       - boot.sh
@@ -25,7 +26,7 @@ patches:
     patch: |-
       - op: replace
         path: /metadata/name
-        value: bootc-pool-upgrade-poll
+        value: bootc-build-upgrade-poll
 # virtualmachine.yaml names the ConfigMaps, which kustomize does not rewrite in a VirtualMachine
 generatorOptions:
   disableNameSuffixHash: true

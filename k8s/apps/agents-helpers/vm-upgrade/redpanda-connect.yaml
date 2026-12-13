@@ -54,8 +54,8 @@ input:
 pipeline:
   processors:
     - mapping: |
-        let vm_names = ["claude-vm", "homeserver", "bootc-mirror-runner", "bootc-pool-runner"]
-        let tokens = {"claude-vm": env("VM_TOKEN_CLAUDE_VM").or(""), "homeserver": env("VM_TOKEN_HOMESERVER").or(""), "bootc-mirror-runner": env("VM_TOKEN_BOOTC_MIRROR_RUNNER").or(""), "bootc-pool-runner": env("VM_TOKEN_BOOTC_POOL_RUNNER").or("")}
+        let vm_names = ["claude-vm", "homeserver", "bootc-mirror-runner", "bootc-build-runner"]
+        let tokens = {"claude-vm": env("VM_TOKEN_CLAUDE_VM").or(""), "homeserver": env("VM_TOKEN_HOMESERVER").or(""), "bootc-mirror-runner": env("VM_TOKEN_BOOTC_MIRROR_RUNNER").or(""), "bootc-build-runner": env("VM_TOKEN_BOOTC_POOL_RUNNER").or("")}
         let m = @http_server_request_path.re_find_object("^/api/v1/vms/(?P<vm>[a-z-]+)/(?P<action>[a-z]+)$")
         let vm = if $vm_names.contains($m.vm.or("")) { $m.vm } else { "" }
         let token = if $vm == "" { "" } else { $tokens.get($vm).or("") }
@@ -192,7 +192,7 @@ processor_resources:
   - label: read_latest_digest
     branch:
       request_map: |
-        meta image = if @vm == "bootc-mirror-runner" || @vm == "bootc-pool-runner" { "github-runner-bootc" } else { "homeserver-bootc/" + @vm + "-bootc" }
+        meta image = if @vm == "bootc-mirror-runner" || @vm == "bootc-build-runner" { "github-runner-bootc" } else { "homeserver-bootc/" + @vm + "-bootc" }
         root = ""
       processors:
         - cache:
@@ -251,11 +251,11 @@ processor_resources:
           - mapping: 'meta vm = "bootc-mirror-runner"'
           - resource: read_vm_state
           - mapping: 'meta state_bootc_mirror_runner = @vm_state'
-          - mapping: 'meta vm = "bootc-pool-runner"'
+          - mapping: 'meta vm = "bootc-build-runner"'
           - resource: read_vm_state
           - mapping: |
               root.now = now().ts_unix()
-              root.vms = {"claude-vm": @state_claude_vm, "homeserver": @state_homeserver, "bootc-mirror-runner": @state_bootc_mirror_runner, "bootc-pool-runner": @vm_state}
+              root.vms = {"claude-vm": @state_claude_vm, "homeserver": @state_homeserver, "bootc-mirror-runner": @state_bootc_mirror_runner, "bootc-build-runner": @vm_state}
 
       # A form on another site cannot add a custom header without a CORS preflight, which this server never answers.
       - check: '@http_server_verb == "POST" && @action == "upgrade" && metadata("X-Requested-With").or("") != "vm-upgrade-button"'
@@ -305,7 +305,7 @@ processor_resources:
           - resource: clear_flag
           - mapping: 'root = {"upgrade": @upgrade}'
 
-      # The body is whatever the VM sends: keep three known fields, only plain characters, short. The page shows them as text.
+      # The body is whatever the VM sends: keep four known fields, only plain characters, short. The page shows them as text.
       - check: '@http_server_verb == "POST" && @action == "report" && @vm != ""'
         processors:
           - mapping: |
@@ -316,7 +316,8 @@ processor_resources:
               meta vm_status = {
                 "booted_version": $b.booted_version.or("").apply("clean"),
                 "booted_digest": $b.booted_digest.or("").apply("clean"),
-                "staged_version": $b.staged_version.or("").apply("clean")
+                "staged_version": $b.staged_version.or("").apply("clean"),
+                "group": $b.group.or("").apply("clean")
               }
           - branch:
               request_map: 'root = @vm_status'

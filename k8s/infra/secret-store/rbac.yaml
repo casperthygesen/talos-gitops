@@ -109,7 +109,7 @@ rules:
     resourceNames:
       - urlshare-s3-key
       - bootc-mirror-runner-vm-upgrade-token
-      - bootc-pool-runner-vm-upgrade-token
+      - bootc-build-runner-vm-upgrade-token
       - claude-vm-upgrade-token
       - homeserver-vm-upgrade-token
       - ghcr-pull
@@ -245,7 +245,7 @@ rules:
     resourceNames:
       - fileserver-upload-token
       - bootc-mirror-runner-vm-upgrade-token
-      - bootc-pool-runner-vm-upgrade-token
+      - bootc-build-runner-vm-upgrade-token
       - talos-runner-vm-join-config
     verbs:
       - get
