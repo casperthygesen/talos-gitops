@@ -14,6 +14,8 @@ spec:
       labels:
         kubevirt.io/vm: bootc-build-runner-vm
     spec:
+      # Batch work: never preempts another pod and is the first to give way (PriorityClass low)
+      priorityClassName: low
       # Any node that can run VMs: the scheduler places it by the memory request (the disk then ties it to that node)
       nodeSelector:
         kubevirt.io/schedulable: "true"
