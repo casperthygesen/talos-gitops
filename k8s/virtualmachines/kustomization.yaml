@@ -11,3 +11,4 @@ resources:
   - bootc-mirror-runner-vm/
   - bootc-build-runner-vm/
   - bootc-e2e-runner-vm/
+  - bootc-iso-runner-vm/

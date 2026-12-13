@@ -111,6 +111,7 @@ rules:
       - bootc-mirror-runner-vm-upgrade-token
       - bootc-build-runner-vm-upgrade-token
       - bootc-e2e-runner-vm-upgrade-token
+      - bootc-iso-runner-vm-upgrade-token
       - claude-vm-upgrade-token
       - homeserver-vm-upgrade-token
       - ghcr-pull
@@ -248,6 +249,7 @@ rules:
       - bootc-mirror-runner-vm-upgrade-token
       - bootc-build-runner-vm-upgrade-token
       - bootc-e2e-runner-vm-upgrade-token
+      - bootc-iso-runner-vm-upgrade-token
       - talos-runner-vm-join-config
     verbs:
       - get

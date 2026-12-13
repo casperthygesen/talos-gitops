@@ -6,6 +6,7 @@ An admin page and a CI upload API in one pod (`fileserver-system`, zone core), a
 |---|---|---|
 | 8081 admin | `fileserver-admin` | the Omni exposer, prefix `files` |
 | 8082 upload | `fileserver-upload` | the ARC runners only |
+| 8082 upload | `fileserver-upload-lb` (192.168.1.251) | the runner VM `bootc-iso-runner-vm`, which cannot resolve cluster names |
 
 Downloads: `https://shared-files.portableinfo.cloud/<name>`, the R2 bucket `homeserver-files`, a Cloudflare custom domain.
 
