@@ -56,7 +56,7 @@ sequenceDiagram
 the `/api/v1/status` handler, its pod selector in `CiliumNetworkPolicy/vm-upgrade` (ingress and egress), a label in `index.html`, a token (a `Password`
 generator and `PushSecret` in `k8s/infra/secret-store/`, an entry in `vm-upgrade/externalsecret.yaml` plus a way into the guest (below), an env var in `deployment.yaml`), and the `dnsConfig` in the VM's `virtualmachine.yaml`.
 
-The page groups the cards by `groups` of the status, a fixed map of VM name to group next to `vm_names` in `redpanda-connect.yaml` (the `github-runner-bootc` VMs and the `workstation` VMs; a VM without an entry is listed last under "Other VMs"). The cockpit panel uses the same map. A further VM needs an entry there.
+The page groups the cards by the labels of the `VirtualMachine` objects: `vm-upgrade.portableinfo.cloud/name` (the name above) and `vm-upgrade.portableinfo.cloud/group` (`github-runner-bootc` or `workstation`; a VM without one is listed last under "Other VMs"). The pipeline lists the VMs by that label through the Kubernetes API (ServiceAccount `vm-upgrade`, `list` on `virtualmachines`) and returns `groups` in the status; the cockpit panel uses the same answer. A further VM needs both labels.
 
 The flag lives 10 minutes and is cleared by the first claim, so one click is at most one upgrade; a pod restart drops an unclaimed click.
 The poll listener has no way to queue an upgrade, and the page listener has no `claim`.

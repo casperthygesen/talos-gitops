@@ -114,6 +114,9 @@ spec:
     - toEntities:
         - host
         - remote-node
+    # the labels of the VirtualMachines (groups of the page)
+    - toEntities:
+        - kube-apiserver
 ---
 # URL sharing. Egress is the real fetch filter: it checks the connected address, so it holds for DNS and redirects. Cluster pods and
 # nodes are not CIDR identities, so 10/8, 172.16/12 and 192.168/16 are excepted explicitly too.
