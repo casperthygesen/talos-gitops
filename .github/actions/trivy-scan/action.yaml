@@ -67,15 +67,6 @@ runs:
         key: ${{ inputs.db-cache-key }}
         restore-keys: cache-trivy-
         fail-on-cache-miss: ${{ runner.environment != 'self-hosted' }}
-    # the zot of a private runner: the runner VMs set ZOT_HOST (the LAN address), the runner pods use the cluster name
-    - name: zot address
-      id: zot
-      if: inputs.db-source != 'zot' && runner.environment == 'self-hosted'
-      shell: bash
-      run: |
-        host="${ZOT_HOST:-zot.registry-system.svc.cluster.local:5000}"
-        sed "s#zot.registry-system.svc.cluster.local:5000#${host}#g" .github/trivy-zot.yaml > "${RUNNER_TEMP}/trivy-zot.yaml"
-        echo "host=${host}" >> "$GITHUB_OUTPUT"
     # an empty TRIVY_VEX is ignored
     - name: Scan
       id: scan
@@ -95,11 +86,11 @@ runs:
         ignore-policy: ${{ inputs.ignore-policy }}
         ignore-unfixed: false
         hide-progress: true
-        trivy-config: ${{ inputs.db-source == 'zot' && '.github/trivy-zot-lan.yaml' || (runner.environment == 'self-hosted' && format('{0}/trivy-zot.yaml', runner.temp) || '') }}
+        trivy-config: ${{ inputs.db-source == 'zot' && '.github/trivy-zot-lan.yaml' || (runner.environment == 'self-hosted' && '.github/trivy-zot.yaml' || '') }}
       env:
         # the zot of the LAN, or the cluster zot on a private runner (as in update-trivy-db.yaml); an empty value is ignored
-        TRIVY_DB_REPOSITORY: ${{ inputs.db-source == 'zot' && '192.168.1.240:5000/ghcr.io/aquasecurity/trivy-db' || (runner.environment == 'self-hosted' && format('{0}/ghcr.io/aquasecurity/trivy-db', steps.zot.outputs.host) || '') }}
-        TRIVY_JAVA_DB_REPOSITORY: ${{ inputs.db-source == 'zot' && '192.168.1.240:5000/ghcr.io/aquasecurity/trivy-java-db' || (runner.environment == 'self-hosted' && format('{0}/ghcr.io/aquasecurity/trivy-java-db', steps.zot.outputs.host) || '') }}
+        TRIVY_DB_REPOSITORY: ${{ inputs.db-source == 'zot' && '192.168.1.240:5000/ghcr.io/aquasecurity/trivy-db' || (runner.environment == 'self-hosted' && 'zot.registry-system.svc.cluster.local:5000/ghcr.io/aquasecurity/trivy-db' || '') }}
+        TRIVY_JAVA_DB_REPOSITORY: ${{ inputs.db-source == 'zot' && '192.168.1.240:5000/ghcr.io/aquasecurity/trivy-java-db' || (runner.environment == 'self-hosted' && 'zot.registry-system.svc.cluster.local:5000/ghcr.io/aquasecurity/trivy-java-db' || '') }}
         # the callers skip the database update; with nothing restored a private runner downloads from the cluster zot
         TRIVY_SKIP_DB_UPDATE: ${{ runner.environment == 'self-hosted' && steps.restore.outcome == 'success' && steps.restore.outputs.cache-matched-key == '' && 'false' || env.TRIVY_SKIP_DB_UPDATE }}
         TRIVY_SKIP_JAVA_DB_UPDATE: ${{ runner.environment == 'self-hosted' && steps.restore.outcome == 'success' && steps.restore.outputs.cache-matched-key == '' && 'false' || env.TRIVY_SKIP_JAVA_DB_UPDATE }}

@@ -21,8 +21,10 @@ the cloud-init `bootcmd` runs `boot.sh`, which copies the drop-in and the CA of 
 - `Image=` is `github-actions-runner-docker` (the `ci` target plus the Docker daemon) by zot's address, pinned by tag and digest. Renovate bumps it
   and its tag in `.github/mirror/mirrored-images.yaml` together; zot only has what the mirror list copies.
 - `ACTIONS_RESULTS_URL` is `gha-cache-lb` (192.168.1.250), and `RUNNER_COMMAND` puts `use-cache-server` in front of `run.sh`.
-- `ZOT_HOST=192.168.1.240:5000` makes `setup-buildx`, the build cache and `trivy-scan` use zot's LAN address instead of the cluster name, and the client certificate
-  of the identity `build` (`zot-client-certificate.yaml`, a disk, copied by `boot.sh`) is mounted at `/etc/containers/certs.d/192.168.1.240:5000/`, where BuildKit presents it.
+- `AddHost=` maps the cluster names of zot and the cache server to their LAN addresses (the VM cannot resolve cluster names), so the workflows run
+  unchanged; `BUILDKIT_HOST_NETWORK=true` makes `setup-buildx` run BuildKit on the runner container's network, so it sees those entries. The client
+  certificate of the identity `build` (`zot-client-certificate.yaml`, a disk, copied by `boot.sh`) is mounted at
+  `/etc/containers/certs.d/zot.registry-system.svc.cluster.local:5000/`, where BuildKit presents it.
   The disk is fixed at the start of the VM, so a renewed certificate needs a restart (alert `BuildRunnerVMCertificateStale`).
 - The CA is mounted into the runner container, where `RUNNER_UPDATE_CA_CERTS=1` adds it to the trust store.
 

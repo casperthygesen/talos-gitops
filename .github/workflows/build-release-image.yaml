@@ -247,7 +247,7 @@ jobs:
             { echo "from=type=gha,scope=${NAME}"; echo "to=type=gha,mode=max,scope=${NAME}"; } >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          repo="${ZOT_HOST:-zot.registry-system.svc.cluster.local:5000}/buildcache/${NAME}"
+          repo="zot.registry-system.svc.cluster.local:5000/buildcache/${NAME}"
           # a pull request reads main's cache and writes its own tag
           tag=main
           [[ -z "${PR}" ]] || tag="pr-${PR}"

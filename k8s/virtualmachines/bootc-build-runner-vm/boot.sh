@@ -22,8 +22,8 @@ umount /run/zot-client
 chmod 0644 /etc/github-runner/zot-client/tls.key
 cat >/etc/containers/systemd/github-runner@.container.d/20-zot-client.conf <<'DROPIN'
 [Container]
-Mount=type=bind,source=/etc/github-runner/zot-client/tls.crt,destination=/etc/containers/certs.d/192.168.1.240:5000/client.cert,ro=true
-Mount=type=bind,source=/etc/github-runner/zot-client/tls.key,destination=/etc/containers/certs.d/192.168.1.240:5000/client.key,ro=true
+Mount=type=bind,source=/etc/github-runner/zot-client/tls.crt,destination=/etc/containers/certs.d/zot.registry-system.svc.cluster.local:5000/client.cert,ro=true
+Mount=type=bind,source=/etc/github-runner/zot-client/tls.key,destination=/etc/containers/certs.d/zot.registry-system.svc.cluster.local:5000/client.key,ro=true
 DROPIN
 
 # the runner units and the loader also log to the serial console (guest-console-log): there is no exec into the guest;
