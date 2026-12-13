@@ -5,6 +5,7 @@ name: Update the generated mirror list entries
 #     (scripts/ci/update-mirror-talos.py)
 #   - the tags of the Flux controllers, from distribution.version of the FluxInstance, in mirrored-images.yaml (scripts/ci/update-mirror-flux.sh)
 #   - the Flux of the homelab-runners cluster, from the same distribution.version (scripts/ci/update-isolated-flux.sh)
+#   - the CronJob that makes trivy-operator scan the images of the homelab-runners cluster (scripts/ci/gen-isolated-scan-targets.py)
 # A Renovate PR gets the update as a commit, as render-manifests.yaml does for the charts; any other PR must already contain it.
 # mirror-images.yaml checks the lists on the new commit and mirrors what they name.
 on:
@@ -20,7 +21,9 @@ on:
       - "scripts/ci/update-mirror-talos.py"
       - "scripts/ci/update-mirror-flux.sh"
       - "scripts/ci/update-isolated-flux.sh"
-      - "k8s/clusters/mirror-runner-a/flux-system/**"
+      - "k8s/clusters/mirror-runner-a/**"
+      - "k8s/infra/trivy-system/isolated-cluster-images/**"
+      - "scripts/ci/gen-isolated-scan-targets.py"
       - "scripts/ci/check-mirror-lists.py"
       - ".github/workflows/update-mirror-lists.yaml"
 
@@ -81,19 +84,22 @@ jobs:
       - name: Update the Flux of homelab-runners
         run: ./scripts/ci/update-isolated-flux.sh
 
+      - name: Update the scan targets of homelab-runners
+        run: python3 scripts/ci/gen-isolated-scan-targets.py
+
       - name: Fail on an out-of-date list
         if: ${{ env.COMMIT_UPDATE != 'true' }}
         run: |
-          paths=(.github/mirror k8s/clusters/mirror-runner-a/flux-system)
+          paths=(.github/mirror k8s/clusters/mirror-runner-a/flux-system k8s/infra/trivy-system/isolated-cluster-images)
           if [[ -n "$(git status --porcelain -- "${paths[@]}")" ]]; then
             git --no-pager diff --stat -- "${paths[@]}"
-            echo "::error::A generated file is out of date. Run 'make update-mirror-talos update-mirror-flux update-isolated-flux' and commit the result."
+            echo "::error::A generated file is out of date. Run 'make update-mirror-talos update-mirror-flux update-isolated-flux update-isolated-scan-targets' and commit the result."
             exit 1
           fi
 
       - name: Stage the changes
         if: ${{ env.COMMIT_UPDATE == 'true' }}
-        run: git add .github/mirror/mirrored-images-talos.yaml .github/mirror/mirrored-images.yaml k8s/clusters/mirror-runner-a/flux-system
+        run: git add .github/mirror/mirrored-images-talos.yaml .github/mirror/mirrored-images.yaml k8s/clusters/mirror-runner-a/flux-system k8s/infra/trivy-system/isolated-cluster-images
 
       # via the GitHub API, so the commit is signed (Verified) and authored by the Renovate app
       - uses: qoomon/actions--create-commit@7102b1a8b3cb8716dc70dbeb6d774c375d779d2f # v1.2.5

@@ -3,7 +3,7 @@
 SHELL = /usr/bin/env bash
 
 # Define phony targets to avoid file conflicts
-.PHONY: render-manifests-incremental render-manifests update-mirror-talos update-mirror-flux update-isolated-flux render-manifests-zot zot-up zot-down kind-up kind-verify kind-down
+.PHONY: render-manifests-incremental render-manifests update-mirror-talos update-mirror-flux update-isolated-flux update-isolated-scan-targets render-manifests-zot zot-up zot-down kind-up kind-verify kind-down
 
 PROJECT_ROOT := $(shell git rev-parse --show-toplevel)
 export CONTEXT=$(BUILD_CONTEXT)
@@ -54,6 +54,10 @@ update-mirror-flux:
 # Renders the Flux of the homelab-runners cluster at the same distribution.version (needs flux and yq)
 update-isolated-flux:
 	./scripts/ci/update-isolated-flux.sh
+
+# The CronJob that makes trivy-operator scan the images of the homelab-runners cluster (needs PyYAML)
+update-isolated-scan-targets:
+	python3 scripts/ci/gen-isolated-scan-targets.py
 
 # A local zot with the cluster's pull-through caches (scripts/zot/compose.yaml), to render the way an in-cluster runner does
 # (docs/registry-mirrors.md). The first render fills the cache from upstream, later ones read it.
