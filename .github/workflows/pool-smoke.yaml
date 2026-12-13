@@ -4,6 +4,9 @@ name: Pool smoke test
 # picks the job up, its Docker daemon works, the GHA cache server answers and zot is reachable. Nothing else uses the label yet.
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/pool-smoke.yaml
 
 permissions:
   contents: read
