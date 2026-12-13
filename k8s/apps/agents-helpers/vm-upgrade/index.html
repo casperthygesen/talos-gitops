@@ -139,7 +139,10 @@
     var root = document.getElementById('cards');
     if (groups['']) groups[''].title.hidden = Object.keys(groups).length === 1;
     Object.keys(groups).sort(function (a, b) { return a === '' ? 1 : b === '' ? -1 : a.localeCompare(b); })
-      .forEach(function (k) { root.appendChild(groups[k].section); });
+      .forEach(function (k, i) {
+        // only a section that is not yet in its place moves: moving one drops the focus from its buttons
+        if (root.children[i] !== groups[k].section) root.insertBefore(groups[k].section, root.children[i] || null);
+      });
   }
 
   function ago(t, now) {
