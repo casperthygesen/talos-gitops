@@ -64,6 +64,13 @@ spec:
         - ports:
             - port: "123"
               protocol: UDP
+    # the pool of the stock chrony.conf, which chronyd asks until boot.sh has replaced it with the two addresses above
+    - toFQDNs:
+        - matchName: 2.fedora.pool.ntp.org
+      toPorts:
+        - ports:
+            - port: "123"
+              protocol: UDP
     # Upstream registries (the same list as zot's own egress) and GitHub: the runner image and the OS image (`bootc upgrade`) come
     # from ghcr.io, the jobs reach zot by address
     - toFQDNs:
