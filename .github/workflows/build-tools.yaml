@@ -38,6 +38,8 @@ jobs:
     secrets: inherit
     with:
       hosted_runners: ${{ inputs.hosted_runners == true }}
+      # the privileged build VM (k8s/virtualmachines/bootc-build-runner-vm/) instead of the ARC build set
+      runner: bootc-build
       name: tools
       tag-prefix: tools
       version-arg: TOOLS_VERSION
