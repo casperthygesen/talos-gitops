@@ -7,7 +7,7 @@ kind: VirtualMachine
 metadata:
   name: bootc-iso-runner-vm
   namespace: arc-runners-system
-  labels:
+  annotations:
     vm-upgrade.portableinfo.cloud/name: bootc-iso-runner
     vm-upgrade.portableinfo.cloud/group: github-runner-bootc
 spec:

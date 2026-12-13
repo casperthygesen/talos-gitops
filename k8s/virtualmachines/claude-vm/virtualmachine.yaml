@@ -7,7 +7,7 @@ kind: VirtualMachine
 metadata:
   name: claude-vm
   namespace: claude-vm-system
-  labels:
+  annotations:
     vm-upgrade.portableinfo.cloud/name: claude-vm
     vm-upgrade.portableinfo.cloud/group: workstation
 spec:

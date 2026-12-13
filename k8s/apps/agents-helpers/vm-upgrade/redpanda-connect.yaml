@@ -82,8 +82,8 @@ output:
   sync_response: {}
 
 processor_resources:
-  # The group of each VM: the labels of the VirtualMachine objects, vm-upgrade.portableinfo.cloud/name (a name of vm_names) and
-  # vm-upgrade.portableinfo.cloud/group. Only plain characters are kept; if the API does not answer, the pages show no groups.
+  # The group of each VM: the annotations vm-upgrade.portableinfo.cloud/name (the name on this page) and vm-upgrade.portableinfo.cloud/group of
+  # its VirtualMachine. If the API does not answer, the pages show no groups.
   - label: read_vm_groups
     branch:
       request_map: 'root = ""'
@@ -94,7 +94,7 @@ processor_resources:
             key: token
         - mapping: 'meta token = content().string().trim()'
         - http:
-            url: 'https://kubernetes.default.svc/apis/kubevirt.io/v1/virtualmachines?labelSelector=vm-upgrade.portableinfo.cloud%2Fgroup'
+            url: https://kubernetes.default.svc/apis/kubevirt.io/v1/virtualmachines
             verb: GET
             headers:
               Authorization: 'Bearer ${! @token }'
@@ -103,15 +103,13 @@ processor_resources:
               enabled: true
               root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
         - mapping: |
-            let vm_names = ["claude-vm", "homeserver", "bootc-mirror-runner", "bootc-build-runner", "bootc-e2e-runner", "bootc-iso-runner"]
-            root = this.items.or([]).map_each(i -> {
-              i.metadata.labels."vm-upgrade.portableinfo.cloud/name".or(""): i.metadata.labels."vm-upgrade.portableinfo.cloud/group".or("").re_replace_all("[^A-Za-z0-9._-]", "").slice(0, 64).catch("")
-            }).squash().filter(kv -> $vm_names.contains(kv.key)).catch({})
+            root = this.items.or([]).filter(i -> i.metadata.annotations."vm-upgrade.portableinfo.cloud/group".or("") != "" && i.metadata.annotations."vm-upgrade.portableinfo.cloud/name".or("") != "").map_each(i -> {
+              i.metadata.annotations."vm-upgrade.portableinfo.cloud/name": i.metadata.annotations."vm-upgrade.portableinfo.cloud/group"
+            }).squash()
         - catch:
             - mapping: 'root = {}'
       result_map: 'meta vm_groups = this'
 
-  # Flag helpers: key in `flag`; `flag_at` is the unix time of the last set, 0 when unset or expired.
   - label: read_flag
     branch:
       request_map: 'root = ""'

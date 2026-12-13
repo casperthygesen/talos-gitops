@@ -7,7 +7,7 @@ kind: VirtualMachine
 metadata:
   name: bootc-e2e-runner-vm
   namespace: arc-runners-system
-  labels:
+  annotations:
     vm-upgrade.portableinfo.cloud/name: bootc-e2e-runner
     vm-upgrade.portableinfo.cloud/group: github-runner-bootc
 spec:
