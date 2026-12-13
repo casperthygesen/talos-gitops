@@ -38,7 +38,7 @@ ghcr.io:
       - "2.338.2-20261213.1712"
     casperthygesen/talos-gitops/github-actions-runner-bootc:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc versioning=semver
-      - "2.338.2-20261212.991"
+      - "2.338.2-20261213.1233"
     casperthygesen/talos-gitops/github-actions-runner-docker:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-docker versioning=semver
       - "2.338.2-20261212.39"
