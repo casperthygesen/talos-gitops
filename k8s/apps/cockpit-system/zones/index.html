@@ -229,6 +229,7 @@ function gatewayOf(w, nsLabels, gatewayPolicies) {
 
 // ---- Inbound: what can be reached from outside the cluster ----
 
+const ANY_OUTSIDE = "any host outside the cluster";
 const portsText = (ports) => (ports.length ? ports.join(", ") : "all ports");
 // Reachable from the internet: a Cloudflare tunnel in the pod, or a rule that admits a public CIDR. From the LAN: a LoadBalancer Service whose
 // policy admits `world` (the LAN counts as world) or a private CIDR. From the Omni exposer: an annotated Service whose policy admits the nodes.
@@ -254,7 +255,7 @@ function inboundOf(w, nsLabels, d) {
   for (const svc of d.services) {
     if (svc.namespace !== w.namespace || !Object.keys(svc.selector).length || !selects({ matchLabels: svc.selector }, labels)) continue;
     if (svc.type === "LoadBalancer" && (anyWorld || privateCidrs.length))
-      out.lan.push({ service: svc.name, ips: svc.ips, ports: svc.ports, from: anyWorld ? "any host outside the cluster" : privateCidrs.join(", ") });
+      out.lan.push({ service: svc.name, ips: svc.ips, ports: svc.ports, from: anyWorld ? ANY_OUTSIDE : privateCidrs.join(", ") });
     if (svc.omni && nodes) out.omni.push(svc.name);
   }
   return out;
@@ -333,7 +334,7 @@ const deniedOf = (w) => w.denied.map((x) => ({ ...x, n: win() === "day" ? x.coun
 // Risk weight of a workload: how exposed it is from outside plus how far it may reach out. Each direction counts its worst source.
 // Inbound: Omni login 1, a LoadBalancer reachable from named private ranges 2, from any host outside the cluster (Traefik) or the internet (tunnel, public CIDR) 3.
 // Egress: named domains 1, any address 3. The sum sorts the rows, highest first.
-const RISK_INBOUND = (w) => Math.max(0, ...w.inbound.internet.map(() => 3), ...w.inbound.lan.map((x) => (x.from === "any host outside the cluster" ? 3 : 2)), ...w.inbound.omni.map(() => 1));
+const RISK_INBOUND = (w) => Math.max(0, ...w.inbound.internet.map(() => 3), ...w.inbound.lan.map((x) => (x.from === ANY_OUTSIDE ? 3 : 2)), ...w.inbound.omni.map(() => 1));
 const RISK_EGRESS = { closed: 0, named: 1, mixed: 3, any: 3 };
 const riskOf = (w) => RISK_INBOUND(w) + (RISK_EGRESS[w.egress.level] ?? 0);
 const byRisk = (a, b) => riskOf(b) - riskOf(a) || (b.flows?.[win()] ?? -1) - (a.flows?.[win()] ?? -1) || cmp(a.name, b.name);
@@ -361,8 +362,8 @@ function workloadsTable(shown) {
     const flows = !online || !hubbleOk ? "" : w.flows ? `<span class="sm num">${compact(w.flows[win()])} flows in ${WINDOWS[win()]}</span>` : `<span class="sm">no traffic in ${WINDOWS[win()]}</span>`;
     const denied = dn ? `<span class="sm num" title="${esc(dd.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.n).join("\n"))}">${compact(dn)} denied</span>` : "";
     const inb = [...w.inbound.internet.map((x) => `<span class="chip open" title="${esc(x.what)}">internet</span>`),
-      ...w.inbound.lan.map((x) => `<span class="chip named" title="${esc(x.service + " " + x.ports.join(", ") + " from " + x.from)}">LAN ${esc(x.ips.join(", "))}</span>`),
-      ...(w.inbound.omni.length ? [`<span class="chip" title="${esc(w.inbound.omni.join(", "))}">Omni login</span>`] : [])];
+      ...w.inbound.lan.map((x) => `<span class="chip ${x.from === ANY_OUTSIDE ? "open" : "mixed"}" title="${esc(x.service + " " + x.ports.join(", ") + " from " + x.from)}">LAN ${esc(x.ips.join(", "))}</span>`),
+      ...(w.inbound.omni.length ? [`<span class="chip mixed" title="${esc(w.inbound.omni.join(", "))}">Omni login</span>`] : [])];
     return `<li class="wl"><div class="wl-name"><b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div></div>
       <div class="wl-in"><div class="dir-h"><span aria-hidden="true">&#8601;</span> Inbound <span class="sm">from outside</span></div>${inb.length ? `<div class="chips">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div>
       <div class="wl-main"><div class="dir-h"><span aria-hidden="true">&#8599;</span> Egress <span class="sm">to the internet</span></div>${eg}<div class="wl-meta">${[route, flows, denied].filter(Boolean).join(" · ")}</div></div></li>`;
