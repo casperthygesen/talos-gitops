@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="vm-pattern" content="@@VM_PATTERN@@">
+<meta name="vm-group" content="@@VM_GROUP@@">
 <!-- Added to the iPhone Home Screen the page opens full screen, without Safari's bars. The status bar stays "default" (dark text on a
      light bar, light text on a dark one, following the system), because "black-translucent" would put white text on the light page.
      There is no manifest on purpose: the page sits behind the Omni login, which a manifest request does not carry cookies for.
@@ -944,11 +944,8 @@ const RenovateRunsPanel = (d) => {
 const VM_NAMES = { "claude-vm": "Claude VM", homeserver: "Home server", "bootc-mirror-runner": "Mirror runner", "bootc-build-runner": "Build runner" };
 // The groups a VM reports (VM_GROUP of its poller settings); the order is by name, the VMs without a group last.
 const VM_GROUPS = { workstation: "Workstation", "github-runner-bootc": "github-runner-bootc" };
-// The VMs of the panel: the names of the Update VMs page that match this regular expression (the whole name), from VM_PANEL_PATTERN.
-const vmPattern = () => {
-  const src = document.querySelector('meta[name="vm-pattern"]')?.content || ".*";
-  try { return { re: new RegExp("^(?:" + src + ")$"), src }; } catch { return { re: null, src }; }
-};
+// Only the VMs of this group are shown (VM_PANEL_GROUP); empty shows every VM.
+const vmGroup = () => document.querySelector('meta[name="vm-group"]')?.content || "";
 // One VM as on the Update VMs page: a name with its health, then Running / Staged / Latest, each a value with its digest below.
 const VmBlock = ({ name, state, health, running, digest, staged, latest }) => html`<div class="vm">
   <div class="vm-head"><strong class="row-st" data-st=${state}>${name}</strong>${Muted(health)}</div>
@@ -963,10 +960,10 @@ const VersionsPanel = (d) => {
   const vms = d.vm_upgrade?.vms;
   if (!vms) return Unavailable({ title, source: "vm-upgrade · /api/v1/status", d });
   const now = d.vm_upgrade.now || Math.round(Date.now() / 1000);
-  const { re, src } = vmPattern();
+  const only = vmGroup();
   let worst = "ok";
   let label = "reporting";
-  const blocks = Object.keys(vms).filter((name) => !re || re.test(name)).sort().map((name) => {
+  const blocks = Object.keys(vms).filter((name) => !only || vms[name]?.vm?.group === only).sort().map((name) => {
     const x = vms[name] || {};
     const vm = x.vm || {};
     const age = x.last_poll_at ? now - x.last_poll_at : null;
@@ -994,8 +991,7 @@ const VersionsPanel = (d) => {
       ${titled ? html`<div class="vm-group-title">${g ? VM_GROUPS[g] || g : "Other VMs"}</div>` : nothing}
       ${blocks.filter((b) => b.group === g).map(VmBlock)}
     </div>`)}
-    ${!blocks.length ? Muted(`No VM of the Update VMs page matches ${src}.`) : nothing}
-    ${!re ? Muted(`VM_PANEL_PATTERN ${src} is not a valid regular expression, so every VM is shown.`) : nothing}
+    ${!blocks.length ? Muted(`No VM of the Update VMs page is in the group ${only || "(any)"}.`) : nothing}
     ${!d.vm_images && !blocks.some((b) => b.latest.text !== "unknown") ? Muted("The registry did not answer, so newer images are not shown.") : nothing}`);
 };
 
