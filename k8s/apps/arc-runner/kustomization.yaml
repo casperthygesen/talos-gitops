@@ -7,7 +7,6 @@ resources:
   - helm-release-talos-gitops-scan.yaml
   - helm-release-talos-gitops-light.yaml
   - helm-release-bootc-files.yaml
-  - helm-release-bootc-iso.yaml
   - configmap.yaml
   - pvc.yaml
   - helm-repository.yaml

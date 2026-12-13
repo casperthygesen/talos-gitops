@@ -1,19 +1,4 @@
 ---
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  # ISO builder cache: `containers` storage and bootc-image-builder's `bib` osbuild store (saves 11 of 19 minutes).
-  # JuiceFS (ReadWriteMany), so the runner can start on any node.
-  name: bootc-iso-cache-jfs
-  namespace: arc-runners-system
-spec:
-  accessModes:
-    - ReadWriteMany
-  storageClassName: juicefs
-  resources:
-    requests:
-      storage: 20Gi
----
 # The caches every runner shares, whichever node it lands on: JuiceFS, ReadWriteMany. Peak use over 3 days was 2.4 and 1.0 GiB.
 # New names: the old claims were ReadWriteOnce on lvm-bulk and the warm runner holds them.
 apiVersion: v1
