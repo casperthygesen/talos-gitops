@@ -1,7 +1,7 @@
 name: Build the Raspberry Pi bootc image
 
-# arm64 bootc image for a Raspberry Pi 4, with the echo server quadlet of the egress gateway test (docs/egress-echo-pi/README.md). The Dockerfile has only
-# COPY layers, so the amd64 runner builds it without emulation. Not part of build-release-image.yaml, which builds amd64 only.
+# arm64 bootc image for a Raspberry Pi 4: a kiosk browser on its touch screen and the echo server quadlet of the egress gateway test
+# (docs/egress-echo-pi/README.md). The amd64 runner builds it under QEMU. Not part of build-release-image.yaml, which builds amd64 only.
 on:
   push:
     branches:
@@ -56,7 +56,7 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.build == 'true') }}
     runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write # push the image to ghcr.io
@@ -66,6 +66,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # the Dockerfile installs arm64 packages, which runs arm64 code on the amd64 runner
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          # mirror.gcr.io, not Docker Hub (not reachable from the private runners); the action's default is tonistiigi/binfmt:latest
+          # renovate: datasource=docker depName=mirror.gcr.io/tonistiigi/binfmt versioning=regex:^qemu-v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-(?<build>\d+)$
+          image: mirror.gcr.io/tonistiigi/binfmt:qemu-v10.2.3-68@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
+          platforms: arm64
 
       - name: Set up Docker Buildx
         uses: ./.github/actions/setup-buildx
