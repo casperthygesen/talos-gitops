@@ -1,7 +1,9 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/validatingpolicy_v1.json
 # A namespace of zone edge is treated as compromised, so its network policies must not reach the API server, the nodes or the cluster as a whole. Name the
-# pods it needs instead. Warn and Audit only: the warnings are the list of edge workloads to review and allow one by one. Only admission is checked.
+# pods it needs instead. Two are allowed because they cannot work without it: a policy that selects CloudNativePG pods (the instance manager updates the Cluster)
+# and the Traefik policy in ingress-system (its providers watch Ingress and IngressRoute). Warn and Audit only: the warnings are the list of edge workloads
+# to review and allow one by one. Only admission is checked.
 apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
 metadata:
@@ -31,6 +33,10 @@ spec:
   matchConditions:
     - name: namespace-is-edge
       expression: namespaceObject.metadata.?labels["portableinfo.cloud/zone"].orValue("") == "edge"
+    - name: not-cnpg-or-traefik
+      expression: >-
+        !(object.kind == 'CiliumNetworkPolicy' && ('cnpg.io/cluster' in object.?spec.?endpointSelector.?matchLabels.orValue({}) ||
+          (namespaceObject.metadata.name == 'ingress-system' && object.metadata.name == 'traefik')))
   validations:
     - expression: >-
         object.kind != 'CiliumNetworkPolicy' || !has(object.spec) || !has(object.spec.egress) || object.spec.egress.all(r, !r.?toEntities.orValue([]).exists(e, e in ['kube-apiserver', 'cluster', 'host', 'remote-node', 'all']))

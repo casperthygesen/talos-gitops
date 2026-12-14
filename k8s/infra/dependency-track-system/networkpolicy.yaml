@@ -17,7 +17,7 @@ spec:
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: dependency-track-system-allow-dns-apiserver
+  name: dependency-track-system-allow-dns
   namespace: dependency-track-system
 spec:
   endpointSelector: {}
@@ -30,8 +30,6 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-    - toEntities:
-        - kube-apiserver
 ---
 # Dependency-Track API
 apiVersion: cilium.io/v2
@@ -191,6 +189,9 @@ spec:
             - port: "5432"
               protocol: TCP
   egress:
+    # the instance manager reads and writes the Cluster and its Secrets
+    - toEntities:
+        - kube-apiserver
     - toEndpoints:
         - matchLabels:
             cnpg.io/cluster: dependency-track-db

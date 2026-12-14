@@ -3,7 +3,8 @@
 # In a namespace of zone edge, a Role must not read every Secret (the core API group or *, secrets or *, with get, list, watch or *, and no resourceNames), and a RoleBinding must not bind
 # cluster-admin, admin or edit. A ClusterRoleBinding, or a RoleBinding in another namespace that names an edge ServiceAccount, is not seen here: this policy only
 # looks at the namespace of the object. The exception is the Role `<scale set>-gha-rs-manager` that the ARC chart creates in arc-runners-system: the
-# controller creates and reads one Secret per runner under a name it only knows at run time, so no resourceNames fit. Warn and Audit only.
+# controller creates and reads one Secret per runner under a name it only knows at run time, so no resourceNames fit. The other is the Role `traefik` in ingress-system:
+# Traefik fails without the Secret read (the chart's own comment, traefik/traefik#7097), and the namespace holds no Secrets. Warn and Audit only.
 apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
 metadata:
@@ -36,7 +37,7 @@ spec:
       expression: namespaceObject.metadata.?labels["portableinfo.cloud/zone"].orValue("") == "edge"
   validations:
     - expression: >-
-        object.kind != 'Role' || !has(object.rules) || (namespaceObject.metadata.name == 'arc-runners-system' && object.metadata.name.endsWith('-gha-rs-manager')) || object.rules.all(r, !(r.?apiGroups.orValue([]).exists(g, g in ['', '*']) && r.?resources.orValue([]).exists(x, x in ['secrets', '*']) && r.?verbs.orValue([]).exists(v, v in ['get', 'list', 'watch', '*']) && !has(r.resourceNames)))
+        object.kind != 'Role' || !has(object.rules) || (namespaceObject.metadata.name == 'arc-runners-system' && object.metadata.name.endsWith('-gha-rs-manager')) || (namespaceObject.metadata.name == 'ingress-system' && object.metadata.name == 'traefik') || object.rules.all(r, !(r.?apiGroups.orValue([]).exists(g, g in ['', '*']) && r.?resources.orValue([]).exists(x, x in ['secrets', '*']) && r.?verbs.orValue([]).exists(v, v in ['get', 'list', 'watch', '*']) && !has(r.resourceNames)))
       message: a Role in an edge namespace must not read every Secret (core API group or *, secrets or *, with get, list, watch or *, without resourceNames)
     - expression: >-
         object.kind != 'RoleBinding' || !(object.roleRef.kind == 'ClusterRole' && object.roleRef.name in ['cluster-admin', 'admin', 'edit'])
