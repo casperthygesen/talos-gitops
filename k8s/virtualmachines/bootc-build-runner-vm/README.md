@@ -20,7 +20,7 @@ the cloud-init `bootcmd` runs `boot.sh`, which copies the drop-in and the CA of 
 
 - `Image=` is `github-actions-runner-docker` (the `ci` target plus the Docker daemon) by zot's address, pinned by tag and digest. Renovate bumps it
   and its tag in `.github/mirror/mirrored-images.yaml` together; zot only has what the mirror list copies.
-- `ACTIONS_RESULTS_URL` is `gha-cache-lb` (192.168.1.250), and `RUNNER_COMMAND` puts `use-cache-server` in front of `run.sh`.
+- `ACTIONS_RESULTS_URL` is the cluster name of the cache server, `AddHost=` maps it to `gha-cache-lb` (192.168.1.250), and `RUNNER_COMMAND` puts `use-cache-server` in front of `run.sh`.
 - `AddHost=` maps the cluster names of zot and the cache server to their LAN addresses (the VM cannot resolve cluster names), so the workflows run
   unchanged; `BUILDKIT_HOST_NETWORK=true` makes `setup-buildx` run BuildKit on the runner container's network, so it sees those entries. The client
   certificate of the identity `build` (`zot-client-certificate.yaml`, a disk, copied by `boot.sh`) is mounted at
