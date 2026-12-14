@@ -1,7 +1,6 @@
 #!/usr/bin/bash
 # Run by the cloud-init bootcmd on every boot, before github-runner-image-load.service pulls the Image= of the drop-in, from a
 # copy of the ConfigMap disk of the VM (bootc-<name>-runner-site) in /run/site (the user data of a VirtualMachine is limited to 2048 bytes).
-# Shared by the bootc runner VMs; a VM adds its own steps as extra.sh in that ConfigMap.
 set -euo pipefail
 site=/run/site
 
@@ -12,8 +11,6 @@ cp /run/zot-ca/ca-bundle.crt /etc/github-runner/zot-ca.crt
 cp /run/zot-ca/ca-bundle.crt /etc/containers/certs.d/192.168.1.240:5000/ca.crt
 umount /run/zot-ca
 cp "$site/10-site.conf" /etc/containers/systemd/github-runner@.container.d/10-site.conf
-# shellcheck source=/dev/null
-[[ ! -f "$site/extra.sh" ]] || . "$site/extra.sh"
 
 # the client certificate of zot's identity "build", mounted where BuildKit looks for it (the key is world-readable: the runner user in the
 # container is not root and the disk is only the certificate of this VM); the disk is fixed at the start of the VM, so a renewed certificate
