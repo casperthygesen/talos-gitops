@@ -24,6 +24,12 @@ spec:
     matchLabels:
       app: claude-usage
   ingress:
+    - fromCIDR:
+        - 192.168.1.200/32
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - fromEntities:
         - host
         - remote-node
@@ -67,6 +73,12 @@ spec:
     matchLabels:
       app: trivy
   ingress:
+    - fromCIDR:
+        - 192.168.1.200/32
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - fromEntities:
         - host
         - remote-node
@@ -119,6 +131,12 @@ spec:
     matchLabels:
       app: volumes
   ingress:
+    - fromCIDR:
+        - 192.168.1.200/32
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - fromEntities:
         - host
         - remote-node
@@ -162,6 +180,12 @@ spec:
     matchLabels:
       app: garage-juicefs
   ingress:
+    - fromCIDR:
+        - 192.168.1.200/32
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - fromEntities:
         - host
         - remote-node
@@ -217,6 +241,12 @@ spec:
     matchLabels:
       app: garage-shared
   ingress:
+    - fromCIDR:
+        - 192.168.1.200/32
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - fromEntities:
         - host
         - remote-node
@@ -272,6 +302,12 @@ spec:
     matchLabels:
       app: registry
   ingress:
+    - fromCIDR:
+        - 192.168.1.200/32
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - fromEntities:
         - host
         - remote-node
@@ -424,6 +460,12 @@ spec:
     matchLabels:
       app: zones
   ingress:
+    - fromCIDR:
+        - 192.168.1.200/32
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - fromEntities:
         - host
         - remote-node

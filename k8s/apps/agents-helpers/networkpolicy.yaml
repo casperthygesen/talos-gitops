@@ -218,6 +218,12 @@ spec:
     matchLabels:
       app: cockpit
   ingress:
+    - fromCIDR:
+        - 192.168.1.200/32
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - fromEntities:
         - host
         - remote-node

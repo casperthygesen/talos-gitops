@@ -20,3 +20,22 @@ spec:
     - name: metrics
       port: 4195
       targetPort: metrics
+---
+# 192.168.1.224, the kiosk's address for this page (network policy: only 192.168.1.200). Local keeps the client address for that rule.
+apiVersion: v1
+kind: Service
+metadata:
+  name: trivy-lb
+  namespace: cockpit-system
+  annotations:
+    metallb.io/loadBalancerIPs: 192.168.1.224
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app: trivy
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

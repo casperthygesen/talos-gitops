@@ -252,11 +252,11 @@
 import { LitElement, html, nothing } from "lit";
 
 const REFRESH_MS = 60000;
-// Through Omni the cockpit is at COCKPIT_URL. On the LAN (the Raspberry Pi kiosk) it is at this host on its exposer port, and links to pages that are
+// Through Omni the cockpit is at COCKPIT_URL. On the LAN (the Raspberry Pi kiosk) it is at its own address (cockpit-lb), and links to pages that are
 // not served on the LAN (other sites, Dependency-Track, zot) are left out.
 const COCKPIT_URL = "@@COCKPIT_URL@@";
 const ON_OMNI = location.hostname.endsWith(new URL(COCKPIT_URL).hostname.slice("cockpit".length));
-const COCKPIT_HOME = ON_OMNI ? COCKPIT_URL : location.protocol + "//" + location.hostname + ":50097/";
+const COCKPIT_HOME = ON_OMNI ? COCKPIT_URL : "http://192.168.1.242/";
 const COCKPIT = COCKPIT_HOME + "#p-registry";
 const ZOT_UI = "@@OMNI_URL@@".replace("%s", "zotui");
 const TOP = 10;                  // images shown per registry before the fold

@@ -234,11 +234,11 @@ const MAX_ROWS = 5; // longest list shown in any panel; the rest is a count
 // The pages behind a panel, served by the Omni service exposer. A panel with an entry gets an "Open" link at its foot.
 const OMNI = "@@OMNI_URL@@";
 // Through Omni every page is at OMNI with its prefix. On the LAN (the Raspberry Pi kiosk) the read-only pages are at this host on the exposer port
-// of their Service (k8s/apps/*/service.yaml, shared MetalLB address), and every other link is left out: those pages change things, belong to
-// another cluster or site, or have no way back to the cockpit.
+// of their own LoadBalancer Service (`<name>-lb` next to each service.yaml; the network policy lets only the kiosk in), and every other link is left
+// out: those pages change things, belong to another cluster or site, or have no way back to the cockpit.
 const ON_OMNI = location.hostname.endsWith(new URL(OMNI.replace("%s", "x")).hostname.slice(1));
-const LAN_PORTS = { volumes: 50090, claudeusage: 50091, registry: 50089, trivy: 50099, zones: 50102, garagejuicefs: 50100, garageshared: 50101 };
-const svcUrl = (key) => (ON_OMNI ? OMNI.replace("%s", key) : LAN_PORTS[key] ? location.protocol + "//" + location.hostname + ":" + LAN_PORTS[key] + "/" : null);
+const LAN_HOSTS = { volumes: "192.168.1.221", claudeusage: "192.168.1.222", registry: "192.168.1.223", trivy: "192.168.1.224", zones: "192.168.1.225", garagejuicefs: "192.168.1.226", garageshared: "192.168.1.227" };
+const svcUrl = (key) => (ON_OMNI ? OMNI.replace("%s", key) : LAN_HOSTS[key] ? "http://" + LAN_HOSTS[key] + "/" : null);
 const GITHUB_PANELS = { "p-pull-requests": ["other", "Open pull requests"], "p-renovate-pull-requests": ["renovate", "Open pull requests"], "p-open-issues": ["issues", "Open issues"] };
 const OPEN = {
   "p-running-versions": ["Open Update VMs", "vmupgrade"],
