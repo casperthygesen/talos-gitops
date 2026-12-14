@@ -14,7 +14,7 @@ Desktop and the Raspberry Pi Imager; the commands below are the terminal equival
   time zone of homeserver-bootc. CI builds it under QEMU, because one layer installs arm64 packages.
 - The Pi shows the cockpit page full screen on its touch screen. `kiosk.service` runs `cage` (a Wayland compositor for one window) on
   tty1 as the user `kiosk`, with Chromium in `--kiosk` mode (`usr/libexec/kiosk-browser`). There is no login manager and no desktop.
-  The address is the first line of `/etc/kiosk/url`. It is the cockpit's own LAN address, `192.168.1.242`, which admits only this Pi (see
+  The address is the first line of `/etc/kiosk/url`. It is the cockpit's own LAN address, `192.168.1.242`, which admits `192.168.1.6-200` (see
   `k8s/apps/agents-helpers/README.md`, "Links through Omni and on the LAN"). Swiping from the screen edge goes back. To look at the screen from SSH: `journalctl -u kiosk`.
 - `etc/containers/systemd/whoami.container` is a Podman quadlet: the echo server starts at boot and listens on port 8080.
 - The Pi has the fixed address 192.168.1.200: a UniFi fixed IP for its MAC address, outside the DHCP range (.6 to .199). The address
