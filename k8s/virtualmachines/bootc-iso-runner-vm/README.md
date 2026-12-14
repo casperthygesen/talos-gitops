@@ -13,7 +13,7 @@ The runner carries the labels `bootc-iso` and `arc-github-runner-bootc-iso`, the
 
 ## Runner image and drop-in
 
-`runner-site.conf` is the drop-in of the runner unit. It and `boot.sh` are the ConfigMap `bootc-iso-runner-site`, attached as a disk. On every boot
+`runner-site.conf` is the drop-in of the runner unit. It and `boot.sh` (shared, `../bootc-runner-site/boot.sh`) and `extra.sh` (the steps of this VM) are the ConfigMap `bootc-iso-runner-site`, attached as a disk. On every boot
 the cloud-init `bootcmd` runs `boot.sh`, which copies the drop-in and the CA of zot's certificate into the guest before
 `github-runner-image-load.service` pulls the drop-in's `Image=`. The steps are a script on the disk because KubeVirt limits the user data to
 2048 bytes. The drop-in:

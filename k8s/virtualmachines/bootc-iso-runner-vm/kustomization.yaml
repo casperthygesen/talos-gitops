@@ -4,15 +4,17 @@ kind: Kustomization
 namespace: arc-runners-system
 resources:
   - ../vm-upgrade-poll
+  - ../bootc-runner-site
   - externalsecret.yaml
   - virtualmachine.yaml
   - networkpolicy.yaml
   - zot-client-certificate.yaml
 configMapGenerator:
-  - name: bootc-iso-runner-site
+  - name: bootc-runner-site
+    behavior: merge
     files:
       - 10-site.conf=runner-site.conf
-      - boot.sh
+      - extra.sh
       - entrypoint.sh
   # the settings of this VM join the shared poller's ConfigMap, which the patch below renames: bootc-mirror-runner-vm merges its own vm.conf
   # into a ConfigMap of the same name in this namespace
@@ -21,6 +23,13 @@ configMapGenerator:
     files:
       - vm.conf=vm-upgrade-poll.conf
 patches:
+  - target:
+      kind: ConfigMap
+      name: bootc-runner-site
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: bootc-iso-runner-site
   - target:
       kind: ConfigMap
       name: vm-upgrade-poll

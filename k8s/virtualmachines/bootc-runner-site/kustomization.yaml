@@ -1,0 +1,11 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# The first-boot script of the bootc runner VMs. A VM adds its drop-in (10-site.conf) and optional steps (extra.sh) to this ConfigMap with
+# `behavior: merge`, renames it with a patch and sets the namespace. The VM refers to the ConfigMap by name (a disk of the VM), so no hash suffix.
+configMapGenerator:
+  - name: bootc-runner-site
+    files:
+      - boot.sh
+generatorOptions:
+  disableNameSuffixHash: true
