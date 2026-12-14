@@ -52,9 +52,9 @@ jobs:
 
   e2e-test:
     needs: changes
-    # the dedicated ARC scale set (k8s/apps/arc-runner), or a GitHub-hosted runner when HOSTED_RUNNERS is true; the steps use the
-    # in-cluster zot and cache only on the former (runner.environment)
-    runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || 'arc-talos-gitops-e2e' }}
+    # the e2e runner VM when HOSTED_RUNNERS is false, a GitHub-hosted runner when it is true, and either (ubuntu-latest is carried by both
+    # pools) otherwise; the steps use the in-cluster zot and cache only on a private runner (runner.environment)
+    runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-e2e' || 'ubuntu-latest' }}
     if: needs.changes.outputs.relevant == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 20
     steps:

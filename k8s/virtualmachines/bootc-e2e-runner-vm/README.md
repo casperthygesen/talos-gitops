@@ -9,7 +9,7 @@ host holds nothing but its runners. 2 vCPU, 10 GiB (the kind cluster of the e2e 
 
 Like `bootc-mirror-runner-vm/` (its README has the GitHub App requirements): Flux creates the VM, CDI imports the containerDisk, and at the first
 boot cloud-init (the user data in `virtualmachine.yaml`) stores the App of `github-app-auth` with `github-runner-seed-app` and starts the instances.
-The runner carries the labels `bootc-e2e` and `arc-talos-gitops-e2e`, the label of the ARC e2e set (`k8s/apps/arc-runner/helm-release-talos-gitops-e2e.yaml`), so the VM adds a runner to that pool and the workflows do not change.
+The runner carries the labels `bootc-e2e`, `arc-talos-gitops-e2e` (the `runs-on` of `e2e-test` with `HOSTED_RUNNERS=false`) and `ubuntu-latest` (shared with GitHub-hosted runners and the build VM: with `HOSTED_RUNNERS` unset, `e2e-test` and the other `ubuntu-latest` jobs land on whichever has a free runner, this VM included).
 
 ## Runner image and drop-in
 
