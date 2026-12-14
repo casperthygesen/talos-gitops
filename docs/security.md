@@ -30,7 +30,6 @@ MetalLB L2 pool `192.168.1.221-254`, `autoAssign: false`. Cilium LB-IPAM and L2 
 |---|---|---|
 | `.240` | zot registry, 5000 TLS (internal CA), client certificates (mTLS) | `world`, host, remote-node, kube-apiserver. Anonymous clients read; writes need the identity `signer`, `mirror` or `build`; `mirror` can only add tags (`create`), and overwrite only the two Trivy database repositories and `ghcr.io/casperthygesen/manifests/**` (`update`), so a hostile pull request on a mirror runner cannot replace a mirrored image tag |
 | `.241` | Mosquitto (shelly-mqtt), 8883 mTLS | The IoT network `192.168.7.0/24`; client certificate and topic ACL (`k8s/apps/shelly-mqtt/`) |
-| `.242` | `lan-gateway` (`k8s/apps/cockpit-system/lan-gateway/`): the read-only cockpit pages for the Raspberry Pi kiosk, HTTP on the exposer ports 50089-50102 | `192.168.1.200/32` only (`externalTrafficPolicy: Local` keeps the client address). nginx forwards GET and HEAD, so nothing that changes state is reachable; the pages that do (Update VMs, Share URLs, Elevate Claude, Run jobs) are not behind it. No authentication: the address is the control |
 | `.243` | VMSingle (OTLP ingest and query API), 80 HTTP | `192.168.1.0/24`. Whole HTTP API including series deletion, no authentication |
 | `.244` | `vm-upgrade` poll listener, 80 HTTP | The two VM pods, host, remote-node. VM API paths need the per-VM token (*Virtual machines*), else 401; `/healthz` needs none |
 | `.245` | `urlshare` API, 80 | `192.168.1.0/24` |

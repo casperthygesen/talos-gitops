@@ -218,15 +218,6 @@ spec:
     matchLabels:
       app: cockpit
   ingress:
-    # the LAN gateway (cockpit-system) serves this page to the kiosk
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: lan-gateway
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
     - fromEntities:
         - host
         - remote-node

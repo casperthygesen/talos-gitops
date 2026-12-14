@@ -41,17 +41,7 @@ resources:
   - zones/deployment.yaml
   - zones/service.yaml
   - zones/podmonitor.yaml
-  - lan-gateway/deployment.yaml
-  - lan-gateway/service.yaml
 configMapGenerator:
-  - name: lan-gateway
-    namespace: cockpit-system
-    options:
-      disableNameSuffixHash: true
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - default.conf=lan-gateway/nginx.conf
   # the links the pages serve: each page fills its @@TOKEN@@ placeholders from these at request time
   - name: page-links
     namespace: cockpit-system
