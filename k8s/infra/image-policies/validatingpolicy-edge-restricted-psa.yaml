@@ -1,7 +1,8 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/validatingpolicy_v1.json
-# A namespace of zone edge enforces the restricted Pod Security level. adguard-system is the exception: its binary binds ports 53, 443 and 853 as non-root
-# through a file capability, which needs allowPrivilegeEscalation. Warn and Audit only.
+# A namespace of zone edge enforces the restricted Pod Security level. adguard-system is an exception: its binary binds ports 53, 443 and 853 as non-root
+# through a file capability, which needs allowPrivilegeEscalation. arc-runners-system is the other: its runner VMs are KubeVirt virt-launcher pods
+# (baseline, like claude-vm-system), and its scale-set pods are restricted-compliant. Warn and Audit only.
 apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
 metadata:
@@ -33,5 +34,5 @@ spec:
       expression: object.metadata.?labels["portableinfo.cloud/zone"].orValue("") == "edge"
   validations:
     - expression: >-
-        object.metadata.name == 'adguard-system' || object.metadata.?labels["pod-security.kubernetes.io/enforce"].orValue("") == 'restricted'
+        object.metadata.name in ['adguard-system', 'arc-runners-system'] || object.metadata.?labels["pod-security.kubernetes.io/enforce"].orValue("") == 'restricted'
       message: a namespace of zone edge must enforce the restricted Pod Security level (label pod-security.kubernetes.io/enforce)

@@ -21,6 +21,16 @@ spec:
   upgrade:
     remediation:
       retries: 3
+  # The chart's ServiceAccount has no switch for the token; no runner pod calls the API (containerMode is empty)
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: ServiceAccount
+            patch: |
+              - op: add
+                path: /automountServiceAccountToken
+                value: false
   values:
     resourceMeta:
       ephemeralRunner:
