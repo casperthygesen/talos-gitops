@@ -1,80 +1,78 @@
----
-# Source: gha-runner-scale-set/templates/autoscalingrunnerset.yaml
 apiVersion: actions.github.com/v1alpha1
 kind: AutoscalingRunnerSet
 metadata:
-  name: arc-talos-gitops-light
-  namespace: arc-runners-system
-  labels:
-    app.kubernetes.io/component: "autoscaling-runner-set"
-    helm.sh/chart: gha-rs-0.15.1
-    app.kubernetes.io/name: arc-talos-gitops-light
-    app.kubernetes.io/instance: arc-talos-gitops-light
-    app.kubernetes.io/version: "0.15.1"
-    app.kubernetes.io/managed-by: Helm
-    app.kubernetes.io/part-of: gha-rs
-    actions.github.com/scale-set-name: arc-talos-gitops-light
-    actions.github.com/scale-set-namespace: arc-runners-system
   annotations:
-    actions.github.com/values-hash: d5f28f7c77a26bf29f7b182837cbb1c742cfe672a4fc68ab07e869d9cde7751
     actions.github.com/cleanup-manager-role-binding: arc-talos-gitops-light-gha-rs-manager
     actions.github.com/cleanup-manager-role-name: arc-talos-gitops-light-gha-rs-manager
     actions.github.com/cleanup-no-permission-service-account-name: arc-talos-gitops-light-gha-rs-no-permission
+    actions.github.com/values-hash: d5f28f7c77a26bf29f7b182837cbb1c742cfe672a4fc68ab07e869d9cde7751
+  labels:
+    actions.github.com/scale-set-name: arc-talos-gitops-light
+    actions.github.com/scale-set-namespace: arc-runners-system
+    app.kubernetes.io/component: autoscaling-runner-set
+    app.kubernetes.io/instance: arc-talos-gitops-light
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: arc-talos-gitops-light
+    app.kubernetes.io/part-of: gha-rs
+    app.kubernetes.io/version: 0.15.1
+    helm.sh/chart: gha-rs-0.15.1
+  name: arc-talos-gitops-light
+  namespace: arc-runners-system
 spec:
-  githubConfigUrl: https://github.com/casperthygesen/talos-gitops
-  githubConfigSecret: github-app-auth
-  runnerScaleSetName: arc-talos-gitops-light
-  runnerScaleSetLabels:
-    - arc-talos-gitops-light
-    - ubuntu-slim
-  maxRunners: 8
-  minRunners: 0
-  listenerTemplate:
-    metadata:
-      labels:
-        prometheus-scrape: "true"
-      annotations:
-        trust.portableinfo.cloud/public: "true"
-    spec:
-      containers:
-        - livenessProbe:
-            httpGet:
-              path: /metrics
-              port: 8080
-            initialDelaySeconds: 15
-            periodSeconds: 20
-          name: listener
-          readinessProbe:
-            httpGet:
-              path: /metrics
-              port: 8080
-            periodSeconds: 10
-          resources:
-            limits:
-              memory: 256Mi
-            requests:
-              cpu: 15m
-              memory: 64Mi
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-            readOnlyRootFilesystem: true
-            runAsNonRoot: true
-            runAsUser: 1000
-      securityContext:
-        runAsNonRoot: true
-        seccompProfile:
-          type: RuntimeDefault
-  listenerConfig:
-    scaler:
-      burst: 100
-      qps: 50
   ephemeralRunnerMetadata:
     annotations:
       kubernetes.io/egress-bandwidth: 300M
       kubernetes.io/ingress-bandwidth: 300M
+  githubConfigSecret: github-app-auth
+  githubConfigUrl: https://github.com/casperthygesen/talos-gitops
+  listenerConfig:
+    scaler:
+      burst: 100
+      qps: 50
+  listenerTemplate:
+    metadata:
+      annotations:
+        trust.portableinfo.cloud/public: "true"
+      labels:
+        prometheus-scrape: "true"
+    spec:
+      containers:
+      - livenessProbe:
+          httpGet:
+            path: /metrics
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        name: listener
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: 8080
+          periodSeconds: 10
+        resources:
+          limits:
+            memory: 256Mi
+          requests:
+            cpu: 15m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 1000
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+  maxRunners: 8
+  minRunners: 0
+  runnerScaleSetLabels:
+  - arc-talos-gitops-light
+  - ubuntu-slim
+  runnerScaleSetName: arc-talos-gitops-light
   template:
     metadata:
       annotations:
@@ -83,70 +81,70 @@ spec:
       affinity:
         nodeAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
-            - preference:
-                matchExpressions:
-                  - key: node.homelab/small-cpu
-                    operator: DoesNotExist
-              weight: 100
+          - preference:
+              matchExpressions:
+              - key: node.homelab/small-cpu
+                operator: DoesNotExist
+            weight: 100
+      containers:
+      - command:
+        - /usr/local/bin/use-cache-server
+        - /home/runner/run.sh
+        env:
+        - name: ACTIONS_RESULTS_URL
+          value: http://gha-cache.gha-cache-system.svc.cluster.local:3000/
+        image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light:2.338.2-20261213.1230@sha256:7338e56f544c36aa421c12e772c03148872494e9264e10571f06a3d1ee170500
+        imagePullPolicy: IfNotPresent
+        name: runner
+        resources:
+          limits:
+            memory: 4Gi
+          requests:
+            cpu: 250m
+            memory: 768Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsGroup: 1001
+          runAsUser: 1001
+        volumeMounts:
+        - mountPath: /home/runner/_work
+          name: work
+        - mountPath: /tmp
+          name: tmp
+      restartPolicy: Never
       securityContext:
         fsGroup: 1001
         seccompProfile:
           type: RuntimeDefault
-      topologySpreadConstraints:
-        - labelSelector:
-            matchLabels:
-              actions.github.com/scale-set-name: arc-talos-gitops-light
-          maxSkew: 1
-          topologyKey: kubernetes.io/hostname
-          whenUnsatisfiable: ScheduleAnyway
-      restartPolicy: Never
       serviceAccountName: arc-talos-gitops-light-gha-rs-no-permission
-      containers:
-        - name: runner
-          command:
-            - /usr/local/bin/use-cache-server
-            - /home/runner/run.sh
-          image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light:2.338.2-20261213.1230@sha256:7338e56f544c36aa421c12e772c03148872494e9264e10571f06a3d1ee170500
-          imagePullPolicy: IfNotPresent
-          resources:
-            limits:
-              memory: 4Gi
-            requests:
-              cpu: 250m
-              memory: 768Mi
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-            runAsGroup: 1001
-            runAsUser: 1001
-          env:
-            - name: ACTIONS_RESULTS_URL
-              value: http://gha-cache.gha-cache-system.svc.cluster.local:3000/
-          volumeMounts:
-            - mountPath: /home/runner/_work
-              name: work
-            - mountPath: /tmp
-              name: tmp
+      topologySpreadConstraints:
+      - labelSelector:
+          matchLabels:
+            actions.github.com/scale-set-name: arc-talos-gitops-light
+        maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
       volumes:
-        - ephemeral:
-            volumeClaimTemplate:
-              spec:
-                accessModes:
-                  - ReadWriteOnce
-                resources:
-                  requests:
-                    storage: 8Gi
-                storageClassName: lvm-fast
-          name: work
-        - ephemeral:
-            volumeClaimTemplate:
-              spec:
-                accessModes:
-                  - ReadWriteOnce
-                resources:
-                  requests:
-                    storage: 4Gi
-                storageClassName: lvm-fast
-          name: tmp
+      - ephemeral:
+          volumeClaimTemplate:
+            spec:
+              accessModes:
+              - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 8Gi
+              storageClassName: lvm-fast
+        name: work
+      - ephemeral:
+          volumeClaimTemplate:
+            spec:
+              accessModes:
+              - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 4Gi
+              storageClassName: lvm-fast
+        name: tmp

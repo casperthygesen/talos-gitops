@@ -92,7 +92,7 @@ Flows between zones follow trust. `core` may accept a call from `edge` only when
 | `core` | `cockpit-system` and everything not listed below | Platform, state and the control plane |
 | `agents` | `claude-system`, `agents-helpers-system`, `claude-vm-system` | Agent workloads and the helpers of the agent that reach the internet |
 | `workstation` | `homeserver-vm-system`, `dns-spike-system` | Hand-managed VMs |
-| `edge` | `arc-controller-system`, `arc-runners-system` of the `homelab-runners` cluster, `ingress-system`, `ingress-tunnel-system`, `harper-pad-admin-system`, `dependency-track-system`, `gha-cache-system`, `renovate-system`, `adguard-system`, `shelly-mqtt-system` | Workloads exposed to untrusted networks (the internet, IoT devices), treated as compromised. They run in this cluster or in another |
+| `edge` | `arc-controller-system`, `arc-runners-system` (this cluster and `homelab-runners`), `ingress-system`, `ingress-tunnel-system`, `harper-pad-admin-system`, `dependency-track-system`, `gha-cache-system`, `renovate-system`, `adguard-system`, `shelly-mqtt-system` | Workloads exposed to untrusted networks (the internet, IoT devices), treated as compromised. They run in this cluster or in another |
 | `egress` | `external-secrets-system`, `github-tokens-system`, `mirror-signer-system`, `dependency-track-jobs-system`, `arc-controller-system` (this cluster), `egress-test-system` | Trusted like `core` but allowed to reach the internet: the External Secrets controller (cluster-wide Secret access, calls `api.github.com`) and the image signer. Runs no CI or other arbitrary code, reaches only the hosts it needs and hands finished results inward. Namespaces of the core cluster |
 
 - `claude-system` holds `claude-rc` only; the status and break-glass pages (`claude-elevate`, `jobs` with cluster-wide rights, and the read-only pages) are in `cockpit-system`. `agents-helpers-system` holds `urlshare`, `cockpit` and `vm-upgrade`, which reach the internet. Elevate writes its tokens into a Secret in `claude-system`; that is the one write from `core` into `agents`.
@@ -117,8 +117,8 @@ Flows between zones follow trust. `core` may accept a call from `edge` only when
 
 Every namespace sets its level (`grep -r pod-security.kubernetes.io k8s`) except `kube-system` and `flux-system`, which get Talos's built-in default (enforce `baseline`, audit and warn `restricted`, `kube-system` exempt), set *outside the repo*. Not `restricted`:
 
-- `baseline`: `policy-system`, `dependency-track-system`, `dependency-track-jobs-system`, `arc-controller-system`, `cdi-system`, `adguard-system`, `trivy-system`, `claude-vm-system`, `homeserver-vm-system`.
-- `privileged`: `arc-runners-system`, `metallb-system`, `openebs-system`, `registry-system`, `juicefs-system`, `kubevirt-system`, `kube-prometheus-stack-system`.
+- `baseline`: `arc-runners-system`, `policy-system`, `dependency-track-system`, `dependency-track-jobs-system`, `arc-controller-system`, `cdi-system`, `adguard-system`, `trivy-system`, `claude-vm-system`, `homeserver-vm-system`.
+- `privileged`: `metallb-system`, `openebs-system`, `registry-system`, `juicefs-system`, `kubevirt-system`, `kube-prometheus-stack-system`.
 
 Pods created at runtime (CNPG, ARC, Kyverno, CDI, Trivy scan jobs) are not in the repo; their namespace's level applies.
 
@@ -138,9 +138,9 @@ Beyond the Polaris exemptions, Cilium is in `k8s/infra/cilium/rendered/`:
 - Root: Spegel (containerd socket, content store), CoreDNS, MetalLB speaker, Omni exposer. Privilege escalation allowed: Omni exposer, AdGuard Home.
 - Writable root filesystem: `virt-operator`, `cdi-operator`, CDI pods, Omni exposer.
 
-### CI runners (`arc-runners-system`, `privileged`)
+### CI runners (`arc-runners-system`, `baseline`)
 
-Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`.
+Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`. The namespace is zone `edge`: the runners execute code from outside. Two Kyverno exemptions follow from that (`edge-restricted-psa`: virt-launcher needs `baseline`; `edge-no-broad-rbac`: the ARC chart's manager Role reads Secrets that only exist at run time). No ServiceAccount here mounts a token (`automountServiceAccountToken: false`, the chart's by a post-renderer, `default` by `serviceaccount.yaml`).
 
 - The scale sets `arc-github-runner-bootc-upload` and `arc-talos-gitops-light` have no privileged container; every privileged job runs in a runner VM (`k8s/virtualmachines/`, a guest of its own instead of root on a node).
 - `bootc-e2e-runner-vm` serves public repositories, and `bootc-iso-runner-vm` serves `github-runner-bootc`.
