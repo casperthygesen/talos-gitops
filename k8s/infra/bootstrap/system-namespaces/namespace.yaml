@@ -1,0 +1,38 @@
+# Namespaces Kubernetes creates itself. Flux only adds the zone label (portableinfo.cloud/zone, docs/security.md, Zones); prune stays off so removing
+# a manifest never deletes the namespace. flux-system gets its label from the FluxInstance patch, cilium-secrets from the Cilium values.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: default
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  labels:
+    portableinfo.cloud/zone: core
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kube-system
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  labels:
+    portableinfo.cloud/zone: core
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kube-public
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  labels:
+    portableinfo.cloud/zone: core
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kube-node-lease
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  labels:
+    portableinfo.cloud/zone: core

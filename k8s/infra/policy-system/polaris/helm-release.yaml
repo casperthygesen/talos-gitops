@@ -940,10 +940,9 @@ spec:
             - flux-system
           rules:
             - namespacePsaLabel
-            - namespaceZoneLabel
-        # cilium-secrets is created by the Cilium chart, which sets no zone label
+        # the generated install of the isolated cluster (k8s/clusters/homelab-runners/flux-system/) has no zone label; its kustomization patches it in
         - controllerNames:
-            - cilium-secrets
+            - flux-system
           rules:
             - namespaceZoneLabel
         # the node plugin runs lvm against the host's /dev and mounts into the kubelet directory; the controller's sidecars run as root

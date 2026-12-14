@@ -40,9 +40,10 @@ spec:
       enabled: true
     ipv6:
       enabled: false
-    # holds only Secrets; the label satisfies require-namespace-psa-enforce
+    # holds only Secrets; the labels satisfy require-namespace-psa-enforce and require-namespace-zone
     secretsNamespaceLabels:
       pod-security.kubernetes.io/enforce: restricted
+      portableinfo.cloud/zone: core
     ipam:
       mode: kubernetes
     enableLBIPAM: false

@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/admissionregistration.k8s.io/validatingadmissionpolicy_v1.json
-# A namespace must set portableinfo.cloud/zone to a known zone; the label can be changed in a reviewed commit but not removed (network policy selects on it). The namespaces Kubernetes, Flux and Cilium create themselves may lack it.
+# A namespace must set portableinfo.cloud/zone to a known zone; the label can be changed in a reviewed commit but not removed (network policy selects on it). No namespace is exempt: the ones Kubernetes, Flux and Cilium create get the label from k8s/infra/bootstrap/system-namespaces/, the FluxInstance patch and the Cilium values.
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy
 metadata:
@@ -18,10 +18,6 @@ spec:
           - UPDATE
         resources:
           - namespaces
-  matchConditions:
-    - name: not-a-system-namespace
-      expression: >-
-        !(object.metadata.name in ["default", "kube-system", "kube-public", "kube-node-lease", "flux-system", "cilium-secrets"])
   variables:
     - name: zone
       expression: object.metadata.?labels["portableinfo.cloud/zone"].orValue("")

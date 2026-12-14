@@ -6,3 +6,12 @@ resources:
 # the isolated cluster's Flux applies its own install: pruning it (a rename or a revert) would delete the CRDs and every Flux object with them
 commonAnnotations:
   kustomize.toolkit.fluxcd.io/prune: disabled
+# the zone of the Flux control plane, as in the core cluster (its FluxInstance patch); the generated install carries no zone label
+patches:
+  - target:
+      kind: Namespace
+      name: flux-system
+    patch: |
+      - op: add
+        path: /metadata/labels/portableinfo.cloud~1zone
+        value: core
