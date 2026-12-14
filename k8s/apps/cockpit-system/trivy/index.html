@@ -328,7 +328,8 @@ const copy = async (ev, text) => {
   try { await navigator.clipboard.writeText(text); b.classList.add("done"); b.title = "Copied"; } catch { b.title = "Copy failed"; }
   setTimeout(() => { b.classList.remove("done"); b.title = "Copy " + text; }, 1500);
 };
-const CopyChip = (text) => html`<button class="chip" title=${"Copy " + text} aria-label=${"Copy " + text} @click=${(ev) => copy(ev, text)}><svg class="cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`;
+// navigator.clipboard exists only in a secure context: not on the plain-HTTP LAN address, where the button is left out
+const CopyChip = (text) => !navigator.clipboard ? nothing : html`<button class="chip" title=${"Copy " + text} aria-label=${"Copy " + text} @click=${(ev) => copy(ev, text)}><svg class="cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`;
 
 const CveTable = (ui, set, all, sev, images) => {
   const rows = all
