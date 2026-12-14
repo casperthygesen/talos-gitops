@@ -1,9 +1,10 @@
 # Raspberry Pi 4 bootc image: a full-screen browser (cage, a one-window Wayland compositor, and Chromium) on the touch screen that shows the
 # cockpit page, plus the echo server quadlet of the egress gateway test (docs/egress-echo-pi/README.md). No login manager and no desktop.
 # The user and the SSH key come from the bootc-image-builder config when the disk is made.
-FROM quay.io/fedora/fedora-bootc:45@sha256:a99265d702df17cbd31f96d0a3af48258cc8aa8df7023ec701c2a4d7c5ffda58
+FROM quay.io/fedora/fedora-bootc:45@sha256:ef0ad199732856bdd634bcca5e41ef3ae44ce796fba6a64359813ab4338746b2
 # The one layer that runs arm64 code, so the amd64 runner needs QEMU (setup-qemu-action in the workflow).
 # Repos pinned to dl.fedoraproject.org instead of the metalinks: the private runners reach that host (k8s/apps/arc-runner/networkpolicy.yaml).
+# hadolint ignore=DL3041
 RUN mkdir -p /etc/dnf/repos.override.d && printf '%s\n' \
       '[fedora]' 'metalink=' 'baseurl=https://dl.fedoraproject.org/pub/fedora/linux/releases/$releasever/Everything/$basearch/os/' \
       '[updates]' 'metalink=' 'baseurl=https://dl.fedoraproject.org/pub/fedora/linux/updates/$releasever/Everything/$basearch/' \
