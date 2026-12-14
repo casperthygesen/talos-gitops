@@ -21,7 +21,10 @@ spec:
   upgrade:
     remediation:
       retries: 3
-  # The chart's ServiceAccount has no switch for the token; no runner pod calls the API (containerMode is empty)
+  # The chart has no values for either patch. The ServiceAccount: no runner pod calls the API (containerMode is empty). The Role of the controller:
+  # only what the controller does in this namespace (controllers/actions.github.com of the chart's version): it creates, reads, lists and deletes the
+  # jitconfig Secret of each runner (the name is the runner's, so resourceNames do not fit), and the pods; it only removes finalizers from
+  # the ServiceAccount, Role and RoleBinding. Container mode kubernetes and a proxy are not used, which are what need more.
   postRenderers:
     - kustomize:
         patches:
@@ -31,6 +34,28 @@ spec:
               - op: add
                 path: /automountServiceAccountToken
                 value: false
+          - target:
+              kind: Role
+              name: .*-gha-rs-manager
+            patch: |
+              - op: replace
+                path: /rules
+                value:
+                  - apiGroups: [""]
+                    resources: [pods]
+                    verbs: [create, delete, get]
+                  - apiGroups: [""]
+                    resources: [pods/status]
+                    verbs: [get]
+                  - apiGroups: [""]
+                    resources: [secrets]
+                    verbs: [create, delete, get, list]
+                  - apiGroups: [""]
+                    resources: [serviceaccounts]
+                    verbs: [get, patch]
+                  - apiGroups: [rbac.authorization.k8s.io]
+                    resources: [roles, rolebindings]
+                    verbs: [get, patch]
   values:
     resourceMeta:
       ephemeralRunner:
