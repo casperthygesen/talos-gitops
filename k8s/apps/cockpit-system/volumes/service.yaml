@@ -20,3 +20,22 @@ spec:
     - name: metrics
       port: 4195
       targetPort: metrics
+---
+# 192.168.1.221, the LAN address of this page (network policy: 192.168.1.6-200, the DHCP range and the kiosk). Local keeps the client address for that rule.
+apiVersion: v1
+kind: Service
+metadata:
+  name: volumes-lb
+  namespace: cockpit-system
+  annotations:
+    metallb.io/loadBalancerIPs: 192.168.1.221
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app: volumes
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
