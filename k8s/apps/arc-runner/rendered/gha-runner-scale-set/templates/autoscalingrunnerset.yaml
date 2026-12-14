@@ -5,7 +5,7 @@ metadata:
     actions.github.com/cleanup-manager-role-binding: arc-talos-gitops-light-gha-rs-manager
     actions.github.com/cleanup-manager-role-name: arc-talos-gitops-light-gha-rs-manager
     actions.github.com/cleanup-no-permission-service-account-name: arc-talos-gitops-light-gha-rs-no-permission
-    actions.github.com/values-hash: 2ae6e198ac5edf29e1f3cca5f35ab74797c2ad31c931dbd4a087d0a7a2b3e5f
+    actions.github.com/values-hash: 96ad9729371f7eb1e19c03218f8730638e4ab02726f69c9e98b0ecd79dd1a27
   labels:
     actions.github.com/scale-set-name: arc-talos-gitops-light
     actions.github.com/scale-set-namespace: arc-runners-system
@@ -93,7 +93,7 @@ spec:
         env:
         - name: ACTIONS_RESULTS_URL
           value: http://gha-cache.gha-cache-system.svc.cluster.local:3000/
-        image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light:2.338.2-20261213.1230@sha256:7338e56f544c36aa421c12e772c03148872494e9264e10571f06a3d1ee170500
+        image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light:2.338.2-20261214.1434@sha256:c68465ece6a14176dd34d542f2c91c200a2c997ec19f2ea21a3d264ea866dd14
         imagePullPolicy: IfNotPresent
         name: runner
         resources:
