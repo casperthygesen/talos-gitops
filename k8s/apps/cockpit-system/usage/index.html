@@ -185,6 +185,12 @@
 <script type="module">
 import { LitElement, html, svg, nothing } from "lit";
 
+// Through Omni the cockpit is at COCKPIT_URL. On the LAN (the Raspberry Pi kiosk) it is at its own address (cockpit-lb), and links to pages that are
+// not served on the LAN (other sites, Dependency-Track, zot) are left out.
+const COCKPIT_URL = "@@COCKPIT_URL@@";
+const ON_OMNI = location.hostname.endsWith(new URL(COCKPIT_URL).hostname.slice("cockpit".length));
+const COCKPIT_HOME = ON_OMNI ? COCKPIT_URL : "http://192.168.1.242/";
+
 const TOKENS = [
   { k: "input", label: "Input", v: "--tok-input", on: "--on-tok-input" },
   { k: "output", label: "Output", v: "--tok-output", on: "--on-tok-output" },
@@ -529,7 +535,7 @@ class UsageApp extends LitElement {
     const stamp = this.fetchedAt ? `Updated ${this.fetchedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "";
 
     return html`<main>
-      <div class="topline"><a class="back" href="@@COCKPIT_URL@@">← Cockpit</a><span id="updated" class="stamp" role="status">${stamp}</span></div>
+      <div class="topline"><a class="back" href=${COCKPIT_HOME}>← Cockpit</a><span id="updated" class="stamp" role="status">${stamp}</span></div>
       <header class="bar">
         <div><h1>Claude usage</h1><div class="sub" id="range">${range}</div></div>
         <div class="group">

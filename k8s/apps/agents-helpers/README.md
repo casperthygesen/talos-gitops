@@ -184,6 +184,24 @@ flowchart LR
 | Scheduled jobs | `jobs` `GET /api/v1/status` on the page listener: namespace, name, schedule, time zone, suspended, last run; the csrf value is dropped in the mapping. The next run is computed in the page. `CiliumNetworkPolicy/jobs` lets the cockpit pod in on `:8080` |
 | Claude usage | VMSingle, from the `claude_plan_*` metrics the `usage-poller` container of `claude-rc` exports (see "Claude usage from the pod"): the last value of 24 hours, and `claude_plan_usage_polled_timestamp_seconds` for how old it is |
 
+### Links through Omni and on the LAN
+
+The pages run in two places: through Omni (`OMNI_URL`, every page) and on the LAN (the Raspberry Pi kiosk, `images/rpi-bootc`). A page tells them apart by its own host name. Links stay in the same tab, and every page that has a back link goes to the cockpit of the place it is in.
+
+On the LAN each read-only page has its own MetalLB address, a `<name>-lb` Service next to its `service.yaml` with `externalTrafficPolicy: Local`, and its network policy admits `192.168.1.6-200` (the DHCP range and the kiosk, `192.168.1.200`); the pages are read-only and have no login. `Local` is what keeps the client address for that rule; one shared address would need `Cluster`, which hides it. The addresses are in `LAN_HOSTS` of the cockpit page, in `COCKPIT_HOME` of the other pages and in `GARAGE_PAGES` of the Volumes page; they have to match the Services:
+
+| Page | Address |
+|---|---|
+| Cockpit | `192.168.1.242` |
+| Volumes | `192.168.1.221` |
+| Claude usage | `192.168.1.222` |
+| Registry | `192.168.1.223` |
+| Trivy | `192.168.1.224` |
+| Zones | `192.168.1.225` |
+| Garage (JuiceFS, shared) | `192.168.1.226`, `192.168.1.227` |
+
+The links that need Omni are left out on the LAN: Update VMs, Share URLs, Elevate Claude and Run jobs (they change things, and Omni's login is their only protection), Hubble, Flux, Polaris, zot and Renovate (no way back, or another cluster), and GitHub, Dependency-Track and the CVE pages (the kiosk is not logged in). The kiosk address is the first line of `/etc/kiosk/url`.
+
 ### On the iPhone Home Screen (cockpit and share URLs pages)
 
 The page is made for Safari's "Add to Home Screen": it opens full screen (`apple-mobile-web-app-capable`), has an inline 180 px touch icon, keeps clear of
