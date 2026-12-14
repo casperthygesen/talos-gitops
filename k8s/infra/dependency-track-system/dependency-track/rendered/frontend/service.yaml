@@ -8,7 +8,7 @@ metadata:
     app.kubernetes.io/name: dependency-track-frontend
     app.kubernetes.io/part-of: dependency-track
     app.kubernetes.io/version: 5.2.3
-    helm.sh/chart: dependency-track-2.11.0
+    helm.sh/chart: dependency-track-2.12.0
   name: dependency-track-frontend
   namespace: dependency-track-system
 spec:
