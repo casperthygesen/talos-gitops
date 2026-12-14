@@ -156,7 +156,12 @@
 import { LitElement, html, svg, nothing } from "lit";
 
 const REFRESH_MS = 15000;
-const COCKPIT = "@@COCKPIT_URL@@#p-garage";
+// Through Omni the cockpit is at COCKPIT_URL. On the LAN (the Raspberry Pi kiosk) it is at this host on its exposer port, and links to pages that are
+// not served on the LAN (other sites, Dependency-Track, zot) are left out.
+const COCKPIT_URL = "@@COCKPIT_URL@@";
+const ON_OMNI = location.hostname.endsWith(new URL(COCKPIT_URL).hostname.slice("cockpit".length));
+const COCKPIT_HOME = ON_OMNI ? COCKPIT_URL : location.protocol + "//" + location.hostname + ":50097/";
+const COCKPIT = COCKPIT_HOME + "#p-garage";
 const GIB = 2 ** 30;
 
 // ---- Helpers ----

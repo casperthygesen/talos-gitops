@@ -233,6 +233,12 @@ const PULL_PX = 90; // how far a pull down from the top of the page has to go to
 const MAX_ROWS = 5; // longest list shown in any panel; the rest is a count
 // The pages behind a panel, served by the Omni service exposer. A panel with an entry gets an "Open" link at its foot.
 const OMNI = "@@OMNI_URL@@";
+// Through Omni every page is at OMNI with its prefix. On the LAN (the Raspberry Pi kiosk) the read-only pages are at this host on the exposer port
+// of their Service (k8s/apps/*/service.yaml, shared MetalLB address), and every other link is left out: those pages change things, belong to
+// another cluster or site, or have no way back to the cockpit.
+const ON_OMNI = location.hostname.endsWith(new URL(OMNI.replace("%s", "x")).hostname.slice(1));
+const LAN_PORTS = { volumes: 50090, claudeusage: 50091, registry: 50089, trivy: 50099, zones: 50102, garagejuicefs: 50100, garageshared: 50101 };
+const svcUrl = (key) => (ON_OMNI ? OMNI.replace("%s", key) : LAN_PORTS[key] ? location.protocol + "//" + location.hostname + ":" + LAN_PORTS[key] + "/" : null);
 const GITHUB_PANELS = { "p-pull-requests": ["other", "Open pull requests"], "p-renovate-pull-requests": ["renovate", "Open pull requests"], "p-open-issues": ["issues", "Open issues"] };
 const OPEN = {
   "p-running-versions": ["Open Update VMs", "vmupgrade"],
@@ -328,13 +334,14 @@ function ghSearch(group, d) {
 function openLink(id, d) {
   // The GitHub panels link to the whole list on GitHub (the Renovate one too, not to the Renovate UI), and say how many the panel leaves out.
   const gh = GITHUB_PANELS[id];
-  if (gh && d.github) {
+  if (gh && d.github && ON_OMNI) {
     const g = d.github[gh[0]];
     const more = g.count > g.items.length ? ` (${g.count - g.items.length} more)` : "";
     return { label: gh[1] + more, href: ghSearch(gh[0], d) };
   }
   const o = OPEN[id];
-  return o && { label: o[0], href: OMNI.replace("%s", o[1]) + (o[2] ?? "") };
+  const url = o && svcUrl(o[1]);
+  return url ? { label: o[0], href: url + (o[2] ?? "") } : null;
 }
 function fluxTotals(d) {
   const parts = [d.flux_ks, d.flux_hr].filter(Boolean);
@@ -457,7 +464,7 @@ const Pill = (state, children) => html`<span class=${"pill " + state}>${children
 
 const Panel = ({ title, state, text, compact, d }, children) => {
   const id = slug(title);
-  const open = openLink(id, d);
+  const links = [openLink(id, d), ...(ALSO_OPEN[id] ?? []).map(([label, key]) => svcUrl(key) && { label, href: svcUrl(key) })].filter(Boolean);
   const icon = ICONS[OPEN[id]?.[1] ?? PANEL_ICONS[id]];
   const glyph = GLYPHS[id];
   return html`<div class=${compact ? "panel compact" : "panel"} id=${id}>
@@ -467,7 +474,7 @@ const Panel = ({ title, state, text, compact, d }, children) => {
       ${state !== "ok" ? Pill(state, text) : nothing}
     </div>
     ${children}
-    ${open ? html`<div class="open-row"><a class="open" href=${open.href} rel="noopener noreferrer" target="_blank">${open.label} →</a>${(ALSO_OPEN[id] ?? []).map(([label, key]) => html`<a class="open" href=${OMNI.replace("%s", key)} rel="noopener noreferrer" target="_blank">${label} →</a>`)}</div>` : nothing}
+    ${links.length ? html`<div class="open-row">${links.map((l) => html`<a class="open" href=${l.href}>${l.label} →</a>`)}</div>` : nothing}
   </div>`;
 };
 // A failed source keeps its own visible line, because there the name is what the reader needs.
@@ -481,8 +488,8 @@ const Bar = ({ label, parts }) => html`<div class="bar" role="img" aria-label=${
 
 // Each item: { title, href?, state?, sub?, right? }. Only GitHub links are made clickable.
 const Rows = (items) => html`<ul class="rows">${items.map((it) => html`<li>
-    <span class="l">${it.href?.startsWith("@@GITHUB_URL@@")
-      ? html`<a href=${it.href} rel="noopener noreferrer" target="_blank">${it.title}</a>`
+    <span class="l">${ON_OMNI && it.href?.startsWith("@@GITHUB_URL@@")
+      ? html`<a href=${it.href}>${it.title}</a>`
       : html`<strong class=${it.state ? "row-st" : nothing} data-st=${it.state ?? nothing}>${it.title}</strong>`}${it.sub ? html`<br />${Muted(it.sub)}` : nothing}</span>
     ${it.right ?? nothing}
   </li>`)}</ul>`;
@@ -935,7 +942,7 @@ const RenovateRunsPanel = (d) => {
       // The Dependency Dashboard issue of the repo, found by search because the issue number is not in the data.
       const repo = "@@GITHUB_URL@@" + "@@GITHUB_ORG@@/" + encodeURIComponent(x.project);
       return html`<li>
-        <span class="l"><a href=${repo} rel="noopener noreferrer" target="_blank">${x.project}</a><br />${Muted(bits.join(" · ") || "no changes")}</span>
+        <span class="l">${ON_OMNI ? html`<a href=${repo}>${x.project}</a>` : html`<strong>${x.project}</strong>`}<br />${Muted(bits.join(" · ") || "no changes")}</span>
         <span class="run-st">${Pill(isFailed(x) ? "bad" : x.status === "completed" ? "ok" : "warn", x.status)}${lastRun > 0 ? html`<span class="muted num">${ago(secondsSince(lastRun))} ago</span>` : nothing}</span>
       </li>`;
     })}</ul>`);
@@ -1056,7 +1063,7 @@ const GaragePanel = (d) => {
   const rank = ["bad", "warn", "none", "ok"];
   const [state, text] = rows.map((r) => garageState(r.g)).sort((a, b) => rank.indexOf(a[0]) - rank.indexOf(b[0]))[0];
   return Panel({ title: "Garage", state, text, compact: state === "ok", d }, html`<ul class="rows">${rows.map(({ key, ns, g }) => html`<li>
-    <span class="l"><a href=${OMNI.replace("%s", "garage" + key)} rel="noopener noreferrer" target="_blank">${ns} →</a><br />${Muted(garageSummary(key, g))}</span>
+    <span class="l">${svcUrl("garage" + key) ? html`<a href=${svcUrl("garage" + key)}>${ns} →</a>` : html`<strong>${ns}</strong>`}<br />${Muted(garageSummary(key, g))}</span>
     ${Pill(...garageState(g))}
   </li>`)}</ul>`);
 };

@@ -184,6 +184,12 @@ flowchart LR
 | Scheduled jobs | `jobs` `GET /api/v1/status` on the page listener: namespace, name, schedule, time zone, suspended, last run; the csrf value is dropped in the mapping. The next run is computed in the page. `CiliumNetworkPolicy/jobs` lets the cockpit pod in on `:8080` |
 | Claude usage | VMSingle, from the `claude_plan_*` metrics the `usage-poller` container of `claude-rc` exports (see "Claude usage from the pod"): the last value of 24 hours, and `claude_plan_usage_polled_timestamp_seconds` for how old it is |
 
+### Links through Omni and on the LAN
+
+The pages run in two places: through Omni (`OMNI_URL`, every page) and on the LAN, at one MetalLB address on the exposer port of each Service (the Raspberry Pi kiosk, `images/rpi-bootc`). A page tells them apart by its own host name. Links stay in the same tab, and every page that has a back link goes to the cockpit of the place it is in.
+
+On the LAN only the read-only pages are linked: the cockpit (50097), Volumes (50090), Claude usage (50091), Registry (50089), Trivy (50099), Zones (50102) and the two Garage pages (50100, 50101). The ports are in `LAN_PORTS` of the cockpit page and are the `omni-kube-service-exposer.sidero.dev/port` of each Service. The links that need Omni are left out there: Update VMs, Share URLs, Elevate Claude and Run jobs (they change things, and Omni's login is their only protection), Hubble, Flux, Polaris, zot and Renovate (no way back, or another cluster), and GitHub, Dependency-Track and the CVE pages (the kiosk is not logged in).
+
 ### On the iPhone Home Screen (cockpit and share URLs pages)
 
 The page is made for Safari's "Add to Home Screen": it opens full screen (`apple-mobile-web-app-capable`), has an inline 180 px touch icon, keeps clear of

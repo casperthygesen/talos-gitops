@@ -228,7 +228,12 @@ const SEVERITIES = [["critical", "Critical"], ["high", "High"], ["medium", "Medi
 const sevVar = (s) => `var(--sev-${s})`;
 const RANK = Object.fromEntries(SEVERITIES.map(([k], i) => [k, i]));
 const REFRESH_MS = 60000;
-const COCKPIT = "@@COCKPIT_URL@@#p-trivy-vulnerabilities";
+// Through Omni the cockpit is at COCKPIT_URL. On the LAN (the Raspberry Pi kiosk) it is at this host on its exposer port, and links to pages that are
+// not served on the LAN (other sites, Dependency-Track, zot) are left out.
+const COCKPIT_URL = "@@COCKPIT_URL@@";
+const ON_OMNI = location.hostname.endsWith(new URL(COCKPIT_URL).hostname.slice("cockpit".length));
+const COCKPIT_HOME = ON_OMNI ? COCKPIT_URL : location.protocol + "//" + location.hostname + ":50097/";
+const COCKPIT = COCKPIT_HOME + "#p-trivy-vulnerabilities";
 
 // ---- Helpers ----
 
@@ -303,7 +308,7 @@ const ImageList = (all, cves, cveTotal, ui, set) => {
           ${r.registry ? html`<span class="kv"><span class="lbl">Registry</span>${r.registry}</span>` : nothing}
           <span class="kv"><span class="lbl">Namespace</span>${r.ns}</span>
           ${r.age === null ? html`<span class="kv"><span class="lbl">Scanned</span>time unknown</span>` : html`<span class=${"kv" + (r.age > STALE_H ? " stale" : "")} title=${"Scanned " + ageText(r.age) + "; the operator rescans after " + REPORT_TTL_H + "h"}><span class="lbl">Scanned</span>${ageText(r.age)}${r.age > STALE_H ? " · overdue" : ""}</span>`}
-          <a class="ext" href=${dtrackLink(r)} rel="noopener noreferrer" target="_blank">Dependency-Track ↗</a>
+          ${ON_OMNI ? html`<a class="ext" href=${dtrackLink(r)}>Dependency-Track ↗</a>` : nothing}
         </span>
       </li>`;
     })}</ul>
@@ -339,7 +344,7 @@ const CveTable = (ui, set, all, sev, images) => {
       <thead><tr>${CVE_COLS.map(head)}</tr></thead>
       <tbody>${rows.length ? rows.map((r) => html`<tr>
         <td class="t">${r.title}</td>
-        <td class="l"><span class="cvecell"><a class="cve" href=${idLink(r.id)} rel="noopener noreferrer" target="_blank">${r.id}</a>${CopyChip(r.id)}</span></td>
+        <td class="l"><span class="cvecell">${ON_OMNI ? html`<a class="cve" href=${idLink(r.id)}>${r.id}</a>` : html`<span class="cve">${r.id}</span>`}${CopyChip(r.id)}</span></td>
         <td><strong>${r.images}</strong></td>
       </tr>`) : html`<tr><td colspan="3" class="l muted">No vulnerabilities match.</td></tr>`}</tbody>
     </table></div>
@@ -358,10 +363,10 @@ const PriorityPanel = (p, err) => html`<section class="panel">
     <div class="scroll"><table class="grafana">
       <thead><tr><th class="l">Vulnerability</th><th class="l" title="Listed by CISA, ENISA or VulnCheck as exploited in the wild">Known exploited</th><th>EPSS</th><th>CVSS</th><th class="l">Component</th></tr></thead>
       <tbody>${p.findings.length ? p.findings.map((r) => html`<tr>
-        <td class="l"><span class="cvecell"><a class="cve" href=${idLink(r.id)} rel="noopener noreferrer" target="_blank">${r.id}</a>${CopyChip(r.id)}</span>${SevPill(RANK[r.severity] === undefined ? "unknown" : r.severity)}</td>
+        <td class="l"><span class="cvecell">${ON_OMNI ? html`<a class="cve" href=${idLink(r.id)}>${r.id}</a>` : html`<span class="cve">${r.id}</span>`}${CopyChip(r.id)}</span>${SevPill(RANK[r.severity] === undefined ? "unknown" : r.severity)}</td>
         <td class="l">${r.kev ? html`<strong style="color: var(--sev-critical)">Yes</strong>` : html`<span class="muted">–</span>`}</td>
         <td>${pct(r.epss)}</td><td>${r.cvss ? r.cvss.toFixed(1) : "–"}</td>
-        <td class="l t">${r.project ? html`<a class="ext" href=${DTRACK_PROJECT + r.project} rel="noopener noreferrer" target="_blank">${r.component} ↗</a>` : r.component}</td>
+        <td class="l t">${r.project && ON_OMNI ? html`<a class="ext" href=${DTRACK_PROJECT + r.project}>${r.component} ↗</a>` : r.component}</td>
       </tr>`) : html`<tr><td colspan="5" class="l muted">No open KEV findings and none with EPSS of 10% or more.</td></tr>`}</tbody>
     </table></div>
     <div class="sub" style="margin-top:8px">KEV: listed by CISA, ENISA or VulnCheck. EPSS: modelled chance of exploitation in 30 days. The table shows the top 25. Left out: findings marked not affected, false positive or resolved in Dependency-Track, and CVEs Trivy no longer reports anywhere (VEX, ignore list)${p.hidden_by_trivy ? " (" + p.hidden_by_trivy + " hidden)" : ""}.${p.truncated ? " Only the first 100 KEV findings and the first 100 with EPSS of 10% or more are considered." : ""}</div>` : err ? nothing : html`<p class="sub">Loading…</p>`}
@@ -399,7 +404,7 @@ class TrivyApp extends LitElement {
     const { data, error } = this;
     const err = html`<p id="error" role="alert" ?hidden=${!error}>${error ? `Could not load Trivy data: ${error}.${data ? " Showing the last data received." : ""}` : nothing}</p>`;
     const back = html`<h1>Trivy vulnerabilities</h1>`;
-    const top = (stamp) => html`<div class="topline"><a class="back" href=${COCKPIT}>← Cockpit</a><span class="topright"><a class="ext" href=${DTRACK_HOME} rel="noopener noreferrer" target="_blank">Dependency-Track ↗</a><span id="updated" class="stamp" role="status">${stamp}</span></span></div>`;
+    const top = (stamp) => html`<div class="topline"><a class="back" href=${COCKPIT}>← Cockpit</a><span class="topright">${ON_OMNI ? html`<a class="ext" href=${DTRACK_HOME}>Dependency-Track ↗</a>` : nothing}<span id="updated" class="stamp" role="status">${stamp}</span></span></div>`;
     if (!data) return html`<main>${top("")}<header>${back}<div class="sub">${error ? "" : "Loading…"}</div></header>${err}</main>`;
     const stamp = this.fetchedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     const c = Object.fromEntries(SEVERITIES.map(([k]) => [k, data.cves.filter((r) => r.sev === k).length]));
