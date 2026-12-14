@@ -33,14 +33,19 @@ spec:
   matchConditions:
     - name: namespace-is-edge
       expression: namespaceObject.metadata.?labels["portableinfo.cloud/zone"].orValue("") == "edge"
-    - name: not-cnpg-or-traefik
+  variables:
+    # only the API server is allowed to these two; the nodes and the whole cluster stay refused
+    - name: apiServerAllowed
       expression: >-
-        !(object.kind == 'CiliumNetworkPolicy' && ('cnpg.io/cluster' in object.?spec.?endpointSelector.?matchLabels.orValue({}) ||
-          (namespaceObject.metadata.name == 'ingress-system' && object.metadata.name == 'traefik')))
+        object.kind == 'CiliumNetworkPolicy' && ('cnpg.io/cluster' in object.?spec.?endpointSelector.?matchLabels.orValue({}) ||
+          (namespaceObject.metadata.name == 'ingress-system' && object.metadata.name == 'traefik'))
+    - name: refused
+      expression: >-
+        variables.apiServerAllowed ? ['cluster', 'host', 'remote-node', 'all'] : ['kube-apiserver', 'cluster', 'host', 'remote-node', 'all']
   validations:
     - expression: >-
-        object.kind != 'CiliumNetworkPolicy' || !has(object.spec) || !has(object.spec.egress) || object.spec.egress.all(r, !r.?toEntities.orValue([]).exists(e, e in ['kube-apiserver', 'cluster', 'host', 'remote-node', 'all']))
+        object.kind != 'CiliumNetworkPolicy' || !has(object.spec) || !has(object.spec.egress) || object.spec.egress.all(r, !r.?toEntities.orValue([]).exists(e, e in variables.refused))
       message: an edge namespace must not reach the API server, the nodes or the whole cluster (toEntities kube-apiserver, cluster, host, remote-node or all in spec.egress); name the pods it needs
     - expression: >-
-        object.kind != 'CiliumNetworkPolicy' || !has(object.specs) || object.specs.all(s, !has(s.egress) || s.egress.all(r, !r.?toEntities.orValue([]).exists(e, e in ['kube-apiserver', 'cluster', 'host', 'remote-node', 'all'])))
+        object.kind != 'CiliumNetworkPolicy' || !has(object.specs) || object.specs.all(s, !has(s.egress) || s.egress.all(r, !r.?toEntities.orValue([]).exists(e, e in variables.refused)))
       message: an edge namespace must not reach the API server, the nodes or the whole cluster (specs[].egress, same checks)
