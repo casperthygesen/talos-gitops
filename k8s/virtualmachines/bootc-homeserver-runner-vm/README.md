@@ -2,10 +2,10 @@
 
 The privileged runner VM of the label `bootc-homeserver` (issue #2454, one VM per runner label): a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with 1 ephemeral runner
 instance for `casperthygesen/homeserver-bootc`, labels `bootc-homeserver` and `arc-homeserver-bootc-build`. A job is root on the host (privileged runner container; the image has podman and buildah but no dockerd (`github-actions-runner`), and the unit's `/entrypoint` delegates the cgroup controllers to nested containers when there is no dockerd), so the
-host holds nothing but its runner. 2 vCPU with a CPU request of 200m and a limit of 2 (the ARC set has no CPU limit and its builds burst: dnf, buildah, rechunk, so they take longer here), 8 GiB (the scale set `arc-homeserver-bootc-build` has a 12 GiB limit; its peak over 14 days was 6 GiB), on any node that runs VMs, an 80Gi `lvm-fast` filesystem volume (the build wants 20 GiB free on the container storage), UEFI, pod network with no ingress, in
+host holds nothing but its runner. 2 vCPU with a CPU request of 200m and a limit of 2 (the retired ARC set had no CPU limit and its builds burst: dnf, buildah, rechunk, so they take longer here), 8 GiB (the retired scale set had a 12 GiB limit; its peak over 14 days was 6 GiB), on any node that runs VMs, an 80Gi `lvm-fast` filesystem volume (the build wants 20 GiB free on the container storage), UEFI, pod network with no ingress, in
 `arc-runners-system`.
 
-The runner joins the pool of the ARC set by its label `arc-homeserver-bootc-build`, so the workflows do not change and a job lands on whichever side is free. The ARC set stays until the VM has proved itself.
+The runner carries `arc-homeserver-bootc-build`, the `runs-on` label of the homeserver-bootc workflows, so the workflows do not change. The ARC scale set that carried it is retired.
 
 ## Bring-up
 
@@ -18,10 +18,10 @@ stores the App of `github-app-auth` with `github-runner-seed-app` (scope `repo:c
 the cloud-init `bootcmd` runs `boot.sh`, which copies the drop-in, the CA and the client certificate of zot into the guest before
 `github-runner-image-load.service` pulls the drop-in's `Image=`. The drop-in:
 
-- `Image=` is `github-actions-runner` (the `ci` target: rootful podman and buildah, wget, make, the Docker client; no dockerd) by zot's address, pinned by tag and digest, the image of the scale set. The `bootc` target lacks tools the workflows use (`wget` in `create-vmdk-image.yaml`).
+- `Image=` is `github-actions-runner` (the `ci` target: rootful podman and buildah, wget, make, the Docker client; no dockerd) by zot's address, pinned by tag and digest, the image the retired scale set used. The `bootc` target lacks tools the workflows use (`wget` in `create-vmdk-image.yaml`).
 - `ACTIONS_RESULTS_URL` is the cluster name of the cache server, `AddHost=` maps it and zot's cluster name to their LAN addresses, and `RUNNER_COMMAND` puts `use-cache-server` in front of `run.sh`.
-- `STORAGE_DRIVER`, `BUILDAH_ISOLATION` and `BUILDAH_LAYERS` are the values of the scale set.
-- `zot-mirror.conf` is a copy of `podman-registries` (`k8s/apps/arc-runner/configmap.yaml`): pulls go through the zot mirrors. Keep the two in step. The drop-in mounts it from `/run/site`, where cloud-init leaves the disk's files for the boot.
+- `STORAGE_DRIVER`, `BUILDAH_ISOLATION` and `BUILDAH_LAYERS` are the values the retired scale set used.
+- `zot-mirror.conf` makes pulls go through the zot mirrors (the origin is the fallback). The drop-in mounts it from `/run/site`, where cloud-init leaves the disk's files for the boot.
 - The client certificate of the identity `build` (`zot-client-certificate.yaml`, a disk) is mounted into `certs.d` for the cluster name of zot (the mirrors) by `boot.sh`, and by the drop-in for `192.168.1.240:5000` (the layer cache of the build workflow). The disk is fixed at the start of the VM, so a renewed certificate needs a restart (alert `HomeserverRunnerVMCertificateStale`).
 
 A KubeVirt disk is fixed when the VM starts, so a changed drop-in (a Renovate bump included) or user data takes effect at the next start of the VM,
@@ -29,7 +29,7 @@ not at a reboot of the guest.
 
 ## Caches
 
-Every build of the ARC set starts with an empty container storage and shares the dnf and cross-run caches on JuiceFS (RWX). A VM mounts none of that: the container storage and anything the jobs cache stay on the VM disk between jobs (a single runner, so no two builds share the storage), and the cross-run cache and the dnf cache are cold until the workflows fill them there.
+The retired ARC set started every build with an empty container storage and shared dnf and cross-run caches on JuiceFS (RWX). A VM mounts none of that: the container storage and anything the jobs cache stay on the VM disk between jobs (a single runner, so no two builds share the storage), and the cross-run cache and the dnf cache are cold until the workflows fill them there.
 
 ## OS updates
 
