@@ -12,7 +12,7 @@ make kind-down
 ```
 
 `k8s/clusters/kind` is `k8s/clusters/homelab` plus patches; the comments in its `kustomization.yaml` say what each one changes and why.
-`k8s/clusters/kind-ci` adds what only the ARC runner of the e2e has (the cluster's zot).
+`k8s/clusters/kind-ci` adds what only the private runner of the e2e has (the cluster's zot). `k8s/clusters/kind-hosted` is what a GitHub-hosted runner syncs: CoreDNS forwards to public resolvers, because the node of a hosted runner has no working resolver.
 
 ## Runtime
 

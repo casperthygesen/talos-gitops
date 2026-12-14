@@ -99,6 +99,9 @@ jobs:
           } >> "${GITHUB_ENV}"
       - name: Create the kind cluster and let Flux bring the cluster up
         timeout-minutes: 15
+        env:
+          # a private runner gets kind-ci from hooks.sh; a hosted one the overlay with public resolvers for CoreDNS
+          OVERLAY: ${{ runner.environment == 'self-hosted' && 'kind' || 'kind-hosted' }}
         run: ./scripts/kind/up.sh
       # --- the checks (scripts/kind/verify.sh, one step per stage)
       - name: Verify that Flux applied the cluster directory
