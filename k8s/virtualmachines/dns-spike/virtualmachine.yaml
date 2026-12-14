@@ -44,6 +44,7 @@ spec:
               masquerade: {}
         resources:
           requests:
+            cpu: 100m
             memory: 1Gi
           limits:
             memory: 1536Mi

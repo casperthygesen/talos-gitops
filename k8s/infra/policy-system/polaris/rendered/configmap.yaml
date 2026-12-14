@@ -20,6 +20,7 @@ data:
       pullPolicyNotAlways: ignore
       topologySpreadConstraint: ignore
       trustBundleReload: warning
+      virtualMachineCpuRequest: danger
       worldEgressClusterwidePolicy: danger
       worldEgressNetworkPolicy: danger
     customChecks:
@@ -640,6 +641,47 @@ data:
           type: object
         successMessage: Workload reloads when the injected trust bundle changes
         target: Controller
+      virtualMachineCpuRequest:
+        category: Efficiency
+        failureMessage: VirtualMachine must set spec.template.spec.domain.resources.requests.cpu;
+          KubeVirt copies a CPU limit into an unset request
+        schema:
+          $schema: https://json-schema.org/draft/2019-09/schema
+          properties:
+            spec:
+              properties:
+                template:
+                  properties:
+                    spec:
+                      properties:
+                        domain:
+                          properties:
+                            resources:
+                              properties:
+                                requests:
+                                  required:
+                                  - cpu
+                                  type: object
+                              required:
+                              - requests
+                              type: object
+                          required:
+                          - resources
+                          type: object
+                      required:
+                      - domain
+                      type: object
+                  required:
+                  - spec
+                  type: object
+              required:
+              - template
+              type: object
+          required:
+          - spec
+          type: object
+        successMessage: VirtualMachine sets a CPU request
+        target: kubevirt.io/VirtualMachine
       worldEgressClusterwidePolicy:
         category: Security
         failureMessage: egress must not allow toEntities world or all; allow named hosts
