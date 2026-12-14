@@ -5,7 +5,7 @@ metadata:
     actions.github.com/cleanup-manager-role-binding: arc-talos-gitops-light-gha-rs-manager
     actions.github.com/cleanup-manager-role-name: arc-talos-gitops-light-gha-rs-manager
     actions.github.com/cleanup-no-permission-service-account-name: arc-talos-gitops-light-gha-rs-no-permission
-    actions.github.com/values-hash: d5f28f7c77a26bf29f7b182837cbb1c742cfe672a4fc68ab07e869d9cde7751
+    actions.github.com/values-hash: 2ae6e198ac5edf29e1f3cca5f35ab74797c2ad31c931dbd4a087d0a7a2b3e5f
   labels:
     actions.github.com/scale-set-name: arc-talos-gitops-light
     actions.github.com/scale-set-namespace: arc-runners-system
@@ -108,6 +108,7 @@ spec:
             drop:
             - ALL
           runAsGroup: 1001
+          runAsNonRoot: true
           runAsUser: 1001
         volumeMounts:
         - mountPath: /home/runner/_work
