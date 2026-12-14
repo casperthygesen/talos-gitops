@@ -61,6 +61,7 @@ spec:
                   protocol: TCP
         resources:
           requests:
+            cpu: 200m
             memory: 8Gi
           limits:
             memory: 9Gi
