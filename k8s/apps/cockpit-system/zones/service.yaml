@@ -22,7 +22,7 @@ spec:
       port: 4195
       targetPort: metrics
 ---
-# 192.168.1.225, the kiosk's address for this page (network policy: only 192.168.1.200). Local keeps the client address for that rule.
+# 192.168.1.225, the LAN address of this page (network policy: 192.168.1.6-200, the DHCP range and the kiosk). Local keeps the client address for that rule.
 apiVersion: v1
 kind: Service
 metadata:

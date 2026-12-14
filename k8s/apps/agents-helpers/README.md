@@ -188,7 +188,7 @@ flowchart LR
 
 The pages run in two places: through Omni (`OMNI_URL`, every page) and on the LAN (the Raspberry Pi kiosk, `images/rpi-bootc`). A page tells them apart by its own host name. Links stay in the same tab, and every page that has a back link goes to the cockpit of the place it is in.
 
-On the LAN each read-only page has its own MetalLB address, a `<name>-lb` Service next to its `service.yaml` with `externalTrafficPolicy: Local`, and its network policy admits only the kiosk (`192.168.1.200/32`). `Local` is what keeps the client address for that rule; one shared address would need `Cluster`, which hides it. The addresses are in `LAN_HOSTS` of the cockpit page, in `COCKPIT_HOME` of the other pages and in `GARAGE_PAGES` of the Volumes page; they have to match the Services:
+On the LAN each read-only page has its own MetalLB address, a `<name>-lb` Service next to its `service.yaml` with `externalTrafficPolicy: Local`, and its network policy admits `192.168.1.6-200` (the DHCP range and the kiosk, `192.168.1.200`); the pages are read-only and have no login. `Local` is what keeps the client address for that rule; one shared address would need `Cluster`, which hides it. The addresses are in `LAN_HOSTS` of the cockpit page, in `COCKPIT_HOME` of the other pages and in `GARAGE_PAGES` of the Volumes page; they have to match the Services:
 
 | Page | Address |
 |---|---|
