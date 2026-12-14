@@ -1,0 +1,47 @@
+# 192.168.1.242 (docs/security.md). externalTrafficPolicy Local keeps the client address, which the network policy checks.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lan-gateway
+  namespace: cockpit-system
+  annotations:
+    metallb.io/loadBalancerIPs: 192.168.1.242
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app: lan-gateway
+  ports:
+    - name: p50089
+      port: 50089
+      targetPort: p50089
+      protocol: TCP
+    - name: p50090
+      port: 50090
+      targetPort: p50090
+      protocol: TCP
+    - name: p50091
+      port: 50091
+      targetPort: p50091
+      protocol: TCP
+    - name: p50097
+      port: 50097
+      targetPort: p50097
+      protocol: TCP
+    - name: p50099
+      port: 50099
+      targetPort: p50099
+      protocol: TCP
+    - name: p50100
+      port: 50100
+      targetPort: p50100
+      protocol: TCP
+    - name: p50101
+      port: 50101
+      targetPort: p50101
+      protocol: TCP
+    - name: p50102
+      port: 50102
+      targetPort: p50102
+      protocol: TCP

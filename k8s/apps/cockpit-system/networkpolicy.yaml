@@ -24,6 +24,13 @@ spec:
     matchLabels:
       app: claude-usage
   ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app: lan-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - fromEntities:
         - host
         - remote-node
@@ -67,6 +74,13 @@ spec:
     matchLabels:
       app: trivy
   ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app: lan-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - fromEntities:
         - host
         - remote-node
@@ -119,6 +133,13 @@ spec:
     matchLabels:
       app: volumes
   ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app: lan-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - fromEntities:
         - host
         - remote-node
@@ -162,6 +183,13 @@ spec:
     matchLabels:
       app: garage-juicefs
   ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app: lan-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - fromEntities:
         - host
         - remote-node
@@ -217,6 +245,13 @@ spec:
     matchLabels:
       app: garage-shared
   ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app: lan-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - fromEntities:
         - host
         - remote-node
@@ -272,6 +307,13 @@ spec:
     matchLabels:
       app: registry
   ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app: lan-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - fromEntities:
         - host
         - remote-node
@@ -424,6 +466,13 @@ spec:
     matchLabels:
       app: zones
   ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app: lan-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - fromEntities:
         - host
         - remote-node
@@ -466,4 +515,75 @@ spec:
       toPorts:
         - ports:
             - port: "8429"
+              protocol: TCP
+---
+# The kiosk (the Raspberry Pi, a fixed address) reaches the read-only pages through here. Probes come from the node.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: lan-gateway
+  namespace: cockpit-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: lan-gateway
+  ingress:
+    - fromCIDR:
+        - 192.168.1.200/32
+      toPorts:
+        - ports:
+            - port: "50089"
+              protocol: TCP
+            - port: "50090"
+              protocol: TCP
+            - port: "50091"
+              protocol: TCP
+            - port: "50097"
+              protocol: TCP
+            - port: "50099"
+              protocol: TCP
+            - port: "50100"
+              protocol: TCP
+            - port: "50101"
+              protocol: TCP
+            - port: "50102"
+              protocol: TCP
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "50089"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEndpoints:
+        - matchExpressions:
+            - key: k8s:app
+              operator: In
+              values:
+                - registry
+                - volumes
+                - claude-usage
+                - trivy
+                - garage-juicefs
+                - garage-shared
+                - zones
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: agents-helpers-system
+            k8s:app: cockpit
+      toPorts:
+        - ports:
+            - port: "8080"
               protocol: TCP
