@@ -79,10 +79,16 @@ spec:
         mountPath: /etc/connect/redpanda-connect.yaml
         subPath: redpanda-connect.yaml
         readOnly: true
-  # the chart has no value for the pod-level token mount
+  # the chart has no value for the token mount, of the pod or of its ServiceAccount
   postRenderers:
     - kustomize:
         patches:
+          - target:
+              kind: ServiceAccount
+            patch: |
+              - op: add
+                path: /automountServiceAccountToken
+                value: false
           - target:
               kind: Deployment
               name: sbom-hook

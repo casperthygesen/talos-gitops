@@ -16,7 +16,7 @@ spec:
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: adguard-system-allow-dns-apiserver
+  name: adguard-system-allow-dns
   namespace: adguard-system
 spec:
   endpointSelector: {}
@@ -29,8 +29,6 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-    - toEntities:
-        - kube-apiserver
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
