@@ -75,6 +75,7 @@ spec:
           requests:
             memory: 10Gi
           limits:
+            cpu: 2
             memory: 11Gi
       networks:
         - name: default
