@@ -1,7 +1,7 @@
 # bootc-homeserver-runner-vm on KubeVirt
 
 The privileged runner VM of the label `bootc-homeserver` (issue #2454, one VM per runner label): a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with 1 ephemeral runner
-instance for `casperthygesen/homeserver-bootc`, labels `bootc-homeserver` and `arc-homeserver-bootc-build`. A job is root on the host (privileged runner container; the image is the podman one (`github-actions-runner-bootc`), and the unit's `/entrypoint` delegates the cgroup controllers to nested containers when there is no dockerd), so the
+instance for `casperthygesen/homeserver-bootc`, labels `bootc-homeserver` and `arc-homeserver-bootc-build`. A job is root on the host (privileged runner container; the image has podman and buildah but no dockerd (`github-actions-runner`), and the unit's `/entrypoint` delegates the cgroup controllers to nested containers when there is no dockerd), so the
 host holds nothing but its runner. 2 vCPU with a CPU limit of 2 (the ARC set has no CPU limit and its builds burst: dnf, buildah, rechunk, so they take longer here), 8 GiB (the scale set `arc-homeserver-bootc-build` has a 12 GiB limit; its peak over 14 days was 6 GiB), on any node that runs VMs, an 80Gi `lvm-fast` filesystem volume (the build wants 20 GiB free on the container storage), UEFI, pod network with no ingress, in
 `arc-runners-system`.
 
@@ -18,7 +18,7 @@ stores the App of `github-app-auth` with `github-runner-seed-app` (scope `repo:c
 the cloud-init `bootcmd` runs `boot.sh`, which copies the drop-in, the CA and the client certificate of zot into the guest before
 `github-runner-image-load.service` pulls the drop-in's `Image=`. The drop-in:
 
-- `Image=` is `github-actions-runner-bootc` (the `bootc` target: rootful podman and buildah) by zot's address, pinned by tag and digest, as on the ISO VM.
+- `Image=` is `github-actions-runner` (the `ci` target: rootful podman and buildah, wget, make, the Docker client; no dockerd) by zot's address, pinned by tag and digest, the image of the scale set. The `bootc` target lacks tools the workflows use (`wget` in `create-vmdk-image.yaml`).
 - `ACTIONS_RESULTS_URL` is the cluster name of the cache server, `AddHost=` maps it and zot's cluster name to their LAN addresses, and `RUNNER_COMMAND` puts `use-cache-server` in front of `run.sh`.
 - `STORAGE_DRIVER`, `BUILDAH_ISOLATION` and `BUILDAH_LAYERS` are the values of the scale set.
 - `zot-mirror.conf` is a copy of `podman-registries` (`k8s/apps/arc-runner/configmap.yaml`): pulls go through the zot mirrors. Keep the two in step. The drop-in mounts it from `/run/site`, where cloud-init leaves the disk's files for the boot.
