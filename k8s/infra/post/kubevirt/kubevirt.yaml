@@ -29,15 +29,6 @@ spec:
     developerConfiguration:
       # Beta gates are on by default since v1.9 and the set changes per release: review it on every KubeVirt bump
       featureGates: []
-    # KubeVirt's default for the guest-console-log sidecar is a 15m CPU limit; keep the requests and the memory limit, drop the CPU limit
-    supportContainerResources:
-      - type: GuestConsoleLog
-        resources:
-          requests:
-            cpu: 5m
-            memory: 35M
-          limits:
-            memory: 60M
     # off: no digest env var on the operator, so require-image-digest denies the virt-template-apiserver image
     virtTemplateDeployment:
       enabled: false
