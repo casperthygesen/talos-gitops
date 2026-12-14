@@ -93,7 +93,8 @@ spec:
 
         # efficiency
         cpuLimitsMissing: ignore
-        virtualMachineCpuRequest: danger
+        virtualMachineResources: danger
+        virtualMachineRunnerCpuLimit: danger
       # Same rules as the admission policies (docs/security.md), which cannot see what is already in the cluster; HelmRelease remediation has no admission policy
       customChecks:
         # docs/helmrelease-conventions.md
@@ -154,10 +155,10 @@ spec:
                             properties:
                               name:
                                 const: RetryOnFailure
-        # KubeVirt copies a CPU limit into the request when the request is unset, so every VM states its own
-        virtualMachineCpuRequest:
-          successMessage: VirtualMachine sets a CPU request
-          failureMessage: VirtualMachine must set spec.template.spec.domain.resources.requests.cpu; KubeVirt copies a CPU limit into an unset request
+        # KubeVirt copies a CPU limit into an unset CPU request, so every VM states its own requests and a memory limit
+        virtualMachineResources:
+          successMessage: VirtualMachine sets CPU and memory requests and a memory limit
+          failureMessage: VirtualMachine must set spec.template.spec.domain.resources requests.cpu, requests.memory and limits.memory
           category: Efficiency
           target: kubevirt.io/VirtualMachine
           schema:
@@ -190,11 +191,70 @@ spec:
                                 type: object
                                 required:
                                   - requests
+                                  - limits
                                 properties:
                                   requests:
                                     type: object
                                     required:
                                       - cpu
+                                      - memory
+                                  limits:
+                                    type: object
+                                    required:
+                                      - memory
+        # runner VMs are capped; VMs in other namespaces may run uncapped
+        virtualMachineRunnerCpuLimit:
+          successMessage: Runner VirtualMachine sets a CPU limit
+          failureMessage: VirtualMachines in arc-runners-system must set spec.template.spec.domain.resources.limits.cpu
+          category: Efficiency
+          target: kubevirt.io/VirtualMachine
+          schema:
+            $schema: https://json-schema.org/draft/2019-09/schema
+            type: object
+            if:
+              required:
+                - metadata
+              properties:
+                metadata:
+                  type: object
+                  required:
+                    - namespace
+                  properties:
+                    namespace:
+                      const: arc-runners-system
+            then:
+              required:
+                - spec
+              properties:
+                spec:
+                  type: object
+                  required:
+                    - template
+                  properties:
+                    template:
+                      type: object
+                      required:
+                        - spec
+                      properties:
+                        spec:
+                          type: object
+                          required:
+                            - domain
+                          properties:
+                            domain:
+                              type: object
+                              required:
+                                - resources
+                              properties:
+                                resources:
+                                  type: object
+                                  required:
+                                    - limits
+                                  properties:
+                                    limits:
+                                      type: object
+                                      required:
+                                        - cpu
         # docs/registry-mirrors.md: Docker Hub images are written as mirror.gcr.io/<path>, which zot serves as mirror.gcr.io
         imageRegistry:
           successMessage: Image names a registry other than Docker Hub
