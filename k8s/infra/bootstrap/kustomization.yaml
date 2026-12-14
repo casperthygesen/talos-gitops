@@ -5,6 +5,7 @@ resources:
   - cert-manager/namespace.yaml
   - kubevirt/namespace.yaml
   - metallb/namespace.yaml
+  - system-namespaces/namespace.yaml
   - flux-system/
   - kube-prometheus-stack/
   - victoria-metrics/

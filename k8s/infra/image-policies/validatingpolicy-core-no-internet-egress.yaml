@@ -42,6 +42,9 @@ spec:
   matchConditions:
     - name: namespace-is-core
       expression: namespaceObject.metadata.?labels["portableinfo.cloud/zone"].orValue("") == "core"
+    # the one exception: the cluster has no other resolver for names outside it (docs/security.md, Zones)
+    - name: not-the-coredns-upstream
+      expression: '!(namespaceObject.metadata.name == "kube-system" && object.metadata.name == "kube-system-coredns")'
   variables:
     # RFC 1918 addresses with a prefix that keeps the whole block private (10.0.0.0/7 would include 11.0.0.0/8)
     - name: private

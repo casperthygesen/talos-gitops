@@ -862,9 +862,8 @@ data:
         - flux-system
         rules:
         - namespacePsaLabel
-        - namespaceZoneLabel
       - controllerNames:
-        - cilium-secrets
+        - flux-system
         rules:
         - namespaceZoneLabel
       - controllerNames:
