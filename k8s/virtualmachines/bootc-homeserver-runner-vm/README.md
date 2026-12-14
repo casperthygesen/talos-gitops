@@ -2,7 +2,7 @@
 
 The privileged runner VM of the label `bootc-homeserver` (issue #2454, one VM per runner label): a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with 1 ephemeral runner
 instance for `casperthygesen/homeserver-bootc`, labels `bootc-homeserver` and `arc-homeserver-bootc-build`. A job is root on the host (privileged runner container; the image has podman and buildah but no dockerd (`github-actions-runner`), and the unit's `/entrypoint` delegates the cgroup controllers to nested containers when there is no dockerd), so the
-host holds nothing but its runner. 2 vCPU with a CPU limit of 2 (the ARC set has no CPU limit and its builds burst: dnf, buildah, rechunk, so they take longer here), 8 GiB (the scale set `arc-homeserver-bootc-build` has a 12 GiB limit; its peak over 14 days was 6 GiB), on any node that runs VMs, an 80Gi `lvm-fast` filesystem volume (the build wants 20 GiB free on the container storage), UEFI, pod network with no ingress, in
+host holds nothing but its runner. 2 vCPU with a CPU request of 200m and a limit of 2 (the ARC set has no CPU limit and its builds burst: dnf, buildah, rechunk, so they take longer here), 8 GiB (the scale set `arc-homeserver-bootc-build` has a 12 GiB limit; its peak over 14 days was 6 GiB), on any node that runs VMs, an 80Gi `lvm-fast` filesystem volume (the build wants 20 GiB free on the container storage), UEFI, pod network with no ingress, in
 `arc-runners-system`.
 
 The runner joins the pool of the ARC set by its label `arc-homeserver-bootc-build`, so the workflows do not change and a job lands on whichever side is free. The ARC set stays until the VM has proved itself.
