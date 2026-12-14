@@ -34,7 +34,7 @@ spec:
             efi:
               secureBoot: false
         cpu:
-          cores: 4
+          cores: 2
         memory:
           guest: 8Gi
         devices:
@@ -75,6 +75,7 @@ spec:
           requests:
             memory: 8Gi
           limits:
+            cpu: "2"
             memory: 9Gi
       networks:
         - name: default
