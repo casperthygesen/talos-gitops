@@ -141,6 +141,13 @@ jobs:
         if: failure()
         run: |
           docker ps -a || true
+          # DNS of the cluster: a hosted runner pulls the charts from ghcr.io, which needs the upstream of CoreDNS
+          kubectl -n kube-system get configmap coredns -o jsonpath='{.data.Corefile}' || true
+          kubectl -n kube-system logs deploy/coredns --tail=40 || true
+          for n in $(docker ps --filter name=control-plane --format '{{.Names}}'); do
+            docker exec "$n" cat /etc/resolv.conf || true
+            docker exec "$n" getent hosts ghcr.io || echo "the node does not resolve ghcr.io"
+          done
           kubectl get helmrelease -A || true
           kubectl -n kube-system describe helmrelease cilium | tail -40 || true
           kubectl -n kube-system logs ds/cilium --all-containers --tail=30 || true
