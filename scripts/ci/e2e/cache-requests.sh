@@ -12,7 +12,8 @@ count() {
 case "${1:-}" in
   count)
     case "${ACTIONS_RESULTS_URL:-}" in
-      http://gha-cache.gha-cache-system.svc.cluster.local:*) ;;
+      # the build VM reaches the same cache server through its LAN address (gha-cache-lb)
+      http://gha-cache.gha-cache-system.svc.cluster.local:* | http://192.168.1.250:*) ;;
       *)
         echo "::error::ACTIONS_RESULTS_URL is '${ACTIONS_RESULTS_URL:-unset}', not the in-cluster cache server"
         exit 1
