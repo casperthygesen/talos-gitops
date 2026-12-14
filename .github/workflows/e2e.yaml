@@ -56,7 +56,7 @@ jobs:
     # pools) otherwise; the steps use the in-cluster zot and cache only on a private runner (runner.environment)
     runs-on: ${{ (inputs.hosted_runners || vars.HOSTED_RUNNERS == 'true') && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-e2e' || 'ubuntu-latest' }}
     if: needs.changes.outputs.relevant == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       # --- the runner and its tools
       - name: Checkout
@@ -108,7 +108,7 @@ jobs:
         timeout-minutes: 1
         run: ./scripts/kind/verify.sh suspended
       - name: Verify that the Kustomizations are Ready
-        timeout-minutes: 12
+        timeout-minutes: 20 # a hosted runner pulls from upstream: 3 minutes on the private runner, more than 12 on a hosted one
         run: ./scripts/kind/verify.sh kustomizations
       - name: Verify that the HelmReleases are Ready
         timeout-minutes: 12
