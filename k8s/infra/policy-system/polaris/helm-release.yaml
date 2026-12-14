@@ -1088,38 +1088,10 @@ spec:
             - spegel
           rules:
             - hostPathSet
-        # ARC runner scale sets (own namespace): the runner and the dind sidecar are privileged by design; the e2e and scan runners keep
-        # privilege escalation and default capabilities so workflows can use sudo
-        - namespace: arc-runners-system
-          controllerNames:
-            - arc-homeserver-bootc-build
-            - arc-talos-gitops-e2e
-            - arc-talos-gitops-build
-          rules:
-            - runAsPrivileged
-            - privilegeEscalationAllowed
-            - insecureCapabilities
-        # dind runs as root; the tmp-perms init container chmods /tmp as root
-        - namespace: arc-runners-system
-          controllerNames:
-            - arc-homeserver-bootc-build
-            - arc-talos-gitops-e2e
-            - arc-talos-gitops-build
-          rules:
-            - runAsRootAllowed
-        # host /dev and /run/udev for loopback partitions in bootc installs
-        - namespace: arc-runners-system
-          controllerNames:
-            - arc-homeserver-bootc-build
-          rules:
-            - hostPathSet
         # the runner image writes to /etc and patches Runner.Worker.dll; the chart has no probe values for runner pods
         - namespace: arc-runners-system
           controllerNames:
-            - arc-homeserver-bootc-build
             - arc-github-runner-bootc-upload
-            - arc-talos-gitops-e2e
-            - arc-talos-gitops-build
             - arc-talos-gitops-light
             - arc-mirror-a
           rules:

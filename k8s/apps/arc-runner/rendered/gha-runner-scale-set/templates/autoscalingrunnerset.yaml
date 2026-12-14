@@ -3,30 +3,31 @@
 apiVersion: actions.github.com/v1alpha1
 kind: AutoscalingRunnerSet
 metadata:
-  name: arc-homeserver-bootc-build
+  name: arc-talos-gitops-light
   namespace: arc-runners-system
   labels:
     app.kubernetes.io/component: "autoscaling-runner-set"
     helm.sh/chart: gha-rs-0.15.1
-    app.kubernetes.io/name: arc-homeserver-bootc-build
-    app.kubernetes.io/instance: arc-homeserver-bootc-build
+    app.kubernetes.io/name: arc-talos-gitops-light
+    app.kubernetes.io/instance: arc-talos-gitops-light
     app.kubernetes.io/version: "0.15.1"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: gha-rs
-    actions.github.com/scale-set-name: arc-homeserver-bootc-build
+    actions.github.com/scale-set-name: arc-talos-gitops-light
     actions.github.com/scale-set-namespace: arc-runners-system
   annotations:
-    actions.github.com/values-hash: be56fadca177ec82c1b5fc4bfbd1f68c5091a73e846c7ede054d2ce7600c035
-    actions.github.com/cleanup-manager-role-binding: arc-homeserver-bootc-build-gha-rs-manager
-    actions.github.com/cleanup-manager-role-name: arc-homeserver-bootc-build-gha-rs-manager
-    actions.github.com/cleanup-no-permission-service-account-name: arc-homeserver-bootc-build-gha-rs-no-permission
+    actions.github.com/values-hash: d5f28f7c77a26bf29f7b182837cbb1c742cfe672a4fc68ab07e869d9cde7751
+    actions.github.com/cleanup-manager-role-binding: arc-talos-gitops-light-gha-rs-manager
+    actions.github.com/cleanup-manager-role-name: arc-talos-gitops-light-gha-rs-manager
+    actions.github.com/cleanup-no-permission-service-account-name: arc-talos-gitops-light-gha-rs-no-permission
 spec:
-  githubConfigUrl: https://github.com/casperthygesen/homeserver-bootc
+  githubConfigUrl: https://github.com/casperthygesen/talos-gitops
   githubConfigSecret: github-app-auth
-  runnerScaleSetName: arc-homeserver-bootc-build
+  runnerScaleSetName: arc-talos-gitops-light
   runnerScaleSetLabels:
-    - arc-homeserver-bootc-build
-  maxRunners: 4
+    - arc-talos-gitops-light
+    - ubuntu-slim
+  maxRunners: 8
   minRunners: 0
   listenerTemplate:
     metadata:
@@ -88,200 +89,47 @@ spec:
                     operator: DoesNotExist
               weight: 100
       securityContext:
+        fsGroup: 1001
         seccompProfile:
           type: RuntimeDefault
       topologySpreadConstraints:
         - labelSelector:
             matchLabels:
-              actions.github.com/scale-set-name: arc-homeserver-bootc-build
+              actions.github.com/scale-set-name: arc-talos-gitops-light
           maxSkew: 1
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: ScheduleAnyway
       restartPolicy: Never
-      serviceAccountName: arc-homeserver-bootc-build-gha-rs-no-permission
-      initContainers:
-        - command:
-            - /bin/sh
-            - -ec
-            - |
-              chown 0:0 /tmp /var/tmp /volumes/rootful
-              chmod 1777 /tmp /var/tmp
-              chmod 0700 /volumes/rootful
-
-              chown 1001:1001 \
-                /volumes/rootless \
-                /volumes/work \
-                /volumes/dnf-cache \
-                /volumes/cross-run-cache \
-                /volumes/xdg-runtime
-
-              chmod 0700 /volumes/rootless /volumes/xdg-runtime
-              chmod 0755 /volumes/work \
-                /volumes/dnf-cache \
-                /volumes/cross-run-cache
-          image: mirror.gcr.io/library/busybox:1.38@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
-          imagePullPolicy: IfNotPresent
-          name: volume-perms
-          resources:
-            limits:
-              memory: 32Mi
-            requests:
-              cpu: 10m
-              memory: 32Mi
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              add:
-                - CHOWN
-                - FOWNER
-                - DAC_OVERRIDE
-              drop:
-                - ALL
-            readOnlyRootFilesystem: true
-            runAsGroup: 0
-            runAsUser: 0
-          volumeMounts:
-            - mountPath: /tmp
-              name: tmp
-            - mountPath: /var/tmp
-              name: var-tmp
-            - mountPath: /volumes/rootful
-              name: container-storage-rootful
-            - mountPath: /volumes/rootless
-              name: container-rootless-storage
-            - mountPath: /volumes/work
-              name: work
-            - mountPath: /volumes/dnf-cache
-              name: dnf-cache
-            - mountPath: /volumes/cross-run-cache
-              name: cross-run-cache
-            - mountPath: /volumes/xdg-runtime
-              name: xdg-runtime
-        - command:
-            - sh
-            - -c
-            - |
-              set -e
-              find /volumes/cross-run-cache -type f -mtime +14 -print -delete
-              find /volumes/cross-run-cache -type d -empty -mtime +14 -print -delete || true
-          image: mirror.gcr.io/library/busybox:1.38@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
-          imagePullPolicy: IfNotPresent
-          name: data-retention
-          resources:
-            limits:
-              memory: 128Mi
-            requests:
-              cpu: 25m
-              memory: 128Mi
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-            readOnlyRootFilesystem: true
-            runAsGroup: 1001
-            runAsNonRoot: true
-            runAsUser: 1001
-          volumeMounts:
-            - mountPath: /volumes/cross-run-cache
-              name: cross-run-cache
+      serviceAccountName: arc-talos-gitops-light-gha-rs-no-permission
       containers:
         - name: runner
           command:
-            - /bin/bash
-            - -c
-            - install -d -m 700 "$XDG_RUNTIME_DIR" && exec /usr/local/bin/use-cache-server /home/runner/run.sh
-          image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.338.2-20261213.1712@sha256:b703c91f7499586e743b73d134648a8ca1b44d39359cf70dc4c13eec1c9cd5bc
+            - /usr/local/bin/use-cache-server
+            - /home/runner/run.sh
+          image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light:2.338.2-20261213.1230@sha256:7338e56f544c36aa421c12e772c03148872494e9264e10571f06a3d1ee170500
           imagePullPolicy: IfNotPresent
           resources:
             limits:
-              memory: 12Gi
+              memory: 4Gi
             requests:
-              cpu: 500m
-              memory: 2Gi
+              cpu: 250m
+              memory: 768Mi
           securityContext:
-            privileged: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
             runAsGroup: 1001
             runAsUser: 1001
-            seLinuxOptions:
-              type: container_file_t
           env:
-            - name: XDG_RUNTIME_DIR
-              value: /tmp/xdg/runtime
-            - name: STORAGE_DRIVER
-              value: overlay
-            - name: BUILDAH_ISOLATION
-              value: chroot
-            - name: BUILDAH_LAYERS
-              value: "true"
             - name: ACTIONS_RESULTS_URL
               value: http://gha-cache.gha-cache-system.svc.cluster.local:3000/
-            - name: FILESERVER_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  key: current
-                  name: fileserver-upload-token
-                  optional: true
-            - name: FILESERVER_URL
-              value: http://fileserver-upload.fileserver-system.svc:8082
           volumeMounts:
-            - mountPath: /var/lib/containers/storage
-              name: container-storage-rootful
             - mountPath: /home/runner/_work
               name: work
-            - mountPath: /home/runner/.local/share/containers/storage
-              name: container-rootless-storage
-            - mountPath: /var/cache/dnf
-              name: dnf-cache
-            - mountPath: /home/runner/.cache/dnf
-              name: dnf-cache
-            - mountPath: /home/runner/.cache/tmp
-              name: cross-run-cache
             - mountPath: /tmp
               name: tmp
-            - mountPath: /var/tmp
-              name: var-tmp
-            - mountPath: /etc/containers/registries.conf.d/zot-mirror.conf
-              name: registries
-              readOnly: true
-              subPath: zot-mirror.conf
-            - mountPath: /etc/containers/certs.d/zot.registry-system.svc.cluster.local:5000
-              name: zot-client
-              readOnly: true
-            - mountPath: /etc/containers/certs.d/192.168.1.240:5000
-              name: zot-client
-              readOnly: true
-            - mountPath: /tmp/xdg
-              name: xdg-runtime
-            - mountPath: /run/udev
-              name: host-udev
-              readOnly: true
-            - mountPath: /host-dev
-              name: host-dev
       volumes:
-        - configMap:
-            name: podman-registries
-          name: registries
-        - name: zot-client
-          secret:
-            items:
-              - key: tls.crt
-                path: client.cert
-              - key: tls.key
-                path: client.key
-            secretName: zot-client-build
-        - emptyDir:
-            medium: Memory
-            sizeLimit: 256Mi
-          name: xdg-runtime
-        - hostPath:
-            path: /run/udev
-            type: Directory
-          name: host-udev
-        - hostPath:
-            path: /dev
-            type: Directory
-          name: host-dev
         - ephemeral:
             volumeClaimTemplate:
               spec:
@@ -289,7 +137,7 @@ spec:
                   - ReadWriteOnce
                 resources:
                   requests:
-                    storage: 16Gi
+                    storage: 8Gi
                 storageClassName: lvm-fast
           name: work
         - ephemeral:
@@ -299,42 +147,6 @@ spec:
                   - ReadWriteOnce
                 resources:
                   requests:
-                    storage: 16Gi
+                    storage: 4Gi
                 storageClassName: lvm-fast
           name: tmp
-        - ephemeral:
-            volumeClaimTemplate:
-              spec:
-                accessModes:
-                  - ReadWriteOnce
-                resources:
-                  requests:
-                    storage: 24Gi
-                storageClassName: lvm-fast
-          name: var-tmp
-        - ephemeral:
-            volumeClaimTemplate:
-              spec:
-                accessModes:
-                  - ReadWriteOnce
-                resources:
-                  requests:
-                    storage: 32Gi
-                storageClassName: lvm-fast
-          name: container-storage-rootful
-        - ephemeral:
-            volumeClaimTemplate:
-              spec:
-                accessModes:
-                  - ReadWriteOnce
-                resources:
-                  requests:
-                    storage: 28Gi
-                storageClassName: lvm-fast
-          name: container-rootless-storage
-        - name: dnf-cache
-          persistentVolumeClaim:
-            claimName: dnf-cache-jfs
-        - name: cross-run-cache
-          persistentVolumeClaim:
-            claimName: cross-run-cache-jfs

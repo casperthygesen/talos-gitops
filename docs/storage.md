@@ -32,8 +32,7 @@ flowchart TB
 
 ## JuiceFS (`k8s/apps/juicefs-system/`)
 
-- It gives the ARC runners caches that every runner shares, whichever node it lands on. Image storage stays on local volumes: overlay on FUSE is a bad idea.
-- The ARC runners share two caches on it, `dnf-cache-jfs` and `cross-run-cache-jfs` (`k8s/apps/arc-runner/pvc.yaml`); a root init container owns the volume roots. Image storage (`/var/lib/containers`) is a per-runner volume on `lvm-fast`: two runners cannot share it, so no runner depends on one node and any of them can start anywhere, cold.
+- It gives the GitHub Actions cache server a volume that survives its pod moving between nodes. Image storage stays on local volumes: overlay on FUSE is a bad idea.
 - Use it with `storageClassName: juicefs` and `ReadWriteMany`: each PVC is a subdirectory of one filesystem. The CSI driver runs in `juicefs-system` (privileged, with FUSE mount pods) and every image is pinned by digest, the mount image too (the driver's default is the moving `ce-nightly`).
 - Metadata (files, directories) is in PostgreSQL, data blocks are in Garage. PostgreSQL takes a client certificate (mTLS), the role has no password. Garage cannot: S3 requests are signed with a key, generated in `secret-store-system`. Both run three copies on different nodes: one node lost keeps Garage's quorum (2 of 3) and CNPG promotes a replica; two lost stops Garage. No backups, the data is CI caches.
 - Sizes: the shared runner caches peaked at 4.0 GiB in about 1.4k files over 3 days and the GitHub Actions cache at 5.7 GiB, so Garage holds 60 Gi of data and 1 Gi of metadata per node (usable: 60 Gi, every node has a full copy; the cache server is capped at 24 GiB on a 32 Gi volume), and each PostgreSQL instance 2 Gi.
@@ -64,14 +63,10 @@ Sized from the peaks of the last 3 days; volumes are per runner and `lvm-fast` u
 
 | Scale set | Runners (min to max) | Volumes per runner |
 |---|---|---|
-| `arc-homeserver-bootc-build` | 0 to 4 | `work` 16, `tmp` 16, `var-tmp` 24, rootful storage 32, rootless storage 28 Gi |
-| `arc-talos-gitops-e2e` | 0 to 3 | `work` 2, `docker-lib` 12 Gi |
-| `arc-talos-gitops-build` | 0 to 4 | `docker-lib` 20, `container-rootless-storage` 12, `work` 8, `var-tmp` 6, `tmp` 4 Gi |
 | `arc-talos-gitops-light` | 0 to 8 | `work` 8, `tmp` 4 Gi |
 | `arc-github-runner-bootc-upload` | 0 to 1 | a 40 Gi emptyDir |
 | Renovate (`RenovateJob`) | 3 in parallel for 9 repositories | scratch 2 Gi, containerbase 3 Gi |
 
-The rootful storage stays at 32 Gi: the `homeserver-gui` build fails unless 20 GB are free at its start.
 
 The `homeserver-gui` build keeps a layer cache in zot (`buildcache/homeserver-gui`, `homeserver-bootc`'s build workflow): every self-hosted runner reads it, `main` writes it, and a weekly `CACHE_BUST` build argument expires the package layers so updates are never frozen. A pull request reads main's cache and writes the one repository `buildcache/pr/homeserver-gui` that all pull requests share, so there is no copy of the layers per pull request. zot keeps a main cache tag for 72 hours after its last push or pull and a pull request cache tag for 24 hours (`buildcache/**` retention in `zot.json`); the `buildcache/<image>:pr-<number>` tags of the `build-release-image` workflow follow the 24 hours too. That cache, not a runner's local volume, is what makes a new runner start warm.
 

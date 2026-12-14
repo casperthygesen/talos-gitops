@@ -1,5 +1,5 @@
 # The privileged runner VM of the label bootc-homeserver (issue #2454, one VM per label): a github-runner-bootc host whose runner uses the image
-# github-actions-runner (runner-site.conf), the image of the ARC set it joins. The disk is the containerDisk of github-runner-bootc; cloud-init
+# github-actions-runner (runner-site.conf), the image of the retired ARC set. The disk is the containerDisk of github-runner-bootc; cloud-init
 # (a Secret, because it carries the poll token) seeds the GitHub App from the Secret github-app-auth, attached as a disk.
 ---
 apiVersion: kubevirt.io/v1
