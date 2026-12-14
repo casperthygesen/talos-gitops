@@ -39,36 +39,18 @@ rules:
   - delete
   - get
   - list
-  - patch
-  - update
 - apiGroups:
   - ""
   resources:
   - serviceaccounts
   verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-- apiGroups:
-  - rbac.authorization.k8s.io
-  resources:
-  - rolebindings
-  verbs:
-  - create
-  - delete
   - get
   - patch
-  - update
 - apiGroups:
   - rbac.authorization.k8s.io
   resources:
   - roles
+  - rolebindings
   verbs:
-  - create
-  - delete
   - get
   - patch
-  - update
