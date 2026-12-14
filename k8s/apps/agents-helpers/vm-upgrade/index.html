@@ -112,7 +112,7 @@
 <script>
 (function () {
   var STALE_AFTER = 150;   // seconds without a poll before a VM counts as not responding (the timers run every 60 s)
-  var LABELS = { 'claude-vm': 'Claude VM', 'homeserver': 'Home server', 'bootc-mirror-runner': 'Mirror runner (bootc)', 'bootc-build-runner': 'Build runner (bootc)', 'bootc-e2e-runner': 'E2E runner (bootc)', 'bootc-iso-runner': 'ISO runner (bootc)' };
+  var LABELS = { 'claude-vm': 'Claude VM', 'homeserver': 'Home server', 'bootc-mirror-runner': 'Mirror runner (bootc)', 'bootc-build-runner': 'Build runner (bootc)', 'bootc-e2e-runner': 'E2E runner (bootc)', 'bootc-iso-runner': 'ISO runner (bootc)', 'bootc-homeserver-runner': 'Homeserver runner (bootc)' };
   var GROUP_LABELS = { 'github-runner-bootc': 'github-runner-bootc VMs', 'workstation': 'Workstation VMs' };
   var cards = {};          // vm name -> { el, pending, online, confirming }
   var groups = Object.create(null);  // group key ('' for none) -> { section, grid }

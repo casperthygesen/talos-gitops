@@ -77,6 +77,11 @@ spec:
                 secretKeyRef:
                   name: vm-upgrade-tokens
                   key: bootc-iso-runner
+            - name: VM_TOKEN_BOOTC_HOMESERVER_RUNNER
+              valueFrom:
+                secretKeyRef:
+                  name: vm-upgrade-tokens
+                  key: bootc-homeserver-runner
           readinessProbe:
             httpGet:
               path: /ready
