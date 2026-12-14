@@ -4,5 +4,5 @@ read -r url < /etc/kiosk/url
 exec /usr/bin/chromium-browser \
   --kiosk --ozone-platform=wayland --user-data-dir=/var/lib/kiosk/chromium \
   --no-first-run --noerrdialogs --disable-infobars --disable-session-crashed-bubble \
-  --disable-pinch --overscroll-history-navigation=0 \
+  --disable-pinch \
   "${url}"
