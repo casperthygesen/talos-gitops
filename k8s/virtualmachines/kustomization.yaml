@@ -12,3 +12,4 @@ resources:
   - bootc-build-runner-vm/
   - bootc-e2e-runner-vm/
   - bootc-iso-runner-vm/
+  - bootc-homeserver-runner-vm/

@@ -31,6 +31,7 @@ spec:
               - bootc-build-runner-vm
               - bootc-e2e-runner-vm
               - bootc-iso-runner-vm
+              - bootc-homeserver-runner-vm
               - talos-runner-vm
   destinationCIDRs:
     - 0.0.0.0/0

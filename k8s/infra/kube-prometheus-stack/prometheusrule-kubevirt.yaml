@@ -59,3 +59,13 @@ spec:
           annotations:
             summary: The ISO runner VM started before its current zot client certificate was issued
             description: The guest still holds the older certificate, which zot rejects once it expires. Restart the VM (README of bootc-iso-runner-vm).
+        - alert: HomeserverRunnerVMCertificateStale
+          expr: |
+            (certmanager_certificate_expiration_timestamp_seconds{namespace="arc-runners-system", name="zot-client-homeserver-vm"} - 8760 * 3600)
+              > scalar(kubevirt_vm_running_status_last_transition_timestamp_seconds{namespace="arc-runners-system", name="bootc-homeserver-runner-vm"})
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: The homeserver runner VM started before its current zot client certificate was issued
+            description: The guest still holds the older certificate, which zot rejects once it expires. Restart the VM (README of bootc-homeserver-runner-vm).
