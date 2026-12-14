@@ -11,7 +11,11 @@ Desktop and the Raspberry Pi Imager; the commands below are the terminal equival
 - CI builds the image from `images/rpi-bootc/` for arm64 (`.github/workflows/build-rpi-bootc.yaml`) and pushes it, signed keyless,
   to `ghcr.io/casperthygesen/talos-gitops/rpi-bootc`. The package is public. The image has no user and no secret.
 - `images/rpi-bootc/Dockerfile` is based on `fedora-bootc:45`, as in homeserver-bootc, with passwordless sudo for `wheel` and the
-  time zone of homeserver-bootc. It has only `COPY` layers, so CI builds it without emulation.
+  time zone of homeserver-bootc. CI builds it under QEMU, because one layer installs arm64 packages.
+- The Pi shows the cockpit page full screen on its touch screen. `kiosk.service` runs `cage` (a Wayland compositor for one window) on
+  tty1 as the user `kiosk`, with Chromium in `--kiosk` mode (`usr/libexec/kiosk-browser`). There is no login manager and no desktop.
+  The address is the first line of `/etc/kiosk/url`. The page has no login of its own, so the address has to be one that does not go
+  through the Omni login (see `k8s/apps/agents-helpers/README.md`). To look at the screen from SSH: `journalctl -u kiosk`.
 - `etc/containers/systemd/whoami.container` is a Podman quadlet: the echo server starts at boot and listens on port 8080.
 - The Pi has the fixed address 192.168.1.200: a UniFi fixed IP for its MAC address, outside the DHCP range (.6 to .199). The address
   is in `k8s/infra/post/egress-test-system/check.sh`, its `networkpolicy.yaml` and
