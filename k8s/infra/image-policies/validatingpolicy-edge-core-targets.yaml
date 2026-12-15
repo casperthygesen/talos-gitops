@@ -46,8 +46,7 @@ spec:
           'victoria-metrics-system|k8s:app.kubernetes.io/name=vmsingle',
           'trivy-system|k8s:app.kubernetes.io/name=trivy-server',
           'trivy-system|k8s:app.kubernetes.io/name=vuln-policy-bundle',
-          'agents-helpers-system|k8s:app=vm-upgrade',
-          'flux-hook-system>flux-system|k8s:app=notification-controller'
+          'agents-helpers-system|k8s:app=vm-upgrade'
         ]
   validations:
     - expression: >-
