@@ -1,0 +1,62 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/validatingpolicy_v1.json
+# A call from an edge namespace into a core namespace is the path an attacker takes after the first foothold, so each one is named here: the target
+# namespace and one label that pins the pods (`<namespace>|<label>=<value>`). A target in a namespace of zone edge, or in the policy's own
+# namespace, needs no entry. A call that only one namespace may make is written `<source>><entry>`. Add an entry only after the call is narrow
+# (authenticated, one port, least privilege) and say why in the comment. Warn and Audit only; only `spec.egress` of a CiliumNetworkPolicy is read,
+# and a target Namespace that is missing at admission passes.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: edge-core-targets
+spec:
+  validationActions:
+    - Warn
+    - Audit
+  # an outage must not block changes
+  failurePolicy: Ignore
+  evaluation:
+    background:
+      enabled: false
+  webhookConfiguration:
+    timeoutSeconds: 10
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - "cilium.io"
+        apiVersions:
+          - v2
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - ciliumnetworkpolicies
+  matchConditions:
+    - name: namespace-is-edge
+      expression: namespaceObject.metadata.?labels["portableinfo.cloud/zone"].orValue("") == "edge"
+  variables:
+    - name: allowed
+      expression: >-
+        [
+          'kube-system|k8s:k8s-app=kube-dns',
+          'harper-pad-system|k8s:cnpg.io/cluster=harper-pad-db',
+          'registry-system|k8s:app.kubernetes.io/name=zot',
+          'fileserver-system|k8s:app=fileserver',
+          'garage-system|k8s:app.kubernetes.io/name=garage',
+          'victoria-metrics-system|k8s:app.kubernetes.io/name=vmsingle',
+          'trivy-system|k8s:app.kubernetes.io/name=trivy-server',
+          'trivy-system|k8s:app.kubernetes.io/name=vuln-policy-bundle',
+          'agents-helpers-system|k8s:app=vm-upgrade',
+          'flux-hook-system>flux-system|k8s:app=notification-controller'
+        ]
+  validations:
+    - expression: >-
+        object.kind != 'CiliumNetworkPolicy' || !has(object.spec.egress) || object.spec.egress.all(r, r.?toEndpoints.orValue([]).all(e,
+          [e.?matchLabels.orValue({})].all(ml,
+            [ml[?'k8s:io.kubernetes.pod.namespace'].orValue('')].all(n,
+              n == '' || n == namespaceObject.metadata.name ||
+              ml.exists(k, k != 'k8s:io.kubernetes.pod.namespace' &&
+                ((n + '|' + k + '=' + string(ml[k])) in variables.allowed ||
+                 (namespaceObject.metadata.name + '>' + n + '|' + k + '=' + string(ml[k])) in variables.allowed)) ||
+              resource.Get('v1', 'namespaces', '', n).metadata.?labels["portableinfo.cloud/zone"].orValue('') == 'edge'))))
+      message: an edge namespace may only call a pod in a namespace of zone edge, or a core target named in this policy (toEndpoints in spec.egress); name the target with a label that pins the pods and add it to the policy once the call is narrow
