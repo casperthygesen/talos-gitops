@@ -20,7 +20,7 @@ spec:
     - source-controller
     - kustomize-controller
     - helm-controller
-    - notification-controller
+    # no notification-controller: the webhook receiver is a Deployment of its own in the edge zone (k8s/infra/flux-hook-system), and no Alert or Provider is used
   cluster:
     type: kubernetes
     multitenant: false

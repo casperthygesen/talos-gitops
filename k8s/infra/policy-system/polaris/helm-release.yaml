@@ -1018,7 +1018,6 @@ spec:
           controllerNames:
             - helm-controller
             - kustomize-controller
-            - notification-controller
             - source-controller
           rules: []
         # Cluster-admin by design: Flux reconciles everything
