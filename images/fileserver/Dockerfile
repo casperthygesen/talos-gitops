@@ -11,7 +11,7 @@ RUN CGO_ENABLED=0 go test ./... && CGO_ENABLED=0 go build -trimpath -ldflags="-s
 # comment. VULN_DATE busts the cache of the scan step only: the vulnerability database changes daily, the source does not.
 FROM build AS govulncheck
 # renovate: datasource=go depName=golang.org/x/vuln
-ARG GOVULNCHECK_VERSION=1.10.0
+ARG GOVULNCHECK_VERSION=1.11.0
 RUN CGO_ENABLED=0 GOBIN=/out go install golang.org/x/vuln/cmd/govulncheck@v${GOVULNCHECK_VERSION}
 ARG VULN_DATE
 RUN /out/govulncheck -format json ./... > /govulncheck.json
