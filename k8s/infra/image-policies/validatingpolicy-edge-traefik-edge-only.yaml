@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/validatingpolicy_v1.json
 # Traefik is the one edge workload that reaches into the cluster for every request, so its egress (ingress-system/traefik) may only name pods in a namespace of zone
 # edge, its own namespace, and CoreDNS. A core workload behind Traefik is a path from the internet into the core zone. The zone of the target comes from the
-# Namespace label, so a namespace is checked where it is, not by a list in this file. Warn and Audit only. Both spec and specs are read. Only admission is checked; a Namespace that is
+# Namespace label, so a namespace is checked where it is, not by a list in this file. Warn and Audit only. Both spec and specs are read. A selector that picks namespaces by matchExpressions, or by a namespace label under another prefix, cannot be proven to stay in edge and is warned about. Only admission is checked; a Namespace that is
 # missing at admission passes.
 apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
@@ -36,6 +36,8 @@ spec:
   validations:
     - expression: >-
         ([object.?spec.orValue({})] + object.?specs.orValue([])).all(s, s.?egress.orValue([]).all(r, r.?toEndpoints.orValue([]).all(e,
+          e.?matchExpressions.orValue([]).all(x, !x.?key.orValue('').endsWith('io.kubernetes.pod.namespace')) &&
+          e.?matchLabels.orValue({}).all(k, k == 'k8s:io.kubernetes.pod.namespace' || !k.endsWith('io.kubernetes.pod.namespace')) &&
           [(e.?matchLabels.orValue({}))[?'k8s:io.kubernetes.pod.namespace'].orValue('')].all(n,
             n == '' || n == 'ingress-system' ||
             (n == 'kube-system' && (e.?matchLabels.orValue({}))[?'k8s:k8s-app'].orValue('') == 'kube-dns') ||

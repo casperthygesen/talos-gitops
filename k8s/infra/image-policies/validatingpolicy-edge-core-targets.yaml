@@ -3,7 +3,7 @@
 # A call from an edge namespace into a core namespace is the path an attacker takes after the first foothold, so each one is named here: the target
 # namespace and one label that pins the pods (`<namespace>|<label>=<value>`). A target in a namespace of zone edge, or in the policy's own
 # namespace, needs no entry. A call that only one namespace may make is written `<source>><entry>`. Add an entry only after the call is narrow
-# (authenticated, one port, least privilege) and say why in the comment. Warn and Audit only; `spec` and `specs` of a CiliumNetworkPolicy are read,
+# (authenticated, one port, least privilege) and say why in the comment. Warn and Audit only; `spec` and `specs` of a CiliumNetworkPolicy are read, a selector that picks namespaces by matchExpressions or under another label prefix is warned about,
 # a plain NetworkPolicy is not, and a target Namespace that is missing at admission passes.
 apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
@@ -51,6 +51,8 @@ spec:
   validations:
     - expression: >-
         object.kind != 'CiliumNetworkPolicy' || ([object.?spec.orValue({})] + object.?specs.orValue([])).all(s, s.?egress.orValue([]).all(r, r.?toEndpoints.orValue([]).all(e,
+          e.?matchExpressions.orValue([]).all(x, !x.?key.orValue('').endsWith('io.kubernetes.pod.namespace')) &&
+          e.?matchLabels.orValue({}).all(k, k == 'k8s:io.kubernetes.pod.namespace' || !k.endsWith('io.kubernetes.pod.namespace')) &&
           [e.?matchLabels.orValue({})].all(ml,
             [ml[?'k8s:io.kubernetes.pod.namespace'].orValue('')].all(n,
               n == '' || n == namespaceObject.metadata.name ||
