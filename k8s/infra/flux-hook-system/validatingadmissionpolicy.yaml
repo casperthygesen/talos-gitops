@@ -1,0 +1,51 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/admissionregistration.k8s.io/validatingadmissionpolicy_v1.json
+# RBAC cannot limit a patch to one annotation. The webhook controller (zone edge) may only ask the OCIRepository to reconcile: the spec, labels, finalizers
+# and owner references stay as they are, and the only annotation it may add or change is reconcile.fluxcd.io/requestedAt. Without this a compromised
+# controller could change the source URL, drop the signature check or suspend the source.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: flux-hook-reconcile-only
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - source.toolkit.fluxcd.io
+        apiVersions:
+          - "*"
+        operations:
+          - UPDATE
+        resources:
+          - ocirepositories
+  matchConditions:
+    - name: from-the-webhook-controller
+      expression: request.userInfo.username == "system:serviceaccount:flux-hook-system:notification-controller"
+  variables:
+    - name: before
+      expression: oldObject.metadata.?annotations.orValue({})
+    - name: after
+      expression: object.metadata.?annotations.orValue({})
+  validations:
+    - expression: object.spec == oldObject.spec
+      message: the webhook controller may not change the spec
+    - expression: >-
+        object.metadata.?labels.orValue({}) == oldObject.metadata.?labels.orValue({}) &&
+        object.metadata.?finalizers.orValue([]) == oldObject.metadata.?finalizers.orValue([]) &&
+        object.metadata.?ownerReferences.orValue([]) == oldObject.metadata.?ownerReferences.orValue([])
+      message: the webhook controller may not change labels, finalizers or owner references
+    - expression: >-
+        variables.after.all(k, k == "reconcile.fluxcd.io/requestedAt" || (k in variables.before && variables.before[k] == variables.after[k])) &&
+        variables.before.all(k, k == "reconcile.fluxcd.io/requestedAt" || k in variables.after)
+      message: the webhook controller may only set the annotation reconcile.fluxcd.io/requestedAt
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/admissionregistration.k8s.io/validatingadmissionpolicybinding_v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: flux-hook-reconcile-only
+spec:
+  policyName: flux-hook-reconcile-only
+  validationActions:
+    - Deny
