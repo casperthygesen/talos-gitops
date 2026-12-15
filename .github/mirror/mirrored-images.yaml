@@ -81,7 +81,7 @@ ghcr.io:
       - "v2.15.0"
     falcondev-oss/github-actions-cache-server:
       # renovate: datasource=docker depName=ghcr.io/falcondev-oss/github-actions-cache-server
-      - "10.0.3"
+      - "10.1.0"
     fluxcd/helm-controller:
       # The four fluxcd controllers are those of distribution.version in k8s/clusters/homelab/flux-instance.yaml: no "# renovate:" line,
       # .github/workflows/update-mirror-lists.yaml sets their tags (`make update-mirror-flux`)
