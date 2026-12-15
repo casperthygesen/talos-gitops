@@ -6,7 +6,7 @@ metadata:
   namespace: ingress-system
 spec:
   type: ExternalName
-  externalName: harper-pad-sync.harper-pad-system.svc.cluster.local
+  externalName: harper-pad-sync.harper-pad-sync-system.svc.cluster.local
   ports:
     - port: 80
 ---

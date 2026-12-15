@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/deployment-apps-v1.json
-# harper-pad-sync: the API on :9000, reachable only from Traefik. TLS and DNS are Cloudflare's, via a tunnel in the
+# harper-pad-sync: the API on :9000, reachable only from Traefik. It runs in the edge zone: the internet reaches it. TLS and DNS are Cloudflare's, via a tunnel in the
 # Traefik pod.
 #
 # Probes are on :9102 next to /metrics, not the public port, so the internet cannot see the database state.
@@ -9,7 +9,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: harper-pad-sync
-  namespace: harper-pad-system
+  namespace: harper-pad-sync-system
   annotations:
     reloader.stakater.com/auto: "true"
 spec:
@@ -48,7 +48,7 @@ spec:
               value: ":9000"
             # libpq settings; client certificate only, no password.
             - name: PGHOST
-              value: harper-pad-db-rw
+              value: harper-pad-db-rw.harper-pad-system.svc
             - name: PGPORT
               value: "5432"
             - name: PGDATABASE
