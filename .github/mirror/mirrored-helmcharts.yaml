@@ -42,7 +42,7 @@ ghcr.io:
       - "v0.65.0"
     coredns/charts/coredns:
       # renovate: datasource=docker depName=ghcr.io/coredns/charts/coredns
-      - "1.50.8"
+      - "1.50.10"
     datahub-local/garage/garage:
       # renovate: datasource=docker depName=ghcr.io/datahub-local/garage/garage
       - "1.1.0"
