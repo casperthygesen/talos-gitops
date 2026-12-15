@@ -5,7 +5,7 @@ apiVersion: notification.toolkit.fluxcd.io/v1
 kind: Receiver
 metadata:
   name: github-receiver
-  namespace: flux-system
+  namespace: flux-hook-system
 spec:
   type: github
   events:
@@ -17,3 +17,4 @@ spec:
     - apiVersion: source.toolkit.fluxcd.io/v1
       kind: OCIRepository
       name: flux-system
+      namespace: flux-system

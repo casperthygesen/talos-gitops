@@ -1,7 +1,10 @@
 # Flux webhook (reconcile on push)
 
+The Receiver, its controller and the token copy are in `k8s/infra/flux-hook-system/` (zone `edge`); this directory keeps the Secret `flux-webhook-token`, which External Secrets copies there.
+The controller is a second notification-controller started by hand (`deployment.yaml`): the one the flux-operator installs in `flux-system` is scaled to zero (patch in `flux-instance.yaml`; the component stays for the Receiver CRDs), so no controller with the API access of all Flux controllers is reachable from the webhook. Its image tag and digest follow `distribution.version` of the FluxInstance. The Receiver path contains a hash of the Receiver's name and namespace, so it changed with the move.
+
 ```
-GitHub package webhook -> Cloudflare -> tunnel -> cloudflared + Traefik -> notification-controller (webhook-receiver) -> OCIRepository flux-system
+GitHub package webhook -> Cloudflare -> tunnel -> cloudflared + Traefik -> notification-controller in flux-hook-system (webhook-receiver) -> OCIRepository flux-system
 ```
 
 Flux reads the artifact from zot (`docs/registry-mirrors.md`), which `publish-manifests.yaml` fills after ghcr.io. The webhook fires when ghcr.io has the package, so it usually
@@ -9,7 +12,7 @@ arrives before the copy in zot is done and finds nothing new; the poll of the Fl
 
 ## Setup
 
-1. Create the secret `flux-webhook-token` as a SOPS-encrypted file (command: "Secrets (SOPS)" in the root `readme.md`). It is both the HMAC secret GitHub signs with and the input of the webhook path;
+1. Create the secret `flux-webhook-token` in `flux-system` as a SOPS-encrypted file (command: "Secrets (SOPS)" in the root `readme.md`). It is both the HMAC secret GitHub signs with and the input of the webhook path;
    the command prints the token, which the GitHub webhook below needs.
 
 2. In Cloudflare Zero Trust, on the Traefik tunnel (the one in `ingress-tunnel-system`), add the public hostname
@@ -19,7 +22,7 @@ arrives before the copy in zot is done and finds nothing new; the poll of the Fl
 3. After Flux has applied the Receiver, read its path:
 
    ```sh
-   kubectl -n flux-system get receiver github-receiver -o jsonpath='{.status.webhookPath}'
+   kubectl -n flux-hook-system get receiver github-receiver -o jsonpath='{.status.webhookPath}'
    ```
 
 4. In GitHub: repository Settings > Webhooks > Add webhook.
@@ -30,11 +33,12 @@ arrives before the copy in zot is done and finds nothing new; the poll of the Fl
 
    GitHub sends a `ping` on creation. A green tick under Recent Deliveries means it works.
 
-If the token changes, the path changes: read it again and update both the secret and the webhook.
+If the token changes, or the Receiver moves, the path changes: read it again and update both the secret and the webhook.
+If the webhook stops working, look at `kubectl -n flux-hook-system logs deploy/notification-controller` for `forbidden`: the RBAC (`rbac.yaml`) is the least the controller needs.
 
 ## Check
 
 ```sh
-kubectl -n flux-system get receiver github-receiver   # READY True
+kubectl -n flux-hook-system get receiver github-receiver   # READY True
 kubectl -n flux-system get ocirepository flux-system  # the revision follows a published artifact at once
 ```

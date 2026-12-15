@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/deployment-apps-v1.json
+# The notification-controller of the webhook, started by hand and not by the flux-operator, so that the internet-facing Receiver runs in the edge zone
+# and not next to the Flux controllers. The one the operator installs in flux-system is scaled to zero (k8s/clusters/homelab/flux-instance.yaml), which
+# keeps the CRDs of the component.
+# The image is the controller of distribution.version in k8s/clusters/homelab/flux-instance.yaml: bump tag and digest with it
+# (.github/mirror/mirrored-images.yaml carries the same tag). Spec and arguments follow config/manager/deployment.yaml of that release.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-controller
+  namespace: flux-hook-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notification-controller
+  template:
+    metadata:
+      labels:
+        app: notification-controller
+    spec:
+      serviceAccountName: notification-controller
+      automountServiceAccountToken: true
+      terminationGracePeriodSeconds: 10
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: manager
+          image: ghcr.io/fluxcd/notification-controller:v1.10.2@sha256:74d21c931e072ab5ec8880f4b83a1cc3d243e530b20633183deea125a1069098
+          args:
+            - --log-level=info
+            - --log-encoding=json
+            # Secrets are read on request, not cached. Without this gate the controller starts a cluster-wide Secret metadata informer to requeue
+            # Receivers when their Secret changes, which needs list and watch on every Secret; a changed token is read at the next request.
+            - --feature-gates=DisableConfigWatchers=true
+          env:
+            - name: RUNTIME_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          ports:
+            - name: http-webhook
+              containerPort: 9292
+            - name: healthz
+              containerPort: 9440
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: healthz
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: healthz
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - "ALL"
+          volumeMounts:
+            - name: temp
+              mountPath: /tmp
+      volumes:
+        - name: temp
+          emptyDir: {}

@@ -1,0 +1,174 @@
+# Read access for the External Secrets store that copies the webhook token into flux-hook-system.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader-flux-hook-system
+  namespace: flux-system
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: reader-flux-hook-system
+  namespace: flux-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - flux-webhook-token
+    verbs:
+      - get
+  # the store checks its own permissions when it is created
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-flux-hook-system
+  namespace: flux-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: reader-flux-hook-system
+subjects:
+  - kind: ServiceAccount
+    name: reader-flux-hook-system
+    namespace: flux-system
+# The webhook controller of flux-hook-system (zone edge) with the least access it needs. The stock notification-controller ClusterRole
+# (crd-controller) reads every Secret and changes every Flux resource; this one does not.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: notification-controller
+  namespace: flux-hook-system
+automountServiceAccountToken: false # the Deployment asks for the token (edge-no-service-account-token)
+---
+# Cluster-wide, read only: the controller's cache watches these kinds in every namespace, and the Receiver handler reads the OCIRepository it annotates.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: flux-hook-system-notification-controller
+rules:
+  - apiGroups:
+      - notification.toolkit.fluxcd.io
+    resources:
+      - receivers
+      - alerts
+      - providers
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - source.toolkit.fluxcd.io
+    resources:
+      - ocirepositories
+    verbs:
+      - get
+      - list
+      - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: flux-hook-system-notification-controller
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: flux-hook-system-notification-controller
+subjects:
+  - kind: ServiceAccount
+    name: notification-controller
+    namespace: flux-hook-system
+---
+# Writes in its own namespace: the Receiver (status, finalizer), its events, and the token it checks the signature with.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: notification-controller
+  namespace: flux-hook-system
+rules:
+  - apiGroups:
+      - notification.toolkit.fluxcd.io
+    resources:
+      - receivers
+    verbs:
+      - patch
+      - update
+  - apiGroups:
+      - notification.toolkit.fluxcd.io
+    resources:
+      - receivers/status
+      - receivers/finalizers
+    verbs:
+      - get
+      - patch
+      - update
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - flux-webhook-token
+    verbs:
+      - get
+  - apiGroups:
+      - ""
+    resources:
+      - events
+    verbs:
+      - create
+      - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: notification-controller
+  namespace: flux-hook-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: notification-controller
+subjects:
+  - kind: ServiceAccount
+    name: notification-controller
+    namespace: flux-hook-system
+---
+# The one write outside the namespace: ask the OCIRepository flux-system to reconcile (an annotation).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: flux-hook-system-notification-controller
+  namespace: flux-system
+rules:
+  - apiGroups:
+      - source.toolkit.fluxcd.io
+    resources:
+      - ocirepositories
+    resourceNames:
+      - flux-system
+    verbs:
+      - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: flux-hook-system-notification-controller
+  namespace: flux-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: flux-hook-system-notification-controller
+subjects:
+  - kind: ServiceAccount
+    name: notification-controller
+    namespace: flux-hook-system
