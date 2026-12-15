@@ -17,7 +17,7 @@ Only through a Cloudflare tunnel (outbound `cloudflared` in `ingress-tunnel-syst
 | Hostname | Routed to | Control in front |
 |---|---|---|
 | `dtrack.portableinfo.cloud` | Dependency-Track frontend and api-server | Cloudflare Access (*outside the repo*), then Dependency-Track login or API key |
-| `harper-sync.portableinfo.cloud` | `harper-pad-sync` | Traefik middlewares; DPoP proof |
+| `harper-sync.portableinfo.cloud` | `harper-pad-sync` (`harper-pad-sync-system`, zone `edge`) | Traefik middlewares; DPoP proof |
 | `flux-hook.portableinfo.cloud` | Flux `webhook-receiver`, `/hook/` only | No Access by design. GitHub HMAC, rate limit per `Cf-Connecting-Ip` |
 | harper-pad admin | `harper-pad-admin` (`harper-pad-admin-system`, zone `edge`), own sidecar | Cloudflare Access with OIDC (*outside the repo*). No Service, no Traefik route |
 | `shared-files.portableinfo.cloud` | R2 bucket, not the cluster | Public downloads |
@@ -92,7 +92,7 @@ Flows between zones follow trust. `core` may accept a call from `edge` only when
 | `core` | `cockpit-system` and everything not listed below | Platform, state and the control plane |
 | `agents` | `claude-system`, `agents-helpers-system`, `claude-vm-system` | Agent workloads and the helpers of the agent that reach the internet |
 | `workstation` | `homeserver-vm-system`, `dns-spike-system` | Hand-managed VMs |
-| `edge` | `arc-controller-system`, `arc-runners-system` (this cluster and `homelab-runners`), `ingress-system`, `ingress-tunnel-system`, `harper-pad-admin-system`, `dependency-track-system`, `gha-cache-system`, `renovate-system`, `adguard-system`, `shelly-mqtt-system` | Workloads exposed to untrusted networks (the internet, IoT devices), treated as compromised. They run in this cluster or in another |
+| `edge` | `arc-controller-system`, `arc-runners-system` (this cluster and `homelab-runners`), `ingress-system`, `ingress-tunnel-system`, `harper-pad-admin-system`, `harper-pad-sync-system`, `dependency-track-system`, `gha-cache-system`, `renovate-system`, `adguard-system`, `shelly-mqtt-system` | Workloads exposed to untrusted networks (the internet, IoT devices), treated as compromised. They run in this cluster or in another |
 | `egress` | `external-secrets-system`, `github-tokens-system`, `mirror-signer-system`, `dependency-track-jobs-system`, `arc-controller-system` (this cluster), `egress-test-system` | Trusted like `core` but allowed to reach the internet: the External Secrets controller (cluster-wide Secret access, calls `api.github.com`) and the image signer. Runs no CI or other arbitrary code, reaches only the hosts it needs and hands finished results inward. Namespaces of the core cluster |
 
 - `claude-system` holds `claude-rc` only; the status and break-glass pages (`claude-elevate`, `jobs` with cluster-wide rights, and the read-only pages) are in `cockpit-system`. `agents-helpers-system` holds `urlshare`, `cockpit` and `vm-upgrade`, which reach the internet. Elevate writes its tokens into a Secret in `claude-system`; that is the one write from `core` into `agents`.

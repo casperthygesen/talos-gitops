@@ -11,9 +11,9 @@ operator        -> Cloudflare Access -> tunnel -> cloudflared (sidecar) -> harpe
 | Resource | What |
 |---|---|
 | `harper-pad-db` | CloudNativePG cluster. Client-certificate auth only (cert-manager issues the certificates), no passwords |
-| `harper-pad-sync` | The API. Reached only from Traefik (`ingressroute.yaml` adds headers and a body cap) |
+| `harper-pad-sync` | The API in `harper-pad-sync-system` (zone `edge`: it parses requests from the internet). Reached only from Traefik (`ingressroute.yaml` adds headers and a body cap). The database client certificate (`harper_sync`) and the pull secret are copies made by External Secrets |
 | `harper-pad-admin` | Admin UI in `harper-pad-admin-system` (zone `edge`: the internet can reach it). No Service; listens on loopback and is reached only by its own `cloudflared` sidecar. The database client certificate (`harper_ui`, no DDL, no notes) and the pull secret are copies made by External Secrets; it waits for the schema (`MIGRATIONS=wait`) |
-| `networkpolicy.yaml` | Default deny for the app pods, then only what is needed |
+| `networkpolicy.yaml` | Default deny for the migrate Job, then only what is needed; the database accepts the migrate Job and the two edge apps |
 
 Cloudflare owns DNS and TLS. There is no certificate or LAN address for the API.
 
@@ -26,7 +26,7 @@ public (the kubelet reaches the port directly). The admin has no probes (loopbac
 **The two images are versioned together.** The admin applies the schema and a new sync image is not ready until the matching admin has
 applied it, so bump both in one pull request.
 
-**Image pull secret.** The sync ServiceAccount uses the `github-auth` pull secret in `harper-pad-system` (SOPS-encrypted, see "Secrets (SOPS)" in the root `readme.md`); the admin ServiceAccount uses a copy External Secrets makes in `harper-pad-admin-system`.
+**Image pull secret.** `github-auth` in `harper-pad-system` is SOPS-encrypted (see "Secrets (SOPS)" in the root `readme.md`); the sync and admin ServiceAccounts use copies External Secrets makes in `harper-pad-sync-system` and `harper-pad-admin-system`.
 
 ## Tunnel tokens
 
@@ -64,7 +64,7 @@ Turn on **Always Use HTTPS** for the zone.
 
 ```sh
 curl -i https://harper-sync.portableinfo.cloud/docs   # 401: the API answers and wants a DPoP proof
-kubectl -n harper-pad-system port-forward deploy/harper-pad-sync 9102 &
+kubectl -n harper-pad-sync-system port-forward deploy/harper-pad-sync 9102 &
 curl -i http://127.0.0.1:9102/readyz                   # 200 when PostgreSQL is reachable; /healthz and /metrics are there too
 ```
 
@@ -79,7 +79,7 @@ The desktop app's window presents its own origin. Run the app once against the s
 logged once per origin) and add it to the list:
 
 ```sh
-kubectl -n harper-pad-system logs deploy/harper-pad-sync | grep -i cors
+kubectl -n harper-pad-sync-system logs deploy/harper-pad-sync | grep -i cors
 ```
 
 ## Database owner

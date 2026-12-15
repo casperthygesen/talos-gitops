@@ -12,7 +12,6 @@ spec:
       - key: app
         operator: In
         values:
-          - harper-pad-sync
           - harper-pad-migrate
   policyTypes:
     - Ingress
@@ -29,7 +28,6 @@ spec:
       - key: app
         operator: In
         values:
-          - harper-pad-sync
           - harper-pad-migrate
   policyTypes:
     - Egress
@@ -54,31 +52,6 @@ spec:
         - protocol: TCP
           port: 5432
 ---
-# Sync API: Traefik only (the Cloudflare tunnel runs in the Traefik pod).
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: sync-ingress
-  namespace: harper-pad-system
-spec:
-  podSelector:
-    matchLabels:
-      app: harper-pad-sync
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: ingress-system
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: traefik
-      ports:
-        - protocol: TCP
-          port: 9000
----
----
 # PostgreSQL: only the sync and admin pods, plus the CNPG operator.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -94,16 +67,12 @@ spec:
   ingress:
     - from:
         - podSelector:
-            matchExpressions:
-              - key: app
-                operator: In
-                values:
-                  - harper-pad-sync
-                  - harper-pad-migrate
+            matchLabels:
+              app: harper-pad-migrate
       ports:
         - protocol: TCP
           port: 5432
-    # the admin UI runs in the edge zone
+    # the admin UI and the sync API run in the edge zone
     - from:
         - namespaceSelector:
             matchLabels:
@@ -111,6 +80,12 @@ spec:
           podSelector:
             matchLabels:
               app: harper-pad-admin
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: harper-pad-sync-system
+          podSelector:
+            matchLabels:
+              app: harper-pad-sync
       ports:
         - protocol: TCP
           port: 5432
