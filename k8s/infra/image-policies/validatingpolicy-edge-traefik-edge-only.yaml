@@ -2,8 +2,8 @@
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/validatingpolicy_v1.json
 # Traefik is the one edge workload that reaches into the cluster for every request, so its egress (ingress-system/traefik) may only name pods in a namespace of zone
 # edge, its own namespace, and CoreDNS. A core workload behind Traefik is a path from the internet into the core zone. The zone of the target comes from the
-# Namespace label, so a namespace is checked where it is, not by a list in this file. Warn and Audit only. Both spec and specs are read. A selector that picks namespaces by matchExpressions, or by a namespace label under another prefix, cannot be proven to stay in edge and is warned about. Only admission is checked; a Namespace that is
-# missing at admission passes.
+# Namespace label, so a namespace is checked where it is, not by a list in this file. A selector that picks namespaces by matchExpressions or by their labels
+# cannot be checked and is warned about. Warn and Audit only. Both spec and specs are read. Only admission is checked; a Namespace that is missing at admission passes.
 apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
 metadata:
@@ -33,13 +33,30 @@ spec:
   matchConditions:
     - name: is-traefik
       expression: namespaceObject.metadata.name == 'ingress-system' && object.metadata.name == 'traefik'
+  variables:
+    - name: namespaceKey
+      expression: "'k8s:io.kubernetes.pod.namespace'"
+    # a selector may also pick namespaces under another prefix or by their labels; such a target cannot be proven to be in edge
+    - name: namespaceKeySuffix
+      expression: "'io.kubernetes.pod.namespace'"
+    - name: namespaceMetadataPrefix
+      expression: "'io.cilium.k8s.namespace.labels.'"
+    - name: zoneLabel
+      expression: "'portableinfo.cloud/zone'"
+    - name: edgeZone
+      expression: "'edge'"
+    - name: dns
+      expression: "{'namespace': 'kube-system', 'label': 'k8s:k8s-app', 'value': 'kube-dns'}"
   validations:
     - expression: >-
         ([object.?spec.orValue({})] + object.?specs.orValue([])).all(s, s.?egress.orValue([]).all(r, r.?toEndpoints.orValue([]).all(e,
-          e.?matchExpressions.orValue([]).all(x, !x.?key.orValue('').endsWith('io.kubernetes.pod.namespace')) &&
-          e.?matchLabels.orValue({}).all(k, k == 'k8s:io.kubernetes.pod.namespace' || !k.endsWith('io.kubernetes.pod.namespace')) &&
-          [(e.?matchLabels.orValue({}))[?'k8s:io.kubernetes.pod.namespace'].orValue('')].all(n,
-            n == '' || n == 'ingress-system' ||
-            (n == 'kube-system' && (e.?matchLabels.orValue({}))[?'k8s:k8s-app'].orValue('') == 'kube-dns') ||
-            resource.Get('v1', 'namespaces', '', n).metadata.?labels["portableinfo.cloud/zone"].orValue('') == 'edge'))))
+          e.?matchExpressions.orValue([]).all(x,
+            !x.?key.orValue('').endsWith(variables.namespaceKeySuffix) && !x.?key.orValue('').contains(variables.namespaceMetadataPrefix)) &&
+          e.?matchLabels.orValue({}).all(k,
+            (k == variables.namespaceKey || !k.endsWith(variables.namespaceKeySuffix)) && !k.contains(variables.namespaceMetadataPrefix)) &&
+          [e.?matchLabels.orValue({})].all(ml,
+            [ml[?variables.namespaceKey].orValue('')].all(n,
+              n == '' || n == namespaceObject.metadata.name ||
+              (n == variables.dns.namespace && ml[?variables.dns.label].orValue('') == variables.dns.value) ||
+              resource.Get('v1', 'namespaces', '', n).metadata.?labels[variables.zoneLabel].orValue('') == variables.edgeZone)))))
       message: Traefik may only reach pods in a namespace of zone edge, ingress-system itself and CoreDNS (toEndpoints in spec.egress or specs[].egress); move the workload to an edge namespace
