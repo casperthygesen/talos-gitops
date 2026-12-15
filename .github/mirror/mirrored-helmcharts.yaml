@@ -54,7 +54,7 @@ ghcr.io:
       - "2.15.0"
     falcondev-oss/charts/github-actions-cache-server:
       # renovate: datasource=docker depName=ghcr.io/falcondev-oss/charts/github-actions-cache-server
-      - "2.0.3"
+      - "2.1.0"
     kyverno/charts/kyverno:
       # renovate: datasource=docker depName=ghcr.io/kyverno/charts/kyverno
       - "3.10.0"
