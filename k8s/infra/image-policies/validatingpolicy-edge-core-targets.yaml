@@ -51,8 +51,10 @@ spec:
   validations:
     - expression: >-
         object.kind != 'CiliumNetworkPolicy' || ([object.?spec.orValue({})] + object.?specs.orValue([])).all(s, s.?egress.orValue([]).all(r, r.?toEndpoints.orValue([]).all(e,
-          e.?matchExpressions.orValue([]).all(x, !x.?key.orValue('').endsWith('io.kubernetes.pod.namespace')) &&
-          e.?matchLabels.orValue({}).all(k, k == 'k8s:io.kubernetes.pod.namespace' || !k.endsWith('io.kubernetes.pod.namespace')) &&
+          e.?matchExpressions.orValue([]).all(x,
+            !x.?key.orValue('').endsWith('io.kubernetes.pod.namespace') && !x.?key.orValue('').contains('io.cilium.k8s.namespace.labels.')) &&
+          e.?matchLabels.orValue({}).all(k,
+            (k == 'k8s:io.kubernetes.pod.namespace' || !k.endsWith('io.kubernetes.pod.namespace')) && !k.contains('io.cilium.k8s.namespace.labels.')) &&
           [e.?matchLabels.orValue({})].all(ml,
             [ml[?'k8s:io.kubernetes.pod.namespace'].orValue('')].all(n,
               n == '' || n == namespaceObject.metadata.name ||
