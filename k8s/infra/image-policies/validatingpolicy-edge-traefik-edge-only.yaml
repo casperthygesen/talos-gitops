@@ -1,0 +1,43 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/validatingpolicy_v1.json
+# Traefik is the one edge workload that reaches into the cluster for every request, so its egress (ingress-system/traefik) may only name pods in a namespace of zone
+# edge, its own namespace, and CoreDNS. A core workload behind Traefik is a path from the internet into the core zone. The zone of the target comes from the
+# Namespace label, so a namespace is checked where it is, not by a list in this file. Warn and Audit only. Only admission is checked; a Namespace that is
+# missing at admission passes.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: edge-traefik-edge-only
+spec:
+  validationActions:
+    - Warn
+    - Audit
+  # an outage must not block changes
+  failurePolicy: Ignore
+  evaluation:
+    background:
+      enabled: false
+  webhookConfiguration:
+    timeoutSeconds: 10
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - "cilium.io"
+        apiVersions:
+          - v2
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - ciliumnetworkpolicies
+  matchConditions:
+    - name: is-traefik
+      expression: namespaceObject.metadata.name == 'ingress-system' && object.metadata.name == 'traefik'
+  validations:
+    - expression: >-
+        !has(object.spec.egress) || object.spec.egress.all(r, r.?toEndpoints.orValue([]).all(e,
+          [(e.?matchLabels.orValue({}))[?'k8s:io.kubernetes.pod.namespace'].orValue('')].all(n,
+            n == '' || n == 'ingress-system' ||
+            (n == 'kube-system' && (e.?matchLabels.orValue({}))[?'k8s:k8s-app'].orValue('') == 'kube-dns') ||
+            resource.Get('v1', 'namespaces', '', n).metadata.?labels["portableinfo.cloud/zone"].orValue('') == 'edge')))
+      message: Traefik may only reach pods in a namespace of zone edge, ingress-system itself and CoreDNS (toEndpoints in spec.egress); move the workload to an edge namespace
