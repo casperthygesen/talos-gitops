@@ -1,5 +1,6 @@
 ---
-# Add a registry here when an ImageValidatingPolicy covers images from it.
+# No ImageValidatingPolicy exists, so the admission controller reaches only DNS and the API server. A policy that verifies images reads them through zot
+# (the mirror-signer signs the copies), never from the internet: core has no internet path.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -32,14 +33,3 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
-    - toFQDNs:
-        # registry of the images in the ImageValidatingPolicy (token, manifests, signature bundles)
-        - matchName: ghcr.io
-        - matchName: pkg-containers.githubusercontent.com
-        # Sigstore trust root (TUF) and transparency log
-        - matchName: tuf-repo-cdn.sigstore.dev
-        - matchName: rekor.sigstore.dev
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
