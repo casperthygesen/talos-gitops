@@ -931,6 +931,7 @@ data:
       - controllerNames:
         - helm-controller
         - kustomize-controller
+        - notification-controller
         - source-controller
         namespace: flux-system
         rules: []

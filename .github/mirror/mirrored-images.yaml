@@ -83,13 +83,12 @@ ghcr.io:
       # renovate: datasource=docker depName=ghcr.io/falcondev-oss/github-actions-cache-server
       - "10.0.3"
     fluxcd/helm-controller:
-      # The three fluxcd controllers in the FluxInstance are those of distribution.version in k8s/clusters/homelab/flux-instance.yaml: no "# renovate:" line,
+      # The four fluxcd controllers are those of distribution.version in k8s/clusters/homelab/flux-instance.yaml: no "# renovate:" line,
       # .github/workflows/update-mirror-lists.yaml sets their tags (`make update-mirror-flux`)
       - "v1.7.3"
     fluxcd/kustomize-controller:
       - "v1.10.3"
     fluxcd/notification-controller:
-      # not in the FluxInstance: the Deployment of k8s/infra/flux-hook-system, which is bumped by hand to the release of distribution.version
       - "v1.10.2"
     fluxcd/source-controller:
       - "v1.10.3"

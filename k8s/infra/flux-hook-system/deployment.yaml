@@ -1,8 +1,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/deployment-apps-v1.json
-# The notification-controller, started by hand and not by the flux-operator (it is not in the FluxInstance components), so that the internet-facing
-# Receiver runs in the edge zone and not next to the Flux controllers. It serves the Receiver of receiver.yaml.
-# Keep the image at the release of distribution.version in k8s/clusters/homelab/flux-instance.yaml, which the CRDs come from: bump tag and digest
-# with it, and the tag in .github/mirror/mirrored-images.yaml (`make update-mirror-flux` no longer sets that one). Spec and arguments follow config/manager/deployment.yaml of that release.
+# A second notification-controller, started by hand and not by the flux-operator, so that the internet-facing Receiver runs in the edge zone and not
+# next to the Flux controllers. It serves only the Receiver of this namespace (receiver.yaml); the one in flux-system is untouched.
+# The image is the controller of distribution.version in k8s/clusters/homelab/flux-instance.yaml: bump tag and digest with it
+# (.github/mirror/mirrored-images.yaml carries the same tag). Spec and arguments follow config/manager/deployment.yaml of that release.
 ---
 apiVersion: apps/v1
 kind: Deployment
