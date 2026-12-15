@@ -7,8 +7,11 @@ metadata:
   namespace: policy-system
   annotations:
     fluxcd.controlplane.io/reconcileEvery: "5m"
+# The manifests artifact of main (.github/workflows/publish-manifests.yaml), read through zot like the FluxInstance's own source: the operator has no internet
+# egress, so it cannot ask GitHub for the sha of main. The digest of the tag `latest` changes with every published commit.
 spec:
-  type: GitHubBranch
-  url: https://github.com/casperthygesen/talos-gitops
+  type: OCIArtifactTag
+  url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/casperthygesen/manifests/talos-gitops
   filter:
-    includeBranch: ^main$
+    includeTag: ^latest$
+    limit: 1

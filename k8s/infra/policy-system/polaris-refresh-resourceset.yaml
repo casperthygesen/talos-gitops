@@ -1,4 +1,4 @@
-# Polaris audits once on its first request and has no refresh option, so the score goes stale. A Job per main commit sha
+# Polaris audits once on its first request and has no refresh option, so the score goes stale. A Job per published manifests artifact (digest)
 # (a new name is how an immutable Job runs again) restarts the dashboard and requests /results.json to trigger the audit.
 # dependsOn is not tied to the sha: right after a push the audit may see the cluster one commit behind; the next commit corrects it.
 ---
@@ -27,7 +27,7 @@ spec:
     - apiVersion: batch/v1
       kind: Job
       metadata:
-        name: polaris-refresh-<< inputs.sha >>
+        name: polaris-refresh-<< inputs.digest | trimPrefix "sha256:" | trunc 12 >>
         namespace: policy-system
         annotations:
           fluxcd.controlplane.io/force: enabled # a commit that edits this Job reuses its name, and a Job template is immutable
