@@ -29,7 +29,6 @@ Overview of which workloads reach the internet and why, and how traffic gets in.
 | `dependency-track-jobs-system` | `github.com`, `api.github.com` | The VEX export opens a pull request |
 | `cert-manager` | Let's Encrypt, Cloudflare API, public resolvers | ACME DNS-01 |
 | `external-secrets` | `api.github.com` | GitHub access token generator |
-| `kyverno` | `ghcr.io`, Sigstore | Image signature verification |
 | `gha-cache` | GitHub Actions hosts | Actions cache protocol |
 | `fileserver-sync-system` | `*.r2.cloudflarestorage.com` | R2 object storage |
 | `traefik` | Cloudflare tunnel, `api.cloudflare.com`, `1.1.1.1` | Tunnel to Cloudflare |
