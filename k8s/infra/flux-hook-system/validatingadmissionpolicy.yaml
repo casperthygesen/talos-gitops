@@ -39,13 +39,3 @@ spec:
         variables.after.all(k, k == "reconcile.fluxcd.io/requestedAt" || (k in variables.before && variables.before[k] == variables.after[k])) &&
         variables.before.all(k, k == "reconcile.fluxcd.io/requestedAt" || k in variables.after)
       message: the webhook controller may only set the annotation reconcile.fluxcd.io/requestedAt
----
-# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/admissionregistration.k8s.io/validatingadmissionpolicybinding_v1.json
-apiVersion: admissionregistration.k8s.io/v1
-kind: ValidatingAdmissionPolicyBinding
-metadata:
-  name: flux-hook-reconcile-only
-spec:
-  policyName: flux-hook-reconcile-only
-  validationActions:
-    - Deny
