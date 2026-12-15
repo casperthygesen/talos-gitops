@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+# Default deny, then per workload. Ingress: Traefik (the Cloudflare tunnel runs in its pod) on the API port and VictoriaMetrics on the
+# metrics port (the clusterwide prometheus-scrape policy). Egress: DNS and the database in the core zone.
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: harper-pad-sync-system-default-deny
+  namespace: harper-pad-sync-system
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: harper-pad-sync
+  namespace: harper-pad-sync-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: harper-pad-sync
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ingress-system
+            k8s:app.kubernetes.io/name: traefik
+      toPorts:
+        - ports:
+            - port: "9000"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: harper-pad-system
+            k8s:cnpg.io/cluster: harper-pad-db
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP

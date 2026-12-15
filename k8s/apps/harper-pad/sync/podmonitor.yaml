@@ -5,7 +5,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
   name: harper-pad-sync
-  namespace: harper-pad-system
+  namespace: harper-pad-sync-system
   labels:
     release: kube-prometheus-stack
 spec:

@@ -47,7 +47,7 @@ spec:
         - kube-apiserver
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: harper-pad-system
+            k8s:io.kubernetes.pod.namespace: harper-pad-sync-system
             k8s:app: harper-pad-sync
       toPorts:
         - ports:
