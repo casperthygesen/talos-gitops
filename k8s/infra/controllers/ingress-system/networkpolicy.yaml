@@ -55,7 +55,7 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: flux-system
+            k8s:io.kubernetes.pod.namespace: flux-hook-system
             k8s:app: notification-controller
       toPorts:
         - ports:

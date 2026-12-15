@@ -40,7 +40,7 @@ metadata:
 spec:
   type: ExternalName
   # the Service port, not the pod port: the name resolves to the ClusterIP
-  externalName: webhook-receiver.flux-system.svc.cluster.local
+  externalName: webhook-receiver.flux-hook-system.svc.cluster.local
   ports:
     - port: 80
 # Cloudflare terminates TLS and forwards through the tunnel to Traefik's plain-HTTP "web" entrypoint. The app takes

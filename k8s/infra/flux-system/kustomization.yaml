@@ -5,5 +5,4 @@ resources:
   - secret.yaml
   - flux-webhook-token.enc.yaml
   - service.yaml
-  - receiver.yaml
   - ciliumnetworkpolicy.yaml

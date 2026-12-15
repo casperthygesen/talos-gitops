@@ -78,28 +78,6 @@ spec:
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: flux-system-allow-webhooks
-  namespace: flux-system
-spec:
-  endpointSelector:
-    matchLabels:
-      app: notification-controller
-  ingress:
-    - fromEntities:
-        - cluster
-      toPorts:
-        - ports:
-            - port: "9292"
-              protocol: TCP
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: ingress-system
-            k8s:app.kubernetes.io/name: traefik
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
   name: flux-operator-web
   namespace: flux-system
 spec:
