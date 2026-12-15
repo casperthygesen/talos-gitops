@@ -3,8 +3,8 @@
 # A call from an edge namespace into a core namespace is the path an attacker takes after the first foothold, so each one is named here: the target
 # namespace and one label that pins the pods (`<namespace>|<label>=<value>`). A target in a namespace of zone edge, or in the policy's own
 # namespace, needs no entry. A call that only one namespace may make is written `<source>><entry>`. Add an entry only after the call is narrow
-# (authenticated, one port, least privilege) and say why in the comment. Warn and Audit only; only `spec.egress` of a CiliumNetworkPolicy is read,
-# and a target Namespace that is missing at admission passes.
+# (authenticated, one port, least privilege) and say why in the comment. Warn and Audit only; `spec` and `specs` of a CiliumNetworkPolicy are read,
+# a plain NetworkPolicy is not, and a target Namespace that is missing at admission passes.
 apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
 metadata:
@@ -50,12 +50,12 @@ spec:
         ]
   validations:
     - expression: >-
-        object.kind != 'CiliumNetworkPolicy' || !has(object.spec.egress) || object.spec.egress.all(r, r.?toEndpoints.orValue([]).all(e,
+        object.kind != 'CiliumNetworkPolicy' || ([object.?spec.orValue({})] + object.?specs.orValue([])).all(s, s.?egress.orValue([]).all(r, r.?toEndpoints.orValue([]).all(e,
           [e.?matchLabels.orValue({})].all(ml,
             [ml[?'k8s:io.kubernetes.pod.namespace'].orValue('')].all(n,
               n == '' || n == namespaceObject.metadata.name ||
               ml.exists(k, k != 'k8s:io.kubernetes.pod.namespace' &&
                 ((n + '|' + k + '=' + string(ml[k])) in variables.allowed ||
                  (namespaceObject.metadata.name + '>' + n + '|' + k + '=' + string(ml[k])) in variables.allowed)) ||
-              resource.Get('v1', 'namespaces', '', n).metadata.?labels["portableinfo.cloud/zone"].orValue('') == 'edge'))))
-      message: an edge namespace may only call a pod in a namespace of zone edge, or a core target named in this policy (toEndpoints in spec.egress); name the target with a label that pins the pods and add it to the policy once the call is narrow
+              resource.Get('v1', 'namespaces', '', n).metadata.?labels["portableinfo.cloud/zone"].orValue('') == 'edge')))))
+      message: an edge namespace may only call a pod in a namespace of zone edge, or a core target named in this policy (toEndpoints in spec.egress or specs[].egress); name the target with a label that pins the pods and add it to the policy once the call is narrow
