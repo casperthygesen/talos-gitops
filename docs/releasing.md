@@ -1,6 +1,6 @@
 # Releasing
 
-The images `github-actions-runner`, `github-actions-runner-light`, `github-actions-runner-bootc`, `github-actions-runner-docker`, `mirror-signer`, `claude-runner`, `tools`, `fileserver` and `mosquitto-exporter` in `images/` are built, signed and released
+The images `github-actions-runner`, `github-actions-runner-light`, `github-actions-runner-bootc`, `github-actions-runner-docker`, `mirror-signer`, `claude-runner`, `tools`, `fileserver`, `mosquitto-exporter` and `flux-hook-relay` in `images/` are built, signed and released
 automatically. There is no draft to publish and no repo-wide version.
 
 ## Write Conventional Commit PR titles
@@ -23,6 +23,7 @@ Each image has a small workflow that calls `.github/workflows/build-release-imag
 | `tools`                 | `build-tools.yaml`                 | change to `images/tools/**`, weekly, manual          |
 | `fileserver`            | `build-fileserver.yaml`            | change to `images/fileserver/**`, manual             |
 | `mosquitto-exporter`    | `build-mosquitto-exporter.yaml`    | change to `images/mosquitto-exporter/**`, manual     |
+| `flux-hook-relay`       | `build-flux-hook-relay.yaml`       | change to `images/flux-hook-relay/**`, manual        |
 
 A build of `main` pushes `ghcr.io/casperthygesen/talos-gitops/<image>:<tag>` and `latest` and creates a release. It carries no
 signature: the image is in the mirror lists, and the mirror-signer signs its zot copy. A pull request, or a manual run on another branch, builds the image to check it, pushes only its `pr-<n>` tag (same-repository PRs) and comments a Trivy scan against `latest`.

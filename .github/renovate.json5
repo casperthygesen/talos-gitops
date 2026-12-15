@@ -451,6 +451,7 @@
         "ghcr.io/casperthygesen/talos-gitops/tools",
         "ghcr.io/casperthygesen/talos-gitops/fileserver",
         "ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter",
+        "ghcr.io/casperthygesen/talos-gitops/flux-hook-relay",
         "ghcr.io/casperthygesen/talos-gitops/vex-cache"
       ],
       "ignoreUnstable": false
