@@ -121,14 +121,14 @@ A request is `pending` until you decide, then `approved`, `failed` (approve agai
 | `:8081` api | MetalLB `urlshare-lb`, 192.168.1.245, plain HTTP, only from `claude-rc` and 192.168.1.0/24 | `GET /?url=<URL-encoded URL>` (or `/<id>`): `200` the stored page, `202` pending (nothing fetched), `403` rejected, `502` fetch failed (`error` says why), `410` expired, `400` not an acceptable URL, `429` too many waiting |
 | `:8080` page | Omni service exposer, `Service/urlshare` (port 50096, behind Omni login) | `GET /` the page, `GET /api/v1/requests`, `POST /api/v1/requests/<id>/approve\|reject`, `POST /api/v1/cache/clear` (deletes every stored page and the request list; both POSTs need `X-Requested-With: urlshare-approval`) |
 
-- **Flow:** an unknown URL becomes `pending` and is not fetched. Approving fetches it (10 s timeout, redirects followed) and stores the HTML or plain
-  text. Requests, decisions and pages live 24 h in the `urlshare` bucket of the shared Garage (three nodes, so not tied to one node; at most 100 requests), so they survive a restart and a reschedule.
+- **Flow:** an unknown URL becomes `pending` and is not fetched. Approving fetches it (10 s timeout, redirects followed) and stores the HTML, plain
+  text or JSON. Requests, decisions and pages live 24 h in the `urlshare` bucket of the shared Garage (three nodes, so not tied to one node; at most 100 requests), so they survive a restart and a reschedule.
   The file cache has no expiry of its own: the app deletes the page of each expired request, and a page whose request is no longer in the list
   (a crash between the two writes) is not cleaned up. Use Clear cache, or empty the bucket, to wipe everything.
 - **Where it can fetch from** is decided by `CiliumNetworkPolicy/urlshare`, not by the app (Redpanda Connect cannot inspect the address it
   connects to): TCP 80 and 443 to addresses outside the private, loopback, link-local and other special ranges, so a name that resolves to
   one, or a redirect to one, is dropped and the fetch fails. The app also refuses non-http(s) URLs, other ports, user names, IP literals and
-  names such as `*.local`, and keeps only `text/html`, `application/xhtml+xml` and `text/plain`. Nothing is executed; pages are served with
+  names such as `*.local`, and keeps only `text/html`, `application/xhtml+xml`, `text/plain` and `application/json`. Nothing is executed; pages are served with
   `Content-Security-Policy: sandbox` and `nosniff`.
 - **Limits that are weaker than they look:** the 2 MiB size limit is checked after the download (Connect has no download limit), so a larger
   page is only bounded by the 10 s timeout and the 384Mi memory limit, and a fetch holds up other requests until it ends (one pipeline
