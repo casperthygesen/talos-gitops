@@ -717,8 +717,9 @@ const EnvironmentPanel = (d, rows, warning) => {
 const MAINS = { low: 207, high: 253 };
 const powerText = (value) => `${Math.round(value)} W`;
 const peakAtText = (ts, win) => new Date(ts * 1000).toLocaleString([], win === "7d" ? { weekday: "short", hour: "numeric", minute: "2-digit" } : { timeStyle: "short" });
-// The cost sums only the minutes that have a price, so it is used only when the price history covers most of the window.
-const COST_MIN_COVERAGE = 0.9;
+// The cost is exact only when the minutes with a price hold nearly all of the day's energy; the price tooltip warns below full coverage.
+const COST_MIN_ENERGY_SHARE = 0.98;
+const PRICE_FULL_COVERAGE = 0.99;
 const priceCoverage = (stats) => (Number.isFinite(stats.price_coverage) ? Math.min(stats.price_coverage, 1) : 0);
 const MONTH_DAYS = 30;
 const priceText = (value) => value.toFixed(2);
@@ -734,17 +735,17 @@ function powerWarnings(s) {
 }
 
 const PriceRow = (stats, priceCell) => {
-  const partial = priceCoverage(stats) < COST_MIN_COVERAGE ? `Only ${Math.round(priceCoverage(stats) * 100)}% of the window has a price` : null;
+  const partial = priceCoverage(stats) < PRICE_FULL_COVERAGE ? `Only ${Math.round(priceCoverage(stats) * 100)}% of the window has a price` : null;
   return html`<tr>
     <th scope="row" title="Spot price, grid and Energinet tariffs, elafgift and VAT, plus the supplier's markup">Price <span class="muted">kr/kWh</span></th>
     ${priceCell(stats.price_now, "hardware-now", priceText)}${priceCell(stats.price_avg, "hardware-history", priceText, partial)}${priceCell(stats.price_peak, "hardware-history", priceText, partial)}<td></td>
   </tr>`;
 };
 
-// The last 24h, whatever window is selected: its energy and, when most of the day has a price, its cost at the price of each minute (else the energy at the average price so far).
+// The last 24h, whatever window is selected: its energy and, when its minutes with a price hold nearly all of that energy, its cost at the price of each minute (else the energy at the average price so far).
 const DayLine = (stats) => {
   if (!Number.isFinite(stats.day_energy_kwh)) return nothing;
-  const exact = Number.isFinite(stats.day_cost) && Math.min(stats.day_price_coverage ?? 0, 1) >= COST_MIN_COVERAGE;
+  const exact = Number.isFinite(stats.day_cost) && Number.isFinite(stats.day_priced_energy_kwh) && stats.day_priced_energy_kwh >= stats.day_energy_kwh * COST_MIN_ENERGY_SHARE;
   const cost = exact ? stats.day_cost : (Number.isFinite(stats.day_price_avg) ? stats.day_energy_kwh * stats.day_price_avg : null);
   const title = exact ? "The last 24 hours; the cost uses the price of each minute" : "The last 24 hours; the cost is the energy at the average price so far";
   return html`<div class="hardware-note" title=${title}>Per day (last 24h): ${energyText(stats.day_energy_kwh)}${Number.isFinite(cost) ? html` · ${exact ? "" : "≈ "}${costText(cost)} · ≈ ${costText(cost * MONTH_DAYS)}/month` : nothing}</div>`;
