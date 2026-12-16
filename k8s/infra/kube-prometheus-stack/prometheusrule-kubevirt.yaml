@@ -18,6 +18,15 @@ spec:
           annotations:
             summary: The VM {{ $labels.namespace }}/{{ $labels.name }} is {{ $labels.status }}
             description: kubectl -n {{ $labels.namespace }} describe vm {{ $labels.name }} and its virt-launcher pod show why.
+        # A change to the VM template does not restart a running VM: it keeps the old spec until someone restarts it.
+        - alert: VirtualMachineRestartRequired
+          expr: kube_customresource_virtualmachine_condition{type="RestartRequired", status="True"} == 1
+          for: 12h
+          labels:
+            severity: warning
+          annotations:
+            summary: The VM {{ $labels.namespace }}/{{ $labels.name }} runs an older spec than its manifest
+            description: Restart the VM so it takes the spec in Git (kubectl -n {{ $labels.namespace }} get vm {{ $labels.name }} -o yaml shows RestartRequired under status.conditions).
         # The guest copies the Secret disk at its first boot only (k8s/virtualmachines/bootc-mirror-runner-vm/README.md).
         - alert: MirrorRunnerVMCertificateStale
           expr: |

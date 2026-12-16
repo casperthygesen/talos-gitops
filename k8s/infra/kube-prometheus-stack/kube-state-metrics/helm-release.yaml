@@ -81,6 +81,14 @@ spec:
           verbs:
             - list
             - watch
+        - apiGroups:
+            - kubevirt.io
+          resources:
+            - virtualmachines
+          verbs:
+            - list
+            - watch
+    # The conditions of every VirtualMachine: RestartRequired means the running guest still has an older spec than Git (alert VirtualMachineRestartRequired).
     # When each image was last scanned: trivy-operator recreates its VulnerabilityReport on every rescan, so the creation time is the scan time.
     # Joins to the trivy_* series on namespace and name. The Trivy page shows its age.
     customResourceState:
@@ -110,3 +118,29 @@ spec:
                       path:
                         - metadata
                         - creationTimestamp
+            - groupVersionKind:
+                group: kubevirt.io
+                version: v1
+                kind: VirtualMachine
+              metricNamePrefix: kube_customresource_virtualmachine
+              labelsFromPath:
+                namespace:
+                  - metadata
+                  - namespace
+                name:
+                  - metadata
+                  - name
+              metrics:
+                - name: condition
+                  help: One series per condition in status.conditions of the VirtualMachine
+                  each:
+                    type: Info
+                    info:
+                      path:
+                        - status
+                        - conditions
+                      labelsFromPath:
+                        type:
+                          - type
+                        status:
+                          - status
