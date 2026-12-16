@@ -1,5 +1,5 @@
 # Sets up the Garage layout (three nodes, one zone each), the zot bucket and the zot key. Safe to run twice; to run it again,
-# change the Job (Flux recreates it, see the force annotation).
+# use the garage-layout-run CronJob on the Run jobs page (layout-cronjob.yaml).
 # The Garage image has no shell, so its binary is copied into a busybox image through a static busybox, as the chart's job does.
 ---
 apiVersion: batch/v1
@@ -18,9 +18,6 @@ spec:
   backoffLimit: 6
   template:
     metadata:
-      annotations:
-        # bump to run the layout again, for example after the Garage volumes were recreated
-        layout-run: "3"
       labels:
         # joins the Garage network policy (RPC and admin ports between Garage's own pods)
         app.kubernetes.io/name: garage
