@@ -1,0 +1,69 @@
+# Deletes the GarageNode discovery objects of nodes that no longer exist (node-cleanup.sh). Idempotent: it deletes nothing while every Garage
+# pod is ready and only the objects of the connected nodes remain. The token is the read-only one of the Garage page (GetClusterStatus).
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: garage-node-cleanup
+  namespace: registry-system
+  annotations:
+    jobs/description: "Delete the GarageNode discovery objects of Garage nodes that are gone; they make every pod keep dialling a dead address."
+    jobs/group: Storage
+    jobs/order: "64"
+spec:
+  schedule: "17 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 300
+      ttlSecondsAfterFinished: 604800
+      template:
+        metadata:
+          labels:
+            # the garage policy gives the pod the admin port of the Garage pods; no instance label, so no Service selects it
+            app.kubernetes.io/name: garage
+            app.kubernetes.io/component: node-cleanup
+        spec:
+          restartPolicy: Never
+          priorityClassName: low
+          serviceAccountName: garage-node-cleanup
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: cleanup
+              image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261216.2132@sha256:7a4a55ca04cca6d3046bcef7a64957055f53b253b18c55ade1fac1d638985832
+              command:
+                - /bin/sh
+                - /scripts/node-cleanup.sh
+              env:
+                - name: GARAGE_PAGE_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: garage-page-token
+                      key: token
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 64Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: script
+                  mountPath: /scripts
+          volumes:
+            - name: script
+              configMap:
+                name: garage-node-cleanup
