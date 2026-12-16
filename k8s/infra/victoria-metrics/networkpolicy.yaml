@@ -70,6 +70,9 @@ spec:
             k8s:app: garage-shared
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:app: garage-registry
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: registry
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system

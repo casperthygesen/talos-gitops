@@ -182,3 +182,95 @@ spec:
             secretName: garage-shared-admin-token # externalsecret.yaml; read per request, without it the page says unknown
             optional: true
             defaultMode: 0440
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: garage-registry
+  namespace: cockpit-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: garage-registry
+  template:
+    metadata:
+      labels:
+        app: garage-registry
+        prometheus-scrape: "true"
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: connect
+          image: mirror.gcr.io/redpandadata/connect:4.122.0@sha256:134af692caf33585d0c5bc7abbd47692a23560caa4b543abe9992fb601c31476
+          args:
+            - -c
+            - /etc/connect/redpanda-connect.yaml
+            - --disable-telemetry
+          env:
+            - name: GOMEMLIMIT
+              value: 200MiB # about 80% of the limit: Go does not read the cgroup limit
+            - name: GOGC
+              value: "50"
+            # the Garage cluster the page shows; another cluster needs these, the network policies and its own token
+            - name: GARAGE_NAMESPACE
+              value: registry-system
+            - name: GARAGE_ADMIN_URL
+              value: http://garage.registry-system.svc:3903
+            - name: GARAGE_NODES # the pod names, so a node that never connected still shows as missing
+              value: garage-0,garage-1,garage-2
+          envFrom:
+            - configMapRef:
+                name: page-links
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: metrics
+              containerPort: 4195
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: metrics
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: metrics
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: config
+              mountPath: /etc/connect
+              readOnly: true
+            - name: token
+              mountPath: /etc/garage-token
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: config
+          configMap:
+            name: garage-connect-config
+        - name: token
+          secret:
+            secretName: garage-registry-admin-token # externalsecret.yaml; read per request, without it the page says unknown
+            optional: true
+            defaultMode: 0440
