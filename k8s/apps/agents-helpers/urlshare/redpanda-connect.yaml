@@ -350,7 +350,7 @@ processor_resources:
                     verb: GET
                     headers:
                       User-Agent: urlshare/1 (single page, approved by the owner)
-                      Accept: text/html,application/xhtml+xml,text/plain;q=0.9
+                      Accept: text/html,application/xhtml+xml,text/plain;q=0.9,application/json;q=0.8
                     extract_headers:
                       include_patterns:
                         - '(?i)^content-type$'
@@ -359,8 +359,8 @@ processor_resources:
                     follow_redirects: true
                 - mapping: |
                     let ct = metadata("content-type").or("").lowercase()
-                    root = if !$ct.re_match("^(text/html|application/xhtml\\+xml|text/plain)(;|$)") {
-                      throw("content type \"" + $ct + "\" is not allowed: html and plain text only")
+                    root = if !$ct.re_match("^(text/html|application/xhtml\\+xml|text/plain|application/json)(;|$)") {
+                      throw("content type \"" + $ct + "\" is not allowed: html, plain text and json only")
                     } else if content().length() > 2097152 {
                       throw("the page is larger than 2 MiB")
                     } else {
