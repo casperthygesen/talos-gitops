@@ -6,6 +6,8 @@ metadata:
   namespace: electricity-price-system
 spec:
   replicas: 1
+  strategy:
+    type: Recreate # one fetcher at a time, so a rollout never doubles the API calls
   selector:
     matchLabels:
       app: electricity-price
@@ -62,12 +64,19 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: cache
+              mountPath: /var/lib/electricity-price
+              # the CSI driver binds the mount again when the JuiceFS mount pod restarts
+              mountPropagation: HostToContainer
             - name: config
               mountPath: /etc/connect
               readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: cache
+          persistentVolumeClaim:
+            claimName: electricity-price-cache
         - name: config
           configMap:
             name: electricity-price-connect-config

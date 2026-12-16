@@ -22,9 +22,8 @@ rate_limit_resources:
 
 cache_resources:
   - label: state
-    memory:
-      default_ttl: ${CACHE_TTL}
-      compaction_interval: 1h
+    file:
+      directory: ${CACHE_DIR} # on the shared volume, so a restart or a new pod keeps the last data
 
 input:
   broker:
@@ -221,12 +220,14 @@ pipeline:
                     let vat = env("VAT_RATE").not_null().number()
                     let markup = env("SUPPLIER_MARKUP_DKK_PER_KWH_INCL_VAT").not_null().number()
                     let max_age = env("MAX_SLOT_AGE_SECONDS").not_null().number()
+                    let cache_max_age = env("CACHE_MAX_AGE_SECONDS").not_null().number()
                     let min_total = env("TOTAL_MIN_DKK_PER_KWH").not_null().number()
                     let max_total = env("TOTAL_MAX_DKK_PER_KWH").not_null().number()
                     let rows = this.tariffs.rows
 
                     # the newest slot that has started; its Danish local time gives the date and the hour of the tariffs
                     let now = now().ts_unix()
+                    let cache_age = $now - [this.spot.fetched_at, this.tariffs.fetched_at].sort().index(0)
                     let slot = this.spot.slots.filter(s -> s.index(0) <= $now).sort_by(s -> s.index(0)).index(-1)
                     let age = $now - $slot.index(0)
                     let at = $slot.index(2)
@@ -239,7 +240,9 @@ pipeline:
                     let net = $spot + $grid + $transmission + $system + $tax
                     let total = $net * (1 + $vat) + $markup
 
-                    root = if $age > $max_age {
+                    root = if $cache_age > $cache_max_age {
+                      throw("the cached data is " + $cache_age.string() + " s old")
+                    } else if $age > $max_age {
                       throw("the newest spot slot is " + $age.string() + " s old")
                     } else if $total < $min_total || $total > $max_total {
                       throw("the price " + $total.string() + " DKK/kWh is outside " + $min_total.string() + ".." + $max_total.string())
