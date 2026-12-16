@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-10T05:43:46Z",
-  "version": 8,
+  "timestamp": "2026-12-16T20:08:05Z",
+  "version": 9,
   "statements": [
     {
       "vulnerability": {
@@ -497,6 +497,27 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "PyJWT HMAC key guard misses DER-encoded asymmetric keys: needs an app mixing HMAC and asymmetric algorithms. Checked on the pinned image (sha256:1b5e3667, read with image-files): the only Python the driver runs is /usr/bin/juicefs 'version' at startup (cmd/main.go:141). That script imports only the standard library (datetime, gzip, io, optparse, os, platform, re, subprocess, sys, syslog, threading, time, types, urllib, http.client, email.utils, functools) and nothing named in this finding. Its launcher takes python3 from PATH, which starts with /usr/local/bin in the image Env, so it runs /usr/local/bin/python3 (Python 3.9, slim base), not Debian's /usr/bin/python3.11. The Debian package lives in /usr/lib/python3/dist-packages, and no .pth file or sitecustomize in the image adds that directory to the 3.9 interpreter (its site-packages holds only distutils-precedence.pth)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-103111"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libpcre2-8-0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libpcre2-8-0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "PCRE2 before 10.49: out-of-bounds write when an attacker-controlled regular expression meets certain JIT API usage. No running program calls a pcre2_jit_* function or pcre2_jit_compile (libselinux imports none), and the regexes libselinux compiles are the system's SELinux label patterns, not attacker input. The only program in the pod that loads libpcre2-8-0 is through libselinux1 (linked by mount, umount and the coreutils and sed tools), and libselinux imports only pcre2_compile_8, pcre2_match_8, pcre2_match_data_create_from_pattern_8 and pcre2_match_data_free_8 (image-files symbols on sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976); the other importers (grep, wget, libglib2.0) are not started by the entrypoint, the driver exec call sites or the startup launcher."
     },
     {
       "vulnerability": {
@@ -1373,27 +1394,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-119374"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsqlite3-0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libsqlite3-0"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "CVE-2026-119374 in libsqlite3-0 3.40.1-2+deb12u1: SQLite before 3.54.0 built with FTS5 contains a heap buffer overflow in fts5DoSecureDelete() that allows attackers to write past the leaf page buffer via crafted footer key offsets. Evidence read with image-files from the pinned image (sha256:1b5e3667). Programs the driver runs and what they link (ELF DT_NEEDED): juicefs-csi-driver and jfsmount are static; /usr/local/bin/juicefs links libfdb_c (foundationdb-clients), librados2 and libgfapi0; mount, umount, findmnt, bash, dash, rm, cp and tini link only libc, libmount, libblkid, libsmartcols, libudev, libselinux, libacl, libattr and libtinfo; the startup Python 3.9 script loads libssl3 and zlib1g (_ssl, _hashlib, zlib). The Depends closure of those packages in /var/lib/dpkg/status has 73 of 315 packages and does not contain libsqlite3-0. The driver's exec calls are juicefs, mount/umount, rm, sh and bash (source grep of cmd/ and pkg/ at v0.34.0, including mount-utils), plus the startup juicefs script. The package is installed but no process in the pod loads or runs it."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-119379"
       },
       "products": [
@@ -1412,6 +1412,27 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2026-119379 in libsqlite3-0 3.40.1-2+deb12u1: SQLite before 3.54.0 built with the session extension contains a heap buffer overflow vulnerability in sqlite3changeset_apply() that allows attackers to corrupt heap memory by supplying crafted changesets. Evidence read with image-files from the pinned image (sha256:1b5e3667). Programs the driver runs and what they link (ELF DT_NEEDED): juicefs-csi-driver and jfsmount are static; /usr/local/bin/juicefs links libfdb_c (foundationdb-clients), librados2 and libgfapi0; mount, umount, findmnt, bash, dash, rm, cp and tini link only libc, libmount, libblkid, libsmartcols, libudev, libselinux, libacl, libattr and libtinfo; the startup Python 3.9 script loads libssl3 and zlib1g (_ssl, _hashlib, zlib). The Depends closure of those packages in /var/lib/dpkg/status has 73 of 315 packages and does not contain libsqlite3-0. The driver's exec calls are juicefs, mount/umount, rm, sh and bash (source grep of cmd/ and pkg/ at v0.34.0, including mount-utils), plus the startup juicefs script. The package is installed but no process in the pod loads or runs it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119586"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsqlite3-0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "SQLite shell flaw: the sqlite3 CLI .recover command replays attacker dot-commands (.shell/.system) from a crafted database when its output is piped into sqlite3. Package libsqlite3-0 is the library, not the shell, and it is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: tini, juicefs-csi-driver and jfsmount (static or libc only), juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount and umount; the exec call sites in cmd/ and pkg/ at v0.34.0 start only juicefs, sh/bash, mount and umount, and at startup cmd/main.go runs 'version' of the launcher script /usr/bin/juicefs, which picks /usr/local/bin/python3 (Python 3.9, first in the image PATH, not Debian's python3.11) and imports only datetime, gzip, io, optparse, os, platform, re, subprocess, sys, syslog, threading, time, types, http.client, urllib and email.utils (so no xml, pyexpat, sqlite3 or dbus module is loaded; python3.9 and its _ssl and zlib modules need only libc6, libssl3 and zlib1g). ELF files importing sqlite3_open/prepare are gpg, python3.11 _sqlite3 and packagekitd (and a separate /usr/local python3.9 module); none is started. Checked with image-files symbols and the dpkg Depends closure on sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976."
     },
     {
       "vulnerability": {
@@ -1508,6 +1529,279 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2026-12912 in libtiff6 4.5.0-6+deb12u4: A flaw was found in libtiff. A remote attacker could exploit this vulnerability by providing a specially crafted PixarLog-compressed TIFF image. Evidence read with image-files from the pinned image (sha256:1b5e3667). Programs the driver runs and what they link (ELF DT_NEEDED): juicefs-csi-driver and jfsmount are static; /usr/local/bin/juicefs links libfdb_c (foundationdb-clients), librados2 and libgfapi0; mount, umount, findmnt, bash, dash, rm, cp and tini link only libc, libmount, libblkid, libsmartcols, libudev, libselinux, libacl, libattr and libtinfo; the startup Python 3.9 script loads libssl3 and zlib1g (_ssl, _hashlib, zlib). The Depends closure of those packages in /var/lib/dpkg/status has 73 of 315 packages and does not contain libtiff6. The driver's exec calls are juicefs, mount/umount, rm, sh and bash (source grep of cmd/ and pkg/ at v0.34.0, including mount-utils), plus the startup juicefs script. The package is installed but no process in the pod loads or runs it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-136270"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc-bin"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE programs (privilege escalation in glibc 2.2 to 2.44), reported on package libc-bin. Needs an attacker who controls the environment of a setuid (AT_SECURE) program and can run it. Every process in the pod's juicefs-plugin container runs as root (container securityContext has no runAsUser and the image User is unset; privileged), so the setuid mount and umount run with real uid 0 and AT_SECURE is not set; their environment is fixed by the pod spec, the volume secret and the driver code (cmd/ and pkg/ at v0.34.0, the exec call sites start only juicefs, sh/bash, mount, umount and the startup launcher script), and nothing in the pod takes an environment value from a remote peer. The pod has no exec path for a non-owner: ingress only from host and remote-node (CiliumNetworkPolicy juicefs-csi)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-136270"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-dev-bin"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc-dev-bin"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE programs (privilege escalation in glibc 2.2 to 2.44), reported on package libc-dev-bin. Needs an attacker who controls the environment of a setuid (AT_SECURE) program and can run it. Every process in the pod's juicefs-plugin container runs as root (container securityContext has no runAsUser and the image User is unset; privileged), so the setuid mount and umount run with real uid 0 and AT_SECURE is not set; their environment is fixed by the pod spec, the volume secret and the driver code (cmd/ and pkg/ at v0.34.0, the exec call sites start only juicefs, sh/bash, mount, umount and the startup launcher script), and nothing in the pod takes an environment value from a remote peer. The pod has no exec path for a non-owner: ingress only from host and remote-node (CiliumNetworkPolicy juicefs-csi)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-136270"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-devtools"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc-devtools"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE programs (privilege escalation in glibc 2.2 to 2.44), reported on package libc-devtools. Needs an attacker who controls the environment of a setuid (AT_SECURE) program and can run it. Every process in the pod's juicefs-plugin container runs as root (container securityContext has no runAsUser and the image User is unset; privileged), so the setuid mount and umount run with real uid 0 and AT_SECURE is not set; their environment is fixed by the pod spec, the volume secret and the driver code (cmd/ and pkg/ at v0.34.0, the exec call sites start only juicefs, sh/bash, mount, umount and the startup launcher script), and nothing in the pod takes an environment value from a remote peer. The pod has no exec path for a non-owner: ingress only from host and remote-node (CiliumNetworkPolicy juicefs-csi)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-136270"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc6-dev"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc6-dev"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE programs (privilege escalation in glibc 2.2 to 2.44), reported on package libc6-dev. Needs an attacker who controls the environment of a setuid (AT_SECURE) program and can run it. Every process in the pod's juicefs-plugin container runs as root (container securityContext has no runAsUser and the image User is unset; privileged), so the setuid mount and umount run with real uid 0 and AT_SECURE is not set; their environment is fixed by the pod spec, the volume secret and the driver code (cmd/ and pkg/ at v0.34.0, the exec call sites start only juicefs, sh/bash, mount, umount and the startup launcher script), and nothing in the pod takes an environment value from a remote peer. The pod has no exec path for a non-owner: ingress only from host and remote-node (CiliumNetworkPolicy juicefs-csi)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-136270"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc6"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE programs (privilege escalation in glibc 2.2 to 2.44), reported on package libc6. Needs an attacker who controls the environment of a setuid (AT_SECURE) program and can run it. Every process in the pod's juicefs-plugin container runs as root (container securityContext has no runAsUser and the image User is unset; privileged), so the setuid mount and umount run with real uid 0 and AT_SECURE is not set; their environment is fixed by the pod spec, the volume secret and the driver code (cmd/ and pkg/ at v0.34.0, the exec call sites start only juicefs, sh/bash, mount, umount and the startup launcher script), and nothing in the pod takes an environment value from a remote peer. The pod has no exec path for a non-owner: ingress only from host and remote-node (CiliumNetworkPolicy juicefs-csi)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-137992"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libexpat1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libexpat1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libexpat DoS: quadratic CPU in storeAtts() when a crafted XML internal DTD repeats ATTLIST declarations. Needs a program that parses attacker XML with libexpat. Package libexpat1 is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: tini, juicefs-csi-driver and jfsmount (static or libc only), juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount and umount; the exec call sites in cmd/ and pkg/ at v0.34.0 start only juicefs, sh/bash, mount and umount, and at startup cmd/main.go runs 'version' of the launcher script /usr/bin/juicefs, which picks /usr/local/bin/python3 (Python 3.9, first in the image PATH, not Debian's python3.11) and imports only datetime, gzip, io, optparse, os, platform, re, subprocess, sys, syslog, threading, time, types, http.client, urllib and email.utils (so no xml, pyexpat, sqlite3 or dbus module is loaded; python3.9 and its _ssl and zlib modules need only libc6, libssl3 and zlib1g). ELF files importing XML_Parse/XML_ParserCreate are dbus-daemon, python3.11, polkitd, libfontconfig1 and dbus-launch-helper; none is started. Checked with image-files symbols and the dpkg Depends closure on sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143951"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/dbus"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/dbus"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libdbus flaw: a local attacker predicts the serial of a libdbus method call from a system service and forges the reply (authorization bypass such as polkit). Needs a D-Bus client or daemon process in the pod. Package dbus is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: tini, juicefs-csi-driver and jfsmount (static or libc only), juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount and umount; the exec call sites in cmd/ and pkg/ at v0.34.0 start only juicefs, sh/bash, mount and umount, and at startup cmd/main.go runs 'version' of the launcher script /usr/bin/juicefs, which picks /usr/local/bin/python3 (Python 3.9, first in the image PATH, not Debian's python3.11) and imports only datetime, gzip, io, optparse, os, platform, re, subprocess, sys, syslog, threading, time, types, http.client, urllib and email.utils (so no xml, pyexpat, sqlite3 or dbus module is loaded; python3.9 and its _ssl and zlib modules need only libc6, libssl3 and zlib1g); no D-Bus daemon or client is started (importers of dbus_connection_* are dbus-daemon, dbus-bin tools, python3-dbus and libpcap, none run). Checked with the dpkg Depends closure on sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143951"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/dbus-bin"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/dbus-bin"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libdbus flaw: a local attacker predicts the serial of a libdbus method call from a system service and forges the reply (authorization bypass such as polkit). Needs a D-Bus client or daemon process in the pod. Package dbus-bin is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: tini, juicefs-csi-driver and jfsmount (static or libc only), juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount and umount; the exec call sites in cmd/ and pkg/ at v0.34.0 start only juicefs, sh/bash, mount and umount, and at startup cmd/main.go runs 'version' of the launcher script /usr/bin/juicefs, which picks /usr/local/bin/python3 (Python 3.9, first in the image PATH, not Debian's python3.11) and imports only datetime, gzip, io, optparse, os, platform, re, subprocess, sys, syslog, threading, time, types, http.client, urllib and email.utils (so no xml, pyexpat, sqlite3 or dbus module is loaded; python3.9 and its _ssl and zlib modules need only libc6, libssl3 and zlib1g); no D-Bus daemon or client is started (importers of dbus_connection_* are dbus-daemon, dbus-bin tools, python3-dbus and libpcap, none run). Checked with the dpkg Depends closure on sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143951"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/dbus-daemon"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/dbus-daemon"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libdbus flaw: a local attacker predicts the serial of a libdbus method call from a system service and forges the reply (authorization bypass such as polkit). Needs a D-Bus client or daemon process in the pod. Package dbus-daemon is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: tini, juicefs-csi-driver and jfsmount (static or libc only), juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount and umount; the exec call sites in cmd/ and pkg/ at v0.34.0 start only juicefs, sh/bash, mount and umount, and at startup cmd/main.go runs 'version' of the launcher script /usr/bin/juicefs, which picks /usr/local/bin/python3 (Python 3.9, first in the image PATH, not Debian's python3.11) and imports only datetime, gzip, io, optparse, os, platform, re, subprocess, sys, syslog, threading, time, types, http.client, urllib and email.utils (so no xml, pyexpat, sqlite3 or dbus module is loaded; python3.9 and its _ssl and zlib modules need only libc6, libssl3 and zlib1g); no D-Bus daemon or client is started (importers of dbus_connection_* are dbus-daemon, dbus-bin tools, python3-dbus and libpcap, none run). Checked with the dpkg Depends closure on sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143951"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/dbus-session-bus-common"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/dbus-session-bus-common"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libdbus flaw: a local attacker predicts the serial of a libdbus method call from a system service and forges the reply (authorization bypass such as polkit). Needs a D-Bus client or daemon process in the pod. Package dbus-session-bus-common is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: tini, juicefs-csi-driver and jfsmount (static or libc only), juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount and umount; the exec call sites in cmd/ and pkg/ at v0.34.0 start only juicefs, sh/bash, mount and umount, and at startup cmd/main.go runs 'version' of the launcher script /usr/bin/juicefs, which picks /usr/local/bin/python3 (Python 3.9, first in the image PATH, not Debian's python3.11) and imports only datetime, gzip, io, optparse, os, platform, re, subprocess, sys, syslog, threading, time, types, http.client, urllib and email.utils (so no xml, pyexpat, sqlite3 or dbus module is loaded; python3.9 and its _ssl and zlib modules need only libc6, libssl3 and zlib1g); no D-Bus daemon or client is started (importers of dbus_connection_* are dbus-daemon, dbus-bin tools, python3-dbus and libpcap, none run). Checked with the dpkg Depends closure on sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143951"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/dbus-system-bus-common"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/dbus-system-bus-common"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libdbus flaw: a local attacker predicts the serial of a libdbus method call from a system service and forges the reply (authorization bypass such as polkit). Needs a D-Bus client or daemon process in the pod. Package dbus-system-bus-common is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: tini, juicefs-csi-driver and jfsmount (static or libc only), juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount and umount; the exec call sites in cmd/ and pkg/ at v0.34.0 start only juicefs, sh/bash, mount and umount, and at startup cmd/main.go runs 'version' of the launcher script /usr/bin/juicefs, which picks /usr/local/bin/python3 (Python 3.9, first in the image PATH, not Debian's python3.11) and imports only datetime, gzip, io, optparse, os, platform, re, subprocess, sys, syslog, threading, time, types, http.client, urllib and email.utils (so no xml, pyexpat, sqlite3 or dbus module is loaded; python3.9 and its _ssl and zlib modules need only libc6, libssl3 and zlib1g); no D-Bus daemon or client is started (importers of dbus_connection_* are dbus-daemon, dbus-bin tools, python3-dbus and libpcap, none run). Checked with the dpkg Depends closure on sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143951"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/dbus-user-session"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/dbus-user-session"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libdbus flaw: a local attacker predicts the serial of a libdbus method call from a system service and forges the reply (authorization bypass such as polkit). Needs a D-Bus client or daemon process in the pod. Package dbus-user-session is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: tini, juicefs-csi-driver and jfsmount (static or libc only), juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount and umount; the exec call sites in cmd/ and pkg/ at v0.34.0 start only juicefs, sh/bash, mount and umount, and at startup cmd/main.go runs 'version' of the launcher script /usr/bin/juicefs, which picks /usr/local/bin/python3 (Python 3.9, first in the image PATH, not Debian's python3.11) and imports only datetime, gzip, io, optparse, os, platform, re, subprocess, sys, syslog, threading, time, types, http.client, urllib and email.utils (so no xml, pyexpat, sqlite3 or dbus module is loaded; python3.9 and its _ssl and zlib modules need only libc6, libssl3 and zlib1g); no D-Bus daemon or client is started (importers of dbus_connection_* are dbus-daemon, dbus-bin tools, python3-dbus and libpcap, none run). Checked with the dpkg Depends closure on sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143951"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libdbus-1-3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libdbus-1-3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libdbus flaw: a local attacker predicts the serial of a libdbus method call from a system service and forges the reply (authorization bypass such as polkit). Needs a D-Bus client or daemon process in the pod. Package libdbus-1-3 is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: tini, juicefs-csi-driver and jfsmount (static or libc only), juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount and umount; the exec call sites in cmd/ and pkg/ at v0.34.0 start only juicefs, sh/bash, mount and umount, and at startup cmd/main.go runs 'version' of the launcher script /usr/bin/juicefs, which picks /usr/local/bin/python3 (Python 3.9, first in the image PATH, not Debian's python3.11) and imports only datetime, gzip, io, optparse, os, platform, re, subprocess, sys, syslog, threading, time, types, http.client, urllib and email.utils (so no xml, pyexpat, sqlite3 or dbus module is loaded; python3.9 and its _ssl and zlib modules need only libc6, libssl3 and zlib1g); no D-Bus daemon or client is started (importers of dbus_connection_* are dbus-daemon, dbus-bin tools, python3-dbus and libpcap, none run). Checked with the dpkg Depends closure on sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976."
     },
     {
       "vulnerability": {
@@ -1700,6 +1994,27 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-33814"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/net"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "Carried from the mount:ce-v1.4.2 record, re-checked for the driver image. CVE-2026-33814 in golang.org/x/net v0.52.0: the HTTP/2 transport loops writing CONTINUATION frames when a peer sends SETTINGS_MAX_FRAME_SIZE 0, so a hostile server hangs the client. The /usr/local/bin/juicefs of juicefs-csi-driver:v0.34.0 (sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976) is built from the same juicefs revision 46af7afa as the mount image and govulncheck v1.11.0 source mode gives the same result table (run https://github.com/casperthygesen/talos-gitops/actions/runs/49832302867). The flaw is client side and needs an HTTP/2 peer, which needs TLS (ALPN) or h2c; the code has no h2c. The driver runs the juicefs CLI only for version, config, status and rmr (and format in process-mount mode, unused: the mounts run in separate mount pods) (pkg/juicefs and pkg/juicefs/mount at v0.34.0, startup in cmd/main.go). The volume's S3 endpoint is plain http://garage.juicefs-system.svc:3900 and its metadata engine is Postgres over TLS, which is not HTTP (k8s/apps/juicefs-system/external-secrets.yaml). CiliumNetworkPolicy juicefs-csi selects the juicefs-csi-driver pods and allows egress only to garage:3900, juicefs-meta-db:5432 and the node kubelet port 10250 (the juicefs CLI does not use it; the driver binary links x/net v0.58.0, which is fixed), and ingress only from host and remote-node. The peers are a fixed set the policy names; none speaks HTTP/2 to the CLI."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-33845"
       },
       "products": [
@@ -1760,6 +2075,27 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CoreDNS TSIG not verified on gRPC/QUIC/DoH transports: needs a CoreDNS server listening on those transports. juicefs starts none. Checked: the driver (v0.34.0 pkg/, cmd/) runs only 'juicefs' subcommands format, status, config, quota set, rmr and version from /usr/local/bin/juicefs; none of cmd/format.go, status.go, config.go, quota.go, rmr.go, version.go starts a server, and the only listener in juicefs cmd/main.go is a debug agent on 127.0.0.1:6060+. Checked at juicefs commit 23d2a456, the last main commit before the image was created (2026-11-20; the Dockerfile builds juicefs from main). The govulncheck result for usr/local/bin/juicefs (digest sha256:1b5e3667) lists the symbol as linked only as a dependency of the binary, so the code is present but no entry path runs it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39821"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/net"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "Carried from the mount:ce-v1.4.2 record, re-checked for the driver image. CVE-2026-39821 in golang.org/x/net v0.52.0: idna ToASCII and ToUnicode accept Punycode labels that decode to an ASCII-only label, which can defeat a privilege check made on the ASCII host name. The /usr/local/bin/juicefs of juicefs-csi-driver:v0.34.0 is built from the same juicefs revision 46af7afa as the mount image (same scan table, run https://github.com/casperthygesen/talos-gitops/actions/runs/49832302867). The callers of golang.org/x/net/idna in the flagged paths are httpproxy (host and NO_PROXY canonicalisation, active only when HTTP_PROXY, HTTPS_PROXY or NO_PROXY is set; the juicefs-plugin containers of the driver controller and node pods have none of them, checked on the live pods), http2 authorityAddr (only on an HTTP/2 connection; the S3 endpoint is plain http://garage.juicefs-system.svc:3900 and Postgres is not HTTP) and the minio init getEnvValueFromHTTP (only for an environment value starting with env://; none is set in those containers). The driver runs the CLI only for version, config, status and rmr (and format in process-mount mode, unused: the mounts run in separate mount pods), and the host names are fixed in configuration (k8s/apps/juicefs-system/external-secrets.yaml); no attacker-chosen host name reaches idna."
     },
     {
       "vulnerability": {
@@ -2114,6 +2450,27 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-46600"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/net"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "x/net flaw GO-2026-5942 (fixed in x/net v0.56.0): needs the vulnerable x/net symbols to be linked into a program that runs. govulncheck v1.11.0 source mode on /usr/local/bin/juicefs of juicefs-csi-driver:v0.34.0 (sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976, source github.com/juicedata/juicefs@46af7afa9f819b8c9ddafd475fb828d22fe9dd17, tags ceph,fdb,gluster omitted because the runner lacks their C headers) reports GO-2026-5942 not_affected: vulnerable_code_not_present. Run https://github.com/casperthygesen/talos-gitops/actions/runs/49832302867."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-48526"
       },
       "products": [
@@ -2153,27 +2510,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2026-48962 in perl-base 5.36.0-7+deb12u1: IO::Compress versions before 2.220 for Perl can execute arbitrary code in File::GlobMapper via an attacker-controlled output glob. Evidence read with image-files from the pinned image (sha256:1b5e3667). Programs the driver runs and what they link (ELF DT_NEEDED): juicefs-csi-driver and jfsmount are static; /usr/local/bin/juicefs links libfdb_c (foundationdb-clients), librados2 and libgfapi0; mount, umount, findmnt, bash, dash, rm, cp and tini link only libc, libmount, libblkid, libsmartcols, libudev, libselinux, libacl, libattr and libtinfo; the startup Python 3.9 script loads libssl3 and zlib1g (_ssl, _hashlib, zlib). The Depends closure of those packages in /var/lib/dpkg/status has 73 of 315 packages and does not contain perl-base. The driver's exec calls are juicefs, mount/umount, rm, sh and bash (source grep of cmd/ and pkg/ at v0.34.0, including mount-utils), plus the startup juicefs script. The package is installed but no process in the pod loads or runs it."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-49272"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/python3-oauthlib"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/python3-oauthlib"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "OAuthLib RFC 8628 device-code validation: needs an app running an OAuth device-flow server. Checked on the pinned image (sha256:1b5e3667, read with image-files): the only Python the driver runs is /usr/bin/juicefs 'version' at startup (cmd/main.go:141). That script imports only the standard library (datetime, gzip, io, optparse, os, platform, re, subprocess, sys, syslog, threading, time, types, urllib, http.client, email.utils, functools) and nothing named in this finding. Its launcher takes python3 from PATH, which starts with /usr/local/bin in the image Env, so it runs /usr/local/bin/python3 (Python 3.9, slim base), not Debian's /usr/bin/python3.11. The Debian package lives in /usr/lib/python3/dist-packages, and no .pth file or sitecustomize in the image adds that directory to the 3.9 interpreter (its site-packages holds only distutils-precedence.pth)."
     },
     {
       "vulnerability": {
@@ -2709,6 +3045,27 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2026-54369 in libacl1: acl before version 2.4.0 contains a symlink traversal vulnerability in the libacl pathname-based functions acl_get_file(), acl_set_file(), acl_extended_file(), and acl_delete_def_file() that allows local attackers to escalate privileges by replacing any pathname component with a symbolic link. Read with image-files from the pinned image (sha256:1b5e3667). Needs a privileged program calling acl_get_file, acl_set_file, acl_extended_file or acl_delete_def_file on an attacker-influenced path. Symbol check of every ELF file in the image: the importers are cp, install, mv, sed, tar, the glusterfs posix translator, libsystemd-shared and systemd-tmpfiles; none of them is among the programs the driver runs (cp runs only in the mount pods, a different image), and mount, umount, findmnt, rm, bash, dash and juicefs import no acl_* function."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56851"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/text"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/text"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Carried from the mount:ce-v1.4.2 record, re-checked for the driver image. CVE-2026-56851 in golang.org/x/text v0.35.0: the PRECIS Nickname profile panics with an out-of-bounds slice when transforming crafted input into a short destination buffer. The /usr/local/bin/juicefs of juicefs-csi-driver:v0.34.0 is built from the same juicefs revision 46af7afa as the mount image (same scan table, run https://github.com/casperthygesen/talos-gitops/actions/runs/49832302867), and the claim in the mount record is a property of that code: x/text/secure/precis is imported only by github.com/jackc/pgx/v5/pgconn, which uses exactly one profile, precis.OpaqueString for the SCRAM password (pgconn/auth_scram.go:197); precis.Nickname is referenced nowhere in pgx or in any other importer."
     },
     {
       "vulnerability": {
@@ -3350,6 +3707,27 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-86145"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libpcre2-8-0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libpcre2-8-0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "PCRE2 before 10.48: out-of-bounds write in pcre2_dfa_match from a recursive DFA workspace with an attacker-controlled regex or a small heap limit. No running program imports pcre2_dfa_match (libselinux uses pcre2_match only; only libglib2.0, not run, imports pcre2_dfa_match_8). The only program in the pod that loads libpcre2-8-0 is through libselinux1 (linked by mount, umount and the coreutils and sed tools), and libselinux imports only pcre2_compile_8, pcre2_match_8, pcre2_match_data_create_from_pattern_8 and pcre2_match_data_free_8 (image-files symbols on sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976); the other importers (grep, wget, libglib2.0) are not started by the entrypoint, the driver exec call sites or the startup launcher."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-8643"
       },
       "products": [
@@ -3410,6 +3788,27 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2026-88806 in libx11-data 2:1.8.4-2+deb12u2: A malicious X server could exploit a buffer overflow in libX11 before 1.8.14 during handling of XkbGetMap overflowing the key_sym_map. Evidence read with image-files from the pinned image (sha256:1b5e3667). Programs the driver runs and what they link (ELF DT_NEEDED): juicefs-csi-driver and jfsmount are static; /usr/local/bin/juicefs links libfdb_c (foundationdb-clients), librados2 and libgfapi0; mount, umount, findmnt, bash, dash, rm, cp and tini link only libc, libmount, libblkid, libsmartcols, libudev, libselinux, libacl, libattr and libtinfo; the startup Python 3.9 script loads libssl3 and zlib1g (_ssl, _hashlib, zlib). The Depends closure of those packages in /var/lib/dpkg/status has 73 of 315 packages and does not contain libx11-data. The driver's exec calls are juicefs, mount/umount, rm, sh and bash (source grep of cmd/ and pkg/ at v0.34.0, including mount-utils), plus the startup juicefs script. The package is installed but no process in the pod loads or runs it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-89161"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libpcre2-8-0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libpcre2-8-0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "PCRE2 before 10.48: incorrect free in pcre2_jit_match when a copied subject is passed in as a context. No running program imports pcre2_jit_match (libselinux uses pcre2_match only). The only program in the pod that loads libpcre2-8-0 is through libselinux1 (linked by mount, umount and the coreutils and sed tools), and libselinux imports only pcre2_compile_8, pcre2_match_8, pcre2_match_data_create_from_pattern_8 and pcre2_match_data_free_8 (image-files symbols on sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976); the other importers (grep, wget, libglib2.0) are not started by the entrypoint, the driver exec call sites or the startup launcher."
     },
     {
       "vulnerability": {

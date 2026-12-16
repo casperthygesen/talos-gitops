@@ -29,7 +29,7 @@ ghcr.io:
       - "v4.6.0"
     casperthygesen/talos-gitops/claude-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/claude-runner versioning=semver
-      - "2.1.339-20261210.1145"
+      - "2.1.346-20261214.1983"
     casperthygesen/talos-gitops/fileserver:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/fileserver versioning=semver
       - "0.0.0-20261216.2093"
@@ -41,10 +41,10 @@ ghcr.io:
       - "2.338.2-20261216.1698"
     casperthygesen/talos-gitops/github-actions-runner-docker:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-docker versioning=semver
-      - "2.338.2-20261215.538"
+      - "2.338.2-20261216.709"
     casperthygesen/talos-gitops/github-actions-runner-light:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light versioning=semver
-      - "2.338.2-20261215.1527"
+      - "2.338.2-20261216.1698"
     casperthygesen/talos-gitops/mirror-signer:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mirror-signer versioning=semver
       - "3.1.6-20261211.828"
@@ -59,7 +59,7 @@ ghcr.io:
       - "10.1.8-patched"
     casperthygesen/talos-gitops/tools:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
-      - "2.0.0-20261215.1963"
+      - "2.0.0-20261216.2132"
     casperthygesen/talos-gitops/vex-cache:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vex-cache versioning=semver
       - "0.0.0-20261211.1439.1"
@@ -132,7 +132,7 @@ mirror.gcr.io:
       - "0.37.0"
     cloudflare/cloudflared:
       # renovate: datasource=docker depName=mirror.gcr.io/cloudflare/cloudflared
-      - "2026.12.0"
+      - "2026.12.1"
     dependencytrack/apiserver:
       # renovate: datasource=docker depName=mirror.gcr.io/dependencytrack/apiserver
       - "5.2.3"
