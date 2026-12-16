@@ -23,7 +23,8 @@ Subscriptions are not part of the per-kWh price. Every number and name above, th
 | Metric | Meaning |
 |---|---|
 | `electricity_price_dkk_per_kwh{component}` | `spot`, `grid`, `energinet`, `tax`, `vat`, `markup` and `total` for the current slot and hour |
-| `electricity_price_updated_timestamp_seconds` | when the gauges were last computed; they keep their last value when no price can be computed, so readers check this |
+| `electricity_price_updated_timestamp_seconds` | when the gauges were last computed |
+| `electricity_price_valid_until_timestamp_seconds` | the gauges keep their last value when no price can be computed, so readers use them only until this time (the last computation plus `MAX_SLOT_AGE_SECONDS`) |
 | `electricity_price_fetched_timestamp_seconds{dataset}` | last good fetch |
 | `electricity_price_fetch_errors_total{dataset}` | failed fetches |
 

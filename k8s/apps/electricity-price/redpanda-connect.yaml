@@ -257,6 +257,11 @@ pipeline:
                     type: gauge
                     name: electricity_price_updated_timestamp_seconds
                     value: '${! timestamp_unix() }'
+                # readers must not show the gauges after this time (they keep their last value when no price can be computed)
+                - metric:
+                    type: gauge
+                    name: electricity_price_valid_until_timestamp_seconds
+                    value: '${! timestamp_unix() + env("MAX_SLOT_AGE_SECONDS").not_null().number() }'
                 - unarchive:
                     format: json_array
                 - metric:
