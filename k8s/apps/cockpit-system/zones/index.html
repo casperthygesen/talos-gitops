@@ -259,7 +259,7 @@ function inboundOf(w, nsLabels, d) {
   for (const svc of d.services) {
     if (svc.namespace !== w.namespace || !Object.keys(svc.selector).length || !selects({ matchLabels: svc.selector }, labels)) continue;
     if (svc.type === "LoadBalancer" && (anyWorld || privateCidrs.length))
-      out.lan.push({ service: svc.name, ips: svc.ips, ports: svc.ports, from: anyWorld ? ANY_OUTSIDE : privateCidrs.join(", ") });
+      out.lan.push({ service: svc.name, ips: svc.ips, ports: svc.ports, from: anyWorld ? ANY_OUTSIDE : [...new Set(privateCidrs.map((c) => (c.startsWith("192.168.1.") ? "LAN" : c)))].join(", ") });
     if (svc.omni && nodes) out.omni.push(svc.name);
   }
   return out;
