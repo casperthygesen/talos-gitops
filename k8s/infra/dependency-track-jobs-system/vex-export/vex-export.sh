@@ -118,15 +118,21 @@ push_branch() {
 }
 
 open_pull_request() {
-  echo "==> Opening a pull request if none is open"
-  open=$(github "$GITHUB_API/repos/$REPO/pulls?head=$(dirname "$REPO"):$BRANCH&state=open" | jq length)
-  [ "$open" -eq 0 ] || return 0
+  echo "==> Opening a pull request, or refreshing the description of the open one"
+  number=$(github "$GITHUB_API/repos/$REPO/pulls?head=$(dirname "$REPO"):$BRANCH&state=open" | jq -r '.[0].number // empty')
 
-  jq -n --arg branch "$BRANCH" '{
+  # a tag bump starts a new Dependency-Track project that inherits a decision only for components whose version did not change
+  body=$(jq -rn --rawfile changes /work/summary.md '"OpenVEX documents generated from the analysis decisions (not affected, false positive, resolved) in Dependency-Track by the CronJob `dependency-track-vex-export`. Only files under `vex/` change. Merge to let Trivy hide these findings (the vex-cache image is rebuilt from vex/); close to discard until the next run.\n\n## Changes\n\n" + $changes + "\nA removed CVE is usually one the new image tag no longer lists: a new tag is a new Dependency-Track project that inherits a decision only for components whose version did not change."')
+
+  if [ -n "$number" ]; then
+    jq -n --arg body "$body" '{body: $body}' | github -X PATCH -d @- "$GITHUB_API/repos/$REPO/pulls/$number" | jq -r .html_url
+    return 0
+  fi
+  jq -n --arg branch "$BRANCH" --arg body "$body" '{
     title: "feat(vex): export Dependency-Track analysis decisions",
     head: $branch,
     base: "main",
-    body: "OpenVEX documents generated from the analysis decisions (not affected, false positive, resolved) in Dependency-Track by the CronJob `dependency-track-vex-export`. Only files under `vex/` change. Merge to let Trivy hide these findings (the vex-cache image is rebuilt from vex/); close to discard until the next run."
+    body: $body
   }' | github -X POST -d @- "$GITHUB_API/repos/$REPO/pulls" | jq -r .html_url
 }
 
@@ -152,5 +158,6 @@ fi
 
 bump_changed_documents
 ./scripts/vex-index.sh
+./scripts/vex-summary.sh > /work/summary.md
 push_branch
 open_pull_request
