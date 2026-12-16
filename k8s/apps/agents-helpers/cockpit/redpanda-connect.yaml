@@ -418,6 +418,7 @@ processor_resources:
                   {"stat": "current", "expr": "max(last_over_time(shelly_power_watts" + $sel + "[3h]))"},
                   {"stat": "avg", "expr": "avg_over_time(max(shelly_power_watts" + $sel + ")" + "[" + @hardware_window + ":1m])"},
                   {"stat": "peak", "expr": "max(max_over_time(shelly_power_watts" + $sel + $range + "))"},
+                  {"stat": "peak_at", "expr": "tmax_over_time(max(shelly_power_watts" + $sel + ")[" + @hardware_window + ":1m])"},
                   {"stat": "energy_kwh", "expr": "clamp_min(max(last_over_time(shelly_energy_watt_hours_total" + $sel + "[3h])) - max(last_over_time(shelly_energy_watt_hours_total" + $sel + "[3h] offset " + @hardware_window + ")), 0) / 1000"},
                   {"stat": "voltage", "expr": "max(last_over_time(shelly_voltage_volts" + $sel + "[3h]))"}
                 ].map_each(s -> "label_replace(" + s.expr + ", \"stat\", \"" + s.stat + "\", \"\", \"\")")

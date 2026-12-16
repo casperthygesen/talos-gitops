@@ -702,6 +702,7 @@ const EnvironmentPanel = (d, rows, warning) => {
 // with it). Only a mains voltage outside 230 V +-10 % raises a warning; the voltage is otherwise not shown.
 const MAINS = { low: 207, high: 253 };
 const powerText = (value) => `${Math.round(value)} W`;
+const peakAtText = (ts, win) => new Date(ts * 1000).toLocaleString([], win === "7d" ? { weekday: "short", hour: "numeric", minute: "2-digit" } : { timeStyle: "short" });
 const energyText = (value) => `${Number(value.toFixed(value < 10 ? 2 : 1))} kWh`;
 function powerStats(d) {
   if (!d.power_stats) return null;
@@ -717,16 +718,16 @@ const PowerPanel = (d, stats, warning) => {
   if (!stats) return Unavailable({ title, source: "Prometheus · Shelly plug metrics", d });
   const win = d.hardware_window || hardwareWindow();
   const [duration, step] = TEMPERATURE_RANGES[win] || TEMPERATURE_RANGES["24h"];
-  const cell = (value, className) => Number.isFinite(value)
-    ? html`<td class=${className}>${powerText(value)}</td>`
+  const cell = (value, className, hint) => Number.isFinite(value)
+    ? html`<td class=${className} title=${hint ?? nothing}>${powerText(value)}</td>`
     : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`;
   return Panel({ title, state: warning?.state ?? "ok", text: warning?.text, d }, html`
     ${d.power_trend?.length ? Trend({ title: "Power draw", data: d.power_trend, labels: [["power", "Rack"]], end: d.generated_at, duration, step, unit: "W", window: win }) : nothing}
     ${Number.isFinite(stats.current) ? html`
       <table class="hardware-table" aria-label="Rack power draw">
-        <thead><tr><th scope="col"></th><th scope="col" class="hardware-now">Now</th><th scope="col">Average</th><th scope="col">Peak</th><th scope="col">Energy</th></tr></thead>
-        <tbody><tr><th scope="row">Last ${win}</th>${cell(stats.current, "hardware-now")}${cell(stats.avg, "hardware-history")}${cell(stats.peak, "hardware-history")}
-          ${Number.isFinite(stats.energy_kwh) ? html`<td class="hardware-history">${energyText(stats.energy_kwh)}</td>` : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`}</tr></tbody>
+        <thead><tr><th scope="col"></th><th scope="col" class="hardware-now">Now</th><th scope="col" title="Mean draw over the window; minutes without a reading are left out">Average</th><th scope="col" title="Highest draw in the window; hover the value for the time">Peak</th><th scope="col" title="Energy used over the window, from the plug's own counter">Energy</th></tr></thead>
+        <tbody><tr><th scope="row">Last ${win}</th>${cell(stats.current, "hardware-now")}${cell(stats.avg, "hardware-history")}${cell(stats.peak, "hardware-history", Number.isFinite(stats.peak_at) ? `at ${peakAtText(stats.peak_at, win)}` : null)}
+          ${Number.isFinite(stats.energy_kwh) ? html`<td class="hardware-history">${energyText(stats.energy_kwh)}${win === "7d" ? html`<div class="muted">${energyText(stats.energy_kwh / 7)}/day</div>` : nothing}</td>` : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`}</tr></tbody>
       </table>` : Muted("No readings from the rack plug.")}
   `);
 };
