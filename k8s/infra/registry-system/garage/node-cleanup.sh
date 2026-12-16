@@ -43,7 +43,8 @@ for NAME in $STALE; do
 done
 
 HISTORY=$(curl -fsS -H "Authorization: Bearer $GARAGE_TOKEN" "$API/GetClusterLayoutHistory")
-if [ "$(printf '%s' "$HISTORY" | jq '.versions | length')" -lt 2 ]; then
+# the history also lists retired versions (Historical); skip-dead-nodes is rejected unless a Current and a Draining one are live
+if [ "$(printf '%s' "$HISTORY" | jq '[.versions[] | select(.status != "Historical")] | length')" -lt 2 ]; then
   echo "One live layout version, nothing to skip"
   exit 0
 fi
