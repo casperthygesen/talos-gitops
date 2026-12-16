@@ -17,15 +17,15 @@ RUN CGO_ENABLED=0 GOBIN=/out go install -trimpath \
 FROM base AS fetch
 ARG TARGETOS=linux
 # renovate: datasource=github-releases depName=actions/runner
-ARG RUNNER_VERSION=2.338.2
+ARG RUNNER_VERSION=2.339.0
 # renovate: datasource=github-releases depName=actions/runner-container-hooks
 ARG RUNNER_CONTAINER_HOOKS_VERSION=0.9.0
 # renovate: datasource=github-releases depName=moby/moby extractVersion=^docker-v(?<version>.+)$
-ARG DOCKER_VERSION=29.10.1
+ARG DOCKER_VERSION=29.10.2
 # renovate: datasource=github-releases depName=docker/buildx
 ARG BUILDX_VERSION=0.39.1
 # renovate: datasource=github-releases depName=jdx/mise
-ARG MISE_VERSION=2026.12.6
+ARG MISE_VERSION=2026.12.7
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # hadolint ignore=DL3008
 RUN apt-get update \
