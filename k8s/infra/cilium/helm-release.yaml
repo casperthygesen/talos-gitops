@@ -185,6 +185,9 @@ spec:
     tls:
       secretSync:
         enabled: false
+    # the operator defaults to syncing policy secrets when the key is absent, then waits forever for a Secret list its role no longer allows
+    extraConfig:
+      enable-policy-secrets-sync: "false"
     operator:
       image:
         # renovate: datasource=docker depName=quay.io/cilium/operator-generic versioning=docker
