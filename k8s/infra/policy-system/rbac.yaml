@@ -47,16 +47,87 @@ subjects:
     name: polaris-refresh
     namespace: policy-system
 ---
-# the dashboard audits these kinds with customChecks (helmReleaseRemediation, worldEgress*); the view ClusterRole does not cover them
+# The dashboard follows each pod's owners up to the top controller and audits that object. It must not be able to list operator
+# CRs (the view ClusterRole aggregates them): a CR has no pod template, so the pods below it would not be audited.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: polaris-custom-checks
+  name: polaris
 rules:
+  - apiGroups:
+      - ""
+    resources:
+      - namespaces
+      - nodes
+      - pods
+      - configmaps
+      - serviceaccounts
+      - replicationcontrollers
+    verbs:
+      - get
+      - list
+  - apiGroups:
+      - apps
+    resources:
+      - deployments
+      - replicasets
+      - statefulsets
+      - daemonsets
+    verbs:
+      - get
+      - list
+  - apiGroups:
+      - batch
+    resources:
+      - jobs
+      - cronjobs
+    verbs:
+      - get
+      - list
+  - apiGroups:
+      - policy
+    resources:
+      - poddisruptionbudgets
+    verbs:
+      - get
+      - list
+  - apiGroups:
+      - networking.k8s.io
+    resources:
+      - networkpolicies
+    verbs:
+      - get
+      - list
+  - apiGroups:
+      - rbac.authorization.k8s.io
+    resources:
+      - clusterroles
+      - clusterrolebindings
+      - roles
+      - rolebindings
+    verbs:
+      - get
+      - list
+  - apiGroups:
+      - monitoring.coreos.com
+    resources:
+      - prometheuses
+      - alertmanagers
+    verbs:
+      - get
+      - list
+  # customChecks targets (helmReleaseRemediation, ociRepositoryViaZot, worldEgress*, virtualMachine*)
   - apiGroups:
       - helm.toolkit.fluxcd.io
     resources:
       - helmreleases
+    verbs:
+      - get
+      - list
+  - apiGroups:
+      - source.toolkit.fluxcd.io
+    resources:
+      - ocirepositories
     verbs:
       - get
       - list
@@ -68,15 +139,22 @@ rules:
     verbs:
       - get
       - list
+  - apiGroups:
+      - kubevirt.io
+    resources:
+      - virtualmachines
+    verbs:
+      - get
+      - list
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: polaris-custom-checks
+  name: polaris
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: polaris-custom-checks
+  name: polaris
 subjects:
   - kind: ServiceAccount
     name: polaris
