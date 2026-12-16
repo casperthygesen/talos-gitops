@@ -33,6 +33,7 @@ This cluster has no SOPS key and nothing under `k8s/clusters/homelab-runners/` i
 | `renovate-isolated-s3-key` | `renovate-system` | Password generators in the cluster store (`k8s/infra/secret-store/`) |
 | `renovate-isolated-job-cache-credentials` | `renovate-system` | Password generator in the cluster store; the job cache's ACL user `renovate-isolated` |
 | `github-app-credentials` | `renovate-system` | the Renovate GitHub App, SOPS on the host (`k8s/apps/controllers/renovate-operator/`) |
+| `renovate-ghcr-pull` | `renovate-system` | the host's `ghcr-pull` (SOPS, `k8s/infra/secret-store/`); the Renovate jobs read the private ghcr.io packages with it |
 
 The PushSecrets are in `k8s/infra/homelab-runners-secrets/pushsecret.yaml`.
 

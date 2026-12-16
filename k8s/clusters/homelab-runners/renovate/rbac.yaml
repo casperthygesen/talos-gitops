@@ -22,6 +22,7 @@ rules:
       - renovate-isolated-s3-key
       - renovate-isolated-job-cache-credentials
       - github-app-credentials
+      - renovate-ghcr-pull
     verbs:
       - get
       - update

@@ -1,5 +1,5 @@
-# Renovate for the casperthygesen repos in discoveryFilters. No credentials in the config: the token comes from the GitHub App
-# (github-app-credentials, pushed from the host). The package cache is the host's renovate-job-cache (renovate-job-cache-lb).
+# Renovate for the casperthygesen repos in discoveryFilters. No credentials in the config: the token comes from the GitHub App and the ghcr.io login
+# from renovate-ghcr-pull (github-app-credentials and renovate-ghcr-pull, pushed from the host). The package cache is the host's renovate-job-cache (renovate-job-cache-lb).
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/renovate-operator.mogenius.com/renovatejob_v1alpha1.json
 apiVersion: renovate-operator.mogenius.com/v1alpha1
@@ -29,6 +29,13 @@ spec:
         secretKeyRef:
           name: renovate-isolated-job-cache-credentials
           key: password
+          optional: true
+    # login for the private ghcr.io packages (hostRules in the config below)
+    - name: GHCR_DOCKERCONFIG
+      valueFrom:
+        secretKeyRef:
+          name: renovate-ghcr-pull
+          key: .dockerconfigjson
           optional: true
     # the job cache's certificate is signed by portableinfo-root-ca; the public CAs come from the image
     - name: NODE_EXTRA_CA_CERTS
@@ -78,7 +85,19 @@ spec:
           socket.on('end', () => done(false));
         });
 
+      // Without a login Renovate gets no token for private packages on ghcr.io and no digest for them
+      const ghcrHostRules = () => {
+        try {
+          const entry = JSON.parse(process.env.GHCR_DOCKERCONFIG).auths['ghcr.io'];
+          const [username, ...password] = Buffer.from(entry.auth, 'base64').toString().split(':');
+          return [{ hostType: 'docker', matchHost: 'ghcr.io', username: entry.username || username, password: entry.password || password.join(':') }];
+        } catch {
+          return [];
+        }
+      };
+
       module.exports = async () => ({
+        hostRules: ghcrHostRules(),
         ...(cachePassword && (await cacheAnswers()) && { redisUrl: 'rediss://renovate-isolated:' + cachePassword + '@' + cacheHost + ':6379' }),
         onboarding: false,
         requireConfig: 'required',
