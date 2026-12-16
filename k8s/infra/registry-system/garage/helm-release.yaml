@@ -37,7 +37,15 @@ spec:
       replicaCount: 3
       # without a layout the nodes are not ready, so OrderedReady would never start the second one
       podManagementPolicy: Parallel
+    # small-cpu nodes (patches/homelab/nodes/*/cpu.yaml): the 400m request goes to the other nodes when there is room
     affinity:
+      nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: node.homelab/small-cpu
+                  operator: DoesNotExist
       podAntiAffinity:
         requiredDuringSchedulingIgnoredDuringExecution:
           - labelSelector:
@@ -50,7 +58,7 @@ spec:
         operator: Exists
         effect: NoSchedule
     resources:
-      # the CPU request is the share under contention: garage-2 runs on the 2-core talos-vt2-qp8, which has about 400m unrequested
+      # the CPU request is the share under contention
       requests:
         cpu: 400m
         memory: 256Mi
