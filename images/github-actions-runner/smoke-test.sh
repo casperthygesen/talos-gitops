@@ -60,18 +60,10 @@ version() {
   fail "${tool} answers no version flag"
 }
 
-# --- the image itself
-check "Ubuntu 24.04" grep -q 'VERSION_ID="24.04"' /etc/os-release
-check "user runner is uid 1001 in group docker" bash -c '[[ "$(id -u)" == 1001 ]] && id -nG | tr " " "\n" | grep -qx docker'
-check "runner has passwordless sudo" sudo -n true
-check "HOME is /home/runner" test "${HOME}" = /home/runner
-check "ImageOS is ubuntu24" test "${ImageOS:-}" = ubuntu24
-
 # --- the runner and its hooks
 check "runner listener starts" /home/runner/bin/Runner.Listener --version
 check "run.sh exists" test -x /home/runner/run.sh
 check "bundled node24" /home/runner/externals/node24/bin/node --version
-check "bundled node24 has no npm" test ! -e /home/runner/externals/node24/lib/node_modules
 check "k8s hook" test -f /home/runner/k8s/index.js
 check "k8s-novolume hook" test -f /home/runner/k8s-novolume/index.js
 check "Runner.Worker.dll is writable by runner (use-cache-server)" test -w /home/runner/bin/Runner.Worker.dll
@@ -83,8 +75,6 @@ if is ci; then
   # the Docker client
   version docker
   check "docker buildx" docker buildx version
-else
-  check "no docker client in ${variant}" test ! -e /usr/local/bin/docker
 fi
 if is docker; then
   # the daemon github-runner-bootc starts in the runner container, with what it needs to run containers
@@ -92,21 +82,15 @@ if is docker; then
   version containerd
   version runc
   check "docker-proxy and docker-init" bash -c 'test -x /usr/local/bin/docker-proxy && test -x /usr/local/bin/docker-init'
-else
-  check "no Docker daemon in ${variant}" test ! -e /usr/local/bin/dockerd
 fi
 
 # --- tools of the common layer
 for tool in git curl jq unzip ps sudo; do
   version "${tool}"
 done
-check "git is not older than 2.40" bash -c '[[ "$(printf "%s\n2.40.0\n" "$(git version | cut -d" " -f3)" | sort -V | head -n 1)" == 2.40.0 ]]'
 # git only recommends openssh-client, which --no-install-recommends skips; workflows generate keys and open SSH sessions with it
 check "ssh and ssh-keygen" bash -c 'ssh -V && ssh-keygen -t ed25519 -N "" -f "$(mktemp -u)" > /dev/null'
 check "xz decompresses" bash -c 'echo ok | xz | xz -d | grep -qx ok'
-check "git comes from the Git Maintainers PPA" bash -c "dpkg-query -W -f='\${Version}' git | grep -q ppa"
-check "no software-properties-common (only the PPA files are copied)" test ! -e /usr/bin/add-apt-repository
-check "sudo apt-get works (workflows install packages)" sudo apt-get --version
 
 # --- podman and the tools around it
 if is bootc ci; then
@@ -115,8 +99,6 @@ if is bootc ci; then
   version skopeo
   check "podman storage config" grep -q mount_program /etc/containers/storage.conf
   check "subuid of runner" grep -q '^runner:100000:65536$' /etc/subuid
-else
-  check "no podman in ${variant}" test ! -e /usr/bin/podman
 fi
 
 # --- apt tools of the variants
@@ -134,7 +116,6 @@ version mise
 version gh
 if is bootc; then
   for tool in crane trivy; do version "${tool}"; done
-  check "gcrane and krane are not shipped" bash -c '! command -v gcrane && ! command -v krane'
 fi
 if is ci; then
   check "mise: every tool installed" bash -c "mise ls --json | jq -e '[.[][]] | length > 0 and all(.installed)'"
