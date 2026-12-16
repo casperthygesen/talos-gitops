@@ -21,6 +21,7 @@ spec:
         trust.portableinfo.cloud/public: "true" # fetches the shared URLs
         configmap.reloader.stakater.com/reload: portableinfo-ca-bundle
     spec:
+      runtimeClassName: gvisor # fetches pages from arbitrary hosts
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
