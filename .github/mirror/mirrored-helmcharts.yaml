@@ -72,7 +72,7 @@ ghcr.io:
       - "9.2.0"
     prometheus-community/charts/prometheus-node-exporter:
       # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/prometheus-node-exporter
-      - "6.0.0"
+      - "6.0.1"
     prometheus-community/charts/prometheus-operator-crds:
       # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/prometheus-operator-crds
       - "34.0.0"

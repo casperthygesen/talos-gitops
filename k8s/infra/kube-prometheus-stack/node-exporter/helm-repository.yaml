@@ -9,8 +9,8 @@ spec:
   interval: 12h
   url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/prometheus-community/charts/prometheus-node-exporter
   ref:
-    tag: 6.0.0
-    digest: sha256:2aa616939694c8d9f8a8de15a0cef2c1d5ce898968a8585874acd86bcfb3e66f
+    tag: 6.0.1
+    digest: sha256:496fae772f3347e88cfbbf387f046865b79080e9ebd227abb355e2f797abfec1
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: extract
