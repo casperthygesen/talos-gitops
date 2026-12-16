@@ -1,7 +1,8 @@
 # Short-lived (1h) installation tokens. The External Secrets controller of the egress zone calls GitHub; no pod runs in this namespace.
 ---
-# No repositories or permissions are set, so the token gets everything the App was granted: narrow it in the App's settings or with
-# spec.repositories and spec.permissions.
+# What claude-rc needs for branches, pull requests, workflow changes and runs, and issues. Anything else the App was granted
+# (administration, secrets, environments, packages, ...) is left out of the token. Every permission here must be granted to the App,
+# or GitHub refuses to mint the token.
 apiVersion: generators.external-secrets.io/v1alpha1
 kind: GithubAccessToken
 metadata:
@@ -14,6 +15,14 @@ spec:
   installIDRef:
     name: claude-github-app
     key: installation-id
+  permissions:
+    contents: write
+    pull_requests: write
+    workflows: write
+    actions: write
+    issues: write
+    checks: read
+    metadata: read
   auth:
     privateKey:
       secretRef:
