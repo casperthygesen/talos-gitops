@@ -34,7 +34,7 @@ spec:
   # https://github.com/datahub-local/garage-helm/blob/main/charts/garage/values.yaml
   values:
     deployment:
-      replicaCount: 3
+      replicaCount: 2
       # without a layout the nodes are not ready, so OrderedReady would never start the second one
       podManagementPolicy: Parallel
     # small-cpu nodes (patches/homelab/nodes/*/cpu.yaml): the 400m request goes to the other nodes when there is room
