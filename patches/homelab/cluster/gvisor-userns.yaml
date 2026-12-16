@@ -1,0 +1,7 @@
+# Cluster patch of `homelab` (all nodes). The siderolabs/gvisor extension (Omni schematic) needs unprivileged user namespaces, which Talos
+# limits by default (a KSPP hardening setting). The extension adds the `runsc` containerd handler itself.
+# https://github.com/siderolabs/extensions/tree/main/container-runtime/gvisor
+---
+machine:
+  sysctls:
+    user.max_user_namespaces: "11255"
