@@ -73,6 +73,7 @@ rules:
       - actions.github.com
       - external-secrets.io
       - generators.external-secrets.io
+      - deuxfleurs.fr
     resources:
       - "*"
     verbs:
