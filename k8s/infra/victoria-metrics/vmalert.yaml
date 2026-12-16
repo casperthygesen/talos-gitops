@@ -27,6 +27,9 @@ spec:
     url: http://vmsingle-vm.victoria-metrics-system.svc:8428
   remoteWrite:
     url: http://vmsingle-vm.victoria-metrics-system.svc:8428
+  # Restores ALERTS_FOR_STATE after a restart so a rollout does not restart the for: timers
+  remoteRead:
+    url: http://vmsingle-vm.victoria-metrics-system.svc:8428
   podMetadata:
     labels:
       prometheus-scrape: "true"

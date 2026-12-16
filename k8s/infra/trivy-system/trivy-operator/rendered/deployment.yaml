@@ -22,7 +22,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 554f95b4b703e5e9ee1be810f51e0177ac9c2f9cf1b66def970bc93cc72468b9
+        checksum/config: 84bed0f73c8b9c2e5e1f3d8f6a0897452a37444ecc72b19986095c5c7a065b07
       labels:
         app.kubernetes.io/instance: trivy-operator
         app.kubernetes.io/name: trivy-operator
