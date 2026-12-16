@@ -75,7 +75,6 @@ data:
   enable-node-selector-labels: "false"
   enable-non-default-deny-policies: "true"
   enable-policy: always
-  enable-policy-secrets-sync: "true"
   enable-sctp: "false"
   enable-service-topology: "false"
   enable-source-ip-verification: "true"
