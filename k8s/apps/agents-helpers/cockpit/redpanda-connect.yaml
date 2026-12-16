@@ -414,13 +414,21 @@ processor_resources:
               request_map: |
                 let range = "[" + @hardware_window + "]"
                 let sel = "{sensor=\"plug-1\"}"
+                # The price of a kWh (electricity-price-system), only until the time the exporter states: its gauges keep their last value when it stops.
+                let price = "(max(electricity_price_dkk_per_kwh{component=\"total\"}) and on() (max(electricity_price_valid_until_timestamp_seconds) > time()))"
+                let counter = "max(shelly_energy_watt_hours_total" + $sel + ")"
                 let stats = [
                   {"stat": "current", "expr": "max(last_over_time(shelly_power_watts" + $sel + "[3h]))"},
                   {"stat": "avg", "expr": "avg_over_time(max(shelly_power_watts" + $sel + ")" + "[" + @hardware_window + ":1m])"},
                   {"stat": "peak", "expr": "max(max_over_time(shelly_power_watts" + $sel + $range + "))"},
                   {"stat": "peak_at", "expr": "tmax_over_time(max(shelly_power_watts" + $sel + ")[" + @hardware_window + ":1m])"},
                   {"stat": "energy_kwh", "expr": "clamp_min(max(last_over_time(shelly_energy_watt_hours_total" + $sel + "[3h])) - max(last_over_time(shelly_energy_watt_hours_total" + $sel + "[3h] offset " + @hardware_window + ")), 0) / 1000"},
-                  {"stat": "voltage", "expr": "max(last_over_time(shelly_voltage_volts" + $sel + "[3h]))"}
+                  {"stat": "voltage", "expr": "max(last_over_time(shelly_voltage_volts" + $sel + "[3h]))"},
+                  {"stat": "price_now", "expr": $price},
+                  {"stat": "price_avg", "expr": "avg_over_time(" + $price + "[" + @hardware_window + ":1m])"},
+                  {"stat": "price_peak", "expr": "max_over_time(" + $price + "[" + @hardware_window + ":1m])"},
+                  # the plug's counter step of each minute, in kWh, at that minute's price
+                  {"stat": "cost", "expr": "sum_over_time((clamp_min(" + $counter + " - " + $counter + " offset 1m, 0) / 1000 * on() " + $price + ")[" + @hardware_window + ":1m])"}
                 ].map_each(s -> "label_replace(" + s.expr + ", \"stat\", \"" + s.stat + "\", \"\", \"\")")
                 meta path = "/api/v1/query?query=" + $stats.join(" or ").escape_url_query()
                 root = ""
@@ -445,6 +453,25 @@ processor_resources:
                 - resource: prom_get
               result_map: |
                 root.power_trend = this.data.result.map_each(r -> {
+                  "key": r.metric.place,
+                  "points": r.values.map_each(v -> [v.index(0), v.index(1).number().catch(null)])
+                })
+
+            # The price of a kWh on the right axis of the power graph, at the same steps as the power.
+            price_trend:
+              request_map: |
+                let end = this.generated_at
+                let window = @hardware_window
+                let duration = if $window == "7d" { 604800 } else if $window == "1h" { 3600 } else { 86400 }
+                let step = if $window == "7d" { 7200 } else if $window == "1h" { 60 } else { 900 }
+                let price = "(max(electricity_price_dkk_per_kwh{component=\"total\"}) and on() (max(electricity_price_valid_until_timestamp_seconds) > time()))"
+                let query = "label_replace(" + $price + ", \"place\", \"price\", \"\", \"\")"
+                meta path = "/api/v1/query_range?query=" + $query.escape_url_query() + "&start=" + ($end - $duration).string() + "&end=" + $end.string() + "&step=" + $step.string()
+                root = ""
+              processors:
+                - resource: prom_get
+              result_map: |
+                root.price_trend = this.data.result.map_each(r -> {
                   "key": r.metric.place,
                   "points": r.values.map_each(v -> [v.index(0), v.index(1).number().catch(null)])
                 })

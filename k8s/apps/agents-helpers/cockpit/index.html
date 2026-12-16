@@ -173,6 +173,8 @@
   .trend-percent .spark { height: 88px; }
   .trend-percent .trend-scale { display: grid; grid-template-rows: repeat(4, 1fr) 0; padding-block: 8.5px; }
   .trend-percent .trend-scale span { transform: translateY(-50%); align-self: start; }
+  .trend-dual { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .trend-scale-right { text-align: left; }
   .trend-time { grid-column: 2; display: flex; justify-content: space-between; color: var(--ink-2); font-size: var(--fs-sm); }
   .trend-scale { display: flex; flex-direction: column; justify-content: space-between; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1; text-align: right; }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-sm); color: var(--ink-2); }
@@ -605,7 +607,8 @@ const TEMPERATURE_RANGES = { "1h": [3600, 60], "24h": [86400, 900], "7d": [60480
 const TREND_COLORS = ["var(--accent)", "var(--suspend)", "var(--ok)"];
 const TREND_DASHES = ["none", "5 3", "2 3"];
 
-function Trend({ title, data, labels, end, duration, step, unit, window }) {
+// `secondary` ({ points, name, unit, text }) is a second series on its own right axis, drawn as steps (a price holds until the next one).
+function Trend({ title, data, labels, end, duration, step, unit, window, secondary }) {
   if (!data) return Muted("Trend unavailable");
   const start = end - duration;
   const series = labels.map(([key, name], i) => ({
@@ -620,13 +623,23 @@ function Trend({ title, data, labels, end, duration, step, unit, window }) {
   const ticks = percent ? [100, 75, 50, 25, 0] : [high, (high + low) / 2, low];
   const x = (time) => 1 + 238 * (time - start) / duration;
   const y = (value) => 51 - 50 * (value - low) / (high - low);
+  const second = (secondary?.points || []).filter(([t, v]) => t >= start && t <= end && Number.isFinite(v));
+  const secondValues = second.map(([, v]) => v);
+  const secondLow = second.length ? Math.min(0, Math.floor(Math.min(...secondValues) * 2) / 2) : 0;
+  const secondHigh = second.length ? Math.max(secondLow + 0.5, 0, Math.ceil(Math.max(...secondValues) * 2) / 2) : 1; // zero stays on the axis
+  const y2 = (value) => 51 - 50 * (value - secondLow) / (secondHigh - secondLow);
+  const secondColor = TREND_COLORS[labels.length], secondDash = TREND_DASHES[labels.length];
+  const secondPath = second.map(([t, v], i) => i && t - second[i - 1][0] <= step * 1.5 ? `H${x(t).toFixed(1)}V${y2(v).toFixed(1)}` : `M${x(t).toFixed(1)} ${y2(v).toFixed(1)}`).join("");
   return html`<figure class="trend">
     <figcaption class="hardware-note">${title}</figcaption>
-    <div class=${percent ? "trend-plot trend-percent" : "trend-plot"}>
+    <div class=${(percent ? "trend-plot trend-percent" : "trend-plot") + (second.length ? " trend-dual" : "")}>
       <div class="trend-scale" aria-hidden="true">${(percent ? ticks : [high, low]).map((tick) => html`<span>${tick}${unit}</span>`)}</div>
       <svg class="spark" viewBox=${percent ? "0 -5 240 62" : "0 0 240 52"} preserveAspectRatio="none" role="img"
-        aria-label=${series.map(({ name, points }) => `${name} ${Math.min(...points.map(([, v]) => v)).toFixed(1)} to ${Math.max(...points.map(([, v]) => v)).toFixed(1)}${unit}`).join(", ")}>
+        aria-label=${series.map(({ name, points }) => `${name} ${Math.min(...points.map(([, v]) => v)).toFixed(1)} to ${Math.max(...points.map(([, v]) => v)).toFixed(1)}${unit}`).concat(second.length ? [`${secondary.name} ${Math.min(...secondValues).toFixed(2)} to ${Math.max(...secondValues).toFixed(2)} ${secondary.unit}`] : []).join(", ")}>
         <path d=${ticks.map((tick) => `M0 ${y(tick)}H240`).join(" ")} stroke="var(--grid)" fill="none" />
+        ${second.length ? svg`<path d=${secondPath} stroke=${secondColor} stroke-dasharray=${secondDash} stroke-width="2" fill="none" vector-effect="non-scaling-stroke" />
+          ${second.filter(([t], i) => t - (second[i - 1]?.[0] ?? -Infinity) > step * 1.5 && (second[i + 1]?.[0] ?? Infinity) - t > step * 1.5)
+            .map(([t, v]) => svg`<circle cx=${x(t)} cy=${y2(v)} r="1.5" fill=${secondColor} />`)}` : nothing}
         ${series.map(({ color, dash, points }) => {
           const path = points.map(([t, v], i) => `${i && t - points[i - 1][0] <= step * 1.5 ? "L" : "M"}${x(t).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
           return svg`<path d=${path} stroke=${color} stroke-dasharray=${dash} stroke-width="2" fill="none" vector-effect="non-scaling-stroke" />
@@ -634,9 +647,10 @@ function Trend({ title, data, labels, end, duration, step, unit, window }) {
               .map(([t, v]) => svg`<circle cx=${x(t)} cy=${y(v)} r="1.5" fill=${color} />`)}`;
         })}
       </svg>
+      ${second.length ? html`<div class="trend-scale trend-scale-right" aria-hidden="true">${[secondHigh, secondLow].map((tick) => html`<span>${tick}${secondary.unit}</span>`)}</div>` : nothing}
       <div class="trend-time"><span>${window} ago</span><span>Now</span></div>
     </div>
-    <div class="legend">${series.map(({ name, color, dash }) => html`<span><svg width="16" height="8" aria-hidden="true"><path d="M0 4H16" stroke=${color} stroke-dasharray=${dash} stroke-width="2" /></svg> ${name}</span>`)}</div>
+    <div class="legend">${series.map(({ name, color, dash }) => html`<span><svg width="16" height="8" aria-hidden="true"><path d="M0 4H16" stroke=${color} stroke-dasharray=${dash} stroke-width="2" /></svg> ${name}</span>`)}${second.length ? html`<span><svg width="16" height="8" aria-hidden="true"><path d="M0 4H16" stroke=${secondColor} stroke-dasharray=${secondDash} stroke-width="2" /></svg> ${secondary.name} (right axis)</span>` : nothing}</div>
   </figure>`;
 }
 
@@ -703,6 +717,8 @@ const EnvironmentPanel = (d, rows, warning) => {
 const MAINS = { low: 207, high: 253 };
 const powerText = (value) => `${Math.round(value)} W`;
 const peakAtText = (ts, win) => new Date(ts * 1000).toLocaleString([], win === "7d" ? { weekday: "short", hour: "numeric", minute: "2-digit" } : { timeStyle: "short" });
+const priceText = (value) => `${value.toFixed(2)} kr/kWh`;
+const costText = (value) => `${Number(value.toFixed(value < 100 ? 1 : 0))} kr`;
 const energyText = (value) => `${Number(value.toFixed(value < 10 ? 2 : 1))} kWh`;
 function powerStats(d) {
   if (!d.power_stats) return null;
@@ -721,13 +737,18 @@ const PowerPanel = (d, stats, warning) => {
   const cell = (value, className, hint) => Number.isFinite(value)
     ? html`<td class=${className} title=${hint ?? nothing}>${powerText(value)}</td>`
     : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`;
+  const priceCell = (value, className, text, hint) => Number.isFinite(value)
+    ? html`<td class=${className} title=${hint ?? nothing}>${text(value)}</td>`
+    : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`;
+  const price = d.price_trend?.find((s) => s.key === "price")?.points;
   return Panel({ title, state: warning?.state ?? "ok", text: warning?.text, d }, html`
-    ${d.power_trend?.length ? Trend({ title: "Power draw", data: d.power_trend, labels: [["power", "Rack"]], end: d.generated_at, duration, step, unit: "W", window: win }) : nothing}
+    ${d.power_trend?.length ? Trend({ title: "Power draw", data: d.power_trend, labels: [["power", "Rack"]], end: d.generated_at, duration, step, unit: "W", window: win, secondary: price?.length ? { points: price, name: "Price, kr/kWh", unit: " kr" } : null }) : nothing}
     ${Number.isFinite(stats.current) ? html`
       <table class="hardware-table" aria-label="Rack power draw">
         <thead><tr><th scope="col"></th><th scope="col" class="hardware-now">Now</th><th scope="col" title="Mean draw over the window; minutes without a reading are left out">Average</th><th scope="col" title="Highest draw in the window; hover the value for the time">Peak</th><th scope="col" title="Energy used over the window, from the plug's own counter">Energy</th></tr></thead>
         <tbody><tr><th scope="row">Last ${win}</th>${cell(stats.current, "hardware-now")}${cell(stats.avg, "hardware-history")}${cell(stats.peak, "hardware-history", Number.isFinite(stats.peak_at) ? `at ${peakAtText(stats.peak_at, win)}` : null)}
-          ${Number.isFinite(stats.energy_kwh) ? html`<td class="hardware-history">${energyText(stats.energy_kwh)}${win === "7d" ? html`<div class="muted">${energyText(stats.energy_kwh / 7)}/day</div>` : nothing}</td>` : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`}</tr></tbody>
+          ${Number.isFinite(stats.energy_kwh) ? html`<td class="hardware-history">${energyText(stats.energy_kwh)}${win === "7d" ? html`<div class="muted">${energyText(stats.energy_kwh / 7)}/day</div>` : nothing}</td>` : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`}</tr>
+          ${Number.isFinite(stats.price_now) ? html`<tr><th scope="row" title="Spot price, grid and Energinet tariffs, elafgift and VAT, plus the supplier's markup">Price</th>${priceCell(stats.price_now, "hardware-now", priceText)}${priceCell(stats.price_avg, "hardware-history", priceText)}${priceCell(stats.price_peak, "hardware-history", priceText)}${priceCell(stats.cost, "hardware-history", costText, "Cost of the energy used in the window, at the price of each minute; minutes without a price are left out")}</tr>` : nothing}</tbody>
       </table>` : Muted("No readings from the rack plug.")}
   `);
 };
