@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Prints a Markdown summary of the vex/pkg/oci changes in the working tree against HEAD, for the pull request body:
 # one row per image with the statements added and removed and whether the scanned digest changed.
+# A statement that changes (status, justification, products, text) counts as one removed and one added.
 set -euo pipefail
 export LC_ALL=C
 
@@ -9,7 +10,9 @@ LIMIT=6
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-cves() { jq -r '[.statements[]?.vulnerability.name] | unique[]' 2>/dev/null || true; }
+# the statements of a document, one canonical JSON object per line
+statements() { jq -S -c '.statements[]?' 2>/dev/null | sort -u || true; }
+names() { jq -r '.vulnerability.name' 2>/dev/null | sort -u || true; }
 short() { sed -E 's/^.*@sha256:(.{12}).*$/\1/'; }
 list() {
   local n out
@@ -18,15 +21,15 @@ list() {
   if [ "$n" -gt "$LIMIT" ]; then printf '%s (+%s more)' "$out" $((n - LIMIT)); else printf '%s' "$out"; fi
 }
 
-images=$(git status --porcelain -- "$DOCS" | sed -E 's/^.{3}//' | grep -E '/oci\.(openvex|images)\.json$' | xargs -r -n1 dirname | sort -u)
+images=$(git status --porcelain --untracked-files=all -- "$DOCS" | sed -E 's/^.{3}//' | grep -E '/oci\.(openvex|images)\.json$' | xargs -r -n1 dirname | sort -u)
 [ -n "$images" ] || exit 0
 
 rows=""
 total_added=0
 total_removed=0
 while IFS= read -r dir; do
-  old=$(git show "HEAD:$dir/oci.openvex.json" 2>/dev/null | cves || true)
-  new=$( [ -f "$dir/oci.openvex.json" ] && cves < "$dir/oci.openvex.json" || true)
+  old=$(git show "HEAD:$dir/oci.openvex.json" 2>/dev/null | statements || true)
+  new=$( [ -f "$dir/oci.openvex.json" ] && statements < "$dir/oci.openvex.json" || true)
   added=$(comm -13 <(echo "$old") <(echo "$new") | grep . || true)
   removed=$(comm -23 <(echo "$old") <(echo "$new") | grep . || true)
   a=$(grep -c . <<< "$added" || true)
@@ -42,7 +45,7 @@ while IFS= read -r dir; do
   else digest="\`${old_digest}\` to \`${new_digest}\`"
   fi
 
-  rows+="| \`${dir#"$DOCS"/}\` | $a | $r | $digest | $(list "$removed") | $(list "$added") |"$'\n'
+  rows+="| \`${dir#"$DOCS"/}\` | $a | $r | $digest | $(list "$(names <<< "$removed")") | $(list "$(names <<< "$added")") |"$'\n'
 done <<< "$images"
 
 printf '%s statements added and %s removed in %s images.\n\n' "$total_added" "$total_removed" "$(grep -c . <<< "$images")"
