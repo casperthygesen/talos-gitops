@@ -73,9 +73,16 @@ rules:
       - actions.github.com
       - external-secrets.io
       - generators.external-secrets.io
-      - deuxfleurs.fr
     resources:
       - "*"
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - deuxfleurs.fr
+    resources:
+      - garagenodes
     verbs:
       - get
       - list
