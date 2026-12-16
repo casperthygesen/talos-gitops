@@ -626,7 +626,7 @@ function Trend({ title, data, labels, end, duration, step, unit, window, seconda
   const second = (secondary?.points || []).filter(([t, v]) => t >= start && t <= end && Number.isFinite(v));
   const secondValues = second.map(([, v]) => v);
   const secondLow = second.length ? Math.min(0, Math.floor(Math.min(...secondValues) * 2) / 2) : 0;
-  const secondHigh = second.length ? Math.max(secondLow + 0.5, Math.ceil(Math.max(...secondValues) * 2) / 2) : 1;
+  const secondHigh = second.length ? Math.max(secondLow + 0.5, 0, Math.ceil(Math.max(...secondValues) * 2) / 2) : 1; // zero stays on the axis
   const y2 = (value) => 51 - 50 * (value - secondLow) / (secondHigh - secondLow);
   const secondColor = TREND_COLORS[labels.length], secondDash = TREND_DASHES[labels.length];
   const secondPath = second.map(([t, v], i) => i && t - second[i - 1][0] <= step * 1.5 ? `H${x(t).toFixed(1)}V${y2(v).toFixed(1)}` : `M${x(t).toFixed(1)} ${y2(v).toFixed(1)}`).join("");
@@ -637,7 +637,9 @@ function Trend({ title, data, labels, end, duration, step, unit, window, seconda
       <svg class="spark" viewBox=${percent ? "0 -5 240 62" : "0 0 240 52"} preserveAspectRatio="none" role="img"
         aria-label=${series.map(({ name, points }) => `${name} ${Math.min(...points.map(([, v]) => v)).toFixed(1)} to ${Math.max(...points.map(([, v]) => v)).toFixed(1)}${unit}`).concat(second.length ? [`${secondary.name} ${Math.min(...secondValues).toFixed(2)} to ${Math.max(...secondValues).toFixed(2)} ${secondary.unit}`] : []).join(", ")}>
         <path d=${ticks.map((tick) => `M0 ${y(tick)}H240`).join(" ")} stroke="var(--grid)" fill="none" />
-        ${second.length ? svg`<path d=${secondPath} stroke=${secondColor} stroke-dasharray=${secondDash} stroke-width="2" fill="none" vector-effect="non-scaling-stroke" />` : nothing}
+        ${second.length ? svg`<path d=${secondPath} stroke=${secondColor} stroke-dasharray=${secondDash} stroke-width="2" fill="none" vector-effect="non-scaling-stroke" />
+          ${second.filter(([t], i) => t - (second[i - 1]?.[0] ?? -Infinity) > step * 1.5 && (second[i + 1]?.[0] ?? Infinity) - t > step * 1.5)
+            .map(([t, v]) => svg`<circle cx=${x(t)} cy=${y2(v)} r="1.5" fill=${secondColor} />`)}` : nothing}
         ${series.map(({ color, dash, points }) => {
           const path = points.map(([t, v], i) => `${i && t - points[i - 1][0] <= step * 1.5 ? "L" : "M"}${x(t).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
           return svg`<path d=${path} stroke=${color} stroke-dasharray=${dash} stroke-width="2" fill="none" vector-effect="non-scaling-stroke" />
