@@ -89,7 +89,7 @@ spec:
       const ghcrHostRules = () => {
         try {
           const entry = JSON.parse(process.env.GHCR_DOCKERCONFIG).auths['ghcr.io'];
-          const [username, ...password] = Buffer.from(entry.auth, 'base64').toString().split(':');
+          const [username, ...password] = Buffer.from(entry.auth || '', 'base64').toString().split(':');
           return [{ hostType: 'docker', matchHost: 'ghcr.io', username: entry.username || username, password: entry.password || password.join(':') }];
         } catch {
           return [];
