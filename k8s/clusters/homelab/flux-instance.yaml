@@ -20,7 +20,6 @@ spec:
     - source-controller
     - kustomize-controller
     - helm-controller
-    - notification-controller
   cluster:
     type: kubernetes
     multitenant: false
@@ -29,28 +28,6 @@ spec:
     size: small
   kustomize:
     patches:
-      # The component stays for its CRDs (Receiver, Alert, Provider: the Receiver of k8s/infra/flux-hook-system needs them), but no controller runs in
-      # flux-system: the webhook controller is a Deployment of its own in the edge zone, and its ClusterRole is far narrower than crd-controller.
-      - target:
-          kind: Deployment
-          name: notification-controller
-        patch: |
-          apiVersion: apps/v1
-          kind: Deployment
-          metadata:
-            name: notification-controller
-          spec:
-            replicas: 0
-      # No controller listens at the address the operator sets, so the event posts fail with connection refused. The test op fails the patch if the argument moves.
-      - target:
-          kind: Deployment
-          name: "(source|kustomize|helm)-controller"
-        patch: |
-          - op: test
-            path: /spec/template/spec/containers/0/args/0
-            value: --events-addr=http://notification-controller.flux-system.svc.cluster.local./
-          - op: remove
-            path: /spec/template/spec/containers/0/args/0
       # source-controller applies an artifact only when its cosign signature verifies against the key in the secret
       - target:
           kind: OCIRepository
