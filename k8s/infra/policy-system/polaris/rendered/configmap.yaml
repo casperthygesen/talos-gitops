@@ -1153,6 +1153,19 @@ data:
         - clusterrolebindingClusterAdmin
         - clusterrolebindingPodExecAttach
         - clusterrolePodExecAttach
+      - containerNames:
+        - vmsingle
+        - vmalert
+        - config-reloader
+        namespace: victoria-metrics-system
+        rules:
+        - cpuRequestsMissing
+        - memoryRequestsMissing
+        - memoryLimitsMissing
+        - livenessProbeMissing
+        - readinessProbeMissing
+        - notReadOnlyRootFilesystem
+        - tagNotSpecified
       - controllerNames:
         - adguard-deployment
         rules:
