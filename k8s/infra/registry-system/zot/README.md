@@ -71,8 +71,13 @@ The cache repositories (`buildcache/**`, `pr/**`) and the Trivy and VEX database
 ## Draining a node
 
 `lvm-fast` volumes are pinned to their node, so a zot, Garage or Valkey pod evicted from a cordoned node stays `Pending` until the
-node is back. A node can hold several Valkey pods (replicas of different shards). The Valkey budgets are per shard (`valkey/pdb.yaml`), so a drain, such
-as an Omni upgrade, evicts them all and a second node is refused until the first one's pods are back. Drain one node at a time, and wait for the `ValkeyCluster` to be `Ready` before the next. Roles change after a failover, so a node can hold two primaries; check `kubectl -n registry-system get pods -o wide` first (#2626).
+node is back. A node can hold several Valkey pods (replicas of different shards). The Valkey budgets are per shard (`valkey/pdb.yaml`), so a drain,
+such as an Omni upgrade, evicts them all. They do not keep a second node from draining at the same time, so drain one node at a time and wait for
+the `ValkeyCluster` to be `Ready` before the next.
+
+Roles change after a failover, so a node can end up holding two or three primaries, and losing it then takes the majority of primaries with it.
+Before draining a node, put `kubectl -n registry-system get valkeynodes` (role and pod) next to `kubectl -n registry-system get pods -o wide`
+(node). If the node holds more than one primary, fail them over first (`valkey-cli cluster failover` on the replica of each, one at a time) (#2626).
 
 One node down is safe: zot keeps one replica, Garage keeps 2 of 3 nodes, and Valkey loses at most one primary, whose replica on
 another node takes over. A primary hands over in its `preStop` hook, so clients see a few failed requests at most.
