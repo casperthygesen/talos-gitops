@@ -18,6 +18,7 @@ spec:
   dependsOn:
     - name: gitops-infra-bootstrap
     - name: gitops-infra-controllers
+    - name: gitops-infra-external-secrets
   sourceRef:
     kind: OCIRepository
     name: flux-system
