@@ -33,6 +33,15 @@ provisioning:
     match: disk.transport == 'sata' && !system_disk
   minSize: 20GB
 ---
+# Bulk tier: the 1 TB USB disk.
+apiVersion: v1alpha1
+kind: RawVolumeConfig
+name: lvm-bulk-c
+provisioning:
+  diskSelector:
+    match: disk.transport == 'usb'
+  minSize: 20GB
+---
 apiVersion: v1alpha1
 kind: LVMVolumeGroupConfig
 name: vg-fast
