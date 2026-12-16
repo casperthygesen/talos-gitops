@@ -415,6 +415,7 @@ processor_resources:
                 let range = "[" + @hardware_window + "]"
                 let sel = "{sensor=\"plug-1\"}"
                 # The price of a kWh (electricity-price-system), only until the time the exporter states: its gauges keep their last value when it stops.
+                let minutes = (if @hardware_window == "7d" { 10080 } else if @hardware_window == "1h" { 60 } else { 1440 }).string()
                 let price = "(max(electricity_price_dkk_per_kwh{component=\"total\"}) and on() (max(electricity_price_valid_until_timestamp_seconds) > time()))"
                 let counter = "max(shelly_energy_watt_hours_total" + $sel + ")"
                 let stats = [
@@ -427,6 +428,8 @@ processor_resources:
                   {"stat": "price_now", "expr": $price},
                   {"stat": "price_avg", "expr": "avg_over_time(" + $price + "[" + @hardware_window + ":1m])"},
                   {"stat": "price_peak", "expr": "max_over_time(" + $price + "[" + @hardware_window + ":1m])"},
+                  # the share of the window's minutes that have a price (the cost needs most of them)
+                  {"stat": "price_coverage", "expr": "count_over_time(" + $price + "[" + @hardware_window + ":1m]) / " + $minutes},
                   # the plug's counter step of each minute, in kWh, at that minute's price
                   {"stat": "cost", "expr": "sum_over_time((clamp_min(" + $counter + " - " + $counter + " offset 1m, 0) / 1000 * on() " + $price + ")[" + @hardware_window + ":1m])"}
                 ].map_each(s -> "label_replace(" + s.expr + ", \"stat\", \"" + s.stat + "\", \"\", \"\")")
