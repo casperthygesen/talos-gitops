@@ -370,7 +370,7 @@ function workloadsTable(shown) {
     const dd = deniedOf(w), dn = dd.reduce((a, x) => a + x.n, 0);
     const route = !online ? "" : w.gateway ? `<span class="route-gw" title="Policy ${esc(w.gateway.name)}">via gateway</span>` : `<span class="route-node">from the node's address</span>`;
     const flows = !online || !hubbleOk ? "" : w.flows ? `<span class="sm num">${compact(w.flows[win()])} flows in ${WINDOWS[win()]}</span>` : `<span class="sm">0 flows in ${WINDOWS[win()]}</span>`;
-    const denied = dn ? `<span class="sm num" title="${esc(dd.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.n).join("\n"))}">${compact(dn)} blocked</span>` : "";
+    const denied = dn ? `<span class="sm num" title="${esc(dd.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.n).join("\n"))}">${compact(dn)} failed</span>` : "";
     const item = (cls, label, detail, tip) => `<div class="inb"><span class="chip ${cls}" title="${esc(tip || detail)}">${label}</span><div class="sm">${esc(detail)}</div></div>`;
     const inb = [...w.inbound.internet.map((x) => item("open", "Internet", x.what)),
       ...w.inbound.lan.map((x) => item(x.from === ANY_OUTSIDE ? "open" : "mixed", `LAN ${esc(x.ips.join(", "))}`, `${x.service} · ${x.ports.join(", ") || "all ports"} · from ${x.from}`)),
@@ -380,10 +380,11 @@ function workloadsTable(shown) {
       <div class="wl-in"><div class="dir-h"><span aria-hidden="true">&#8601;</span> Inbound <span class="sm">from outside</span></div>${inb.length ? `<div class="inbs">${inb.join("")}</div>` : `<span class="chip closed">No inbound</span>`}</div>
       <div class="wl-main"><div class="dir-h"><span aria-hidden="true">&#8599;</span> Egress <span class="sm">to the internet</span></div>${eg}<div class="wl-meta">${[route, flows, denied].filter(Boolean).join(" · ")}</div></div></li>`;
   };
-  const quiet = (w) => w.egress.level === "closed" && !w.inbound.internet.length && !w.inbound.lan.length && !w.inbound.omni.length && !deniedOf(w).length;
+  const quiet = (w) => w.egress.level === "closed" && !w.inbound.internet.length && !w.inbound.lan.length && !w.inbound.omni.length;
   const active = shown.filter((w) => !quiet(w)).sort(byRisk);
   const rest = shown.filter(quiet);
-  return `${active.length ? `<ul class="wls">${active.map(row).join("")}</ul>` : ""}${rest.length ? `<details class="quiet"><summary>${plural(rest.length, "workload")} with no internet and no inbound</summary><ul class="wls">${rest.map(row).join("")}</ul></details>` : ""}`;
+  const failed = rest.reduce((a, w) => a + deniedOf(w).reduce((b, x) => b + x.n, 0), 0);
+  return `${active.length ? `<ul class="wls">${active.map(row).join("")}</ul>` : ""}${rest.length ? `<details class="quiet"><summary>${plural(rest.length, "workload")} with no internet and no inbound${failed ? ` · ${compact(failed)} failed` : ""}</summary><ul class="wls">${rest.map(row).join("")}</ul></details>` : ""}`;
 }
 
 function zoneCard(z) {
