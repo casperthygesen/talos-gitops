@@ -122,6 +122,12 @@ spec:
       # that repeats apiBaseUrl above (keep in step).
       podAnnotations:
         reloader.stakater.com/auto: "true" # restart on a change of the config ConfigMap
+      resources:
+        requests:
+          cpu: 20m
+          memory: 64Mi
+        limits:
+          memory: 128Mi
       securityContext:
         readOnlyRootFilesystem: true
       additionalVolumes:
