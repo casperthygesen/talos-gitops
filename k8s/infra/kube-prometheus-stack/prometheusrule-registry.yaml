@@ -53,3 +53,21 @@ spec:
           annotations:
             summary: More than 10% of zot requests fail with 5xx ({{ $value | humanizePercentage }})
             description: kubectl -n registry-system logs zot-0 shows the failing requests; check Garage (registry-system/garage) and the upstream sync errors.
+        - alert: RegistryGarageDegraded
+          # cluster_healthy is 0 while a node of the layout (or of an older layout version) is disconnected, though quorum can still hold;
+          # or vector(0) makes the alert fire when every series is gone (a broken ServiceMonitor), where count() alone returns nothing
+          expr: (count(cluster_healthy{namespace="registry-system"}) or vector(0)) < 3 or min(cluster_healthy{namespace="registry-system"}) == 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: A Garage node in registry-system is missing or disconnected
+            description: Fewer than 3 Garage pods report, or one reports a disconnected node. kubectl -n registry-system get pods -l app.kubernetes.io/name=garage; the pods' logs name the node they cannot reach.
+        - alert: RegistryGarageUnavailable
+          expr: min(cluster_available{namespace="registry-system"}) == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Garage in registry-system has lost quorum
+            description: zot cannot read or write its store. kubectl -n registry-system get pods -l app.kubernetes.io/name=garage.
