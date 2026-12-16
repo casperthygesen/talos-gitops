@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/monitoring.coreos.com/prometheusrule_v1.json
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: electricity-price
+  namespace: kube-prometheus-stack-system
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: electricity-price
+      rules:
+        # The gauges keep their last value while no data arrives, so staleness is judged on the update time.
+        - alert: ElectricityPriceStale
+          expr: time() - max(electricity_price_updated_timestamp_seconds) > 3600 or absent(electricity_price_updated_timestamp_seconds)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: The electricity price has not been updated for an hour
+            description: The exporter in electricity-price-system could not compute a price. Look at its log for a failed fetch from api.energidataservice.dk (a 429 means the rate limit; see k8s/apps/electricity-price/README.md).

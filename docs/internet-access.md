@@ -31,6 +31,7 @@ Overview of which workloads reach the internet and why, and how traffic gets in.
 | `external-secrets` | `api.github.com` | GitHub access token generator |
 | `gha-cache` | GitHub Actions hosts | Actions cache protocol |
 | `fileserver-sync-system` | `*.r2.cloudflarestorage.com` | R2 object storage |
+| `electricity-price-system` | `api.energidataservice.dk` | Spot prices and tariffs |
 | `traefik` | Cloudflare tunnel, `api.cloudflare.com`, `1.1.1.1` | Tunnel to Cloudflare |
 | `adguard-home` | DoH upstreams, blocklists | DNS upstreams and filter lists |
 | CoreDNS | LAN, public resolvers | Upstream DNS |

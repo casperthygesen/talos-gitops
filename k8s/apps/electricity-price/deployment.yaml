@@ -1,0 +1,73 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: electricity-price
+  namespace: electricity-price-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: electricity-price
+  template:
+    metadata:
+      labels:
+        app: electricity-price
+        prometheus-scrape: "true"
+      annotations:
+        trust.portableinfo.cloud/public: "true" # api.energidataservice.dk
+        configmap.reloader.stakater.com/reload: portableinfo-ca-bundle
+    spec:
+      serviceAccountName: electricity-price
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: connect
+          image: mirror.gcr.io/redpandadata/connect:4.122.0@sha256:134af692caf33585d0c5bc7abbd47692a23560caa4b543abe9992fb601c31476
+          args:
+            - -c
+            - /etc/connect/redpanda-connect.yaml
+            - --disable-telemetry
+          envFrom:
+            - configMapRef:
+                name: electricity-price-config
+          ports:
+            - name: metrics
+              containerPort: 4195
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: metrics
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: metrics
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: config
+              mountPath: /etc/connect
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: config
+          configMap:
+            name: electricity-price-connect-config

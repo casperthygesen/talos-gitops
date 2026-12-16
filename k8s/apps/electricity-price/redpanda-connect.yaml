@@ -1,0 +1,274 @@
+# Electricity price per kWh for the Rack power panel, exported as Prometheus gauges on :4195/metrics (PodMonitor electricity-price).
+# Price in DKK/kWh = (spot + grid tariff + Energinet transmission and system tariffs + elafgift) * (1 + VAT) + the supplier markup
+# (stated with VAT). Spot: the day-ahead prices of one price area. Tariffs and elafgift: the price list, from the grid company and
+# Energinet. Every number and name that can change is an environment variable from config.env (ConfigMap electricity-price-config).
+#
+# API limits (https://energidataservice.dk/guides/api-guides): few requests per minute, 429 "Try again in N seconds", IPs blocked for
+# abuse. So: one fetch per dataset on a timer, narrow filters, one pipeline thread, a local rate limit, a few attempts per fetch spaced
+# beyond what a 429 asks for, and the gauges come from the cache, so a scrape never calls the API.
+#
+# The local time of the current slot comes from the spot rows (TimeDK), so no time zone database is needed.
+http:
+  enabled: true
+  address: 0.0.0.0:4195
+  debug_endpoints: false
+
+rate_limit_resources:
+  - label: energidataservice
+    local:
+      count: ${RATE_LIMIT_COUNT}
+      interval: ${RATE_LIMIT_INTERVAL}
+
+cache_resources:
+  - label: state
+    memory:
+      default_ttl: ${CACHE_TTL}
+      compaction_interval: 1h
+
+input:
+  broker:
+    inputs:
+      # a duration interval emits the first message at start
+      - generate:
+          interval: ${SPOT_FETCH_INTERVAL}
+          count: 0
+          mapping: 'root = {}'
+        processors:
+          - mapping: 'meta job = "spot"'
+      - generate:
+          interval: ${TARIFF_FETCH_INTERVAL}
+          count: 0
+          mapping: 'root = {}'
+        processors:
+          - mapping: 'meta job = "tariffs"'
+      - generate:
+          interval: ${PRICE_COMPUTE_INTERVAL}
+          count: 0
+          mapping: 'root = {}'
+        processors:
+          - mapping: 'meta job = "price"'
+
+pipeline:
+  threads: 1 # one request at a time
+  processors:
+    - switch:
+        # Today and tomorrow of the price area (the next day is published around 13:00); the slot values are DKK/MWh every 15 minutes.
+        - check: '@job == "spot"'
+          processors:
+            - try:
+                - mapping: |
+                    root = ""
+                    meta url = env("API_BASE_URL").not_null() + "/dataset/" + env("SPOT_DATASET").not_null() + "?start=StartOfDay&end=StartOfDay&endOffset=" + env("SPOT_WINDOW").not_null() + "&columns=TimeUTC,TimeDK,DayAheadPriceDKK&limit=" + env("SPOT_LIMIT").not_null() + "&filter=" + {"PriceArea": [env("PRICE_AREA").not_null()]}.string().escape_url_query()
+                - http:
+                    url: '${! @url }'
+                    verb: GET
+                    headers:
+                      Accept: application/json
+                      User-Agent: homelab-electricity-price/1 (scheduled, filtered requests)
+                    rate_limit: energidataservice
+                    timeout: ${FETCH_TIMEOUT}
+                    retries: ${FETCH_RETRIES}
+                    retry_period: ${FETCH_RETRY_PERIOD}
+                    max_retry_backoff: ${FETCH_MAX_RETRY_BACKOFF}
+                    backoff_on:
+                      - 429
+                    drop_on:
+                      - 400
+                      - 401
+                      - 403
+                      - 404
+                - mapping: |
+                    let fmt = "2006-01-02T15:04:05"
+                    let min_slots = env("SPOT_MIN_SLOTS").not_null().number()
+                    let min_price = env("SPOT_MIN_DKK_PER_MWH").not_null().number()
+                    let max_price = env("SPOT_MAX_DKK_PER_MWH").not_null().number()
+                    # [UTC seconds, DKK/MWh, Danish local time as naive seconds]
+                    let slots = this.records.map_each(r -> [r.TimeUTC.ts_parse($fmt).ts_unix(), r.DayAheadPriceDKK.number(), r.TimeDK.ts_parse($fmt).ts_unix()])
+                    # a partial or implausible answer is not cached: the previous one stays
+                    root = if $slots.length() < $min_slots || $slots.any(s -> s.index(1) < $min_price || s.index(1) > $max_price) {
+                      throw("the spot answer has " + $slots.length().string() + " slots or a price outside " + $min_price.string() + ".." + $max_price.string() + " DKK/MWh")
+                    } else {
+                      {"fetched_at": now().ts_unix(), "slots": $slots}
+                    }
+                - cache:
+                    resource: state
+                    operator: set
+                    key: spot
+                    value: '${! content() }'
+                - metric:
+                    type: gauge
+                    name: electricity_price_fetched_timestamp_seconds
+                    labels:
+                      dataset: spot
+                    value: '${! timestamp_unix() }'
+                - log:
+                    message: fetched the spot prices
+                    fields_mapping: 'root = {"slots": this.slots.length()}'
+            - catch:
+                - metric:
+                    type: counter
+                    name: electricity_price_fetch_errors_total
+                    labels:
+                      dataset: spot
+                    value: '1'
+                - log:
+                    level: WARN
+                    message: 'spot fetch failed: ${! error() }'
+
+        # The charges valid now or soon, for the grid company and Energinet only. ValidFrom is the time column, so the window starts 400
+        # days back to catch rows valid since an earlier season.
+        - check: '@job == "tariffs"'
+          processors:
+            - try:
+                - mapping: |
+                    root = ""
+                    let codes = [env("GRID_CHARGE_CODE").not_null(), env("TRANSMISSION_CHARGE_CODE").not_null(), env("SYSTEM_CHARGE_CODE").not_null(), env("ELAFGIFT_CHARGE_CODE").not_null()]
+                    let filter = {"GLN_Number": [env("GRID_GLN").not_null(), env("ENERGINET_GLN").not_null()], "ChargeTypeCode": $codes}
+                    meta url = env("API_BASE_URL").not_null() + "/dataset/" + env("TARIFF_DATASET").not_null() + "?start=now&startOffset=-" + env("TARIFF_LOOKBACK").not_null() + "&end=now&endOffset=" + env("TARIFF_LOOKAHEAD").not_null() + "&limit=" + env("TARIFF_LIMIT").not_null() + "&filter=" + $filter.string().escape_url_query()
+                - http:
+                    url: '${! @url }'
+                    verb: GET
+                    headers:
+                      Accept: application/json
+                      User-Agent: homelab-electricity-price/1 (scheduled, filtered requests)
+                    rate_limit: energidataservice
+                    timeout: ${FETCH_TIMEOUT}
+                    retries: ${FETCH_RETRIES}
+                    retry_period: ${FETCH_RETRY_PERIOD}
+                    max_retry_backoff: ${FETCH_MAX_RETRY_BACKOFF}
+                    backoff_on:
+                      - 429
+                    drop_on:
+                      - 400
+                      - 401
+                      - 403
+                      - 404
+                - mapping: |
+                    # ValidFrom and ValidTo are Danish local time; they are compared with the local time as the same naive clock.
+                    let fmt = "2006-01-02T15:04:05"
+                    let open_end = 9999999999 # a charge with no end date
+                    let rows = this.records.map_each(r -> {
+                      "code": r.ChargeTypeCode,
+                      "from": r.ValidFrom.ts_parse($fmt).ts_unix(),
+                      "to": if r.ValidTo == null { $open_end } else { r.ValidTo.ts_parse($fmt).ts_unix() },
+                      "res": r.ResolutionDuration,
+                      "prices": range(1, 25).map_each(i -> r.get("Price" + i.string()))
+                    })
+                    let codes = $rows.map_each(r -> r.code)
+                    let wanted = [env("GRID_CHARGE_CODE").not_null(), env("TRANSMISSION_CHARGE_CODE").not_null(), env("SYSTEM_CHARGE_CODE").not_null(), env("ELAFGIFT_CHARGE_CODE").not_null()]
+                    root = if $wanted.any(c -> !$codes.contains(c)) {
+                      throw("the tariff answer lacks one of the charges")
+                    } else {
+                      {"fetched_at": now().ts_unix(), "rows": $rows}
+                    }
+                - cache:
+                    resource: state
+                    operator: set
+                    key: tariffs
+                    value: '${! content() }'
+                - metric:
+                    type: gauge
+                    name: electricity_price_fetched_timestamp_seconds
+                    labels:
+                      dataset: tariffs
+                    value: '${! timestamp_unix() }'
+                - log:
+                    message: fetched the tariffs
+                    fields_mapping: 'root = {"rows": this.rows.length()}'
+            - catch:
+                - metric:
+                    type: counter
+                    name: electricity_price_fetch_errors_total
+                    labels:
+                      dataset: tariffs
+                    value: '1'
+                - log:
+                    level: WARN
+                    message: 'tariff fetch failed: ${! error() }'
+
+        # Every minute, from the cache only: the price of the current 15-minute slot and hour.
+        - check: '@job == "price"'
+          processors:
+            - try:
+                - branch:
+                    request_map: 'root = ""'
+                    processors:
+                      - cache:
+                          resource: state
+                          operator: get
+                          key: spot
+                    result_map: 'root.spot = this'
+                - branch:
+                    request_map: 'root = ""'
+                    processors:
+                      - cache:
+                          resource: state
+                          operator: get
+                          key: tariffs
+                    result_map: 'root.tariffs = this'
+                - mapping: |
+                    # this = {rows, code, at, hour}: the price of a charge at that local time and hour, or an error
+                    map price_of {
+                      let code = this.code
+                      let at = this.at
+                      let hour = this.hour
+                      let valid = this.rows.filter(row -> row.code == $code && row.from <= $at && $at < row.to).sort_by(row -> row.from)
+                      let row = $valid.index(-1)
+                      root = $row.prices.index(if $row.res == "PT1H" { $hour } else { 0 }).number()
+                    }
+
+                    let vat = env("VAT_RATE").not_null().number()
+                    let markup = env("SUPPLIER_MARKUP_DKK_PER_KWH_INCL_VAT").not_null().number()
+                    let max_age = env("MAX_SLOT_AGE_SECONDS").not_null().number()
+                    let min_total = env("TOTAL_MIN_DKK_PER_KWH").not_null().number()
+                    let max_total = env("TOTAL_MAX_DKK_PER_KWH").not_null().number()
+                    let rows = this.tariffs.rows
+
+                    # the newest slot that has started; its Danish local time gives the date and the hour of the tariffs
+                    let now = now().ts_unix()
+                    let slot = this.spot.slots.filter(s -> s.index(0) <= $now).sort_by(s -> s.index(0)).index(-1)
+                    let age = $now - $slot.index(0)
+                    let at = $slot.index(2)
+                    let hour = ($at % 86400 / 3600).floor()
+                    let spot = $slot.index(1) / 1000 # DKK/MWh to DKK/kWh
+                    let grid = {"rows": $rows, "code": env("GRID_CHARGE_CODE").not_null(), "at": $at, "hour": $hour}.apply("price_of")
+                    let transmission = {"rows": $rows, "code": env("TRANSMISSION_CHARGE_CODE").not_null(), "at": $at, "hour": $hour}.apply("price_of")
+                    let system = {"rows": $rows, "code": env("SYSTEM_CHARGE_CODE").not_null(), "at": $at, "hour": $hour}.apply("price_of")
+                    let tax = {"rows": $rows, "code": env("ELAFGIFT_CHARGE_CODE").not_null(), "at": $at, "hour": $hour}.apply("price_of")
+                    let net = $spot + $grid + $transmission + $system + $tax
+                    let total = $net * (1 + $vat) + $markup
+
+                    root = if $age > $max_age {
+                      throw("the newest spot slot is " + $age.string() + " s old")
+                    } else if $total < $min_total || $total > $max_total {
+                      throw("the price " + $total.string() + " DKK/kWh is outside " + $min_total.string() + ".." + $max_total.string())
+                    } else {
+                      [
+                        {"component": "spot", "value": $spot},
+                        {"component": "grid", "value": $grid},
+                        {"component": "energinet", "value": $transmission + $system},
+                        {"component": "tax", "value": $tax},
+                        {"component": "vat", "value": $net * $vat},
+                        {"component": "markup", "value": $markup},
+                        {"component": "total", "value": $total}
+                      ]
+                    }
+                - metric:
+                    type: gauge
+                    name: electricity_price_updated_timestamp_seconds
+                    value: '${! timestamp_unix() }'
+                - unarchive:
+                    format: json_array
+                - metric:
+                    type: gauge
+                    name: electricity_price_dkk_per_kwh
+                    labels:
+                      component: '${! this.component }'
+                    value: '${! this.value }'
+            - catch:
+                - log:
+                    level: DEBUG
+                    message: 'no price yet: ${! error() }'
+
+output:
+  drop: {}

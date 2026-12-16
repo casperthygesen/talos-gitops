@@ -1,0 +1,22 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - serviceaccount.yaml
+  - networkpolicy.yaml
+  - deployment.yaml
+  - podmonitor.yaml
+  - prometheusrule.yaml
+configMapGenerator:
+  - name: electricity-price-config
+    namespace: electricity-price-system
+    envs:
+      - config.env
+  - name: electricity-price-connect-config
+    namespace: electricity-price-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled # the pipeline's ${! } is not a Flux variable
+    files:
+      - redpanda-connect.yaml
