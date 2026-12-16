@@ -43,6 +43,13 @@ spec:
               path: /healthz
               port: 9234 # the exporter container's metrics port
             periodSeconds: 20
+          # the probes read the exporter container, so the broker is not restarted while the exporter image is still being pulled
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 9234
+            periodSeconds: 15
+            failureThreshold: 120
           # a broker that accepts no session for 3 minutes is hung; the long window covers the exporter's reconnect backoff
           livenessProbe:
             httpGet:
