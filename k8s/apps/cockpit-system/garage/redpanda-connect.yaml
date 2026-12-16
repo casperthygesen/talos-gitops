@@ -175,7 +175,8 @@ processor_resources:
       # one row per expected node, then one per node the cluster knows that was not expected
       - mapping: |
           root = this
-          let status = this.status.or([])
+          # nodes that were replaced keep their name under an old id: connected first, then the ones with a role
+          let status = this.status.or([]).sort_by(s -> if s.up == true { 0 } else if s.storage { 1 } else { 2 })
           let stats = this.stats.or([])
           let names = this.expected.concat($status.filter(s -> s.storage && !this.expected.contains(s.name)).map_each(s -> s.name))
           root.nodes = $names.map_each(name -> match {
