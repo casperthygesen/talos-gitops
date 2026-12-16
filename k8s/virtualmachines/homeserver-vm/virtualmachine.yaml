@@ -61,7 +61,8 @@ spec:
         resources:
           requests:
             cpu: 200m
-            memory: 24Gi
+            # below the 24Gi guest on purpose (memory overcommit): the guest touches about 6Gi, the limit caps the rest
+            memory: 10Gi
           limits:
             memory: 26Gi
       networks:

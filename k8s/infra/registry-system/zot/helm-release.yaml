@@ -82,7 +82,7 @@ spec:
     resources:
       requests:
         cpu: 200m
-        memory: 2Gi
+        memory: 768Mi
       limits:
         memory: 2Gi
     env:
