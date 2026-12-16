@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
-# Default deny. Ingress: Traefik on the Receiver port only (the event port 9090 and the metrics port stay closed). Egress: DNS and the API server.
+# Default deny. Ingress: Traefik on the Receiver port, the Flux controllers of flux-system on the event port 9090 (the metrics port stays closed). Egress: DNS and the API server.
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -30,6 +30,22 @@ spec:
       toPorts:
         - ports:
             - port: "9292"
+              protocol: TCP
+    - fromEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: In
+              values:
+                - flux-system
+            - key: k8s:app
+              operator: In
+              values:
+                - source-controller
+                - kustomize-controller
+                - helm-controller
+      toPorts:
+        - ports:
+            - port: "9090"
               protocol: TCP
   egress:
     - toEndpoints:

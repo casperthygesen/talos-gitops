@@ -135,3 +135,28 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
+---
+# Events of the Flux controllers go to the notification-controller of flux-hook-system (k8s/clusters/homelab/flux-instance.yaml).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: flux-system-egress-events
+  namespace: flux-system
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - source-controller
+          - kustomize-controller
+          - helm-controller
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: flux-hook-system
+            k8s:app: notification-controller
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP

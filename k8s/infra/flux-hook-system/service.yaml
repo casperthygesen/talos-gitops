@@ -12,3 +12,18 @@ spec:
     - name: http
       port: 80
       targetPort: http-webhook
+---
+# Event port of the controller, for the Flux controllers of flux-system (ciliumnetworkpolicy.yaml)
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-controller-events
+  namespace: flux-hook-system
+spec:
+  type: ClusterIP
+  selector:
+    app: notification-controller
+  ports:
+    - name: http
+      port: 80
+      targetPort: http-events
