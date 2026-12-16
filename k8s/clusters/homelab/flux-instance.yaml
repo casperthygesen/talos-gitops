@@ -20,6 +20,7 @@ spec:
     - source-controller
     - kustomize-controller
     - helm-controller
+    - notification-controller
   cluster:
     type: kubernetes
     multitenant: false
@@ -28,7 +29,19 @@ spec:
     size: small
   kustomize:
     patches:
-      # Events go to the notification-controller of flux-hook-system (zone edge), the only one that runs. Appended, so the last --events-addr wins whether or not the operator sets one.
+      # The component stays for its CRDs (Receiver, Alert, Provider: the Receiver of k8s/infra/flux-hook-system needs them; the operator deletes the CRDs of a
+      # component that is removed), but no controller runs in flux-system: the webhook controller is a Deployment of its own in the edge zone, and its ClusterRole is far narrower than crd-controller.
+      - target:
+          kind: Deployment
+          name: notification-controller
+        patch: |
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: notification-controller
+          spec:
+            replicas: 0
+      # Events go to the notification-controller of flux-hook-system (zone edge), the only one that runs. The operator sets --events-addr to the scaled-down local one; the appended flag comes last and wins.
       - target:
           kind: Deployment
           name: "(source|kustomize|helm)-controller"
