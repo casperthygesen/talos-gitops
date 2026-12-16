@@ -11,14 +11,14 @@
   :root {
     color-scheme: light dark;
     --page: #f4f4f1; --surface: #ffffff; --ink: #141413; --ink-2: #4a4843; --muted: #6b6963; --grid: #e3e2da; --chip: #f4f4f1; --hover: #f0efe9;
-    --in: #6b3fb5; --in-bg: #efe8fa; --accent: #1f63b5; --ok: #1a7f4b; --ok-bg: #dff3e8; --warn: #8a5a00; --warn-bg: #fff4d6; --bad: #b3261e; --bad-bg: #fde4e1; --info-bg: #e3edf9;
+    --in: #6b3fb5; --in-bg: #efe8fa; --iso: #0a6b66; --iso-bg: #d5f0ed; --accent: #1f63b5; --ok: #1a7f4b; --ok-bg: #dff3e8; --warn: #8a5a00; --warn-bg: #fff4d6; --bad: #b3261e; --bad-bg: #fde4e1; --info-bg: #e3edf9;
     --font: system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
     --fs-sm: 12px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 24px;
   }
   @media (prefers-color-scheme: dark) {
     :root { --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781; --grid: #2c2c2a; --chip: #232321; --hover: #222220;
-      --in: #b392f0; --in-bg: #241b3b; --accent: #3987e5; --ok: #3cc58a; --ok-bg: #12301f; --warn: #f2d98a; --warn-bg: #3a2f10; --bad: #ff8a80; --bad-bg: #3d1713; --info-bg: #14263d; }
+      --in: #b392f0; --in-bg: #241b3b; --iso: #4fd1c5; --iso-bg: #0f2f2c; --accent: #3987e5; --ok: #3cc58a; --ok-bg: #12301f; --warn: #f2d98a; --warn-bg: #3a2f10; --bad: #ff8a80; --bad-bg: #3d1713; --info-bg: #14263d; }
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; background: var(--page); scroll-behavior: smooth; }
@@ -65,6 +65,10 @@
   .chip.open { background: var(--bad-bg); border-color: transparent; color: var(--bad); }
   .chip.mixed { background: var(--warn-bg); border-color: transparent; color: var(--warn); }
   .chip.mono { font-family: var(--mono); font-weight: 500; }
+  /* a sandbox (gVisor) or a virtual machine between the workload and the node */
+  .chip.iso { background: var(--iso-bg); border-color: transparent; color: var(--iso); }
+  li.wl.iso .wl-name { border-left: 4px solid var(--iso); padding-left: 10px; }
+  li.wl.iso .wl-name .chip { margin-top: 6px; }
   .inbs { display: flex; flex-direction: column; gap: 6px; } .inb .sm { margin-top: 2px; overflow-wrap: anywhere; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   /* zone cards */
@@ -142,7 +146,7 @@
   <section><h2>Overview</h2><div id="overview" class="card tbl-wrap"></div></section>
   <section>
     <h2>Zones</h2>
-    <p class="sub" style="margin:0 0 12px">Workloads are listed from highest to lowest exposure: the worst thing that can reach them plus how far they can reach out. Red chips are open to any address or any host outside the cluster, amber is limited, green is closed.</p>
+    <p class="sub" style="margin:0 0 12px">Workloads are listed from highest to lowest exposure: the worst thing that can reach them plus how far they can reach out. Red chips are open to any address or any host outside the cluster, amber is limited, green is closed. A teal <span class="chip iso">gVisor</span> or <span class="chip iso">VM</span> chip and bar mark a workload that runs in a sandbox or a virtual machine, which is more isolated from the node than a plain container.</p>
     <div id="zones" class="zones"></div>
   </section>
 </main>
@@ -340,6 +344,12 @@ const riskOf = (w) => RISK_INBOUND(w) + (RISK_EGRESS[w.egress.level] ?? 0);
 const byRisk = (a, b) => riskOf(b) - riskOf(a) || (b.flows?.[win()] ?? -1) - (a.flows?.[win()] ?? -1) || cmp(a.name, b.name);
 const byTraffic = (get) => (a, b) => (get(b) ?? -1) - (get(a) ?? -1) || cmp(a.name ?? a, b.name ?? b);
 
+// A workload that runs in a sandbox or a VM is more isolated from the node than a plain container.
+const ISOLATION = {
+  gvisor: { label: "gVisor", tip: "Runs in a gVisor sandbox: a user-space kernel between the container and the node kernel." },
+  vm: { label: "VM", tip: "Runs in a KubeVirt virtual machine: its own kernel, behind the hypervisor." },
+};
+
 function workloadsTable(shown) {
   if (!shown.length) return `<div class="empty">No workloads.</div>`;
   const row = (w) => {
@@ -365,7 +375,8 @@ function workloadsTable(shown) {
     const inb = [...w.inbound.internet.map((x) => item("open", "Internet", x.what)),
       ...w.inbound.lan.map((x) => item(x.from === ANY_OUTSIDE ? "open" : "mixed", `LAN ${esc(x.ips.join(", "))}`, `${x.service} · ${x.ports.join(", ") || "all ports"} · from ${x.from}`)),
       ...w.inbound.omni.map((x) => item("mixed", "Omni login", `Service ${x}`))];
-    return `<li class="wl"><div class="wl-name"><b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div></div>
+    const iso = ISOLATION[w.isolation];
+    return `<li class="wl${iso ? " iso" : ""}"><div class="wl-name"><b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div>${iso ? `<span class="chip iso" title="${esc(iso.tip)}">${esc(iso.label)}</span>` : ""}</div>
       <div class="wl-in"><div class="dir-h"><span aria-hidden="true">&#8601;</span> Inbound <span class="sm">from outside</span></div>${inb.length ? `<div class="inbs">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div>
       <div class="wl-main"><div class="dir-h"><span aria-hidden="true">&#8599;</span> Egress <span class="sm">to the internet</span></div>${eg}<div class="wl-meta">${[route, flows, denied].filter(Boolean).join(" · ")}</div></div></li>`;
   };
@@ -378,7 +389,7 @@ function workloadsTable(shown) {
 function zoneCard(z) {
   const shown = z.workloads;
   const figs = [plural(z.workloads.length, "workload"), z.domains.length ? plural(z.domains.length, "destination") : "", z.hubbleFlows == null || !z.internet.length ? "" : `${compact(z.flowsDay)} flows in ${WINDOWS[win()]}`,
-    z.fromInternet.length ? `${z.fromInternet.length} from the internet` : "", z.fromLan.length ? `${z.fromLan.length} from the LAN` : ""].filter(Boolean);
+    z.fromInternet.length ? `${z.fromInternet.length} from the internet` : "", z.fromLan.length ? `${z.fromLan.length} from the LAN` : "", z.workloads.some((w) => ISOLATION[w.isolation]) ? `${z.workloads.filter((w) => ISOLATION[w.isolation]).length} isolated (gVisor or VM)` : ""].filter(Boolean);
   return `<section class="zone" id="z-${z.name}" style="--zc:${z.color}">
     <div class="zone-head">
       <span class="zname"><span class="dot"></span><h3>${z.name}</h3></span>${egressChip(z)}
