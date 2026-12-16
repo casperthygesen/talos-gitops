@@ -409,16 +409,17 @@ processor_resources:
                   "points": r.values.map_each(v -> [v.index(0), v.index(1).number().catch(null)])
                 })
 
-            # The rack's mains plug (shelly-mqtt "plug-1"). Same 3h lookback as the ambient sensors; energy is the increase over the window in kWh.
+            # The rack's mains plug (shelly-mqtt "plug-1"). Same 3h lookback as the ambient sensors. Every Mosquitto pod writes its own series, so the average and the trend merge the pods first, and energy is the difference of the plug's own lifetime counter (identical in all pods) in kWh: a per-series increase loses what a pod change skips.
             power_stats:
               request_map: |
                 let range = "[" + @hardware_window + "]"
                 let sel = "{sensor=\"plug-1\"}"
                 let stats = [
                   {"stat": "current", "expr": "max(last_over_time(shelly_power_watts" + $sel + "[3h]))"},
-                  {"stat": "avg", "expr": "avg(avg_over_time(shelly_power_watts" + $sel + $range + "))"},
+                  {"stat": "avg", "expr": "avg_over_time(max(shelly_power_watts" + $sel + ")" + "[" + @hardware_window + ":1m])"},
                   {"stat": "peak", "expr": "max(max_over_time(shelly_power_watts" + $sel + $range + "))"},
-                  {"stat": "energy_kwh", "expr": "sum(increase(shelly_energy_watt_hours_total" + $sel + $range + ")) / 1000"},
+                  {"stat": "peak_at", "expr": "tmax_over_time(max(shelly_power_watts" + $sel + ")[" + @hardware_window + ":1m])"},
+                  {"stat": "energy_kwh", "expr": "clamp_min(max(last_over_time(shelly_energy_watt_hours_total" + $sel + "[3h])) - max(last_over_time(shelly_energy_watt_hours_total" + $sel + "[3h] offset " + @hardware_window + ")), 0) / 1000"},
                   {"stat": "voltage", "expr": "max(last_over_time(shelly_voltage_volts" + $sel + "[3h]))"}
                 ].map_each(s -> "label_replace(" + s.expr + ", \"stat\", \"" + s.stat + "\", \"\", \"\")")
                 meta path = "/api/v1/query?query=" + $stats.join(" or ").escape_url_query()
@@ -437,7 +438,7 @@ processor_resources:
                 let window = @hardware_window
                 let duration = if $window == "7d" { 604800 } else if $window == "1h" { 3600 } else { 86400 }
                 let step = if $window == "7d" { 7200 } else if $window == "1h" { 60 } else { 900 }
-                let query = "label_replace(max(last_over_time(shelly_power_watts{sensor=\"plug-1\"}[3h])), \"place\", \"power\", \"\", \"\")"
+                let query = "label_replace(max(shelly_power_watts{sensor=\"plug-1\"}), \"place\", \"power\", \"\", \"\")"
                 meta path = "/api/v1/query_range?query=" + $query.escape_url_query() + "&start=" + ($end - $duration).string() + "&end=" + $end.string() + "&step=" + $step.string()
                 root = ""
               processors:
