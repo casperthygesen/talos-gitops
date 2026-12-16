@@ -181,6 +181,10 @@ spec:
               group: cert-manager.io
               kind: ClusterIssuer
               name: certificate-cluster-issuer
+    # no CiliumNetworkPolicy uses TLS interception; the default (on) gives cilium-operator get/list/watch on every Secret
+    tls:
+      secretSync:
+        enabled: false
     operator:
       image:
         # renovate: datasource=docker depName=quay.io/cilium/operator-generic versioning=docker
