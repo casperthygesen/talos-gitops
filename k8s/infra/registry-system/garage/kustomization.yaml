@@ -7,6 +7,8 @@ resources:
   - external-secrets.yaml
   - layout-job.yaml
   - layout-cronjob.yaml
+  - page-token.yaml
+  - repair.yaml
   - pvc.yaml
   - pdb.yaml
 configMapGenerator:

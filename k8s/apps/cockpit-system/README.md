@@ -69,6 +69,7 @@ From `claude-rc`: `curl -s http://volumes.cockpit-system.svc/api/v1/volumes`.
 |---|---|---|
 | `juicefs-system` | `garage-juicefs`, `garagejuicefs` | 50100 |
 | `garage-system` | `garage-shared`, `garageshared` | 50101 |
+| `registry-system` | `garage-registry`, `garageregistry` | 50102 |
 
 The cockpit's Garage panel lists both with a link to each, and the Garage volumes on the Volumes page link to their cluster's page.
 

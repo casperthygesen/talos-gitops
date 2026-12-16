@@ -319,6 +319,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: garage-shared
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:app: garage-registry
       toPorts:
         - ports:
             - port: "8080"
