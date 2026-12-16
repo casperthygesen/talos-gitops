@@ -327,8 +327,11 @@ jobs:
           cache-from: ${{ steps.cache.outputs.from }}
           secrets: |
             github_token=${{ secrets.GITHUB_TOKEN }}
+          # the same arguments as the image build below: SOURCE_DATE_EPOCH is part of the cache key of the stages after a WORKDIR, so the
+          # push reuses the layers this stage tested
           build-args: |
             VERSION=${{ steps.meta.outputs.version }}
+            SOURCE_DATE_EPOCH=1700000000
 
       - name: Build image${{ env.PUBLISH == 'true' && ' and push to GHCR' || (env.PUSH == 'true' && ' (pr tag only)' || ' (not pushed)') }}
         id: build-push
