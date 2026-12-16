@@ -28,10 +28,23 @@ run_garage() {
 }
 
 # one zone per pod, the same capacity on each
+ACTIVE_IDS=""
 for i in $REPLICAS; do
   NODE_ID=$(get_node_id "garage-$i.${SERVICE_DNS}")
+  ACTIVE_IDS="$ACTIVE_IDS $NODE_ID"
   echo "Assigning garage-$i ($NODE_ID) to zone z$i"
   run_garage layout assign -z "z$i" -c "$CAPACITY" "$NODE_ID" || true
+done
+# A pod with a new volume gets a new node id: drop the roles of ids that no pod answers with any more
+# (layout show prints the first 16 hex characters of each id).
+for OLD_ID in $(run_garage layout show | awk '/CURRENT CLUSTER LAYOUT/ {f=1; next} /^====/ {f=0} f && length($1)==16 && $1 ~ /^[0-9a-f]+$/ {print $1}'); do
+  case "$ACTIVE_IDS" in
+    *"$OLD_ID"*) ;;
+    *)
+      echo "Removing the role of $OLD_ID"
+      run_garage layout remove "$OLD_ID" || true
+      ;;
+  esac
 done
 run_garage layout show
 CURRENT_VERSION=$(run_garage layout show | grep "Current cluster layout version" | awk '{print $5}')
