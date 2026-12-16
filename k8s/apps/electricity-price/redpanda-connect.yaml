@@ -70,7 +70,18 @@ pipeline:
                     result_map: 'meta cached_at = this.fetched_at'
                 - mapping: |
                     let min_age = env("SPOT_MIN_AGE").not_null().parse_duration() / 1000000000
-                    root = if now().ts_unix() - @cached_at.number() < $min_age { deleted() } else { this }
+                    meta fresh = now().ts_unix() - @cached_at.number() < $min_age
+                # the gauge of a skipped fetch is the time of the cached one
+                - switch:
+                    - check: '@fresh'
+                      processors:
+                        - metric:
+                            type: gauge
+                            name: electricity_price_fetched_timestamp_seconds
+                            labels:
+                              dataset: spot
+                            value: '${! @cached_at }'
+                        - mapping: 'root = deleted()'
                 - mapping: |
                     root = ""
                     meta url = env("API_BASE_URL").not_null() + "/dataset/" + env("SPOT_DATASET").not_null() + "?start=StartOfDay&end=StartOfDay&endOffset=" + env("SPOT_WINDOW").not_null() + "&columns=TimeUTC,TimeDK,DayAheadPriceDKK&limit=" + env("SPOT_LIMIT").not_null() + "&filter=" + {"PriceArea": [env("PRICE_AREA").not_null()]}.string().escape_url_query()
@@ -149,7 +160,18 @@ pipeline:
                     result_map: 'meta cached_at = this.fetched_at'
                 - mapping: |
                     let min_age = env("TARIFF_MIN_AGE").not_null().parse_duration() / 1000000000
-                    root = if now().ts_unix() - @cached_at.number() < $min_age { deleted() } else { this }
+                    meta fresh = now().ts_unix() - @cached_at.number() < $min_age
+                # the gauge of a skipped fetch is the time of the cached one
+                - switch:
+                    - check: '@fresh'
+                      processors:
+                        - metric:
+                            type: gauge
+                            name: electricity_price_fetched_timestamp_seconds
+                            labels:
+                              dataset: tariffs
+                            value: '${! @cached_at }'
+                        - mapping: 'root = deleted()'
                 - mapping: |
                     root = ""
                     let codes = [env("GRID_CHARGE_CODE").not_null(), env("TRANSMISSION_CHARGE_CODE").not_null(), env("SYSTEM_CHARGE_CODE").not_null(), env("ELAFGIFT_CHARGE_CODE").not_null()]
