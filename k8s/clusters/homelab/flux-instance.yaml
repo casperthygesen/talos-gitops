@@ -41,6 +41,16 @@ spec:
             name: notification-controller
           spec:
             replicas: 0
+      # No controller listens at the address the operator sets, so the event posts fail with connection refused. The test op fails the patch if the argument moves.
+      - target:
+          kind: Deployment
+          name: "(source|kustomize|helm)-controller"
+        patch: |
+          - op: test
+            path: /spec/template/spec/containers/0/args/0
+            value: --events-addr=http://notification-controller.flux-system.svc.cluster.local./
+          - op: remove
+            path: /spec/template/spec/containers/0/args/0
       # source-controller applies an artifact only when its cosign signature verifies against the key in the secret
       - target:
           kind: OCIRepository
