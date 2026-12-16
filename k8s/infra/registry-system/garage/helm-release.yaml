@@ -34,7 +34,7 @@ spec:
   # https://github.com/datahub-local/garage-helm/blob/main/charts/garage/values.yaml
   values:
     deployment:
-      replicaCount: 2
+      replicaCount: 3
       # without a layout the nodes are not ready, so OrderedReady would never start the second one
       podManagementPolicy: Parallel
     # small-cpu nodes (patches/homelab/nodes/*/cpu.yaml): the 400m request goes to the other nodes when there is room
@@ -112,8 +112,8 @@ spec:
         storageClass: lvm-fast
         size: 2Gi
       data:
-        storageClass: lvm-fast
-        # The claims are in pvc.yaml: the template is immutable, so this value is only what a missing claim would get.
-        size: 120Gi
+        # the same class and size as the claims in pvc.yaml, so a claim the StatefulSet creates matches them
+        storageClass: lvm-bulk
+        size: 150Gi
     clusterConfig:
       enabled: false
