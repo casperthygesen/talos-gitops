@@ -70,10 +70,8 @@ check "ImageOS is ubuntu24" test "${ImageOS:-}" = ubuntu24
 # --- the runner and its hooks
 check "runner listener starts" /home/runner/bin/Runner.Listener --version
 check "run.sh exists" test -x /home/runner/run.sh
-for node in node20 node24; do
-  check "bundled ${node}" "/home/runner/externals/${node}/bin/node" --version
-  check "bundled ${node} has no npm" test ! -e "/home/runner/externals/${node}/lib/node_modules"
-done
+check "bundled node24" /home/runner/externals/node24/bin/node --version
+check "bundled node24 has no npm" test ! -e /home/runner/externals/node24/lib/node_modules
 check "k8s hook" test -f /home/runner/k8s/index.js
 check "k8s-novolume hook" test -f /home/runner/k8s-novolume/index.js
 check "Runner.Worker.dll is writable by runner (use-cache-server)" test -w /home/runner/bin/Runner.Worker.dll
