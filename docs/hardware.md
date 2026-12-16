@@ -10,7 +10,7 @@ Kubernetes capacity last captured 2026-11-24. Installed RAM is the physical capa
 | talos-11a-esj | elaphant | 0 | 192.168.1.184 | 8 | 64 GB | 62 GiB | ASUS `NUC15CRHC3` | enp87s0 (88:ae:dd:68:01:ed) | nvme KINGSTON SNV3S1000G 1 TB (50026B76874D970E); nvme TS256GMTE400S 256 GB (J029620144); USB 4 TB | [x] |
 | talos-tba-msi | nosticker | 2 | 192.168.1.146 | 4 | 16 GB | 15 GiB | Lenovo ThinkCentre M900x `10LYS00P00` | eno1 (00:23:24:c1:62:01) | nvme KINGSTON SNV2S1000G 1 TB (50026B738311F2C9); SATA SAMSUNG MZ7TY256 256 GB; USB 1 TB (Portable USB 3.0) | [x] |
 | talos-vt2-qp8 | hackyourfuture | 1 | 192.168.1.112 | 2 | 32 GB | 31 GiB | Intel NUC `NUC11ATKC2` | eno1 (88:ae:dd:03:8b:cd) | nvme INTEL SSDPEKNW512G8 512 GB (PHNH21220250512A); USB 4 TB (Expansion HDD) | [x] |
-| talos-2jc-qux | chainguard | 3 | 192.168.1.173 | 4 | 32 GB | 31 GiB | Lenovo ThinkCentre M900x | unknown | nvme Samsung SSD 990 PRO 1TB 1 TB (S6Z1NU0X583360B); SATA INTENSO SSD 256 GB | [x] |
+| talos-2jc-qux | chainguard | 3 | 192.168.1.173 | 4 | 32 GB | 31 GiB | Lenovo ThinkCentre M900x | unknown | nvme Samsung SSD 990 PRO 1TB 1 TB (S6Z1NU0X583360B); SATA INTENSO SSD 256 GB; USB 1 TB (Portable USB 3.0) | [x] |
 
 The rack is also a node label, `topology.homelab/rack: rack-N`, set by `patches/homelab/nodes/<node>/rack.yaml` (one directory per node, with its LVM patch). Use it as `topologyKey` in pod anti-affinity or `topologySpreadConstraints`. Apply the patches to the matching machines in Omni; nothing is labelled in the cluster until then.
 
