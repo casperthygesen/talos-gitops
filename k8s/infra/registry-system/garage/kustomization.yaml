@@ -6,6 +6,7 @@ resources:
   - helm-repository.yaml
   - external-secrets.yaml
   - layout-job.yaml
+  - layout-cronjob.yaml
   - pvc.yaml
   - pdb.yaml
 configMapGenerator:
