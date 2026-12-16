@@ -15,7 +15,7 @@ spec:
   template:
     metadata:
       annotations:
-        cilium.io/cilium-configmap-checksum: 7b05fc495b67e008c1fdbbccff27be5e9b7676a1165c04db11bca9a0105e856f
+        cilium.io/cilium-configmap-checksum: 87fbf6c08edf80f8b0110aef2fa8da9f24972e218a43b7efa534992269ef6488
         kubectl.kubernetes.io/default-container: cilium-agent
       labels:
         app.kubernetes.io/name: cilium-agent
