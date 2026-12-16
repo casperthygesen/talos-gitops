@@ -40,3 +40,29 @@ data:
           help: Unix time the VulnerabilityReport was created, which is when its image
             was last scanned
           name: created
+      - groupVersionKind:
+          group: kubevirt.io
+          kind: VirtualMachine
+          version: v1
+        labelsFromPath:
+          name:
+          - metadata
+          - name
+          namespace:
+          - metadata
+          - namespace
+        metricNamePrefix: kube_customresource_virtualmachine
+        metrics:
+        - each:
+            info:
+              labelsFromPath:
+                status:
+                - status
+                type:
+                - type
+              path:
+              - status
+              - conditions
+            type: Info
+          help: One series per condition in status.conditions of the VirtualMachine
+          name: condition
