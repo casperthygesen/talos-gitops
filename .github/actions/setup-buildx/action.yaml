@@ -1,5 +1,5 @@
 name: Set up Docker Buildx
-description: Sets up Buildx. On the private runner the BuildKit image and the base images come through the zot caches (needs a checkout for buildkitd-zot.toml).
+description: Sets up Buildx with BuildKit from mirror.gcr.io. On the private runner it and the base images come through the zot caches (needs a checkout for buildkitd-zot.toml).
 runs:
   using: composite
   steps:
@@ -13,17 +13,17 @@ runs:
         # renovate: datasource=docker depName=moby/buildkit
         image: moby/buildkit:v0.35.1@sha256:baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c
       run: |
-        # on the private runner Docker Hub is not reachable: the image comes through zot
-        if [[ "${RUNNER_ENVIRONMENT}" == self-hosted ]]; then
-          {
-            echo "driver-opts<<DRIVER_OPTS"
-            echo "image=zot.registry-system.svc.cluster.local:5000/mirror.gcr.io/${image}"
-            # on the runner VMs the cluster names of zot and the cache server are hosts entries of the runner container (AddHost= of its
-            # site drop-in): BuildKit shares its network, and so its /etc/hosts, to pull from zot and to save and load the type=gha cache
-            if [[ "${BUILDKIT_HOST_NETWORK:-}" == true ]]; then echo "network=host"; fi
-            echo "DRIVER_OPTS"
-          } >> "$GITHUB_OUTPUT"
-        fi
+        # not Docker Hub: it rate limits hosted runners and is not reachable from the private ones
+        ref="mirror.gcr.io/${image}"
+        if [[ "${RUNNER_ENVIRONMENT}" == self-hosted ]]; then ref="zot.registry-system.svc.cluster.local:5000/${ref}"; fi
+        {
+          echo "driver-opts<<DRIVER_OPTS"
+          echo "image=${ref}"
+          # on the runner VMs the cluster names of zot and the cache server are hosts entries of the runner container (AddHost= of its
+          # site drop-in): BuildKit shares its network, and so its /etc/hosts, to pull from zot and to save and load the type=gha cache
+          if [[ "${BUILDKIT_HOST_NETWORK:-}" == true ]]; then echo "network=host"; fi
+          echo "DRIVER_OPTS"
+        } >> "$GITHUB_OUTPUT"
     - name: BuildKit config
       id: config
       if: runner.environment == 'self-hosted'
