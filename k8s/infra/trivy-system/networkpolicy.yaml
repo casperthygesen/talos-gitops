@@ -59,6 +59,15 @@ spec:
         - ports:
             - port: "4954"
               protocol: TCP
+    # the wait-for-zot init container
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: registry-system
+            k8s:app.kubernetes.io/name: zot
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP
 ---
 # Trivy server: pulls images through zot, its only peer besides the API server.
 apiVersion: cilium.io/v2

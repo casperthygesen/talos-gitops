@@ -29,6 +29,36 @@ spec:
   postRenderers:
     - kustomize:
         patches:
+          # The operator scans every workload without a report as soon as it starts, which after a node reboot is before zot serves
+          # again: the scan jobs then fail on a 503 from zot. The operator starts only once zot answers.
+          - target:
+              kind: Deployment
+              name: trivy-operator
+            patch: |
+              - op: add
+                path: /spec/template/spec/initContainers
+                value:
+                  - name: wait-for-zot
+                    # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
+                    image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261215.1963@sha256:25e50d987fb6b9777a798355eb38c6fd7b28f53141b232605b8eb1fee361296f
+                    command:
+                      - bash
+                      - -c
+                      - until curl -fsS -o /dev/null --max-time 5 https://zot.registry-system.svc.cluster.local:5000/v2/; do echo "waiting for zot"; sleep 5; done
+                    resources:
+                      requests:
+                        cpu: 10m
+                        memory: 16Mi
+                      limits:
+                        memory: 64Mi
+                    securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      runAsNonRoot: true
+                      runAsUser: 65532
+                      capabilities:
+                        drop:
+                          - ALL
           - target:
               kind: StatefulSet
               name: trivy-server
