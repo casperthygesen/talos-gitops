@@ -51,7 +51,7 @@ spec:
           mode: Required
         primaries:
           mode: Required
-        # six pods on four nodes: at most two on a node, so one node down never takes more than two. Not Required: the operator
+        # evens out new pods over the nodes (best effort: volumes keep an existing pod where it is). Not Required: the operator
         # rejects it at the strength of `primaries`.
         pods:
           mode: Preferred
