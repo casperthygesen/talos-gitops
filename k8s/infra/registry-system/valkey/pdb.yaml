@@ -2,6 +2,9 @@
 # pods share four nodes; only a shard's own pods and the primaries are kept apart, so a node can hold several replicas of different shards: a
 # cluster-wide budget of one blocks the drain of that node as soon as its first pod is evicted and stays Pending. A shard loses data only when its primary and replica are down together; they never share a node,
 # so draining one node at a time is allowed and a second node is refused until the first pods are back.
+# Gap: roles change after a failover, so a node can end up with two primaries and draining it leaves one of three. Replace these with the
+# operator's per-shard mode when it exists (valkey-io/valkey-operator#303; tracked in #2626).
+
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
