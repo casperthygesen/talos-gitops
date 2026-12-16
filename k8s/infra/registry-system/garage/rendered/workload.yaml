@@ -32,6 +32,13 @@ spec:
         prometheus-scrape: "true"
     spec:
       affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - preference:
+              matchExpressions:
+              - key: node.homelab/small-cpu
+                operator: DoesNotExist
+            weight: 100
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
           - labelSelector:
