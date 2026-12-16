@@ -1,7 +1,7 @@
 # CLI tools the CI workflows and scripts use. One place for the versions; Renovate's mise manager keeps them current.
 # Workflows install the subset they need with jdx/mise-action (install_args); locally, `mise install` gives the same set.
 [tools]
-yq = "4.54.3"
+yq = "4.55.1"
 kubeconform = "0.8.0"
 "github:fluxcd/flux-schema" = "0.18.1"
 kustomize = "5.8.3"
