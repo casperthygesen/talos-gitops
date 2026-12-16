@@ -1290,6 +1290,13 @@ spec:
             - readinessProbeMissing
             - notReadOnlyRootFilesystem
             - tagNotSpecified
+        # the operator generates VMAlert's config-init and rejects a patch of it (a second config-init without an image)
+        - namespace: victoria-metrics-system
+          containerNames:
+            - config-init
+          rules:
+            - privilegeEscalationAllowed
+            - insecureCapabilities
         # KubeVirt generates the launcher pod of every VM: a writable root filesystem and no probes on the compute container
         - controllerNames:
             - virt-launcher

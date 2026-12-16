@@ -37,13 +37,6 @@ spec:
     fsGroup: 65534
     seccompProfile:
       type: RuntimeDefault
-  initContainers:
-    - name: config-init
-      securityContext:
-        allowPrivilegeEscalation: false
-        capabilities:
-          drop:
-            - ALL
   containers:
     - name: vmalert
       securityContext:
