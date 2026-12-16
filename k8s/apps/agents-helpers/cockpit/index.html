@@ -766,7 +766,7 @@ const PowerPanel = (d, stats, warning) => {
     ${d.power_trend?.length ? Trend({ title: "Power draw", data: d.power_trend, labels: [["power", "Rack"]], end: d.generated_at, duration, step, unit: "W", window: win, secondary: price?.length ? { points: price, name: "Price, kr/kWh", unit: " kr" } : null }) : nothing}
     ${Number.isFinite(stats.current) ? html`
       <table class="hardware-table" aria-label="Rack power draw">
-        <thead><tr><th scope="col"></th><th scope="col" class="hardware-now">Now</th><th scope="col" title="Mean draw over the window; minutes without a reading are left out">Average</th><th scope="col" title="Highest draw in the window; hover the value for the time">Peak</th><th scope="col" title="Energy used over the window, from the plug's own counter">Energy</th></tr></thead>
+        <thead><tr><th scope="col"></th><th scope="col" class="hardware-now">Now</th><th scope="col" title="Mean draw over the window; minutes without a reading are left out">Average</th><th scope="col" title="Highest draw in the window; hover the value for the time">Peak</th><th scope="col" title="Energy used over the selected window, from the plug's own counter">Energy, ${win}</th></tr></thead>
         <tbody><tr><th scope="row">Last ${win}</th>${cell(stats.current, "hardware-now")}${cell(stats.avg, "hardware-history")}${cell(stats.peak, "hardware-history", Number.isFinite(stats.peak_at) ? `at ${peakAtText(stats.peak_at, win)}` : null)}
           ${Number.isFinite(stats.energy_kwh) ? html`<td class="hardware-history">${energyText(stats.energy_kwh)}</td>` : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`}</tr>
           ${Number.isFinite(stats.price_now) ? PriceRow(stats, priceCell) : nothing}</tbody>
