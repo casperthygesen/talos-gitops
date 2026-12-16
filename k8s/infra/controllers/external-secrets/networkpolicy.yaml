@@ -106,6 +106,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: garage-system
             k8s:app.kubernetes.io/name: garage
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: registry-system
+            k8s:app.kubernetes.io/name: garage
       toPorts:
         - ports:
             - port: "3903"
