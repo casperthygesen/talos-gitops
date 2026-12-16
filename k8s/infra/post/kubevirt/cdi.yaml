@@ -27,7 +27,7 @@ spec:
     scratchSpaceStorageClass: lvm-bulk # scratch space is as big as the image: keep it off the small NVMe groups
     podResourceRequirements:
       requests:
-        cpu: "100m"
+        cpu: "30m"
         memory: "60M"
       limits:
         memory: "2Gi"
