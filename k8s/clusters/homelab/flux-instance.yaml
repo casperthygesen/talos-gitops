@@ -28,6 +28,14 @@ spec:
     size: small
   kustomize:
     patches:
+      # Events go to the notification-controller of flux-hook-system (zone edge), the only one that runs. Appended, so the last --events-addr wins whether or not the operator sets one.
+      - target:
+          kind: Deployment
+          name: "(source|kustomize|helm)-controller"
+        patch: |
+          - op: add
+            path: /spec/template/spec/containers/0/args/-
+            value: --events-addr=http://notification-controller-events.flux-hook-system.svc.cluster.local./
       # source-controller applies an artifact only when its cosign signature verifies against the key in the secret
       - target:
           kind: OCIRepository

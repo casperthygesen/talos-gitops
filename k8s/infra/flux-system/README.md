@@ -1,7 +1,7 @@
 # Flux webhook (reconcile on push)
 
 The Receiver, its controller and the token copy are in `k8s/infra/flux-hook-system/` (zone `edge`); this directory keeps the Secret `flux-webhook-token`, which External Secrets copies there.
-The controller is a second notification-controller started by hand (`deployment.yaml`): the FluxInstance does not install the component in `flux-system`, so no controller with the API access of all Flux controllers is reachable from the webhook. Its image tag and digest follow `distribution.version` of the FluxInstance. The Receiver path contains a hash of the Receiver's name and namespace, so it changed with the move.
+The controller is a second notification-controller started by hand (`deployment.yaml`): the FluxInstance does not install the component in `flux-system`, so no controller with the API access of all Flux controllers is reachable from the webhook. Its image tag and digest follow `distribution.version` of the FluxInstance. The source, kustomize and helm controllers post their events to it on port 9090 (`notification-controller-events`; `--events-addr` in `flux-instance.yaml`, egress and ingress policies in both namespaces). The Receiver path contains a hash of the Receiver's name and namespace, so it changed with the move.
 
 ```
 GitHub package webhook -> Cloudflare -> tunnel -> cloudflared + Traefik -> notification-controller in flux-hook-system (webhook-receiver) -> OCIRepository flux-system

@@ -43,6 +43,8 @@ spec:
           ports:
             - name: http-webhook
               containerPort: 9292
+            - name: http-events
+              containerPort: 9090
             - name: healthz
               containerPort: 9440
           readinessProbe:
