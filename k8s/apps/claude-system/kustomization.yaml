@@ -7,7 +7,6 @@ resources:
   - dependency-track/rbac.yaml
   - networkpolicy.yaml
   - pvc.yaml
-  - runtimeclass.yaml
   - deployment.yaml
   - externalsecret.yaml
   - claude-cloudflare.enc.yaml
