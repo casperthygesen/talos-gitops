@@ -1280,6 +1280,7 @@ spec:
           containerNames:
             - vmsingle
             - vmalert
+            - config-init
             - config-reloader
           rules:
             - cpuRequestsMissing
@@ -1289,6 +1290,13 @@ spec:
             - readinessProbeMissing
             - notReadOnlyRootFilesystem
             - tagNotSpecified
+        # KubeVirt generates the launcher pod of every VM: a writable root filesystem and no probes on the compute container
+        - controllerNames:
+            - virt-launcher
+          rules:
+            - livenessProbeMissing
+            - readinessProbeMissing
+            - notReadOnlyRootFilesystem
         # non-root with only NET_BIND_SERVICE, but the binary's file capability needs allowPrivilegeEscalation
         - controllerNames:
             - adguard-deployment
