@@ -1167,6 +1167,12 @@ data:
         - readinessProbeMissing
         - notReadOnlyRootFilesystem
         - tagNotSpecified
+      - containerNames:
+        - config-init
+        namespace: victoria-metrics-system
+        rules:
+        - privilegeEscalationAllowed
+        - insecureCapabilities
       - controllerNames:
         - virt-launcher
         rules:
