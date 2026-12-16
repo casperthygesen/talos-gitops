@@ -15,6 +15,7 @@ spec:
     - name: gitops-infra-bootstrap
     - name: gitops-infra-secret-store
     - name: gitops-infra-dependency-track-system
+    - name: gitops-infra-external-secrets
   sourceRef:
     kind: OCIRepository
     name: flux-system

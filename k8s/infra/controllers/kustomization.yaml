@@ -4,7 +4,6 @@ kind: Kustomization
 resources:
   - cert-manager/
   - trust-manager/
-  - external-secrets/
   - metallb/
   - cnpg-system/
   - valkey-operator-system/

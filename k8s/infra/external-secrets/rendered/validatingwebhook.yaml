@@ -11,6 +11,8 @@ metadata:
     app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
     external-secrets.io/component: webhook
+  annotations:
+    cert-manager.io/inject-ca-from: external-secrets-system/external-secrets-webhook
   namespace: external-secrets-system
 webhooks:
   - name: "validate.secretstore.external-secrets.io"
@@ -58,6 +60,8 @@ metadata:
     app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
     external-secrets.io/component: webhook
+  annotations:
+    cert-manager.io/inject-ca-from: external-secrets-system/external-secrets-webhook
   namespace: external-secrets-system
 webhooks:
   - name: "validate.externalsecret.external-secrets.io"

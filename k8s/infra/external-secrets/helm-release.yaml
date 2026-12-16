@@ -51,6 +51,13 @@ spec:
     priorityClassName: platform
     webhook:
       priorityClassName: platform
+      certManager:
+        enabled: true
+        cert:
+          issuerRef:
+            group: cert-manager.io
+            kind: ClusterIssuer
+            name: certificate-cluster-issuer
       podLabels:
         prometheus-scrape: "true"
       image:
@@ -64,18 +71,6 @@ spec:
           memory: 128Mi
       livenessProbe:
         enabled: true
+    # cert-manager issues and renews the webhook certificate, so there is no cert controller (and no ClusterRole that reads every Secret)
     certController:
-      priorityClassName: platform
-      podLabels:
-        prometheus-scrape: "true"
-      image:
-        # renovate: datasource=docker depName=ghcr.io/external-secrets/external-secrets versioning=docker
-        tag: v2.15.0@sha256:6888f243e5f8f7592c6d7fae2a5547c9e33531441b47b53807b9093b25a00e31
-      resources:
-        requests:
-          cpu: 10m
-          memory: 64Mi
-        limits:
-          memory: 128Mi
-      livenessProbe:
-        enabled: true
+      create: false
