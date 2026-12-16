@@ -1,0 +1,94 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/quay.io/cilium/cilium-envoy",
+  "author": "Dependency-Track",
+  "role": "Automated export from Dependency-Track",
+  "timestamp": "2026-12-16T20:08:05Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124851"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium-envoy?repository_url=quay.io%2Fcilium%2Fcilium-envoy",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/libzstd1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libzstd1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Reported on package libzstd1 1.5.5+dfsg2-2build1.1. zstd flaw: crafted compressed data makes ZSTD decompression leak an internal buffer into its output, for a program that decompresses attacker data and shows the result. libzstd1 is not loaded: the pod runs only cilium-envoy-starter and cilium-envoy, which need libc6, libatomic1 and libgcc-s1 (image-files needed on sha256:bdef13043ebaa7b9dcd8e3a86be41080bb5369e017cd759a12daf89e2b8fafe7). The importers of ZSTD_decompressStream in the image are dpkg-deb, libapt-pkg and libsystemd0, none of them run. Checked in cilium v1.20.5 (revision 150121410c14) with git grep: no non-test Go file, script under images/ or install/ or live pod command of the cilium, cilium-envoy, operator, relay or hubble-ui workloads runs openssl, dpkg or apt."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-136270"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium-envoy?repository_url=quay.io%2Fcilium%2Fcilium-envoy",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/libc-bin"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libc-bin"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "Reported on package libc-bin 2.39-0ubuntu8.12. glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE (setuid) programs, privilege escalation in glibc 2.2 to 2.44. It needs an attacker who controls the environment of a setuid program and can run it. The container runs as root (the image User is unset and the container securityContext sets no runAsUser), so setuid programs run with real uid 0 and AT_SECURE is not set; the environment of every process comes from the pod spec and the program that starts it (cilium-agent, cilium-envoy-starter), and no value is taken from a remote peer. Exec into the pod needs the cluster's pods/exec permission, which only the owner has."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-136270"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium-envoy?repository_url=quay.io%2Fcilium%2Fcilium-envoy",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/libc6"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "Reported on package libc6 2.39-0ubuntu8.12. glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE (setuid) programs, privilege escalation in glibc 2.2 to 2.44. It needs an attacker who controls the environment of a setuid program and can run it. The container runs as root (the image User is unset and the container securityContext sets no runAsUser), so setuid programs run with real uid 0 and AT_SECURE is not set; the environment of every process comes from the pod spec and the program that starts it (cilium-agent, cilium-envoy-starter), and no value is taken from a remote peer. Exec into the pod needs the cluster's pods/exec permission, which only the owner has."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-91094"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium-envoy?repository_url=quay.io%2Fcilium%2Fcilium-envoy",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/dpkg"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/dpkg"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Reported on package dpkg 1.22.6ubuntu6.6. dpkg flaw: dpkg-source restores quilt backup files through attacker-controlled .pc symlinks when it unpacks a 3.0 (quilt) source package. It needs dpkg-source to run on an attacker's source package. The pod runs only /usr/bin/cilium-envoy-starter, which starts cilium-envoy (live DaemonSet command). Checked in cilium v1.20.5 (revision 150121410c14) with git grep: no non-test Go file, script under images/ or install/ or live pod command of the cilium, cilium-envoy, operator, relay or hubble-ui workloads runs openssl, dpkg or apt."
+    }
+  ]
+}

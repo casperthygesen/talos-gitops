@@ -3,9 +3,30 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/mirror.gcr.io/openebs/lvm-driver",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-10T05:43:46Z",
-  "version": 5,
+  "timestamp": "2026-12-16T20:08:05Z",
+  "version": 6,
   "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2024-10963"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/linux-pam"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/linux-pam"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "linux-pam flaws (pam_access hostname matching, CVE-2024-10963; pam_namespace symlink races, CVE-2025-6020) only matter to a program that authenticates through PAM and loads these modules. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31eee4a033053d9c2f203e007a838c14823f3fd472c50651a98999 (Alpine, apk db /lib/apk/db/installed): lvm-driver is static, and image-files needed on every program the driver starts (lvm, wipefs, blkid, mkfs.xfs, mke2fs, e2fsck, xfs_growfs, resize2fs, mount, umount, findmnt, lsblk, blockdev, busybox; exec call sites in pkg/lvm at lvm-localpv v1.10.1, revision e8a234cbfeef) and on their shared libraries shows no link to libpam, and the pod has no login, su or sshd."
+    },
     {
       "vulnerability": {
         "name": "CVE-2024-3220"
@@ -302,6 +323,27 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-6020"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/linux-pam"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/linux-pam"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "linux-pam flaws (pam_access hostname matching, CVE-2024-10963; pam_namespace symlink races, CVE-2025-6020) only matter to a program that authenticates through PAM and loads these modules. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31eee4a033053d9c2f203e007a838c14823f3fd472c50651a98999 (Alpine, apk db /lib/apk/db/installed): lvm-driver is static, and image-files needed on every program the driver starts (lvm, wipefs, blkid, mkfs.xfs, mke2fs, e2fsck, xfs_growfs, resize2fs, mount, umount, findmnt, lsblk, blockdev, busybox; exec call sites in pkg/lvm at lvm-localpv v1.10.1, revision e8a234cbfeef) and on their shared libraries shows no link to libpam, and the pod has no login, su or sshd."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-69418"
       },
       "products": [
@@ -509,6 +551,33 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2026-107494 in libssl3: a malicious QUIC peer can queue unlimited RETIRE_CONNECTION_ID frames in OpenSSL's QUIC stack and exhaust memory. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Alpine 3.22, apk db /lib/apk/db/installed). The only programs importing libssl (image-files symbols) are ssl_client, libapk and python _ssl; none imports any QUIC entry point (no symbol matching QUIC, SSL_new_listener, SSL_new_domain, SSL_handle_events, SSL_accept_stream or SSL_new_stream), and the QUIC stack is only reachable through those calls."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-108472"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/xfsprogs"
+            },
+            {
+              "@id": "pkg:apk/alpine/xfsprogs-extra"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/xfsprogs"
+        },
+        {
+          "@id": "pkg:apk/alpine/xfsprogs-extra"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "xfsprogs flaw: the xfs_admin script does not validate its parameters, so crafted arguments run operating system commands. Needs a program that starts xfs_admin with attacker-chosen arguments. In lvm-localpv v1.10.1 (revision e8a234cbfeef) XFSAdminCommand is only a constant (pkg/lvm/lvm_util.go:57): git grep finds no call site and no other mention of xfs_admin, and the image entrypoint is /usr/local/bin/lvm-driver (static). The XFS tools the driver reaches are mkfs.xfs and xfs_growfs, which link only libblkid, libuuid, libinih, liburcu and musl (image-files needed on lvm-driver:1.10.1@sha256:41f73aba7f31eee4a033053d9c2f203e007a838c14823f3fd472c50651a98999); xfs_admin is a shell script that nothing in the pod runs."
     },
     {
       "vulnerability": {
@@ -1904,6 +1973,33 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-39821"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net"
+            },
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/net"
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "idna ToASCII and ToUnicode accept Punycode labels that decode to an ASCII-only label, which can defeat a privilege check made on the ASCII host name (GO-2026-5026; govulncheck v1.11.0 source mode on lvm-localpv v1.10.1, revision e8a234cbfeef, Go 1.24.7, reports it affected through call paths, run https://github.com/casperthygesen/talos-gitops/actions/runs/49848277607). The host names this process handles are fixed: its HTTP client is the Kubernetes client built by rest.InClusterConfig (pkg/mgmt/volume/start.go, pkg/mgmt/snapshot/start.go) to the in-cluster API server address, the gRPC endpoint is a unix socket (pkg/driver/grpc.go), and the one HTTP listener is the metrics server (pkg/driver/agent.go). git grep of non-test, non-generated source finds no idna, proxy or host-name handling, no host name comes from a request or volume parameter, and the live openebs-lvm-plugin containers of the controller and the four node pods have no HTTP_PROXY, HTTPS_PROXY or NO_PROXY variable (the httpproxy path is only active when one is set), so no attacker-chosen host name reaches idna."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-39822"
       },
       "products": [
@@ -1985,6 +2081,33 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2026-39826: a <script> tag with an empty or whitespace type attribute makes the escaper mishandle data. html/template escaping flaw that needs a trusted template to contain a specific construct. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Go 1.24.7, built from openebs/lvm-localpv e8a234cbfeef, the tag v1.10.1 commit and the binary's vcs.revision). The only html/template caller is golang.org/x/net/trace (Render, RenderEvents), registered on the metrics server's DefaultServeMux (/debug/requests, /debug/events); source of x/net v0.48.0 trace/trace.go and events.go has no <script>, <meta> or JavaScript context, so the construct is absent, and the handlers return 401 unless the request comes from localhost (default trace.AuthRequest) while the metrics port 9500 only accepts vmsingle (CiliumClusterwideNetworkPolicy prometheus-scrape)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-40200"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/musl"
+            },
+            {
+              "@id": "pkg:apk/alpine/musl-utils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/musl"
+        },
+        {
+          "@id": "pkg:apk/alpine/musl-utils"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "musl qsort flaw: stack corruption when sorting a very large array. The advisory states the element count must exceed about 7 million on 32-bit platforms or the 64th Leonardo number on 64-bit platforms, which it calls not practical. This image is x86_64 (image-files needed lists libc.musl-x86_64.so.1 for every program on lvm-driver:1.10.1@sha256:41f73aba7f31eee4a033053d9c2f203e007a838c14823f3fd472c50651a98999)). The 64-bit trigger needs more array elements than a process in this pod can hold."
     },
     {
       "vulnerability": {
@@ -2724,6 +2847,27 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2026-85091 in zlib: gz_write() leaves strm.next_in stale after a failed write(), so a later gz* write overflows the heap. Checked on lvm-driver:1.10.1@sha256:41f73aba7f31 (Alpine 3.22, apk db /lib/apk/db/installed). image-files symbols over all ELF files finds no importer of gzwrite, gzputs, gzputc, gzprintf, gzvprintf, gzflush, gzclearerr, gzopen or gzdopen, so no program or library in the image calls the gz write API (lvm-driver is a static Go binary that does not use libz)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-85280"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/lvm-driver?repository_url=mirror.gcr.io%2Fopenebs%2Flvm-driver",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/github.com/go-openapi/swag/yamlutils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/github.com/go-openapi/swag/yamlutils"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "go-openapi swag yamlutils.YAMLToJSON expands YAML aliases without a bound, so attacker YAML exhausts memory (CVE-2026-85280, fixed in swag 0.27.1; the Go vulnerability database has no entry, so govulncheck cannot check it). lvm-localpv v1.10.1 (revision e8a234cbfeef) does not use swag directly (go.mod lists it as indirect). The govulncheck-source module explanation of /usr/local/bin/lvm-driver (run https://github.com/casperthygesen/talos-gitops/actions/runs/49848750116) lists every importer of swag in the build: k8s.io/kube-openapi pkg/validation/spec and pkg/spec3 (swag) and go-openapi/jsonpointer (swag/jsonname only). The pinned kube-openapi (589584f1c912) calls only swag.ConcatJSON, ToDynamicJSON, the Convert*/Format*/Is* number helpers and DefaultJSONNameProvider; a grep of its non-test code finds no YAMLToJSON, BytesToYAMLDoc, YAMLDoc or LoadFromFileOrHTTP call. yamlutils is linked only because the swag package imports it, and nothing in the binary calls it."
     },
     {
       "vulnerability": {

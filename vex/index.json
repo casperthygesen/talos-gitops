@@ -1,10 +1,6 @@
 {
-  "updated_at": "2026-12-10T05:43:46Z",
+  "updated_at": "2026-12-16T20:08:05Z",
   "packages": [
-    {
-      "id": "pkg:apk/alpine/brotli-libs",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
-    },
     {
       "id": "pkg:apk/alpine/busybox",
       "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
@@ -14,52 +10,28 @@
       "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
     },
     {
-      "id": "pkg:apk/alpine/git",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
-    },
-    {
-      "id": "pkg:apk/alpine/git-init-template",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
-    },
-    {
       "id": "pkg:apk/alpine/libcrypto3",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
-    },
-    {
-      "id": "pkg:apk/alpine/libcurl",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/libexpat",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/libssl3",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
+    },
+    {
+      "id": "pkg:apk/alpine/linux-pam",
+      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/musl",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/musl-utils",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
-    },
-    {
-      "id": "pkg:apk/alpine/openssh-client-common",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
-    },
-    {
-      "id": "pkg:apk/alpine/openssh-client-default",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
-    },
-    {
-      "id": "pkg:apk/alpine/openssh-keygen",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
-    },
-    {
-      "id": "pkg:apk/alpine/pcre2",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/pyc",
@@ -82,8 +54,16 @@
       "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
     },
     {
+      "id": "pkg:apk/alpine/xfsprogs",
+      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
+    },
+    {
+      "id": "pkg:apk/alpine/xfsprogs-extra",
+      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
+    },
+    {
       "id": "pkg:apk/alpine/zlib",
-      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
+      "location": "pkg/oci/docker-hub-cache/nginxinc/nginx-unprivileged/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/apt",
@@ -111,27 +91,27 @@
     },
     {
       "id": "pkg:deb/debian/dbus",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/dbus-bin",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/dbus-daemon",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/dbus-session-bus-common",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/dbus-system-bus-common",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/dbus-user-session",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/diffutils",
@@ -283,7 +263,7 @@
     },
     {
       "id": "pkg:deb/debian/libdbus-1-3",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/libde265-0",
@@ -411,6 +391,10 @@
     },
     {
       "id": "pkg:deb/debian/libpcap0.8",
+      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/debian/libpcre2-8-0",
       "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
@@ -678,6 +662,10 @@
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
     {
+      "id": "pkg:deb/ubuntu/dpkg",
+      "location": "pkg/oci/quay.io/cilium/cilium-envoy/oci.openvex.json"
+    },
+    {
       "id": "pkg:deb/ubuntu/gpgv",
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
@@ -688,6 +676,18 @@
     {
       "id": "pkg:deb/ubuntu/libblkid1",
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libc-bin",
+      "location": "pkg/oci/quay.io/cilium/cilium-envoy/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libc-gconv-modules-extra",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libc6",
+      "location": "pkg/oci/quay.io/cilium/cilium-envoy/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libgssapi-krb5-2",
@@ -718,6 +718,10 @@
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
     {
+      "id": "pkg:deb/ubuntu/libssl3t64",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
       "id": "pkg:deb/ubuntu/libsystemd0",
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
@@ -730,6 +734,10 @@
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
     {
+      "id": "pkg:deb/ubuntu/libzstd1",
+      "location": "pkg/oci/quay.io/cilium/cilium-envoy/oci.openvex.json"
+    },
+    {
       "id": "pkg:deb/ubuntu/login",
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
@@ -739,6 +747,14 @@
     },
     {
       "id": "pkg:deb/ubuntu/mount",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/openssl",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/openssl-provider-legacy",
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
     {
@@ -770,6 +786,10 @@
       "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
     },
     {
+      "id": "pkg:golang/github.com/go-openapi/swag/yamlutils",
+      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
+    },
+    {
       "id": "pkg:golang/github.com/klauspost/compress",
       "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
     },
@@ -779,7 +799,7 @@
     },
     {
       "id": "pkg:golang/golang.org/x/crypto",
-      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:golang/golang.org/x/net",
@@ -795,7 +815,7 @@
     },
     {
       "id": "pkg:golang/google.golang.org/grpc",
-      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+      "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
       "id": "pkg:golang/stdlib",
@@ -804,10 +824,6 @@
     {
       "id": "pkg:oci/adguardhome?repository_url=mirror.gcr.io%2Fadguard%2Fadguardhome",
       "location": "pkg/oci/mirror.gcr.io/adguard/adguardhome/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/apiserver?repository_url=mirror.gcr.io%2Fdependencytrack%2Fapiserver",
-      "location": "pkg/oci/mirror.gcr.io/dependencytrack/apiserver/oci.openvex.json"
     },
     {
       "id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
@@ -838,6 +854,10 @@
       "location": "pkg/oci/quay.io/jetstack/cert-manager-webhook/oci.openvex.json"
     },
     {
+      "id": "pkg:oci/cilium-envoy?repository_url=quay.io%2Fcilium%2Fcilium-envoy",
+      "location": "pkg/oci/quay.io/cilium/cilium-envoy/oci.openvex.json"
+    },
+    {
       "id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
@@ -854,36 +874,24 @@
       "location": "pkg/oci/quay.io/metallb/controller/oci.openvex.json"
     },
     {
-      "id": "pkg:oci/frontend?repository_url=mirror.gcr.io%2Fdependencytrack%2Ffrontend",
-      "location": "pkg/oci/mirror.gcr.io/dependencytrack/frontend/oci.openvex.json"
-    },
-    {
       "id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
       "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
+    },
+    {
+      "id": "pkg:oci/hubble-relay?repository_url=quay.io%2Fcilium%2Fhubble-relay",
+      "location": "pkg/oci/quay.io/cilium/hubble-relay/oci.openvex.json"
+    },
+    {
+      "id": "pkg:oci/hubble-ui?repository_url=quay.io%2Fcilium%2Fhubble-ui",
+      "location": "pkg/oci/quay.io/cilium/hubble-ui/oci.openvex.json"
     },
     {
       "id": "pkg:oci/juicefs-csi-driver?repository_url=mirror.gcr.io%2Fjuicedata%2Fjuicefs-csi-driver",
       "location": "pkg/oci/mirror.gcr.io/juicedata/juicefs-csi-driver/oci.openvex.json"
     },
     {
-      "id": "pkg:oci/kube-apiserver?repository_url=registry.k8s.io%2Fkube-apiserver",
-      "location": "pkg/oci/registry.k8s.io/kube-apiserver/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/kube-controller-manager?repository_url=registry.k8s.io%2Fkube-controller-manager",
-      "location": "pkg/oci/registry.k8s.io/kube-controller-manager/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/kube-scheduler?repository_url=registry.k8s.io%2Fkube-scheduler",
-      "location": "pkg/oci/registry.k8s.io/kube-scheduler/oci.openvex.json"
-    },
-    {
       "id": "pkg:oci/kube-service-exposer?repository_url=ghcr.io%2Fsiderolabs%2Fkube-service-exposer",
       "location": "pkg/oci/ghcr.io/siderolabs/kube-service-exposer/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/kube-state-metrics?repository_url=registry.k8s.io%2Fkube-state-metrics%2Fkube-state-metrics",
-      "location": "pkg/oci/registry.k8s.io/kube-state-metrics/kube-state-metrics/oci.openvex.json"
     },
     {
       "id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
@@ -910,12 +918,20 @@
       "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
     },
     {
+      "id": "pkg:oci/nginx-unprivileged?repository_url=docker-hub-cache%2Fnginxinc%2Fnginx-unprivileged",
+      "location": "pkg/oci/docker-hub-cache/nginxinc/nginx-unprivileged/oci.openvex.json"
+    },
+    {
       "id": "pkg:oci/nginx-unprivileged?repository_url=mirror.gcr.io%2Fnginxinc%2Fnginx-unprivileged",
       "location": "pkg/oci/mirror.gcr.io/nginxinc/nginx-unprivileged/oci.openvex.json"
     },
     {
       "id": "pkg:oci/notification-controller?repository_url=ghcr.io%2Ffluxcd%2Fnotification-controller",
       "location": "pkg/oci/ghcr.io/fluxcd/notification-controller/oci.openvex.json"
+    },
+    {
+      "id": "pkg:oci/operator-generic?repository_url=quay.io%2Fcilium%2Foperator-generic",
+      "location": "pkg/oci/quay.io/cilium/operator-generic/oci.openvex.json"
     },
     {
       "id": "pkg:oci/polaris?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fpatched%2Fpolaris",
@@ -926,20 +942,12 @@
       "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
     },
     {
-      "id": "pkg:oci/prometheus?repository_url=quay.io%2Fprometheus%2Fprometheus",
-      "location": "pkg/oci/quay.io/prometheus/prometheus/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/rclone?repository_url=mirror.gcr.io%2Frclone%2Frclone",
-      "location": "pkg/oci/mirror.gcr.io/rclone/rclone/oci.openvex.json"
+      "id": "pkg:oci/python?repository_url=mirror.gcr.io%2Flibrary%2Fpython",
+      "location": "pkg/oci/mirror.gcr.io/library/python/oci.openvex.json"
     },
     {
       "id": "pkg:oci/source-controller?repository_url=ghcr.io%2Ffluxcd%2Fsource-controller",
       "location": "pkg/oci/ghcr.io/fluxcd/source-controller/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/traefik?repository_url=mirror.gcr.io%2Flibrary%2Ftraefik",
-      "location": "pkg/oci/mirror.gcr.io/library/traefik/oci.openvex.json"
     },
     {
       "id": "pkg:oci/trust-manager?repository_url=quay.io%2Fjetstack%2Ftrust-manager",
