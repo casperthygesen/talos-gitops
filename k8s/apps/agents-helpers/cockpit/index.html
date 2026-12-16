@@ -720,7 +720,6 @@ const peakAtText = (ts, win) => new Date(ts * 1000).toLocaleString([], win === "
 // The cost sums only the minutes that have a price, so it is used only when the price history covers most of the window.
 const COST_MIN_COVERAGE = 0.9;
 const priceCoverage = (stats) => (Number.isFinite(stats.price_coverage) ? Math.min(stats.price_coverage, 1) : 0);
-const WINDOW_DAYS = { "1h": 1 / 24, "24h": 1, "7d": 7 };
 const MONTH_DAYS = 30;
 const priceText = (value) => value.toFixed(2);
 const costText = (value) => `${Number(value.toFixed(value < 100 ? 1 : 0))} kr`;
@@ -742,13 +741,13 @@ const PriceRow = (stats, priceCell) => {
   </tr>`;
 };
 
-// What the rack costs: the cost of the window when most of it has a price, else its energy at the average price so far, extended to a day and a month.
-const RunRate = (stats, win) => {
-  const days = WINDOW_DAYS[win] ?? 1;
-  const exact = Number.isFinite(stats.cost) && priceCoverage(stats) >= COST_MIN_COVERAGE;
-  const perDay = exact ? stats.cost / days : (Number.isFinite(stats.energy_kwh) && Number.isFinite(stats.price_avg) ? stats.energy_kwh / days * stats.price_avg : null);
-  if (!Number.isFinite(perDay)) return nothing;
-  return html`<div class="hardware-note" title=${exact ? "The cost of the window at the price of each minute, extended to a day and a month" : "The energy of the window at the average price so far, extended to a day and a month"}>≈ ${costText(perDay)}/day · ≈ ${costText(perDay * MONTH_DAYS)}/month at this draw and price</div>`;
+// The last 24h, whatever window is selected: its energy and, when most of the day has a price, its cost at the price of each minute (else the energy at the average price so far).
+const DayLine = (stats) => {
+  if (!Number.isFinite(stats.day_energy_kwh)) return nothing;
+  const exact = Number.isFinite(stats.day_cost) && Math.min(stats.day_price_coverage ?? 0, 1) >= COST_MIN_COVERAGE;
+  const cost = exact ? stats.day_cost : (Number.isFinite(stats.day_price_avg) ? stats.day_energy_kwh * stats.day_price_avg : null);
+  const title = exact ? "The last 24 hours; the cost uses the price of each minute" : "The last 24 hours; the cost is the energy at the average price so far";
+  return html`<div class="hardware-note" title=${title}>Per day (last 24h): ${energyText(stats.day_energy_kwh)}${Number.isFinite(cost) ? html` · ${exact ? "" : "≈ "}${costText(cost)} · ≈ ${costText(cost * MONTH_DAYS)}/month` : nothing}</div>`;
 };
 
 const PowerPanel = (d, stats, warning) => {
@@ -769,10 +768,10 @@ const PowerPanel = (d, stats, warning) => {
       <table class="hardware-table" aria-label="Rack power draw">
         <thead><tr><th scope="col"></th><th scope="col" class="hardware-now">Now</th><th scope="col" title="Mean draw over the window; minutes without a reading are left out">Average</th><th scope="col" title="Highest draw in the window; hover the value for the time">Peak</th><th scope="col" title="Energy used over the window, from the plug's own counter">Energy</th></tr></thead>
         <tbody><tr><th scope="row">Last ${win}</th>${cell(stats.current, "hardware-now")}${cell(stats.avg, "hardware-history")}${cell(stats.peak, "hardware-history", Number.isFinite(stats.peak_at) ? `at ${peakAtText(stats.peak_at, win)}` : null)}
-          ${Number.isFinite(stats.energy_kwh) ? html`<td class="hardware-history">${energyText(stats.energy_kwh)}${win === "7d" ? html`<div class="muted">${energyText(stats.energy_kwh / 7)}/day</div>` : nothing}</td>` : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`}</tr>
+          ${Number.isFinite(stats.energy_kwh) ? html`<td class="hardware-history">${energyText(stats.energy_kwh)}</td>` : html`<td class="muted" aria-label="Unavailable" title="Unavailable">—</td>`}</tr>
           ${Number.isFinite(stats.price_now) ? PriceRow(stats, priceCell) : nothing}</tbody>
       </table>
-      ${Number.isFinite(stats.price_now) ? RunRate(stats, win) : nothing}` : Muted("No readings from the rack plug.")}
+      ${DayLine(stats)}` : Muted("No readings from the rack plug.")}
   `);
 };
 

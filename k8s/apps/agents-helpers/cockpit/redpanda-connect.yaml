@@ -431,7 +431,12 @@ processor_resources:
                   # the share of the window's minutes that have a price (the cost needs most of them)
                   {"stat": "price_coverage", "expr": "count_over_time(" + $price + "[" + @hardware_window + ":1m]) / " + $minutes},
                   # the plug's counter step of each minute, in kWh, at that minute's price
-                  {"stat": "cost", "expr": "sum_over_time((clamp_min(" + $counter + " - " + $counter + " offset 1m, 0) / 1000 * on() " + $price + ")[" + @hardware_window + ":1m])"}
+                  {"stat": "cost", "expr": "sum_over_time((clamp_min(" + $counter + " - " + $counter + " offset 1m, 0) / 1000 * on() " + $price + ")[" + @hardware_window + ":1m])"},
+                  # the same over a fixed 24h for the per-day line, so it does not change with the selected window
+                  {"stat": "day_energy_kwh", "expr": "clamp_min(max(last_over_time(shelly_energy_watt_hours_total" + $sel + "[3h])) - max(last_over_time(shelly_energy_watt_hours_total" + $sel + "[3h] offset 24h)), 0) / 1000"},
+                  {"stat": "day_price_avg", "expr": "avg_over_time(" + $price + "[24h:1m])"},
+                  {"stat": "day_price_coverage", "expr": "count_over_time(" + $price + "[24h:1m]) / 1440"},
+                  {"stat": "day_cost", "expr": "sum_over_time((clamp_min(" + $counter + " - " + $counter + " offset 1m, 0) / 1000 * on() " + $price + ")[24h:1m])"}
                 ].map_each(s -> "label_replace(" + s.expr + ", \"stat\", \"" + s.stat + "\", \"\", \"\")")
                 meta path = "/api/v1/query?query=" + $stats.join(" or ").escape_url_query()
                 root = ""
