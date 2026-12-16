@@ -33,6 +33,10 @@ spec:
     discovery:
       # the pod IP changes on a restart, the name does not
       preferredEndpointType: Hostname
+  podDisruptionBudget:
+    # Six pods on four nodes put two on one node, and the volumes are pinned to it: the first evicted pod stays Pending, and the operator's
+    # budget (one down) then blocks the second, so a node drain or upgrade never finishes. A single node down keeps every shard's quorum.
+    mode: Disabled
   persistence:
     size: 1Gi
     storageClassName: lvm-fast

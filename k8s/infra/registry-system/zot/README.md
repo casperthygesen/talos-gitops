@@ -71,12 +71,8 @@ The cache repositories (`buildcache/**`, `pr/**`) and the Trivy and VEX database
 ## Draining a node
 
 `lvm-fast` volumes are pinned to their node, so a zot, Garage or Valkey pod evicted from a cordoned node stays `Pending` until the
-node is back. A node can hold two Valkey pods, and the operator's PodDisruptionBudget allows one down at a time, so a normal
-`kubectl drain` waits for a pod that cannot recover. Skip the eviction API for one node at a time:
-
-```sh
-kubectl drain <node> --ignore-daemonsets --delete-emptydir-data --disable-eviction
-```
+node is back. A node can hold two Valkey pods; the Valkey budget is off (`podDisruptionBudget.mode: Disabled` in `valkey/valkeycluster.yaml`)
+so that a drain, such as an Omni upgrade, evicts both. Drain one node at a time.
 
 One node down is safe: zot keeps one replica, Garage keeps 2 of 3 nodes, and Valkey loses at most one primary, whose replica on
 another node takes over. A primary hands over in its `preStop` hook, so clients see a few failed requests at most.
