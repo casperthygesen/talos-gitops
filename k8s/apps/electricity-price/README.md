@@ -24,7 +24,7 @@ Subscriptions are not part of the per-kWh price. Every number and name above, th
 |---|---|
 | `electricity_price_dkk_per_kwh{component}` | `spot`, `grid`, `energinet`, `tax`, `vat`, `markup` and `total` for the current slot and hour |
 | `electricity_price_updated_timestamp_seconds` | when the gauges were last computed |
-| `electricity_price_valid_until_timestamp_seconds` | the gauges keep their last value when no price can be computed, so readers use them only until this time (the last computation plus `MAX_SLOT_AGE_SECONDS`) |
+| `electricity_price_valid_until_timestamp_seconds` | the gauges keep their last value when no price can be computed, so readers use them only until this time (the last computation plus `MAX_SLOT_AGE`) |
 | `electricity_price_fetched_timestamp_seconds{dataset}` | last good fetch |
 | `electricity_price_fetch_errors_total{dataset}` | failed fetches |
 
@@ -32,4 +32,4 @@ Subscriptions are not part of the per-kWh price. Every number and name above, th
 
 ## API limits
 
-The API allows a few requests a minute (HTTP 429 "Try again in N seconds") and blocks abusive IPs. The pipeline fetches the spot prices hourly and the tariffs every 6 hours, each with a narrow filter and a `limit`; runs one thread; shares a local rate limit of 3 requests a minute; and tries at most 3 times, 65 s apart. The gauges come from the cache every minute, so scrapes never reach the API. A failed fetch keeps the previous data. The last fetched data is kept in a file cache on a ReadWriteMany JuiceFS volume (`electricity-price-cache`, StorageClass `juicefs`), so a restart or a new pod computes prices at once and does not call the API until the next scheduled fetch; data older than `CACHE_MAX_AGE_SECONDS` is not used. Only the first start, or an unreadable cache file, waits for the first successful fetch.
+The API allows a few requests a minute (HTTP 429 "Try again in N seconds") and blocks abusive IPs. The pipeline fetches the spot prices hourly and the tariffs every 6 hours, each with a narrow filter and a `limit`; runs one thread; shares a local rate limit of 3 requests a minute; and tries at most 3 times, 65 s apart. The gauges come from the cache every minute, so scrapes never reach the API. A failed fetch keeps the previous data. The last fetched data is kept in a file cache on a ReadWriteMany JuiceFS volume (`electricity-price-cache`, StorageClass `juicefs`), so a restart or a new pod computes prices at once and does not call the API until the next scheduled fetch; data older than `CACHE_MAX_AGE` is not used. Only the first start, or an unreadable cache file, waits for the first successful fetch.
