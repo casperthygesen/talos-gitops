@@ -234,30 +234,10 @@ function gatewayOf(w, nsLabels, gatewayPolicies) {
 
 // ---- Inbound: what can be reached from outside the cluster ----
 
-// The router's DHCP range; the policies spell it as the CIDRs of 192.168.1.6 to .200.
-const LAN_DHCP = "192.168.1.6\u2013192.168.1.200";
 const ANY_OUTSIDE = "any host outside the cluster";
 // Reachable from the internet: a Cloudflare tunnel in the pod, or a rule that admits a public CIDR. From the LAN: a LoadBalancer Service whose
 // policy admits `world` (the LAN counts as world) or a private CIDR. From the Omni exposer: an annotated Service whose policy admits the nodes.
 // Cluster-internal ingress and cluster-wide policies (health checks, ICMP, metrics) are not looked at.
-// Adjacent IPv4 CIDRs as one range (the DHCP range is eight CIDRs); anything else stays as it is.
-function rangesOf(cidrs) {
-  const dot = (n) => [24, 16, 8, 0].map((shift) => Math.floor(n / 2 ** shift) % 256).join(".");
-  const ranges = [], other = [];
-  for (const c of cidrs) {
-    const m = /^(\d+\.\d+\.\d+\.\d+)(?:\/(\d+))?$/.exec(c);
-    if (!m) { other.push(c); continue; }
-    const size = 2 ** (32 - (m[2] ?? 32)), ip = m[1].split(".").reduce((n, octet) => n * 256 + +octet, 0), start = ip - (ip % size);
-    ranges.push([start, start + size - 1]);
-  }
-  const merged = [];
-  for (const r of ranges.sort((x, y) => x[0] - y[0])) {
-    const last = merged.at(-1);
-    if (last && r[0] <= last[1] + 1) last[1] = Math.max(last[1], r[1]); else merged.push(r);
-  }
-  return [...merged.map(([from, to]) => (from === to ? dot(from) : `${dot(from)}–${dot(to)}`)), ...other];
-}
-
 function inboundOf(w, nsLabels, d) {
   const labels = podLabels(w, nsLabels);
   const out = { internet: [], lan: [], omni: [] };
@@ -279,7 +259,7 @@ function inboundOf(w, nsLabels, d) {
   for (const svc of d.services) {
     if (svc.namespace !== w.namespace || !Object.keys(svc.selector).length || !selects({ matchLabels: svc.selector }, labels)) continue;
     if (svc.type === "LoadBalancer" && (anyWorld || privateCidrs.length))
-      out.lan.push({ service: svc.name, ips: svc.ips, ports: svc.ports, from: anyWorld ? ANY_OUTSIDE : rangesOf(privateCidrs).map((r) => (r === LAN_DHCP ? `LAN DHCP (${r})` : r)).join(", ") });
+      out.lan.push({ service: svc.name, ips: svc.ips, ports: svc.ports, from: anyWorld ? ANY_OUTSIDE : [...new Set(privateCidrs.map((c) => (c.startsWith("192.168.1.") ? "LAN" : c)))].join(", ") });
     if (svc.omni && nodes) out.omni.push(svc.name);
   }
   return out;
