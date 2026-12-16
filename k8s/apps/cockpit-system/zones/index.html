@@ -240,24 +240,22 @@ const ANY_OUTSIDE = "any host outside the cluster";
 // Reachable from the internet: a Cloudflare tunnel in the pod, or a rule that admits a public CIDR. From the LAN: a LoadBalancer Service whose
 // policy admits `world` (the LAN counts as world) or a private CIDR. From the Omni exposer: an annotated Service whose policy admits the nodes.
 // Cluster-internal ingress and cluster-wide policies (health checks, ICMP, metrics) are not looked at.
-// Adjacent and overlapping IPv4 CIDRs as ranges (a policy that allows .6 to .200 of a /24 lists eight CIDRs); a block that is exactly one CIDR stays one.
+// Adjacent IPv4 CIDRs as one range (the DHCP range is eight CIDRs); anything else stays as it is.
 function rangesOf(cidrs) {
-  const v4 = [], other = [];
+  const dot = (n) => [24, 16, 8, 0].map((shift) => Math.floor(n / 2 ** shift) % 256).join(".");
+  const ranges = [], other = [];
   for (const c of cidrs) {
-    const m = /^(\d+)\.(\d+)\.(\d+)\.(\d+)(?:\/(\d+))?$/.exec(c);
+    const m = /^(\d+\.\d+\.\d+\.\d+)(?:\/(\d+))?$/.exec(c);
     if (!m) { other.push(c); continue; }
-    const size = 2 ** (32 - (m[5] === undefined ? 32 : +m[5])), ip = ((+m[1] * 256 + +m[2]) * 256 + +m[3]) * 256 + +m[4], start = Math.floor(ip / size) * size;
-    v4.push([start, start + size - 1]);
+    const size = 2 ** (32 - (m[2] ?? 32)), ip = m[1].split(".").reduce((n, octet) => n * 256 + +octet, 0), start = ip - (ip % size);
+    ranges.push([start, start + size - 1]);
   }
-  v4.sort((a, b) => a[0] - b[0]);
   const merged = [];
-  for (const r of v4) { const l = merged[merged.length - 1]; if (l && r[0] <= l[1] + 1) l[1] = Math.max(l[1], r[1]); else merged.push([...r]); }
-  const dot = (n) => [16777216, 65536, 256, 1].map((u) => Math.floor(n / u) % 256).join(".");
-  const show = ([a, b]) => {
-    const size = b - a + 1, bits = Math.log2(size);
-    return size === 1 ? dot(a) : Number.isInteger(bits) && a % size === 0 ? `${dot(a)}/${32 - bits}` : `${dot(a)}\u2013${dot(b)}`;
-  };
-  return [...merged.map(show), ...other];
+  for (const r of ranges.sort((x, y) => x[0] - y[0])) {
+    const last = merged.at(-1);
+    if (last && r[0] <= last[1] + 1) last[1] = Math.max(last[1], r[1]); else merged.push(r);
+  }
+  return [...merged.map(([from, to]) => (from === to ? dot(from) : `${dot(from)}–${dot(to)}`)), ...other];
 }
 
 function inboundOf(w, nsLabels, d) {
