@@ -44,6 +44,15 @@ spec:
     # push to pr/** or buildcache/** needs a rerun. One replica would not survive a drain: its volume is pinned to a node.
     replicaCount: 2
     priorityClassName: system-cluster-critical
+    # small-cpu nodes (patches/homelab/nodes/*/cpu.yaml): the CPU request goes to the other nodes when there is room
+    affinity:
+      nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: node.homelab/small-cpu
+                  operator: DoesNotExist
     topologySpreadConstraints:
       - maxSkew: 1
         topologyKey: kubernetes.io/hostname
