@@ -11,6 +11,7 @@ resources:
   - clustersecretstore.yaml
   - rbac.yaml
   - repair-cronjob.yaml
+  - node-cleanup-cronjob.yaml
   - pvc.yaml
   - pdb.yaml
 configMapGenerator:
@@ -22,3 +23,11 @@ configMapGenerator:
         kustomize.toolkit.fluxcd.io/substitute: disabled
     files:
       - configure.sh
+  - name: garage-node-cleanup
+    namespace: registry-system
+    options:
+      disableNameSuffixHash: true
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - node-cleanup.sh
