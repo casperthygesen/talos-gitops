@@ -42,7 +42,7 @@ for OLD_ID in $(run_garage layout show | awk '/CURRENT CLUSTER LAYOUT/ {f=1; nex
     *"$OLD_ID"*) ;;
     *)
       echo "Removing the role of $OLD_ID"
-      run_garage layout remove "$OLD_ID" || true
+      run_garage layout remove "$OLD_ID"
       ;;
   esac
 done
