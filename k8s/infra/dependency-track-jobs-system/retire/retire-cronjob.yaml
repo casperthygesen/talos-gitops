@@ -36,7 +36,7 @@ spec:
           containers:
             - name: retire
               # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
-              image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261213.1772@sha256:371a7ce4d6ddd53128afd1c7e881a57dcb55c7f714e8abaa8c893e3ca716406b
+              image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261215.1963@sha256:25e50d987fb6b9777a798355eb38c6fd7b28f53141b232605b8eb1fee361296f
               command:
                 - sh
                 - /scripts/retire-projects.sh
