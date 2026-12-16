@@ -14,17 +14,17 @@ concurrency:
 
 jobs:
   cleanup:
-    # a fork's run has no access to the PAT
+    # a fork's run has no access to the token
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
-      # the PAT owns the packages; GITHUB_TOKEN cannot delete them. delete-tags would untag with empty manifests, which GHCR
+      # the token owns the packages; GITHUB_TOKEN cannot delete them. delete-tags would untag with empty manifests, which GHCR
       # rejects (HTTP 400), so whole images are deleted
       - name: Delete the pr-<n> images
         uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         with:
-          token: ${{ secrets.PAT_RENOVATEBOT }}
+          token: ${{ secrets.GHCR_CLEANUP_TOKEN }}
           owner: ${{ github.repository_owner }}
           use-regex: true
           keep-n-tagged: 0
