@@ -32,8 +32,9 @@ spec:
       pullPolicy: IfNotPresent
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/patched/polaris versioning=docker
       tag: 10.1.8-patched@sha256:e027246d11ed1777361ecde36f31258e3bd36106aaa0db962f525b3684ab793a
+    # the chart binds the dashboard to the view ClusterRole, which aggregates operator CRs; ../rbac.yaml grants the audited kinds explicitly
     rbac:
-      enabled: true
+      enabled: false
     dashboard:
       replicas: 2
       pdb:
