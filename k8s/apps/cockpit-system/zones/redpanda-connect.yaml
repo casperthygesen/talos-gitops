@@ -274,6 +274,7 @@ processor_resources:
           "fqdns": r.toFQDNs.or([]).map_each(f -> f.matchName.or(f.matchPattern.or(""))).filter(f -> f != ""),
           "entities": r.toEntities.or([]).filter(e -> e == "world" || e == "all" || e == "world-ipv4" || e == "world-ipv6"),
           "cidrs": r.toCIDR.or([]).concat(r.toCIDRSet.or([]).map_each(c -> c.cidr.or(""))).filter(c -> c != "" && !c.re_match("^(10\\.|127\\.|169\\.254\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|fc|fd|fe80|::1)")),
+          "public_only": r.toCIDRSet.or([]).filter(c -> c.cidr.or("") == "0.0.0.0/0" && c.except.or([]).contains("10.0.0.0/8") && c.except.or([]).contains("172.16.0.0/12") && c.except.or([]).contains("192.168.0.0/16")).length() > 0,
           "ports": r.toPorts.or([]).map_each(t -> t.ports.or([]).map_each(q -> q.port.or("") + if q.protocol.or("ANY") != "ANY" { "/" + q.protocol } else { "" })).flatten()
         }).filter(r -> r.fqdns.length() + r.entities.length() + r.cidrs.length() > 0)
       })).flatten().filter(s -> s.egress.length() + s.ingress.length() > 0)

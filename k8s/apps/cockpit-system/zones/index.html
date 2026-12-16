@@ -207,7 +207,7 @@ const isPublicCidr = (c) => (c.includes(":") ? !/^(fc|fd|fe80|::1)/i.test(c) : !
 // What one workload may reach on the internet, from the policies in its namespace whose endpoint selector matches its pod.
 function egressOf(w, nsLabels, policies) {
   const labels = podLabels(w, nsLabels);
-  const out = { domains: new Set(), cidrs: new Set(), any: false, ports: new Set(), policies: [] };
+  const out = { domains: new Set(), cidrs: new Set(), any: false, publicOnly: true, ports: new Set(), policies: [] };
   for (const p of policies) {
     if ((p.namespace !== w.namespace && !p.cluster_wide) || !selects(p.selector, labels)) continue;
     let used = false;
@@ -218,7 +218,7 @@ function egressOf(w, nsLabels, policies) {
       used = true;
       r.fqdns.forEach((f) => out.domains.add(f));
       public_.forEach((c) => out.cidrs.add(c));
-      if (anyRule) { out.any = true; r.ports.forEach((q) => out.ports.add(q)); }
+      if (anyRule) { out.any = true; r.ports.forEach((q) => out.ports.add(q)); if (r.entities.length || !r.public_only) out.publicOnly = false; }
     }
     if (used) out.policies.push(p.name);
   }
@@ -337,10 +337,10 @@ const destTraffic = (w, dest) => w.flows?.byDestination?.[win()]?.[dest] ?? null
 const deniedOf = (w) => w.denied.map((x) => ({ ...x, n: win() === "day" ? x.count : x.hour })).filter((x) => x.n > 0);
 // Risk weight of a workload: how exposed it is from outside plus how far it may reach out. Each direction counts its worst source.
 // Inbound: Omni login 1, a LoadBalancer reachable from named private ranges 2, from any host outside the cluster (Traefik) or the internet (tunnel, public CIDR) 3.
-// Egress: named domains 1, any address 3. The sum sorts the rows, highest first.
+// Egress: named domains 1 (up to 5), 2 (up to 20), 4 (more), any address 6. The sum sorts the rows, highest first.
 const RISK_INBOUND = (w) => Math.max(0, ...w.inbound.internet.map(() => 3), ...w.inbound.lan.map((x) => (x.from === ANY_OUTSIDE ? 3 : 2)), ...w.inbound.omni.map(() => 1));
-const RISK_EGRESS = { closed: 0, named: 1, mixed: 3, any: 3 };
-const riskOf = (w) => RISK_INBOUND(w) + (RISK_EGRESS[w.egress.level] ?? 0);
+const RISK_EGRESS = (e) => (e.level === "any" ? 6 : e.level === "named" ? [1, 2, 4][(e.domains.size + e.cidrs.size > 5) + (e.domains.size + e.cidrs.size > 20)] : 0);
+const riskOf = (w) => RISK_INBOUND(w) + RISK_EGRESS(w.egress);
 const byRisk = (a, b) => riskOf(b) - riskOf(a) || (b.flows?.[win()] ?? -1) - (a.flows?.[win()] ?? -1) || cmp(a.name, b.name);
 const byTraffic = (get) => (a, b) => (get(b) ?? -1) - (get(a) ?? -1) || cmp(a.name ?? a, b.name ?? b);
 
@@ -361,7 +361,7 @@ function workloadsTable(shown) {
     const chip = (d) => `<span class="chip mono">${esc(d)}</span>`;
     const top = Math.max(1, ...traffic.map((n) => n || 0));
     const line = (d, n) => `<div class="dr${n ? "" : " idle"}"><span class="mono">${esc(d)}</span><span class="bar"><i style="width:${n ? Math.max(3, Math.round((100 * n) / top)) : 0}%"></i></span><span class="num">${n ? compact(n) : "0"}</span></div>`;
-    const anyChip = e.level === "any" ? `<span class="chip open">Any address${e.ports.size ? " · " + esc([...e.ports].sort(cmp).join(", ")) : ""}</span>` : "";
+    const anyChip = e.level === "any" ? `<span class="chip open">Any ${e.publicOnly ? "public " : ""}address${e.ports.size ? " · " + esc([...e.ports].sort(cmp).join(", ")) : ""}</span>` : "";
     const list = !ranked ? `${shownD.map(chip).join("")}${rest.length ? `<details class="more"><summary class="chip">+${rest.length} more</summary><div class="chips">${rest.map(chip).join("")}</div></details>` : ""}`
       : "";
     const eg = !online ? `<span class="chip closed">No internet</span>`
