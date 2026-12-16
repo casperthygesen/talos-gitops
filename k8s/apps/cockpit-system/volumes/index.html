@@ -216,7 +216,7 @@ const JFS_CLASS = "juicefs", JFS_NS = "juicefs-system";
 const GARAGE_PAGES = {
   "juicefs-system": ON_OMNI ? "@@OMNI_URL@@".replace("%s", "garagejuicefs") : "http://192.168.1.226/",
   "garage-system": ON_OMNI ? "@@OMNI_URL@@".replace("%s", "garageshared") : "http://192.168.1.227/",
-  "registry-system": ON_OMNI ? "@@OMNI_URL@@".replace("%s", "garageregistry") : "http://192.168.1.228/",
+  "registry-system": ON_OMNI ? "@@OMNI_URL@@".replace("%s", "garagereg") : "http://192.168.1.228/",
 };
 const garagePage = (r) => (/^(data|meta)-garage-\d+$/.test(r.name) ? GARAGE_PAGES[r.ns] : undefined);
 const GIB = 2 ** 30;

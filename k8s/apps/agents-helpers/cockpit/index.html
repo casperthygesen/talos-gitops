@@ -237,7 +237,7 @@ const OMNI = "@@OMNI_URL@@";
 // of their own LoadBalancer Service (`<name>-lb` next to each service.yaml; the network policy lets only the kiosk in), and every other link is left
 // out: those pages change things, belong to another cluster or site, or have no way back to the cockpit.
 const ON_OMNI = location.hostname.endsWith(new URL(OMNI.replace("%s", "x")).hostname.slice(1));
-const LAN_HOSTS = { volumes: "192.168.1.221", claudeusage: "192.168.1.222", registry: "192.168.1.223", trivy: "192.168.1.224", zones: "192.168.1.225", garagejuicefs: "192.168.1.226", garageshared: "192.168.1.227", garageregistry: "192.168.1.228" };
+const LAN_HOSTS = { volumes: "192.168.1.221", claudeusage: "192.168.1.222", registry: "192.168.1.223", trivy: "192.168.1.224", zones: "192.168.1.225", garagejuicefs: "192.168.1.226", garageshared: "192.168.1.227", garagereg: "192.168.1.228" };
 const svcUrl = (key) => (ON_OMNI ? OMNI.replace("%s", key) : LAN_HOSTS[key] ? "http://" + LAN_HOSTS[key] + "/" : null);
 const GITHUB_PANELS = { "p-pull-requests": ["other", "Open pull requests"], "p-renovate-pull-requests": ["renovate", "Open pull requests"], "p-open-issues": ["issues", "Open issues"] };
 const OPEN = {
@@ -1050,7 +1050,8 @@ const SharePanel = (d) => {
 };
 
 // One row per cluster, each linking to its own page: [key of the status field and the page's exposer prefix, namespace].
-const GARAGES = [["juicefs", "juicefs-system"], ["shared", "garage-system"], ["registry", "registry-system"]];
+// [key of the data, namespace, Omni prefix of the Garage page]
+const GARAGES = [["juicefs", "juicefs-system", "garagejuicefs"], ["shared", "garage-system", "garageshared"], ["registry", "registry-system", "garagereg"]];
 const garageDown = (g) => (g.nodes_up !== null && g.nodes_up < g.nodes) || g.quorum === false;
 const GARAGE_STATE = { safe: ["ok", "healthy"], wait: ["warn", "wait"], unknown: ["none", "unknown"] };
 const garageState = (g) => (!g ? ["none", "unavailable"] : garageDown(g) ? ["bad", "degraded"] : GARAGE_STATE[g.verdict]);
@@ -1058,12 +1059,12 @@ const garageSummary = (key, g) => (!g ? `No answer from garage-${key}`
   : g.verdict === "safe" ? `${g.nodes_up} of ${g.nodes} nodes, all replacement checks pass`
   : g.failing.length ? g.failing.join(" · ") : "Some data is missing, see the page");
 const GaragePanel = (d) => {
-  const rows = GARAGES.map(([key, ns]) => ({ key, ns, g: d["garage_" + key] }));
+  const rows = GARAGES.map(([key, ns, page]) => ({ key, ns, page, g: d["garage_" + key] }));
   // the head shows the worst of the clusters
   const rank = ["bad", "warn", "none", "ok"];
   const [state, text] = rows.map((r) => garageState(r.g)).sort((a, b) => rank.indexOf(a[0]) - rank.indexOf(b[0]))[0];
-  return Panel({ title: "Garage", state, text, compact: state === "ok", d }, html`<ul class="rows">${rows.map(({ key, ns, g }) => html`<li>
-    <span class="l">${svcUrl("garage" + key) ? html`<a href=${svcUrl("garage" + key)}>${ns} →</a>` : html`<strong>${ns}</strong>`}<br />${Muted(garageSummary(key, g))}</span>
+  return Panel({ title: "Garage", state, text, compact: state === "ok", d }, html`<ul class="rows">${rows.map(({ key, ns, page, g }) => html`<li>
+    <span class="l">${svcUrl(page) ? html`<a href=${svcUrl(page)}>${ns} →</a>` : html`<strong>${ns}</strong>`}<br />${Muted(garageSummary(key, g))}</span>
     ${Pill(...garageState(g))}
   </li>`)}</ul>`);
 };
