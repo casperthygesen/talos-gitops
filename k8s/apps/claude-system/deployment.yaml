@@ -28,6 +28,7 @@ spec:
         dt-key-rev: "1"
         trust.portableinfo.cloud/public: "true" # api.anthropic.com, github.com, the package registries
     spec:
+      runtimeClassName: gvisor # needs the siderolabs/gvisor extension on the node (patches/homelab/cluster/gvisor-userns.yaml)
       serviceAccountName: claude
       terminationGracePeriodSeconds: 30
       dnsConfig:
