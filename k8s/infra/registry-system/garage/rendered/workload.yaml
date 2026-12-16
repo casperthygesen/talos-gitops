@@ -12,7 +12,7 @@ metadata:
   namespace: registry-system
 spec:
   podManagementPolicy: Parallel
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/component: garage
@@ -137,5 +137,5 @@ spec:
       - ReadWriteOnce
       resources:
         requests:
-          storage: 120Gi
-      storageClassName: lvm-fast
+          storage: 150Gi
+      storageClassName: lvm-bulk
