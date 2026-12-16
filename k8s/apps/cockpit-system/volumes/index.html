@@ -386,7 +386,7 @@ const JFS_ROLES = [
   { key: "blocks", name: "Block locations", what: "Garage metadata", match: /^meta-garage-\d+$/ },
 ];
 // What the volumes on JuiceFS are for; an unknown one shows its own name
-const JFS_USES = { "gha-cache-data-jfs": "GitHub Actions cache" };
+const JFS_USES = { "gha-cache-data-jfs": "GitHub Actions cache", "electricity-price-cache": "Electricity price cache" };
 
 const roleStats = (vols) => {
   const fullest = vols.slice().sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1))[0];

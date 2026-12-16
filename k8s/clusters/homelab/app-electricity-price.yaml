@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-electricity-price
+  namespace: flux-system
+  labels:
+    gitops.homelab/tier: apps
+spec:
+  interval: 30m
+  retryInterval: 2m
+  prune: true
+  dependsOn:
+    - name: gitops-infra-post
+  sourceRef:
+    kind: OCIRepository
+    name: flux-system
+  path: ../../k8s/apps/electricity-price
+  postBuild:
+    substitute:
+      var_substitution_enabled: "true"

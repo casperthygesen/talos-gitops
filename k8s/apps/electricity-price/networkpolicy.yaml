@@ -1,0 +1,45 @@
+# Default deny both ways. The metrics port is opened by the clusterwide prometheus-scrape policy (label prometheus-scrape).
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: electricity-price-default-deny
+  namespace: electricity-price-system
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: electricity-price
+  namespace: electricity-price-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: electricity-price
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          # lets Cilium learn the addresses behind the host for the FQDN rule below
+          rules:
+            dns:
+              - matchPattern: "*"
+    # Energi Data Service: spot prices and tariffs (public, read-only, no key)
+    - toFQDNs:
+        - matchName: api.energidataservice.dk
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
