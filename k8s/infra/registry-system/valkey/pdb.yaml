@@ -1,6 +1,6 @@
 # One budget per shard instead of the operator's single one (mode: Disabled in valkeycluster.yaml). The volumes are pinned to their node and six
-# pods share four nodes, so a node can hold two pods of different shards: a cluster-wide budget of one blocks the drain of that node as soon as
-# its first pod is evicted and stays Pending. A shard loses data only when its primary and replica are down together; they never share a node,
+# pods share four nodes; only a shard's own pods and the primaries are kept apart, so a node can hold several replicas of different shards: a
+# cluster-wide budget of one blocks the drain of that node as soon as its first pod is evicted and stays Pending. A shard loses data only when its primary and replica are down together; they never share a node,
 # so draining one node at a time is allowed and a second node is refused until the first pods are back.
 ---
 apiVersion: policy/v1
