@@ -133,3 +133,10 @@ rules:
     verbs:
       - list
       - watch
+  - apiGroups:
+      - kubevirt.io
+    resources:
+      - virtualmachines
+    verbs:
+      - list
+      - watch
