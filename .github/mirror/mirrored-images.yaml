@@ -44,7 +44,7 @@ ghcr.io:
       - "2.338.2-20261215.538"
     casperthygesen/talos-gitops/github-actions-runner-light:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light versioning=semver
-      - "2.338.2-20261214.1434"
+      - "2.338.2-20261215.1527"
     casperthygesen/talos-gitops/mirror-signer:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mirror-signer versioning=semver
       - "3.1.6-20261211.828"

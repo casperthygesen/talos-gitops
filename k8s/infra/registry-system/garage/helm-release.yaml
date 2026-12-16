@@ -112,8 +112,8 @@ spec:
         storageClass: lvm-fast
         size: 2Gi
       data:
-        storageClass: lvm-fast
-        # The claims are in pvc.yaml: the template is immutable, so this value is only what a missing claim would get.
-        size: 120Gi
+        # the same class and size as the claims in pvc.yaml, so a claim the StatefulSet creates matches them
+        storageClass: lvm-bulk
+        size: 150Gi
     clusterConfig:
       enabled: false

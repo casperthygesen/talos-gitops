@@ -137,5 +137,5 @@ spec:
       - ReadWriteOnce
       resources:
         requests:
-          storage: 120Gi
-      storageClassName: lvm-fast
+          storage: 150Gi
+      storageClassName: lvm-bulk
