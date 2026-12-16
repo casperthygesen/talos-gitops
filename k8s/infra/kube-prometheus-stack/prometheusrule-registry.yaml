@@ -54,8 +54,9 @@ spec:
             summary: More than 10% of zot requests fail with 5xx ({{ $value | humanizePercentage }})
             description: kubectl -n registry-system logs zot-0 shows the failing requests; check Garage (registry-system/garage) and the upstream sync errors.
         - alert: RegistryGarageDegraded
-          # cluster_healthy is 0 while a node of the layout (or of an older layout version) is disconnected, though quorum can still hold
-          expr: count(cluster_healthy{namespace="registry-system"}) < 3 or min(cluster_healthy{namespace="registry-system"}) == 0
+          # cluster_healthy is 0 while a node of the layout (or of an older layout version) is disconnected, though quorum can still hold;
+          # or vector(0) makes the alert fire when every series is gone (a broken ServiceMonitor), where count() alone returns nothing
+          expr: (count(cluster_healthy{namespace="registry-system"}) or vector(0)) < 3 or min(cluster_healthy{namespace="registry-system"}) == 0
           for: 10m
           labels:
             severity: warning
