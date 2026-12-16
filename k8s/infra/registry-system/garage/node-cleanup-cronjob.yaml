@@ -1,13 +1,11 @@
 # Deletes the GarageNode discovery objects of nodes that no longer exist (node-cleanup.sh). Idempotent: it deletes nothing while every Garage
-# pod is ready and only the objects of the current pods remain.
+# pod is ready and only the objects of the connected nodes remain. The token is the read-only one of the Garage page (GetClusterStatus).
 ---
 apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: garage-node-cleanup
   namespace: registry-system
-  labels:
-    jobs/manual: "true"
   annotations:
     jobs/description: "Delete the GarageNode discovery objects of Garage nodes that are gone; they make every pod keep dialling a dead address."
     jobs/group: Storage
@@ -23,6 +21,11 @@ spec:
       activeDeadlineSeconds: 300
       ttlSecondsAfterFinished: 604800
       template:
+        metadata:
+          labels:
+            # the garage policy gives the pod the admin port of the Garage pods; no instance label, so no Service selects it
+            app.kubernetes.io/name: garage
+            app.kubernetes.io/component: node-cleanup
         spec:
           restartPolicy: Never
           priorityClassName: low
@@ -39,6 +42,12 @@ spec:
               command:
                 - /bin/sh
                 - /scripts/node-cleanup.sh
+              env:
+                - name: GARAGE_PAGE_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: garage-page-token
+                      key: token
               resources:
                 requests:
                   cpu: 10m
