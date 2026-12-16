@@ -52,6 +52,13 @@ if [ -n "$CURRENT_VERSION" ]; then
   run_garage layout apply --version $((CURRENT_VERSION + 1)) || true
 fi
 
+# A removed node never acknowledges or syncs the new layout version, so older versions stay in the history and still count it
+# as a storage node (the peers keep dialling its address). Every pod answered above, so only nodes that are gone are skipped.
+CURRENT_VERSION=$(run_garage layout show | grep "Current cluster layout version" | awk '{print $5}')
+if [ -n "$CURRENT_VERSION" ]; then
+  run_garage layout skip-dead-nodes --version "$CURRENT_VERSION" --allow-missing-data
+fi
+
 # The layout must now hold exactly the ids of the pods; anything else fails the run instead of reporting success.
 LAYOUT_IDS=$(run_garage layout show | awk '/CURRENT CLUSTER LAYOUT/ {f=1; next} /^====/ {f=0} f && length($1)==16 && $1 ~ /^[0-9a-f]+$/ {print $1}')
 for ID in $ACTIVE_IDS; do
