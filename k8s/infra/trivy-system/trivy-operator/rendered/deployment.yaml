@@ -87,6 +87,28 @@ spec:
         - mountPath: /tmp
           name: cache-policies
           readOnly: false
+      initContainers:
+      - command:
+        - bash
+        - -c
+        - until curl -fsS -o /dev/null --max-time 5 https://zot.registry-system.svc.cluster.local:5000/v2/;
+          do echo "waiting for zot"; sleep 5; done
+        image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261215.1963@sha256:25e50d987fb6b9777a798355eb38c6fd7b28f53141b232605b8eb1fee361296f
+        name: wait-for-zot
+        resources:
+          limits:
+            memory: 64Mi
+          requests:
+            cpu: 10m
+            memory: 16Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 65532
       securityContext:
         runAsNonRoot: true
         seccompProfile:
