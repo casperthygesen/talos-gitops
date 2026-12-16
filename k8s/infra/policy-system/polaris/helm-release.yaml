@@ -1274,6 +1274,20 @@ spec:
             - clusterrolebindingClusterAdmin
             - clusterrolebindingPodExecAttach
             - clusterrolePodExecAttach
+        # VMSingle and VMAlert patch the containers the operator generates (the operator sets image, resources and probes)
+        - namespace: victoria-metrics-system
+          containerNames:
+            - vmsingle
+            - vmalert
+            - config-reloader
+          rules:
+            - cpuRequestsMissing
+            - memoryRequestsMissing
+            - memoryLimitsMissing
+            - livenessProbeMissing
+            - readinessProbeMissing
+            - notReadOnlyRootFilesystem
+            - tagNotSpecified
         # non-root with only NET_BIND_SERVICE, but the binary's file capability needs allowPrivilegeEscalation
         - controllerNames:
             - adguard-deployment
