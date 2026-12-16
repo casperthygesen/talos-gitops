@@ -68,7 +68,7 @@ spec:
               memory: 512Mi
             requests:
               cpu: 50m
-              memory: 96Mi
+              memory: 128Mi
           volumeMounts:
             - name: containerd-config
               mountPath: /etc/cri/conf.d/hosts
@@ -162,7 +162,7 @@ spec:
               memory: 512Mi
             requests:
               cpu: 50m
-              memory: 96Mi
+              memory: 128Mi
       volumes:
         - name: spegel-data
           hostPath:
