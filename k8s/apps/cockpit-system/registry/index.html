@@ -313,7 +313,7 @@ const registries = (d) => {
     const reg = registryOf(r.name);
     const x = by.get(reg) ?? { name: reg, images: [], size: 0 };
     const size = Number(r.size) || 0;
-    x.images.push({ name: r.name, image: imageOf(r.name), size, updated: r.updated, requests: asked ? asked.get(r.name) ?? 0 : null, tags: tagged ? tagged.get(r.name)?.count ?? 0 : null, newest: tagged ? tagged.get(r.name)?.newest ?? "" : "", gc: d.retention && tagged?.get(r.name)?.list ? gcOf(r.name, tagged.get(r.name).list, d.retention, now, d.gc_interval) : null });
+    x.images.push({ name: r.name, image: imageOf(r.name), size, updated: r.updated, requests: asked ? asked.get(r.name) ?? 0 : null, tags: tagged ? tagged.get(r.name)?.count ?? 0 : null, newest: tagged ? tagged.get(r.name)?.newest ?? "" : "", newestSize: tagged ? Number(tagged.get(r.name)?.newest_size) || 0 : 0, gc: d.retention && tagged?.get(r.name)?.list ? gcOf(r.name, tagged.get(r.name).list, d.retention, now, d.gc_interval) : null });
     x.size += size;
     by.set(reg, x);
   }
@@ -411,7 +411,7 @@ const commonRule = (images) => {
   return top ? { keeps: top[0], other: sum([...n.values()]) - top[1] } : null;
 };
 const ImageList = (images, asked, common) => html`<ul class="rows rank">${images.map((i) => html`<li>
-  <span class="l">${ON_OMNI ? html`<a class="img" href=${ZOT_UI + "image/" + encodeURIComponent(i.name)} title="Open in zot">${i.image}</a>` : html`<span class="img">${i.image}</span>`}${i.newest ? html` <span class="tag" title=${"Most recently pushed tag: " + i.newest}>${i.newest}</span>` : nothing}<span class="sub">${i.tags === null ? "" : `${num(i.tags)} ${i.tags === 1 ? "tag" : "tags"} · `}${sizeText(i.size)}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}</span>${GcLine(i.gc, common)}</span>
+  <span class="l">${ON_OMNI ? html`<a class="img" href=${ZOT_UI + "image/" + encodeURIComponent(i.name)} title="Open in zot">${i.image}</a>` : html`<span class="img">${i.image}</span>`}${i.newest ? html` <span class="tag" title=${"Most recently pushed tag: " + i.newest}>${i.newest}</span>` : nothing}<span class="sub">${i.tags === null ? "" : `${num(i.tags)} ${i.tags === 1 ? "tag" : "tags"} · `}${sizeText(i.size)}${i.newestSize ? html` <span title=${"Size of the most recently pushed tag, " + i.newest + ". The total counts every tag kept."}>· latest ${sizeText(i.newestSize)}</span>` : nothing}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}</span>${GcLine(i.gc, common)}</span>
   <span class=${"num n" + (asked && i.requests === 0 ? " none" : "")} title=${asked && i.requests === 0 ? "Not requested in 7 days" : nothing}>${asked ? num(i.requests) : "–"}</span>
 </li>`)}</ul>`;
 
