@@ -1,5 +1,6 @@
-# Deletes the GarageNode discovery objects of nodes that no longer exist (node-cleanup.sh). Idempotent: it deletes nothing while every Garage
-# pod is ready and only the objects of the connected nodes remain. The token is the read-only one of the Garage page (GetClusterStatus).
+# Cleans up after a Garage node that got a new id (node-cleanup.sh): deletes its GarageNode discovery object and lets Garage retire the layout
+# version it holds open. Idempotent: it changes nothing while every Garage pod is ready, only the connected nodes remain and one layout version is live.
+# The token can read the cluster status and the layout history and call skip-dead-nodes, nothing else (webhook.yaml).
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -7,7 +8,7 @@ metadata:
   name: garage-node-cleanup
   namespace: registry-system
   annotations:
-    jobs/description: "Delete the GarageNode discovery objects of Garage nodes that are gone; they make every pod keep dialling a dead address."
+    jobs/description: "Clean up after a Garage node that got a new id: delete its discovery object and retire the layout version it holds open; they make every pod keep dialling a dead address."
     jobs/group: Storage
     jobs/order: "64"
 spec:
@@ -43,10 +44,10 @@ spec:
                 - /bin/sh
                 - /scripts/node-cleanup.sh
               env:
-                - name: GARAGE_PAGE_TOKEN
+                - name: GARAGE_TOKEN
                   valueFrom:
                     secretKeyRef:
-                      name: garage-page-token
+                      name: garage-node-cleanup-token
                       key: token
               resources:
                 requests:

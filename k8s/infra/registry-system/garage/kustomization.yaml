@@ -12,7 +12,6 @@ resources:
   - rbac.yaml
   - repair-cronjob.yaml
   - node-cleanup-cronjob.yaml
-  - skip-dead-cronjob.yaml
   - pvc.yaml
   - pdb.yaml
 configMapGenerator:
@@ -32,11 +31,3 @@ configMapGenerator:
         kustomize.toolkit.fluxcd.io/substitute: disabled
     files:
       - node-cleanup.sh
-  - name: garage-skip-dead
-    namespace: registry-system
-    options:
-      disableNameSuffixHash: true
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - skip-dead.sh

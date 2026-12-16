@@ -1,4 +1,4 @@
-# The admin tokens of the Garage page (k8s/apps/cockpit-system/garage/, read-only), of the repair job (repair-cronjob.yaml, LaunchRepairOperation only) and of the skip-dead job (skip-dead-cronjob.yaml, layout history and skip-dead-nodes only).
+# The admin tokens of the Garage page (k8s/apps/cockpit-system/garage/, read-only), of the repair job (repair-cronjob.yaml, LaunchRepairOperation only) and of the node cleanup job (node-cleanup-cronjob.yaml, cluster status, layout history and skip-dead-nodes only).
 # Garage makes the value, so External Secrets asks for one with the cluster's adminToken; external-secrets.yaml runs each once (refreshPolicy: CreatedOnce).
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/generators.external-secrets.io/webhook_v1alpha1.json
@@ -48,7 +48,7 @@ spec:
 apiVersion: generators.external-secrets.io/v1alpha1
 kind: Webhook
 metadata:
-  name: garage-skip-dead-token
+  name: garage-node-cleanup-token
   namespace: registry-system
 spec:
   url: http://garage.registry-system.svc:3903/v2/CreateAdminToken
@@ -57,7 +57,8 @@ spec:
     Authorization: Bearer {{ .auth.adminToken }}
     Content-Type: application/json
   body: >-
-    {"name": "claude-garage-skip-dead", "neverExpires": true, "scope": ["GetClusterLayoutHistory", "ClusterLayoutSkipDeadNodes"]}
+    {"name": "claude-garage-node-cleanup", "neverExpires": true,
+    "scope": ["GetClusterStatus", "GetClusterLayoutHistory", "ClusterLayoutSkipDeadNodes"]}
   result:
     jsonPath: $
   secrets:
