@@ -75,7 +75,7 @@ ghcr.io:
       - "6.0.0"
     prometheus-community/charts/prometheus-operator-crds:
       # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/prometheus-operator-crds
-      - "33.0.2"
+      - "34.0.0"
     spegel-org/helm-charts/spegel:
       # renovate: datasource=docker depName=ghcr.io/spegel-org/helm-charts/spegel
       - "0.8.3"
