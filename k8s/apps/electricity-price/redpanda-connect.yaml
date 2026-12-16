@@ -1,3 +1,4 @@
+---
 # Electricity price per kWh for the Rack power panel, exported as Prometheus gauges on :4195/metrics (PodMonitor electricity-price).
 # Price in DKK/kWh = (spot + grid tariff + Energinet transmission and system tariffs + elafgift) * (1 + VAT) + the supplier markup
 # (stated with VAT). Spot: the day-ahead prices of one price area. Tariffs and elafgift: the price list, from the grid company and
