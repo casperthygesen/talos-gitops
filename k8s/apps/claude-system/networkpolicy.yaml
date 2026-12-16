@@ -162,6 +162,9 @@ spec:
         - matchPattern: "*.github.io"
         - matchPattern: "*.githubusercontent.com"
 
+        # Energi Data Service API (public, read-only, no key): electricity prices and tariffs
+        - matchName: api.energidataservice.dk
+
         # JSON schemas for yaml-language-server
         - matchName: schemas.fluxoperator.dev
 
