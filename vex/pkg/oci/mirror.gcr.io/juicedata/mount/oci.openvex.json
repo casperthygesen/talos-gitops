@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/mirror.gcr.io/juicedata/mount",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-10T05:43:46Z",
-  "version": 11,
+  "timestamp": "2026-12-16T20:08:05Z",
+  "version": 12,
   "statements": [
     {
       "vulnerability": {
@@ -5643,27 +5643,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-119374"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libsqlite3-0"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libsqlite3-0"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "CVE-2026-119374 in libsqlite3-0 3.40.1-2+deb12u2: SQLite before 3.54.0 built with FTS5 contains a heap buffer overflow in fts5DoSecureDelete() that allows attackers to write past the leaf page buffer via crafted footer key offsets. Attackers can supply a database file with a corrupted FTS5 index that, when deleted from with secure-delete enabled, corrupts heap memory and crashes the application. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain libsqlite3-0. The package is installed but no process in the mount pod or its jobs loads or runs it."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-119375"
       },
       "products": [
@@ -5724,6 +5703,27 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2026-119379 in libsqlite3-0 3.40.1-2+deb12u2: SQLite before 3.54.0 built with the session extension contains a heap buffer overflow vulnerability in sqlite3changeset_apply() that allows attackers to corrupt heap memory by supplying crafted changesets. Attackers can repeat a table name in a second changeset block with a larger column count, causing sessionUpdateFind() to memset past the undersized aUpdateMask allocation. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain libsqlite3-0. The package is installed but no process in the mount pod or its jobs loads or runs it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119586"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libsqlite3-0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "SQLite shell flaw: the sqlite3 CLI .recover command replays attacker dot-commands (.shell/.system) from a crafted database when its output is piped into sqlite3. Package libsqlite3-0 is the library, not the shell, and it is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount, umount and the coreutils and sed tools; the mount pod runs 'juicefs format' then 'mount.juicefs', and the juicefs-gc CronJob runs sh with mkdir, cp, chmod, sed, 'juicefs config' and 'juicefs gc'. ELF files importing sqlite3_open/prepare are gpg and python3.11 _sqlite3; none is started. Checked with image-files symbols and the dpkg Depends closure on sha256:4177c77bc873898127debf45786515b78c79bee18fed378d276fb221baa85640."
     },
     {
       "vulnerability": {
@@ -6564,6 +6564,279 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "CVE-2026-13608 in libcurl4 7.88.1-10+deb12u15: A flaw in the libcurl SASL negotiation for LDAP authentication allows an incomplete handshake sequence to be misinterpreted as a successful cryptographic verification. An attacker executing a Man-in-the-Middle (MITM) attack can inject a premature or shortcut response that bypasses complete peer validation. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain libcurl4. The package is installed but no process in the mount pod or its jobs loads or runs it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-136270"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc-bin"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE programs (privilege escalation in glibc 2.2 to 2.44), reported on package libc-bin. Needs an attacker who controls the environment of a setuid (AT_SECURE) program and can run it. The mount pod runs as uid 0, privileged, as the only user, and runs mount.juicefs through sh -c: the setuid umount runs with real uid 0, so AT_SECURE is not set, and its environment is fixed by the pod spec and the volume secret. The juicefs-gc CronJob runs as uid 65532 with allowPrivilegeEscalation false (no_new_privs, so no setuid program raises privileges) and runs no setuid program (sh, mkdir, cp, chmod, sed, juicefs). Nothing in either pod takes an environment value from a remote peer; ingress is only from host and remote-node (CiliumNetworkPolicy juicefs-csi, juicefs-csi-jobs allows none)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-136270"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-dev-bin"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc-dev-bin"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE programs (privilege escalation in glibc 2.2 to 2.44), reported on package libc-dev-bin. Needs an attacker who controls the environment of a setuid (AT_SECURE) program and can run it. The mount pod runs as uid 0, privileged, as the only user, and runs mount.juicefs through sh -c: the setuid umount runs with real uid 0, so AT_SECURE is not set, and its environment is fixed by the pod spec and the volume secret. The juicefs-gc CronJob runs as uid 65532 with allowPrivilegeEscalation false (no_new_privs, so no setuid program raises privileges) and runs no setuid program (sh, mkdir, cp, chmod, sed, juicefs). Nothing in either pod takes an environment value from a remote peer; ingress is only from host and remote-node (CiliumNetworkPolicy juicefs-csi, juicefs-csi-jobs allows none)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-136270"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-devtools"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc-devtools"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE programs (privilege escalation in glibc 2.2 to 2.44), reported on package libc-devtools. Needs an attacker who controls the environment of a setuid (AT_SECURE) program and can run it. The mount pod runs as uid 0, privileged, as the only user, and runs mount.juicefs through sh -c: the setuid umount runs with real uid 0, so AT_SECURE is not set, and its environment is fixed by the pod spec and the volume secret. The juicefs-gc CronJob runs as uid 65532 with allowPrivilegeEscalation false (no_new_privs, so no setuid program raises privileges) and runs no setuid program (sh, mkdir, cp, chmod, sed, juicefs). Nothing in either pod takes an environment value from a remote peer; ingress is only from host and remote-node (CiliumNetworkPolicy juicefs-csi, juicefs-csi-jobs allows none)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-136270"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc6-dev"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc6-dev"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE programs (privilege escalation in glibc 2.2 to 2.44), reported on package libc6-dev. Needs an attacker who controls the environment of a setuid (AT_SECURE) program and can run it. The mount pod runs as uid 0, privileged, as the only user, and runs mount.juicefs through sh -c: the setuid umount runs with real uid 0, so AT_SECURE is not set, and its environment is fixed by the pod spec and the volume secret. The juicefs-gc CronJob runs as uid 65532 with allowPrivilegeEscalation false (no_new_privs, so no setuid program raises privileges) and runs no setuid program (sh, mkdir, cp, chmod, sed, juicefs). Nothing in either pod takes an environment value from a remote peer; ingress is only from host and remote-node (CiliumNetworkPolicy juicefs-csi, juicefs-csi-jobs allows none)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-136270"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc6"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE programs (privilege escalation in glibc 2.2 to 2.44), reported on package libc6. Needs an attacker who controls the environment of a setuid (AT_SECURE) program and can run it. The mount pod runs as uid 0, privileged, as the only user, and runs mount.juicefs through sh -c: the setuid umount runs with real uid 0, so AT_SECURE is not set, and its environment is fixed by the pod spec and the volume secret. The juicefs-gc CronJob runs as uid 65532 with allowPrivilegeEscalation false (no_new_privs, so no setuid program raises privileges) and runs no setuid program (sh, mkdir, cp, chmod, sed, juicefs). Nothing in either pod takes an environment value from a remote peer; ingress is only from host and remote-node (CiliumNetworkPolicy juicefs-csi, juicefs-csi-jobs allows none)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-137992"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libexpat1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libexpat1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libexpat DoS: quadratic CPU in storeAtts() when a crafted XML internal DTD repeats ATTLIST declarations. Needs a program that parses attacker XML with libexpat. Package libexpat1 is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount, umount and the coreutils and sed tools; the mount pod runs 'juicefs format' then 'mount.juicefs', and the juicefs-gc CronJob runs sh with mkdir, cp, chmod, sed, 'juicefs config' and 'juicefs gc'. ELF files importing XML_Parse/XML_ParserCreate are dbus-daemon, python3.11, dbus-launch-helper and libfontconfig1; none is started. Checked with image-files symbols and the dpkg Depends closure on sha256:4177c77bc873898127debf45786515b78c79bee18fed378d276fb221baa85640."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143951"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/dbus"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/dbus"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libdbus flaw: a local attacker predicts the serial of a libdbus method call from a system service and forges the reply (authorization bypass such as polkit). Needs a D-Bus client or daemon process in the pod. Package dbus is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount, umount and the coreutils and sed tools; the mount pod runs 'juicefs format' then 'mount.juicefs', and the juicefs-gc CronJob runs sh with mkdir, cp, chmod, sed, 'juicefs config' and 'juicefs gc'; no D-Bus daemon or client is started. Checked with the dpkg Depends closure on sha256:4177c77bc873898127debf45786515b78c79bee18fed378d276fb221baa85640."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143951"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/dbus-bin"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/dbus-bin"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libdbus flaw: a local attacker predicts the serial of a libdbus method call from a system service and forges the reply (authorization bypass such as polkit). Needs a D-Bus client or daemon process in the pod. Package dbus-bin is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount, umount and the coreutils and sed tools; the mount pod runs 'juicefs format' then 'mount.juicefs', and the juicefs-gc CronJob runs sh with mkdir, cp, chmod, sed, 'juicefs config' and 'juicefs gc'; no D-Bus daemon or client is started. Checked with the dpkg Depends closure on sha256:4177c77bc873898127debf45786515b78c79bee18fed378d276fb221baa85640."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143951"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/dbus-daemon"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/dbus-daemon"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libdbus flaw: a local attacker predicts the serial of a libdbus method call from a system service and forges the reply (authorization bypass such as polkit). Needs a D-Bus client or daemon process in the pod. Package dbus-daemon is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount, umount and the coreutils and sed tools; the mount pod runs 'juicefs format' then 'mount.juicefs', and the juicefs-gc CronJob runs sh with mkdir, cp, chmod, sed, 'juicefs config' and 'juicefs gc'; no D-Bus daemon or client is started. Checked with the dpkg Depends closure on sha256:4177c77bc873898127debf45786515b78c79bee18fed378d276fb221baa85640."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143951"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/dbus-session-bus-common"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/dbus-session-bus-common"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libdbus flaw: a local attacker predicts the serial of a libdbus method call from a system service and forges the reply (authorization bypass such as polkit). Needs a D-Bus client or daemon process in the pod. Package dbus-session-bus-common is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount, umount and the coreutils and sed tools; the mount pod runs 'juicefs format' then 'mount.juicefs', and the juicefs-gc CronJob runs sh with mkdir, cp, chmod, sed, 'juicefs config' and 'juicefs gc'; no D-Bus daemon or client is started. Checked with the dpkg Depends closure on sha256:4177c77bc873898127debf45786515b78c79bee18fed378d276fb221baa85640."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143951"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/dbus-system-bus-common"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/dbus-system-bus-common"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libdbus flaw: a local attacker predicts the serial of a libdbus method call from a system service and forges the reply (authorization bypass such as polkit). Needs a D-Bus client or daemon process in the pod. Package dbus-system-bus-common is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount, umount and the coreutils and sed tools; the mount pod runs 'juicefs format' then 'mount.juicefs', and the juicefs-gc CronJob runs sh with mkdir, cp, chmod, sed, 'juicefs config' and 'juicefs gc'; no D-Bus daemon or client is started. Checked with the dpkg Depends closure on sha256:4177c77bc873898127debf45786515b78c79bee18fed378d276fb221baa85640."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143951"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/dbus-user-session"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/dbus-user-session"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libdbus flaw: a local attacker predicts the serial of a libdbus method call from a system service and forges the reply (authorization bypass such as polkit). Needs a D-Bus client or daemon process in the pod. Package dbus-user-session is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount, umount and the coreutils and sed tools; the mount pod runs 'juicefs format' then 'mount.juicefs', and the juicefs-gc CronJob runs sh with mkdir, cp, chmod, sed, 'juicefs config' and 'juicefs gc'; no D-Bus daemon or client is started. Checked with the dpkg Depends closure on sha256:4177c77bc873898127debf45786515b78c79bee18fed378d276fb221baa85640."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143951"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libdbus-1-3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libdbus-1-3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libdbus flaw: a local attacker predicts the serial of a libdbus method call from a system service and forges the reply (authorization bypass such as polkit). Needs a D-Bus client or daemon process in the pod. Package libdbus-1-3 is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount, umount and the coreutils and sed tools; the mount pod runs 'juicefs format' then 'mount.juicefs', and the juicefs-gc CronJob runs sh with mkdir, cp, chmod, sed, 'juicefs config' and 'juicefs gc'; no D-Bus daemon or client is started. Checked with the dpkg Depends closure on sha256:4177c77bc873898127debf45786515b78c79bee18fed378d276fb221baa85640."
     },
     {
       "vulnerability": {
@@ -7697,7 +7970,7 @@
       ],
       "status": "not_affected",
       "justification": "inline_mitigations_already_exist",
-      "impact_statement": "CVE-2026-33814 in golang.org/x/net v0.52.0: the HTTP/2 transport loops writing CONTINUATION frames when a peer sends SETTINGS_MAX_FRAME_SIZE 0, so a hostile server hangs the client. Checked with govulncheck v1.10.0 in source mode (go1.25.14, linux/amd64, cgo, tags ceph,fdb,gluster) on github.com/juicedata/juicefs at 46af7afa9f81, the clean revision recorded in /usr/local/bin/juicefs of the pinned image (sha256:4177c77b); workflow run https://github.com/cthtrifork/talos-gitops/actions/runs/45971803567. The flaw is client side and needs an HTTP/2 peer. HTTP/2 is only negotiated over TLS (ALPN) or h2c, and the code has no h2c: the S3 endpoint is plain HTTP, so Go speaks HTTP/1.1 to it, and the only TLS peer is Postgres, which is not HTTP. Deployment (k8s/apps/juicefs-system/external-secrets.yaml): metaurl is postgres://juicefs@juicefs-meta-rw...:5432 with sslmode=verify-full and sslrootcert=/etc/juicefs-pg/ca.crt, storage is s3 with bucket http://garage.juicefs-system.svc:3900/juicefs (plain HTTP); the mount pod runs only 'juicefs format' and 'mount.juicefs'. The CiliumNetworkPolicy juicefs-csi allows egress only to garage:3900, juicefs-meta:5432 and the node kubelet port, and ingress only from host and remote-node. The peers are a fixed set the policy names; none speaks HTTP/2 to this pod."
+      "impact_statement": "CVE-2026-33814 in golang.org/x/net v0.52.0: the HTTP/2 transport loops writing CONTINUATION frames when a peer sends SETTINGS_MAX_FRAME_SIZE 0, so a hostile server hangs the client. Checked with govulncheck v1.10.0 in source mode (go1.25.14, linux/amd64, cgo, tags ceph,fdb,gluster) on github.com/juicedata/juicefs at 46af7afa9f81, the clean revision recorded in /usr/local/bin/juicefs of the pinned image (sha256:4177c77b); workflow run https://github.com/cthtrifork/talos-gitops/actions/runs/45971803567. The flaw is client side and needs an HTTP/2 peer. HTTP/2 is only negotiated over TLS (ALPN) or h2c, and the code has no h2c: the S3 endpoint is plain HTTP, so Go speaks HTTP/1.1 to it, and the only TLS peer is Postgres, which is not HTTP. Deployment (k8s/apps/juicefs-system/external-secrets.yaml): metaurl is postgres://juicefs@juicefs-meta-rw...:5432 with sslmode=verify-full and sslrootcert=/etc/juicefs-pg/ca.crt, storage is s3 with bucket http://garage.juicefs-system.svc:3900/juicefs (plain HTTP); the mount pod runs 'juicefs format' and 'mount.juicefs' and the juicefs-gc CronJob runs 'juicefs config' and 'juicefs gc' (same Postgres and S3 peers; CiliumNetworkPolicy juicefs-csi-jobs allows egress only to garage:3900 and juicefs-meta-db:5432). The CiliumNetworkPolicy juicefs-csi allows egress only to garage:3900, juicefs-meta:5432 and the node kubelet port, and ingress only from host and remote-node. The peers are a fixed set the policy names; none speaks HTTP/2 to this pod."
     },
     {
       "vulnerability": {
@@ -7886,7 +8159,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
-      "impact_statement": "CVE-2026-39821 in golang.org/x/net v0.52.0: idna ToASCII and ToUnicode accept Punycode labels that decode to an ASCII-only label, which can defeat a privilege check made on the ASCII host name. Checked with the govulncheck source scan workflow (go list -deps with the binary's tags, Go 1.25.14, linux/amd64) on github.com/juicedata/juicefs at 46af7afa9f81, the clean revision recorded in /usr/local/bin/juicefs of the pinned image (sha256:4177c77b); package graphs from runs https://github.com/cthtrifork/talos-gitops/actions/runs/45977727635 and .../45978215733. The only callers of golang.org/x/net/idna in this binary's flagged paths are httpproxy (host and NO_PROXY canonicalisation, active only when HTTP_PROXY, HTTPS_PROXY or NO_PROXY is set; the mount pod's environment has none of them), http2 authorityAddr (only on an HTTP/2 connection; the S3 endpoint is plain http://garage.juicefs-system.svc:3900 and Postgres is not HTTP) and the minio init getEnvValueFromHTTP (only for an environment value starting with env://; none is set). The host names are fixed in configuration (k8s/apps/juicefs-system/external-secrets.yaml); no attacker-chosen host name reaches idna."
+      "impact_statement": "CVE-2026-39821 in golang.org/x/net v0.52.0: idna ToASCII and ToUnicode accept Punycode labels that decode to an ASCII-only label, which can defeat a privilege check made on the ASCII host name. Checked with the govulncheck source scan workflow (go list -deps with the binary's tags, Go 1.25.14, linux/amd64) on github.com/juicedata/juicefs at 46af7afa9f81, the clean revision recorded in /usr/local/bin/juicefs of the pinned image (sha256:4177c77b); package graphs from runs https://github.com/cthtrifork/talos-gitops/actions/runs/45977727635 and .../45978215733. The only callers of golang.org/x/net/idna in this binary's flagged paths are httpproxy (host and NO_PROXY canonicalisation, active only when HTTP_PROXY, HTTPS_PROXY or NO_PROXY is set; the environments of the mount pod, the juicefs-gc CronJob and the driver pods have none of them), http2 authorityAddr (only on an HTTP/2 connection; the S3 endpoint is plain http://garage.juicefs-system.svc:3900 and Postgres is not HTTP) and the minio init getEnvValueFromHTTP (only for an environment value starting with env://; none is set). The host names are fixed in configuration (k8s/apps/juicefs-system/external-secrets.yaml); no attacker-chosen host name reaches idna."
     },
     {
       "vulnerability": {
@@ -8494,7 +8767,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "CVE-2026-53613 in bsdutils 1:2.38.1-5+deb12u3: util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain bsdutils. The package is installed but no process in the mount pod or its jobs loads or runs it."
+      "impact_statement": "CVE-2026-53613 in bsdutils 1:2.38.1-5+deb12u3: util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain bsdutils. The package is installed but no process in the mount pod or its jobs loads or runs it. The juicefs-gc CronJob also uses this image and runs as uid 65532, but it runs no mount or umount (sh, mkdir, cp, chmod, sed, 'juicefs config', 'juicefs gc'), and /etc/fstab has no user or users entry for a non-root request to use."
     },
     {
       "vulnerability": {
@@ -8515,7 +8788,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
-      "impact_statement": "CVE-2026-53613 in libblkid1 2.38.1-5+deb12u3: util-linux restricted non-root mount requests validate an /etc/fstab target before the mount re-resolves that path, so a user allowed by a user/users fstab entry can swap a path component and redirect the mount. Read with image-files from the pinned image (sha256:4177c77b). Of mount and umount, the pod runs umount only (cmd/umount.go, the preStop 'umount <path> -l'); nothing runs mount(8). /etc/fstab holds only the comment '# UNCONFIGURED FSTAB FOR BASE SYSTEM' (no user or users entries), and no process in the pod runs as a non-root user, so there is no restricted non-root mount for this flaw to redirect. libblkid1 is a library or helper that does not itself mount anything. The mount pod runs 'sh -c' (dash): /usr/local/bin/juicefs format, then exec mount.juicefs (symlink to juicefs); its jobs and hooks add umount, fusermount, rm, rmdir, and cp/mv only in the driver's smooth-upgrade and canary paths (csi-driver v0.34.0 pkg/fuse/grace/grace.go, pkg/juicefs/mount/builder/canary.go). The pod runs as root and privileged, as the only user; /tmp is a root-owned hostPath."
+      "impact_statement": "CVE-2026-53613 in libblkid1 2.38.1-5+deb12u3: util-linux restricted non-root mount requests validate an /etc/fstab target before the mount re-resolves that path, so a user allowed by a user/users fstab entry can swap a path component and redirect the mount. Read with image-files from the pinned image (sha256:4177c77b). Of mount and umount, the pod runs umount only (cmd/umount.go, the preStop 'umount <path> -l'); nothing runs mount(8). /etc/fstab holds only the comment '# UNCONFIGURED FSTAB FOR BASE SYSTEM' (no user or users entries), and no process in the pod runs as a non-root user, so there is no restricted non-root mount for this flaw to redirect. libblkid1 is a library or helper that does not itself mount anything. The mount pod runs 'sh -c' (dash): /usr/local/bin/juicefs format, then exec mount.juicefs (symlink to juicefs); its jobs and hooks add umount, fusermount, rm, rmdir, and cp/mv only in the driver's smooth-upgrade and canary paths (csi-driver v0.34.0 pkg/fuse/grace/grace.go, pkg/juicefs/mount/builder/canary.go). The pod runs as root and privileged, as the only user; /tmp is a root-owned hostPath. The juicefs-gc CronJob also uses this image and runs as uid 65532, but it runs no mount or umount (sh, mkdir, cp, chmod, sed, 'juicefs config', 'juicefs gc'), and /etc/fstab has no user or users entry for a non-root request to use."
     },
     {
       "vulnerability": {
@@ -8536,7 +8809,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "CVE-2026-53613 in libfdisk1 2.38.1-5+deb12u3: util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain libfdisk1. The package is installed but no process in the mount pod or its jobs loads or runs it."
+      "impact_statement": "CVE-2026-53613 in libfdisk1 2.38.1-5+deb12u3: util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain libfdisk1. The package is installed but no process in the mount pod or its jobs loads or runs it. The juicefs-gc CronJob also uses this image and runs as uid 65532, but it runs no mount or umount (sh, mkdir, cp, chmod, sed, 'juicefs config', 'juicefs gc'), and /etc/fstab has no user or users entry for a non-root request to use."
     },
     {
       "vulnerability": {
@@ -8557,7 +8830,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
-      "impact_statement": "CVE-2026-53613 in libmount1 2.38.1-5+deb12u3: util-linux restricted non-root mount requests validate an /etc/fstab target before the mount re-resolves that path, so a user allowed by a user/users fstab entry can swap a path component and redirect the mount. Read with image-files from the pinned image (sha256:4177c77b). Of mount and umount, the pod runs umount only (cmd/umount.go, the preStop 'umount <path> -l'); nothing runs mount(8). /etc/fstab holds only the comment '# UNCONFIGURED FSTAB FOR BASE SYSTEM' (no user or users entries), and no process in the pod runs as a non-root user, so there is no restricted non-root mount for this flaw to redirect. libmount1 is a library or helper that does not itself mount anything. The mount pod runs 'sh -c' (dash): /usr/local/bin/juicefs format, then exec mount.juicefs (symlink to juicefs); its jobs and hooks add umount, fusermount, rm, rmdir, and cp/mv only in the driver's smooth-upgrade and canary paths (csi-driver v0.34.0 pkg/fuse/grace/grace.go, pkg/juicefs/mount/builder/canary.go). The pod runs as root and privileged, as the only user; /tmp is a root-owned hostPath."
+      "impact_statement": "CVE-2026-53613 in libmount1 2.38.1-5+deb12u3: util-linux restricted non-root mount requests validate an /etc/fstab target before the mount re-resolves that path, so a user allowed by a user/users fstab entry can swap a path component and redirect the mount. Read with image-files from the pinned image (sha256:4177c77b). Of mount and umount, the pod runs umount only (cmd/umount.go, the preStop 'umount <path> -l'); nothing runs mount(8). /etc/fstab holds only the comment '# UNCONFIGURED FSTAB FOR BASE SYSTEM' (no user or users entries), and no process in the pod runs as a non-root user, so there is no restricted non-root mount for this flaw to redirect. libmount1 is a library or helper that does not itself mount anything. The mount pod runs 'sh -c' (dash): /usr/local/bin/juicefs format, then exec mount.juicefs (symlink to juicefs); its jobs and hooks add umount, fusermount, rm, rmdir, and cp/mv only in the driver's smooth-upgrade and canary paths (csi-driver v0.34.0 pkg/fuse/grace/grace.go, pkg/juicefs/mount/builder/canary.go). The pod runs as root and privileged, as the only user; /tmp is a root-owned hostPath. The juicefs-gc CronJob also uses this image and runs as uid 65532, but it runs no mount or umount (sh, mkdir, cp, chmod, sed, 'juicefs config', 'juicefs gc'), and /etc/fstab has no user or users entry for a non-root request to use."
     },
     {
       "vulnerability": {
@@ -8578,7 +8851,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
-      "impact_statement": "CVE-2026-53613 in libsmartcols1 2.38.1-5+deb12u3: util-linux restricted non-root mount requests validate an /etc/fstab target before the mount re-resolves that path, so a user allowed by a user/users fstab entry can swap a path component and redirect the mount. Read with image-files from the pinned image (sha256:4177c77b). Of mount and umount, the pod runs umount only (cmd/umount.go, the preStop 'umount <path> -l'); nothing runs mount(8). /etc/fstab holds only the comment '# UNCONFIGURED FSTAB FOR BASE SYSTEM' (no user or users entries), and no process in the pod runs as a non-root user, so there is no restricted non-root mount for this flaw to redirect. libsmartcols1 is a library or helper that does not itself mount anything. The mount pod runs 'sh -c' (dash): /usr/local/bin/juicefs format, then exec mount.juicefs (symlink to juicefs); its jobs and hooks add umount, fusermount, rm, rmdir, and cp/mv only in the driver's smooth-upgrade and canary paths (csi-driver v0.34.0 pkg/fuse/grace/grace.go, pkg/juicefs/mount/builder/canary.go). The pod runs as root and privileged, as the only user; /tmp is a root-owned hostPath."
+      "impact_statement": "CVE-2026-53613 in libsmartcols1 2.38.1-5+deb12u3: util-linux restricted non-root mount requests validate an /etc/fstab target before the mount re-resolves that path, so a user allowed by a user/users fstab entry can swap a path component and redirect the mount. Read with image-files from the pinned image (sha256:4177c77b). Of mount and umount, the pod runs umount only (cmd/umount.go, the preStop 'umount <path> -l'); nothing runs mount(8). /etc/fstab holds only the comment '# UNCONFIGURED FSTAB FOR BASE SYSTEM' (no user or users entries), and no process in the pod runs as a non-root user, so there is no restricted non-root mount for this flaw to redirect. libsmartcols1 is a library or helper that does not itself mount anything. The mount pod runs 'sh -c' (dash): /usr/local/bin/juicefs format, then exec mount.juicefs (symlink to juicefs); its jobs and hooks add umount, fusermount, rm, rmdir, and cp/mv only in the driver's smooth-upgrade and canary paths (csi-driver v0.34.0 pkg/fuse/grace/grace.go, pkg/juicefs/mount/builder/canary.go). The pod runs as root and privileged, as the only user; /tmp is a root-owned hostPath. The juicefs-gc CronJob also uses this image and runs as uid 65532, but it runs no mount or umount (sh, mkdir, cp, chmod, sed, 'juicefs config', 'juicefs gc'), and /etc/fstab has no user or users entry for a non-root request to use."
     },
     {
       "vulnerability": {
@@ -8599,7 +8872,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
-      "impact_statement": "CVE-2026-53613 in libuuid1 2.38.1-5+deb12u3: util-linux restricted non-root mount requests validate an /etc/fstab target before the mount re-resolves that path, so a user allowed by a user/users fstab entry can swap a path component and redirect the mount. Read with image-files from the pinned image (sha256:4177c77b). Of mount and umount, the pod runs umount only (cmd/umount.go, the preStop 'umount <path> -l'); nothing runs mount(8). /etc/fstab holds only the comment '# UNCONFIGURED FSTAB FOR BASE SYSTEM' (no user or users entries), and no process in the pod runs as a non-root user, so there is no restricted non-root mount for this flaw to redirect. libuuid1 is a library or helper that does not itself mount anything. The mount pod runs 'sh -c' (dash): /usr/local/bin/juicefs format, then exec mount.juicefs (symlink to juicefs); its jobs and hooks add umount, fusermount, rm, rmdir, and cp/mv only in the driver's smooth-upgrade and canary paths (csi-driver v0.34.0 pkg/fuse/grace/grace.go, pkg/juicefs/mount/builder/canary.go). The pod runs as root and privileged, as the only user; /tmp is a root-owned hostPath."
+      "impact_statement": "CVE-2026-53613 in libuuid1 2.38.1-5+deb12u3: util-linux restricted non-root mount requests validate an /etc/fstab target before the mount re-resolves that path, so a user allowed by a user/users fstab entry can swap a path component and redirect the mount. Read with image-files from the pinned image (sha256:4177c77b). Of mount and umount, the pod runs umount only (cmd/umount.go, the preStop 'umount <path> -l'); nothing runs mount(8). /etc/fstab holds only the comment '# UNCONFIGURED FSTAB FOR BASE SYSTEM' (no user or users entries), and no process in the pod runs as a non-root user, so there is no restricted non-root mount for this flaw to redirect. libuuid1 is a library or helper that does not itself mount anything. The mount pod runs 'sh -c' (dash): /usr/local/bin/juicefs format, then exec mount.juicefs (symlink to juicefs); its jobs and hooks add umount, fusermount, rm, rmdir, and cp/mv only in the driver's smooth-upgrade and canary paths (csi-driver v0.34.0 pkg/fuse/grace/grace.go, pkg/juicefs/mount/builder/canary.go). The pod runs as root and privileged, as the only user; /tmp is a root-owned hostPath. The juicefs-gc CronJob also uses this image and runs as uid 65532, but it runs no mount or umount (sh, mkdir, cp, chmod, sed, 'juicefs config', 'juicefs gc'), and /etc/fstab has no user or users entry for a non-root request to use."
     },
     {
       "vulnerability": {
@@ -8620,7 +8893,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
-      "impact_statement": "CVE-2026-53613 in mount 2.38.1-5+deb12u3: util-linux restricted non-root mount requests validate an /etc/fstab target before the mount re-resolves that path, so a user allowed by a user/users fstab entry can swap a path component and redirect the mount. Read with image-files from the pinned image (sha256:4177c77b). Of mount and umount, the pod runs umount only (cmd/umount.go, the preStop 'umount <path> -l'); nothing runs mount(8). /etc/fstab holds only the comment '# UNCONFIGURED FSTAB FOR BASE SYSTEM' (no user or users entries), and no process in the pod runs as a non-root user, so there is no restricted non-root mount for this flaw to redirect. The mount pod runs 'sh -c' (dash): /usr/local/bin/juicefs format, then exec mount.juicefs (symlink to juicefs); its jobs and hooks add umount, fusermount, rm, rmdir, and cp/mv only in the driver's smooth-upgrade and canary paths (csi-driver v0.34.0 pkg/fuse/grace/grace.go, pkg/juicefs/mount/builder/canary.go). The pod runs as root and privileged, as the only user; /tmp is a root-owned hostPath."
+      "impact_statement": "CVE-2026-53613 in mount 2.38.1-5+deb12u3: util-linux restricted non-root mount requests validate an /etc/fstab target before the mount re-resolves that path, so a user allowed by a user/users fstab entry can swap a path component and redirect the mount. Read with image-files from the pinned image (sha256:4177c77b). Of mount and umount, the pod runs umount only (cmd/umount.go, the preStop 'umount <path> -l'); nothing runs mount(8). /etc/fstab holds only the comment '# UNCONFIGURED FSTAB FOR BASE SYSTEM' (no user or users entries), and no process in the pod runs as a non-root user, so there is no restricted non-root mount for this flaw to redirect. The mount pod runs 'sh -c' (dash): /usr/local/bin/juicefs format, then exec mount.juicefs (symlink to juicefs); its jobs and hooks add umount, fusermount, rm, rmdir, and cp/mv only in the driver's smooth-upgrade and canary paths (csi-driver v0.34.0 pkg/fuse/grace/grace.go, pkg/juicefs/mount/builder/canary.go). The pod runs as root and privileged, as the only user; /tmp is a root-owned hostPath. The juicefs-gc CronJob also uses this image and runs as uid 65532, but it runs no mount or umount (sh, mkdir, cp, chmod, sed, 'juicefs config', 'juicefs gc'), and /etc/fstab has no user or users entry for a non-root request to use."
     },
     {
       "vulnerability": {
@@ -8641,7 +8914,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "CVE-2026-53613 in util-linux 2.38.1-5+deb12u3: util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain util-linux. The package is installed but no process in the mount pod or its jobs loads or runs it."
+      "impact_statement": "CVE-2026-53613 in util-linux 2.38.1-5+deb12u3: util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain util-linux. The package is installed but no process in the mount pod or its jobs loads or runs it. The juicefs-gc CronJob also uses this image and runs as uid 65532, but it runs no mount or umount (sh, mkdir, cp, chmod, sed, 'juicefs config', 'juicefs gc'), and /etc/fstab has no user or users entry for a non-root request to use."
     },
     {
       "vulnerability": {
@@ -8662,7 +8935,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "CVE-2026-53613 in util-linux-extra 2.38.1-5+deb12u3: util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain util-linux-extra. The package is installed but no process in the mount pod or its jobs loads or runs it."
+      "impact_statement": "CVE-2026-53613 in util-linux-extra 2.38.1-5+deb12u3: util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain util-linux-extra. The package is installed but no process in the mount pod or its jobs loads or runs it. The juicefs-gc CronJob also uses this image and runs as uid 65532, but it runs no mount or umount (sh, mkdir, cp, chmod, sed, 'juicefs config', 'juicefs gc'), and /etc/fstab has no user or users entry for a non-root request to use."
     },
     {
       "vulnerability": {
@@ -8683,7 +8956,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "CVE-2026-53613 in uuid-dev 2.38.1-5+deb12u3: util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain uuid-dev. The package is installed but no process in the mount pod or its jobs loads or runs it."
+      "impact_statement": "CVE-2026-53613 in uuid-dev 2.38.1-5+deb12u3: util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. Evidence read with image-files from the pinned image (sha256:4177c77b). The mount pod runs 'sh -c' (dash) with /usr/local/bin/juicefs format and then exec /bin/mount.juicefs (symlink to juicefs); the image has no ENTRYPOINT and a bash CMD that the pod command replaces; the other programs the image's jobs and hooks start are fusermount, umount, rm and rmdir (source: juicefs v1.4.2 cmd/ and pkg/ exec calls; csi-driver v0.34.0 pkg/juicefs/mount/builder command strings). ELF DT_NEEDED: juicefs links libfdb_c (foundationdb-clients), librados2, libgfapi0 and libc; dash and fusermount3 link libc only; umount links libmount1 and libc. The Depends closure of those packages in /var/lib/dpkg/status has 65 of 287 packages and does not contain uuid-dev. The package is installed but no process in the mount pod or its jobs loads or runs it. The juicefs-gc CronJob also uses this image and runs as uid 65532, but it runs no mount or umount (sh, mkdir, cp, chmod, sed, 'juicefs config', 'juicefs gc'), and /etc/fstab has no user or users entry for a non-root request to use."
     },
     {
       "vulnerability": {
@@ -10521,6 +10794,27 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-78661"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/net"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "x/net html parser flaw (GO-2026-6860, fixed in x/net v0.62.0): needs the vulnerable html Parse/ParseFragment symbols to run on attacker markup. govulncheck v1.11.0 source mode on the juicefs binary of mount:ce-v1.4.2 (sha256:4177c77bc873898127debf45786515b78c79bee18fed378d276fb221baa85640, source github.com/juicedata/juicefs@46af7afa9f819b8c9ddafd475fb828d22fe9dd17, Go 1.25.14, tags ceph,fdb,gluster omitted because the runner lacks their C headers) reports GO-2026-6860 not_affected: vulnerable_code_not_present. Run https://github.com/casperthygesen/talos-gitops/actions/runs/49831586237."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-78667"
       },
       "products": [
@@ -11944,8 +12238,7 @@
         }
       ],
       "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "CVE-2026-97031 in stdlib go1.25.14: a crafted TLS ClientHello with multiple ECH outer extension references exhausts memory in the server process. Checked with govulncheck v1.10.0 in source mode (go1.25.14, linux/amd64, cgo, tags ceph,fdb,gluster) on github.com/juicedata/juicefs at 46af7afa9f81, the clean revision recorded in /usr/local/bin/juicefs of the pinned image (sha256:4177c77b); workflow run https://github.com/cthtrifork/talos-gitops/actions/runs/45971803567. It needs a crypto/tls server. The mount pod's listeners are the metrics http.Serve on a plain net.Listen tcp socket (cmd/mount.go:131) and the debug agent http.ListenAndServe on loopback (cmd/main.go:336); there is no tls.Listen, ServeTLS or h2c outside pkg/fs/http.go (WebDAV, started only from cmd/webdav.go:100) and the sync cluster mode, which this pod does not run. The pod's only TLS use is the client connection to Postgres (pgx, sslmode=verify-full); a TLS client does not parse a ClientHello. Deployment (k8s/apps/juicefs-system/external-secrets.yaml): metaurl is postgres://juicefs@juicefs-meta-rw...:5432 with sslmode=verify-full and sslrootcert=/etc/juicefs-pg/ca.crt, storage is s3 with bucket http://garage.juicefs-system.svc:3900/juicefs (plain HTTP); the mount pod runs only 'juicefs format' and 'mount.juicefs'."
+      "impact_statement": "TLS server Encrypted Client Hello is opt-in (Config.EncryptedClientHelloKeys) and no image configures it"
     },
     {
       "vulnerability": {

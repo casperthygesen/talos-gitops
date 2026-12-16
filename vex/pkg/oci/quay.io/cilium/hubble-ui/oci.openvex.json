@@ -1,0 +1,94 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/quay.io/cilium/hubble-ui",
+  "author": "Dependency-Track",
+  "role": "Automated export from Dependency-Track",
+  "timestamp": "2026-12-16T20:08:05Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107494"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hubble-ui?repository_url=quay.io%2Fcilium%2Fhubble-ui",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Reported on package libcrypto3 3.5.9-r1. OpenSSL QUIC flaw in OpenSSL's own QUIC stack. The frontend runs nginx, which listens on plain TCP 8080 only (conf.d/default.conf, no quic listener, nginx.conf only includes mime.types and conf.d) and imports only SSL_set_quic_tls_cbs, SSL_set_quic_tls_early_data_enabled and SSL_set_quic_tls_transport_params, the TLS callback API for nginx's own QUIC transport. No ELF file imports OSSL_QUIC_*, SSL_new_listener or SSL_CTX_set_quic (image-files symbols on sha256:1773bca237e3fc3d922b50f6d0e40ef17f8eca3fe5cd1abc6620eef88a640346), so OpenSSL's QUIC stack never runs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107494"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hubble-ui?repository_url=quay.io%2Fcilium%2Fhubble-ui",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Reported on package libssl3 3.5.9-r1. OpenSSL QUIC flaw in OpenSSL's own QUIC stack. The frontend runs nginx, which listens on plain TCP 8080 only (conf.d/default.conf, no quic listener, nginx.conf only includes mime.types and conf.d) and imports only SSL_set_quic_tls_cbs, SSL_set_quic_tls_early_data_enabled and SSL_set_quic_tls_transport_params, the TLS callback API for nginx's own QUIC transport. No ELF file imports OSSL_QUIC_*, SSL_new_listener or SSL_CTX_set_quic (image-files symbols on sha256:1773bca237e3fc3d922b50f6d0e40ef17f8eca3fe5cd1abc6620eef88a640346), so OpenSSL's QUIC stack never runs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124709"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hubble-ui?repository_url=quay.io%2Fcilium%2Fhubble-ui",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Reported on package libcrypto3 3.5.9-r1. OpenSSL QUIC flaw in OpenSSL's own QUIC stack. The frontend runs nginx, which listens on plain TCP 8080 only (conf.d/default.conf, no quic listener, nginx.conf only includes mime.types and conf.d) and imports only SSL_set_quic_tls_cbs, SSL_set_quic_tls_early_data_enabled and SSL_set_quic_tls_transport_params, the TLS callback API for nginx's own QUIC transport. No ELF file imports OSSL_QUIC_*, SSL_new_listener or SSL_CTX_set_quic (image-files symbols on sha256:1773bca237e3fc3d922b50f6d0e40ef17f8eca3fe5cd1abc6620eef88a640346), so OpenSSL's QUIC stack never runs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124709"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hubble-ui?repository_url=quay.io%2Fcilium%2Fhubble-ui",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Reported on package libssl3 3.5.9-r1. OpenSSL QUIC flaw in OpenSSL's own QUIC stack. The frontend runs nginx, which listens on plain TCP 8080 only (conf.d/default.conf, no quic listener, nginx.conf only includes mime.types and conf.d) and imports only SSL_set_quic_tls_cbs, SSL_set_quic_tls_early_data_enabled and SSL_set_quic_tls_transport_params, the TLS callback API for nginx's own QUIC transport. No ELF file imports OSSL_QUIC_*, SSL_new_listener or SSL_CTX_set_quic (image-files symbols on sha256:1773bca237e3fc3d922b50f6d0e40ef17f8eca3fe5cd1abc6620eef88a640346), so OpenSSL's QUIC stack never runs."
+    }
+  ]
+}
