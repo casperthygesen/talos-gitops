@@ -327,8 +327,11 @@ jobs:
           cache-from: ${{ steps.cache.outputs.from }}
           secrets: |
             github_token=${{ secrets.GITHUB_TOKEN }}
+          # the same arguments as the image build below: SOURCE_DATE_EPOCH is part of the cache key of the stages after a WORKDIR, so the
+          # push reuses the layers this stage tested
           build-args: |
             VERSION=${{ steps.meta.outputs.version }}
+            SOURCE_DATE_EPOCH=1700000000
 
       - name: Build image${{ env.PUBLISH == 'true' && ' and push to GHCR' || (env.PUSH == 'true' && ' (pr tag only)' || ' (not pushed)') }}
         id: build-push
@@ -339,8 +342,9 @@ jobs:
           build-contexts: ${{ inputs.build-contexts }}
           platforms: linux/amd64
           target: ${{ inputs.target }}
-          push: ${{ env.PUSH == 'true' }}
-          tags: ${{ steps.meta.outputs.tags }}
+          # rewrite-timestamp clamps every file's mtime to SOURCE_DATE_EPOCH, so a layer with the same files has the same digest in every
+          # build and the registry stores it once (the mtimes of the build alone made every layer of every tag unique)
+          outputs: type=image,"name=${{ join(fromJSON(steps.meta.outputs.json).tags, ',') }}",push=${{ env.PUSH == 'true' }},rewrite-timestamp=true
           labels: ${{ steps.meta.outputs.labels }}
           # the weekly run picks up new packages; a warm cache would reuse the old install layers. With a smoke stage, that stage's
           # fresh build is already in this builder's cache, so the push reuses the tested layers instead of building them a second time
@@ -354,6 +358,7 @@ jobs:
             github_token=${{ secrets.GITHUB_TOKEN }}
           build-args: |
             VERSION=${{ steps.meta.outputs.version }}
+            SOURCE_DATE_EPOCH=1700000000
 
       - name: Install cosign
         if: ${{ env.PUBLISH == 'true' }}
