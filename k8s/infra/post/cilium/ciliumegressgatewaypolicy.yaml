@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumegressgatewaypolicy_v2.json
-# The zones agents, egress and workstation (namespace label portableinfo.cloud/zone) and the runner VMs leave the cluster
-# from 192.168.1.218 (gateway a) or 192.168.1.219 (gateway b), never from a node address. The runner pods and the other namespaces are not selected.
+# The zones agents, edge, egress and workstation (namespace label portableinfo.cloud/zone) leave the cluster
+# from 192.168.1.218 (gateway a) or 192.168.1.219 (gateway b), never from a node address. The core zone is not selected.
 # The role label comes from patches/homelab/nodes/<node>/egress-gateway.yaml; the ready label from the Deployment kube-system/egress-gateway-ready,
 # so an entry stops matching a gateway node that is not Ready and its pods move to the other gateway.
 ---
@@ -15,24 +15,13 @@ spec:
           portableinfo.cloud/zone: agents
     - namespaceSelector:
         matchLabels:
+          portableinfo.cloud/zone: edge
+    - namespaceSelector:
+        matchLabels:
           portableinfo.cloud/zone: egress
     - namespaceSelector:
         matchLabels:
           portableinfo.cloud/zone: workstation
-    # the runner VMs, not the runner pods of the same namespace
-    - podSelector:
-        matchLabels:
-          io.kubernetes.pod.namespace: arc-runners-system
-        matchExpressions:
-          - key: kubevirt.io/vm
-            operator: In
-            values:
-              - bootc-mirror-runner-vm
-              - bootc-build-runner-vm
-              - bootc-e2e-runner-vm
-              - bootc-iso-runner-vm
-              - bootc-homeserver-runner-vm
-              - talos-runner-vm
   destinationCIDRs:
     - 0.0.0.0/0
   excludedCIDRs:
