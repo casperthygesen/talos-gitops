@@ -250,6 +250,7 @@ processor_resources:
       - mapping: 'root = ""'
 
   # The message becomes the page's data. Rules to endpoints and the cluster entities are left out of the egress rules, and so are deny rules.
+  # A VM's pod label kubevirt.io/vm is added only when its template lacks it: merging the same key turns the value into a list that no selector matches.
   # A Cilium policy has spec, specs or both; each gets its own endpoint selector. A `labels` key written with a dot needs the quoted path.
   - label: reduce
     mapping: |
@@ -257,7 +258,7 @@ processor_resources:
         metadata("statefulsets").or([]).map_each(w -> {"kind": "StatefulSet", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}), "isolation": if w.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "tunnel": w.spec.template.spec.containers.or([]).filter(c -> (c.name + " " + c.image).contains("cloudflared")).length() > 0}),
         metadata("daemonsets").or([]).map_each(w -> {"kind": "DaemonSet", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}), "isolation": if w.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "tunnel": w.spec.template.spec.containers.or([]).filter(c -> (c.name + " " + c.image).contains("cloudflared")).length() > 0}),
         metadata("cronjobs").or([]).map_each(w -> {"kind": "CronJob", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.jobTemplate.spec.template.metadata.labels.or({}), "isolation": if w.spec.jobTemplate.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "tunnel": false}),
-        metadata("virtualmachines").or([]).map_each(w -> {"kind": "VirtualMachine", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}).merge({"kubevirt.io/vm": w.metadata.name}), "isolation": "vm", "tunnel": false}))
+        metadata("virtualmachines").or([]).map_each(w -> {"kind": "VirtualMachine", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": if w.spec.template.metadata.labels.or({})."kubevirt.io/vm" == null { w.spec.template.metadata.labels.or({}).merge({"kubevirt.io/vm": w.metadata.name}) } else { w.spec.template.metadata.labels }, "isolation": "vm", "tunnel": false}))
       root.namespaces = metadata("namespaces").or([]).map_each(n -> {"name": n.metadata.name, "zone": n.metadata.labels.or({})."portableinfo.cloud/zone".or(""), "labels": n.metadata.labels.or({})})
       root.workloads = $wl
       root.policies = metadata("policies").or([]).concat(metadata("cluster_policies").or([])).map_each(p -> (if p.spec != null { [p.spec] } else { [] }).concat(p.specs.or([])).map_each(s -> {
