@@ -186,6 +186,9 @@ spec:
         config-revision: "2" # bump to roll the operator after a scanJob.* change that reloader did not see
       replicas: 2
       scanJobsInSameNamespace: true
+      # Scan jobs pull through zot and every image here is public. true adds cluster-wide Secret and ServiceAccount reads (to use the
+      # workloads' imagePullSecrets) and nodes/proxy get to the ClusterRole; a private image needs privateRegistryScanSecretsNames instead.
+      accessGlobalSecretsAndServiceAccount: false
       # every report is POSTed here
       webhookBroadcastURL: http://sbom-hook.dependency-track-system.svc.cluster.local/sbom
       logDevMode: false
