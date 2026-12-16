@@ -52,6 +52,21 @@ if [ -n "$CURRENT_VERSION" ]; then
   run_garage layout apply --version $((CURRENT_VERSION + 1)) || true
 fi
 
+# The layout must now hold exactly the ids of the pods; anything else fails the run instead of reporting success.
+LAYOUT_IDS=$(run_garage layout show | awk '/CURRENT CLUSTER LAYOUT/ {f=1; next} /^====/ {f=0} f && length($1)==16 && $1 ~ /^[0-9a-f]+$/ {print $1}')
+for ID in $ACTIVE_IDS; do
+  case "$LAYOUT_IDS" in
+    *"$(printf '%s' "$ID" | cut -c1-16)"*) ;;
+    *) echo "ERROR: $ID has no role in the layout" >&2; exit 1 ;;
+  esac
+done
+for ID in $LAYOUT_IDS; do
+  case "$ACTIVE_IDS" in
+    *"$ID"*) ;;
+    *) echo "ERROR: the layout still holds the role of $ID" >&2; exit 1 ;;
+  esac
+done
+
 run_garage bucket create zot 2>/dev/null || true
 
 # GK plus 24 hex characters, and 64 hex characters, are what Garage accepts

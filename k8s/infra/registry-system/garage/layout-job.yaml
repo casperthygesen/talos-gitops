@@ -21,11 +21,10 @@ spec:
       labels:
         # joins the Garage network policy (RPC and admin ports between Garage's own pods)
         app.kubernetes.io/name: garage
-        app.kubernetes.io/instance: garage
         app.kubernetes.io/component: layout
     spec:
       restartPolicy: OnFailure
-      serviceAccountName: garage
+      automountServiceAccountToken: false
       tolerations:
         - key: node-role.kubernetes.io/control-plane
           operator: Exists
