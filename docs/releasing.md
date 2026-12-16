@@ -55,6 +55,7 @@ repository's latest one. Deployments pin the tag plus digest, never `latest`.
 
 `.github/workflows/cleanup-images.yaml` deletes old versions of these packages weekly: it keeps the 5 newest tagged images and
 `latest`.
+`.github/workflows/cleanup-pr-images.yaml` deletes the `pr-<n>` image of a pull request when it closes.
 
 ## Patched third-party images
 
