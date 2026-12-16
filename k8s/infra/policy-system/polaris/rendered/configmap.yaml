@@ -1156,6 +1156,7 @@ data:
       - containerNames:
         - vmsingle
         - vmalert
+        - config-init
         - config-reloader
         namespace: victoria-metrics-system
         rules:
@@ -1166,6 +1167,12 @@ data:
         - readinessProbeMissing
         - notReadOnlyRootFilesystem
         - tagNotSpecified
+      - controllerNames:
+        - virt-launcher
+        rules:
+        - livenessProbeMissing
+        - readinessProbeMissing
+        - notReadOnlyRootFilesystem
       - controllerNames:
         - adguard-deployment
         rules:
