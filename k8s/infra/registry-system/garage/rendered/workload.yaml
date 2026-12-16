@@ -12,7 +12,7 @@ metadata:
   namespace: registry-system
 spec:
   podManagementPolicy: Parallel
-  replicas: 3
+  replicas: 2
   selector:
     matchLabels:
       app.kubernetes.io/component: garage
