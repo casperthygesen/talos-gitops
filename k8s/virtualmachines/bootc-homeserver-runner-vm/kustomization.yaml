@@ -6,6 +6,7 @@ resources:
   - ../vm-upgrade-poll
   - ../bootc-runner-site
   - externalsecret.yaml
+  - pvc.yaml
   - virtualmachine.yaml
   - networkpolicy.yaml
   - zot-client-certificate.yaml
