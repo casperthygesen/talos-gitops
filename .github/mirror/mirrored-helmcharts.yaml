@@ -104,7 +104,7 @@ quay.io:
       - "1.20.6"
     jetstack/charts/cert-manager:
       # renovate: datasource=docker depName=quay.io/jetstack/charts/cert-manager
-      - "v1.21.3"
+      - "v1.22.0"
     jetstack/charts/trust-manager:
       # renovate: datasource=docker depName=quay.io/jetstack/charts/trust-manager
       - "v0.26.0"

@@ -7,12 +7,12 @@ metadata:
   name: cert-manager-controller-issuers
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   namespace: cert-manager-system
 rules:
   - apiGroups: ["cert-manager.io"]
@@ -36,12 +36,12 @@ metadata:
   name: cert-manager-controller-clusterissuers
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   namespace: cert-manager-system
 rules:
   - apiGroups: ["cert-manager.io"]
@@ -65,12 +65,12 @@ metadata:
   name: cert-manager-controller-certificates
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   namespace: cert-manager-system
 rules:
   - apiGroups: ["cert-manager.io"]
@@ -103,12 +103,12 @@ metadata:
   name: cert-manager-controller-orders
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   namespace: cert-manager-system
 rules:
   - apiGroups: ["acme.cert-manager.io"]
@@ -147,12 +147,12 @@ metadata:
   name: cert-manager-controller-challenges
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   namespace: cert-manager-system
 rules:
   # Use to update challenge resource status
@@ -210,12 +210,12 @@ metadata:
   name: cert-manager-controller-ingress-shim
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   namespace: cert-manager-system
 rules:
   - apiGroups: ["cert-manager.io"]
@@ -250,12 +250,12 @@ metadata:
   name: cert-manager-cluster-view
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
     rbac.authorization.k8s.io/aggregate-to-cluster-reader: "true"
   namespace: cert-manager-system
 rules:
@@ -270,16 +270,16 @@ metadata:
   name: cert-manager-view
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
-    rbac.authorization.k8s.io/aggregate-to-view: "true"
-    rbac.authorization.k8s.io/aggregate-to-edit: "true"
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
     rbac.authorization.k8s.io/aggregate-to-admin: "true"
     rbac.authorization.k8s.io/aggregate-to-cluster-reader: "true"
+    rbac.authorization.k8s.io/aggregate-to-edit: "true"
+    rbac.authorization.k8s.io/aggregate-to-view: "true"
   namespace: cert-manager-system
 rules:
   - apiGroups: ["cert-manager.io"]
@@ -296,14 +296,14 @@ metadata:
   name: cert-manager-edit
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
-    rbac.authorization.k8s.io/aggregate-to-edit: "true"
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
     rbac.authorization.k8s.io/aggregate-to-admin: "true"
+    rbac.authorization.k8s.io/aggregate-to-edit: "true"
   namespace: cert-manager-system
 rules:
   - apiGroups: ["cert-manager.io"]
@@ -327,12 +327,12 @@ metadata:
   name: cert-manager-controller-approve:cert-manager-io
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: cert-manager
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "cert-manager"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   namespace: cert-manager-system
 rules:
   - apiGroups: ["cert-manager.io"]
@@ -352,12 +352,12 @@ metadata:
   name: cert-manager-controller-certificatesigningrequests
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: cert-manager
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "cert-manager"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   namespace: cert-manager-system
 rules:
   - apiGroups: ["certificates.k8s.io"]
@@ -381,12 +381,12 @@ metadata:
   name: cert-manager-controller-issuers
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   namespace: cert-manager-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -404,12 +404,12 @@ metadata:
   name: cert-manager-controller-clusterissuers
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   namespace: cert-manager-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -427,12 +427,12 @@ metadata:
   name: cert-manager-controller-certificates
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   namespace: cert-manager-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -450,12 +450,12 @@ metadata:
   name: cert-manager-controller-orders
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   namespace: cert-manager-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -473,12 +473,12 @@ metadata:
   name: cert-manager-controller-challenges
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   namespace: cert-manager-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -496,12 +496,12 @@ metadata:
   name: cert-manager-controller-ingress-shim
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   namespace: cert-manager-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -519,12 +519,12 @@ metadata:
   name: cert-manager-controller-approve:cert-manager-io
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: cert-manager
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "cert-manager"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   namespace: cert-manager-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -542,12 +542,12 @@ metadata:
   name: cert-manager-controller-certificatesigningrequests
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: cert-manager
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "cert-manager"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   namespace: cert-manager-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -566,12 +566,12 @@ metadata:
   namespace: kube-system
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
 rules:
   - apiGroups: ["coordination.k8s.io"]
     resources: ["leases"]
@@ -591,12 +591,12 @@ metadata:
   namespace: kube-system
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: controller
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "controller"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role

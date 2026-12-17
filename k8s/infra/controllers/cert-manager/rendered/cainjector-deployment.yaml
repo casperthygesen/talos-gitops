@@ -7,12 +7,12 @@ metadata:
   namespace: cert-manager-system
   labels:
     app: cainjector
-    app.kubernetes.io/name: cainjector
+    app.kubernetes.io/component: cainjector
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "cainjector"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: cainjector
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
 spec:
   replicas: 1
   selector:
@@ -24,12 +24,12 @@ spec:
     metadata:
       labels:
         app: cainjector
-        app.kubernetes.io/name: cainjector
+        app.kubernetes.io/component: cainjector
         app.kubernetes.io/instance: cert-manager
-        app.kubernetes.io/component: "cainjector"
-        app.kubernetes.io/version: "v1.21.3"
         app.kubernetes.io/managed-by: Helm
-        helm.sh/chart: cert-manager-v1.21.3
+        app.kubernetes.io/name: cainjector
+        app.kubernetes.io/version: v1.22.0
+        helm.sh/chart: cert-manager-v1.22.0
         prometheus-scrape: "true"
     spec:
       serviceAccountName: cert-manager-cainjector
@@ -41,7 +41,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: cert-manager-cainjector
-          image: "quay.io/jetstack/cert-manager-cainjector:v1.21.3@sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f"
+          image: "quay.io/jetstack/cert-manager-cainjector:v1.22.0@sha256:bdadc8b553f396f148ad62586b573f8faf47a1e4fc4891114374e1ac387aa7ca"
           imagePullPolicy: IfNotPresent
           args:
             - --v=2

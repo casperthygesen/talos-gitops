@@ -223,19 +223,19 @@ quay.io:
       - "v1.20.6"
     jetstack/cert-manager-acmesolver:
       # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-acmesolver
-      - "v1.21.3"
+      - "v1.22.0"
     jetstack/cert-manager-cainjector:
       # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-cainjector
-      - "v1.21.3"
+      - "v1.22.0"
     jetstack/cert-manager-controller:
       # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-controller
-      - "v1.21.3"
+      - "v1.22.0"
     jetstack/cert-manager-startupapicheck:
       # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-startupapicheck
-      - "v1.21.3"
+      - "v1.22.0"
     jetstack/cert-manager-webhook:
       # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-webhook
-      - "v1.21.3"
+      - "v1.22.0"
     jetstack/trust-manager:
       # renovate: datasource=docker depName=quay.io/jetstack/trust-manager
       - "v0.26.0"
