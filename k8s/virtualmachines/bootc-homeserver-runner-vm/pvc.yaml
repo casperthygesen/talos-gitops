@@ -15,4 +15,4 @@ spec:
   storageClassName: lvm-fast
   resources:
     requests:
-      storage: 60Gi
+      storage: 80Gi
