@@ -132,7 +132,7 @@ mirror.gcr.io:
       - "0.37.0"
     cloudflare/cloudflared:
       # renovate: datasource=docker depName=mirror.gcr.io/cloudflare/cloudflared
-      - "2026.12.1"
+      - "2026.12.2"
     dependencytrack/apiserver:
       # renovate: datasource=docker depName=mirror.gcr.io/dependencytrack/apiserver
       - "5.2.3"
