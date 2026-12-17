@@ -165,8 +165,8 @@ spec:
                 name: trivy-ignorepolicy
       resources:
         requests:
-          # a scan uses about a core for its few seconds; the request decides which node the scheduler picks
-          cpu: 500m
+          # per container, and a scan pod has one per image: a workload with 10 images must still fit on a node
+          cpu: 100m
           memory: 256Mi
           ephemeralStorage: "100Mi"
         limits:
