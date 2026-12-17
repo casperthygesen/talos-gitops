@@ -1,0 +1,362 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc",
+  "author": "Dependency-Track",
+  "role": "Automated export from Dependency-Track",
+  "timestamp": "2026-12-17T11:55:36Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2022-3872"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/github-actions-runner-bootc?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-bootc",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/qemu-system-common"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/qemu-system-data"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/qemu-system-x86"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/qemu-utils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/qemu-system-common"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/qemu-system-data"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/qemu-system-x86"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/qemu-utils"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "The SDHCI (CVE-2022-3872) and virtio-gpu (CVE-2026-3886) device models exist only in a VM started with such a device. Every qemu-system-x86_64 command line in the repositories whose workflows run on this image, at main on 2026-12-17, uses virtio-blk (-drive if=virtio), virtio-net, -display none and no sdhci, sd-card or virtio-gpu device: homeserver-bootc (.github/workflows/e2e-test.yaml) and github-runner-bootc (.github/actions/boot-vm, tests/iso-install.sh). The guest is the repository's own bootc image."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-9566"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/github-actions-runner-bootc?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-bootc",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/podman"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/podman"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in 'podman kube play' (a Secret or ConfigMap volume containing a symlink). No workflow, action or script in talos-gitops, homeserver-bootc or github-runner-bootc at main on 2026-12-17 runs podman kube play or podman play kube (grep of .github, scripts, tests, mise.toml). Image digest sha256:b4ea2594516bffba7de2fad7d4dc691e43b0def74fda985b4591465ed587b60e."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-116587"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/github-actions-runner-bootc?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-bootc",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/github.com/go-jose/go-jose/v4"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/github.com/go-jose/go-jose/v4"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "skopeo v1.25.2 (go1.27.5) in image sha256:b4ea2594516bffba7de2fad7d4dc691e43b0def74fda985b4591465ed587b60e, govulncheck v1.11.0 source mode, run 50014064369 (GO-2026-6810, GHSA-mgcc-cww5-fp2q). The traces reach go-jose only through ocicrypt (skopeo copy with an encryption or decryption key, which parses JWKs) and the sigstore signer with a Fulcio OIDC token (signing options). The jobs on this image run skopeo copy, inspect, sync, login and list-tags and pass none of those options (grep of talos-gitops, homeserver-bootc and github-runner-bootc at main on 2026-12-17)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-12080"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/github-actions-runner-bootc?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-bootc",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/qemu-system-common"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/qemu-system-data"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/qemu-system-x86"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/qemu-utils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/qemu-system-common"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/qemu-system-data"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/qemu-system-x86"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/qemu-utils"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The flaw is in the QEMU guest agent (qga, guest-ssh-add-authorized-keys). The image has no qemu-ga or qemu-guest-agent package: the qemu packages installed are qemu-system-x86, qemu-system-common, qemu-system-data and qemu-utils, and a listing of the image (sha256:b4ea2594516bffba7de2fad7d4dc691e43b0def74fda985b4591465ed587b60e) finds no qemu-ga binary. Trivy reports a source-package CVE on every binary package of that source."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121876"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/github-actions-runner-bootc?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-bootc",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/libsystemd0"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/libudev1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libsystemd0"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libudev1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The flaw is in systemd-gpt-auto-generator (systemd package). The image installs only the libraries libsystemd0 and libudev1: it has no systemd-gpt-auto-generator and no systemd-generators other than podman-system-generator (listing of sha256:b4ea2594516bffba7de2fad7d4dc691e43b0def74fda985b4591465ed587b60e, usr/lib/systemd/system-generators)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-137326"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/github-actions-runner-bootc?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-bootc",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/libicu74"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/libicu74"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The use-after-free needs an application that calls ucnv_setSubstString() or clones a converter. A search of the dynamic symbols of every ELF file in the image (sha256:b4ea2594516bffba7de2fad7d4dc691e43b0def74fda985b4591465ed587b60e) finds no importer of ucnv_setSubstString, ucnv_clone or ucnv_safeClone; ucnv_open is imported only by libxml2 and ICU's own libraries. The .NET runner's libSystem.Globalization.Native.so references no ucnv_ function."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-3886"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/github-actions-runner-bootc?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-bootc",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/qemu-system-common"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/qemu-system-data"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/qemu-system-x86"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/qemu-utils"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/qemu-system-common"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/qemu-system-data"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/qemu-system-x86"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/qemu-utils"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "The SDHCI (CVE-2022-3872) and virtio-gpu (CVE-2026-3886) device models exist only in a VM started with such a device. Every qemu-system-x86_64 command line in the repositories whose workflows run on this image, at main on 2026-12-17, uses virtio-blk (-drive if=virtio), virtio-net, -display none and no sdhci, sd-card or virtio-gpu device: homeserver-bootc (.github/workflows/e2e-test.yaml) and github-runner-bootc (.github/actions/boot-vm, tests/iso-install.sh). The guest is the repository's own bootc image."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56857"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/github-actions-runner-bootc?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-bootc",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "impact_statement": "Windows-only (os.Root junction); all images are Linux"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78659"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/github-actions-runner-bootc?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-bootc",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "crane v0.22.1 (go1.26.6) in image sha256:b4ea2594516bffba7de2fad7d4dc691e43b0def74fda985b4591465ed587b60e, source at 8a72a424 scanned with govulncheck v1.11.0 source mode (workflow run 50014058016): the advisory is about the HTTP server side of net/http, and the only http.Server in the crane source (cmd/crane/cmd/serve.go; searched cmd/crane, pkg/registry, pkg/v1/remote, pkg/authn) is 'crane registry serve'. The jobs on this image use crane manifest, digest and tag only (talos-gitops, homeserver-bootc, github-runner-bootc at main on 2026-12-17), never registry serve. The traces govulncheck prints reach the symbols through client calls (Client.Do, CanonicalHeaderKey), which the server-side flaw does not touch."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78661"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/github-actions-runner-bootc?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-bootc",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/net"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Image binary usr/local/bin/skopeo (go1.27.5, golang.org/x/net v0.60.0), image sha256:b4ea2594516bffba7de2fad7d4dc691e43b0def74fda985b4591465ed587b60e: govulncheck v1.10.0 in binary mode reports GO-2026-6860 (CVE-2026-78661, x/net/html) at module level only, with no vulnerable package or symbol linked."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78663"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/github-actions-runner-bootc?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-bootc",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "crane v0.22.1 (go1.26.6) in image sha256:b4ea2594516bffba7de2fad7d4dc691e43b0def74fda985b4591465ed587b60e, source at 8a72a424 scanned with govulncheck v1.11.0 source mode (workflow run 50014058016): the advisory is about the HTTP server side of net/http, and the only http.Server in the crane source (cmd/crane/cmd/serve.go; searched cmd/crane, pkg/registry, pkg/v1/remote, pkg/authn) is 'crane registry serve'. The jobs on this image use crane manifest, digest and tag only (talos-gitops, homeserver-bootc, github-runner-bootc at main on 2026-12-17), never registry serve. The traces govulncheck prints reach the symbols through client calls (Client.Do, CanonicalHeaderKey), which the server-side flaw does not touch."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94439"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/github-actions-runner-bootc?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-bootc",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "crane v0.22.1 (go1.26.6) in image sha256:b4ea2594516bffba7de2fad7d4dc691e43b0def74fda985b4591465ed587b60e, source at 8a72a424 scanned with govulncheck v1.11.0 source mode (workflow run 50014058016): the advisory is about the HTTP server side of net/http, and the only http.Server in the crane source (cmd/crane/cmd/serve.go; searched cmd/crane, pkg/registry, pkg/v1/remote, pkg/authn) is 'crane registry serve'. The jobs on this image use crane manifest, digest and tag only (talos-gitops, homeserver-bootc, github-runner-bootc at main on 2026-12-17), never registry serve. The traces govulncheck prints reach the symbols through client calls (Client.Do, CanonicalHeaderKey), which the server-side flaw does not touch."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97031"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/github-actions-runner-bootc?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-bootc",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "impact_statement": "TLS server Encrypted Client Hello is opt-in (Config.EncryptedClientHelloKeys) and no image configures it"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97032"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/github-actions-runner-bootc?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-bootc",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/stdlib"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "crane v0.22.1 (go1.26.6) in image sha256:b4ea2594516bffba7de2fad7d4dc691e43b0def74fda985b4591465ed587b60e, source at 8a72a424 scanned with govulncheck v1.11.0 source mode (workflow run 50014058016): the advisory is about the HTTP server side of net/http, and the only http.Server in the crane source (cmd/crane/cmd/serve.go; searched cmd/crane, pkg/registry, pkg/v1/remote, pkg/authn) is 'crane registry serve'. The jobs on this image use crane manifest, digest and tag only (talos-gitops, homeserver-bootc, github-runner-bootc at main on 2026-12-17), never registry serve. The traces govulncheck prints reach the symbols through client calls (Client.Do, CanonicalHeaderKey), which the server-side flaw does not touch."
+    }
+  ]
+}

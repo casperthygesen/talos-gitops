@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-17T05:43:36Z",
+  "updated_at": "2026-12-17T11:55:37Z",
   "packages": [
     {
       "id": "pkg:apk/alpine/busybox",
-      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/busybox-binsh",
-      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/libcrypto3",
-      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/libexpat",
@@ -19,7 +19,7 @@
     },
     {
       "id": "pkg:apk/alpine/libssl3",
-      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/linux-pam",
@@ -50,8 +50,12 @@
       "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
     },
     {
+      "id": "pkg:apk/alpine/sqlite-libs",
+      "location": "pkg/oci/ghcr.io/fluxcd/kustomize-controller/oci.openvex.json"
+    },
+    {
       "id": "pkg:apk/alpine/ssl_client",
-      "location": "pkg/oci/mirror.gcr.io/openebs/lvm-driver/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/xfsprogs",
@@ -658,6 +662,14 @@
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
     {
+      "id": "pkg:deb/ubuntu/cpp-13",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/cpp-13-x86-64-linux-gnu",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
       "id": "pkg:deb/ubuntu/dash",
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
@@ -666,12 +678,60 @@
       "location": "pkg/oci/quay.io/cilium/cilium-envoy/oci.openvex.json"
     },
     {
+      "id": "pkg:deb/ubuntu/g%2B%2B-13",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/g%2B%2B-13-x86-64-linux-gnu",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/gcc-11-base",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/gcc-13",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/gcc-13-base",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/gcc-13-x86-64-linux-gnu",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/gcc-14-base",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/gcc-9-base",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
       "id": "pkg:deb/ubuntu/gpgv",
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
     {
+      "id": "pkg:deb/ubuntu/icu-devtools",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
       "id": "pkg:deb/ubuntu/jq",
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libasan5",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libasan8",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libatomic1",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libblkid1",
@@ -679,7 +739,11 @@
     },
     {
       "id": "pkg:deb/ubuntu/libc-bin",
-      "location": "pkg/oci/quay.io/cilium/cilium-envoy/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libc-dev-bin",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libc-gconv-modules-extra",
@@ -687,11 +751,55 @@
     },
     {
       "id": "pkg:deb/ubuntu/libc6",
-      "location": "pkg/oci/quay.io/cilium/cilium-envoy/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libc6-dev",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libcc1-0",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libexpat1",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libgcc-13-dev",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libgcc-9-dev",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libgcc-s1",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libgomp1",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libgssapi-krb5-2",
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libhwasan0",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libicu-dev",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libicu74",
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libitm1",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libjq1",
@@ -710,8 +818,32 @@
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
     {
+      "id": "pkg:deb/ubuntu/liblsan0",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
       "id": "pkg:deb/ubuntu/libmount1",
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libmysqlclient-dev",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libmysqlclient21",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libpq-dev",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libpq5",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libquadmath0",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libsmartcols1",
@@ -722,20 +854,48 @@
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
     {
+      "id": "pkg:deb/ubuntu/libstdc%2B%2B-9-dev",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libstdc%2B%2B6",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
       "id": "pkg:deb/ubuntu/libsystemd0",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libtsan0",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libtsan2",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/libubsan1",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libudev1",
-      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libuuid1",
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
     {
+      "id": "pkg:deb/ubuntu/libxslt1.1",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
       "id": "pkg:deb/ubuntu/libzstd1",
       "location": "pkg/oci/quay.io/cilium/cilium-envoy/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/linux-libc-dev",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/login",
@@ -766,6 +926,26 @@
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
     {
+      "id": "pkg:deb/ubuntu/podman",
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/qemu-system-common",
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/qemu-system-data",
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/qemu-system-x86",
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/qemu-utils",
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc/oci.openvex.json"
+    },
+    {
       "id": "pkg:deb/ubuntu/rust-coreutils",
       "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
@@ -783,7 +963,7 @@
     },
     {
       "id": "pkg:golang/github.com/go-jose/go-jose/v4",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc/oci.openvex.json"
     },
     {
       "id": "pkg:golang/github.com/go-openapi/swag/yamlutils",
@@ -803,7 +983,7 @@
     },
     {
       "id": "pkg:golang/golang.org/x/net",
-      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/claude-runner/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/actions/gha-runner-scale-set-controller/oci.openvex.json"
     },
     {
       "id": "pkg:golang/golang.org/x/sys",
@@ -874,6 +1054,18 @@
       "location": "pkg/oci/quay.io/metallb/controller/oci.openvex.json"
     },
     {
+      "id": "pkg:oci/gha-runner-scale-set-controller?repository_url=ghcr.io%2Factions%2Fgha-runner-scale-set-controller",
+      "location": "pkg/oci/ghcr.io/actions/gha-runner-scale-set-controller/oci.openvex.json"
+    },
+    {
+      "id": "pkg:oci/github-actions-runner-bootc?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-bootc",
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc/oci.openvex.json"
+    },
+    {
+      "id": "pkg:oci/github-actions-runner-light?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-light",
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light/oci.openvex.json"
+    },
+    {
       "id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
       "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
     },
@@ -940,6 +1132,10 @@
     {
       "id": "pkg:oci/python?repository_url=mirror.gcr.io%2Flibrary%2Fpython",
       "location": "pkg/oci/mirror.gcr.io/library/python/oci.openvex.json"
+    },
+    {
+      "id": "pkg:oci/renovate?repository_url=ghcr.io%2Frenovatebot%2Frenovate",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
     },
     {
       "id": "pkg:oci/source-controller?repository_url=ghcr.io%2Ffluxcd%2Fsource-controller",

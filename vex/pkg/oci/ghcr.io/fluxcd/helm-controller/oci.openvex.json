@@ -3,9 +3,399 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/fluxcd/helm-controller",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-16T20:08:05Z",
-  "version": 7,
+  "timestamp": "2026-12-17T11:55:37Z",
+  "version": 8,
   "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107493"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the helm-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107493"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process: the image entrypoint is the helm-controller Go binary, with no shell or wrapper, and the pod's security context is read-only root filesystem, non-root, all capabilities dropped. It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client and apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag, so it starts no helper."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107494"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the helm-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107494"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process: the image entrypoint is the helm-controller Go binary, with no shell or wrapper, and the pod's security context is read-only root filesystem, non-root, all capabilities dropped. It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client and apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag, so it starts no helper."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107496"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the helm-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107496"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process: the image entrypoint is the helm-controller Go binary, with no shell or wrapper, and the pod's security context is read-only root filesystem, non-root, all capabilities dropped. It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client and apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag, so it starts no helper."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-120666"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the helm-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-120666"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process: the image entrypoint is the helm-controller Go binary, with no shell or wrapper, and the pod's security context is read-only root filesystem, non-root, all capabilities dropped. It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client and apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag, so it starts no helper."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121482"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the helm-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121482"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process: the image entrypoint is the helm-controller Go binary, with no shell or wrapper, and the pod's security context is read-only root filesystem, non-root, all capabilities dropped. It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client and apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag, so it starts no helper."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124709"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the helm-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124709"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process: the image entrypoint is the helm-controller Go binary, with no shell or wrapper, and the pod's security context is read-only root filesystem, non-root, all capabilities dropped. It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client and apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag, so it starts no helper."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140044"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox"
+            },
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh"
+            },
+            {
+              "@id": "pkg:apk/alpine/ssl_client"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox"
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox-binsh"
+        },
+        {
+          "@id": "pkg:apk/alpine/ssl_client"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The flaw is in the OpenRC service of busybox-extras-openrc that starts httpd. Image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd does not install busybox-extras-openrc or openrc (apk database) and its entrypoint is the helm-controller binary, so no OpenRC service and no BusyBox httpd runs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140044"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox"
+            },
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh"
+            },
+            {
+              "@id": "pkg:apk/alpine/ssl_client"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox"
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox-binsh"
+        },
+        {
+          "@id": "pkg:apk/alpine/ssl_client"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The flaw is in the OpenRC service of busybox-extras-openrc that starts httpd. Image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd does not install busybox-extras-openrc or openrc (apk database); the pod starts only the helm-controller binary, so no OpenRC service and no BusyBox httpd runs."
+    },
     {
       "vulnerability": {
         "name": "CVE-2026-4738"
@@ -25,6 +415,330 @@
       ],
       "status": "not_affected",
       "impact_statement": "gdal infback9 bug matched to zlib by mistake; gdal is not in any image"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84785"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the helm-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84785"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process: the image entrypoint is the helm-controller Go binary, with no shell or wrapper, and the pod's security context is read-only root filesystem, non-root, all capabilities dropped. It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client and apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag, so it starts no helper."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84786"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the helm-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84786"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process: the image entrypoint is the helm-controller Go binary, with no shell or wrapper, and the pod's security context is read-only root filesystem, non-root, all capabilities dropped. It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client and apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag, so it starts no helper."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88822"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the helm-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88822"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process: the image entrypoint is the helm-controller Go binary, with no shell or wrapper, and the pod's security context is read-only root filesystem, non-root, all capabilities dropped. It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client and apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag, so it starts no helper."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88823"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the helm-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88823"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process: the image entrypoint is the helm-controller Go binary, with no shell or wrapper, and the pod's security context is read-only root filesystem, non-root, all capabilities dropped. It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client and apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag, so it starts no helper."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95691"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the helm-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95691"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process: the image entrypoint is the helm-controller Go binary, with no shell or wrapper, and the pod's security context is read-only root filesystem, non-root, all capabilities dropped. It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client and apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag, so it starts no helper."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95692"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the helm-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95692"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/helm-controller?repository_url=ghcr.io%2Ffluxcd%2Fhelm-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process: the image entrypoint is the helm-controller Go binary, with no shell or wrapper, and the pod's security context is read-only root filesystem, non-root, all capabilities dropped. It does not link OpenSSL (Go crypto). The programs of image sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd that import libssl or libcrypto are c_rehash, ssl_client and apk (libapk), and none runs in the pod. helm-controller has no os/exec call in its non-test Go sources at its release tag, so it starts no helper."
     }
   ]
 }

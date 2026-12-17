@@ -3,9 +3,420 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/fluxcd/kustomize-controller",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-16T20:08:05Z",
-  "version": 7,
+  "timestamp": "2026-12-17T11:55:37Z",
+  "version": 8,
   "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107493"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the kustomize-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), ssh, gpg and libcurl (git). Kustomize's git clone for a remote base is the only subprocess path, and no kustomization.yaml in the repository names a remote base; decryption is SOPS with age keys only (.sops.yaml has an age recipient, no .enc.yaml carries a pgp entry), which the controller does in-process, so gpg is not called, and none runs in the pod. kustomize-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107493"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process, kustomize-controller (a Go binary, started by tini; HTTP probes, nothing execs into it). It does not link OpenSSL: the programs in image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are ssh*, gpg, c_rehash, ssl_client, libcurl (git-remote-http), apk, libldap and OpenSSL's own engine modules, and none of them runs in the pod. kustomize-controller v1.10.3 itself has no os/exec call; the only subprocess path is Kustomize's git clone for a remote base, and no kustomization.yaml under k8s/clusters/homelab-runners names a remote base. No Kustomization sets spec.decryption, so gpg is not called either. The container drops all capabilities, runs as non-root with a read-only root filesystem."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107494"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the kustomize-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), ssh, gpg and libcurl (git). Kustomize's git clone for a remote base is the only subprocess path, and no kustomization.yaml in the repository names a remote base; decryption is SOPS with age keys only (.sops.yaml has an age recipient, no .enc.yaml carries a pgp entry), which the controller does in-process, so gpg is not called, and none runs in the pod. kustomize-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107494"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process, kustomize-controller (a Go binary, started by tini; HTTP probes, nothing execs into it). It does not link OpenSSL: the programs in image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are ssh*, gpg, c_rehash, ssl_client, libcurl (git-remote-http), apk, libldap and OpenSSL's own engine modules, and none of them runs in the pod. kustomize-controller v1.10.3 itself has no os/exec call; the only subprocess path is Kustomize's git clone for a remote base, and no kustomization.yaml under k8s/clusters/homelab-runners names a remote base. No Kustomization sets spec.decryption, so gpg is not called either. The container drops all capabilities, runs as non-root with a read-only root filesystem."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107496"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the kustomize-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), ssh, gpg and libcurl (git). Kustomize's git clone for a remote base is the only subprocess path, and no kustomization.yaml in the repository names a remote base; decryption is SOPS with age keys only (.sops.yaml has an age recipient, no .enc.yaml carries a pgp entry), which the controller does in-process, so gpg is not called, and none runs in the pod. kustomize-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107496"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process, kustomize-controller (a Go binary, started by tini; HTTP probes, nothing execs into it). It does not link OpenSSL: the programs in image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are ssh*, gpg, c_rehash, ssl_client, libcurl (git-remote-http), apk, libldap and OpenSSL's own engine modules, and none of them runs in the pod. kustomize-controller v1.10.3 itself has no os/exec call; the only subprocess path is Kustomize's git clone for a remote base, and no kustomization.yaml under k8s/clusters/homelab-runners names a remote base. No Kustomization sets spec.decryption, so gpg is not called either. The container drops all capabilities, runs as non-root with a read-only root filesystem."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119586"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/sqlite-libs"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/sqlite-libs"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The flaw is in the sqlite3 command-line shell (.recover). Image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d installs only sqlite-libs: there is no sqlite3 binary (listing finds none), so the shell is not present."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-120666"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the kustomize-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), ssh, gpg and libcurl (git). Kustomize's git clone for a remote base is the only subprocess path, and no kustomization.yaml in the repository names a remote base; decryption is SOPS with age keys only (.sops.yaml has an age recipient, no .enc.yaml carries a pgp entry), which the controller does in-process, so gpg is not called, and none runs in the pod. kustomize-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-120666"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process, kustomize-controller (a Go binary, started by tini; HTTP probes, nothing execs into it). It does not link OpenSSL: the programs in image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are ssh*, gpg, c_rehash, ssl_client, libcurl (git-remote-http), apk, libldap and OpenSSL's own engine modules, and none of them runs in the pod. kustomize-controller v1.10.3 itself has no os/exec call; the only subprocess path is Kustomize's git clone for a remote base, and no kustomization.yaml under k8s/clusters/homelab-runners names a remote base. No Kustomization sets spec.decryption, so gpg is not called either. The container drops all capabilities, runs as non-root with a read-only root filesystem."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121482"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the kustomize-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), ssh, gpg and libcurl (git). Kustomize's git clone for a remote base is the only subprocess path, and no kustomization.yaml in the repository names a remote base; decryption is SOPS with age keys only (.sops.yaml has an age recipient, no .enc.yaml carries a pgp entry), which the controller does in-process, so gpg is not called, and none runs in the pod. kustomize-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121482"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process, kustomize-controller (a Go binary, started by tini; HTTP probes, nothing execs into it). It does not link OpenSSL: the programs in image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are ssh*, gpg, c_rehash, ssl_client, libcurl (git-remote-http), apk, libldap and OpenSSL's own engine modules, and none of them runs in the pod. kustomize-controller v1.10.3 itself has no os/exec call; the only subprocess path is Kustomize's git clone for a remote base, and no kustomization.yaml under k8s/clusters/homelab-runners names a remote base. No Kustomization sets spec.decryption, so gpg is not called either. The container drops all capabilities, runs as non-root with a read-only root filesystem."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124709"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the kustomize-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), ssh, gpg and libcurl (git). Kustomize's git clone for a remote base is the only subprocess path, and no kustomization.yaml in the repository names a remote base; decryption is SOPS with age keys only (.sops.yaml has an age recipient, no .enc.yaml carries a pgp entry), which the controller does in-process, so gpg is not called, and none runs in the pod. kustomize-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124709"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process, kustomize-controller (a Go binary, started by tini; HTTP probes, nothing execs into it). It does not link OpenSSL: the programs in image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are ssh*, gpg, c_rehash, ssl_client, libcurl (git-remote-http), apk, libldap and OpenSSL's own engine modules, and none of them runs in the pod. kustomize-controller v1.10.3 itself has no os/exec call; the only subprocess path is Kustomize's git clone for a remote base, and no kustomization.yaml under k8s/clusters/homelab-runners names a remote base. No Kustomization sets spec.decryption, so gpg is not called either. The container drops all capabilities, runs as non-root with a read-only root filesystem."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140044"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox"
+            },
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh"
+            },
+            {
+              "@id": "pkg:apk/alpine/ssl_client"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox"
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox-binsh"
+        },
+        {
+          "@id": "pkg:apk/alpine/ssl_client"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The flaw is in the OpenRC service of busybox-extras-openrc that starts httpd. Image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d does not install busybox-extras-openrc or openrc (apk database), has no /etc/init.d or runlevels, and starts tini with kustomize-controller, so no OpenRC service and no BusyBox httpd runs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140044"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox"
+            },
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh"
+            },
+            {
+              "@id": "pkg:apk/alpine/ssl_client"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox"
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox-binsh"
+        },
+        {
+          "@id": "pkg:apk/alpine/ssl_client"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The flaw is in the OpenRC service of busybox-extras-openrc that starts httpd. Image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d does not install busybox-extras-openrc or openrc (apk database); the pod starts only the kustomize-controller binary, so no OpenRC service and no BusyBox httpd runs."
+    },
     {
       "vulnerability": {
         "name": "CVE-2026-4738"
@@ -25,6 +436,351 @@
       ],
       "status": "not_affected",
       "impact_statement": "gdal infback9 bug matched to zlib by mistake; gdal is not in any image"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78661"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/net"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "kustomize-controller v1.10.3 (go1.27.5, golang.org/x/net v0.61.0) in image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d: govulncheck v1.10.0 in binary mode reports GO-2026-6860 (CVE-2026-78661, x/net/html) at package level only, with no vulnerable symbol in the binary."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84785"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the kustomize-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), ssh, gpg and libcurl (git). Kustomize's git clone for a remote base is the only subprocess path, and no kustomization.yaml in the repository names a remote base; decryption is SOPS with age keys only (.sops.yaml has an age recipient, no .enc.yaml carries a pgp entry), which the controller does in-process, so gpg is not called, and none runs in the pod. kustomize-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84785"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process, kustomize-controller (a Go binary, started by tini; HTTP probes, nothing execs into it). It does not link OpenSSL: the programs in image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are ssh*, gpg, c_rehash, ssl_client, libcurl (git-remote-http), apk, libldap and OpenSSL's own engine modules, and none of them runs in the pod. kustomize-controller v1.10.3 itself has no os/exec call; the only subprocess path is Kustomize's git clone for a remote base, and no kustomization.yaml under k8s/clusters/homelab-runners names a remote base. No Kustomization sets spec.decryption, so gpg is not called either. The container drops all capabilities, runs as non-root with a read-only root filesystem."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84786"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the kustomize-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), ssh, gpg and libcurl (git). Kustomize's git clone for a remote base is the only subprocess path, and no kustomization.yaml in the repository names a remote base; decryption is SOPS with age keys only (.sops.yaml has an age recipient, no .enc.yaml carries a pgp entry), which the controller does in-process, so gpg is not called, and none runs in the pod. kustomize-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84786"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process, kustomize-controller (a Go binary, started by tini; HTTP probes, nothing execs into it). It does not link OpenSSL: the programs in image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are ssh*, gpg, c_rehash, ssl_client, libcurl (git-remote-http), apk, libldap and OpenSSL's own engine modules, and none of them runs in the pod. kustomize-controller v1.10.3 itself has no os/exec call; the only subprocess path is Kustomize's git clone for a remote base, and no kustomization.yaml under k8s/clusters/homelab-runners names a remote base. No Kustomization sets spec.decryption, so gpg is not called either. The container drops all capabilities, runs as non-root with a read-only root filesystem."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88822"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the kustomize-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), ssh, gpg and libcurl (git). Kustomize's git clone for a remote base is the only subprocess path, and no kustomization.yaml in the repository names a remote base; decryption is SOPS with age keys only (.sops.yaml has an age recipient, no .enc.yaml carries a pgp entry), which the controller does in-process, so gpg is not called, and none runs in the pod. kustomize-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88822"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process, kustomize-controller (a Go binary, started by tini; HTTP probes, nothing execs into it). It does not link OpenSSL: the programs in image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are ssh*, gpg, c_rehash, ssl_client, libcurl (git-remote-http), apk, libldap and OpenSSL's own engine modules, and none of them runs in the pod. kustomize-controller v1.10.3 itself has no os/exec call; the only subprocess path is Kustomize's git clone for a remote base, and no kustomization.yaml under k8s/clusters/homelab-runners names a remote base. No Kustomization sets spec.decryption, so gpg is not called either. The container drops all capabilities, runs as non-root with a read-only root filesystem."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88823"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the kustomize-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), ssh, gpg and libcurl (git). Kustomize's git clone for a remote base is the only subprocess path, and no kustomization.yaml in the repository names a remote base; decryption is SOPS with age keys only (.sops.yaml has an age recipient, no .enc.yaml carries a pgp entry), which the controller does in-process, so gpg is not called, and none runs in the pod. kustomize-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88823"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process, kustomize-controller (a Go binary, started by tini; HTTP probes, nothing execs into it). It does not link OpenSSL: the programs in image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are ssh*, gpg, c_rehash, ssl_client, libcurl (git-remote-http), apk, libldap and OpenSSL's own engine modules, and none of them runs in the pod. kustomize-controller v1.10.3 itself has no os/exec call; the only subprocess path is Kustomize's git clone for a remote base, and no kustomization.yaml under k8s/clusters/homelab-runners names a remote base. No Kustomization sets spec.decryption, so gpg is not called either. The container drops all capabilities, runs as non-root with a read-only root filesystem."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95691"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the kustomize-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), ssh, gpg and libcurl (git). Kustomize's git clone for a remote base is the only subprocess path, and no kustomization.yaml in the repository names a remote base; decryption is SOPS with age keys only (.sops.yaml has an age recipient, no .enc.yaml carries a pgp entry), which the controller does in-process, so gpg is not called, and none runs in the pod. kustomize-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95691"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process, kustomize-controller (a Go binary, started by tini; HTTP probes, nothing execs into it). It does not link OpenSSL: the programs in image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are ssh*, gpg, c_rehash, ssl_client, libcurl (git-remote-http), apk, libldap and OpenSSL's own engine modules, and none of them runs in the pod. kustomize-controller v1.10.3 itself has no os/exec call; the only subprocess path is Kustomize's git clone for a remote base, and no kustomization.yaml under k8s/clusters/homelab-runners names a remote base. No Kustomization sets spec.decryption, so gpg is not called either. The container drops all capabilities, runs as non-root with a read-only root filesystem."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95692"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod (flux-system, main cluster) runs one process: the image entrypoint is the kustomize-controller Go binary with no shell or wrapper, read-only root filesystem, non-root, all capabilities dropped (live Deployment). It does not link OpenSSL (Go crypto). The programs of image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are c_rehash, ssl_client, apk (libapk), ssh, gpg and libcurl (git). Kustomize's git clone for a remote base is the only subprocess path, and no kustomization.yaml in the repository names a remote base; decryption is SOPS with age keys only (.sops.yaml has an age recipient, no .enc.yaml carries a pgp entry), which the controller does in-process, so gpg is not called, and none runs in the pod. kustomize-controller has no os/exec call in its non-test Go sources at its release tag."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95692"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/kustomize-controller?repository_url=ghcr.io%2Ffluxcd%2Fkustomize-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The pod runs one process, kustomize-controller (a Go binary, started by tini; HTTP probes, nothing execs into it). It does not link OpenSSL: the programs in image sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d that import libssl or libcrypto are ssh*, gpg, c_rehash, ssl_client, libcurl (git-remote-http), apk, libldap and OpenSSL's own engine modules, and none of them runs in the pod. kustomize-controller v1.10.3 itself has no os/exec call; the only subprocess path is Kustomize's git clone for a remote base, and no kustomization.yaml under k8s/clusters/homelab-runners names a remote base. No Kustomization sets spec.decryption, so gpg is not called either. The container drops all capabilities, runs as non-root with a read-only root filesystem."
     }
   ]
 }
