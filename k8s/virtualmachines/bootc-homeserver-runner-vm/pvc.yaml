@@ -1,7 +1,7 @@
 # /var/lib/github-runner of the guest: the container storage, dnf cache, workspace and scratch of the runner, which the jobs rewrite many times a day.
 # A raw block volume (a blank virtio disk, formatted by the bootcmd in externalsecret.yaml): a thick logical volume has no sparse file
 # that grows on the host with every block the guest touches, unlike the filesystem volume of the rootdisk. A plain PVC, not a CDI DataVolume:
-# lvm-fast is WaitForFirstConsumer, so the scheduler puts it where the rootdisk pins the pod.
+# lvm-bulk (a rotational disk) keeps the job writes off the NVMe of the rootdisk; it is WaitForFirstConsumer, so the scheduler puts it where the rootdisk pins the pod.
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -12,7 +12,7 @@ spec:
   accessModes:
     - ReadWriteOnce
   volumeMode: Block
-  storageClassName: lvm-fast
+  storageClassName: lvm-bulk
   resources:
     requests:
       storage: 80Gi
