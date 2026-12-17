@@ -142,14 +142,14 @@ spec:
         - remote-node
       toPorts:
         - ports:
+            - port: "8080"
+              protocol: TCP
             - port: "8081"
               protocol: TCP
-    # the page: the cockpit lists the requests (read-only GET /api/v1/requests), urlshare-proxy serves the page to Omni's exposer
+    # the cockpit page lists the requests (read-only GET /api/v1/requests)
     - fromEndpoints:
         - matchLabels:
             k8s:app: cockpit
-        - matchLabels:
-            k8s:app: urlshare-proxy
       toPorts:
         - ports:
             - port: "8080"
@@ -212,43 +212,6 @@ spec:
             - port: "80"
               protocol: TCP
             - port: "443"
-              protocol: TCP
----
-# The page proxy of urlshare. Omni's exposer runs on the host network (host or remote-node) and reaches it on 8080; the proxy reaches the page of urlshare.
-# Kubelet probes need no rule.
-# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: urlshare-proxy
-  namespace: agents-helpers-system
-spec:
-  endpointSelector:
-    matchLabels:
-      app: urlshare-proxy
-  ingress:
-    - fromEntities:
-        - host
-        - remote-node
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: kube-dns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: ANY
-    - toEndpoints:
-        - matchLabels:
-            k8s:app: urlshare
-      toPorts:
-        - ports:
-            - port: "8080"
               protocol: TCP
 ---
 apiVersion: cilium.io/v2

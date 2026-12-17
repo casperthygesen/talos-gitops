@@ -119,7 +119,7 @@ A request is `pending` until you decide, then `approved`, `failed` (approve agai
 | Listener | Reached through | Endpoints |
 |---|---|---|
 | `:8081` api | MetalLB `urlshare-lb`, 192.168.1.245, plain HTTP, only from `claude-rc` and 192.168.1.0/24 | `GET /?url=<URL-encoded URL>` (or `/<id>`): `200` the stored page, `202` pending (nothing fetched), `403` rejected, `502` fetch failed (`error` says why), `410` expired, `400` not an acceptable URL, `429` too many waiting |
-| `:8080` page | Omni service exposer, `Service/urlshare-page` (port 50096, behind Omni login), through `urlshare-proxy` (runc; urlshare runs in gVisor) | `GET /` the page, `GET /api/v1/requests`, `POST /api/v1/requests/<id>/approve\|reject`, `POST /api/v1/cache/clear` (deletes every stored page and the request list; both POSTs need `X-Requested-With: urlshare-approval`) |
+| `:8080` page | Omni service exposer, `Service/urlshare` (port 50096, behind Omni login) | `GET /` the page, `GET /api/v1/requests`, `POST /api/v1/requests/<id>/approve\|reject`, `POST /api/v1/cache/clear` (deletes every stored page and the request list; both POSTs need `X-Requested-With: urlshare-approval`) |
 
 - **Flow:** an unknown URL becomes `pending` and is not fetched. Approving fetches it (10 s timeout, redirects followed) and stores the HTML, plain
   text or JSON. Requests, decisions and pages live 24 h in the `urlshare` bucket of the shared Garage (three nodes, so not tied to one node; at most 100 requests), so they survive a restart and a reschedule.
