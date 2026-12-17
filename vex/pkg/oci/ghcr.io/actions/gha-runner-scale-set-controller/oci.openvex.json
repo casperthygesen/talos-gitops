@@ -1,0 +1,52 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/actions/gha-runner-scale-set-controller",
+  "author": "Dependency-Track",
+  "role": "Automated export from Dependency-Track",
+  "timestamp": "2026-12-17T11:55:36Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78661"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/gha-runner-scale-set-controller?repository_url=ghcr.io%2Factions%2Fgha-runner-scale-set-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/net"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "gha-runner-scale-set-controller 0.15.1, image sha256:4b51a20db717b194e2f3fa96cfe2ddcb21602811f79053c75fd1a383517b9f90 (go1.27.3, golang.org/x/net v0.61.0). govulncheck v1.11.0 in source mode on the source at tag gha-runner-scale-set-0.15.1 reports GO-2026-6860 (CVE-2026-78661, x/net/html) as not_affected, vulnerable_code_not_present, for /manager (workflow run 50038719604) and /ghalistener (run 50038725267), the two binaries the controller and listener pods run."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78661"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/gha-runner-scale-set-controller?repository_url=ghcr.io%2Factions%2Fgha-runner-scale-set-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/net"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "gha-runner-scale-set-controller 0.15.1, image sha256:4b51a20db717b194e2f3fa96cfe2ddcb21602811f79053c75fd1a383517b9f90 (go1.27.3, golang.org/x/net v0.61.0). govulncheck v1.11.0 in source mode on the source at tag gha-runner-scale-set-0.15.1 reports GO-2026-6860 (CVE-2026-78661, x/net/html) as not_affected, vulnerable_code_not_present, for both binaries the pods run: /manager (controller pod, workflow run 50038719604) and /ghalistener (listener pods, run 50038725267)."
+    }
+  ]
+}
