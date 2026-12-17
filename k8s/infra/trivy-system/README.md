@@ -18,7 +18,7 @@ Dependency-Track projects named `isolated-cluster-images/<image>`. `cronjob.yaml
 
 ## Runner images
 
-`k8s/apps/arc-runner/cronjob.yaml` is a suspended CronJob in `arc-runners-system` whose containers are the images of the two runner scale sets. The scale sets scale to zero and trivy-operator deletes a report with its pod, so without it the runner images only have reports while a job runs. Renovate bumps the images together with the ones in the scale sets' HelmReleases.
+`k8s/apps/arc-runner/cronjob.yaml` has a suspended CronJob in `arc-runners-system` for each image of the two runner scale sets. The scale sets scale to zero and trivy-operator deletes a report with its pod, so without it the runner images only have reports while a job runs. Renovate bumps the images together with the ones in the scale sets' HelmReleases.
 
 ## VEX hub, ignore file and ignore policy
 

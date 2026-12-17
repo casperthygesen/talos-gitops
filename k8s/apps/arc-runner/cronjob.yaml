@@ -2,12 +2,12 @@
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: runner-images
+  name: runner-light
   namespace: arc-runners-system
   labels:
     jobs/manual: "true" # suspended on purpose: CronJobSuspended skips it
   annotations:
-    jobs/description: Never runs. Its containers are the runner images of the scale sets, which scale to zero, so trivy-operator scans them without a runner pod.
+    jobs/description: Never runs. Its container is a runner image of a scale set, which scales to zero, so trivy-operator scans it without a runner pod.
     jobs/group: Trivy
     jobs/order: "51"
 spec:
@@ -41,6 +41,32 @@ spec:
                 capabilities:
                   drop:
                     - ALL
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: runner-bootc
+  namespace: arc-runners-system
+  labels:
+    jobs/manual: "true" # suspended on purpose: CronJobSuspended skips it
+  annotations:
+    jobs/description: Never runs. Its container is a runner image of a scale set, which scales to zero, so trivy-operator scans it without a runner pod.
+    jobs/group: Trivy
+    jobs/order: "52"
+spec:
+  suspend: true
+  schedule: "0 0 1 1 *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
             - name: runner-bootc
               # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc versioning=semver
               image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc:2.338.2-20261216.1698@sha256:b4ea2594516bffba7de2fad7d4dc691e43b0def74fda985b4591465ed587b60e
