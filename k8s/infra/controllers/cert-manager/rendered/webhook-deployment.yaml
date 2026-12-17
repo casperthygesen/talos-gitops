@@ -7,12 +7,12 @@ metadata:
   namespace: cert-manager-system
   labels:
     app: webhook
-    app.kubernetes.io/name: webhook
+    app.kubernetes.io/component: webhook
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "webhook"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: webhook
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
 spec:
   replicas: 2
   selector:
@@ -24,12 +24,12 @@ spec:
     metadata:
       labels:
         app: webhook
-        app.kubernetes.io/name: webhook
+        app.kubernetes.io/component: webhook
         app.kubernetes.io/instance: cert-manager
-        app.kubernetes.io/component: "webhook"
-        app.kubernetes.io/version: "v1.21.3"
         app.kubernetes.io/managed-by: Helm
-        helm.sh/chart: cert-manager-v1.21.3
+        app.kubernetes.io/name: webhook
+        app.kubernetes.io/version: v1.22.0
+        helm.sh/chart: cert-manager-v1.22.0
         prometheus-scrape: "true"
     spec:
       serviceAccountName: cert-manager-webhook
@@ -41,7 +41,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: cert-manager-webhook
-          image: "quay.io/jetstack/cert-manager-webhook:v1.21.3@sha256:055ac8e9de6a0ba6763794838fe38944acc650f68ebe1b01dd8be079e580f458"
+          image: "quay.io/jetstack/cert-manager-webhook:v1.22.0@sha256:22153db422d5069ee492b77d62891e4b8b9ab9dd11f18eaee0ff24d4af89ee5b"
           imagePullPolicy: IfNotPresent
           args:
             - --v=2

@@ -7,12 +7,12 @@ metadata:
   namespace: cert-manager-system
   labels:
     app: startupapicheck
-    app.kubernetes.io/name: startupapicheck
+    app.kubernetes.io/component: startupapicheck
     app.kubernetes.io/instance: cert-manager
-    app.kubernetes.io/component: "startupapicheck"
-    app.kubernetes.io/version: "v1.21.3"
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: cert-manager-v1.21.3
+    app.kubernetes.io/name: startupapicheck
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: cert-manager-v1.22.0
   annotations:
     helm.sh/hook: post-install
     helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
@@ -23,12 +23,12 @@ spec:
     metadata:
       labels:
         app: startupapicheck
-        app.kubernetes.io/name: startupapicheck
+        app.kubernetes.io/component: startupapicheck
         app.kubernetes.io/instance: cert-manager
-        app.kubernetes.io/component: "startupapicheck"
-        app.kubernetes.io/version: "v1.21.3"
         app.kubernetes.io/managed-by: Helm
-        helm.sh/chart: cert-manager-v1.21.3
+        app.kubernetes.io/name: startupapicheck
+        app.kubernetes.io/version: v1.22.0
+        helm.sh/chart: cert-manager-v1.22.0
     spec:
       restartPolicy: OnFailure
       serviceAccountName: cert-manager-startupapicheck
@@ -40,7 +40,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: cert-manager-startupapicheck
-          image: "quay.io/jetstack/cert-manager-startupapicheck:v1.21.3@sha256:1c519d4afca1413d1e4ccd78bdc756184418ab55a34569a3b3de39d32f9974e1"
+          image: "quay.io/jetstack/cert-manager-startupapicheck:v1.22.0@sha256:311055fc234654f6a1fa2d2ab3056e4e50c78bd5bad8874122da53ff19cb151b"
           imagePullPolicy: IfNotPresent
           args:
             - check
