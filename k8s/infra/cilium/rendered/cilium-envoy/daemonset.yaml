@@ -4,7 +4,7 @@ metadata:
   labels:
     app.kubernetes.io/name: cilium-envoy
     app.kubernetes.io/part-of: cilium
-    helm.sh/chart: cilium-1.20.5
+    helm.sh/chart: cilium-1.20.6
     k8s-app: cilium-envoy
     name: cilium-envoy
   name: cilium-envoy
@@ -19,7 +19,7 @@ spec:
       labels:
         app.kubernetes.io/name: cilium-envoy
         app.kubernetes.io/part-of: cilium
-        helm.sh/chart: cilium-1.20.5
+        helm.sh/chart: cilium-1.20.6
         k8s-app: cilium-envoy
         name: cilium-envoy
     spec:
