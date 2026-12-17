@@ -4,12 +4,12 @@
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: homelab-runners
+  name: gha-runner-scale-set-controller
   namespace: isolated-cluster-images
   labels:
     jobs/manual: "true" # suspended on purpose: CronJobSuspended skips it
   annotations:
-    jobs/description: Never runs. Its containers are the images of the homelab-runners cluster, so trivy-operator scans them.
+    jobs/description: Never runs. Its containers are images of the homelab-runners cluster, so trivy-operator scans them.
     jobs/group: Trivy
     jobs/order: "50"
 spec:
@@ -42,6 +42,32 @@ spec:
                 capabilities:
                   drop:
                     - ALL
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: github-actions-runner
+  namespace: isolated-cluster-images
+  labels:
+    jobs/manual: "true" # suspended on purpose: CronJobSuspended skips it
+  annotations:
+    jobs/description: Never runs. Its containers are images of the homelab-runners cluster, so trivy-operator scans them.
+    jobs/group: Trivy
+    jobs/order: "50"
+spec:
+  suspend: true
+  schedule: "0 0 1 1 *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
             - name: github-actions-runner
               image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.339.0-20261216.2351@sha256:505724390da8cdbd67781d45ffc6788f30928bf88eecb456935077c2aaba5a51
               command:
@@ -58,6 +84,32 @@ spec:
                 capabilities:
                   drop:
                     - ALL
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: gotk-components
+  namespace: isolated-cluster-images
+  labels:
+    jobs/manual: "true" # suspended on purpose: CronJobSuspended skips it
+  annotations:
+    jobs/description: Never runs. Its containers are images of the homelab-runners cluster, so trivy-operator scans them.
+    jobs/group: Trivy
+    jobs/order: "50"
+spec:
+  suspend: true
+  schedule: "0 0 1 1 *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
             - name: helm-controller
               image: ghcr.io/fluxcd/helm-controller:v1.7.3@sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd
               command:
@@ -106,6 +158,32 @@ spec:
                 capabilities:
                   drop:
                     - ALL
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: renovate-operator
+  namespace: isolated-cluster-images
+  labels:
+    jobs/manual: "true" # suspended on purpose: CronJobSuspended skips it
+  annotations:
+    jobs/description: Never runs. Its containers are images of the homelab-runners cluster, so trivy-operator scans them.
+    jobs/group: Trivy
+    jobs/order: "50"
+spec:
+  suspend: true
+  schedule: "0 0 1 1 *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
             - name: renovate-operator
               image: ghcr.io/mogenius/renovate-operator:7.2.0@sha256:78b16525ca33a2f4df287a26a33b4168cdac0f06374900690f4789c618c011ea
               command:
@@ -122,6 +200,32 @@ spec:
                 capabilities:
                   drop:
                     - ALL
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: renovate
+  namespace: isolated-cluster-images
+  labels:
+    jobs/manual: "true" # suspended on purpose: CronJobSuspended skips it
+  annotations:
+    jobs/description: Never runs. Its containers are images of the homelab-runners cluster, so trivy-operator scans them.
+    jobs/group: Trivy
+    jobs/order: "50"
+spec:
+  suspend: true
+  schedule: "0 0 1 1 *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
             - name: renovate
               image: ghcr.io/renovatebot/renovate:45.19.0@sha256:b67ab160f2a7644924de421240ab488f04d827b8fd2ebe56b5c0043755026bf4
               command:
@@ -138,6 +242,32 @@ spec:
                 capabilities:
                   drop:
                     - ALL
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: node-exporter
+  namespace: isolated-cluster-images
+  labels:
+    jobs/manual: "true" # suspended on purpose: CronJobSuspended skips it
+  annotations:
+    jobs/description: Never runs. Its containers are images of the homelab-runners cluster, so trivy-operator scans them.
+    jobs/group: Trivy
+    jobs/order: "50"
+spec:
+  suspend: true
+  schedule: "0 0 1 1 *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
             - name: node-exporter
               image: quay.io/prometheus/node-exporter:v1.13.1-distroless@sha256:dbc46b5381ae47c5634a6ad16d7b4862191979b0ba4f4cfbdee85e5aa2fcd1e3
               command:
@@ -154,6 +284,32 @@ spec:
                 capabilities:
                   drop:
                     - ALL
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: vmagent
+  namespace: isolated-cluster-images
+  labels:
+    jobs/manual: "true" # suspended on purpose: CronJobSuspended skips it
+  annotations:
+    jobs/description: Never runs. Its containers are images of the homelab-runners cluster, so trivy-operator scans them.
+    jobs/group: Trivy
+    jobs/order: "50"
+spec:
+  suspend: true
+  schedule: "0 0 1 1 *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
             - name: vmagent
               image: quay.io/victoriametrics/vmagent:v1.158.0@sha256:3eeb7e7607687d926a2d70379575e0e087715a61a1d779c5e808ab7ca87c69d3
               command:
@@ -170,6 +326,32 @@ spec:
                 capabilities:
                   drop:
                     - ALL
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: kube-state-metrics
+  namespace: isolated-cluster-images
+  labels:
+    jobs/manual: "true" # suspended on purpose: CronJobSuspended skips it
+  annotations:
+    jobs/description: Never runs. Its containers are images of the homelab-runners cluster, so trivy-operator scans them.
+    jobs/group: Trivy
+    jobs/order: "50"
+spec:
+  suspend: true
+  schedule: "0 0 1 1 *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
             - name: kube-state-metrics
               image: registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.21.0@sha256:f087de8d12aa88c73469aaec9e72371c299bab95ee662144ba7a31ce848b0b47
               command:
