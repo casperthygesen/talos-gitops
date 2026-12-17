@@ -29,7 +29,7 @@ not at a reboot of the guest.
 
 ## Caches
 
-The retired ARC set started every build with an empty container storage and shared dnf and cross-run caches on JuiceFS (RWX). A VM mounts none of that: the container storage and anything the jobs cache stay on the data disk (`pvc.yaml`, `/var/lib/github-runner`, mounted by the cloud-init bootcmd) between jobs (a single runner, so no two builds share the storage), and the cross-run cache and the dnf cache are cold until the workflows fill them there.
+The retired ARC set started every build with an empty container storage and shared dnf and cross-run caches on JuiceFS (RWX). A VM mounts none of that: the container storage and the jobs' caches stay on the data disk between jobs (a single runner, so no two builds share them). `/var/lib/github-runner/<instance>/containers` is the container storage; `/var/lib/github-runner/<instance>/cache` is mounted at `/home/runner/.cache` by `runner-site.conf` (the dnf cache and release binaries of the builds, Trivy's layer cache), because the container itself is removed after every job. The cross-run cache and the dnf cache are cold until the workflows fill them there.
 
 ## OS updates
 
