@@ -1,0 +1,63 @@
+# Omni's exposer health-checks every exposed Service with a TCP dial once per second from every node. urlshare runs in gVisor, which answers those
+# dials differently from runc and gets a few denied packets to the node address per minute. This proxy (runc) takes the dials and forwards the requests.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: urlshare-proxy
+  namespace: agents-helpers-system
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: urlshare-proxy
+  template:
+    metadata:
+      labels:
+        app: urlshare-proxy
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          image: mirror.gcr.io/nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: http
+          livenessProbe:
+            tcpSocket:
+              port: http
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/conf.d
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: conf
+          configMap:
+            name: urlshare-proxy
+        - name: tmp
+          emptyDir: {}
