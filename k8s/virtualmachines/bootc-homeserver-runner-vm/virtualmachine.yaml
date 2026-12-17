@@ -43,6 +43,10 @@ spec:
             - name: rootdisk
               disk:
                 bus: virtio
+            - name: runner-data
+              serial: RUNNERDATA000001
+              disk:
+                bus: virtio
             - name: cloudinitdisk
               disk:
                 bus: virtio
@@ -107,6 +111,10 @@ spec:
         - name: upgrade-poll
           configMap:
             name: bootc-homeserver-upgrade-poll
+        # /var/lib/github-runner of the guest (pvc.yaml), mounted by the bootcmd of the cloud-init user data
+        - name: runner-data
+          persistentVolumeClaim:
+            claimName: bootc-homeserver-runner-vm-data
         - name: cloudinitdisk
           cloudInitNoCloud:
             # Secret bootc-homeserver-runner-vm-cloud-init (externalsecret.yaml); the pod waits in ContainerCreating until it exists.

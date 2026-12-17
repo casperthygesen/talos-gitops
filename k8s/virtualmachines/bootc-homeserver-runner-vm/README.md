@@ -2,7 +2,7 @@
 
 The privileged runner VM of the label `bootc-homeserver` (issue #2454, one VM per runner label): a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with 1 ephemeral runner
 instance for `casperthygesen/homeserver-bootc`, labels `bootc-homeserver` and `arc-homeserver-bootc-build`. A job is root on the host (privileged runner container; the image has podman and buildah but no dockerd (`github-actions-runner`), and the unit's `/entrypoint` delegates the cgroup controllers to nested containers when there is no dockerd), so the
-host holds nothing but its runner. 2 vCPU with a CPU request of 200m and a limit of 2 (the retired ARC set had no CPU limit and its builds burst: dnf, buildah, rechunk, so they take longer here), 8 GiB (the retired scale set had a 12 GiB limit; its peak over 14 days was 6 GiB), on any node that runs VMs, an 80Gi `lvm-fast` filesystem volume (the build wants 20 GiB free on the container storage), UEFI, pod network with no ingress, in
+host holds nothing but its runner. 2 vCPU with a CPU request of 200m and a limit of 2 (the retired ARC set had no CPU limit and its builds burst: dnf, buildah, rechunk, so they take longer here), 8 GiB (the retired scale set had a 12 GiB limit; its peak over 14 days was 6 GiB), on any node that runs VMs, an 80Gi `lvm-fast` filesystem volume for the root disk and a 60Gi `lvm-fast` block volume for `/var/lib/github-runner` (the build wants 20 GiB free on the container storage), UEFI, pod network with no ingress, in
 `arc-runners-system`.
 
 The runner carries `arc-homeserver-bootc-build`, the `runs-on` label of the homeserver-bootc workflows, so the workflows do not change. The ARC scale set that carried it is retired.
@@ -29,7 +29,7 @@ not at a reboot of the guest.
 
 ## Caches
 
-The retired ARC set started every build with an empty container storage and shared dnf and cross-run caches on JuiceFS (RWX). A VM mounts none of that: the container storage and anything the jobs cache stay on the VM disk between jobs (a single runner, so no two builds share the storage), and the cross-run cache and the dnf cache are cold until the workflows fill them there.
+The retired ARC set started every build with an empty container storage and shared dnf and cross-run caches on JuiceFS (RWX). A VM mounts none of that: the container storage and anything the jobs cache stay on the data disk (`pvc.yaml`, `/var/lib/github-runner`, mounted by the cloud-init bootcmd) between jobs (a single runner, so no two builds share the storage), and the cross-run cache and the dnf cache are cold until the workflows fill them there.
 
 ## OS updates
 
