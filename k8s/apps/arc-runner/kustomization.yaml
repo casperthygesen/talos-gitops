@@ -10,3 +10,4 @@ resources:
   - networkpolicy.yaml
   - github-app-auth.enc.yaml
   - certificate.yaml
+  - cronjob.yaml
