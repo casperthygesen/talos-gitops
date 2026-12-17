@@ -1,0 +1,60 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: runner-images
+  namespace: arc-runners-system
+  labels:
+    jobs/manual: "true" # suspended on purpose: CronJobSuspended skips it
+  annotations:
+    jobs/description: Never runs. Its containers are the runner images of the scale sets, which scale to zero, so trivy-operator scans them without a runner pod.
+    jobs/group: Trivy
+    jobs/order: "51"
+spec:
+  suspend: true
+  schedule: "0 0 1 1 *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: runner-light
+              # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light versioning=semver
+              image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light:2.339.0-20261216.1872@sha256:2e88970081ae027fbcc2501d15cdfccf56b67d8b460bdbcdd998d2c0f3b0ea7d
+              command:
+                - /nonexistent
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 16Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+            - name: runner-bootc
+              # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc versioning=semver
+              image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc:2.338.2-20261216.1698@sha256:b4ea2594516bffba7de2fad7d4dc691e43b0def74fda985b4591465ed587b60e
+              command:
+                - /nonexistent
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 16Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
