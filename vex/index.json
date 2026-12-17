@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T20:08:05Z",
+  "updated_at": "2026-12-17T05:43:36Z",
   "packages": [
     {
       "id": "pkg:apk/alpine/busybox",
@@ -63,7 +63,7 @@
     },
     {
       "id": "pkg:apk/alpine/zlib",
-      "location": "pkg/oci/docker-hub-cache/nginxinc/nginx-unprivileged/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/apt",
@@ -916,10 +916,6 @@
     {
       "id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
       "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
-    },
-    {
-      "id": "pkg:oci/nginx-unprivileged?repository_url=docker-hub-cache%2Fnginxinc%2Fnginx-unprivileged",
-      "location": "pkg/oci/docker-hub-cache/nginxinc/nginx-unprivileged/oci.openvex.json"
     },
     {
       "id": "pkg:oci/nginx-unprivileged?repository_url=mirror.gcr.io%2Fnginxinc%2Fnginx-unprivileged",
