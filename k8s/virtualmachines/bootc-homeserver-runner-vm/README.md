@@ -1,11 +1,11 @@
 # bootc-homeserver-runner-vm on KubeVirt
 
 The privileged runner VM of the label `bootc-homeserver` (issue #2454, one VM per runner label): a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with 1 ephemeral runner
-instance for `casperthygesen/homeserver-bootc`, labels `bootc-homeserver` and `arc-homeserver-bootc-build`. A job is root on the host (privileged runner container; the image has podman and buildah but no dockerd (`github-actions-runner`), and the unit's `/entrypoint` delegates the cgroup controllers to nested containers when there is no dockerd), so the
+instance for `casperthygesen/homeserver-bootc`, labels `bootc-homeserver`, `arc-homeserver-bootc-build` and `ubuntu-latest`. A job is root on the host (privileged runner container; the image has podman and buildah but no dockerd (`github-actions-runner`), and the unit's `/entrypoint` delegates the cgroup controllers to nested containers when there is no dockerd), so the
 host holds nothing but its runner. 2 vCPU with a CPU request of 200m and a limit of 2 (the retired ARC set had no CPU limit and its builds burst: dnf, buildah, rechunk, so they take longer here), 8 GiB (the retired scale set had a 12 GiB limit; its peak over 14 days was 6 GiB), on any node that runs VMs, an 80Gi `lvm-fast` filesystem volume for the root disk and an 80Gi `lvm-fast` block volume for `/var/lib/github-runner` (the build wants 20 GiB free on the container storage), UEFI, pod network with no ingress, in
 `arc-runners-system`.
 
-The runner carries `arc-homeserver-bootc-build`, the `runs-on` label of the homeserver-bootc workflows, so the workflows do not change. The ARC scale set that carried it is retired.
+The runner carries `arc-homeserver-bootc-build` and `ubuntu-latest`, the `runs-on` labels of the homeserver-bootc workflows. `ubuntu-latest` is shared with GitHub's hosted runners: a job with that label runs on whichever takes it first, and the repository variable `USE_VM_RUNNER=false` moves the workflows to hosted labels. The ARC scale set that carried it is retired.
 
 ## Bring-up
 
