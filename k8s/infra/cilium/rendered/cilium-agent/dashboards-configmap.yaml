@@ -11215,7 +11215,7 @@ metadata:
     app.kubernetes.io/name: cilium-agent
     app.kubernetes.io/part-of: cilium
     grafana_dashboard: "1"
-    helm.sh/chart: cilium-1.20.5
+    helm.sh/chart: cilium-1.20.6
     k8s-app: cilium
   name: cilium-dashboard
   namespace: kube-system

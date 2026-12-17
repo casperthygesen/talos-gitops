@@ -101,7 +101,7 @@ quay.io:
   images:
     cilium/charts/cilium:
       # renovate: datasource=docker depName=quay.io/cilium/charts/cilium
-      - "1.20.5"
+      - "1.20.6"
     jetstack/charts/cert-manager:
       # renovate: datasource=docker depName=quay.io/jetstack/charts/cert-manager
       - "v1.21.3"
