@@ -21,7 +21,7 @@
   "platformAutomerge": false,
   // Rate limits, explicit instead of Renovate's defaults (2 PRs an hour, 10 open).
   "prHourlyLimit": 5,
-  "prConcurrentLimit": 10,
+  "prConcurrentLimit": 15,
   "recreateWhen": "always",
   // A release waits 3 days before it gets a branch: strict creates none for one that is too young and offers the newest older release that
   // passed. Vulnerability-alert pull requests are exempt (Renovate's vulnerabilityAlerts defaults set minimumReleaseAge to null). Registries
@@ -422,6 +422,15 @@
       "groupSlug": "cdi",
       "automerge": false,
       "minimumReleaseAge": null
+    },
+    {
+      "description": "The cert-manager chart and its five images are released together at one version.",
+      "matchPackageNames": [
+        "quay.io/jetstack/charts/cert-manager",
+        "quay.io/jetstack/cert-manager-*"
+      ],
+      "groupName": "cert-manager",
+      "groupSlug": "cert-manager"
     },
     {
       "description": "These repositories hold thousands of CI and variant tags next to the releases, and Renovate parses and sorts every tag it reads as a version. Only plain releases pass extractVersion, and semver is the cheaper parser. allowedVersions does not help: it is applied after that step. The Renovate image has its own rule in k8s/apps/renovate/renovatejob.yaml.",
