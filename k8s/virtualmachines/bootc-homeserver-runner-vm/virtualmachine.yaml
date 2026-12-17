@@ -114,7 +114,7 @@ spec:
         # /var/lib/github-runner of the guest (pvc.yaml), mounted by the bootcmd of the cloud-init user data
         - name: runner-data
           persistentVolumeClaim:
-            claimName: bootc-homeserver-runner-vm-data
+            claimName: bootc-homeserver-runner-vm-runner-data
         - name: cloudinitdisk
           cloudInitNoCloud:
             # Secret bootc-homeserver-runner-vm-cloud-init (externalsecret.yaml); the pod waits in ContainerCreating until it exists.
