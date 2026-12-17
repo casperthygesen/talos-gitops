@@ -12,7 +12,6 @@ resources:
   - vm-upgrade/podmonitor.yaml
   - urlshare/externalsecret.yaml
   - urlshare/deployment.yaml
-  - urlshare/proxy-deployment.yaml
   - urlshare/service.yaml
   - urlshare/podmonitor.yaml
   - cockpit/rbac.yaml
@@ -44,13 +43,6 @@ configMapGenerator:
     files:
       - urlshare/redpanda-connect.yaml
       - urlshare/index.html
-  - name: urlshare-proxy
-    namespace: agents-helpers-system
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - urlshare/nginx.conf
   - name: cockpit-connect-config
     namespace: agents-helpers-system
     options:
