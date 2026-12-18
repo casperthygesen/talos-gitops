@@ -952,6 +952,10 @@ data:
         rules:
         - clusterrolePodExecAttach
       - controllerNames:
+        - claude-registry
+        rules:
+        - clusterrolePodExecAttach
+      - controllerNames:
         - cloudnative-pg
         rules:
         - clusterrolebindingPodExecAttach
