@@ -128,8 +128,8 @@ jobs:
           if [[ "${FORCE}" == true ]]; then
             cp wanted.txt missing.txt
           else
-            # a digest entry counts as mirrored when zot has its pin tag
-            awk 'NR == FNR { have[$0]; next } { key = $0; if ($2 ~ /^sha256-[0-9a-f]{64}$/) key = $1 " pin-" substr($2, 8, 16); if (!(key in have)) print }' mirror.txt wanted.txt > missing.txt
+            # a digest entry counts as mirrored when zot has its pin tag; FILENAME, not NR == FNR, because an empty mirror.txt would make the first file wanted.txt
+            awk 'FILENAME == ARGV[1] { have[$0]; next } { key = $0; if ($2 ~ /^sha256-[0-9a-f]{64}$/) key = $1 " pin-" substr($2, 8, 16); if (!(key in have)) print }' mirror.txt wanted.txt > missing.txt
           fi
           # shellcheck disable=SC2016 # a jq filter, not shell
           matrix="$(jq -R 'split(" ") | {repo: .[0], tag: (.[1] | if startswith("sha256-") then "sha256:" + ltrimstr("sha256-") else . end)}' missing.txt | jq -sc .)"
