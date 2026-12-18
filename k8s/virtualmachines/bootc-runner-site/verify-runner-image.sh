@@ -43,10 +43,11 @@ if [[ -n "${VERIFY_COSIGN:-}" ]]; then
 else
   # shellcheck source=/dev/null
   source "$conf" || fail "cannot read ${conf}"
+  # the verifier is a confined container (unlike the privileged runner): z relabels the two files so that it can read them under SELinux
   read -r -a extra <<<"${VERIFY_PODMAN_ARGS:-}"
   cmd=(podman run --rm --pull=missing "${extra[@]}" --entrypoint /usr/local/bin/cosign
     -e HOME=/tmp -e SSL_CERT_DIR=/etc/zot-ca:/etc/ssl/certs --tmpfs /tmp
-    -v "${key}:/images.pub:ro" -v "${ca}:/etc/zot-ca/ca.crt:ro" "$VERIFIER_IMAGE")
+    -v "${key}:/images.pub:ro,z" -v "${ca}:/etc/zot-ca/ca.crt:ro,z" "$VERIFIER_IMAGE")
   key=/images.pub
 fi
 
