@@ -17,5 +17,18 @@ runs:
           exit 0
         fi
         echo "installing: ${need[*]}"
-        sudo apt-get update -q
-        sudo apt-get install -y -q --no-install-recommends "${need[@]}"
+        # The runner container is new for every job, but /var/cache/apt and /var/lib/apt/lists are volumes of the VM (cloud-init of
+        # bootc-mirror-runner-vm), so the packages and the index survive. The stock image deletes both after every apt call (docker-clean).
+        sudo rm -f /etc/apt/apt.conf.d/docker-clean
+        echo 'Binary::apt::APT::Keep-Downloaded-Packages "true"; APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99keep > /dev/null
+        # the index is refreshed once a day; a package that is not in it yet is fetched by the update below
+        stamp=/var/lib/apt/lists/.mirror-tools-updated
+        if [[ -z "$(find "${stamp}" -mmin -1440 2> /dev/null)" ]]; then
+          sudo apt-get update -q
+          sudo touch "${stamp}"
+        fi
+        sudo apt-get install -y -q --no-install-recommends "${need[@]}" || {
+          sudo apt-get update -q
+          sudo touch "${stamp}"
+          sudo apt-get install -y -q --no-install-recommends "${need[@]}"
+        }
