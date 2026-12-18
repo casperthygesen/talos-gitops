@@ -85,7 +85,7 @@ processor_resources:
           verb: GET
           timeout: 30s
           retries: 0
-          successful_on: &successful_on
+          successful_on:
             - 400
             - 403
             - 409
@@ -103,7 +103,13 @@ processor_resources:
             Content-Type: application/json
           timeout: 30s
           retries: 0
-          successful_on: *successful_on
+          successful_on:
+            - 400
+            - 403
+            - 409
+            - 415
+            - 500
+            - 502
       - resource: answer
 
   - label: answer
