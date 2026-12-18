@@ -40,26 +40,23 @@ pipeline:
         - check: '@http_server_verb == "GET" && @http_server_request_path == "/api/v1/status"'
           processors:
             - mutation: |
-                meta api_verb = "GET"
                 meta api_path = "/api/v1/status"
                 root = ""
-            - resource: api
+            - resource: api_get
 
         - check: '@http_server_verb == "GET" && @http_server_request_path == "/api/v1/tags"'
           processors:
             - mutation: |
-                meta api_verb = "GET"
                 meta api_path = "/api/v1/tags?repo=" + @repo.or("").string().escape_url_query()
                 root = ""
-            - resource: api
+            - resource: api_get
 
         # the body ({repo, tag, csrf}) goes on unchanged
         - check: '@http_server_verb == "POST" && @http_server_request_path == "/api/v1/delete"'
           processors:
             - mutation: |
-                meta api_verb = "POST"
                 meta api_path = "/api/v1/delete"
-            - resource: api
+            - resource: api_post
 
         - processors:
             - mapping: |
@@ -79,24 +76,38 @@ output:
   sync_response: {}
 
 processor_resources:
-  # The answer and its status code come back as they are. No retries: a delete must not be sent twice.
-  - label: api
+  # The answer and its status code come back as they are. The verb is a fixed string, not an interpolation, so GET and POST are two resources.
+  # No retries: a delete must not be sent twice.
+  - label: api_get
     try:
       - http:
           url: 'http://registry-admin-api.registry-admin-system.svc${! @api_path }'
-          verb: '${! @api_verb }'
-          headers:
-            Content-Type: application/json
+          verb: GET
           timeout: 30s
           retries: 0
-          successful_on:
+          successful_on: &successful_on
             - 400
             - 403
             - 409
             - 415
             - 500
             - 502
-      - mapping: |
-          meta status = if @http_status_code != null { @http_status_code.string() } else if this.error != null { "502" } else { "200" }
-          meta content_type = deleted()
-          root = this
+      - resource: answer
+
+  - label: api_post
+    try:
+      - http:
+          url: 'http://registry-admin-api.registry-admin-system.svc${! @api_path }'
+          verb: POST
+          headers:
+            Content-Type: application/json
+          timeout: 30s
+          retries: 0
+          successful_on: *successful_on
+      - resource: answer
+
+  - label: answer
+    mapping: |
+      meta status = if @http_status_code != null { @http_status_code.string() } else if this.error != null { "502" } else { "200" }
+      meta content_type = deleted()
+      root = this

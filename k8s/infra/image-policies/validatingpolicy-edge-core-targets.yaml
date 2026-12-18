@@ -66,7 +66,9 @@ spec:
           // the vulnerability policy bundle
           {'namespace': 'trivy-system', 'label': 'k8s:app.kubernetes.io/name', 'value': 'vuln-policy-bundle'},
           // vm-upgrade (zone agents): VM image upgrades
-          {'namespace': 'agents-helpers-system', 'label': 'k8s:app', 'value': 'vm-upgrade'}
+          {'namespace': 'agents-helpers-system', 'label': 'k8s:app', 'value': 'vm-upgrade'},
+          // registry-admin-api: the exposed registry page forwards three requests; the API holds the zot certificate, checks the Elevate grant and the csrf value, port 8080
+          {'namespace': 'registry-admin-system', 'label': 'k8s:app', 'value': 'registry-admin-api', 'from': 'registry-admin-ui-system'}
         ]
   validations:
     - expression: >-
