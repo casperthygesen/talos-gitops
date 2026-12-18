@@ -16,8 +16,8 @@ spec:
       labels:
         app: claude-elevate
     spec:
-      runtimeClassName: gvisor # the pod holds the elevator's rights and serves a page behind a login
-      serviceAccountName: claude-elevator
+      runtimeClassName: gvisor # serves a page that creates grant requests
+      serviceAccountName: claude-elevate-page
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true

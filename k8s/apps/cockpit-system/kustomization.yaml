@@ -31,6 +31,8 @@ resources:
   - elevate/deployment.yaml
   - elevate/service.yaml
   - elevate/podmonitor.yaml
+  - elevate/granter-deployment.yaml
+  - elevate/granter-podmonitor.yaml
   - jobs/rbac.yaml
   - jobs/validatingadmissionpolicy.yaml
   - jobs/validatingadmissionpolicybinding.yaml
@@ -97,6 +99,12 @@ configMapGenerator:
     files:
       - elevate/redpanda-connect.yaml
       - elevate/index.html
+      - elevate/enroll.html
+  # the public keys of the passkeys that may approve a grant; an empty file refuses every grant
+  - name: claude-elevate-keys
+    namespace: cockpit-system
+    files:
+      - elevate/keys.pem
   - name: jobs-connect-config
     namespace: cockpit-system
     options:
