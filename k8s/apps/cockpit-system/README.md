@@ -119,9 +119,10 @@ From `claude-rc`: `curl -s http://registry.cockpit-system.svc/api/v1/registry`.
 | `GET /healthz` | `ok` |
 
 - **Unlock.** The Elevate page's tier `registry` (15 minutes at most, namespace `cockpit-system`) creates the ServiceAccount `claude-elevate-registry`; its `expires-at` annotation is the grant. The pod reads that one ServiceAccount (`Role/registry-admin`) on every request and refuses a delete with no grant or an expired one. The token the Elevate page writes for it gives Claude no rights (`ClusterRole/claude-registry` has no rules).
-- **Guards.** The repository must be under a mirrored registry (`docker.io`, `mirror.gcr.io`, `ghcr.io`, `gcr.io`, `quay.io`, `registry.k8s.io`, `us-docker.pkg.dev`); a cosign tag (`sha256-<digest>.sig|.att|.sbom`) and a digest are refused; a tag whose `<repository>:<tag>` is the image of a running pod or init container (`kube_pod_container_info`) is refused. A POST must carry the `csrf` value from the status, as on the Elevate page, and requests are handled one at a time.
+- **Guards.** The repository must be under a mirrored registry (`docker.io`, `mirror.gcr.io`, `ghcr.io`, `gcr.io`, `quay.io`, `registry.k8s.io`, `us-docker.pkg.dev`); a cosign tag (`sha256-<digest>.sig|.att|.sbom`) and a digest are refused; a tag whose `<repository>:<tag>` is the image of a container, init container or ephemeral container in a fresh pod list from the API server (`ClusterRole/registry-admin-pods`: list pods) is refused, and so is any delete when that list cannot be read or is empty. A POST must carry the `csrf` value from the status, as on the Elevate page, and requests are handled one at a time.
 - **Identity.** The pod mounts the client certificate `zot-client-registry-admin` (cert-manager, ClusterIssuer `zot-client`, CN `registry-admin`), which zot maps to `read` and `delete`. It is the only holder. Deletes are log lines (`deleted`, with the grant's expiry) and count in `registry_admin_requests{action}`; who clicked is not recorded.
-- **Reach.** Only the Omni exposer and VMSingle (metrics port). Egress: zot (5000), VMSingle, the API server.
+- **Reach.** Only the Omni exposer and VMSingle (its metrics port). Egress: zot (5000) and the API server.
+- **Which repositories.** zot applies only the longest matching repository policy, so a repository with a policy of its own (`ghcr.io/aquasecurity/trivy-db`, `trivy-java-db`, `ghcr.io/casperthygesen/manifests/**`, `buildcache/**`, `pr/**`) does not give `registry-admin` the delete right; the page shows zot's refusal.
 
 ### Elevate Claude (break-glass page)
 

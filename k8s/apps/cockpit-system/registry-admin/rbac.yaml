@@ -35,3 +35,30 @@ subjects:
   - kind: ServiceAccount
     name: registry-admin
     namespace: cockpit-system
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/clusterrole-rbac-v1.json
+# The pods of every namespace, to refuse deleting a tag that one uses.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: registry-admin-pods
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: registry-admin-pods
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: registry-admin-pods
+subjects:
+  - kind: ServiceAccount
+    name: registry-admin
+    namespace: cockpit-system

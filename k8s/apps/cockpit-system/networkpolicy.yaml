@@ -627,7 +627,7 @@ spec:
             - port: "8429"
               protocol: TCP
 ---
-# Registry delete. Only the Omni exposer reaches the page (no LB, no claude-rc): it deletes zot tags. Egress: zot (mTLS as registry-admin), VMSingle (which images pods use), the API server (the grant's ServiceAccount).
+# Registry delete. Only the Omni exposer reaches the page (no LB, no claude-rc): it deletes zot tags. Egress: zot (mTLS as registry-admin) and the API server (the grant's ServiceAccount and the pod list).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -662,14 +662,6 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
-            k8s:app.kubernetes.io/name: vmsingle
-      toPorts:
-        - ports:
-            - port: "8429"
-              protocol: TCP
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: registry-system

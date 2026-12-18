@@ -1,8 +1,7 @@
 ---
 # Deletes one tag in zot, only while the Elevate page's grant of tier registry is valid (the ServiceAccount claude-elevate-registry in cockpit-system carries its expiry),
-# for a tag that no pod uses. The delete frees the tag: mirror-images can create it again (the mirror may create tags but never replace them).
+# for a tag that no pod uses (checked against a fresh pod list: a failed or empty list refuses the delete). The delete frees the tag: mirror-images can create it again (the mirror may create tags but never replace them).
 # CSRF guard is a hash of the pod's token from the status, not a header: Connect copies query parameters into metadata.
-# ${PROM_URL:default} is Redpanda Connect's own interpolation, not a Flux variable.
 http:
   enabled: true
   address: 0.0.0.0:4195
@@ -101,11 +100,6 @@ processor_resources:
         enabled: true
         root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
 
-  - label: vm_get
-    http:
-      url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}${! @vmpath }'
-      verb: GET
-
   # zot has no CA bundle here and its certificate names zot.registry-system.svc: the hop stays inside the cluster, as on the Registry page.
   # The identity is the CN of the client certificate (registry-admin: read, delete).
   - label: zot_get
@@ -145,15 +139,18 @@ processor_resources:
         meta expires = $expires
         meta active = if $expires != "" && $expires.ts_parse("2006-01-02T15:04:05Z07:00").ts_unix() > now().ts_unix() { "true" } else { "false" }
 
-  # The image of every container of every pod, without its digest: the form of a list entry (zot repository and tag)
+  # The image of every container of every pod, read from the API server now, without its digest: <zot repository>:<tag>. A failed call fails the request,
+  # and an empty list is not an inventory.
   - label: used_images
     branch:
       request_map: |
-        meta vmpath = "/api/v1/query?query=" + "count by (image_spec) (kube_pod_container_info or kube_pod_init_container_info)".escape_url_query()
+        meta path = "/api/v1/pods"
         root = ""
       processors:
-        - resource: vm_get
-      result_map: 'root.used = this.data.result.map_each(r -> r.metric.image_spec.re_replace_all("@.*$", ""))'
+        - resource: get
+      result_map: |
+        root.used = this.items.map_each(p -> p.spec.containers.or([]).concat(p.spec.initContainers.or([])).concat(p.spec.ephemeralContainers.or([])).map_each(c -> c.image.re_replace_all("@.*$", ""))).flatten()
+        root.pods = this.items.length()
 
   - label: status
     try:
@@ -177,10 +174,9 @@ processor_resources:
       - resource: used_images
       - mapping: |
           let repo = this.repo
-          let used = this.used
+          let used = if this.pods == 0 { throw("refused: the pod list is empty") } else { this.used }
           root.repo = $repo
           root.tags = this.tags.filter(t -> !t.re_match("^sha256-[0-9a-f]{64}\\.(sig|att|sbom)$")).sort().map_each(t -> {"tag": t, "in_use": $used.contains($repo + ":" + t)})
-          root.used = deleted()
 
   - label: delete_tag
     try:
@@ -196,7 +192,7 @@ processor_resources:
       # a tag that a pod uses stays: a node that must pull it again would fail
       - resource: used_images
       - mapping: |
-          root = if this.used.contains(this.repo + ":" + this.tag) { throw("refused: a pod uses " + this.repo + ":" + this.tag) } else { this.without("used") }
+          root = if this.pods == 0 { throw("refused: the pod list is empty") } else if this.used.contains(this.repo + ":" + this.tag) { throw("refused: a pod uses " + this.repo + ":" + this.tag) } else { this.without("used", "pods") }
       - branch:
           request_map: 'root = ""'
           processors:

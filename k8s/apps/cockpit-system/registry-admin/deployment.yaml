@@ -33,7 +33,7 @@ spec:
             - --disable-telemetry
           env:
             - name: GOMEMLIMIT
-              value: 200MiB # about 80% of the limit: Go does not read the cgroup limit
+              value: 400MiB # about 80% of the limit: Go does not read the cgroup limit
             - name: GOGC
               value: "50"
           envFrom:
@@ -55,9 +55,9 @@ spec:
           resources:
             requests:
               cpu: 20m
-              memory: 64Mi
+              memory: 128Mi
             limits:
-              memory: 256Mi
+              memory: 512Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

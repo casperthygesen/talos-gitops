@@ -64,7 +64,8 @@
 <script>
 (function () {
   "use strict";
-  var state = { csrf: "", active: false, repo: "" };
+  // listed is the repository the rows belong to; seq drops the answer of a superseded load
+  var state = { csrf: "", active: false, listed: "", tags: [], seq: 0 };
   var $ = function (id) { return document.getElementById(id); };
 
   function say(text, cls) { var m = $("msg"); m.textContent = text; m.className = cls || ""; }
@@ -81,44 +82,49 @@
       var b = $("banner");
       if (s.active) { b.className = "banner on"; b.textContent = "Unlocked until " + new Date(s.expires_at).toLocaleTimeString() + ". Deleting is possible."; }
       else { b.className = "banner off"; b.textContent = "Locked. Grant the tier registry on the Elevate page to delete."; }
+      render();
     }).catch(function (e) { $("banner").className = "banner off"; $("banner").textContent = "Status failed: " + e.message; });
   }
 
-  function render(tags) {
-    var body = $("tags").tBodies[0];
+  function render() {
+    var body = $("tags").tBodies[0], repo = state.listed;
     while (body.firstChild) { body.removeChild(body.firstChild); }
-    if (!tags.length) { say("No tags in " + state.repo + "."); return; }
-    tags.forEach(function (t) {
+    state.tags.forEach(function (t) {
       var tr = document.createElement("tr");
       var name = document.createElement("td"); name.className = "tag"; name.textContent = t.tag;
       var act = document.createElement("td"); act.className = "act";
       var btn = document.createElement("button"); btn.className = "del"; btn.type = "button"; btn.textContent = "Delete";
       btn.disabled = !state.active || t.in_use;
-      btn.addEventListener("click", function () { remove(t.tag); });
+      btn.addEventListener("click", function () { remove(repo, t.tag); });
       act.appendChild(btn);
       if (t.in_use) { var n = document.createElement("span"); n.className = "note"; n.textContent = "used by a pod"; act.appendChild(n); }
       tr.appendChild(name); tr.appendChild(act); body.appendChild(tr);
     });
-    say(tags.length + " tags in " + state.repo + ".");
   }
 
-  function load() {
+  function load(repo) {
+    var seq = ++state.seq;
+    state.listed = ""; state.tags = []; render();
     say("Loading…");
-    return refreshStatus().then(function () { return getJSON("api/v1/tags?repo=" + encodeURIComponent(state.repo)); })
-      .then(function (r) { render(r.tags); })
-      .catch(function (e) { render([]); say(e.message, "err"); });
+    return refreshStatus().then(function () { return getJSON("api/v1/tags?repo=" + encodeURIComponent(repo)); })
+      .then(function (r) {
+        if (seq !== state.seq) { return; }
+        state.listed = repo; state.tags = r.tags; render();
+        say(r.tags.length ? r.tags.length + " tags in " + repo + "." : "No tags in " + repo + ".");
+      })
+      .catch(function (e) { if (seq === state.seq) { say(e.message, "err"); } });
   }
 
-  function remove(tag) {
-    if (!window.confirm("Delete " + state.repo + ":" + tag + " from zot?")) { return; }
+  function remove(repo, tag) {
+    if (!window.confirm("Delete " + repo + ":" + tag + " from zot?")) { return; }
     say("Deleting…");
-    fetch("api/v1/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ csrf: state.csrf, repo: state.repo, tag: tag }) })
+    fetch("api/v1/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ csrf: state.csrf, repo: repo, tag: tag }) })
       .then(function (r) { return r.json().then(function (b) { if (!r.ok) { throw new Error(b.error || r.status); } return b; }); })
-      .then(function (b) { return load().then(function () { say("Deleted " + b.deleted + ".", "ok"); }); })
+      .then(function (b) { return load(repo).then(function () { say("Deleted " + b.deleted + ".", "ok"); }); })
       .catch(function (e) { say(e.message, "err"); return refreshStatus(); });
   }
 
-  $("form").addEventListener("submit", function (ev) { ev.preventDefault(); state.repo = $("repo").value.trim(); load(); });
+  $("form").addEventListener("submit", function (ev) { ev.preventDefault(); load($("repo").value.trim()); });
   refreshStatus();
   setInterval(refreshStatus, 30000);
 })();
