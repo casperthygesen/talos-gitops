@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prints {"<new reference>": "<reference it replaces>"} as JSON, in the form of the mirror lists (extract_images.mirror_key).
+"""Prints {"<new reference>": "<reference it replaces>"} as JSON, in the form of the mirror jobs' REF: registry/repository@digest for a reference that has a digest, else registry/repository:tag (extract_images.digest_key).
 
 Usage: old-refs.py <file>...
 
@@ -24,7 +24,7 @@ def main() -> None:
                 pos += 1
                 continue
             entries, pos = decoder.raw_decode(text, pos)
-            old_refs.update({extract.mirror_key(e["ref"]): extract.mirror_key(e["oldref"]) for e in entries if e["oldref"]})
+            old_refs.update({extract.digest_key(e["ref"]): extract.digest_key(e["oldref"]) for e in entries if e["oldref"]})
     print(json.dumps(old_refs, separators=(",", ":")))
 
 
