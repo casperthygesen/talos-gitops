@@ -39,7 +39,7 @@ concurrency:
 jobs:
   # check: the list, the Talos version and the images in k8s/ (a change there only counts when it adds or re-tags an image);
   # sync: a pull request copies when the list or the workflow change (nothing, if every entry is in zot); main copies only when the list changes. A schedule or manual run does both.
-  # changes and check run on the build runners: the two arc-mirror runners are for the copy and its scan.
+  # changes and check run off the mirror pool: the two arc-mirror runners are for the copy and its scan.
   changes:
     if: github.event.action != 'closed'
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
