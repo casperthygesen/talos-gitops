@@ -30,7 +30,7 @@ ghcr.io:
       - "sha256:a0420647d7181036524f9bfe911368760557290926acb69d821bd77b7564191d" # 3.14.0
     casperthygesen/talos-gitops/charts/polaris:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/charts/polaris
-      - "sha256:6d715e4d7d9f183b01e283c3b708197dd2408f6312b273cf5c1590a818a92616" # 6.0.1
+      - "sha256:dc9454de0f3ad70218be5969b731cdf561a1a5bc56a0d3a8ad4bd161bc298195" # 6.0.2
     cloudnative-pg/charts/cloudnative-pg:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/charts/cloudnative-pg
       - "sha256:ad21d8104e67b71ffdf7bf3a6352883bfcdfe362b13346de34f8af70ac27656f" # 0.30.0

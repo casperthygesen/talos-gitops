@@ -26,7 +26,7 @@ spec:
             severity: warning
           annotations:
             summary: "{{ $labels.image }} is used by a pod and has no signature in zot that verifies against cosign/images.pub"
-            description: Talos refuses to pull it. The signer signs a copy once its list entry is on main; check the mirror-signer Job log for refused or error.
+            description: Talos refuses to pull it. The signer signs a copy once its list entry is on main; check the mirror-signer Job log for diverged, refused or error.
         - alert: ZotSignatureCheckStale
           expr: time() - max(zot_signature_check_timestamp_seconds) > 3600 or absent(zot_signature_check_timestamp_seconds)
           for: 15m

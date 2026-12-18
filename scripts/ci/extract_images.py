@@ -65,6 +65,11 @@ def pinned_images(content):
     return list(dict.fromkeys([r for r in images_in(content) if "@" in r] + PINNED.findall(content)))
 
 
+def all_images(content):
+    """images_in plus the pinned references that it does not find, so a change of an embedded pin counts as a changed image."""
+    return list(dict.fromkeys(images_in(content) + pinned_images(content)))
+
+
 def repository(ref):
     """registry:5000/name:tag@sha256:... -> registry:5000/name"""
     path, _, name = ref.split("@")[0].rpartition("/")
@@ -100,8 +105,8 @@ def main():
     parser.add_argument("name", nargs="?")
     args = parser.parse_args()
 
-    old = images_in(Path(args.old).read_text())
-    new = images_in(Path(args.new).read_text())
+    old = all_images(Path(args.old).read_text())
+    new = all_images(Path(args.new).read_text())
     old_by_repo = {repository(ref): ref for ref in old}
     print(
         json.dumps(
