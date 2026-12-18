@@ -10,6 +10,9 @@ resources:
   - networkpolicy.yaml
 # the settings of this VM join the shared poller's ConfigMap
 configMapGenerator:
+  - name: bootc-mirror-runner-site
+    files:
+      - runner-site.conf
   - name: vm-upgrade-poll
     behavior: merge
     files:
