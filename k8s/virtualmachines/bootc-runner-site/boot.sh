@@ -26,6 +26,12 @@ Mount=type=bind,source=/etc/github-runner/zot-client/tls.crt,destination=/etc/co
 Mount=type=bind,source=/etc/github-runner/zot-client/tls.key,destination=/etc/containers/certs.d/zot.registry-system.svc.cluster.local:5000/client.key,ro=true
 DROPIN
 
+# the runner image must carry a signature of the images key: the loader fails before it pulls an unsigned one (the mirror runner only logs it, its cloud-init).
+# The drop-in is in /run, written at every boot: reverting this script and restarting the VM removes the enforcement without a shell in the guest.
+install -d /run/systemd/system/github-runner-image-load.service.d
+cp "$site/verify-runner-image.sh" "$site/verify.conf" "$site/images.pub" /etc/github-runner/
+printf '[Service]\nEnvironment=VERIFY_MODE=enforce\nExecStartPre=/usr/bin/bash /etc/github-runner/verify-runner-image.sh\n' >/run/systemd/system/github-runner-image-load.service.d/40-verify.conf
+
 # the runner units and the loader also log to the serial console (guest-console-log): there is no exec into the guest;
 # the container's own output reaches those streams only with the passthrough log driver
 for u in github-runner@ github-runner-image-load; do

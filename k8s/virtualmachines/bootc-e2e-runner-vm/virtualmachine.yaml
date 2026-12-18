@@ -28,6 +28,17 @@ spec:
       dnsConfig:
         nameservers:
           - 192.168.1.1
+      # Ready only while the runner image check passed (verify-runner-image.sh keeps the marker file): a guest-agent exec, so a failed check shows as the
+      # condition Ready=False of the VM (alert RunnerVMImageNotVerified). The delay covers the boot and the pull of the verifier image.
+      readinessProbe:
+        exec:
+          command:
+            - cat
+            - /run/verify-runner-image-ok
+        initialDelaySeconds: 600
+        periodSeconds: 60
+        timeoutSeconds: 10
+        failureThreshold: 3
       domain:
         firmware:
           bootloader:
