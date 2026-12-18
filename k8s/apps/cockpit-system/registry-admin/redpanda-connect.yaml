@@ -164,6 +164,7 @@ processor_resources:
   # The tags of one repository, with whether a pod uses each; cosign tags are left out.
   - label: tags
     try:
+      - resource: login
       - mapping: |
           root = if !this.repo.re_match("^(docker\\.io|mirror\\.gcr\\.io|ghcr\\.io|gcr\\.io|quay\\.io|registry\\.k8s\\.io|us-docker\\.pkg\\.dev)/[a-z0-9]+([._-][a-z0-9]+)*(/[a-z0-9]+([._-][a-z0-9]+)*)*$") { throw("invalid repository") } else { this }
           meta repo = this.repo
