@@ -631,12 +631,12 @@
     },
     {
       "customType": "regex",
-      "description": "The runner image of a github-runner-bootc site drop-in (Image= through zot's address), pinned by tag and digest",
+      "description": "The runner image of a github-runner-bootc site drop-in (Image= through zot's address, or straight from ghcr.io for bootc-mirror-runner-vm), pinned by tag and digest",
       "managerFilePatterns": [
         "k8s/virtualmachines/*/runner-site.conf"
       ],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) versioning=(?<versioning>\\S+)\\nImage=192\\.168\\.1\\.240:5000/[^\\s:@]+:(?<currentValue>[-a-zA-Z0-9.]+)@(?<currentDigest>sha256:[a-f0-9]+)"
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) versioning=(?<versioning>\\S+)\\nImage=(?:192\\.168\\.1\\.240:5000/)?[^\\s:@]+:(?<currentValue>[-a-zA-Z0-9.]+)@(?<currentDigest>sha256:[a-f0-9]+)"
       ],
       "datasourceTemplate": "{{{datasource}}}",
       "versioningTemplate": "{{{versioning}}}"
