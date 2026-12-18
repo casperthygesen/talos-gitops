@@ -4,6 +4,7 @@
 # (OCI referrers) the signer writes. Run before github-runner-image-load.service.
 #   VERIFY_MODE=warn     a failed check is logged and the runner starts anyway (the mirror runner: it signs the lists and fills zot, so a refusal there locks the pool)
 #   VERIFY_MODE=enforce  a failed check stops the loader, so the runner does not start on an unsigned image
+# The marker file (VERIFY_MARKER) exists only while the check passed: the readiness probe of the VM reads it (a failed check, in either mode, shows as Ready=False).
 # Test overrides: VERIFY_COSIGN (a cosign command line instead of the container), VERIFY_PODMAN_ARGS (more podman arguments), UNIT_FILES (the unit and drop-ins), VERIFY_CONF, VERIFY_KEY, VERIFY_CA.
 set -uo pipefail
 
@@ -11,6 +12,8 @@ mode="${VERIFY_MODE:-warn}"
 conf="${VERIFY_CONF:-/etc/github-runner/verify.conf}"
 key="${VERIFY_KEY:-/etc/github-runner/images.pub}"
 ca="${VERIFY_CA:-/etc/github-runner/zot-ca.crt}"
+marker="${VERIFY_MARKER:-/run/verify-runner-image-ok}"
+rm -f "$marker"
 
 fail() {
   echo "verify-runner-image: ${*}" >&2
@@ -47,6 +50,9 @@ fi
 
 if out="$("${cmd[@]}" verify --key "$key" --insecure-ignore-tlog "$ref" 2>&1)"; then
   echo "verify-runner-image: ${ref} is signed with the images key"
+  touch "$marker"
+  # the guest agent runs the probe's command in a confined domain that may read only files with this label (KubeVirt, liveness and readiness probes)
+  chcon -t virt_qemu_ga_exec_t "$marker" 2>/dev/null || true
 else
   fail "${ref} has no signature of the images key: $(tail -n 1 <<<"$out")"
 fi

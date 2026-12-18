@@ -78,3 +78,13 @@ spec:
           annotations:
             summary: The homeserver runner VM started before its current zot client certificate was issued
             description: The guest still holds the older certificate, which zot rejects once it expires. Restart the VM (README of bootc-homeserver-runner-vm).
+        # The readiness probe of the bootc runner VMs reads the marker of verify-runner-image.sh (k8s/virtualmachines/bootc-runner-site/): without it the runner image has no signature
+        # of the images key (the mirror VM runs anyway, the others do not start the runner). Ready is also False while a VM stops or starts; VirtualMachineNotRunning covers that.
+        - alert: RunnerVMImageNotVerified
+          expr: kube_customresource_virtualmachine_condition{namespace="arc-runners-system", name=~"bootc-.*-runner-vm", type="Ready", status="False"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: The runner VM {{ $labels.namespace }}/{{ $labels.name }} is not ready
+            description: Most likely the signature check of its runner image failed. journalctl -u github-runner-image-load in the guest (kubectl -n {{ $labels.namespace }} logs -l kubevirt.io/vm={{ $labels.name }} -c guest-console-log) shows "verify-runner-image" and why; fix the pin of the image in runner-site.conf or the signature in zot, then restart the VM.
