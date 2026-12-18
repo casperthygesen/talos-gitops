@@ -84,7 +84,15 @@ if declare -F extra_kind_vars >/dev/null; then extra_kind_vars; fi
 echo "::: Cilium (bootstrap)"
 cilium_url="${CILIUM_CHART_URL:-$(yq 'select(.kind == "OCIRepository") | .spec.url' k8s/infra/cilium/helm-repository.yaml | flux_defaults)}"
 cilium_version="$(yq 'select(.kind == "OCIRepository") | .spec.ref.tag' k8s/infra/cilium/helm-repository.yaml)"
-helm install cilium "${cilium_url}" --version "${cilium_version}" --namespace kube-system \
+# pinned by digest, the chart is pulled by it: the mirror keeps such a chart under its digest, not under the version tag
+cilium_digest="$(yq 'select(.kind == "OCIRepository") | .spec.ref.digest // ""' k8s/infra/cilium/helm-repository.yaml)"
+cilium_chart="${cilium_url}"
+cilium_version_args=(--version "${cilium_version}")
+if [[ -n "${cilium_digest}" ]]; then
+  cilium_chart="${cilium_url}@${cilium_digest}"
+  cilium_version_args=()
+fi
+helm install cilium "${cilium_chart}" ${cilium_version_args[@]+"${cilium_version_args[@]}"} --namespace kube-system \
   --set ipam.mode=kubernetes \
   --set kubeProxyReplacement=true \
   --set securityContext.capabilities.ciliumAgent="{CHOWN,KILL,NET_ADMIN,NET_RAW,IPC_LOCK,SYS_ADMIN,SYS_RESOURCE,DAC_OVERRIDE,FOWNER,SETGID,SETUID}" \
@@ -106,7 +114,14 @@ kubectl wait --for=condition=Ready node --all --timeout=3m
 echo "::: flux-operator"
 operator_url="$(yq 'select(.kind == "OCIRepository") | .spec.url' k8s/infra/bootstrap/flux-system/helm-repository.yaml | flux_defaults)"
 operator_version="$(yq 'select(.kind == "OCIRepository") | .spec.ref.tag' k8s/infra/bootstrap/flux-system/helm-repository.yaml)"
-helm install flux-operator "${operator_url}" --version "${operator_version}" \
+operator_digest="$(yq 'select(.kind == "OCIRepository") | .spec.ref.digest // ""' k8s/infra/bootstrap/flux-system/helm-repository.yaml)"
+operator_chart="${operator_url}"
+operator_version_args=(--version "${operator_version}")
+if [[ -n "${operator_digest}" ]]; then
+  operator_chart="${operator_url}@${operator_digest}"
+  operator_version_args=()
+fi
+helm install flux-operator "${operator_chart}" ${operator_version_args[@]+"${operator_version_args[@]}"} \
   --namespace flux-system --create-namespace --wait --timeout 3m
 
 kubectl -n flux-system create configmap kind-vars "${KIND_VARS[@]/#/--from-literal=}" --dry-run=client -o yaml | kubectl apply -f -

@@ -3,8 +3,8 @@ name: Update the generated mirror list entries
 # Writes the files that follow from another pin:
 #   - the images Talos pulls, from .github/mirror/talos.env (or the talosctl version in mise.toml), to mirrored-images-talos.yaml
 #     (scripts/ci/update-mirror-talos.py)
-#   - the tags of the Flux controllers, from distribution.version of the FluxInstance, in mirrored-images.yaml (scripts/ci/update-mirror-flux.sh)
-#   - the Flux of the homelab-runners cluster, from the same distribution.version (scripts/ci/update-isolated-flux.sh)
+#   - the digests of the Flux controllers, from distribution.version of the FluxInstance, in mirrored-images.yaml (scripts/ci/update-mirror-flux.py)
+#   - the Flux of the homelab-runners cluster, pinned by digest, from the same distribution.version (scripts/ci/update-isolated-flux.sh)
 #   - the CronJob that makes trivy-operator scan the images of the homelab-runners cluster (scripts/ci/gen-isolated-scan-targets.py)
 # A Renovate PR gets the update as a commit, as render-manifests.yaml does for the charts; any other PR must already contain it.
 # mirror-images.yaml checks the lists on the new commit and mirrors what they name.
@@ -19,7 +19,10 @@ on:
       - ".github/mirror/mirrored-images.yaml"
       - "k8s/clusters/homelab/flux-instance.yaml"
       - "scripts/ci/update-mirror-talos.py"
-      - "scripts/ci/update-mirror-flux.sh"
+      - "scripts/ci/update-mirror-flux.py"
+      - "scripts/ci/flux_digests.py"
+      - "scripts/ci/mirror_list.py"
+      - "scripts/ci/pin-flux-images.py"
       - "scripts/ci/update-isolated-flux.sh"
       - "k8s/clusters/homelab-runners/**"
       - "k8s/infra/trivy-system/isolated-cluster-images/**"
@@ -78,8 +81,8 @@ jobs:
       - name: Update the Talos entries
         run: python3 scripts/ci/update-mirror-talos.py
 
-      - name: Update the Flux controller tags
-        run: ./scripts/ci/update-mirror-flux.sh
+      - name: Update the Flux controller entries
+        run: python3 scripts/ci/update-mirror-flux.py
 
       - name: Update the Flux of homelab-runners
         run: ./scripts/ci/update-isolated-flux.sh
