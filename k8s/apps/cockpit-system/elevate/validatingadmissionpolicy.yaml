@@ -137,4 +137,3 @@ spec:
   validations:
     - expression: 'request.name.startsWith("elevate-req-")'
       message: the granter may change or delete only the request ConfigMaps (elevate-req-*)
-

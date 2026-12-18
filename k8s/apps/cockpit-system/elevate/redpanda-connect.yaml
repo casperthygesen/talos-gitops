@@ -1,3 +1,4 @@
+---
 # The page holds no right to grant: it writes a request ConfigMap, and the granter (images/elevate-granter) acts on it only with a passkey signature.
 # No validation here beyond the CSRF check: the granter and the API server decide, and a refusal is read back from the request's status.
 # CSRF guard is a hash of the pod's token from the status, not a header: Connect copies query parameters into metadata.
@@ -113,8 +114,6 @@ processor_resources:
       tls:
         enabled: true
         root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-
-
 
   - label: post
     http:
