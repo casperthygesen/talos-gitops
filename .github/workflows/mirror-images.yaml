@@ -44,7 +44,7 @@ jobs:
     runs-on: arc-mirror
     timeout-minutes: 5
     env:
-      PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
+      PYYAML_VERSION: "6.0.5" # renovate: datasource=pypi depName=PyYAML
     outputs:
       check: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.files.outputs.check_any_modified == 'true' || (steps.images.outputs.count || '0') != '0' }}
       # {"<new reference>": "<reference it replaces>"} for the scan comparison (scripts/ci/old-refs.py)
@@ -131,7 +131,7 @@ jobs:
     runs-on: arc-mirror
     timeout-minutes: 10
     env:
-      PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
+      PYYAML_VERSION: "6.0.5" # renovate: datasource=pypi depName=PyYAML
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
