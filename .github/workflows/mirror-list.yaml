@@ -1,6 +1,6 @@
 name: Mirror a list
 
-# Called by mirror-images.yaml and mirror-helmcharts.yaml. Lists the entries of a skopeo sync list whose tag is not in the mirror yet. Each
+# Called by mirror-images.yaml and mirror-helmcharts.yaml. Lists the entries of a skopeo sync list whose tag is not in the mirror yet or holds another manifest than upstream. Each
 # gets a job of its own: scan with Trivy (images only; trivyignore, ignore policy and the image's VEX document applied; a PR comment, and the
 # job fails on a CRITICAL vulnerability), then verify the upstream signature (every entry needs a rule) and copy to zot. The mirror is the zot of the LAN, under the cache names the nodes pull
 # from (<zot>/<source reference>), so a pull request that adds an image (a Renovate bump) copies it as soon as its scan is clean, and the
@@ -125,7 +125,18 @@ jobs:
         env:
           FORCE: ${{ inputs.force }}
         run: |
-          if [[ "${FORCE}" == true ]]; then cp wanted.txt missing.txt; else comm -23 wanted.txt mirror.txt > missing.txt; fi
+          if [[ "${FORCE}" == true ]]; then
+            cp wanted.txt missing.txt
+          else
+            comm -23 wanted.txt mirror.txt > missing.txt
+            # a tag can move upstream after its copy: a tag whose manifest differs from upstream's counts as missing (entries by digest cannot move)
+            while read -r repo tag; do
+              up="$(skopeo --command-timeout 30s inspect --raw --retry-times 2 "docker://${repo}:${tag}" | sha256sum)"
+              zot="$(skopeo --command-timeout 30s inspect --raw --retry-times 2 "docker://${ZOT}/${repo}:${tag}" | sha256sum)"
+              [[ "${up}" == "${zot}" ]] || echo "${repo} ${tag}" >> missing.txt
+            done < <(comm -12 wanted.txt mirror.txt | grep -v ' sha256-' || true)
+            sort -u -o missing.txt missing.txt
+          fi
           # shellcheck disable=SC2016 # a jq filter, not shell
           matrix="$(jq -R 'split(" ") | {repo: .[0], tag: (.[1] | if startswith("sha256-") then "sha256:" + ltrimstr("sha256-") else . end)}' missing.txt | jq -sc .)"
           {
