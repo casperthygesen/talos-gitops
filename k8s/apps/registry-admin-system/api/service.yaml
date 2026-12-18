@@ -1,0 +1,18 @@
+---
+# Never exposed: no exposer annotation, no LoadBalancer. Only the page reaches it (network policy registry-admin-api).
+apiVersion: v1
+kind: Service
+metadata:
+  name: registry-admin-api
+  namespace: registry-admin-system
+spec:
+  type: ClusterIP
+  selector:
+    app: registry-admin-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+    - name: metrics
+      port: 4195
+      targetPort: metrics

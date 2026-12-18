@@ -108,7 +108,7 @@ From `claude-rc`: `curl -s http://registry.cockpit-system.svc/api/v1/registry`.
 
 ### Registry delete page
 
-A page in its own namespace, `registry-admin-system` (`k8s/apps/registry-admin-system/README.md`): it holds a zot identity that can delete, so no other page shares its namespace, Secrets or ServiceAccounts. The Registry page links to it when opened through Omni.
+Two pods in their own namespaces (`k8s/apps/registry-admin-system/README.md`): the exposed page (`registry-admin-ui-system`, zone `edge`) holds nothing, and the API behind it (`registry-admin-system`, never exposed) holds the zot identity that can delete. The Registry page links to the page when opened through Omni.
 
 ### Elevate Claude (break-glass page)
 

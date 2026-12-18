@@ -1,4 +1,4 @@
-# Default deny both ways, then an allowlist for the one pod. The page deletes zot tags and has no internet access.
+# Default deny both ways, then an allowlist for the one pod. The pod deletes zot tags and has no internet access.
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
 apiVersion: cilium.io/v2
@@ -13,21 +13,22 @@ spec:
   egress:
     - {}
 ---
-# Registry delete. Only the Omni exposer reaches the page (no LB, no claude-rc): it deletes zot tags. Egress: zot (mTLS as registry-admin) and the API server (the grant's ServiceAccount and the pod list).
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+# The pod that lists and deletes zot tags: never exposed. Only the page reaches it. Egress: zot (mTLS as registry-admin) and the API server (the grant's ServiceAccount and the pod list).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: registry-admin
+  name: registry-admin-api
   namespace: registry-admin-system
 spec:
   endpointSelector:
     matchLabels:
-      app: registry-admin
+      app: registry-admin-api
   ingress:
-    - fromEntities:
-        - host
-        - remote-node
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: registry-admin-ui-system
+            k8s:app: registry-admin
       toPorts:
         - ports:
             - port: "8080"

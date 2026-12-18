@@ -2,20 +2,20 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: registry-admin
+  name: registry-admin-api
   namespace: registry-admin-system
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: registry-admin
+      app: registry-admin-api
   template:
     metadata:
       # no prometheus-scrape label: its cluster-wide rule would also open 8080 (the network policy opens only the metrics port)
       labels:
-        app: registry-admin
+        app: registry-admin-api
     spec:
-      serviceAccountName: registry-admin
+      serviceAccountName: registry-admin-api
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -36,9 +36,6 @@ spec:
               value: 400MiB # about 80% of the limit: Go does not read the cgroup limit
             - name: GOGC
               value: "50"
-          envFrom:
-            - configMapRef:
-                name: page-links
           ports:
             - name: http
               containerPort: 8080
@@ -84,7 +81,7 @@ spec:
           emptyDir: {}
         - name: config
           configMap:
-            name: registry-admin-connect-config
+            name: registry-admin-api-connect-config
         - name: zot-client
           secret:
             secretName: zot-client-registry-admin

@@ -93,7 +93,7 @@ spec:
         - matchLabels:
             # the Registry delete page lists and deletes tags
             k8s:io.kubernetes.pod.namespace: registry-admin-system
-            k8s:app: registry-admin
+            k8s:app: registry-admin-api
       toPorts:
         - ports:
             - port: "5000"

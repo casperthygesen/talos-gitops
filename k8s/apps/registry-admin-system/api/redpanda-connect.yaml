@@ -30,12 +30,6 @@ pipeline:
   threads: 1 # one request at a time
   processors:
     - switch:
-        - check: '@http_server_verb == "GET" && (@http_server_request_path == "/" || @http_server_request_path == "/index.html")'
-          processors:
-            - mapping: |
-                meta content_type = "text/html; charset=utf-8"
-                root = file("/etc/connect/index.html").string().replace_all("@@COCKPIT_URL@@", env("OMNI_URL").not_null().replace_all("%s", "cockpit")).replace_all("@@ELEVATE_URL@@", env("OMNI_URL").not_null().replace_all("%s", "claudeelevate")).replace_all("@@REGISTRY_URL@@", env("OMNI_URL").not_null().replace_all("%s", "registry"))
-
         - check: '@http_server_request_path == "/healthz"'
           processors:
             - mapping: |
