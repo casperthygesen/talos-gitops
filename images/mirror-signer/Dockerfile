@@ -18,7 +18,7 @@ FROM mirror.gcr.io/library/python:3.15-slim-trixie@sha256:08a4c22c92b79ec821a7ad
 # renovate: datasource=github-releases depName=sigstore/cosign
 ARG COSIGN_VERSION=3.1.6
 # renovate: datasource=pypi depName=PyYAML
-ARG PYYAML_VERSION=6.0.4
+ARG PYYAML_VERSION=6.0.5
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && rm -rf /var/lib/apt/lists/*
