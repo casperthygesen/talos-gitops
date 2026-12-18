@@ -1,6 +1,5 @@
----
-# No validation here: the API server decides (RBAC, admission policies, token limits) and failures answer 502 with the reason.
-# Nothing is cleaned up after a failed grant; the next grant replaces the leftover ServiceAccount and RoleBinding.
+# The page holds no right to grant: it writes a request ConfigMap, and the granter (images/elevate-granter) acts on it only with a passkey signature.
+# No validation here beyond the CSRF check: the granter and the API server decide, and a refusal is read back from the request's status.
 # CSRF guard is a hash of the pod's token from the status, not a header: Connect copies query parameters into metadata.
 http:
   enabled: true
@@ -25,6 +24,8 @@ input:
       headers:
         Content-Type: '${! @content_type.or("application/json") }'
         Cache-Control: no-store
+        X-Content-Type-Options: nosniff
+        Content-Security-Policy: "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
 pipeline:
   threads: 1 # the steps of one grant must not interleave with another request
@@ -46,19 +47,30 @@ pipeline:
           processors:
             - resource: status
 
-        - check: '@http_server_verb == "POST" && @http_server_request_path == "/api/v1/grants"'
+        - check: '@http_server_verb == "GET" && @http_server_request_path == "/enroll"'
           processors:
             - mapping: |
-                let b = content().parse_json()
-                root = {"tier": $b.tier.escape_url_path(), "namespace": $b.namespace.escape_url_path(), "minutes": $b.minutes, "csrf": $b.csrf}
-            - resource: grant
+                meta content_type = "text/html; charset=utf-8"
+                root = file("/etc/connect/enroll.html").string()
 
-        - check: '@http_server_verb == "POST" && @http_server_request_path == "/api/v1/revoke"'
+        - check: '@http_server_verb == "POST" && ["/api/v1/grants", "/api/v1/revoke"].contains(@http_server_request_path)'
           processors:
             - mapping: |
                 let b = content().parse_json()
-                root = {"tier": $b.tier.escape_url_path(), "namespace": $b.namespace.escape_url_path(), "csrf": $b.csrf}
-            - resource: revoke
+                root = {
+                  "csrf": $b.csrf,
+                  "action": if @http_server_request_path == "/api/v1/revoke" { "revoke" } else { "grant" },
+                  "tier": $b.tier, "namespace": $b.namespace, "minutes": $b.minutes, "nonce": $b.nonce, "issued": $b.issued,
+                  "authenticatorData": $b.authenticatorData, "clientDataJSON": $b.clientDataJSON, "signature": $b.signature
+                }
+            - resource: request
+
+        - check: '@http_server_verb == "GET" && @http_server_request_path.has_prefix("/api/v1/requests/")'
+          processors:
+            - mapping: |
+                let n = @http_server_request_path.trim_prefix("/api/v1/requests/")
+                root = if $n.re_match("^[0-9a-f]{32}$") { {"nonce": $n} } else { throw("bad nonce") }
+            - resource: lookup
 
         - processors:
             - mapping: |
@@ -71,7 +83,7 @@ pipeline:
             message: request failed
             fields_mapping: 'root.error = error()'
         - mapping: |
-            meta status = if error().contains("bad csrf token") { "403" } else { "502" }
+            meta status = if error().contains("bad csrf token") { "403" } else if error().contains("bad nonce") { "400" } else { "502" }
             root = {"error": error().re_find_object("Error: (?P<json>\\{.*\\})").json.parse_json().message.catch(error())}
 
 output:
@@ -102,27 +114,7 @@ processor_resources:
         enabled: true
         root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
 
-  - label: apply
-    http:
-      url: 'https://kubernetes.default.svc${! @path }'
-      verb: PATCH
-      headers:
-        Authorization: 'Bearer ${! @token }'
-        Content-Type: application/apply-patch+yaml
-      tls:
-        enabled: true
-        root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
 
-  - label: merge
-    http:
-      url: 'https://kubernetes.default.svc${! @path }'
-      verb: PATCH
-      headers:
-        Authorization: 'Bearer ${! @token }'
-        Content-Type: application/merge-patch+json
-      tls:
-        enabled: true
-        root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
 
   - label: post
     http:
@@ -131,20 +123,6 @@ processor_resources:
       headers:
         Authorization: 'Bearer ${! @token }'
         Content-Type: application/json
-      tls:
-        enabled: true
-        root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-
-  # a missing object counts as deleted
-  - label: delete
-    http:
-      url: 'https://kubernetes.default.svc${! @path }'
-      verb: DELETE
-      headers:
-        Authorization: 'Bearer ${! @token }'
-        Content-Type: application/json
-      successful_on:
-        - 404
       tls:
         enabled: true
         root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
@@ -183,114 +161,48 @@ processor_resources:
             "expires_at": s.metadata.annotations.get("claude-elevate/expires-at")
           })
 
-  # The ServiceAccount goes first: deleting it invalidates its tokens at once.
-  - label: remove
-    try:
-      - branch:
-          request_map: |
-            meta path = "/api/v1/namespaces/" + this.namespace + "/serviceaccounts/claude-elevate-" + this.tier
-            root = ""
-          processors:
-            - resource: delete
-      - branch:
-          request_map: |
-            meta path = "/apis/rbac.authorization.k8s.io/v1/namespaces/" + this.namespace + "/rolebindings/claude-elevate-" + this.tier
-            root = ""
-          processors:
-            - resource: delete
-      - branch:
-          request_map: |
-            meta path = "/api/v1/namespaces/claude-system/secrets/claude-elevated-kubeconfigs"
-            let key = this.tier + "-" + this.namespace + ".kubeconfig"
-            root = {"data": {$key: null}}
-          processors:
-            - resource: merge
-
-  - label: grant
+  - label: request
     try:
       - resource: login
       - resource: check_csrf
       - mapping: |
-          meta object_meta = {
-            "name": "claude-elevate-" + this.tier,
-            "namespace": this.namespace,
-            "labels": {"app.kubernetes.io/managed-by": "claude-elevate"}
+          let d = this.filter(kv -> kv.value != null).map_each(kv -> kv.value.string())
+          meta action = $d.action
+          meta tier = $d.tier
+          meta request = "elevate-req-" + this.nonce.string()
+          root = {
+            "apiVersion": "v1",
+            "kind": "ConfigMap",
+            "metadata": {"name": metadata("request"), "namespace": "cockpit-system", "labels": {"claude-elevate/request": "true"}},
+            "data": $d
           }
-          root = this
-      # a new ServiceAccount invalidates the tokens of an earlier grant
-      - resource: remove
-      - branch:
-          request_map: |
-            meta path = "/api/v1/namespaces/" + this.namespace + "/serviceaccounts/claude-elevate-" + this.tier + "?fieldManager=claude-elevate&force=true"
-            root = {"apiVersion": "v1", "kind": "ServiceAccount", "metadata": metadata("object_meta")}
-          processors:
-            - resource: apply
-      - branch:
-          request_map: |
-            meta path = "/apis/rbac.authorization.k8s.io/v1/namespaces/" + this.namespace + "/rolebindings/claude-elevate-" + this.tier + "?fieldManager=claude-elevate&force=true"
-            root = {
-              "apiVersion": "rbac.authorization.k8s.io/v1",
-              "kind": "RoleBinding",
-              "metadata": metadata("object_meta"),
-              "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": "claude-" + this.tier},
-              "subjects": [{"kind": "ServiceAccount", "name": "claude-elevate-" + this.tier, "namespace": this.namespace}]
-            }
-          processors:
-            - resource: apply
-      - branch:
-          request_map: |
-            meta path = "/api/v1/namespaces/" + this.namespace + "/serviceaccounts/claude-elevate-" + this.tier + "/token"
-            root = {"apiVersion": "authentication.k8s.io/v1", "kind": "TokenRequest", "spec": {"expirationSeconds": this.minutes * 60}}
-          processors:
-            - resource: post
-          result_map: |
-            meta kube_token = this.status.token
-            meta expires = this.status.expirationTimestamp
-      - branch:
-          request_map: |
-            let name = this.tier + "-" + this.namespace
-            let kubeconfig = {
-              "apiVersion": "v1",
-              "kind": "Config",
-              "current-context": $name,
-              "clusters": [{"name": "cluster", "cluster": {"server": "https://kubernetes.default.svc", "certificate-authority": "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"}}],
-              "users": [{"name": $name, "user": {"token": metadata("kube_token")}}],
-              "contexts": [{"name": $name, "context": {"cluster": "cluster", "user": $name, "namespace": this.namespace}}]
-            }
-            meta path = "/api/v1/namespaces/claude-system/secrets/claude-elevated-kubeconfigs"
-            root = {"stringData": {$name + ".kubeconfig": $kubeconfig.format_json().string()}}
-          processors:
-            - resource: merge
-      # a ServiceAccount counts as a grant once it carries the expiry, so a grant that failed before this is never listed
-      - branch:
-          request_map: |
-            meta path = "/api/v1/namespaces/" + this.namespace + "/serviceaccounts/claude-elevate-" + this.tier
-            root = {"metadata": {"annotations": {"claude-elevate/expires-at": metadata("expires")}}}
-          processors:
-            - resource: merge
+      - resource: post_configmap
       - log:
-          message: granted
-          fields_mapping: 'root = {"tier": this.tier, "namespace": this.namespace, "until": metadata("expires")}'
+          message: requested
+          fields_mapping: 'root = {"action": metadata("action"), "tier": metadata("tier")}'
       - metric:
           type: counter
           name: elevate_requests
           labels:
-            action: grant
-            tier: '${! this.tier }'
-      - mapping: 'root = {"granted": true, "until": metadata("expires")}'
+            action: '${! @action }'
+            tier: '${! @tier }'
+      - mapping: 'root = {"requested": true, "request": metadata("request")}'
 
-  - label: revoke
+  - label: post_configmap
+    branch:
+      request_map: |
+        meta path = "/api/v1/namespaces/cockpit-system/configmaps"
+        root = this
+      processors:
+        - resource: post
+
+  - label: lookup
     try:
       - resource: login
-      - resource: check_csrf
-      - resource: remove
-      - log:
-          message: revoked
-          fields_mapping: 'root = {"tier": this.tier, "namespace": this.namespace}'
-      - metric:
-          type: counter
-          name: elevate_requests
-          labels:
-            action: revoke
-            tier: '${! this.tier }'
-      - mapping: 'root = {"revoked": true}'
+      - branch:
+          request_map: |
+            meta path = "/api/v1/namespaces/cockpit-system/configmaps/elevate-req-" + this.nonce
+            root = ""
+          processors:
+            - resource: get
+          result_map: 'root = {"status": this.data.status.or("pending"), "message": this.data.message.or(""), "until": this.data.until.or("")}'

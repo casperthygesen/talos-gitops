@@ -141,7 +141,7 @@
   <header>
     <div>
       <h1>Elevate Claude</h1>
-      <p class="sub">Gives Claude a short-lived token for a tier. The token expires by itself.</p>
+      <p class="sub">Gives Claude a short-lived token for a tier. The token expires by itself. Each grant needs your passkey (Face ID). <a href="enroll">Add a passkey</a></p>
     </div>
     <a id="jump" class="jump" href="#active" hidden></a>
   </header>
@@ -166,7 +166,7 @@
       </fieldset>
 
       <fieldset aria-labelledby="nsLabel">
-        <div class="row"><span id="nsLabel" class="lbl">Namespaces</span><button id="toggleAll" type="button" class="tiny" hidden>Select all</button></div>
+        <div class="row"><span id="nsLabel" class="lbl">Namespace</span></div>
         <div id="namespaces" class="chips"><p class="empty">Loading…</p></div>
       </fieldset>
 
@@ -253,8 +253,7 @@
     var box = $("namespaces");
     clear(box);
     if (names.length === 0) { box.appendChild(el("p", "No namespaces are allowed for this tier.", "empty")); }
-    names.forEach(function (n) { box.appendChild(choice("checkbox", "ns", n, n, names.length === 1, "mono")); });
-    $("toggleAll").hidden = names.length < 2;
+    names.forEach(function (n) { box.appendChild(choice("radio", "ns", n, n, names.length === 1, "mono")); });
   }
 
   function buildMinutes() {
@@ -274,7 +273,7 @@
 
   function summaryText() {
     var ns = selectedNamespaces();
-    if (ns.length === 0) return "Pick at least one namespace.";
+    if (ns.length === 0) return "Pick a namespace.";
     var base = "Give Claude " + selectedTier() + " rights in " + ns.join(", ") + " for " + human(selectedMinutes()) + ".";
     return confirming && selectedTier() === "storage" ? base + " This can delete data." : base;
   }
@@ -282,8 +281,6 @@
     var ns = selectedNamespaces();
     $("go").disabled = ns.length === 0 || busy;
     $("go").textContent = ns.length ? "Elevate " + selectedTier() + " · " + human(selectedMinutes()) : "Elevate";
-    var all = ns.length === document.querySelectorAll("#namespaces input").length;
-    $("toggleAll").textContent = all ? "Clear" : "Select all";
     var s = $("summary");
     s.textContent = confirming ? "Are you sure? " + summaryText() : (ns.length ? summaryText() : "");
     s.className = "summary" + (confirming ? " confirm" : "") + (confirming && selectedTier() === "storage" ? " danger" : "");
@@ -348,7 +345,7 @@
       .catch(function (e) { $("loadError").textContent = "Cannot read status: " + e.message + (status ? ". Showing the last data received." : ""); });
   }
 
-  // one request per namespace; each answers by itself, and an error carries the API's reason
+  // a grant is one namespace and one passkey approval; the granter answers in the request ConfigMap
   function setBusy(on) {
     busy = on;
     var go = $("go");
@@ -364,19 +361,65 @@
     if (text) noticeTimer = setTimeout(function () { n.textContent = ""; }, 4000);
   }
 
+  function randomHex(n) {
+    var a = new Uint8Array(n);
+    crypto.getRandomValues(a);
+    return Array.prototype.map.call(a, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+  function b64url(buf) {
+    var s = "";
+    new Uint8Array(buf).forEach(function (b) { s += String.fromCharCode(b); });
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  // the passkey signs a hash of every field of the grant, in the order the granter hashes them
+  function sign(body) {
+    var payload = ["claude-elevate/v1", "grant", body.tier, body.namespace, body.minutes, body.nonce, body.issued].join("|");
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload)).then(function (hash) {
+      return navigator.credentials.get({ publicKey: { challenge: hash, rpId: location.hostname, userVerification: "required", timeout: 60000 } });
+    }).then(function (c) {
+      if (!c) throw new Error("no passkey answered");
+      return { authenticatorData: b64url(c.response.authenticatorData), clientDataJSON: b64url(c.response.clientDataJSON), signature: b64url(c.response.signature) };
+    });
+  }
+  function waitFor(nonce) {
+    var tries = 0;
+    return new Promise(function (resolve) {
+      (function poll() {
+        fetch("api/v1/requests/" + nonce, { cache: "no-store" })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (j.status && j.status !== "pending") return resolve(j);
+            throw new Error("pending");
+          })
+          .catch(function () {
+            if (++tries > 45) return resolve({ status: "failed", message: "the granter did not answer" });
+            setTimeout(poll, 1000);
+          });
+      })();
+    });
+  }
+
   function send(path, bodies, doneText) {
+    var isGrant = path === "/api/v1/grants";
     $("error").textContent = "";
     notify("");
     setBusy(true);
-    return Promise.all(bodies.map(function (body) {
-      return fetch(path.replace(/^\//, ""), { method: "POST", headers: HEADERS, body: JSON.stringify(Object.assign({ csrf: status.csrf }, body)) })
-        .then(function (r) { return r.ok ? "" : r.json().then(function (j) { return j.error; }); })
-        .catch(function (e) { return e.message; })
-        .then(function (error) { return error ? body.namespace + ": " + error : ""; });
-    })).then(function (errors) {
-      var failed = errors.filter(Boolean);
-      $("error").textContent = failed.join("\n");
-      if (failed.length < bodies.length) notify(doneText);
+    var errors = [];
+    var chain = Promise.resolve();
+    bodies.forEach(function (b) {
+      var body = Object.assign({ csrf: status.csrf, nonce: randomHex(16), issued: String(Math.floor(Date.now() / 1000)) }, b);
+      if (body.minutes !== undefined) body.minutes = String(body.minutes);
+      chain = chain.then(function () {
+        return (isGrant ? sign(body) : Promise.resolve({}))
+          .then(function (proof) { return fetch(path.replace(/^\//, ""), { method: "POST", headers: HEADERS, body: JSON.stringify(Object.assign({}, body, proof)) }); })
+          .then(function (r) { return r.ok ? waitFor(body.nonce) : r.json().then(function (j) { return { status: "failed", message: j.error }; }); })
+          .catch(function (e) { return { status: "failed", message: e.message }; })
+          .then(function (res) { if (res.status !== "granted" && res.status !== "revoked") errors.push(body.namespace + ": " + (res.message || res.status)); });
+      });
+    });
+    return chain.then(function () {
+      $("error").textContent = errors.join("\n");
+      if (errors.length < bodies.length) notify(doneText);
       return load().then(function () { setBusy(false); });
     });
   }
@@ -395,17 +438,10 @@
   });
   $("cancel").addEventListener("click", function () { setConfirming(false); });
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && confirming) { setConfirming(false); $("go").focus(); } });
-  $("toggleAll").addEventListener("click", function () {
-    var boxes = document.querySelectorAll("#namespaces input");
-    var all = selectedNamespaces().length === boxes.length;
-    Array.prototype.forEach.call(boxes, function (b) { b.checked = !all; });
-    setConfirming(false);
-  });
-
   $("form").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var ns = selectedNamespaces();
-    if (ns.length === 0) { $("error").textContent = "Pick at least one namespace."; return; }
+    if (ns.length === 0) { $("error").textContent = "Pick a namespace."; return; }
     $("error").textContent = "";
     if (!confirming) { setConfirming(true); return; }
     var tier = selectedTier(), minutes = selectedMinutes();

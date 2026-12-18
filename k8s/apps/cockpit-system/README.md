@@ -108,10 +108,11 @@ From `claude-rc`: `curl -s http://registry.cockpit-system.svc/api/v1/registry`.
 
 ### Elevate Claude (break-glass page)
 
-A page behind the Omni exposer (`Service/claude-elevate`, port 50094): pick a tier, namespaces and a time, and Claude gets a short-lived token for
+A page behind the Omni exposer (`Service/claude-elevate`, port 50094): pick a tier, a namespace and a time, approve with a passkey, and Claude gets a short-lived token for
 that tier there, as `/etc/elevated/<tier>-<namespace>.kubeconfig` (a Secret mount the kubelet refreshes within about a minute, so no restart: the
-Secret has no Reloader annotation, a restart would end the session; use it with `kubectl --kubeconfig`). One Redpanda Connect container calls the
-Kubernetes API with the pod's own token; the routes and steps are in the pipeline, `elevate/redpanda-connect.yaml`.
+Secret has no Reloader annotation, a restart would end the session; use it with `kubectl --kubeconfig`).
+
+Two pods: the page (`claude-elevate`, Redpanda Connect, `elevate/redpanda-connect.yaml`) only writes a request ConfigMap (`elevate-req-<nonce>`, label `claude-elevate/request`) and reads its answer; it has no right to create ServiceAccounts, RoleBindings or tokens. The granter (`claude-elevate-granter`, `images/elevate-granter`, ServiceAccount `claude-elevator`) has no listener for requests: it reads the request ConfigMaps and grants only when the request carries a WebAuthn assertion (ES256, user presence and verification) from a key in `elevate/keys.pem`, signed over the tier, namespace, minutes, nonce and issue time. A request is valid for 120 s and a nonce works once. A revoke needs no signature. Both pods run under gVisor.
 
 | Tier | Role | Max | Grants |
 |---|---|---|---|
@@ -121,21 +122,22 @@ Kubernetes API with the pod's own token; the routes and steps are in the pipelin
 | `flux` | `claude-flux` | up to 15 min | ask Flux to reconcile a HelmRelease or Kustomization (`reconcile.fluxcd.io/requestedAt`, `forceAt`, `resetAt` annotations only; the admission policy `claude-flux-reconcile-only` rejects any other change) |
 | `storage` | `claude-storage` | up to 15 min | delete PersistentVolumeClaims (both storage classes reclaim with `Delete`: a bound claim loses its data), CloudNativePG `Cluster`s and CDI `DataVolume`s (so Flux recreates them) |
 
+- **Approval.** One grant is one namespace and one passkey prompt (Face ID on an iPhone). The passkey is bound to the page's hostname (the exposer address with the prefix `claudeelevate`), so a new hostname needs a new enrolment. Enrol at `/enroll` on the page: it creates a passkey and prints its public key, which goes into `elevate/keys.pem` in a pull request (one PEM block per key; an empty file refuses every grant). WebAuthn shows the site, not the request, so the prompt does not prove that the page showed what it signed.
 - **Opt-in.** A namespace opts in per tier with the label `claude-elevate/<tier>: "true"` in its own manifest (`grep -r claude-elevate/ k8s`). `debug` is only
   set in `adguard-system` and `shelly-mqtt-system` (exec elsewhere could read secrets).
   `flux-system` is managed by the flux-operator, so its labels (`ops`, `flux`) come from a patch in the `FluxInstance`.
 - **Expiry.** The token expires on the API server by itself and nothing cleans up afterwards: the ServiceAccount, RoleBinding and kubeconfig key left
   behind hold no valid token, and the next grant replaces them. A revoke deletes the ServiceAccount, which kills its tokens at once.
-- **Limits.** The API server validates. RBAC pins the pod to the five roles and to `claude-elevate-<tier>` objects;
+- **Limits.** The granter, the API server and the admission policies validate. RBAC pins the granter to the five roles and to `claude-elevate-<tier>` objects;
   `claude-elevator-rolebindings` allows only that ServiceAccount, only in an opted-in namespace; `claude-elevator-tokens` caps a token at the tier's
-  minutes in `ConfigMap/claude-elevate-limits` (the page reads it too). The page container holds a credential that can grant, bounded by these.
-- **Reach.** Only the Omni exposer, the cockpit (page port, to list the active grants; it drops the csrf value) and VMSingle (metrics port) reach the pod, never `claude-rc`. A POST must carry the `csrf` value from the status
+  minutes in `ConfigMap/claude-elevate-limits` (the page reads it too). The granter holds a credential that can grant, bounded by these; the page's ServiceAccount `claude-elevate-page` can list namespaces and ServiceAccounts and create and read ConfigMaps in this namespace.
+- **Reach.** Only the Omni exposer, the cockpit (page port, to list the active grants; it drops the csrf value) and VMSingle (metrics port) reach the page pod, never `claude-rc`; only VMSingle (metrics port) reaches the granter. A POST must carry the `csrf` value from the status
   (a hash of the pod's token, which a page on another site cannot read; a header would not do, Connect copies query parameters into the same metadata),
   and requests are handled one at a time.
 - **Not offered.** Patching workloads (rollout restarts) and any Flux change beyond the reconcile annotations. `debug` reads whatever a pod in the namespace can
   (mounted Secrets, its ServiceAccount token).
-- **Token storage and audit.** The token is plain text in the Secret (readable with `get secrets` in `claude-system`) and in the mount. Grants and
-  revokes are log lines on the container (no log shipper: `kubectl logs`) and count in `elevate_requests{action,tier}`; who clicked is not recorded.
+- **Token storage and audit.** The token is plain text in the Secret (readable with `get secrets` in `claude-system`) and in the mount. Requests
+  are log lines on the page container and count in `elevate_requests{action,tier}`; the granter logs each answer and counts them in `elevate_granter_requests_total{result}` (no log shipper: `kubectl logs`); who clicked is not recorded.
 
 ### Run jobs (CronJobs now)
 

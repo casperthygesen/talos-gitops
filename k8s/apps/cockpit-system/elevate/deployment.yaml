@@ -16,7 +16,7 @@ spec:
       labels:
         app: claude-elevate
     spec:
-      serviceAccountName: claude-elevator
+      serviceAccountName: claude-elevate-page
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
