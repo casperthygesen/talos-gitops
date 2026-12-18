@@ -4,22 +4,29 @@ kind: Kustomization
 namespace: arc-runners-system
 resources:
   - ../vm-upgrade-poll
+  - ../bootc-runner-site
   - externalsecret.yaml
   - virtualmachine.yaml
   - zot-client-certificate.yaml
   - networkpolicy.yaml
 # the settings of this VM join the shared poller's ConfigMap
 configMapGenerator:
-  - name: bootc-mirror-runner-site
+  - name: bootc-runner-site
+    behavior: merge
     files:
-      - runner-site.conf
-      - verify-runner-image.sh
-      - verify.conf
-      # keep in step with cosign/images.pub
-      - images.pub
+      - 10-site.conf=runner-site.conf
   - name: vm-upgrade-poll
     behavior: merge
     files:
       - vm.conf=vm-upgrade-poll.conf
+patches:
+  - target:
+      kind: ConfigMap
+      name: bootc-runner-site
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: bootc-mirror-runner-site
+# virtualmachine.yaml names the ConfigMap, which kustomize does not rewrite in a VirtualMachine
 generatorOptions:
   disableNameSuffixHash: true
