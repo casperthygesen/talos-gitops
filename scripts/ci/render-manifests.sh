@@ -34,6 +34,14 @@ fi
 
 HELM_REPOSITORY_URL=$(extract_and_validate '.spec.url' "$REPOSITORY_RESOLVED")
 HELM_RELEASE_CHART_VERSION=$(extract_and_validate '.spec.ref.tag' "$REPOSITORY_RESOLVED")
+# a chart that the source pins by digest is pulled by it: the mirror keeps such a chart under its digest, not under the version tag
+HELM_RELEASE_CHART_DIGEST=$(yq eval '.spec.ref.digest // ""' "$REPOSITORY_RESOLVED" | head -n 1)
+HELM_CHART_REF="$HELM_REPOSITORY_URL"
+HELM_VERSION_ARGS=(--version "$HELM_RELEASE_CHART_VERSION")
+if [[ -n "$HELM_RELEASE_CHART_DIGEST" ]]; then
+  HELM_CHART_REF="${HELM_REPOSITORY_URL}@${HELM_RELEASE_CHART_DIGEST}"
+  HELM_VERSION_ARGS=()
+fi
 
 # a local zot (scripts/zot/compose.yaml) speaks plain HTTP
 HELM_OCI_ARGS=()
@@ -55,8 +63,8 @@ touch ./rendered/.dummy
 
 yq eval '.spec.values' "$HELM_RELEASE_FILE" | flux envsubst >"$VALUES_FILE"
 
-helm template "$HELM_RELEASE_NAME" "$HELM_REPOSITORY_URL" \
-  --version "$HELM_RELEASE_CHART_VERSION" \
+helm template "$HELM_RELEASE_NAME" "$HELM_CHART_REF" \
+  ${HELM_VERSION_ARGS[@]+"${HELM_VERSION_ARGS[@]}"} \
   --namespace "$HELM_RELEASE_NAMESPACE" \
   --values "$VALUES_FILE" \
   --output-dir "./rendered" \
@@ -72,7 +80,7 @@ find ./rendered -type f -name "*.yaml" | while read -r file; do
     )' -i "$file"
 done
 
-helm show values "$HELM_REPOSITORY_URL" --version "$HELM_RELEASE_CHART_VERSION" \
+helm show values "$HELM_CHART_REF" ${HELM_VERSION_ARGS[@]+"${HELM_VERSION_ARGS[@]}"} \
   ${HELM_OCI_ARGS[@]+"${HELM_OCI_ARGS[@]}"} >>./rendered/helm-default-values.yaml
 
 TEMPLATES_DIR="./rendered/$HELM_RELEASE_NAME/templates"
