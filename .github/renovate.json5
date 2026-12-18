@@ -121,7 +121,7 @@
       "pinDigests": false
     },
     {
-      "description": ".github/mirror/mirrored-images.yaml and .github/mirror/mirrored-helmcharts.yaml list bare tags for the mirror workflows; the regex manager has no digest to write, so a pinDigest update there fails with 'update failure' and blocks its whole group",
+      "description": "The entries of .github/mirror/mirrored-images.yaml and .github/mirror/mirrored-helmcharts.yaml that are bare tags (no manifest pins them by digest) are not pinned: the regex manager has no digest to write there, so a pinDigest update fails with 'update failure' and blocks its whole group. A digest entry already carries its digest.",
       "matchFileNames": [".github/mirror/mirrored-images.yaml", ".github/mirror/mirrored-helmcharts.yaml"],
       "pinDigests": false
     },
@@ -608,13 +608,14 @@
     },
     {
       "customType": "regex",
-      "description": "The tags in .github/mirror/mirrored-images.yaml and .github/mirror/mirrored-helmcharts.yaml, one per line. Renovate matches them to the manifests that pin the same image by depName, so both change in one pull request. The postgresql tags carry the same per-major versioning regex as the CNPG image catalog, so 17 and 18 are not bumped to 19",
+      "description": "The entries in .github/mirror/mirrored-images.yaml and .github/mirror/mirrored-helmcharts.yaml. Renovate matches them to the manifests that pin the same image by depName, so both change in one pull request. An image that a manifest pins as tag@digest is listed by digest, `- \"sha256:<hex>\" # <tag>`: the digest is currentDigest and the tag in the comment currentValue, so a bump writes the new tag and its digest as it does in the manifest; the first pattern takes the bare tags (a tag has no colon, which keeps it off the digest entries). The postgresql tags carry the same per-major versioning regex as the CNPG image catalog, so 17 and 18 are not bumped to 19",
       "managerFilePatterns": [
         ".github/mirror/mirrored-images.yaml",
         ".github/mirror/mirrored-helmcharts.yaml"
       ],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?\\s+- \"(?<currentValue>[^\"]+)\""
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?\\s+- \"(?<currentValue>[^\":]+)\"",
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?\\s+- \"(?<currentDigest>sha256:[a-f0-9]+)\" # (?<currentValue>\\S+)"
       ]
     },
     {

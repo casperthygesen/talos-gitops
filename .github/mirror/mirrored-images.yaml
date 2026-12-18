@@ -1,153 +1,153 @@
 ---
 # The images mirrored to zot (192.168.1.240:5000/<registry>/<path>) by .github/workflows/mirror-images.yaml.
-# Format: skopeo sync yaml, one tag per line.
+# Format: skopeo sync yaml, one entry per line.
 #
-# Tags only, no digests: the manifests in k8s/ pin every image as tag@digest and nodes pull by that digest. The sync copies with
-# --preserve-digests, so the mirror serves the upstream digest, and a copy whose digest differs from the pin is never pulled. A digest
-# here would only repeat the manifest's pin; skopeo sync yaml cannot hold tag@digest anyway, so pinDigests is off for this file in
-# .github/renovate.json5.
+# An image that a manifest in k8s/ pins as tag@digest is listed by its digest, `- "sha256:<hex>" # <tag>`: nodes pull the pin, and the mirror
+# copies exactly that digest, so a tag that upstream moves later cannot leave a copy that the pin does not name (a tag in zot is never
+# overwritten). The tag in the comment is what Renovate bumps together with the digest. Any other image is a bare tag, `- "<tag>"`:
+# one that no manifest pins (the CI images), and those Talos pulls, which are in .github/mirror/mirrored-images-talos.yaml, generated
+# from .github/mirror/talos.env (scripts/ci/update-mirror-talos.py), because Talos pulls them by tag.
 #
 # "# renovate:" lines follow a manifest: Renovate bumps them in the same pull request, using the depName of the manifest's own comment.
-# The images Talos pulls are in .github/mirror/mirrored-images-talos.yaml, generated from .github/mirror/talos.env (scripts/ci/update-mirror-talos.py); they are tags too.
-# `scripts/ci/check-mirror-lists.py` fails when an image of a manifest or of Talos is in neither list.
+# `scripts/ci/check-mirror-lists.py` fails when an image of a manifest or of Talos is in neither list, or is listed by a tag where a manifest pins a digest.
 ghcr.io:
   images:
     actions/gha-runner-scale-set-controller:
       # renovate: datasource=docker depName=ghcr.io/actions/gha-runner-scale-set-controller
-      - "0.15.1"
+      - "sha256:4b51a20db717b194e2f3fa96cfe2ddcb21602811f79053c75fd1a383517b9f90" # 0.15.1
     aquasecurity/node-collector:
       # renovate: datasource=docker depName=ghcr.io/aquasecurity/node-collector
-      - "0.3.1"
+      - "sha256:f4702ce4667388f0219d6248d623a7e816231c2d4561d6af01c3ae053e524025" # 0.3.1
     aquasecurity/trivy:
       # renovate: datasource=docker depName=ghcr.io/aquasecurity/trivy
-      - "0.77.0"
+      - "sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36" # 0.77.0
     casperthygesen/harper-pad-admin:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/harper-pad-admin
-      - "v4.6.0"
+      - "sha256:8447f6604f4939d63fee7075ec6c331c29218bba84d584d9746ca733ca1f38a0" # v4.6.0
     casperthygesen/harper-pad-sync:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/harper-pad-sync
-      - "v4.6.0"
+      - "sha256:703d16e9ea6aad6c945dc69f36263c5d33f5689889763777ad369ab5b4063252" # v4.6.0
     casperthygesen/talos-gitops/claude-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/claude-runner versioning=semver
-      - "2.1.347-20261217.2532"
+      - "sha256:217d9bc8c62570d99353fe7db682985db5094456d71c9d080a730e4bc8b8a22d" # 2.1.347-20261217.2532
     casperthygesen/talos-gitops/fileserver:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/fileserver versioning=semver
-      - "0.0.0-20261218.2533"
+      - "sha256:3fd6310bdaa9ea3795d220c3560959d0d7df320d77621921169455d096f67f68" # 0.0.0-20261218.2533
     casperthygesen/talos-gitops/github-actions-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
-      - "2.339.0-20261217.2459"
+      - "sha256:5819a58a58275729d7e1acb35f343dbef8de40ecc23efce79c7d8f972dbe8dc9" # 2.339.0-20261217.2459
     casperthygesen/talos-gitops/github-actions-runner-bootc:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc versioning=semver
-      - "2.339.0-20261217.1981"
+      - "sha256:511bee3a9c4f33ac3218a8185dded6e7c12d960b2053b4c75bf8cd8f3a7bc83f" # 2.339.0-20261217.1981
     casperthygesen/talos-gitops/github-actions-runner-docker:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-docker versioning=semver
       - "2.338.2-20261216.709"
     casperthygesen/talos-gitops/github-actions-runner-light:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light versioning=semver
-      - "2.339.0-20261217.1981"
+      - "sha256:065ede59a0000d58e26756b4daf7fa802401a560f856cf6cebe9d9ef9f6b7608" # 2.339.0-20261217.1981
     casperthygesen/talos-gitops/mirror-signer:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mirror-signer versioning=semver
       - "3.1.6-20261218.2022"
       # the tag of the mirror-signer CronJob, which moves in a pull request of its own (.github/renovate.json5): it stays listed until then
       # renovate: datasource=docker depName=mirror-signer-runner packageName=ghcr.io/casperthygesen/talos-gitops/mirror-signer versioning=semver
-      - "3.1.6-20261211.828"
+      - "sha256:6499b6edb05e0b5bf417f926d639415b02d2a561b9fe6e507df4d74d45053e1c" # 3.1.6-20261211.828
     casperthygesen/talos-gitops/mosquitto-exporter:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter versioning=semver
-      - "0.0.0-20261216.1974"
+      - "sha256:04a0e44bc25e1e4bb7742b93a67355dc57a708e74272bed9a353c9f02d9f3aa9" # 0.0.0-20261216.1974
     casperthygesen/talos-gitops/patched/polaris:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/patched/polaris versioning=docker
-      - "10.1.8-patched"
+      - "sha256:e027246d11ed1777361ecde36f31258e3bd36106aaa0db962f525b3684ab793a" # 10.1.8-patched
     casperthygesen/talos-gitops/tools:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
-      - "2.0.0-20261216.2132"
+      - "sha256:7a4a55ca04cca6d3046bcef7a64957055f53b253b18c55ade1fac1d638985832" # 2.0.0-20261216.2132
     casperthygesen/talos-gitops/vex-cache:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vex-cache versioning=semver
-      - "0.0.0-20261217.2238.1"
+      - "sha256:360b39152dfc528d7901dc5d8a33871764de30e2e3e7605493fbd8cdbf834b7c" # 0.0.0-20261217.2238.1
     cloudnative-pg/cloudnative-pg:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/cloudnative-pg
-      - "1.31.0"
+      - "sha256:6ed63fb1eabc68487e1abdc5ca70973ccb8caced885f887a8953f0260ca9293e" # 1.31.0
     cloudnative-pg/postgresql:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql versioning=regex:^(?<major>17)\.(?<minor>\d+)-(?<patch>\d+)-(?<compatibility>minimal-trixie)$
-      - "17.12-202612140810-minimal-trixie"
+      - "sha256:818f7c571aef296e5b78771330b3418f63302754686927948213cdb24770cc2b" # 17.12-202612140810-minimal-trixie
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql versioning=regex:^(?<major>18)\.(?<minor>\d+)-(?<patch>\d+)-(?<compatibility>minimal-trixie)$
-      - "18.7-202612140810-minimal-trixie"
+      - "sha256:219bfbb7aba55a5bb19af7e4969aed6c8c88d1b6e86439a38df66ff3ce84fdcd" # 18.7-202612140810-minimal-trixie
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql versioning=regex:^(?<major>19)\.(?<minor>\d+)-(?<patch>\d+)-(?<compatibility>minimal-trixie)$
-      - "19.0-202612140810-minimal-trixie"
+      - "sha256:bd26815770c863bc4b93365fa90a978b7c82003e4795bd371250cecc5de6637b" # 19.0-202612140810-minimal-trixie
     controlplaneio-fluxcd/flux-operator:
       # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/flux-operator
-      - "v0.65.0"
+      - "sha256:5621f0e4df2aa9864ca3419ab60a288d7ccc413d546e72d21eb29d037bc2c464" # v0.65.0
     external-secrets/external-secrets:
       # renovate: datasource=docker depName=ghcr.io/external-secrets/external-secrets
-      - "v2.15.0"
+      - "sha256:6888f243e5f8f7592c6d7fae2a5547c9e33531441b47b53807b9093b25a00e31" # v2.15.0
     falcondev-oss/github-actions-cache-server:
       # renovate: datasource=docker depName=ghcr.io/falcondev-oss/github-actions-cache-server
-      - "10.1.0"
+      - "sha256:253dcbca38217f6948d1ec2493e8ad8a1744255a7770e54fc896a2aeb3bf4077" # 10.1.0
     fluxcd/helm-controller:
       # The four fluxcd controllers are those of distribution.version in k8s/clusters/homelab/flux-instance.yaml: no "# renovate:" line,
-      # .github/workflows/update-mirror-lists.yaml sets their tags (`make update-mirror-flux`)
-      - "v1.7.3"
+      # .github/workflows/update-mirror-lists.yaml sets their digests (`make update-mirror-flux`)
+      - "sha256:c242ddc0cc273b3c9c40081e67245c5f3e943f24276792938a3185418f9d4ebd" # v1.7.3
     fluxcd/kustomize-controller:
-      - "v1.10.3"
+      - "sha256:1602681c9415de22d3dd9164b9e12713716e82856e1010c383b5f6dd3d5ccf4d" # v1.10.3
     fluxcd/notification-controller:
-      - "v1.10.2"
+      - "sha256:74d21c931e072ab5ec8880f4b83a1cc3d243e530b20633183deea125a1069098" # v1.10.2
     fluxcd/source-controller:
-      - "v1.10.3"
+      - "sha256:bd319b86a104e1e9ead3b72031f6c34effb667d05392e5ac6dda2b3ada53637d" # v1.10.3
     henrywhitaker3/adguard-exporter:
       # renovate: datasource=docker depName=ghcr.io/henrywhitaker3/adguard-exporter
-      - "v1.2.3"
+      - "sha256:27244b698034a190d657417fe1231db02cf2d22931d238495fd1a32bd0957185" # v1.2.3
     kyverno/kyverno:
       # renovate: datasource=docker depName=ghcr.io/kyverno/kyverno
-      - "v1.20.0"
+      - "sha256:9de49c5416ea536f00a205527197ac048abdf32c5a75d633cd9afff8928f359d" # v1.20.0
     kyverno/kyvernopre:
       # renovate: datasource=docker depName=ghcr.io/kyverno/kyvernopre
-      - "v1.20.0"
+      - "sha256:339067e083430e0c97007541bef9cfdbac89bee13f7228772c77ae8aead14b8b" # v1.20.0
     mogenius/renovate-operator:
       # renovate: datasource=docker depName=ghcr.io/mogenius/renovate-operator
-      - "7.2.0"
+      - "sha256:78b16525ca33a2f4df287a26a33b4168cdac0f06374900690f4789c618c011ea" # 7.2.0
     project-zot/zot:
       # renovate: datasource=docker depName=ghcr.io/project-zot/zot
-      - "v2.1.24"
+      - "sha256:d8e106547699efc16c0267d7ff29efd7b17d93ecfc8c3b4d76437c2a690d9030" # v2.1.24
     renovatebot/renovate:
       # renovate: datasource=docker depName=ghcr.io/renovatebot/renovate
-      - "45.19.0"
+      - "sha256:b67ab160f2a7644924de421240ab488f04d827b8fd2ebe56b5c0043755026bf4" # 45.19.0
     siderolabs/kube-service-exposer:
       # renovate: datasource=docker depName=ghcr.io/siderolabs/kube-service-exposer
       - "v0.4.0"
     spegel-org/spegel:
       # renovate: datasource=docker depName=ghcr.io/spegel-org/spegel
-      - "v0.8.3"
+      - "sha256:c89c82cf699e160fb027d83e00e81547b77cbf083d0f8877a6992ecad49da6f4" # v0.8.3
     stakater/reloader:
       # renovate: datasource=docker depName=ghcr.io/stakater/reloader
-      - "v1.4.25"
+      - "sha256:db8b1818f5da373ab85c05b30220fcae80a9ac0532052e6d68a6a5999111f18f" # v1.4.25
     valkey-io/valkey-operator:
       # renovate: datasource=docker depName=ghcr.io/valkey-io/valkey-operator
-      - "v0.10.0"
+      - "sha256:677e1b9e3e4a97291a256128eb69eaf88e059fb747c302e3466cdbb53eb23367" # v0.10.0
 mirror.gcr.io:
   images:
     adguard/adguardhome:
       # renovate: datasource=docker depName=mirror.gcr.io/adguard/adguardhome
-      - "v1.0.2"
+      - "sha256:bf07bd1fcdc47c4b5878897442d77ff8ed103de9cbe65c6b1d868829bf86d152" # v1.0.2
     aquasec/trivy-operator:
       # renovate: datasource=docker depName=mirror.gcr.io/aquasec/trivy-operator
-      - "0.37.0"
+      - "sha256:4dfe61ed257069e865b695f4bf9b7a03c858507aa14a281358902c7716048a46" # 0.37.0
     cloudflare/cloudflared:
       # renovate: datasource=docker depName=mirror.gcr.io/cloudflare/cloudflared
-      - "2026.12.2"
+      - "sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4" # 2026.12.2
     dependencytrack/apiserver:
       # renovate: datasource=docker depName=mirror.gcr.io/dependencytrack/apiserver
-      - "5.2.3"
+      - "sha256:d676e488cd25b4d4fc20c0354521ae0a647778da2c8bb81482b8959c32474535" # 5.2.3
     dependencytrack/frontend:
       # renovate: datasource=docker depName=mirror.gcr.io/dependencytrack/frontend
-      - "5.2.3"
+      - "sha256:14520c3742eecb1cb20d76824468264db56c40ead217445ac57a558c68b2d2a3" # 5.2.3
     dxflrs/garage:
       # renovate: datasource=docker depName=mirror.gcr.io/dxflrs/garage
-      - "v2.6.0"
+      - "sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013" # v2.6.0
     juicedata/juicefs-csi-driver:
       # renovate: datasource=docker depName=mirror.gcr.io/juicedata/juicefs-csi-driver
-      - "v0.34.0"
+      - "sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976" # v0.34.0
     juicedata/mount:
       # renovate: datasource=docker depName=mirror.gcr.io/juicedata/mount
-      - "ce-v1.4.2"
+      - "sha256:4177c77bc873898127debf45786515b78c79bee18fed378d276fb221baa85640" # ce-v1.4.2
     kindest/node:
       # renovate: datasource=docker depName=mirror.gcr.io/kindest/node
       - "v1.37.0"
@@ -156,24 +156,24 @@ mirror.gcr.io:
       - "3.25"
     library/busybox:
       # renovate: datasource=docker depName=mirror.gcr.io/library/busybox
-      - "1.38"
+      - "sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4" # 1.38
       # renovate: datasource=docker depName=mirror.gcr.io/library/busybox
-      - "1.38-musl"
+      - "sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6" # 1.38-musl
     library/docker:
       # renovate: datasource=docker depName=mirror.gcr.io/library/docker
       - "29.10.2-dind"
     library/eclipse-mosquitto:
       # renovate: datasource=docker depName=mirror.gcr.io/library/eclipse-mosquitto
-      - "2.1.4-alpine"
+      - "sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4" # 2.1.4-alpine
     library/golang:
       # renovate: datasource=docker depName=mirror.gcr.io/library/golang
       - "1.27-alpine"
     library/python:
       # renovate: datasource=docker depName=mirror.gcr.io/library/python
-      - "3.15-alpine"
+      - "sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd" # 3.15-alpine
     library/traefik:
       # renovate: datasource=docker depName=mirror.gcr.io/library/traefik
-      - "v3.8.2"
+      - "sha256:72627d0bb6cf903d5bf83bc5c7ed623172b1d1abc3dd750cc00fb8f6890fe531" # v3.8.2
     library/registry:
       # renovate: datasource=docker depName=mirror.gcr.io/library/registry
       - "3.1.4"
@@ -182,125 +182,125 @@ mirror.gcr.io:
       - "v0.35.1"
     nginxinc/nginx-unprivileged:
       # renovate: datasource=docker depName=mirror.gcr.io/nginxinc/nginx-unprivileged
-      - "1.31.7-alpine"
+      - "sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e" # 1.31.7-alpine
     oliver006/redis_exporter:
       # renovate: datasource=docker depName=mirror.gcr.io/oliver006/redis_exporter
-      - "v1.100.0"
+      - "sha256:726d1dfe7f19aba7118541081a4991e367f6e6fda012756ab3cea3a3a9852ea9" # v1.100.0
     openebs/lvm-driver:
       # renovate: datasource=docker depName=mirror.gcr.io/openebs/lvm-driver
-      - "1.10.1"
+      - "sha256:41f73aba7f31eee4a033053d9c2f203e007a838c14823f3fd472c50651a98999" # 1.10.1
     rclone/rclone:
       # renovate: datasource=docker depName=mirror.gcr.io/rclone/rclone
-      - "1.76.1"
+      - "sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134" # 1.76.1
     redpandadata/connect:
       # renovate: datasource=docker depName=mirror.gcr.io/redpandadata/connect
-      - "4.122.0"
+      - "sha256:134af692caf33585d0c5bc7abbd47692a23560caa4b543abe9992fb601c31476" # 4.122.0
     valkey/valkey:
       # renovate: datasource=docker depName=mirror.gcr.io/valkey/valkey
-      - "9.2.2"
+      - "sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91" # 9.2.2
 quay.io:
   images:
     containerdisks/fedora:
       # renovate: datasource=docker depName=quay.io/containerdisks/fedora versioning=regex:^(?<major>\d+)$
-      - "45"
+      - "sha256:4e905e6cdb66b93a82af98192452988c7f6777e67b7b2fdfd67598301ea4d759" # 45
     cilium/cilium:
       # renovate: datasource=docker depName=quay.io/cilium/cilium
-      - "v1.20.6"
+      - "sha256:1c74d06a0214bb81b427a4b1f975834664348aad8519b0a1b070b90a0db6fee7" # v1.20.6
     cilium/cilium-envoy:
       # renovate: datasource=docker depName=quay.io/cilium/cilium-envoy
-      - "v1.39.6-1794557904-dee711ff0e84b106edd0abcdd71961af1b870359"
+      - "sha256:bdef13043ebaa7b9dcd8e3a86be41080bb5369e017cd759a12daf89e2b8fafe7" # v1.39.6-1794557904-dee711ff0e84b106edd0abcdd71961af1b870359
     cilium/hubble-relay:
       # renovate: datasource=docker depName=quay.io/cilium/hubble-relay
-      - "v1.20.6"
+      - "sha256:7fbe96cdbc3662a598a8dfb3e547f877822402a108b617d757041d0f1a0166b6" # v1.20.6
     cilium/hubble-ui:
       # renovate: datasource=docker depName=quay.io/cilium/hubble-ui
-      - "v0.13.7"
+      - "sha256:1773bca237e3fc3d922b50f6d0e40ef17f8eca3fe5cd1abc6620eef88a640346" # v0.13.7
     cilium/hubble-ui-backend:
       # renovate: datasource=docker depName=quay.io/cilium/hubble-ui-backend
-      - "v0.13.7"
+      - "sha256:e47a10fb74ee01ac6230895dafb2f180558fbfc4ff3cc0409e767ee995525b0f" # v0.13.7
     cilium/operator-generic:
       # renovate: datasource=docker depName=quay.io/cilium/operator-generic
-      - "v1.20.6"
+      - "sha256:f921e4fa5085f5b9f4d58778e41abe523c67ddc06903968c28554506fb37ad6c" # v1.20.6
     jetstack/cert-manager-acmesolver:
       # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-acmesolver
-      - "v1.22.0"
+      - "sha256:e2ee200a9dbff9adc03965c64177513412deae42f7a5b838f75567b58c5b9cbb" # v1.22.0
     jetstack/cert-manager-cainjector:
       # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-cainjector
-      - "v1.22.0"
+      - "sha256:bdadc8b553f396f148ad62586b573f8faf47a1e4fc4891114374e1ac387aa7ca" # v1.22.0
     jetstack/cert-manager-controller:
       # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-controller
-      - "v1.22.0"
+      - "sha256:cf1702d844d598bb53e8a4dd4effe4f841b3794859283f82fb8f450dd0e46802" # v1.22.0
     jetstack/cert-manager-startupapicheck:
       # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-startupapicheck
-      - "v1.22.0"
+      - "sha256:311055fc234654f6a1fa2d2ab3056e4e50c78bd5bad8874122da53ff19cb151b" # v1.22.0
     jetstack/cert-manager-webhook:
       # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-webhook
-      - "v1.22.0"
+      - "sha256:22153db422d5069ee492b77d62891e4b8b9ab9dd11f18eaee0ff24d4af89ee5b" # v1.22.0
     jetstack/trust-manager:
       # renovate: datasource=docker depName=quay.io/jetstack/trust-manager
-      - "v0.26.0"
+      - "sha256:783afe31d39f122a811b96ac3aedab9f358488088df21622ae5b057b4a38b5c2" # v0.26.0
     jetstack/trust-pkg-debian-trixie:
       # renovate: datasource=docker depName=quay.io/jetstack/trust-pkg-debian-trixie
-      - "20250419-deb13u1.1"
+      - "sha256:477cc69ef6a026b90a6d67d4ac7114735c5f66edf1cc97e68b9da599adf231af" # 20250419-deb13u1.1
     kubevirt/cdi-apiserver:
       # renovate: datasource=docker depName=quay.io/kubevirt/cdi-apiserver
-      - "v1.67.0"
+      - "sha256:0f9c2a22bbcc3695b30d9d03db0fa4453a401998fe834f779e87a1419fa1dcef" # v1.67.0
     kubevirt/cdi-cloner:
       # renovate: datasource=docker depName=quay.io/kubevirt/cdi-cloner
-      - "v1.67.0"
+      - "sha256:9ead98936dcc5c63dccb8715bedd4fdcbe20f5b49c389dbeffc4777446713724" # v1.67.0
     kubevirt/cdi-controller:
       # renovate: datasource=docker depName=quay.io/kubevirt/cdi-controller
-      - "v1.67.0"
+      - "sha256:24f52839a0eac48162dac2eda0d217f0cd2e6a23217cab400eb3e29f25c6c4f1" # v1.67.0
     kubevirt/cdi-importer:
       # renovate: datasource=docker depName=quay.io/kubevirt/cdi-importer
-      - "v1.67.0"
+      - "sha256:9d49a41d918702dc43b407d48a8f4b9ee3c1c1f7c26912b8985c44e6685df162" # v1.67.0
     kubevirt/cdi-operator:
       # renovate: datasource=docker depName=quay.io/kubevirt/cdi-operator
-      - "v1.67.0"
+      - "sha256:9341a4f3651429063b1206821bc94f86335f424a7fa228c26d2f59d0b1245f94" # v1.67.0
     kubevirt/cdi-uploadproxy:
       # renovate: datasource=docker depName=quay.io/kubevirt/cdi-uploadproxy
-      - "v1.67.0"
+      - "sha256:52083d07b06c06d4bbf9560092ddbd957bea9d59d826f54d10d63492b2716bb3" # v1.67.0
     kubevirt/cdi-uploadserver:
       # renovate: datasource=docker depName=quay.io/kubevirt/cdi-uploadserver
-      - "v1.67.0"
+      - "sha256:a135ca51c919583233615e7b602d1ad377215719508c1e24fadd3e9859ddaed6" # v1.67.0
     kubevirt/virt-api:
       # renovate: datasource=docker depName=quay.io/kubevirt/virt-api
-      - "v1.10.0"
+      - "sha256:876171a8625f7f20c337aba14d4ee4275923d612674c776fa25db5bf75901d5b" # v1.10.0
     kubevirt/virt-controller:
       # renovate: datasource=docker depName=quay.io/kubevirt/virt-controller
-      - "v1.10.0"
+      - "sha256:a3e588b9b88662153c29bc0c32f429b871880ff2a1aef6c01d83e69fc3d584ab" # v1.10.0
     kubevirt/virt-exportproxy:
       # renovate: datasource=docker depName=quay.io/kubevirt/virt-exportproxy
-      - "v1.10.0"
+      - "sha256:ae0b9039f376cbb90445f20877a1a449b9dc5ffa7deeed3184a22e671e9c7fb2" # v1.10.0
     kubevirt/virt-exportserver:
       # renovate: datasource=docker depName=quay.io/kubevirt/virt-exportserver
-      - "v1.10.0"
+      - "sha256:394de63c4abc2c1ad894e6c9dce4685918aa0e7f1575242b2727750a9a395a6a" # v1.10.0
     kubevirt/virt-handler:
       # renovate: datasource=docker depName=quay.io/kubevirt/virt-handler
-      - "v1.10.0"
+      - "sha256:1cc169b352ea09ad25824f633b955b2692a5a284c15e9689bf393992b1c6d199" # v1.10.0
     kubevirt/virt-launcher:
       # renovate: datasource=docker depName=quay.io/kubevirt/virt-launcher
-      - "v1.10.0"
+      - "sha256:e8ac130526a7ca76c93127cbe005e0c9d155361dfe3a16eaf8d3bb6fc8d659d1" # v1.10.0
     kubevirt/virt-operator:
       # renovate: datasource=docker depName=quay.io/kubevirt/virt-operator
-      - "v1.10.0"
+      - "sha256:37c1287ad094eed25c4c6cc78744c06dd9bf340f7301eb0d26bdf3c4c230b738" # v1.10.0
     kubevirt/virt-synchronization-controller:
       # renovate: datasource=docker depName=quay.io/kubevirt/virt-synchronization-controller
-      - "v1.10.0"
+      - "sha256:db90aa35f2e056c1a39b7da7e42562dfa56e0661d3d131cf45460f9d32c33ed9" # v1.10.0
     metallb/controller:
       # renovate: datasource=docker depName=quay.io/metallb/controller
-      - "v0.16.2"
+      - "sha256:34a6f107f29c4fc6e9d084a7f3bdb781aae7b5ee2b534195a2775ab68c09c503" # v0.16.2
     metallb/speaker:
       # renovate: datasource=docker depName=quay.io/metallb/speaker
-      - "v0.16.2"
+      - "sha256:01666518b091a6651d68891c802db84b2219495d7e0e41c2e61c46f9976be231" # v0.16.2
     prometheus/node-exporter:
       # renovate: datasource=docker depName=quay.io/prometheus/node-exporter
-      - "v1.13.1-distroless"
+      - "sha256:dbc46b5381ae47c5634a6ad16d7b4862191979b0ba4f4cfbdee85e5aa2fcd1e3" # v1.13.1-distroless
     victoriametrics/operator:
       # renovate: datasource=docker depName=quay.io/victoriametrics/operator
-      - "v0.76.0"
+      - "sha256:c0655485e33b4bcac00839f4842778fa807a9344d33729684a14f26e5a1e2755" # v0.76.0
       # the config-reloader tag follows the operator version (VM_CONFIG_RELOADER_IMAGE in k8s/infra/victoria-metrics/helm-release.yaml); no Renovate rule bumps it
-      - "config-reloader-v0.76.0"
+      - "sha256:9cd445beaa43c3e6481918562c0aaa4e81c0afc9e10e2895f120b553b3079381" # config-reloader-v0.76.0
     victoriametrics/victoria-metrics:
       # renovate: datasource=docker depName=quay.io/victoriametrics/victoria-metrics
       - "v1.158.0"
@@ -309,27 +309,27 @@ quay.io:
       - "v1.158.0"
     victoriametrics/vmagent:
       # renovate: datasource=docker depName=quay.io/victoriametrics/vmagent
-      - "v1.158.0"
+      - "sha256:3eeb7e7607687d926a2d70379575e0e087715a61a1d779c5e808ab7ca87c69d3" # v1.158.0
 registry.k8s.io:
   images:
     coredns/coredns:
       # renovate: datasource=docker depName=registry.k8s.io/coredns/coredns
-      - "v1.15.0"
+      - "sha256:0a9d8c8ddf34347eb59aad9a8784f0710de88d6d112726d11d271f9bc6daca26" # v1.15.0
     kube-state-metrics/kube-state-metrics:
       # renovate: datasource=docker depName=registry.k8s.io/kube-state-metrics/kube-state-metrics
-      - "v2.21.0"
+      - "sha256:f087de8d12aa88c73469aaec9e72371c299bab95ee662144ba7a31ce848b0b47" # v2.21.0
     metrics-server/metrics-server:
       # renovate: datasource=docker depName=registry.k8s.io/metrics-server/metrics-server
-      - "v0.9.1"
+      - "sha256:9b0ba1926e1d3089673f45461c3c1416109dea33b3ba3434048defd380df329b" # v0.9.1
     sig-storage/csi-node-driver-registrar:
       # renovate: datasource=docker depName=registry.k8s.io/sig-storage/csi-node-driver-registrar
-      - "v2.18.1"
+      - "sha256:f847fb218cdf1d0f0fa79772ca6f46e11d25635eb49c06efb5dccd00b5245ef5" # v2.18.1
     sig-storage/csi-provisioner:
       # renovate: datasource=docker depName=registry.k8s.io/sig-storage/csi-provisioner
-      - "v6.4.1"
+      - "sha256:9e76a2c599ffd7a66f08feeb62ddec61e3545eaa442f8f8f6a495569c0b06829" # v6.4.1
     sig-storage/csi-resizer:
       # renovate: datasource=docker depName=registry.k8s.io/sig-storage/csi-resizer
-      - "v2.3.1"
+      - "sha256:d5b040c2f6ffb25127169feeb845aaf1fa3279e510d71fbebe386b5becc625cc" # v2.3.1
     sig-storage/livenessprobe:
       # renovate: datasource=docker depName=registry.k8s.io/sig-storage/livenessprobe
-      - "v2.20.1"
+      - "sha256:d06ac4f9242654f278d9c8a4e343b0516542bfc614218d469959c6428765e97f" # v2.20.1

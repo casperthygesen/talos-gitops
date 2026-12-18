@@ -4,7 +4,10 @@
   check-mirror-lists.py images   the references in the manifests under k8s/ (scripts/ci/extract_images.py), the output of
                                  `talosctl images k8s-bundle --k8s-version=$KUBERNETES_VERSION` (.github/mirror/talos.env) and the controllers
                                  that `flux-operator build instance` makes of the FluxInstance, against .github/mirror/mirrored-images.yaml
-                                 and .github/mirror/mirrored-images-talos.yaml
+                                 and .github/mirror/mirrored-images-talos.yaml. An image that a manifest pins as tag@digest needs the
+                                 digest entry (`- "sha256:<hex>" # <tag>`): nodes pull the digest, which a tag entry cannot promise once
+                                 upstream moves the tag. The tag entry is for a reference without a digest, and for the images of Talos,
+                                 which it pulls by tag.
   check-mirror-lists.py charts [dir]
                                  the url and ref.tag of every OCIRepository, and the distribution.artifact of the FluxInstance, under dir (default k8s/, after `flux envsubst` has resolved
                                  the ${VAR:=default} registries), against .github/mirror/mirrored-helmcharts.yaml
@@ -12,7 +15,7 @@
 Both modes also fail for a repository of their lists that no rule of .github/mirror/mirror-verify.yaml matches
 (scripts/ci/upstream_verify.py): the mirror copies an image only with a rule for it.
 
-Needs PyYAML (and talosctl and flux-operator for the images).
+Needs PyYAML (and talosctl, flux and flux-operator for the images).
 """
 import os
 import subprocess
@@ -20,6 +23,7 @@ import sys
 from pathlib import Path
 
 import extract_images as extract
+import flux_digests
 import upstream_verify
 import yaml
 
@@ -29,7 +33,9 @@ def manifest_images() -> set[str]:
     for path in Path("k8s").rglob("*.y*ml"):
         if path.name == "helm-default-values.yaml":  # a chart's documented defaults, never deployed
             continue
-        refs.update(extract.images_in(path.read_text()))
+        text = path.read_text()
+        refs.update(extract.images_in(text))
+        refs.update(extract.pinned_images(text))
     return refs
 
 
@@ -61,13 +67,25 @@ def talos_images() -> set[str]:
     return set(out.stdout.split())
 
 
-FLUX_INSTANCE = "k8s/clusters/homelab/flux-instance.yaml"
-
-
 def flux_images() -> set[str]:
-    """The controller images of the FluxInstance. The operator works them out in the cluster, so no manifest names them."""
-    out = subprocess.run(["flux-operator", "build", "instance", "-f", FLUX_INSTANCE], check=True, capture_output=True, text=True)
-    return set(extract.images_in(out.stdout))
+    """The controller images of the FluxInstance, as name:tag@digest. The operator works them out in the cluster, so no manifest names them."""
+    out = subprocess.run(["flux-operator", "build", "instance", "-f", flux_digests.FLUX_INSTANCE], check=True, capture_output=True, text=True)
+    digests = flux_digests.distribution_digests()
+    refs = {ref.partition("@")[0] for ref in extract.images_in(out.stdout)}
+    unknown = sorted(refs - digests.keys())
+    if unknown:
+        sys.exit(f"not in the distribution artifact of {flux_digests.FLUX_INSTANCE}: {', '.join(unknown)}")
+    return {f"{ref}@{digests[ref]}" for ref in refs}
+
+
+def required(refs: set[str]) -> dict[str, str]:
+    """{list entry: reference as name:tag} for the references of manifests: the digest entry of an image that any manifest pins
+    (a vendored tag that a kustomize patch replaces is that pin too), else the tag entry."""
+    pinned: dict[str, set[str]] = {}
+    for ref in refs:
+        if "@" in ref:
+            pinned.setdefault(extract.mirror_key(ref), set()).add(extract.digest_key(ref))
+    return {entry: key for key in map(extract.mirror_key, refs) for entry in pinned.get(key, {key})}
 
 
 def mirrored(files: list[str]) -> set[str]:
@@ -79,6 +97,11 @@ def mirrored(files: list[str]) -> set[str]:
         for repo, tags in data.get("images", {}).items()
         for tag in tags
     }
+
+
+def images_wanted() -> dict[str, str]:
+    """The manifests and the Flux controllers as `required` sees them; the images of Talos by tag, as it pulls them."""
+    return {**required(manifest_images() | flux_images()), **{key: key for key in map(extract.mirror_key, talos_images())}}
 
 
 def without_rule(files: list[str], rules_file: str = ".github/mirror/mirror-verify.yaml") -> list[str]:
@@ -101,7 +124,7 @@ def summary(title: str, name: str, needed: int, missing: list[str], unruled: lis
     if missing or unruled:
         lines = [f"## ❌ {title}", ""]
         if missing:
-            lines += [f"**{len(missing)} of {needed} are not in `{name}`.** Add them to .github/mirror/mirrored-images.yaml or .github/mirror/mirrored-helmcharts.yaml (one tag per line, with a `# renovate:` comment; `make update-mirror-talos` writes .github/mirror/mirrored-images-talos.yaml):", ""]
+            lines += [f'**{len(missing)} of {needed} are not in `{name}`.** Add them to .github/mirror/mirrored-images.yaml or .github/mirror/mirrored-helmcharts.yaml (one entry per line, with a `# renovate:` comment: `- "sha256:<hex>" # <tag>` for what a manifest pins by digest, else `- "<tag>"`; `make update-mirror-talos` writes .github/mirror/mirrored-images-talos.yaml):', ""]
             lines += [f"- `{ref}`" for ref in missing]
         if unruled:
             lines += ["", f"**{len(unruled)} repositories have no rule in `.github/mirror/mirror-verify.yaml`.** Add a rule (a signature check, or `unsigned: true` with the reason):", ""]
@@ -114,24 +137,25 @@ def summary(title: str, name: str, needed: int, missing: list[str], unruled: lis
 
 def main() -> int:
     modes = {
-        "images": ("Images are in the mirror lists", [".github/mirror/mirrored-images.yaml", ".github/mirror/mirrored-images-talos.yaml"], lambda: manifest_images() | talos_images() | flux_images()),
-        "charts": ("Helm charts are in the mirror list", [".github/mirror/mirrored-helmcharts.yaml"], lambda: manifest_charts(root)),
+        "images": ("Images are in the mirror lists", [".github/mirror/mirrored-images.yaml", ".github/mirror/mirrored-images-talos.yaml"], lambda: images_wanted()),
+        "charts": ("Helm charts are in the mirror list", [".github/mirror/mirrored-helmcharts.yaml"], lambda: required(manifest_charts(root))),
     }
     if len(sys.argv) not in (2, 3) or sys.argv[1] not in modes:
         sys.exit(__doc__)
     root = sys.argv[2] if len(sys.argv) == 3 else "k8s"
     title, files, collect = modes[sys.argv[1]]
     name = " and ".join(files)
-    wanted = {extract.mirror_key(r) for r in collect()}
-    missing = sorted(wanted - mirrored(files))
-    for ref in missing:
-        print(f"::error::not in {name}: {ref}")
+    wanted = collect()
+    missing = sorted(set(wanted) - mirrored(files))
+    shown = [entry if wanted[entry] == entry else f"{entry} ({wanted[entry]})" for entry in missing]
+    for item in shown:
+        print(f"::error::not in {name}: {item}")
     print(f"{name}: {len(wanted)} needed, {len(missing)} missing")
     unruled = without_rule(files)
     for repo in unruled:
         print(f"::error::no rule in .github/mirror/mirror-verify.yaml for {repo}")
     print(f"{name}: {len(unruled)} repositories without a verify rule")
-    summary(title, name, len(wanted), missing, unruled)
+    summary(title, name, len(wanted), shown, unruled)
     return 1 if missing or unruled else 0
 
 

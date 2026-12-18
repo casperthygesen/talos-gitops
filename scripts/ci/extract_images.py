@@ -10,6 +10,7 @@ replaced ("" if none). Prints a JSON array of {file, oldref, ref}, [] when no im
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -55,6 +56,15 @@ def images_in(content):
     return [r for r in dict.fromkeys(refs) if "/" in r and "${" not in r and " " not in r]
 
 
+# a reference that names its digest, anywhere in a text (oci:// URLs are charts, not images: the lookbehind skips them)
+PINNED = re.compile(r"(?<![\w./:@-])[a-z0-9][a-z0-9.-]*(?::\d+)?/[a-z0-9._/-]+(?::[\w.-]+)?@sha256:[a-f0-9]{64}")
+
+
+def pinned_images(content):
+    """The references of a manifest that name a digest: the ones images_in finds, and those inside a string (a kustomize patch)."""
+    return list(dict.fromkeys([r for r in images_in(content) if "@" in r] + PINNED.findall(content)))
+
+
 def repository(ref):
     """registry:5000/name:tag@sha256:... -> registry:5000/name"""
     path, _, name = ref.split("@")[0].rpartition("/")
@@ -62,13 +72,25 @@ def repository(ref):
 
 
 def mirror_key(ref):
-    """The form used in .github/mirror/mirrored-images.yaml: registry/repository:tag, or registry/repository@digest when there is no tag."""
+    """The tag form of a reference: registry/repository:tag, or registry/repository@digest when there is no tag."""
     name, _, digest = ref.partition("@")
     first, slash, _ = name.partition("/")
     if not (slash and ("." in first or ":" in first or first == "localhost")):  # no registry: Docker Hub
         name = "docker.io/" + (name if "/" in name else "library/" + name)
     has_tag = ":" in name.rpartition("/")[2]
     return name if has_tag else f"{name}@{digest}"
+
+
+def digest_key(ref):
+    """registry/repository@digest of a reference that has a digest, else its mirror_key."""
+    key = mirror_key(ref)
+    digest = ref.partition("@")[2]
+    if not digest:
+        return key
+    base = key.partition("@")[0]
+    if ":" in base.rpartition("/")[2]:
+        base = base.rpartition(":")[0]
+    return f"{base}@{digest}"
 
 
 def main():
