@@ -40,7 +40,9 @@ spec:
       # condition Ready=False of the VM (alert RunnerVMImageNotVerified). The delay covers the boot and the pull of the verifier image.
       readinessProbe:
         exec:
-          command: ["cat", "/run/verify-runner-image-ok"]
+          command:
+            - cat
+            - /run/verify-runner-image-ok
         initialDelaySeconds: 600
         periodSeconds: 60
         timeoutSeconds: 10
