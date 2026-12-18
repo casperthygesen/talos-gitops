@@ -47,7 +47,7 @@ ghcr.io:
       - "2.339.0-20261217.1981"
     casperthygesen/talos-gitops/mirror-signer:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mirror-signer versioning=semver
-      - "3.1.6-20261211.828"
+      - "3.1.6-20261218.2022"
       # the tag of the mirror-signer CronJob, which moves in a pull request of its own (.github/renovate.json5): it stays listed until then
       # renovate: datasource=docker depName=mirror-signer-runner packageName=ghcr.io/casperthygesen/talos-gitops/mirror-signer versioning=semver
       - "3.1.6-20261211.828"
