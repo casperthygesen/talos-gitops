@@ -2,7 +2,7 @@
 
 The second mirror runner (issue #1868): a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with 3 ephemeral runner
 instances that carries the label `arc-mirror`, like the Talos VM runner (`talos-runner-vm/`). Either one takes a mirror job; one VM down leaves one runner.
-2 vCPU, 6 GiB, an 80Gi `lvm-fast` filesystem volume (the CDI importer cannot open a raw block volume here), UEFI, pod network with no ingress, in `arc-runners-system` with the ARC runners, on a
+2 vCPU, 4 GiB, an 80Gi `lvm-fast` filesystem volume (the CDI importer cannot open a raw block volume here), UEFI, pod network with no ingress, in `arc-runners-system` with the ARC runners, on a
 different node than `talos-runner-vm` (pod anti-affinity).
 
 ## Bring-up
