@@ -70,13 +70,6 @@ jobs:
       - name: Mirror tools
         uses: ./.github/actions/mirror-tools
 
-      - name: Install yq
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
-        with:
-          install_args: "yq"
-          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
-          cache: ${{ runner.environment != 'self-hosted' }}
-
       - name: Login to ghcr.io
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -84,33 +77,26 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      # <registry>/<repository> <tag> per entry; an entry by digest is named sha256-<digest> here and is stored in zot as the tag pin-<first 16 hex>
+      # the entries of the lists as JSON (scripts/ci/mirror_plan.py); a digest entry is stored in zot as the tag pin-<first 16 hex>
       - name: List the wanted images
         id: wanted
         env:
           LIST: ${{ inputs.list }}
           ONLY: ${{ inputs.only }}
         run: |
-          # shellcheck disable=SC2016,SC2086 # a yq expression, not shell; LIST is one or more files
-          yq -N -r 'to_entries[] | .key as $registry | .value.images | to_entries[] | .key as $repo | .value[] | $registry + "/" + $repo + " " + sub("^sha256:", "sha256-")' ${LIST} | sort -u > wanted.txt
-          if [[ -n "${ONLY}" ]]; then
-            # registry/path:tag becomes "registry/path tag", registry/path@sha256:hex becomes "registry/path sha256-hex"
-            case "${ONLY}" in
-              *@sha256:*) entry="${ONLY%@*} sha256-${ONLY##*@sha256:}" ;;
-              *) entry="${ONLY%:*} ${ONLY##*:}" ;;
-            esac
-            grep -Fx -- "${entry}" wanted.txt > only.txt || { echo "::error::${ONLY} is not an entry of ${LIST}"; exit 1; }
-            mv only.txt wanted.txt
-          fi
-          echo "count=$(wc -l < wanted.txt)" >> "${GITHUB_OUTPUT}"
+          args=()
+          if [[ -n "${ONLY}" ]]; then args+=(--only "${ONLY}"); fi
+          # shellcheck disable=SC2086 # LIST is one or more files
+          python3 scripts/ci/mirror_plan.py wanted ${LIST} ${args[@]+"${args[@]}"} > wanted.json
+          echo "count=$(jq length wanted.json)" >> "${GITHUB_OUTPUT}"
 
-      # the same lines for every tag in the mirror; a repository that is not in the mirror yet has none
+      # <repository> <tag> for every tag in the mirror; a repository that is not in the mirror yet has none
       - name: List the images in the mirror
         # pipefail: an error inside the loop must fail the step
         shell: bash
         run: |
           # shellcheck disable=SC2016 # a jq filter, not shell
-          cut -d' ' -f1 wanted.txt | sort -u | while read -r repo; do
+          jq -r '.[].repo' wanted.json | sort -u | while read -r repo; do
             if ! tags="$(skopeo --command-timeout 30s list-tags --retry-times 2 "docker://${ZOT}/${repo}" 2> err.txt </dev/null)"; then
               # only a repository zot does not have yet counts as empty; a timeout or another error must not look like missing images
               grep -qiE 'name unknown|not known to registry' err.txt || { echo "::error::${repo}: $(cat err.txt)" >&2; exit 1; }
@@ -125,17 +111,12 @@ jobs:
         env:
           FORCE: ${{ inputs.force }}
         run: |
-          if [[ "${FORCE}" == true ]]; then
-            cp wanted.txt missing.txt
-          else
-            # a digest entry counts as mirrored when zot has its pin tag; FILENAME, not NR == FNR, because an empty mirror.txt would make the first file wanted.txt
-            awk 'FILENAME == ARGV[1] { have[$0]; next } { key = $0; if ($2 ~ /^sha256-[0-9a-f]{64}$/) key = $1 " pin-" substr($2, 8, 16); if (!(key in have)) print }' mirror.txt wanted.txt > missing.txt
-          fi
-          # shellcheck disable=SC2016 # a jq filter, not shell
-          matrix="$(jq -R 'split(" ") | {repo: .[0], tag: (.[1] | if startswith("sha256-") then "sha256:" + ltrimstr("sha256-") else . end)}' missing.txt | jq -sc .)"
+          args=()
+          if [[ "${FORCE}" == true ]]; then args+=(--force); fi
+          python3 scripts/ci/mirror_plan.py missing wanted.json mirror.txt ${args[@]+"${args[@]}"} > missing.json
           {
-            echo "matrix=${matrix}"
-            echo "count=$(wc -l < missing.txt)"
+            echo "matrix=$(cat missing.json)"
+            echo "count=$(jq length missing.json)"
           } >> "${GITHUB_OUTPUT}"
 
       - name: Summary
@@ -365,9 +346,11 @@ jobs:
 
       - name: Dry run
         if: ${{ inputs.dry-run }}
+        env:
+          DEST: ${{ matrix.repo }}:${{ matrix.stored_tag }}
         run: |
           skopeo inspect --raw "docker://${REF}" > /dev/null
-          echo "Dry run: would copy \`${REF}\` to \`${ZOT}/${REF}\`" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Dry run: would copy \`${REF}\` to \`${ZOT}/${DEST}\`" >> "${GITHUB_STEP_SUMMARY}"
 
       # the digest of the check above, not the tag: --all: with --preserve-digests a manifest list is only copied whole, so its digest stays the one upstream (and in k8s/)
       - name: Copy
@@ -375,11 +358,10 @@ jobs:
         if: ${{ !inputs.dry-run }}
         env:
           REPOSITORY: ${{ matrix.repo }}
+          STORED_TAG: ${{ matrix.stored_tag }}
           DIGEST: ${{ steps.up.outputs.digest }}
         run: |
-          # a tag keeps the copy of a digest entry out of the untagged-manifest retention; it is derived from the digest, so it never names other content
-          if [[ "${REF}" == *@sha256:* ]]; then dest="${ZOT}/${REPOSITORY}:pin-${DIGEST:7:16}"; else dest="${ZOT}/${REF}"; fi
-          skopeo copy --all --preserve-digests --retry-times 3 --digestfile "${RUNNER_TEMP}/digest" "docker://${REPOSITORY}@${DIGEST}" "docker://${dest}"
+          skopeo copy --all --preserve-digests --retry-times 3 --digestfile "${RUNNER_TEMP}/digest" "docker://${REPOSITORY}@${DIGEST}" "docker://${ZOT}/${REPOSITORY}:${STORED_TAG}"
           echo "digest=$(cat "${RUNNER_TEMP}/digest")" >> "${GITHUB_OUTPUT}"
 
       - name: Summary
