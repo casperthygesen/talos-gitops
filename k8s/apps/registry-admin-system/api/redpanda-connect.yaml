@@ -111,6 +111,8 @@ processor_resources:
     http:
       url: 'https://zot.registry-system.svc:5000/v2/${! @repo }/manifests/${! @tag }'
       verb: DELETE
+      # no retry: a lost answer must not become a second delete of a tag that was created again, without the grant and the pod list checked
+      retries: 0
       tls:
         enabled: true
         root_cas_file: /etc/internal-ca/ca-bundle.crt
@@ -149,12 +151,16 @@ processor_resources:
           let tag = if $bare.re_replace_all("^.*/", "").contains(":") { "" } else { ":latest" }
           let ref = $bare + $tag
           let host = $ref.split("/").index(0)
-          root = if !$ref.contains("/") { "docker.io/library/" + $ref } else if $host.contains(".") || $host.contains(":") || $host == "localhost" { $ref } else { "docker.io/" + $ref }
+          let hub = ["docker.io", "index.docker.io", "registry-1.docker.io"].contains($host)
+          let named = if !$ref.contains("/") { "docker.io/" + $ref } else if $hub { "docker.io/" + $ref.trim_prefix($host + "/") } else if $host.contains(".") || $host.contains(":") || $host == "localhost" { $ref } else { "docker.io/" + $ref }
+          # a Docker Hub name of one path component is in library/
+          let path = $named.trim_prefix("docker.io/")
+          root = if $named.has_prefix("docker.io/") && !$path.contains("/") { "docker.io/library/" + $path } else { $named }
         }
         # the spec and the status of every container: a pod can run an image that its spec names another way
         let seen = this.items.map_each(p -> [p.spec.containers.or([]), p.spec.initContainers.or([]), p.spec.ephemeralContainers.or([]), p.status.containerStatuses.or([]), p.status.initContainerStatuses.or([]), p.status.ephemeralContainerStatuses.or([])].flatten().map_each(c -> c.image.or(""))).flatten().filter(i -> i != "").map_each(i -> i.apply("normalize")).unique()
         # Docker Hub images are mirrored as mirror.gcr.io/<path>: a pod that names either uses the zot repository
-        root.used = $seen.concat($seen.filter(i -> i.has_prefix("docker.io/")).map_each(i -> "mirror.gcr.io/" + i.trim_prefix("docker.io/")), $seen.filter(i -> i.has_prefix("mirror.gcr.io/")).map_each(i -> "docker.io/" + i.trim_prefix("mirror.gcr.io/")))
+        root.used = [$seen, $seen.filter(i -> i.has_prefix("docker.io/")).map_each(i -> "mirror.gcr.io/" + i.trim_prefix("docker.io/")), $seen.filter(i -> i.has_prefix("mirror.gcr.io/")).map_each(i -> "docker.io/" + i.trim_prefix("mirror.gcr.io/"))].flatten()
         root.pods = this.items.length()
 
   - label: status

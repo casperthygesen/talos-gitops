@@ -4,6 +4,9 @@ kind: Deployment
 metadata:
   name: registry-admin-api
   namespace: registry-admin-system
+  annotations:
+    # Connect reads the client certificate and the CA bundle once: a renewed certificate needs a restart
+    reloader.stakater.com/auto: "true"
 spec:
   replicas: 1
   selector:
