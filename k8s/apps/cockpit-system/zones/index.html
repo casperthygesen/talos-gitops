@@ -260,7 +260,7 @@ function inboundOf(w, nsLabels, d) {
     if (svc.namespace !== w.namespace || !Object.keys(svc.selector).length || !selects({ matchLabels: svc.selector }, labels)) continue;
     if (svc.type === "LoadBalancer" && (anyWorld || privateCidrs.length))
       out.lan.push({ service: svc.name, ips: svc.ips, ports: svc.ports, from: anyWorld ? ANY_OUTSIDE : [...new Set(privateCidrs.map((c) => (c.startsWith("192.168.1.") ? "LAN" : c)))].join(", ") });
-    if (svc.omni && nodes) out.omni.push({ service: svc.name, ports: svc.ports });
+    if (svc.omni && nodes) out.omni.push({ service: svc.name, ports: svc.ports, protectedBy: svc.protected_by });
   }
   return out;
 }
@@ -374,7 +374,7 @@ function workloadsTable(shown) {
     const item = (cls, label, detail, tip) => `<div class="inb"><span class="chip ${cls}" title="${esc(tip || detail)}">${label}</span><div class="sm">${esc(detail)}</div></div>`;
     const inb = [...w.inbound.internet.map((x) => item("open", "Internet", x.what)),
       ...w.inbound.lan.map((x) => item(x.from === ANY_OUTSIDE ? "open" : "mixed", `LAN ${esc(x.ips.join(", "))}`, `${x.service} · ${x.ports.join(", ") || "all ports"} · from ${x.from}`)),
-      ...w.inbound.omni.map((x) => item("mixed", "Omni", `${x.service} · ${x.ports.join(", ") || "all ports"} · from Omni login`))];
+      ...w.inbound.omni.map((x) => item(x.protectedBy ? "closed" : "mixed", x.protectedBy ? `Omni + ${esc(x.protectedBy)}` : "Omni", `${x.service} · ${x.ports.join(", ") || "all ports"} · from Omni login`, x.protectedBy ? `Every change needs a ${x.protectedBy} approval that the pod holding the credential checks` : ""))];
     const iso = ISOLATION[w.isolation];
     return `<li class="wl${iso ? " iso" : ""}"><div class="wl-name"><b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div>${iso ? `<span class="chip iso" title="${esc(iso.tip)}">${esc(iso.label)}</span>` : ""}</div>
       <div class="wl-in"><div class="dir-h"><span aria-hidden="true">&#8601;</span> Inbound <span class="sm">from outside</span></div>${inb.length ? `<div class="inbs">${inb.join("")}</div>` : `<span class="chip closed">No inbound</span>`}</div>
