@@ -1,8 +1,8 @@
 # bootc-mirror-runner-vm on KubeVirt
 
-The second mirror runner (issue #1868): a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with 2 ephemeral runner
+The second mirror runner (issue #1868): a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with 3 ephemeral runner
 instances that carries the label `arc-mirror`, like the Talos VM runner (`talos-runner-vm/`). Either one takes a mirror job; one VM down leaves one runner.
-2 vCPU, 4 GiB, an 80Gi `lvm-fast` filesystem volume (the CDI importer cannot open a raw block volume here), UEFI, pod network with no ingress, in `arc-runners-system` with the ARC runners, on a
+2 vCPU, 6 GiB, an 80Gi `lvm-fast` filesystem volume (the CDI importer cannot open a raw block volume here), UEFI, pod network with no ingress, in `arc-runners-system` with the ARC runners, on a
 different node than `talos-runner-vm` (pod anti-affinity).
 
 ## Bring-up
@@ -21,10 +21,9 @@ different node than `talos-runner-vm` (pod anti-affinity).
 
 - **zot** at `192.168.1.240:5000`, by address, with the CA of its certificate: the ConfigMap `portableinfo-internal-ca-bundle` is attached as a disk (kept
   current by trust-manager), cloud-init copies it to `/etc/github-runner/zot-ca.crt` and a drop-in mounts it into the runner container, where `RUNNER_UPDATE_CA_CERTS=1` adds it to the trust store for skopeo and the Go tools. The Secret `zot-client-mirror` (cert-manager, ClusterIssuer `zot-client`, CN `mirror`, valid one year, renewed 30 days before) is attached as a disk. The `bootcmd` of the cloud-init user data copies it to `/etc/github-runner/zot-client` and writes a drop-in that mounts it into the runner container under `/etc/containers/certs.d/192.168.1.240:5000/`, where skopeo presents it as zot's identity `mirror`. It runs on every boot (`write_files` and `runcmd` run once per instance, and KubeVirt keeps the instance id of a VM), so restarting the VM picks up a new or renewed certificate; the alert `MirrorRunnerVMCertificateStale` fires while the VM is older than its certificate. The key file is world-readable inside the guest because the runner container's user is not fixed.
-- **Tools.** The host runs GitHub's stock runner image, which has no skopeo, jq or PyYAML. The mirror jobs install what is missing
-  (`.github/actions/mirror-tools`, and a step in the two jobs that only copy); on the Talos VM runner the image has them and the step does nothing.
-  Every job starts in a fresh container, so the apt cache and index of each instance are volumes of the VM (`30-apt-cache.conf`, written by the cloud-init `bootcmd` on every boot) and the packages are downloaded once; the index is refreshed once a day.
-  mise still downloads its tools in each job.
+- **Runner image.** The runners use `github-actions-runner` (the `ci` target of `images/github-actions-runner`: skopeo, jq, PyYAML, cosign and the tools of `mise.toml`), the image of the Talos VM runner's pool, so the mirror jobs install nothing (`.github/actions/mirror-tools` finds the tools and does nothing).
+  `runner-site.conf` is the drop-in with the `Image=`, the ConfigMap `bootc-mirror-runner-site` attached as a disk and copied into the guest on every boot. Renovate bumps its tag. The image comes from ghcr.io, not from zot: the mirror jobs fill zot, so a new tag
+  must not wait for them (issue #2751).
 - **Update VMs button:** the cloud-init `bootcmd` copies the shared poller of `../vm-upgrade-poll/` and this VM's `vm-upgrade-poll.conf` (one ConfigMap attached as a disk) into the guest on every boot and enables
   `vm-upgrade-poll.timer`, so a restart of the VM picks up a changed poller. The poller reads the deployments with `rpm-ostree status`, because `bootc status` runs `mount`, which SELinux denies under the unit's `NoNewPrivileges`.
   Every minute it reports the booted and staged deployment to the page (`agents-helpers-system/vm-upgrade`, 192.168.1.244, plain HTTP) and
@@ -35,9 +34,9 @@ different node than `talos-runner-vm` (pod anti-affinity).
 
 ## Capacity
 
-Two instances (`--instances 2` in the cloud-init) run two jobs at once; the VM's CPU use is low (about 0.1 cores, 0.2-0.26 during a job), so the second vCPU is for the apt installs and the two jobs overlapping. The seed runs once per instance of the VM, so
-a VM that exists already keeps its one instance until it is recreated (below) or `github-runner-seed-app ... --instances 2` is run in the guest.
-A changed `cores` or `memory` takes effect at the next restart of the VM.
+Three instances (`--instances 3` in the cloud-init) run three jobs at once. The VM's CPU use is low (about 0.1 cores, 0.2-0.26 during a job), so the limit is the number of instances, not the CPU. Each instance may use about 20 GiB of the 80Gi disk
+for its jobs; the mirror jobs stream their blobs and stay far below that. The seed runs once per instance of the VM, so a VM that exists already keeps its instances until it is recreated (below) or `github-runner-seed-app ... --instances 3` is run in the guest.
+A changed `cores` or `memory`, and the new disk of `runner-site.conf`, take effect at the next restart of the VM.
 
 ## Recreate
 

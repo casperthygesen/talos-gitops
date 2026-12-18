@@ -96,7 +96,7 @@ spec:
         # artifacts and caches of the runner
         - matchPattern: "*.blob.core.windows.net"
         - matchName: github-cloud.s3.amazonaws.com
-        # the stock runner image has no skopeo, jq or PyYAML: the mirror jobs install them (.github/actions/mirror-tools)
+        # apt, for a job that installs a package the runner image lacks
         - matchName: archive.ubuntu.com
         - matchName: security.ubuntu.com
         - matchName: ppa.launchpadcontent.net

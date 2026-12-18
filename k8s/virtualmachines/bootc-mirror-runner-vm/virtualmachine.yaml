@@ -44,7 +44,7 @@ spec:
         cpu:
           cores: 2
         memory:
-          guest: 4Gi
+          guest: 6Gi
         devices:
           logSerialConsole: true
           disks:
@@ -70,6 +70,10 @@ spec:
               serial: UPGRADEPOLL00001
               disk:
                 bus: virtio
+            - name: runner-site
+              serial: RUNNERSITE000001
+              disk:
+                bus: virtio
           interfaces:
             - name: default
               masquerade: {}
@@ -78,10 +82,10 @@ spec:
         resources:
           requests:
             cpu: 200m
-            memory: 4Gi
+            memory: 6Gi
           limits:
             cpu: 2
-            memory: 5Gi
+            memory: 7Gi
       networks:
         - name: default
           pod: {}
@@ -107,6 +111,10 @@ spec:
         - name: upgrade-poll
           configMap:
             name: vm-upgrade-poll
+        # the drop-in of the runner unit with the runner image (runner-site.conf), copied into the guest by cloud-init on every boot
+        - name: runner-site
+          configMap:
+            name: bootc-mirror-runner-site
         - name: cloudinitdisk
           cloudInitNoCloud:
             # Secret bootc-mirror-runner-vm-cloud-init (externalsecret.yaml); the pod waits in ContainerCreating until it exists.
