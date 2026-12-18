@@ -59,6 +59,7 @@ rules:
       - aquasecurity.github.io
     resources:
       - sbomreports
+      - vulnerabilityreports
     verbs:
       - get
       - list

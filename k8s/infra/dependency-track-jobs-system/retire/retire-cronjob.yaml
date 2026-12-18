@@ -1,5 +1,5 @@
 # Daily: marks the Dependency-Track projects of vanished images inactive (script: retire-projects.sh); Dependency-Track retention deletes them later.
-# Fails until config-cronjob.yaml has created the API key Secret.
+# Fails until config-cronjob.yaml has created the API key Secret, and while an image has no SbomReport.
 ---
 apiVersion: batch/v1
 kind: CronJob
