@@ -32,7 +32,7 @@ ghcr.io:
       - "sha256:217d9bc8c62570d99353fe7db682985db5094456d71c9d080a730e4bc8b8a22d" # 2.1.347-20261217.2532
     casperthygesen/talos-gitops/fileserver:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/fileserver versioning=semver
-      - "sha256:3fd6310bdaa9ea3795d220c3560959d0d7df320d77621921169455d096f67f68" # 0.0.0-20261218.2533
+      - "sha256:08d280323b25f0e070038b08d9821016a5c241a91ddf9890c83511f8621557f3" # 0.0.0-20261218.2571
     casperthygesen/talos-gitops/github-actions-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
       - "sha256:5819a58a58275729d7e1acb35f343dbef8de40ecc23efce79c7d8f972dbe8dc9" # 2.339.0-20261217.2459
@@ -47,7 +47,7 @@ ghcr.io:
       - "sha256:065ede59a0000d58e26756b4daf7fa802401a560f856cf6cebe9d9ef9f6b7608" # 2.339.0-20261217.1981
     casperthygesen/talos-gitops/mirror-signer:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mirror-signer versioning=semver
-      - "3.1.6-20261218.2022"
+      - "3.1.6-20261218.2079"
       # the tag of the mirror-signer CronJob, which moves in a pull request of its own (.github/renovate.json5): it stays listed until then
       # renovate: datasource=docker depName=mirror-signer-runner packageName=ghcr.io/casperthygesen/talos-gitops/mirror-signer versioning=semver
       - "sha256:6499b6edb05e0b5bf417f926d639415b02d2a561b9fe6e507df4d74d45053e1c" # 3.1.6-20261211.828
@@ -62,7 +62,7 @@ ghcr.io:
       - "sha256:7a4a55ca04cca6d3046bcef7a64957055f53b253b18c55ade1fac1d638985832" # 2.0.0-20261216.2132
     casperthygesen/talos-gitops/vex-cache:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vex-cache versioning=semver
-      - "sha256:360b39152dfc528d7901dc5d8a33871764de30e2e3e7605493fbd8cdbf834b7c" # 0.0.0-20261217.2238.1
+      - "sha256:2396f15f09384ccf5f55b505761b520853efbe0a6d3b9c1107479ee6d6be19b4" # 0.0.0-20261218.2299.1
     cloudnative-pg/cloudnative-pg:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/cloudnative-pg
       - "sha256:6ed63fb1eabc68487e1abdc5ca70973ccb8caced885f887a8953f0260ca9293e" # 1.31.0
