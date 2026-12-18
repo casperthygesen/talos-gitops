@@ -388,7 +388,7 @@
         fetch("api/v1/requests/" + nonce, { cache: "no-store" })
           .then(function (r) { return r.json(); })
           .then(function (j) {
-            if (j.status && j.status !== "pending") return resolve(j);
+            if (j.status && j.status !== "pending" && j.status !== "working") return resolve(j);
             throw new Error("pending");
           })
           .catch(function () {
