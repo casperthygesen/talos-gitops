@@ -5,6 +5,8 @@
 #   VERIFY_MODE=warn     a failed check is logged and the runner starts anyway (the mirror runner: it signs the lists and fills zot, so a refusal there locks the pool)
 #   VERIFY_MODE=enforce  a failed check stops the loader, so the runner does not start on an unsigned image
 # The marker file (VERIFY_MARKER) exists only while the check passed: the readiness probe of the VM reads it (a failed check, in either mode, shows as Ready=False).
+# It is in /run: a tmpfs that is empty at every boot (a marker of the last boot cannot make this one look checked) and that systemd-tmpfiles does not age out, unlike /tmp (10 days)
+# and /var/tmp (30 days, and kept across boots).
 # Test overrides: VERIFY_COSIGN (a cosign command line instead of the container), VERIFY_PODMAN_ARGS (more podman arguments), UNIT_FILES (the unit and drop-ins), VERIFY_CONF, VERIFY_KEY, VERIFY_CA.
 set -uo pipefail
 
