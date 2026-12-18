@@ -1,0 +1,56 @@
+name: Cancel the runs of a closed pull request
+
+# A merged or abandoned pull request has nothing left to check, and its queued runs would still take a runner (the arc-mirror pool has two).
+# Only runs created before the pull request closed are cancelled: the runs of the closed event itself (image cleanup) are left alone.
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  actions: write # cancel runs
+
+concurrency:
+  group: cancel-closed-pr-runs-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  cancel:
+    # a fork's run has no access to the token
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-light' || 'ubuntu-slim' }}
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+      CLOSED_AT: ${{ github.event.pull_request.closed_at }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Cancel the open runs of the branch
+        run: |
+          cancelled=0
+          failed=0
+          {
+            echo "### Runs of #${PR} (\`${BRANCH}\`) open when it closed"
+            echo
+            echo "| Run | Workflow | Status | Result |"
+            echo "|---|---|---|---|"
+          } >> "${GITHUB_STEP_SUMMARY}"
+          for status in queued in_progress waiting pending; do
+            while IFS=$'\t' read -r id name url; do
+              [ -n "${id}" ] || continue
+              if gh run cancel "${id}" > /dev/null 2>&1; then
+                result="cancelled"
+                cancelled=$((cancelled + 1))
+              else
+                result="not cancelled (already finished or not cancellable)"
+                failed=$((failed + 1))
+              fi
+              echo "| [${id}](${url}) | ${name} | ${status} | ${result} |" >> "${GITHUB_STEP_SUMMARY}"
+            done < <(gh run list --branch "${BRANCH}" --event pull_request --status "${status}" --limit 100 \
+              --json databaseId,name,url,createdAt \
+              --jq ".[] | select(.createdAt < \"${CLOSED_AT}\") | [.databaseId, .name, .url] | @tsv")
+          done
+          echo >> "${GITHUB_STEP_SUMMARY}"
+          echo "${cancelled} cancelled, ${failed} not cancelled" >> "${GITHUB_STEP_SUMMARY}"
+          echo "${cancelled} cancelled, ${failed} not cancelled"
