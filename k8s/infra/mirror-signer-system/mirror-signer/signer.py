@@ -172,8 +172,19 @@ class Signer:
                                           ("provenance", ["cosign", "verify-attestation", "--key", self.pub, *OFFLINE_VERIFY,
                                                           "--type", "slsaprovenance1", target]))
                    if run(cmd).returncode != 0]
-        if not missing:
+        legacy = not self.has_legacy(repo, mirrored)
+        if not missing and not legacy:
             return "signed", {"digest": mirrored}
+        if not missing:
+            # the bundle and the provenance of this digest verified above, so the legacy signature needs neither upstream nor the source
+            if self.dry:
+                return "would_sign", {"digest": mirrored, "missing": "legacy"}
+            result = self.sign_legacy(target)
+            if result.returncode != 0:
+                return "error", {"digest": mirrored, "missing": "legacy", "reason": f"cosign sign (legacy): {last_line(result)}"}
+            return "wrote", {"digest": mirrored, "missing": "legacy"}
+        if legacy:
+            missing.append("legacy")
         if self.source is None:
             return "error", {"digest": mirrored, "missing": ",".join(missing), "reason": f"no source provenance, not signing: {self.source_error}"}
 
@@ -196,6 +207,10 @@ class Signer:
                          self.cosign_env)
             if result.returncode != 0:
                 return "error", {**fields, "reason": f"cosign sign: {last_line(result)}"}
+        if "legacy" in missing:
+            result = self.sign_legacy(target)
+            if result.returncode != 0:
+                return "error", {**fields, "reason": f"cosign sign (legacy): {last_line(result)}"}
         if "provenance" in missing:
             with tempfile.NamedTemporaryFile("w", suffix=".json") as predicate:
                 json.dump(provenance(ref, mirrored, self.signer_id, self.lists_sha256, self.source), predicate)
@@ -205,6 +220,14 @@ class Signer:
             if result.returncode != 0:
                 return "error", {**fields, "reason": f"cosign attest: {last_line(result)}"}
         return "wrote", fields
+
+    def has_legacy(self, repo: str, digest: str) -> bool:
+        # the sha256-<hex>.sig tag: the signature format containers/image reads (sigstoreSigned in a policy.json), which cannot read the bundles above
+        return digest_of(f"{self.zot}/{repo}:{digest.replace(':', '-')}.sig") is not None
+
+    def sign_legacy(self, target: str) -> subprocess.CompletedProcess:
+        return run(["cosign", "sign", "--yes", "--key", self.key, "--new-bundle-format=false", "--use-signing-config=false", "--tlog-upload=false",
+                    *self.registry_auth, target], self.cosign_env)
 
     def looks_signed(self, ref: str, tags_of_repo: Future) -> bool:
         # only orders the entries: check() still verifies

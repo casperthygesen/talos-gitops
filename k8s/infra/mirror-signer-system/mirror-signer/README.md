@@ -31,6 +31,10 @@ flowchart TD
     verify -.internet.- sig[(Sigstore: Rekor, Fulcio, TUF)]
 ```
 
+Every copy also gets a legacy signature, the `sha256-<hex>.sig` tag (`cosign sign --new-bundle-format=false`, same images key, no Sigstore services), next to the bundle. Talos and zot read the bundle; the legacy one is for hosts that verify with podman, whose
+`containers/image` reads only that format (`sigstoreSigned` in a `policy.json`, with `use-sigstore-attachments: true` for zot in `registries.d`). A copy that already has the bundle and the provenance gets only the legacy signature, without a check of upstream (the bundle vouches
+for the digest); the log line shows `missing=legacy`.
+
 Entries go in two groups: those whose zot copy lacks a signature or a provenance go first, as OCI referrers (cosign 3 Sigstore bundles,
 told apart by `dev.sigstore.bundle.predicateType`) or as `sha256-<hex>.sig` / `.att` tags (older cosign). A new copy then gets signed
 in seconds instead of waiting for the checks of all the others. The triage only sets the order: every entry is still verified with
