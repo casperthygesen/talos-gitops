@@ -30,4 +30,4 @@ jobs:
           use-regex: true
           keep-n-tagged: 0
           exclude-tags: ^(?!pr-${{ github.event.pull_request.number }}$)[^:]*$
-          packages: talos-gitops/claude-runner,talos-gitops/github-actions-runner,talos-gitops/github-actions-runner-light,talos-gitops/github-actions-runner-bootc,talos-gitops/github-actions-runner-docker,talos-gitops/mirror-signer,talos-gitops/tools,talos-gitops/fileserver,talos-gitops/mosquitto-exporter,talos-gitops/vex-cache
+          packages: talos-gitops/claude-runner,talos-gitops/github-actions-runner,talos-gitops/github-actions-runner-light,talos-gitops/github-actions-runner-bootc,talos-gitops/github-actions-runner-docker,talos-gitops/mirror-signer,talos-gitops/tools,talos-gitops/fileserver,talos-gitops/mosquitto-exporter,talos-gitops/elevate-granter,talos-gitops/vex-cache

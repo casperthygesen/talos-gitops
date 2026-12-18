@@ -511,6 +511,37 @@ spec:
     - toEntities:
         - kube-apiserver
 ---
+# The Elevate granter has no listener for requests: it reads request ConfigMaps through the API server. Only its metrics port is open.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: claude-elevate-granter
+  namespace: cockpit-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: claude-elevate-granter
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
+      toPorts:
+        - ports:
+            - port: "4195"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEntities:
+        - kube-apiserver
+---
 # Run jobs. claude-rc has no ingress rule: the page starts Jobs, so Claude must not reach it.
 # The pod does not carry the prometheus-scrape label, whose cluster-wide rule would also open 8080.
 apiVersion: cilium.io/v2

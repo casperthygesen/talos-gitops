@@ -1,9 +1,15 @@
 ---
-# Break-glass page: gives Claude a short-lived token for a tier's ClusterRole in chosen namespaces (see the README).
+# Break-glass: the page (claude-elevate-page) only writes request ConfigMaps; the granter (claude-elevator) acts on a request that carries a passkey signature (see the README).
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: claude-elevator
+  namespace: cockpit-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: claude-elevate-page
   namespace: cockpit-system
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/clusterrole-rbac-v1.json
@@ -13,13 +19,6 @@ kind: ClusterRole
 metadata:
   name: claude-elevator
 rules:
-  - apiGroups:
-      - ""
-    resources:
-      - namespaces
-      - serviceaccounts
-    verbs:
-      - list
   - apiGroups:
       - ""
     resources:
@@ -114,6 +113,15 @@ rules:
       - claude-elevate-limits
     verbs:
       - get
+  # the request ConfigMaps have generated names, which a rule cannot pin
+  - apiGroups:
+      - ""
+    resources:
+      - configmaps
+    verbs:
+      - list
+      - patch
+      - delete
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -127,4 +135,61 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: claude-elevator
+    namespace: cockpit-system
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/clusterrole-rbac-v1.json
+# The page lists what it shows; it holds no right to create ServiceAccounts, RoleBindings or tokens.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: claude-elevate-page
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - namespaces
+      - serviceaccounts
+    verbs:
+      - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: claude-elevate-page
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: claude-elevate-page
+subjects:
+  - kind: ServiceAccount
+    name: claude-elevate-page
+    namespace: cockpit-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: claude-elevate-page
+  namespace: cockpit-system
+rules:
+  # a request ConfigMap has a generated name, so get cannot be pinned; the page reads its own request and the limits
+  - apiGroups:
+      - ""
+    resources:
+      - configmaps
+    verbs:
+      - get
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: claude-elevate-page
+  namespace: cockpit-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: claude-elevate-page
+subjects:
+  - kind: ServiceAccount
+    name: claude-elevate-page
     namespace: cockpit-system

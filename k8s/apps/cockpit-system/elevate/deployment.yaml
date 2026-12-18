@@ -16,7 +16,8 @@ spec:
       labels:
         app: claude-elevate
     spec:
-      serviceAccountName: claude-elevator
+      runtimeClassName: gvisor # serves a page that creates grant requests
+      serviceAccountName: claude-elevate-page
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
