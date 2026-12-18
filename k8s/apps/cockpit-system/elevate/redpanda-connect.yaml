@@ -169,11 +169,12 @@ processor_resources:
           let d = this.filter(kv -> kv.value != null).map_each(kv -> kv.value.string())
           meta action = $d.action
           meta tier = $d.tier
-          meta request = "elevate-req-" + this.nonce.string()
+          let name = "elevate-req-" + this.nonce.string()
+          meta request = $name
           root = {
             "apiVersion": "v1",
             "kind": "ConfigMap",
-            "metadata": {"name": metadata("request"), "namespace": "cockpit-system", "labels": {"claude-elevate/request": "true"}},
+            "metadata": {"name": $name, "namespace": "cockpit-system", "labels": {"claude-elevate/request": "true"}},
             "data": $d
           }
       - resource: post_configmap
