@@ -1,113 +1,113 @@
 ---
 # The Helm charts the OCIRepositories in k8s/ read, mirrored to zot (192.168.1.240:5000/<registry>/<path>)
-# by .github/workflows/mirror-helmcharts.yaml. Format: skopeo sync yaml, one chart version (the OCIRepository's ref.tag) per line.
+# by .github/workflows/mirror-helmcharts.yaml. Format: skopeo sync yaml, one entry per line.
 #
-# Tags only, no digests: every OCIRepository pins ref.digest, which Flux uses over ref.tag. The sync copies with --preserve-digests, so the
-# mirror serves the upstream digest, and a chart whose digest differs from the pin is never deployed. A digest here would only repeat the
-# pin; skopeo sync yaml cannot hold tag@digest anyway, so pinDigests is off for this file in .github/renovate.json5.
+# A chart whose OCIRepository pins ref.digest (Flux uses it over ref.tag), or the FluxInstance artifact, is listed by that digest,
+# `- "sha256:<hex>" # <tag>`, as the images are in .github/mirror/mirrored-images.yaml: the mirror copies exactly the pinned digest, so a tag that
+# upstream moves cannot leave a copy that the pin does not name. A chart without a ref.digest is a bare tag, `- "<tag>"`.
 #
 # The "# renovate:" comment lets Renovate bump the line in the same pull request as the OCIRepository.
-# `scripts/ci/check-mirror-lists.py` fails when an OCIRepository chart is missing here.
+# `scripts/ci/check-mirror-lists.py` fails when an OCIRepository chart is missing here, or is listed by a tag where its ref has a digest.
 ghcr.io:
   images:
     actions/actions-runner-controller-charts/gha-runner-scale-set:
       # renovate: datasource=docker depName=ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set
-      - "0.15.1"
+      - "sha256:2ae7e43db61047aa3c4182e73c8f58ace35e796fa07d41b64fb3c39e81e1f365" # 0.15.1
     actions/actions-runner-controller-charts/gha-runner-scale-set-controller:
       # renovate: datasource=docker depName=ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller
-      - "0.15.1"
+      - "sha256:c2497a6dedaaa723322abfe9ea2f5a81b9b8fbb90b38e45d7835b6c7629a3aae" # 0.15.1
     aquasecurity/helm-charts/trivy-operator:
       # renovate: datasource=docker depName=ghcr.io/aquasecurity/helm-charts/trivy-operator
-      - "0.32.1"
+      - "sha256:39caa565eaac9388bf5d86b9853e7535ae41703b4068475ea553c3e97754c06f" # 0.32.1
     casperthygesen/talos-gitops/charts/connect:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/charts/connect
-      - "3.2.37"
+      - "sha256:db85982c63e78e81aad0c787787b0b3b6e6da7243dbd9f3048b3a935120e5a51" # 3.2.37
     casperthygesen/talos-gitops/charts/juicefs-csi-driver:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/charts/juicefs-csi-driver
-      - "0.34.0"
+      - "sha256:6cfb89cfb4e76863270372e09c62763d5e8d4f9e557fb9146bed36edffdecfc1" # 0.34.0
     casperthygesen/talos-gitops/charts/metrics-server:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/charts/metrics-server
-      - "3.14.0"
+      - "sha256:a0420647d7181036524f9bfe911368760557290926acb69d821bd77b7564191d" # 3.14.0
     casperthygesen/talos-gitops/charts/polaris:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/charts/polaris
-      - "6.0.1"
+      - "sha256:6d715e4d7d9f183b01e283c3b708197dd2408f6312b273cf5c1590a818a92616" # 6.0.1
     cloudnative-pg/charts/cloudnative-pg:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/charts/cloudnative-pg
-      - "0.30.0"
+      - "sha256:ad21d8104e67b71ffdf7bf3a6352883bfcdfe362b13346de34f8af70ac27656f" # 0.30.0
     controlplaneio-fluxcd/charts/flux-operator:
       # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/charts/flux-operator
-      - "0.65.0"
+      - "sha256:dd38b33792591c23b44e12a1ec437b0ce964793d98533fb481fb83ff9cbc05be" # 0.65.0
     controlplaneio-fluxcd/flux-operator-manifests:
       # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/flux-operator-manifests
-      - "v0.65.0"
+      - "sha256:97fa95cfffc3fc952cb5a62eec31ebe6e35dfc2754a272ecf20722dcd167730a" # v0.65.0
     coredns/charts/coredns:
       # renovate: datasource=docker depName=ghcr.io/coredns/charts/coredns
-      - "1.50.10"
+      - "sha256:be0da9d849d787e7e2f7760b9d3f547d71f011e2722051551bb7c7fe62d58a52" # 1.50.10
     datahub-local/garage/garage:
       # renovate: datasource=docker depName=ghcr.io/datahub-local/garage/garage
-      - "1.1.0"
+      - "sha256:b7e9a71da92cb6ec8366d284c4d7e46dd066b85b0693a748b0df323aa2b735c7" # 1.1.0
     dependencytrack/helm-charts/dependency-track:
       # renovate: datasource=docker depName=ghcr.io/dependencytrack/helm-charts/dependency-track
-      - "2.12.0"
+      - "sha256:a05ccb053159e963b24ea17e84fc258fd12526f66ea692e27eaf64a7104460ba" # 2.12.0
     external-secrets/charts/external-secrets:
       # renovate: datasource=docker depName=ghcr.io/external-secrets/charts/external-secrets
-      - "2.15.0"
+      - "sha256:839666a0c7dd395b4c6bdc616e31b3a839407afbedf33620696578ab6f2268cb" # 2.15.0
     falcondev-oss/charts/github-actions-cache-server:
       # renovate: datasource=docker depName=ghcr.io/falcondev-oss/charts/github-actions-cache-server
-      - "2.1.0"
+      - "sha256:b46c938f97832c0a1b5badfce4c975f46fb0e860a582252326b08b27d082f0b3" # 2.1.0
     kyverno/charts/kyverno:
       # renovate: datasource=docker depName=ghcr.io/kyverno/charts/kyverno
-      - "3.10.0"
+      - "sha256:290ff54d4b7d015ce2ffe5be84b60e2db5a59d8c5dcea772a8f6e32475c2eba2" # 3.10.0
     mogenius/helm-charts/renovate-operator:
       # renovate: datasource=docker depName=ghcr.io/mogenius/helm-charts/renovate-operator
-      - "7.2.0"
+      - "sha256:9c770365da978a1b2efe532421aa8039f95191ef9f80dc1886bfcdbdfa574fe6" # 7.2.0
     openebs/charts/lvm-localpv:
       # renovate: datasource=docker depName=ghcr.io/openebs/charts/lvm-localpv
-      - "1.10.1"
+      - "sha256:944d2ea3912f46a6ef75666a92be13310469a9006df378582e5bd776987fce34" # 1.10.1
     project-zot/helm-charts/zot:
       # renovate: datasource=docker depName=ghcr.io/project-zot/helm-charts/zot
-      - "0.2.2"
+      - "sha256:f9e20e8a77b4a1fa53bc13d485ca9e3359c42b9c61aab86bf55cb76ef4383a25" # 0.2.2
     prometheus-community/charts/kube-state-metrics:
       # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/kube-state-metrics
-      - "9.2.0"
+      - "sha256:53c710a305ceed4efca45973bb9982ca5108099eedb3f5913feebf05195003bf" # 9.2.0
     prometheus-community/charts/prometheus-node-exporter:
       # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/prometheus-node-exporter
-      - "6.0.1"
+      - "sha256:496fae772f3347e88cfbbf387f046865b79080e9ebd227abb355e2f797abfec1" # 6.0.1
     prometheus-community/charts/prometheus-operator-crds:
       # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/prometheus-operator-crds
-      - "34.0.0"
+      - "sha256:1278dd0907f8826c2062e5d6bc081fd3b41bb6a10ec7e144aedf0dab010fb783" # 34.0.0
     spegel-org/helm-charts/spegel:
       # renovate: datasource=docker depName=ghcr.io/spegel-org/helm-charts/spegel
-      - "0.8.3"
+      - "sha256:a1b0c2ba42915dea9985c113aa867e1991f01aef2bfc7d24b85f8d4c5e2aab79" # 0.8.3
     stakater/charts/reloader:
       # renovate: datasource=docker depName=ghcr.io/stakater/charts/reloader
-      - "2.2.21"
+      - "sha256:d8daf25bbedcc180fa4bb35297709f9539c0e231f1d7815080541810deadaa98" # 2.2.21
     traefik/helm/traefik:
       # renovate: datasource=docker depName=ghcr.io/traefik/helm/traefik
-      - "43.3.0"
+      - "sha256:ca730af0458d30a9a453eec0a75f6e344058652c755a05e95b59e4f3151206b6" # 43.3.0
     valkey-io/valkey-helm/valkey-operator:
       # renovate: datasource=docker depName=ghcr.io/valkey-io/valkey-helm/valkey-operator
-      - "0.10.1"
+      - "sha256:4c217f68cee75c64b95d925bb78d2fedd92a712fdcb64220fb6a9521bf38de15" # 0.10.1
     valkey-io/valkey-helm/valkey-resources:
       # renovate: datasource=docker depName=ghcr.io/valkey-io/valkey-helm/valkey-resources
       - "0.7.0"
     victoriametrics/helm-charts/victoria-metrics-operator:
       # renovate: datasource=docker depName=ghcr.io/victoriametrics/helm-charts/victoria-metrics-operator
-      - "0.69.0"
+      - "sha256:d5a14921a8ecb46bc593b1101cc539b0d09dc29405f9560937d4a56cdf960cff" # 0.69.0
     victoriametrics/helm-charts/victoria-metrics-operator-crds:
       # renovate: datasource=docker depName=ghcr.io/victoriametrics/helm-charts/victoria-metrics-operator-crds
-      - "0.16.0"
+      - "sha256:23ab80862a9245281db0d6dfa7129b65ed38717f521a75bd273738fed3f2ac69" # 0.16.0
 quay.io:
   images:
     cilium/charts/cilium:
       # renovate: datasource=docker depName=quay.io/cilium/charts/cilium
-      - "1.20.6"
+      - "sha256:f80f4a768cbf51123d989f9efcb3185143b8e372d5913a4c8ac70c090b414708" # 1.20.6
     jetstack/charts/cert-manager:
       # renovate: datasource=docker depName=quay.io/jetstack/charts/cert-manager
-      - "v1.22.0"
+      - "sha256:dbc23aaa355e78f3c7e0d4d0fdeb677935bcd5d999b02675d05ee57a7c134016" # v1.22.0
     jetstack/charts/trust-manager:
       # renovate: datasource=docker depName=quay.io/jetstack/charts/trust-manager
-      - "v0.26.0"
+      - "sha256:946c6e52f0a6e251c81102de83ffc6e0b11446193bed8670d4cdbfd3cecbc2e8" # v0.26.0
     metallb/chart/metallb:
       # renovate: datasource=docker depName=quay.io/metallb/chart/metallb
-      - "0.16.2"
+      - "sha256:3980cbdddacec6e55c47b787461e057280e69808ad6f5190d2603d8c39733860" # 0.16.2
