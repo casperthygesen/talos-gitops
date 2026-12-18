@@ -40,7 +40,7 @@ spec:
           containers:
             - name: export
               # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
-              image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261216.2132@sha256:7a4a55ca04cca6d3046bcef7a64957055f53b253b18c55ade1fac1d638985832
+              image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261217.2430@sha256:5e61d96be66039e6fd8196898954a639c8801d8a59fb5f6e185ad3c67e53bfc2
               command:
                 - bash
                 - /scripts/vex-export.sh
