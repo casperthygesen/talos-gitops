@@ -1,0 +1,18 @@
+---
+# The zot identity registry-admin (read, delete: k8s/infra/registry-system/zot/zot.json). Only this pod mounts it.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: zot-client-registry-admin
+  namespace: cockpit-system
+spec:
+  secretName: zot-client-registry-admin
+  commonName: registry-admin
+  usages:
+    - client auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: zot-client
+    kind: ClusterIssuer

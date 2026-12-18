@@ -23,6 +23,11 @@ resources:
   - registry/deployment.yaml
   - registry/service.yaml
   - registry/podmonitor.yaml
+  - registry-admin/rbac.yaml
+  - registry-admin/certificate.yaml
+  - registry-admin/deployment.yaml
+  - registry-admin/service.yaml
+  - registry-admin/podmonitor.yaml
   - registry/prometheusrule.yaml
   - elevate/rbac.yaml
   - elevate/configmap.yaml
@@ -89,6 +94,14 @@ configMapGenerator:
     files:
       - registry/redpanda-connect.yaml
       - registry/index.html
+  - name: registry-admin-connect-config
+    namespace: cockpit-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - registry-admin/redpanda-connect.yaml
+      - registry-admin/index.html
   - name: claude-elevate-connect-config
     namespace: cockpit-system
     options:

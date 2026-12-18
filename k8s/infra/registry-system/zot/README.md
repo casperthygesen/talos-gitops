@@ -50,6 +50,10 @@ flowchart LR
 - **Valkey keys** start with the hash tag `{zot}` (`keyprefix` in `zot.json`). Do not remove the braces (see `valkeycluster.yaml`).
 - **The `garage-layout` Job** assigns the nodes and creates the bucket and key. Delete it to run it again.
 
+## Identities
+
+zot authenticates by client certificate only; the common name is the identity (`zot.json`, `accessControl`). `mirror` (the mirror runners) may read and create, `signer` also update, `build` read, and `registry-admin` read and delete: its certificate is held by the Registry delete page only (`k8s/apps/cockpit-system/README.md`). Nothing else can delete a tag; retention and garbage collection remove what the policies in `zot.json` select.
+
 ## Signatures
 
 The mirror-signer signs every copy with the key in `cosign/images.pub`. zot's `trust` extension verifies those signatures against the key in
