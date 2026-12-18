@@ -121,7 +121,7 @@
       "pinDigests": false
     },
     {
-      "description": ".github/mirror/mirrored-images.yaml and .github/mirror/mirrored-helmcharts.yaml list bare tags for the mirror workflows; the regex manager has no digest to write, so a pinDigest update there fails with 'update failure' and blocks its whole group",
+      "description": "The entries of .github/mirror/mirrored-images.yaml and .github/mirror/mirrored-helmcharts.yaml that are bare tags (no manifest pins them by digest) are not pinned: the regex manager has no digest to write there, so a pinDigest update fails with 'update failure' and blocks its whole group. A digest entry already carries its digest.",
       "matchFileNames": [".github/mirror/mirrored-images.yaml", ".github/mirror/mirrored-helmcharts.yaml"],
       "pinDigests": false
     },
@@ -609,14 +609,26 @@
     },
     {
       "customType": "regex",
-      "description": "The tags in .github/mirror/mirrored-images.yaml and .github/mirror/mirrored-helmcharts.yaml, one per line. Renovate matches them to the manifests that pin the same image by depName, so both change in one pull request. The postgresql tags carry the same per-major versioning regex as the CNPG image catalog, so 17 and 18 are not bumped to 19",
+      "description": "The bare tag entries in .github/mirror/mirrored-images.yaml and .github/mirror/mirrored-helmcharts.yaml. Renovate matches them to the manifests that pin the same image by depName, so both change in one pull request. The postgresql tags carry the same per-major versioning regex as the CNPG image catalog, so 17 and 18 are not bumped to 19. A tag has no colon, which keeps this pattern off the digest entries (next manager)",
       "managerFilePatterns": [
         ".github/mirror/mirrored-images.yaml",
         ".github/mirror/mirrored-helmcharts.yaml"
       ],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?\\s+- \"(?<currentValue>[^\"]+)\""
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?\\s+- \"(?<currentValue>[^\":]+)\""
       ]
+    },
+    {
+      "customType": "regex",
+      "description": "The digest entries of the same lists, `- \"sha256:<hex>\" # <tag>`, for an image that a manifest pins as tag@digest: the digest is currentDigest and the tag in the comment currentValue. The replacement is written out because Renovate replaces currentValue first, and a short tag such as 45 also occurs inside a digest on the same line",
+      "managerFilePatterns": [
+        ".github/mirror/mirrored-images.yaml",
+        ".github/mirror/mirrored-helmcharts.yaml"
+      ],
+      "matchStrings": [
+        "(?<prefix># renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?\\s+- )\"(?<currentDigest>sha256:[a-f0-9]+)\" # (?<currentValue>\\S+)"
+      ],
+      "autoReplaceStringTemplate": "{{{prefix}}}\"{{{newDigest}}}\" # {{{newValue}}}"
     },
     {
       "customType": "regex",

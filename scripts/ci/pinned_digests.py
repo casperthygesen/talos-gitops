@@ -4,7 +4,7 @@
 Usage: pinned_digests.py <registry/repository:tag> [<dir>]
 
 The entry is written as in .github/mirror/mirrored-images.yaml. Every manifest that names the image as tag@digest (extract_images.py) contributes its
-digest; one per line, sorted, nothing when no manifest pins the entry (the images of Talos, charts). Needs PyYAML.
+digest (also one inside a string, as in a kustomize patch); one per line, sorted, nothing when no manifest pins the entry (the images of Talos, charts). Needs PyYAML.
 """
 import sys
 from pathlib import Path
@@ -18,10 +18,8 @@ def pins(root: str = "k8s") -> dict[str, set[str]]:
     for path in Path(root).rglob("*.y*ml"):
         if path.name == "helm-default-values.yaml":  # a chart's documented defaults, never deployed
             continue
-        for ref in extract.images_in(path.read_text()):
-            digest = ref.partition("@")[2]
-            if digest:
-                found.setdefault(extract.mirror_key(ref), set()).add(digest)
+        for ref in extract.pinned_images(path.read_text()):
+            found.setdefault(extract.mirror_key(ref), set()).add(ref.partition("@")[2])
     return found
 
 

@@ -47,11 +47,11 @@ render-manifests:
 update-mirror-talos:
 	python3 scripts/ci/update-mirror-talos.py
 
-# Sets the Flux controller tags in .github/mirror/mirrored-images.yaml to distribution.version of the FluxInstance (needs flux-operator and yq)
+# Sets the Flux controller entries in .github/mirror/mirrored-images.yaml to the digests of distribution.version of the FluxInstance (needs flux, flux-operator and PyYAML)
 update-mirror-flux:
-	./scripts/ci/update-mirror-flux.sh
+	python3 scripts/ci/update-mirror-flux.py
 
-# Renders the Flux of the homelab-runners cluster at the same distribution.version (needs flux and yq)
+# Renders the Flux of the homelab-runners cluster at the same distribution.version, pinned by digest (needs flux, yq and PyYAML)
 update-isolated-flux:
 	./scripts/ci/update-isolated-flux.sh
 
