@@ -84,7 +84,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      # <registry>/<repository> <tag> per entry; an entry by digest is named after its signature tag, sha256-<digest>
+      # <registry>/<repository> <tag> per entry; an entry by digest is named sha256-<digest> here and is stored in zot as the tag pin-<first 16 hex>
       - name: List the wanted images
         id: wanted
         env:
@@ -125,7 +125,12 @@ jobs:
         env:
           FORCE: ${{ inputs.force }}
         run: |
-          if [[ "${FORCE}" == true ]]; then cp wanted.txt missing.txt; else comm -23 wanted.txt mirror.txt > missing.txt; fi
+          if [[ "${FORCE}" == true ]]; then
+            cp wanted.txt missing.txt
+          else
+            # a digest entry counts as mirrored when zot has its pin tag
+            awk 'NR == FNR { have[$0]; next } { key = $0; if ($2 ~ /^sha256-[0-9a-f]{64}$/) key = $1 " pin-" substr($2, 8, 16); if (!(key in have)) print }' mirror.txt wanted.txt > missing.txt
+          fi
           # shellcheck disable=SC2016 # a jq filter, not shell
           matrix="$(jq -R 'split(" ") | {repo: .[0], tag: (.[1] | if startswith("sha256-") then "sha256:" + ltrimstr("sha256-") else . end)}' missing.txt | jq -sc .)"
           {
@@ -372,7 +377,9 @@ jobs:
           REPOSITORY: ${{ matrix.repo }}
           DIGEST: ${{ steps.up.outputs.digest }}
         run: |
-          skopeo copy --all --preserve-digests --retry-times 3 --digestfile "${RUNNER_TEMP}/digest" "docker://${REPOSITORY}@${DIGEST}" "docker://${ZOT}/${REF}"
+          # a tag keeps the copy of a digest entry out of the untagged-manifest retention; it is derived from the digest, so it never names other content
+          if [[ "${REF}" == *@sha256:* ]]; then dest="${ZOT}/${REPOSITORY}:pin-${DIGEST:7:16}"; else dest="${ZOT}/${REF}"; fi
+          skopeo copy --all --preserve-digests --retry-times 3 --digestfile "${RUNNER_TEMP}/digest" "docker://${REPOSITORY}@${DIGEST}" "docker://${dest}"
           echo "digest=$(cat "${RUNNER_TEMP}/digest")" >> "${GITHUB_OUTPUT}"
 
       - name: Summary
