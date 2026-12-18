@@ -30,6 +30,10 @@
             {
               "users": ["build"],
               "actions": ["read"]
+            },
+            {
+              "users": ["registry-admin"],
+              "actions": ["read", "delete"]
             }
           ],
           "anonymousPolicy": ["read"]

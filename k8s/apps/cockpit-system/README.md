@@ -106,6 +106,10 @@ copies to `cockpit-system`. To replace one, delete that Secret, then remove the 
 From `claude-rc`: `curl -s http://registry.cockpit-system.svc/api/v1/registry`.
 
 
+### Registry delete page
+
+Two pods in their own namespaces (`k8s/apps/registry-admin-system/README.md`): the exposed page (`registry-admin-ui-system`, zone `edge`) holds nothing, and the API behind it (`registry-admin-system`, never exposed) holds the zot identity that can delete. The Registry page links to the page when opened through Omni.
+
 ### Elevate Claude (break-glass page)
 
 A page behind the Omni exposer (`Service/claude-elevate`, port 50094): pick a tier, a namespace and a time, approve with a passkey, and Claude gets a short-lived token for
@@ -120,6 +124,7 @@ Two pods: the page (`claude-elevate`, Redpanda Connect, `elevate/redpanda-connec
 | `assess` | `claude-assess` | up to 15 min | delete Trivy `vulnerabilityreports` and `sbomreports` and nothing else (to force a rescan); opted in by most namespaces that hold Trivy reports |
 | `debug` | `claude-debug` | up to 15 min | `pods/exec`, `pods/portforward`, `pods/ephemeralcontainers` |
 | `flux` | `claude-flux` | up to 15 min | ask Flux to reconcile a HelmRelease or Kustomization (`reconcile.fluxcd.io/requestedAt`, `forceAt`, `resetAt` annotations only; the admission policy `claude-flux-reconcile-only` rejects any other change) |
+| `registry` | `claude-registry` | up to 15 min | nothing: the grant only unlocks the Registry delete page (below); only `registry-admin-system` opts in |
 | `storage` | `claude-storage` | up to 15 min | delete PersistentVolumeClaims (both storage classes reclaim with `Delete`: a bound claim loses its data), CloudNativePG `Cluster`s and CDI `DataVolume`s (so Flux recreates them) |
 
 - **Approval.** One grant is one namespace and one passkey prompt (Face ID on an iPhone). The passkey is bound to the page's hostname (the exposer address with the prefix `claudeelevate`), so a new hostname needs a new enrolment. Enrol at `/enroll` on the page: it creates a passkey and prints its public key, which goes into `elevate/keys.pem` in a pull request (one PEM block per key; an empty file refuses every grant). WebAuthn shows the site, not the request, so the prompt does not prove that the page showed what it signed.

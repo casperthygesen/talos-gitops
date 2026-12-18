@@ -1,0 +1,221 @@
+---
+# Deletes one tag in zot, only while the Elevate page's grant of tier registry is valid (the ServiceAccount claude-elevate-registry in registry-admin-system carries its expiry),
+# for a tag that no pod uses (checked against a fresh pod list: a failed or empty list refuses the delete). The delete frees the tag: mirror-images can create it again (the mirror may create tags but never replace them).
+# CSRF guard is a hash of the pod's token from the status, not a header: Connect copies query parameters into metadata.
+http:
+  enabled: true
+  address: 0.0.0.0:4195
+  debug_endpoints: false
+
+# the token rotates, so it is read on every request
+cache_resources:
+  - label: serviceaccount
+    file:
+      directory: /var/run/secrets/kubernetes.io/serviceaccount
+
+input:
+  http_server:
+    address: 0.0.0.0:8080
+    path: /
+    allowed_verbs:
+      - GET
+      - POST
+    sync_response:
+      status: '${! @status.or("200") }'
+      headers:
+        Content-Type: '${! @content_type.or("application/json") }'
+        Cache-Control: no-store
+
+pipeline:
+  threads: 1 # one request at a time
+  processors:
+    - switch:
+        - check: '@http_server_request_path == "/healthz"'
+          processors:
+            - mapping: |
+                meta content_type = "text/plain"
+                root = "ok"
+
+        - check: '@http_server_verb == "GET" && @http_server_request_path == "/api/v1/status"'
+          processors:
+            - resource: status
+
+        - check: '@http_server_verb == "GET" && @http_server_request_path == "/api/v1/tags"'
+          processors:
+            - mapping: 'root = {"repo": @repo.or("").string()}'
+            - resource: tags
+
+        - check: '@http_server_verb == "POST" && @http_server_request_path == "/api/v1/delete"'
+          processors:
+            - mapping: |
+                let b = content().parse_json()
+                root = {"repo": $b.repo.string(), "tag": $b.tag.string(), "csrf": $b.csrf}
+            - resource: delete_tag
+
+        - processors:
+            - mapping: |
+                meta status = "404"
+                root = {"error": "not found"}
+
+    - catch:
+        - log:
+            level: WARN
+            message: request failed
+            fields_mapping: 'root.error = error()'
+        - mapping: |
+            meta status = if error().contains("bad csrf token") || error().contains("not unlocked") { "403" } else if error().contains("invalid") { "400" } else if error().contains("refused") { "409" } else { "502" }
+            root = {"error": error().re_find_object("Error: (?P<json>\\{.*\\})").json.parse_json().message.catch(error())}
+
+output:
+  sync_response: {}
+
+processor_resources:
+  - label: check_csrf
+    mapping: |
+      root = if this.csrf != metadata("token").hash("sha256").encode("hex") { throw("bad csrf token") } else { this.without("csrf") }
+
+  - label: login
+    branch:
+      request_map: 'root = ""'
+      processors:
+        - cache:
+            resource: serviceaccount
+            operator: get
+            key: token
+      result_map: 'meta token = content().string().trim()'
+
+  - label: get
+    http:
+      url: 'https://kubernetes.default.svc${! @path }'
+      verb: GET
+      headers:
+        Authorization: 'Bearer ${! @token }'
+      tls:
+        enabled: true
+        root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+
+  # zot's certificate is signed by the internal root CA (ConfigMap portableinfo-internal-ca-bundle) and names zot.registry-system.svc.
+  # The identity is the CN of the client certificate (registry-admin: read, delete).
+  - label: zot_get
+    http:
+      url: 'https://zot.registry-system.svc:5000/v2/${! @repo }/tags/list'
+      verb: GET
+      tls:
+        enabled: true
+        root_cas_file: /etc/internal-ca/ca-bundle.crt
+        client_certs:
+          - cert_file: /etc/zot-client/tls.crt
+            key_file: /etc/zot-client/tls.key
+
+  - label: zot_delete
+    http:
+      url: 'https://zot.registry-system.svc:5000/v2/${! @repo }/manifests/${! @tag }'
+      verb: DELETE
+      # no retry: a lost answer must not become a second delete of a tag that was created again, without the grant and the pod list checked
+      retries: 0
+      tls:
+        enabled: true
+        root_cas_file: /etc/internal-ca/ca-bundle.crt
+        client_certs:
+          - cert_file: /etc/zot-client/tls.crt
+            key_file: /etc/zot-client/tls.key
+
+  # Sets @active ("true" while the grant is valid) and @expires. Expects @token. A missing ServiceAccount is not a grant.
+  - label: grant
+    branch:
+      request_map: |
+        meta path = "/api/v1/namespaces/registry-admin-system/serviceaccounts/claude-elevate-registry"
+        root = ""
+      processors:
+        - resource: get
+        - catch:
+            - mapping: 'root = {}'
+      result_map: |
+        let expires = this.metadata.annotations.or({}).get("claude-elevate/expires-at").or("").string()
+        meta expires = $expires
+        meta active = if $expires != "" && $expires.ts_parse("2006-01-02T15:04:05Z07:00").ts_unix() > now().ts_unix() { "true" } else { "false" }
+
+  # The image of every container of every pod, read from the API server now, without its digest: <zot repository>:<tag>. A failed call fails the request,
+  # and an empty list is not an inventory.
+  - label: used_images
+    branch:
+      request_map: |
+        meta path = "/api/v1/pods"
+        root = ""
+      processors:
+        - resource: get
+      result_map: |
+        # <registry host>/<path>:<tag> without a digest: a short name is docker.io/library/<name>, no tag is latest
+        map normalize {
+          let bare = this.re_replace_all("@.*$", "")
+          let tag = if $bare.re_replace_all("^.*/", "").contains(":") { "" } else { ":latest" }
+          let ref = $bare + $tag
+          let host = $ref.split("/").index(0)
+          let hub = ["docker.io", "index.docker.io", "registry-1.docker.io"].contains($host)
+          let named = if !$ref.contains("/") { "docker.io/" + $ref } else if $hub { "docker.io/" + $ref.trim_prefix($host + "/") } else if $host.contains(".") || $host.contains(":") || $host == "localhost" { $ref } else { "docker.io/" + $ref }
+          # a Docker Hub name of one path component is in library/
+          let path = $named.trim_prefix("docker.io/")
+          root = if $named.has_prefix("docker.io/") && !$path.contains("/") { "docker.io/library/" + $path } else { $named }
+        }
+        # the spec and the status of every container: a pod can run an image that its spec names another way
+        let seen = this.items.map_each(p -> [p.spec.containers.or([]), p.spec.initContainers.or([]), p.spec.ephemeralContainers.or([]), p.status.containerStatuses.or([]), p.status.initContainerStatuses.or([]), p.status.ephemeralContainerStatuses.or([])].flatten().map_each(c -> c.image.or(""))).flatten().filter(i -> i != "").map_each(i -> i.apply("normalize")).unique()
+        # Docker Hub images are mirrored as mirror.gcr.io/<path>: a pod that names either uses the zot repository
+        root.used = [$seen, $seen.filter(i -> i.has_prefix("docker.io/")).map_each(i -> "mirror.gcr.io/" + i.trim_prefix("docker.io/")), $seen.filter(i -> i.has_prefix("mirror.gcr.io/")).map_each(i -> "docker.io/" + i.trim_prefix("mirror.gcr.io/"))].flatten()
+        root.pods = this.items.length()
+
+  - label: status
+    try:
+      - resource: login
+      - resource: grant
+      - mapping: |
+          root.active = @active == "true"
+          root.expires_at = @expires
+          root.csrf = @token.hash("sha256").encode("hex")
+
+  # The tags of one repository, with whether a pod uses each; cosign tags are left out.
+  - label: tags
+    try:
+      - resource: login
+      - mapping: |
+          root = if !this.repo.re_match("^(docker\\.io|mirror\\.gcr\\.io|ghcr\\.io|gcr\\.io|quay\\.io|registry\\.k8s\\.io|us-docker\\.pkg\\.dev)/[a-z0-9]+([._-][a-z0-9]+)*(/[a-z0-9]+([._-][a-z0-9]+)*)*$") { throw("invalid repository") } else { this }
+          meta repo = this.repo
+      - branch:
+          processors:
+            - resource: zot_get
+          result_map: 'root.tags = this.tags.or([])'
+      - resource: used_images
+      - mapping: |
+          let repo = this.repo
+          let used = if this.pods == 0 { throw("refused: the pod list is empty") } else { this.used }
+          root.repo = $repo
+          root.tags = this.tags.filter(t -> !t.re_match("^sha256-[0-9a-f]{64}\\.(sig|att|sbom)$")).sort().map_each(t -> {"tag": t, "in_use": $used.contains($repo + ":" + t)})
+
+  - label: delete_tag
+    try:
+      - resource: login
+      - resource: check_csrf
+      - resource: grant
+      - mapping: |
+          root = if @active != "true" { throw("not unlocked: grant the registry tier on the Elevate page") } else { this }
+      - mapping: |
+          root = if !this.repo.re_match("^(docker\\.io|mirror\\.gcr\\.io|ghcr\\.io|gcr\\.io|quay\\.io|registry\\.k8s\\.io|us-docker\\.pkg\\.dev)/[a-z0-9]+([._-][a-z0-9]+)*(/[a-z0-9]+([._-][a-z0-9]+)*)*$") { throw("invalid repository") } else if !this.tag.re_match("^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$") || this.tag.re_match("^sha256-[0-9a-f]{64}\\.(sig|att|sbom)$") { throw("invalid tag") } else { this }
+          meta repo = this.repo
+          meta tag = this.tag
+      # a tag that a pod uses stays: a node that must pull it again would fail
+      - resource: used_images
+      - mapping: |
+          root = if this.pods == 0 { throw("refused: the pod list is empty") } else if this.used.contains(this.repo + ":" + this.tag) { throw("refused: a pod uses " + this.repo + ":" + this.tag) } else { this.without("used", "pods") }
+      - branch:
+          request_map: 'root = ""'
+          processors:
+            - resource: zot_delete
+          result_map: 'root.deleted = true'
+      - log:
+          message: deleted
+          fields_mapping: 'root = {"repository": this.repo, "tag": this.tag, "grant_expires": metadata("expires")}'
+      - metric:
+          type: counter
+          name: registry_admin_requests
+          labels:
+            action: delete
+      - mapping: 'root = {"deleted": this.repo + ":" + this.tag}'

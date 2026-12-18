@@ -42,3 +42,13 @@ spec:
   policyName: claude-elevator-configmaps
   validationActions:
     - Deny
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/admissionregistration.k8s.io/validatingadmissionpolicybinding_v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: claude-registry-no-rights
+spec:
+  policyName: claude-registry-no-rights
+  validationActions:
+    - Deny

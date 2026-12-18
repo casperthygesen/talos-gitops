@@ -137,3 +137,29 @@ spec:
   validations:
     - expression: 'request.name.startsWith("elevate-req-")'
       message: the granter may change or delete only the request ConfigMaps (elevate-req-*)
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/admissionregistration.k8s.io/validatingadmissionpolicy_v1.json
+# The registry tier is a switch for the Registry delete page: its ClusterRole gives the token Claude gets no rights.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: claude-registry-no-rights
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - rbac.authorization.k8s.io
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - clusterroles
+  matchConditions:
+    - name: claude-registry
+      expression: object.metadata.name == "claude-registry"
+  validations:
+    - expression: (!has(object.rules) || size(object.rules) == 0) && !has(object.aggregationRule)
+      message: the ClusterRole claude-registry has no rules and no aggregationRule

@@ -259,6 +259,7 @@ const ON_OMNI = location.hostname.endsWith(new URL(COCKPIT_URL).hostname.slice("
 const COCKPIT_HOME = ON_OMNI ? COCKPIT_URL : "http://192.168.1.242/";
 const COCKPIT = COCKPIT_HOME + "#p-registry";
 const ZOT_UI = "@@OMNI_URL@@".replace("%s", "zotui");
+const DELETE_URL = "@@OMNI_URL@@".replace("%s", "registryadmin");
 const TOP = 10;                  // images shown per registry before the fold
 const GIB = 2 ** 30;
 // A registry's colour comes from its name, so it never changes when another registry comes or goes. The registries in use have a fixed hue each,
@@ -480,7 +481,7 @@ class RegistryApp extends LitElement {
     const key = keys.includes(this.sort) ? this.sort : "size";
     return html`<main>
       ${top("Updated " + stamp)}
-      <header><h1>Registry</h1><div class="sub">zot, the pull-through cache and CI registry · one group per registry in the repository name${ON_OMNI ? html` · <a class="ext" href=${ZOT_UI}>Open zot</a>` : nothing}</div></header>
+      <header><h1>Registry</h1><div class="sub">zot, the pull-through cache and CI registry · one group per registry in the repository name${ON_OMNI ? html` · <a class="ext" href=${ZOT_UI}>Open zot</a> · <a class="ext" href=${DELETE_URL}>Delete a tag</a>` : nothing}</div></header>
       ${err}
       ${data.retention?.dryRun ? html`<p id="error" role="alert">Retention is in dry run: zot only logs what it would delete, so tags due for GC stay.</p>` : nothing}
       ${!data.repos ? html`<p id="error" role="alert">zot did not answer, so there is no repository list.</p>` : nothing}

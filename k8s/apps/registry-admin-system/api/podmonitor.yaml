@@ -1,0 +1,15 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: registry-admin-api
+  namespace: registry-admin-system
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: registry-admin-api
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics

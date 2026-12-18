@@ -160,6 +160,8 @@
             <span class="face"><strong>debug</strong><small>Exec into pods, port-forward, ephemeral containers. Up to <span id="maxDebug">15</span> min.</small></span></label>
           <label class="choice destructive"><input type="radio" name="tier" value="storage">
             <span class="face"><strong>storage</strong><small>Delete PersistentVolumeClaims. A bound claim loses its data. Up to <span id="maxStorage">15</span> min.</small></span></label>
+          <label class="choice"><input type="radio" name="tier" value="registry">
+            <span class="face"><strong>registry</strong><small>Unlocks Delete on the Registry delete page for the time chosen; the token gives Claude no rights. Up to <span id="maxRegistry">15</span> min.</small></span></label>
           <label class="choice"><input type="radio" name="tier" value="flux">
             <span class="face"><strong>flux</strong><small>Ask Flux to reconcile a HelmRelease or Kustomization (annotations only, no spec changes). Up to <span id="maxFlux">15</span> min.</small></span></label>
         </div>
@@ -269,6 +271,7 @@
     $("maxDebug").textContent = maxFor("debug");
     $("maxStorage").textContent = maxFor("storage");
     $("maxFlux").textContent = maxFor("flux");
+    $("maxRegistry").textContent = maxFor("registry");
   }
 
   function summaryText() {

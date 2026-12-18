@@ -156,3 +156,11 @@ rules:
       - get
       - list
       - delete
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/clusterrole-rbac-v1.json
+# No rights (the admission policy claude-registry-no-rights keeps it so): the grant is a switch. The Registry delete page (registry-admin-system) reads the expiry of ServiceAccount claude-elevate-registry there and deletes a zot tag only while it is valid.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: claude-registry
+rules: []
