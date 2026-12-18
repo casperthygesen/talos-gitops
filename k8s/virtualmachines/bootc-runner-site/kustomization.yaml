@@ -5,6 +5,10 @@ kind: Kustomization
 # `behavior: merge`, renames it with a patch and sets the namespace. The VM refers to the ConfigMap by name (a disk of the VM), so no hash suffix.
 configMapGenerator:
   - name: bootc-runner-site
+    options:
+      annotations:
+        # the scripts are bash, not Flux variables: skip postBuild envsubst
+        kustomize.toolkit.fluxcd.io/substitute: disabled
     files:
       - boot.sh
       - verify-runner-image.sh
