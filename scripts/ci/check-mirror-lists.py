@@ -10,7 +10,8 @@
                                  which it pulls by tag.
   check-mirror-lists.py charts [dir]
                                  the url and ref.tag of every OCIRepository, and the distribution.artifact of the FluxInstance, under dir (default k8s/, after `flux envsubst` has resolved
-                                 the ${VAR:=default} registries), against .github/mirror/mirrored-helmcharts.yaml
+                                 the ${VAR:=default} registries), against .github/mirror/mirrored-helmcharts.yaml; as for the images, a chart
+                                 with a ref.digest (and the FluxInstance artifact) needs the digest entry
 
 Both modes also fail for a repository of their lists that no rule of .github/mirror/mirror-verify.yaml matches
 (scripts/ci/upstream_verify.py): the mirror copies an image only with a rule for it.
@@ -40,7 +41,7 @@ def manifest_images() -> set[str]:
 
 
 def manifest_charts(root: str) -> set[str]:
-    """host/path:tag of the chart of every OCIRepository under root."""
+    """host/path:tag@digest of the chart of every OCIRepository under root (without @digest when the ref has none)."""
     charts: set[str] = set()
     for path in Path(root).rglob("*.y*ml"):
         for doc in yaml.load_all(path.read_text(), Loader=extract.Loader):
@@ -48,10 +49,11 @@ def manifest_charts(root: str) -> set[str]:
                 url = doc["spec"]["url"].removeprefix("oci://")
                 if "${" in url:
                     sys.exit(f"{path}: the url {url} has a Flux variable without a default, run flux envsubst first")
-                charts.add(f"{url}:{doc['spec']['ref']['tag']}")
+                ref = doc["spec"]["ref"]
+                charts.add(f"{url}:{ref['tag']}" + (f"@{ref['digest']}" if ref.get("digest") else ""))
             elif isinstance(doc, dict) and doc.get("kind") == "FluxInstance" and doc["spec"]["distribution"].get("artifact"):
                 # oci://<host>/<path>:<tag>@<digest>
-                charts.add(doc["spec"]["distribution"]["artifact"].removeprefix("oci://").split("@")[0])
+                charts.add(doc["spec"]["distribution"]["artifact"].removeprefix("oci://"))
     return charts
 
 
