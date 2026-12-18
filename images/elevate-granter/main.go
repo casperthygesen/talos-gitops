@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"crypto/ecdsa"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -54,14 +55,21 @@ func main() {
 		slog.Error("keys", "error", err)
 		os.Exit(1)
 	}
-	keys, err := ParseKeys(keysPEM)
-	if err != nil {
-		slog.Error("keys", "error", err)
-		os.Exit(1)
+	// an empty file means nothing is enrolled yet: every grant is refused, a revoke still works
+	var keys []*ecdsa.PublicKey
+	if len(strings.TrimSpace(string(keysPEM))) > 0 {
+		if keys, err = ParseKeys(keysPEM); err != nil {
+			slog.Error("keys", "error", err)
+			os.Exit(1)
+		}
 	}
+	// the page's address: the Omni exposer URL (OMNI_URL, "%s" is the service prefix) unless ORIGIN is set
 	origin := os.Getenv("ORIGIN")
+	if origin == "" && os.Getenv("OMNI_URL") != "" && os.Getenv("PAGE_PREFIX") != "" {
+		origin = strings.TrimSuffix(strings.ReplaceAll(os.Getenv("OMNI_URL"), "%s", os.Getenv("PAGE_PREFIX")), "/")
+	}
 	if !strings.HasPrefix(origin, "https://") {
-		slog.Error("ORIGIN must be the https origin of the page")
+		slog.Error("ORIGIN, or OMNI_URL with PAGE_PREFIX, must give the https origin of the page")
 		os.Exit(1)
 	}
 	rpID := strings.TrimPrefix(origin, "https://")
