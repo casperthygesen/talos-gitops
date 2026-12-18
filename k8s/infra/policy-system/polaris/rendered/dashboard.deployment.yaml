@@ -9,7 +9,7 @@ metadata:
     app.kubernetes.io/name: polaris
     app.kubernetes.io/part-of: polaris
     component: dashboard
-    helm.sh/chart: polaris-6.0.1
+    helm.sh/chart: polaris-6.0.2
   name: polaris-dashboard
   namespace: policy-system
 spec:
@@ -27,7 +27,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 5f52bfc529d24e3943bbcf07e6e071db5b98fb05a3c15200cf321b461bbe87cf
+        checksum/config: a262bc9013f3339d1fb9f89f8678fb4c4e4db7fb05620e81d3b5ad09be7c566c
       labels:
         app: polaris
         app.kubernetes.io/instance: polaris

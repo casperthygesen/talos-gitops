@@ -32,7 +32,7 @@ TRIAGE_DEADLINE, TRIAGE_TIMEOUT = 60, 30
 # and the sha256 of the list files that were published with it
 LISTS_KEY = "lists-sha256"
 SOURCE_KEYS = ["commit", "repository", "ref", "run", LISTS_KEY]
-LEVEL = {"signed": logging.DEBUG, "not_in_zot": logging.WARNING, "refused": logging.WARNING, "error": logging.ERROR}  # anything else: info
+LEVEL = {"signed": logging.DEBUG, "not_in_zot": logging.WARNING, "refused": logging.WARNING, "diverged": logging.ERROR, "error": logging.ERROR}  # anything else: info
 
 
 def entries(lists: Path) -> list[str]:
@@ -180,8 +180,8 @@ class Signer:
         # only a copy that is about to be signed needs upstream: the signature vouches that it is what upstream serves
         upstream = ref.split("@")[1] if "@" in ref else digest_of(ref)
         if upstream != mirrored:
-            return "refused", {"digest": mirrored, "missing": ",".join(missing), "upstream_digest": upstream or "not found",
-                               "reason": "zot and upstream digests differ"}
+            return "diverged", {"digest": mirrored, "missing": ",".join(missing), "upstream_digest": upstream or "not found",
+                                "reason": "zot and upstream digests differ"}
 
         allowed, status = upstream_verified(repo, upstream, self.lists / "mirror-verify.yaml")
         fields = {"digest": mirrored, "missing": ",".join(missing), "upstream": status}
@@ -284,7 +284,9 @@ def main() -> None:
     if signer.source is None:
         log.error(logfmt(event="source_missing", reason=signer.source_error, effect="copies that lack a signature or provenance are not signed"))
     counts = signer.run()
-    sys.exit(1 if counts["error"] else 0)  # the Job shows as failed; refusals and missing copies are warnings
+    # the Job shows as failed (CronJobLastRunFailed); a copy that differs from upstream cannot be replaced (the mirror may only create tags), so it needs a person.
+    # Other refusals and missing copies are warnings.
+    sys.exit(1 if counts["error"] or counts["diverged"] else 0)
 
 
 if __name__ == "__main__":
