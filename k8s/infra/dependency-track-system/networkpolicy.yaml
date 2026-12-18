@@ -119,6 +119,7 @@ spec:
         - matchName: proxy.golang.org
         - matchName: pypi.org
         - matchName: registry.npmjs.org
+        - matchName: api.nuget.org
         - matchName: repo1.maven.org
         - matchName: packages.atlassian.com
         - matchName: maven.artifacts.atlassian.com
