@@ -13,6 +13,10 @@ configMapGenerator:
   - name: bootc-mirror-runner-site
     files:
       - runner-site.conf
+      - verify-runner-image.sh
+      - verify.conf
+      # keep in step with cosign/images.pub
+      - images.pub
   - name: vm-upgrade-poll
     behavior: merge
     files:
