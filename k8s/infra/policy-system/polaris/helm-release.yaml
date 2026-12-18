@@ -1041,6 +1041,11 @@ spec:
             - claude-debug
           rules:
             - clusterrolePodExecAttach
+        # The Registry tier's ClusterRole has no rules (a policy keeps it so); the check reads a role without rules as allowing exec
+        - controllerNames:
+            - claude-registry
+          rules:
+            - clusterrolePodExecAttach
         # the operator execs into its database pods
         - controllerNames:
             - cloudnative-pg
