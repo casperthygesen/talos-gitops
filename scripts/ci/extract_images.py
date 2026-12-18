@@ -71,6 +71,18 @@ def mirror_key(ref):
     return name if has_tag else f"{name}@{digest}"
 
 
+def digest_key(ref):
+    """registry/repository@digest of a reference that has a digest, else its mirror_key."""
+    key = mirror_key(ref)
+    digest = ref.partition("@")[2]
+    if not digest:
+        return key
+    base = key.partition("@")[0]
+    if ":" in base.rpartition("/")[2]:
+        base = base.rpartition(":")[0]
+    return f"{base}@{digest}"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("old")

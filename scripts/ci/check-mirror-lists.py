@@ -122,8 +122,12 @@ def main() -> int:
     root = sys.argv[2] if len(sys.argv) == 3 else "k8s"
     title, files, collect = modes[sys.argv[1]]
     name = " and ".join(files)
-    wanted = {extract.mirror_key(r) for r in collect()}
-    missing = sorted(wanted - mirrored(files))
+    refs = collect()
+    wanted = {extract.mirror_key(r) for r in refs}
+    listed = mirrored(files)
+    # a tag that moved upstream cannot be copied over its old zot copy (the mirror may not update a tag): its entry is the digest
+    by_digest = {extract.mirror_key(r): extract.digest_key(r) for r in refs}
+    missing = sorted(ref for ref in wanted - listed if by_digest[ref] not in listed)
     for ref in missing:
         print(f"::error::not in {name}: {ref}")
     print(f"{name}: {len(wanted)} needed, {len(missing)} missing")
