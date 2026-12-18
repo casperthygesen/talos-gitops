@@ -1,5 +1,5 @@
 # elevate-granter: one static Go binary with no third-party dependency, on scratch plus CA certificates (it talks TLS to the Kubernetes API).
-ARG GO_IMAGE=mirror.gcr.io/library/golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+ARG GO_IMAGE=mirror.gcr.io/library/golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa
 FROM ${GO_IMAGE} AS build
 WORKDIR /src
 COPY go.mod ./
