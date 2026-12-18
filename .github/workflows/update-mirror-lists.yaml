@@ -40,7 +40,7 @@ jobs:
     runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
     timeout-minutes: 10
     env:
-      PYYAML_VERSION: "6.0.4" # renovate: datasource=pypi depName=PyYAML
+      PYYAML_VERSION: "6.0.5" # renovate: datasource=pypi depName=PyYAML
       PYTHONDONTWRITEBYTECODE: "1" # the script imports check-mirror-lists.py; no __pycache__ in the checkout
       # Renovate PRs and manual runs get the commit; any other PR must already contain the update
       COMMIT_UPDATE: ${{ github.event_name != 'pull_request' || github.event.pull_request.user.login == 'renovatebot-private[bot]' }}
