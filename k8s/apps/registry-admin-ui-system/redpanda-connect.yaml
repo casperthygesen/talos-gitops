@@ -2,7 +2,6 @@
 # The page that the Omni exposer reaches. It holds no zot certificate and no Kubernetes token: it serves the HTML and forwards three requests to
 # registry-admin-api, the only pod that can list or delete, which is never exposed and checks the grant, the csrf value and every guard itself.
 # The namespace is in zone edge: it has no zot certificate, no Kubernetes token and no route to the API server.
-# No dollar-brace sequence in a comment: Redpanda Connect reads it as an environment variable and refuses to start.
 http:
   enabled: true
   address: 0.0.0.0:4195
