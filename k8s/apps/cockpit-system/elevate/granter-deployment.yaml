@@ -27,7 +27,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: granter
-          image: ghcr.io/casperthygesen/talos-gitops/elevate-granter:pr-2743@sha256:b2cb98ac40e67dfe2ca2794ffcada45ba51e0fcbc32cc9e4f64b159fda23d30e
+          # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/elevate-granter versioning=semver
+          image: ghcr.io/casperthygesen/talos-gitops/elevate-granter:0.0.0-20261218.5@sha256:4fe408ee12b7c64187d57540878f666b1d853b4702323804594a86b6a11b4e79
           envFrom:
             - configMapRef:
                 name: page-links
