@@ -4,7 +4,7 @@
 # (OCI referrers) the signer writes. Run before github-runner-image-load.service.
 #   VERIFY_MODE=warn     a failed check is logged and the runner starts anyway (the mirror runner: it signs the lists and fills zot, so a refusal there locks the pool)
 #   VERIFY_MODE=enforce  a failed check stops the loader, so the runner does not start on an unsigned image
-# Test overrides: VERIFY_COSIGN (a cosign command line instead of the container), UNIT_FILES (the unit and drop-ins), VERIFY_CONF, VERIFY_KEY.
+# Test overrides: VERIFY_COSIGN (a cosign command line instead of the container), VERIFY_PODMAN_ARGS (more podman arguments), UNIT_FILES (the unit and drop-ins), VERIFY_CONF, VERIFY_KEY, VERIFY_CA.
 set -uo pipefail
 
 mode="${VERIFY_MODE:-warn}"
@@ -38,7 +38,8 @@ if [[ -n "${VERIFY_COSIGN:-}" ]]; then
 else
   # shellcheck source=/dev/null
   source "$conf" || fail "cannot read ${conf}"
-  cmd=(podman run --rm --pull=missing --entrypoint /usr/local/bin/cosign
+  read -r -a extra <<<"${VERIFY_PODMAN_ARGS:-}"
+  cmd=(podman run --rm --pull=missing "${extra[@]}" --entrypoint /usr/local/bin/cosign
     -e HOME=/tmp -e SSL_CERT_DIR=/etc/zot-ca:/etc/ssl/certs --tmpfs /tmp
     -v "${key}:/images.pub:ro" -v "${ca}:/etc/zot-ca/ca.crt:ro" "$VERIFIER_IMAGE")
   key=/images.pub
