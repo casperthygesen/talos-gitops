@@ -98,7 +98,6 @@ jobs:
         with:
           files: |
             .github/workflows/build-${{ inputs.image || inputs.name }}.yaml
-            .github/workflows/build-release-image.yaml
             .github/actions/trivy-scan/**
             .github/actions/setup-buildx/**
 
@@ -456,9 +455,11 @@ jobs:
           fi
           gh release create "$PREFIX-$TAG" --target "$GITHUB_SHA" --title "$PREFIX-$TAG" --notes-file notes.md --latest=false
 
+  # Only a pull request that builds the image needs the database (its scan); the schedule needs it for every image
   trivy-db:
     name: Trivy database
-    if: ${{ github.event_name == 'schedule' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) }}
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.changes.outputs.build == 'true')) }}
     uses: ./.github/workflows/update-trivy-db.yaml
     with:
       hosted_runners: ${{ inputs.hosted_runners == true }}
