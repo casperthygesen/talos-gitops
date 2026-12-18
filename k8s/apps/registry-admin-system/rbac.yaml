@@ -4,14 +4,14 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: registry-admin
-  namespace: cockpit-system
+  namespace: registry-admin-system
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/role-rbac-v1.json
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: registry-admin
-  namespace: cockpit-system
+  namespace: registry-admin-system
 rules:
   - apiGroups:
       - ""
@@ -26,7 +26,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: registry-admin
-  namespace: cockpit-system
+  namespace: registry-admin-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
@@ -34,7 +34,7 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: registry-admin
-    namespace: cockpit-system
+    namespace: registry-admin-system
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/clusterrole-rbac-v1.json
 # The pods of every namespace, to refuse deleting a tag that one uses.
@@ -61,4 +61,4 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: registry-admin
-    namespace: cockpit-system
+    namespace: registry-admin-system

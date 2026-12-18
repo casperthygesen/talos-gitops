@@ -52,7 +52,7 @@ flowchart LR
 
 ## Identities
 
-zot authenticates by client certificate only; the common name is the identity (`zot.json`, `accessControl`). `mirror` (the mirror runners) may read and create, `signer` also update, `build` read, and `registry-admin` read and delete: its certificate is held by the Registry delete page only (`k8s/apps/cockpit-system/README.md`). Nothing else can delete a tag; retention and garbage collection remove what the policies in `zot.json` select.
+zot authenticates by client certificate only; the common name is the identity (`zot.json`, `accessControl`). `mirror` (the mirror runners) may read and create, `signer` also update, `build` read, and `registry-admin` read and delete: its certificate is held by the Registry delete page only (`k8s/apps/registry-admin-system/README.md`). Nothing else can delete a tag; retention and garbage collection remove what the policies in `zot.json` select.
 
 ## Signatures
 

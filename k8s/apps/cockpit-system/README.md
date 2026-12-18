@@ -108,21 +108,7 @@ From `claude-rc`: `curl -s http://registry.cockpit-system.svc/api/v1/registry`.
 
 ### Registry delete page
 
-`registry-admin/` (`Service/registry-admin`, port 50104, prefix `registryadmin`, Omni exposer only: no LoadBalancer, no `claude-rc`) deletes one tag in zot. The Registry page links to it when it is opened through Omni. A zot tag can be created once and never replaced (the `mirror` identity may only create, `zot.json`), so a stale tag stays until it is deleted; a deleted tag can be created again by `mirror-images`.
-
-| Request | Answer |
-|---|---|
-| `GET /` | the page (`registry-admin/index.html`): the grant, a repository field, its tags with a Delete button each |
-| `GET /api/v1/status` | `active`, `expires_at` and the `csrf` value |
-| `GET /api/v1/tags?repo=` | the tags of a repository (cosign tags left out) and whether a pod uses each |
-| `POST /api/v1/delete` | `{repo, tag, csrf}`: deletes the tag |
-| `GET /healthz` | `ok` |
-
-- **Unlock.** The Elevate page's tier `registry` (15 minutes at most, namespace `cockpit-system`) creates the ServiceAccount `claude-elevate-registry`; its `expires-at` annotation is the grant. The pod reads that one ServiceAccount (`Role/registry-admin`) on every request and refuses a delete with no grant or an expired one. The token the Elevate page writes for it gives Claude no rights (`ClusterRole/claude-registry` has no rules).
-- **Guards.** The repository must be under a mirrored registry (`docker.io`, `mirror.gcr.io`, `ghcr.io`, `gcr.io`, `quay.io`, `registry.k8s.io`, `us-docker.pkg.dev`); a cosign tag (`sha256-<digest>.sig|.att|.sbom`) and a digest are refused; a tag whose `<repository>:<tag>` is the image of a container, init container or ephemeral container in a fresh pod list from the API server (`ClusterRole/registry-admin-pods`: list pods) is refused, and so is any delete when that list cannot be read or is empty. A POST must carry the `csrf` value from the status, as on the Elevate page, and requests are handled one at a time.
-- **Identity.** The pod mounts the client certificate `zot-client-registry-admin` (cert-manager, ClusterIssuer `zot-client`, CN `registry-admin`), which zot maps to `read` and `delete`. It is the only holder. Deletes are log lines (`deleted`, with the grant's expiry) and count in `registry_admin_requests{action}`; who clicked is not recorded.
-- **Reach.** Only the Omni exposer and VMSingle (its metrics port). Egress: zot (5000) and the API server.
-- **Which repositories.** zot applies only the longest matching repository policy, so a repository with a policy of its own (`ghcr.io/aquasecurity/trivy-db`, `trivy-java-db`, `ghcr.io/casperthygesen/manifests/**`, `buildcache/**`, `pr/**`) does not give `registry-admin` the delete right; the page shows zot's refusal.
+A page in its own namespace, `registry-admin-system` (`k8s/apps/registry-admin-system/README.md`): it holds a zot identity that can delete, so no other page shares its namespace, Secrets or ServiceAccounts. The Registry page links to it when opened through Omni.
 
 ### Elevate Claude (break-glass page)
 
@@ -137,7 +123,7 @@ Kubernetes API with the pod's own token; the routes and steps are in the pipelin
 | `assess` | `claude-assess` | up to 15 min | delete Trivy `vulnerabilityreports` and `sbomreports` and nothing else (to force a rescan); opted in by most namespaces that hold Trivy reports |
 | `debug` | `claude-debug` | up to 15 min | `pods/exec`, `pods/portforward`, `pods/ephemeralcontainers` |
 | `flux` | `claude-flux` | up to 15 min | ask Flux to reconcile a HelmRelease or Kustomization (`reconcile.fluxcd.io/requestedAt`, `forceAt`, `resetAt` annotations only; the admission policy `claude-flux-reconcile-only` rejects any other change) |
-| `registry` | `claude-registry` | up to 15 min | nothing: the grant only unlocks the Registry delete page (below); only `cockpit-system` opts in |
+| `registry` | `claude-registry` | up to 15 min | nothing: the grant only unlocks the Registry delete page (below); only `registry-admin-system` opts in |
 | `storage` | `claude-storage` | up to 15 min | delete PersistentVolumeClaims (both storage classes reclaim with `Delete`: a bound claim loses its data), CloudNativePG `Cluster`s and CDI `DataVolume`s (so Flux recreates them) |
 
 - **Opt-in.** A namespace opts in per tier with the label `claude-elevate/<tier>: "true"` in its own manifest (`grep -r claude-elevate/ k8s`). `debug` is only

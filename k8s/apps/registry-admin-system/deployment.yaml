@@ -3,7 +3,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: registry-admin
-  namespace: cockpit-system
+  namespace: registry-admin-system
 spec:
   replicas: 1
   selector:
@@ -73,6 +73,9 @@ spec:
             - name: zot-client
               mountPath: /etc/zot-client
               readOnly: true
+            - name: internal-ca
+              mountPath: /etc/internal-ca
+              readOnly: true
             - name: kube-api-access
               mountPath: /var/run/secrets/kubernetes.io/serviceaccount
               readOnly: true
@@ -86,6 +89,12 @@ spec:
           secret:
             secretName: zot-client-registry-admin
             defaultMode: 0440
+        - name: internal-ca
+          configMap:
+            name: portableinfo-internal-ca-bundle
+            items:
+              - key: ca-bundle.crt
+                path: ca-bundle.crt
         - name: kube-api-access
           projected:
             sources:

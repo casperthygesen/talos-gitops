@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - networkpolicy.yaml
+  - rbac.yaml
+  - certificate.yaml
+  - deployment.yaml
+  - service.yaml
+  - podmonitor.yaml
+configMapGenerator:
+  # the links the page serves: it fills its @@TOKEN@@ placeholders from these at request time
+  - name: page-links
+    namespace: registry-admin-system
+    literals:
+      - OMNI_URL=https://%s-portableinfo.workload.eu-central-1.omni.siderolabs.io/
+  - name: registry-admin-connect-config
+    namespace: registry-admin-system
+    options:
+      annotations:
+        # Redpanda Connect interpolations and a web page, not Flux variables: skip postBuild envsubst
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - redpanda-connect.yaml
+      - index.html

@@ -1,5 +1,5 @@
 ---
-# Deletes one tag in zot, only while the Elevate page's grant of tier registry is valid (the ServiceAccount claude-elevate-registry in cockpit-system carries its expiry),
+# Deletes one tag in zot, only while the Elevate page's grant of tier registry is valid (the ServiceAccount claude-elevate-registry in registry-admin-system carries its expiry),
 # for a tag that no pod uses (checked against a fresh pod list: a failed or empty list refuses the delete). The delete frees the tag: mirror-images can create it again (the mirror may create tags but never replace them).
 # CSRF guard is a hash of the pod's token from the status, not a header: Connect copies query parameters into metadata.
 http:
@@ -100,7 +100,7 @@ processor_resources:
         enabled: true
         root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
 
-  # zot has no CA bundle here and its certificate names zot.registry-system.svc: the hop stays inside the cluster, as on the Registry page.
+  # zot's certificate is signed by the internal root CA (ConfigMap portableinfo-internal-ca-bundle) and names zot.registry-system.svc.
   # The identity is the CN of the client certificate (registry-admin: read, delete).
   - label: zot_get
     http:
@@ -108,7 +108,7 @@ processor_resources:
       verb: GET
       tls:
         enabled: true
-        skip_cert_verify: true
+        root_cas_file: /etc/internal-ca/ca-bundle.crt
         client_certs:
           - cert_file: /etc/zot-client/tls.crt
             key_file: /etc/zot-client/tls.key
@@ -119,7 +119,7 @@ processor_resources:
       verb: DELETE
       tls:
         enabled: true
-        skip_cert_verify: true
+        root_cas_file: /etc/internal-ca/ca-bundle.crt
         client_certs:
           - cert_file: /etc/zot-client/tls.crt
             key_file: /etc/zot-client/tls.key
@@ -128,7 +128,7 @@ processor_resources:
   - label: grant
     branch:
       request_map: |
-        meta path = "/api/v1/namespaces/cockpit-system/serviceaccounts/claude-elevate-registry"
+        meta path = "/api/v1/namespaces/registry-admin-system/serviceaccounts/claude-elevate-registry"
         root = ""
       processors:
         - resource: get
@@ -149,7 +149,18 @@ processor_resources:
       processors:
         - resource: get
       result_map: |
-        root.used = this.items.map_each(p -> p.spec.containers.or([]).concat(p.spec.initContainers.or([])).concat(p.spec.ephemeralContainers.or([])).map_each(c -> c.image.re_replace_all("@.*$", ""))).flatten()
+        # <registry host>/<path>:<tag> without a digest: a short name is docker.io/library/<name>, no tag is latest
+        map normalize {
+          let bare = this.re_replace_all("@.*$", "")
+          let tag = if $bare.re_replace_all("^.*/", "").contains(":") { "" } else { ":latest" }
+          let ref = $bare + $tag
+          let host = $ref.split("/").index(0)
+          root = if !$ref.contains("/") { "docker.io/library/" + $ref } else if $host.contains(".") || $host.contains(":") || $host == "localhost" { $ref } else { "docker.io/" + $ref }
+        }
+        # the spec and the status of every container: a pod can run an image that its spec names another way
+        let seen = this.items.map_each(p -> [p.spec.containers.or([]), p.spec.initContainers.or([]), p.spec.ephemeralContainers.or([]), p.status.containerStatuses.or([]), p.status.initContainerStatuses.or([]), p.status.ephemeralContainerStatuses.or([])].flatten().map_each(c -> c.image.or(""))).flatten().filter(i -> i != "").map_each(i -> i.apply("normalize")).unique()
+        # Docker Hub images are mirrored as mirror.gcr.io/<path>: a pod that names either uses the zot repository
+        root.used = $seen.concat($seen.filter(i -> i.has_prefix("docker.io/")).map_each(i -> "mirror.gcr.io/" + i.trim_prefix("docker.io/")), $seen.filter(i -> i.has_prefix("mirror.gcr.io/")).map_each(i -> "docker.io/" + i.trim_prefix("mirror.gcr.io/")))
         root.pods = this.items.length()
 
   - label: status
