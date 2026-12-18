@@ -4,6 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/url"
+	"sort"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -33,13 +36,26 @@ func (f *fakeAPI) Do(_ context.Context, method, path, _ string, body []byte) (in
 	const p = "/api/v1/namespaces/cockpit-system/configmaps"
 	switch {
 	case method == "GET" && strings.HasPrefix(path, p+"?"):
-		var items []*configMap
-		for n, cm := range f.cms {
+		u, _ := url.Parse(path)
+		limit, _ := strconv.Atoi(u.Query().Get("limit"))
+		start, _ := strconv.Atoi(u.Query().Get("continue"))
+		var names []string
+		for n := range f.cms {
 			if n != "claude-elevate-limits" {
-				items = append(items, cm)
+				names = append(names, n)
 			}
 		}
-		b, _ := json.Marshal(map[string]any{"items": items})
+		sort.Strings(names)
+		end, next := len(names), ""
+		if limit > 0 && start+limit < end {
+			end = start + limit
+			next = strconv.Itoa(end)
+		}
+		var items []*configMap
+		for _, n := range names[start:end] {
+			items = append(items, f.cms[n])
+		}
+		b, _ := json.Marshal(map[string]any{"metadata": map[string]string{"continue": next}, "items": items})
 		return 200, b, nil
 	case method == "GET" && strings.HasPrefix(path, p+"/"):
 		cm, ok := f.cms[strings.TrimPrefix(path, p+"/")]
@@ -183,6 +199,95 @@ func TestAPIFailureAndCleanup(t *testing.T) {
 	for _, c := range api.calls {
 		if strings.Contains(c, "/token") {
 			t.Error("a token was requested after the RoleBinding failed")
+		}
+	}
+}
+
+func TestShortGrantDenied(t *testing.T) {
+	f, api, g, now := setup(t)
+	api.put("elevate-req-"+nonce1, requestData(f, t, now, "ops", "adguard-system", 5, nonce1), now, true)
+	if err := g.Sweep(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if s := api.cms["elevate-req-"+nonce1].Data["status"]; s != "denied" || len(api.calls) != 0 {
+		t.Errorf("status %q, calls %v", s, api.calls)
+	}
+}
+
+func TestRevokeIgnoresLimits(t *testing.T) {
+	_, api, g, now := setup(t)
+	delete(api.cms, "claude-elevate-limits") // the limits cannot be read, and the tier is no longer in them
+	api.put("elevate-req-"+nonce1, map[string]string{"action": "revoke", "tier": "debug", "namespace": "adguard-system", "nonce": nonce1, "issued": fmt.Sprint(now.Unix())}, now, true)
+	if err := g.Sweep(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if s := api.cms["elevate-req-"+nonce1].Data["status"]; s != "revoked" {
+		t.Errorf("status %q", s)
+	}
+}
+
+// a request claimed by a run that stopped before it answered is never granted by the next run
+func TestInterruptedRequestIsNotGrantedAgain(t *testing.T) {
+	f, api, g, now := setup(t)
+	d := requestData(f, t, now, "ops", "adguard-system", 30, nonce1)
+	d["status"] = "working"
+	api.put("elevate-req-"+nonce1, d, now, true)
+	if err := g.Sweep(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	got := api.cms["elevate-req-"+nonce1].Data
+	if got["status"] != "failed" || got["message"] != "interrupted" || len(api.calls) != 0 {
+		t.Errorf("got %v, calls %v", got, api.calls)
+	}
+}
+
+func TestExpiryIsWrittenBeforeTheKubeconfigIsPublished(t *testing.T) {
+	f, api, g, now := setup(t)
+	api.put("elevate-req-"+nonce1, requestData(f, t, now, "ops", "adguard-system", 30, nonce1), now, true)
+	if err := g.Sweep(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	annotate, secret := -1, -1
+	for i, c := range api.calls {
+		switch c {
+		case "PATCH /api/v1/namespaces/adguard-system/serviceaccounts/claude-elevate-ops":
+			annotate = i
+		case "PATCH /api/v1/namespaces/claude-system/secrets/claude-elevated-kubeconfigs":
+			secret = i
+		}
+	}
+	if annotate < 0 || secret < 0 || annotate > secret {
+		t.Errorf("annotate at %d, secret at %d in %v", annotate, secret, api.calls)
+	}
+}
+
+func TestFailedGrantRemovesWhatItCreated(t *testing.T) {
+	f, api, g, now := setup(t)
+	api.fail = "/secrets/"
+	api.put("elevate-req-"+nonce1, requestData(f, t, now, "ops", "adguard-system", 30, nonce1), now, true)
+	if err := g.Sweep(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if s := api.cms["elevate-req-"+nonce1].Data["status"]; s != "failed" {
+		t.Errorf("status %q", s)
+	}
+	n := len(api.calls)
+	if n < 2 || !strings.HasPrefix(api.calls[n-2], "DELETE") || !strings.Contains(api.calls[n-2], "/serviceaccounts/") || !strings.Contains(api.calls[n-1], "/rolebindings/") {
+		t.Errorf("the grant was not removed: %v", api.calls)
+	}
+}
+
+func TestSweepReadsEveryPage(t *testing.T) {
+	_, api, g, now := setup(t)
+	for i := 0; i < 8; i++ {
+		api.put(fmt.Sprintf("elevate-req-%032x", i), map[string]string{"action": "bogus"}, now, true)
+	}
+	if err := g.Sweep(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	for n, cm := range api.cms {
+		if n != "claude-elevate-limits" && cm.Data["status"] != "denied" {
+			t.Errorf("%s was not handled: %v", n, cm.Data)
 		}
 	}
 }

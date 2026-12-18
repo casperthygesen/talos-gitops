@@ -51,7 +51,8 @@ func ParseRequest(name string, d map[string]string) (Request, error) {
 	if r.Action == "revoke" {
 		return r, nil
 	}
-	if r.Minutes, err = strconv.Atoi(d["minutes"]); err != nil || r.Minutes < 1 {
+	// the API server refuses a token shorter than 10 minutes, after the old grant is already removed
+	if r.Minutes, err = strconv.Atoi(d["minutes"]); err != nil || r.Minutes < 10 {
 		return r, errors.New("bad minutes")
 	}
 	for k, dst := range map[string]*[]byte{"authenticatorData": &r.Assertion.AuthenticatorData, "clientDataJSON": &r.Assertion.ClientDataJSON, "signature": &r.Assertion.Signature} {

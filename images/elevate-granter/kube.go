@@ -13,7 +13,10 @@ import (
 	"time"
 )
 
-const saDir = "/var/run/secrets/kubernetes.io/serviceaccount"
+const (
+	saDir   = "/var/run/secrets/kubernetes.io/serviceaccount"
+	maxBody = 4 << 20
+)
 
 // API is the one call the granter makes to the Kubernetes API.
 type API interface {
@@ -57,7 +60,10 @@ func (k *kube) Do(ctx context.Context, method, path, contentType string, body []
 		return 0, nil, err
 	}
 	defer resp.Body.Close()
-	b, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+	b, err := io.ReadAll(io.LimitReader(resp.Body, maxBody+1))
+	if err == nil && len(b) > maxBody {
+		err = fmt.Errorf("%s %s: the response is larger than %d bytes", method, path, maxBody)
+	}
 	return resp.StatusCode, b, err
 }
 
