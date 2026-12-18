@@ -54,6 +54,8 @@ Policies: `networkpolicy.yaml` next to each workload.
 
 Services annotated `omni-kube-service-exposer.sidero.dev/*` (grep for it) are published by Omni's exposer on the host network (traffic arrives as `host` or `remote-node`). Access control is Omni's login (*outside the repo*). `claude-elevate` is one of them and grants break-glass RBAC; `jobs` runs CronJobs now.
 
+A page that exposes a write is split in two. The exposed pod serves the HTML and forwards a few fixed requests; it holds no credential for the thing it changes and has no route to the API server. A second pod that nobody exposes holds the credential and checks every request itself. The Registry delete page is built this way (`registry-admin-ui-system` and `registry-admin-system`, `k8s/apps/registry-admin-system/README.md`); a page that reads cluster data needs API rights of its own and stays `core`.
+
 ## Network
 
 - Cilium enforces policy on every endpoint, with WireGuard. No `hostFirewall`. The egress gateway (`k8s/infra/post/cilium/ciliumegressgatewaypolicy.yaml`) gives the zones `agents`, `edge`, `egress` and `workstation` the source addresses 192.168.1.218 and .219; `core` leaves from the address of its node. The Deployment `kube-system/egress-gateway-ready` watches the gateway nodes and removes the ready label from one that is cordoned or not Ready, and sets it again after 120 s of Ready, so the policy moves its pods to the other gateway. With no eligible gateway the labels stay. The CronJob `egress-test-system/egress-test` calls an echo server on the LAN (`docs/egress-echo-pi/`) and fails unless the address it sees is a gateway address.
@@ -78,6 +80,13 @@ A zone is a trust level. It says how much damage a compromise of the workload do
 - `edge` receives input from networks that are not trusted (the internet, IoT devices and other untrusted LAN clients) or fetches and parses untrusted internet data. It is assumed compromised: it holds only what it needs, and the blast radius is limited by narrow flows. A service that IoT devices talk to is `edge` even with no internet-facing port.
 - `egress` is trusted like `core` but may reach the internet, because it holds long-lived credentials (the image signer, the GitHub token minters). It runs no CI or other arbitrary code, accepts nothing from outside the cluster and hands finished results inward.
 - `agents` and `workstation` are their own kinds: agent workloads, and hand-managed VMs.
+
+Principles that follow from this:
+
+- **What is exposed holds nothing.** A page that people reach through the exposer parses what it is sent. When it holds no credential for what it changes, no ServiceAccount token and has no route to the API server, it runs as `edge`, so a break-in stays small; its network policy names the pods it reaches. A page that needs API rights of its own stays `core`.
+- **What holds a credential is not exposed.** The pod with the certificate, token or right to change state has no exposer annotation, no LoadBalancer and an ingress rule for one caller. It lives in its own namespace, so no other pod shares its Secrets or ServiceAccounts.
+- **The callee checks, not the caller.** `core` accepts a call from `edge` when it is narrow: one port, one caller, fixed requests. The `core` side validates input, the time-limited grant and every guard on each request, because a caller in `edge` is assumed compromised. A call that only a network policy authenticates is written down as such, since the compromised caller is the legitimate one.
+- **A grant is checked where the credential is.** A break-glass switch (an Elevate tier) is read by the pod that holds the credential, never by the exposed one.
 
 To place a workload, ask in this order:
 
@@ -110,6 +119,7 @@ Flows between zones follow trust. `core` may accept a call from `edge` only when
 - The zone is the label and never part of the name. A zone change is a reviewed commit that edits the label. The Kyverno zone policies check network policies at admission only, so after a change re-read the policies in that namespace. A name with the zone in it would be a second copy of the label that can drift.
 - Name a namespace for what runs in it, not for who may reach the internet.
 - A namespace that holds only the keys and generated credentials of one purpose says so (`github-tokens-system`), so the policies that read from it stay narrow.
+- A pod that can delete or write shared state through a credential of its own has its namespace to itself (`registry-admin-system`), and the exposed page in front of it has another (`registry-admin-ui-system`).
 
 ## Pod security
 
