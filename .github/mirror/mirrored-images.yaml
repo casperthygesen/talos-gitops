@@ -174,6 +174,8 @@ mirror.gcr.io:
     library/traefik:
       # renovate: datasource=docker depName=mirror.gcr.io/library/traefik
       - "v3.8.2"
+      # v3.8.3 moved upstream after its first copy and zot keeps that copy; the pin of v3.8.3 is mirrored by its digest
+      - "sha256:06107e29a84b949f5c194b49407c5d09370ebc7e43d4fb1ae2b4652231cf7fb7"
     library/registry:
       # renovate: datasource=docker depName=mirror.gcr.io/library/registry
       - "3.1.4"
