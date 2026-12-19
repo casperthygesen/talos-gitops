@@ -231,6 +231,8 @@
         "!quay.io/cilium/**",
         "!quay.io/cilium/charts/cilium",
         "!quay.io/cilium/cilium-envoy",
+        "!quay.io/jetstack/cert-manager-csi-driver-spiffe",
+        "!quay.io/jetstack/cert-manager-csi-driver-spiffe-approver",
         "!quay.io/jetstack/cert-manager-*",
         "!quay.io/jetstack/charts/cert-manager",
         "!quay.io/jetstack/trust-manager",
