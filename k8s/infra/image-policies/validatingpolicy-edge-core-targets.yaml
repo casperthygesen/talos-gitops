@@ -75,7 +75,9 @@ spec:
           {'namespace': 'cockpit-system', 'label': 'k8s:app', 'value': 'zones-api', 'from': 'cockpit-pages-system'},
           // the admin API of the JuiceFS and registry Garage clusters: the Garage pages read health with a token scoped to read calls, port 3903
           {'namespace': 'juicefs-system', 'label': 'k8s:app.kubernetes.io/name', 'value': 'garage', 'from': 'cockpit-pages-system'},
-          {'namespace': 'registry-system', 'label': 'k8s:app.kubernetes.io/name', 'value': 'garage', 'from': 'cockpit-pages-system'}
+          {'namespace': 'registry-system', 'label': 'k8s:app.kubernetes.io/name', 'value': 'garage', 'from': 'cockpit-pages-system'},
+          // registry-config: the exposed Registry page reads the retention rules of zot's ConfigMap through it (read-only ServiceAccount, one path), port 8080
+          {'namespace': 'cockpit-system', 'label': 'k8s:app', 'value': 'registry-config', 'from': 'cockpit-pages-system'}
         ]
   validations:
     - expression: >-

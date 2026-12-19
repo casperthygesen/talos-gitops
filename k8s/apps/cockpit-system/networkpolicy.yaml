@@ -13,74 +13,6 @@ spec:
   egress:
     - {}
 ---
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: registry
-  namespace: cockpit-system
-spec:
-  endpointSelector:
-    matchLabels:
-      app: registry
-  ingress:
-    - fromCIDR:
-        - 192.168.1.6/31
-        - 192.168.1.8/29
-        - 192.168.1.16/28
-        - 192.168.1.32/27
-        - 192.168.1.64/26
-        - 192.168.1.128/26
-        - 192.168.1.192/29
-        - 192.168.1.200/32
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
-    - fromEntities:
-        - host
-        - remote-node
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
-            k8s:app: claude-rc
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: kube-dns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: ANY
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
-            k8s:app.kubernetes.io/name: vmsingle
-      toPorts:
-        - ports:
-            - port: "8429"
-              protocol: TCP
-    # zot search API (repository names and sizes)
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: registry-system
-            k8s:app.kubernetes.io/name: zot
-      toPorts:
-        - ports:
-            - port: "5000"
-              protocol: TCP
-    # the zot-config ConfigMap (retention rules), read-only through the ServiceAccount's Role
-    - toEntities:
-        - kube-apiserver
----
 # Elevate Claude. claude-rc has no ingress rule: it receives the rights the page grants, so it must not reach the page.
 # The pod does not carry the prometheus-scrape label, whose cluster-wide rule would also open 8080.
 apiVersion: cilium.io/v2
@@ -254,3 +186,44 @@ spec:
         - ports:
             - port: "8429"
               protocol: TCP
+
+---
+# The one pod of this namespace that reads the cluster for a page: the retention rules of zot's ConfigMap. Only the exposed registry page (cockpit-pages-system) calls it.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: registry-config
+  namespace: cockpit-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: registry-config
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
+            k8s:app: registry
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # no prometheus-scrape label: the cluster-wide scrape policy would also open 8080 to VMSingle
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
+      toPorts:
+        - ports:
+            - port: "4195"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEntities:
+        - kube-apiserver

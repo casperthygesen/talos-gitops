@@ -18,6 +18,10 @@ resources:
   - garage/deployment.yaml
   - garage/service.yaml
   - garage/podmonitor.yaml
+  - registry/deployment.yaml
+  - registry/service.yaml
+  - registry/podmonitor.yaml
+  - registry/prometheusrule.yaml
   - zones/deployment.yaml
   - zones/service.yaml
   - zones/podmonitor.yaml
@@ -61,6 +65,14 @@ configMapGenerator:
     files:
       - garage/redpanda-connect.yaml
       - garage/index.html
+  - name: registry-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - registry/redpanda-connect.yaml
+      - registry/index.html
   - name: zones-connect-config
     namespace: cockpit-pages-system
     options:
