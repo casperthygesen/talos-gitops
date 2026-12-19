@@ -1,0 +1,57 @@
+---
+# The Zones page. It holds no token: the data comes from zones-api (cockpit-system), which reads the Kubernetes API and VictoriaMetrics.
+http:
+  enabled: true
+  address: 0.0.0.0:4195
+  debug_endpoints: false
+
+input:
+  http_server:
+    address: 0.0.0.0:8080
+    path: /
+    allowed_verbs:
+      - GET
+    sync_response:
+      status: '${! @status.or("200") }'
+      headers:
+        Content-Type: '${! @content_type.or("application/json") }'
+        Cache-Control: no-store
+
+pipeline:
+  processors:
+    - switch:
+        - check: '@http_server_request_path == "/" || @http_server_request_path == "/index.html"'
+          processors:
+            - mapping: |
+                meta content_type = "text/html; charset=utf-8"
+                root = file("/etc/connect/index.html").string().replace_all("@@COCKPIT_URL@@", env("OMNI_URL").not_null().replace_all("%s", "cockpit"))
+
+        - check: '@http_server_request_path == "/healthz"'
+          processors:
+            - mapping: |
+                meta content_type = "text/plain"
+                root = "ok"
+
+        - check: '@http_server_request_path == "/api/v1/zones"'
+          processors:
+            - http:
+                url: '${ZONES_API_URL:http://zones-api.cockpit-system.svc}/api/v1/zones'
+                verb: GET
+                timeout: 30s
+
+        - processors:
+            - mapping: |
+                meta status = "404"
+                root = {"error": "not found"}
+
+    - catch:
+        - log:
+            level: WARN
+            message: request failed
+            fields_mapping: 'root.error = error()'
+        - mapping: |
+            meta status = "502"
+            root = {"error": "upstream unavailable"}
+
+output:
+  sync_response: {}

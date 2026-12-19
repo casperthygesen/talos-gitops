@@ -3,14 +3,14 @@
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
-  name: zones
+  name: zones-api
   namespace: cockpit-system
   labels:
     release: kube-prometheus-stack
 spec:
   selector:
     matchLabels:
-      app: zones
+      app: zones-api
   podMetricsEndpoints:
     - port: metrics
       path: /metrics
