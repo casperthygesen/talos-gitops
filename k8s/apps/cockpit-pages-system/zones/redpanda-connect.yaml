@@ -44,7 +44,7 @@ pipeline:
           processors:
             - resource: backend_login
             - http:
-                url: '${ZONES_API_URL:http://zones-api.cockpit-system.svc}/api/v1/zones'
+                url: '${ZONES_API_URL:http://127.0.0.1:8081}/api/v1/zones'
                 verb: GET
                 headers:
                   Authorization: 'Bearer ${! @backend_token }'

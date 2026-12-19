@@ -145,6 +145,9 @@ mirror.gcr.io:
     dxflrs/garage:
       # renovate: datasource=docker depName=mirror.gcr.io/dxflrs/garage
       - "sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013" # v2.6.0
+    envoyproxy/envoy:
+      # renovate: datasource=docker depName=mirror.gcr.io/envoyproxy/envoy
+      - "sha256:09ca6f2140a61ad8df11779a4a30d52b48433d444466328494f9188c9c35eded" # distroless-v1.40.2
     juicedata/juicefs-csi-driver:
       # renovate: datasource=docker depName=mirror.gcr.io/juicedata/juicefs-csi-driver
       - "sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976" # v0.34.0

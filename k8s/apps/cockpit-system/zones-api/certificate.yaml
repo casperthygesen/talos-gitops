@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cert-manager.io/certificate_v1.json
+# The serving certificate of the mTLS proxy in front of zones-api; the Zones page checks it against the internal root CA (injected into every pod).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: zones-api-tls
+  namespace: cockpit-system
+spec:
+  secretName: zones-api-tls
+  usages:
+    - server auth
+  dnsNames:
+    - zones-api.cockpit-system.svc
+    - zones-api.cockpit-system.svc.cluster.local
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  issuerRef:
+    name: certificate-cluster-issuer
+    kind: ClusterIssuer

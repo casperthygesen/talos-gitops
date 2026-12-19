@@ -26,6 +26,34 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
+        # the client side of the mTLS call to zones-api (envoy.yaml): connect calls it on the loopback; the pod's identity is
+        # spiffe://portableinfo.cloud/ns/cockpit-pages-system/sa/zones
+        - name: mtls
+          image: mirror.gcr.io/envoyproxy/envoy:distroless-v1.40.2@sha256:09ca6f2140a61ad8df11779a4a30d52b48433d444466328494f9188c9c35eded
+          args:
+            - -c
+            - /etc/envoy/envoy.yaml
+            - --disable-hot-restart
+          # no probes: the image has no shell or wget for an exec probe on the loopback, and the kubelet's probes from the node address are denied under gVisor
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: envoy-config
+              mountPath: /etc/envoy
+              readOnly: true
+            - name: spiffe
+              mountPath: /var/run/secrets/spiffe.io
+              readOnly: true
         - name: connect
           image: mirror.gcr.io/redpandadata/connect:4.122.0@sha256:134af692caf33585d0c5bc7abbd47692a23560caa4b543abe9992fb601c31476
           args:
@@ -76,11 +104,6 @@ spec:
             - name: backend-token
               mountPath: /var/run/secrets/backend
               readOnly: true
-            # trial of csi-driver-spiffe (#2784): the page does not read it yet; the pod's identity is
-            # spiffe://portableinfo.cloud/ns/cockpit-pages-system/sa/zones
-            - name: spiffe
-              mountPath: /var/run/secrets/spiffe.io
-              readOnly: true
             - name: tmp
               mountPath: /tmp
             - name: config
@@ -98,6 +121,11 @@ spec:
           csi:
             driver: spiffe.csi.cert-manager.io
             readOnly: true
+            volumeAttributes:
+              spiffe.csi.cert-manager.io/fs-group: "10001"
+        - name: envoy-config
+          configMap:
+            name: zones-envoy-config
         - name: tmp
           emptyDir: {}
         - name: config
