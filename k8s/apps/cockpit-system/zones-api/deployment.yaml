@@ -36,7 +36,7 @@ spec:
             - /etc/envoy/envoy.yaml
             - --disable-hot-restart
             - --component-log-level
-            - tls:debug,connection:debug
+            - connection:debug,secret:debug
           ports:
             - name: https
               containerPort: 8443
