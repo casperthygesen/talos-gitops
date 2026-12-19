@@ -14,6 +14,10 @@ resources:
   - volumes/deployment.yaml
   - volumes/service.yaml
   - volumes/podmonitor.yaml
+  - registry/deployment.yaml
+  - registry/service.yaml
+  - registry/podmonitor.yaml
+  - registry/prometheusrule.yaml
 configMapGenerator:
   # the links the pages serve: each page fills its @@TOKEN@@ placeholders from these at request time
   - name: page-links
