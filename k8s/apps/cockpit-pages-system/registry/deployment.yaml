@@ -69,9 +69,15 @@ spec:
             - name: config
               mountPath: /etc/connect
               readOnly: true
+            - name: zot-config
+              mountPath: /etc/zot
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
         - name: config
           configMap:
             name: registry-connect-config
+        - name: zot-config
+          configMap:
+            name: zot-config
