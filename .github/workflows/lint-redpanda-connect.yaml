@@ -55,7 +55,7 @@ jobs:
           mapfile -t files < <(git ls-files '*/redpanda-connect.yaml' | grep -v '/rendered/')
           [ "${#files[@]}" -gt 0 ] || { echo "::error::no redpanda-connect.yaml found"; exit 1; }
           printf 'Linting %s\n' "${files[@]}"
-          # the pipelines read /etc/connect/index.html and enroll.html with file(); an empty page stands in for each
+          # the pipelines read /etc/connect/index.html and enroll.html, and the Registry page /etc/zot/config.json, with file(); an empty file stands in for each
           : > "${RUNNER_TEMP}/index.html"
-          podman run --rm --volume "${PWD}:/repo:ro" --volume "${RUNNER_TEMP}/index.html:/etc/connect/index.html:ro" --volume "${RUNNER_TEMP}/index.html:/etc/connect/enroll.html:ro" --workdir /repo \
+          podman run --rm --volume "${PWD}:/repo:ro" --volume "${RUNNER_TEMP}/index.html:/etc/connect/index.html:ro" --volume "${RUNNER_TEMP}/index.html:/etc/connect/enroll.html:ro" --volume "${RUNNER_TEMP}/index.html:/etc/zot/config.json:ro" --workdir /repo \
             "mirror.gcr.io/redpandadata/connect:${CONNECT_VERSION}" lint --skip-env-var-check "${files[@]}"
