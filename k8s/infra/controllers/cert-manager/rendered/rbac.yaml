@@ -340,7 +340,11 @@ rules:
     verbs: ["approve"]
     resourceNames:
       - "issuers.cert-manager.io/*"
-      - "clusterissuers.cert-manager.io/*"
+      - "clusterissuers.cert-manager.io/certificate-cluster-issuer"
+      - "clusterissuers.cert-manager.io/letsencrypt-dns01"
+      - "clusterissuers.cert-manager.io/portableinfo-pmx01-root-ca-bootstrap"
+      - "clusterissuers.cert-manager.io/zot-client"
+      - "clusterissuers.cert-manager.io/spiffe-ca-bootstrap"
 ---
 # Source: cert-manager/templates/rbac.yaml
 # Permission to:
