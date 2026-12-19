@@ -3,7 +3,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: zones
-  namespace: cockpit-system
+  namespace: cockpit-pages-system
 spec:
   replicas: 1
   strategy:
@@ -16,8 +16,8 @@ spec:
       labels:
         app: zones
     spec:
-      serviceAccountName: zones
       automountServiceAccountToken: false
+      runtimeClassName: gvisor # an edge pod that answers requests from the LAN and Omni
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -65,23 +65,9 @@ spec:
             - name: config
               mountPath: /etc/connect
               readOnly: true
-            - name: kube-api-access
-              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
-              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
         - name: config
           configMap:
             name: zones-connect-config
-        - name: kube-api-access
-          projected:
-            sources:
-              - serviceAccountToken:
-                  path: token
-                  expirationSeconds: 3600
-              - configMap:
-                  name: kube-root-ca.crt
-                  items:
-                    - key: ca.crt
-                      path: ca.crt

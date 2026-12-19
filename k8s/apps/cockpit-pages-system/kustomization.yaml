@@ -22,6 +22,9 @@ resources:
   - registry/service.yaml
   - registry/podmonitor.yaml
   - registry/prometheusrule.yaml
+  - zones/deployment.yaml
+  - zones/service.yaml
+  - zones/podmonitor.yaml
 configMapGenerator:
   # the links the pages serve: each page fills its @@TOKEN@@ placeholders from these at request time
   - name: page-links
@@ -70,3 +73,11 @@ configMapGenerator:
     files:
       - registry/redpanda-connect.yaml
       - registry/index.html
+  - name: zones-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - zones/redpanda-connect.yaml
+      - zones/index.html

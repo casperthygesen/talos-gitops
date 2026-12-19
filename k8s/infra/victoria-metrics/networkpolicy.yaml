@@ -55,7 +55,7 @@ spec:
             k8s:app: cockpit
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: zones
+            k8s:app: zones-api
       toPorts:
         - ports:
             - port: "8429"

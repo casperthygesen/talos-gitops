@@ -1,5 +1,6 @@
 ---
-# Zones page. Every request reads the Kubernetes API live (GET only, the zones ServiceAccount has no write verbs) and holds no data.
+# The data of the Zones page. Every request reads the Kubernetes API live (GET only, the zones-api ServiceAccount has no write verbs) and holds no data.
+# The exposed page (cockpit-pages-system) holds no token and calls this pod, which is not exposed itself.
 # /api/v1/zones gives the namespaces with their zone, the workloads with their pod labels, the egress rules that reach the internet (toFQDNs,
 # the world and all entities, CIDRs), the ingress rules from outside the cluster, the LoadBalancer and Omni-exposed Services, and the Cilium
 # egress gateway policies and nodes; the page matches selectors in the browser.
@@ -21,6 +22,8 @@ input:
     path: /
     allowed_verbs:
       - GET
+    # inside the 30 s the page waits for this pod
+    timeout: 25s
     sync_response:
       status: '${! @status.or("200") }'
       headers:
@@ -31,12 +34,6 @@ pipeline:
   threads: 1
   processors:
     - switch:
-        - check: '@http_server_request_path == "/" || @http_server_request_path == "/index.html"'
-          processors:
-            - mapping: |
-                meta content_type = "text/html; charset=utf-8"
-                root = file("/etc/connect/index.html").string().replace_all("@@COCKPIT_URL@@", env("OMNI_URL").not_null().replace_all("%s", "cockpit"))
-
         - check: '@http_server_request_path == "/healthz"'
           processors:
             - mapping: |

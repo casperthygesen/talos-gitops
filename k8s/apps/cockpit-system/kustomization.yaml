@@ -18,16 +18,16 @@ resources:
   - elevate/podmonitor.yaml
   - elevate/granter-deployment.yaml
   - elevate/granter-podmonitor.yaml
+  - zones-api/rbac.yaml
+  - zones-api/deployment.yaml
+  - zones-api/service.yaml
+  - zones-api/podmonitor.yaml
   - jobs/rbac.yaml
   - jobs/validatingadmissionpolicy.yaml
   - jobs/validatingadmissionpolicybinding.yaml
   - jobs/deployment.yaml
   - jobs/service.yaml
   - jobs/podmonitor.yaml
-  - zones/rbac.yaml
-  - zones/deployment.yaml
-  - zones/service.yaml
-  - zones/podmonitor.yaml
 configMapGenerator:
   # the links the pages serve: each page fills its @@TOKEN@@ placeholders from these at request time
   - name: page-links
@@ -57,14 +57,13 @@ configMapGenerator:
     files:
       - jobs/redpanda-connect.yaml
       - jobs/index.html
-  - name: zones-connect-config
+  - name: zones-api-connect-config
     namespace: cockpit-system
     options:
       annotations:
         kustomize.toolkit.fluxcd.io/substitute: disabled
     files:
-      - zones/redpanda-connect.yaml
-      - zones/index.html
+      - zones-api/redpanda-connect.yaml
   - name: registry-config-connect-config
     namespace: cockpit-system
     options:

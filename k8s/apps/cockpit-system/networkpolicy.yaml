@@ -140,41 +140,20 @@ spec:
     - toEntities:
         - kube-apiserver
 ---
-# Zones. Read-only, so claude-rc may read it too. It reads the API server and VMSingle only.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: zones
+  name: zones-api
   namespace: cockpit-system
 spec:
   endpointSelector:
     matchLabels:
-      app: zones
+      app: zones-api
   ingress:
-    - fromCIDR:
-        - 192.168.1.6/31
-        - 192.168.1.8/29
-        - 192.168.1.16/28
-        - 192.168.1.32/27
-        - 192.168.1.64/26
-        - 192.168.1.128/26
-        - 192.168.1.192/29
-        - 192.168.1.200/32
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
-    - fromEntities:
-        - host
-        - remote-node
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: claude-system
-            k8s:app: claude-rc
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
+            k8s:app: zones
       toPorts:
         - ports:
             - port: "8080"
