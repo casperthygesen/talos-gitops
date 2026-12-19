@@ -27,7 +27,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: be3ecaef8cf333434f62ad49e5c007545bd00a224eb64daeba2c6665c311ae69
+        checksum/config: 82e8964bc71d7092ab250a20d1e20813c0cc2df5526029df6e084bc9f804a488
       labels:
         app: polaris
         app.kubernetes.io/instance: polaris

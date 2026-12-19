@@ -835,6 +835,12 @@ data:
         target: cilium.io/CiliumNetworkPolicy
     exemptions:
       - controllerNames:
+        - zones
+        namespace: cockpit-pages-system
+        rules:
+        - livenessProbeMissing
+        - readinessProbeMissing
+      - controllerNames:
         - kube-apiserver
         - kube-controller-manager
         - kube-scheduler
