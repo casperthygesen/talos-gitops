@@ -573,3 +573,56 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+---
+# Elevate Claude. claude-rc has no ingress rule: it receives the rights the page grants, so it must not reach the page.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: claude-elevate
+  namespace: cockpit-pages-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: claude-elevate
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # The cockpit reads the active grants
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: agents-helpers-system
+            k8s:app: cockpit
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
+      toPorts:
+        - ports:
+            - port: "4195"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:app: elevate-api
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

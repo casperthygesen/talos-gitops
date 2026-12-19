@@ -28,6 +28,9 @@ resources:
   - jobs/deployment.yaml
   - jobs/service.yaml
   - jobs/podmonitor.yaml
+  - elevate/deployment.yaml
+  - elevate/service.yaml
+  - elevate/podmonitor.yaml
 configMapGenerator:
   # the links the pages serve: each page fills its @@TOKEN@@ placeholders from these at request time
   - name: page-links
@@ -92,3 +95,12 @@ configMapGenerator:
     files:
       - jobs/redpanda-connect.yaml
       - jobs/index.html
+  - name: claude-elevate-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - elevate/redpanda-connect.yaml
+      - elevate/index.html
+      - elevate/enroll.html

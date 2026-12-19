@@ -13,30 +13,22 @@ spec:
   egress:
     - {}
 ---
-# Elevate Claude. claude-rc has no ingress rule: it receives the rights the page grants, so it must not reach the page.
+# The API behind the Elevate page: it writes the grant requests and lists namespaces and ServiceAccounts, so only the exposed page (cockpit-pages-system) calls it.
 # The pod does not carry the prometheus-scrape label, whose cluster-wide rule would also open 8080.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: claude-elevate
+  name: elevate-api
   namespace: cockpit-system
 spec:
   endpointSelector:
     matchLabels:
-      app: claude-elevate
+      app: elevate-api
   ingress:
-    - fromEntities:
-        - host
-        - remote-node
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
-    # The cockpit reads the active grants
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: agents-helpers-system
-            k8s:app: cockpit
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
+            k8s:app: claude-elevate
       toPorts:
         - ports:
             - port: "8080"
