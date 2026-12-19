@@ -76,6 +76,11 @@ spec:
             - name: backend-token
               mountPath: /var/run/secrets/backend
               readOnly: true
+            # trial of csi-driver-spiffe (#2784): the page does not read it yet; the pod's identity is
+            # spiffe://portableinfo.cloud/ns/cockpit-pages-system/sa/zones
+            - name: spiffe
+              mountPath: /var/run/secrets/spiffe.io
+              readOnly: true
             - name: tmp
               mountPath: /tmp
             - name: config
@@ -89,6 +94,10 @@ spec:
                   audience: zones-api
                   path: token
                   expirationSeconds: 600
+        - name: spiffe
+          csi:
+            driver: spiffe.csi.cert-manager.io
+            readOnly: true
         - name: tmp
           emptyDir: {}
         - name: config

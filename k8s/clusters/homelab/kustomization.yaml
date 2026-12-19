@@ -49,7 +49,6 @@ resources:
   - app-juicefs-system.yaml
   - app-registry-admin-system.yaml
   - app-registry-admin-ui-system.yaml
-  - app-spiffe-trial-system.yaml
   - app-shelly-mqtt.yaml
   - virtualmachines.yaml
 configMapGenerator:
