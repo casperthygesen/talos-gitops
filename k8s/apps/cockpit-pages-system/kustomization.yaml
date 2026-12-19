@@ -18,6 +18,10 @@ resources:
   - garage/deployment.yaml
   - garage/service.yaml
   - garage/podmonitor.yaml
+  - registry/deployment.yaml
+  - registry/service.yaml
+  - registry/podmonitor.yaml
+  - registry/prometheusrule.yaml
 configMapGenerator:
   # the links the pages serve: each page fills its @@TOKEN@@ placeholders from these at request time
   - name: page-links
@@ -58,3 +62,11 @@ configMapGenerator:
     files:
       - garage/redpanda-connect.yaml
       - garage/index.html
+  - name: registry-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - registry/redpanda-connect.yaml
+      - registry/index.html

@@ -55,9 +55,6 @@ spec:
             k8s:app: cockpit
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: registry
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: zones
       toPorts:
         - ports:
@@ -83,6 +80,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-pages-system
             k8s:app: garage-registry
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
+            k8s:app: registry
       toPorts:
         - ports:
             - port: "8429"
