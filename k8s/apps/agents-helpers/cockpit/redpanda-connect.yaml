@@ -828,7 +828,7 @@ processor_resources:
               request_map: 'root = ""'
               processors:
                 - http:
-                    url: '${JOBS_URL:http://jobs.cockpit-system.svc}/api/v1/status'
+                    url: '${JOBS_URL:http://jobs.cockpit-pages-system.svc}/api/v1/status'
                     verb: GET
                     timeout: 10s
                 - mapping: |

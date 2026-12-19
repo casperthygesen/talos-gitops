@@ -25,6 +25,9 @@ resources:
   - zones/deployment.yaml
   - zones/service.yaml
   - zones/podmonitor.yaml
+  - jobs/deployment.yaml
+  - jobs/service.yaml
+  - jobs/podmonitor.yaml
 configMapGenerator:
   # the links the pages serve: each page fills its @@TOKEN@@ placeholders from these at request time
   - name: page-links
@@ -81,3 +84,11 @@ configMapGenerator:
     files:
       - zones/redpanda-connect.yaml
       - zones/index.html
+  - name: jobs-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - jobs/redpanda-connect.yaml
+      - jobs/index.html

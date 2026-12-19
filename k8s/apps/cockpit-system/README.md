@@ -1,6 +1,6 @@
 # cockpit-system
 
-The status and break-glass pages the cockpit links to: usage, Trivy, Volumes, Garage (one per cluster), Registry, Elevate, Run jobs and Zones. Each is a Redpanda Connect pod with a page behind the Omni login. The namespace has zone `core` and no internet access. The cockpit pod itself runs in `agents-helpers-system` because it calls GitHub.
+The status and break-glass pages the cockpit links to: usage, Trivy, Volumes, Garage (one per cluster), Registry, Elevate, Run jobs and Zones. The Elevate page, `jobs-api`, `registry-config` and `zones-api` run here; the other pages run in `cockpit-pages-system`. Each is a Redpanda Connect pod with a page behind the Omni login. The namespace has zone `core` and no internet access. The cockpit pod itself runs in `agents-helpers-system` because it calls GitHub.
 
 The Usage, Trivy, Volumes, Garage, Registry and Zones pages only read and run in `cockpit-pages-system` (zone `edge`, `../cockpit-pages-system/`): the sections below describe them, and the paths `usage/`, `trivy/`, `volumes/`, `garage/`, `registry/` and `zones/` are in that directory. `registry-config/` and `zones-api/` stay here: they hold the ServiceAccount tokens that read the retention rules of zot's ConfigMap and the cluster, and serve only that to their page.
 
@@ -148,11 +148,11 @@ Two pods: the page (`claude-elevate`, Redpanda Connect, `elevate/redpanda-connec
 
 ### Run jobs (CronJobs now)
 
-A page behind the Omni exposer (`Service/jobs`, port 50098), in its own pod so that the elevator keeps no `jobs` rights. It lists the CronJobs of
+A page behind the Omni exposer (`Service/jobs` in `cockpit-pages-system`, port 50098) that holds no token and forwards three requests to `jobs-api/` here (not exposed; it holds `ServiceAccount/job-runner` and checks the csrf value and the opt-in label), in its own pod so that the elevator keeps no `jobs` rights. It lists the CronJobs of
 the opted-in namespaces with their schedule, time zone, next run (computed in the browser with Croner; Kubernetes reports none) and last run, and runs
-one now (`POST /api/v1/jobs`), the way `kubectl create job --from=cronjob/<name>` does. The pod creates the Job from the CronJob's own template and
+one now (`POST /api/v1/jobs`), the way `kubectl create job --from=cronjob/<name>` does. `jobs-api` creates the Job from the CronJob's own template and
 owner reference; Claude's tokens get no `jobs` rights. **Show logs** on each job reads the last 300 lines of the newest run's pod (`GET /api/v1/logs?namespace=&cronjob=`;
-manual runs included; refreshes every 5 s until the run finishes). Routes and steps: `jobs/redpanda-connect.yaml`.
+manual runs included; refreshes every 5 s until the run finishes). Routes and steps: `jobs-api/redpanda-connect.yaml`; the page and its forwarding: `../cockpit-pages-system/jobs/`.
 
 - **Opt-in.** Only namespaces labelled `jobs/run: "true"` (`dependency-track-system`, `trivy-system`, `juicefs-system`, `registry-system`); the page shows each CronJob's one-line description from its
   annotation `jobs/description` (add it to every CronJob in such a namespace). The annotations `jobs/group` (a heading) and
@@ -160,7 +160,7 @@ manual runs included; refreshes every 5 s until the run finishes). Routes and st
 - **Limits.** `ServiceAccount/job-runner` can list namespaces, CronJobs and Jobs (a CronJob counts as running while a Job it owns is unfinished, manual ones included), get a CronJob, list pods, read pod logs and create Jobs, nothing else (the logs route checks the namespace label itself, as a ClusterRole cannot). The admission policy
   `job-runner` allows a Job only in an opted-in namespace, with the manual annotation, one CronJob owner. The policy cannot compare the pod spec
   with the CronJob's, so the pod's token (`create jobs` cluster-wide, gated by that label) is the trust boundary.
-- **Reach.** Only the Omni exposer, the cockpit (page port, read-only status; it drops the csrf value) and VMSingle (metrics port) reach the pod, never
+- **Reach.** Only the page pod reaches `jobs-api` (VMSingle the metrics port). Only the Omni exposer, the cockpit (page port, read-only status; it drops the csrf value) and VMSingle reach the page, never
   `claude-rc`. A POST must carry the `csrf` value from the status, as on the Elevate page. Starts are log lines and count in `jobs_requests{action}`.
 
 ### Zones page and API

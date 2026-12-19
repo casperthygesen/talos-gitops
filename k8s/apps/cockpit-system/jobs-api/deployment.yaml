@@ -2,7 +2,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: jobs
+  name: jobs-api
   namespace: cockpit-system
 spec:
   replicas: 1
@@ -10,11 +10,11 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      app: jobs
+      app: jobs-api
   template:
     metadata:
       labels:
-        app: jobs
+        app: jobs-api
     spec:
       serviceAccountName: job-runner
       automountServiceAccountToken: false
@@ -31,9 +31,6 @@ spec:
             - -c
             - /etc/connect/redpanda-connect.yaml
             - --disable-telemetry
-          envFrom:
-            - configMapRef:
-                name: page-links
           ports:
             - name: http
               containerPort: 8080
@@ -73,7 +70,7 @@ spec:
           emptyDir: {}
         - name: config
           configMap:
-            name: jobs-connect-config
+            name: jobs-api-connect-config
         - name: kube-api-access
           projected:
             sources:

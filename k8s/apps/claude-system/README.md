@@ -9,7 +9,7 @@ claude.ai/code. No admin settings or environment key are needed. Docs: <https://
 | `rbac.yaml` | ServiceAccount `claude`; built-in `view` (no Secrets) plus read-only access to nodes, storage, CRDs and the CRD groups in use (including MetalLB, the ARC runner resources, the trivy-operator reports, External Secrets and the Renovate operator). No write verbs, no `pods/exec` |
 | `clusterrole-elevated.yaml` | The break-glass ClusterRoles `claude-ops`, `claude-debug`, `claude-storage` and `claude-flux`; nothing binds them by default |
 | `elevate/` | The "Elevate Claude" page (below): a Redpanda Connect pod, its RBAC, limits and admission policies |
-| `jobs/` | The "Run jobs" page (below): a Redpanda Connect pod with its own ServiceAccount, RBAC and admission policy |
+| `jobs-api/` | The API behind the "Run jobs" page (below): a Redpanda Connect pod with its own ServiceAccount, RBAC and admission policy |
 | `prometheusrule.yaml` | The recorded expiry date of the Omni service account key as a metric series, and the warning (30 days) and critical (7 days) alerts on it |
 | `networkpolicy.yaml` | Cilium default deny, then DNS, the Kubernetes API and TCP 443 to the hosts Claude Code needs |
 | `externalsecret.yaml` | ExternalSecret that copies the one-hour GitHub App installation token into `claude-github-token` every 30 minutes, read from `github-tokens-system` |
@@ -191,7 +191,7 @@ only the endpoint and the environment name differ:
 
 ## Pages in other namespaces
 
-The Elevate and Run jobs pages, `registry-config` and `zones-api` run in `cockpit-system`, the read-only usage, Trivy, Volumes, Garage, Registry and Zones pages in `cockpit-pages-system` (`../cockpit-system/`, [README](../cockpit-system/README.md); `../cockpit-pages-system/`); they are the pages the cockpit links to and have no internet access. Their tokens for `claude-rc` land in the Secret `claude-elevated-kubeconfigs` in `rbac.yaml` here.
+The Elevate page, `jobs-api`, `registry-config` and `zones-api` run in `cockpit-system`, the usage, Trivy, Volumes, Garage, Registry, Zones and Run jobs pages in `cockpit-pages-system` (`../cockpit-system/`, [README](../cockpit-system/README.md); `../cockpit-pages-system/`); they are the pages the cockpit links to and have no internet access. Their tokens for `claude-rc` land in the Secret `claude-elevated-kubeconfigs` in `rbac.yaml` here.
 
 The Update VMs page (`vm-upgrade/`), the share URLs page (`urlshare/`) and the cockpit (`cockpit/`) run in `agents-helpers-system` (`../agents-helpers/`, [README](../agents-helpers/README.md)): they reach the internet, so they are kept out of this namespace.
 
