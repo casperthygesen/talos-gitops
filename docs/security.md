@@ -128,7 +128,7 @@ Flows between zones follow trust. `core` may accept a call from `edge` only when
 Every namespace sets its level (`grep -r pod-security.kubernetes.io k8s`) except `kube-system` and `flux-system`, which get Talos's built-in default (enforce `baseline`, audit and warn `restricted`, `kube-system` exempt), set *outside the repo*. Not `restricted`:
 
 - `baseline`: `arc-runners-system`, `policy-system`, `dependency-track-jobs-system`, `arc-controller-system`, `cdi-system`, `adguard-system`, `trivy-system`, `claude-vm-system`, `homeserver-vm-system`.
-- `privileged`: `metallb-system`, `openebs-system`, `registry-system`, `juicefs-system`, `kubevirt-system`, `kube-prometheus-stack-system`.
+- `privileged`: `metallb-system`, `openebs-system`, `csi-driver-spiffe-system`, `registry-system`, `juicefs-system`, `kubevirt-system`, `kube-prometheus-stack-system`.
 
 Pods created at runtime (CNPG, ARC, Kyverno, CDI, Trivy scan jobs) are not in the repo; their namespace's level applies.
 

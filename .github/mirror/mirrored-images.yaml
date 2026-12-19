@@ -230,6 +230,12 @@ quay.io:
     jetstack/cert-manager-cainjector:
       # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-cainjector
       - "sha256:bdadc8b553f396f148ad62586b573f8faf47a1e4fc4891114374e1ac387aa7ca" # v1.22.0
+    jetstack/cert-manager-csi-driver-spiffe:
+      # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-csi-driver-spiffe
+      - "sha256:9e7c9e0f80f35adcde3294ae40ff5abea3777344cded06d2c9c2ee5c2e92e2b0" # v0.16.0
+    jetstack/cert-manager-csi-driver-spiffe-approver:
+      # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-csi-driver-spiffe-approver
+      - "sha256:0a66b352c21249cef3739f78f0b9595fa8eacdf3d6a22612969db62df09d3f8c" # v0.16.0
     jetstack/cert-manager-controller:
       # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-controller
       - "sha256:cf1702d844d598bb53e8a4dd4effe4f841b3794859283f82fb8f450dd0e46802" # v1.22.0

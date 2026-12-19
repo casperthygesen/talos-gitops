@@ -249,4 +249,5 @@ rules:
       - ghcr.io/traefik/helm/traefik
       - ghcr.io/valkey-io/valkey-helm/*
       - quay.io/jetstack/charts/trust-manager
+      - quay.io/jetstack/charts/cert-manager-csi-driver-spiffe
     unsigned: true
