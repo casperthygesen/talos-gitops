@@ -29,6 +29,7 @@ resources:
   - gitops-infra-dependency-track-jobs-system.yaml
   - gitops-infra-trivy-system.yaml
   - gitops-infra-reloader-system.yaml
+  - gitops-infra-csi-driver-spiffe-system.yaml
   - gitops-infra-kubevirt.yaml
   - gitops-infra-post.yaml
   - gitops-infra-kyverno-policies.yaml

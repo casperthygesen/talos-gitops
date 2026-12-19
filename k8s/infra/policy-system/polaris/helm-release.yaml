@@ -967,6 +967,26 @@ spec:
           rules:
             - livenessProbeMissing
             - readinessProbeMissing
+        # the node driver publishes volumes into the kubelet directory (privileged, root, host paths); its sidecars set no resources and the chart has no value for them
+        - namespace: csi-driver-spiffe-system
+          controllerNames:
+            - cert-manager-csi-driver-spiffe-driver
+          rules:
+            - runAsPrivileged
+            - runAsRootAllowed
+            - privilegeEscalationAllowed
+            - hostPathSet
+            - cpuRequestsMissing
+            - memoryRequestsMissing
+            - memoryLimitsMissing
+        # the chart's Role has no rules unless a runtime issuer ConfigMap is set; the CI audit reads the empty list as wildcards
+        - namespace: csi-driver-spiffe-system
+          controllerNames:
+            - cert-manager-csi-driver-spiffe
+          rules:
+            - rolePodExecAttach
+            - rolebindingClusterAdminRole
+            - rolebindingRolePodExecAttach
         # FUSE mounts into the kubelet directory: the plugin is privileged (the controller adds SYS_ADMIN) and the chart sets no securityContext
         # or probes on its sidecars, which serve nothing to probe
         - namespace: juicefs-system

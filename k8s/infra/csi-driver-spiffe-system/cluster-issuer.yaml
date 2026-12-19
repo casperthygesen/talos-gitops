@@ -1,0 +1,17 @@
+---
+# The CA of the SPIFFE identities, apart from certificate-cluster-issuer: only the approver of csi-driver-spiffe approves requests for it.
+# A ClusterIssuer reads its CA Secret from the cluster resource namespace (cert-manager-system).
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: spiffe-ca-bootstrap
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: spiffe-ca
+spec:
+  ca:
+    secretName: spiffe-ca

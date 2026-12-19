@@ -21,6 +21,15 @@ spec:
   values:
     global:
       priorityClassName: platform
+    # The built-in approver approves these signers. clusterissuers.cert-manager.io/spiffe-ca is left out on purpose: only the approver of
+    # csi-driver-spiffe may approve it, as it checks each request's identity. A new ClusterIssuer needs an entry here.
+    approveSignerNames:
+      - issuers.cert-manager.io/*
+      - clusterissuers.cert-manager.io/certificate-cluster-issuer
+      - clusterissuers.cert-manager.io/letsencrypt-dns01
+      - clusterissuers.cert-manager.io/portableinfo-pmx01-root-ca-bootstrap
+      - clusterissuers.cert-manager.io/zot-client
+      - clusterissuers.cert-manager.io/spiffe-ca-bootstrap
     acmesolver:
       image:
         # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-acmesolver versioning=semver

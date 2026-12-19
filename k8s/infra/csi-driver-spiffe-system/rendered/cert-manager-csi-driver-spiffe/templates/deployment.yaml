@@ -1,0 +1,77 @@
+---
+# Source: cert-manager-csi-driver-spiffe/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cert-manager-csi-driver-spiffe-approver
+  namespace: csi-driver-spiffe-system
+  labels:
+    app.kubernetes.io/instance: csi-driver-spiffe
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: cert-manager-csi-driver-spiffe
+    app.kubernetes.io/version: v0.16.0
+    helm.sh/chart: cert-manager-csi-driver-spiffe-v0.16.0
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cert-manager-csi-driver-spiffe-approver
+  template:
+    metadata:
+      labels:
+        app: cert-manager-csi-driver-spiffe-approver
+        app.kubernetes.io/instance: csi-driver-spiffe
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: cert-manager-csi-driver-spiffe
+        app.kubernetes.io/version: v0.16.0
+        helm.sh/chart: cert-manager-csi-driver-spiffe-v0.16.0
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      serviceAccountName: cert-manager-csi-driver-spiffe-approver
+      containers:
+        - name: cert-manager-csi-driver-spiffe-approver
+          image: "quay.io/jetstack/cert-manager-csi-driver-spiffe-approver:v0.16.0@sha256:0a66b352c21249cef3739f78f0b9595fa8eacdf3d6a22612969db62df09d3f8c"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9402
+          readinessProbe:
+            httpGet:
+              port: 6060
+              path: "/readyz"
+            initialDelaySeconds: 3
+            periodSeconds: 7
+          args:
+            - --log-level=1
+            - --csi-driver-name=spiffe.csi.cert-manager.io
+            - --certificate-request-duration=24h
+            - --issuer-name=spiffe-ca
+            - --issuer-kind=ClusterIssuer
+            - --issuer-group=cert-manager.io
+            - --trust-domain=portableinfo.cloud
+            - "--runtime-issuance-config-map-name="
+            - "--runtime-issuance-config-map-namespace=csi-driver-spiffe-system"
+            - --leader-election-namespace=$(POD_NAMESPACE)
+            - "--metrics-bind-address=:9402"
+            - "--readiness-probe-bind-address=:6060"
+            - --use-own-service-account=true
+            - "--driver-service-account=system:serviceaccount:csi-driver-spiffe-system:cert-manager-csi-driver-spiffe"
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+            readOnlyRootFilesystem: true
+      priorityClassName: "platform"
+      nodeSelector:
+        kubernetes.io/os: linux

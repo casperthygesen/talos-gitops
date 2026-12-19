@@ -1,0 +1,148 @@
+---
+# Source: cert-manager-csi-driver-spiffe/templates/daemonset.yaml
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: cert-manager-csi-driver-spiffe-driver
+  namespace: csi-driver-spiffe-system
+  labels:
+    app.kubernetes.io/instance: csi-driver-spiffe
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: cert-manager-csi-driver-spiffe
+    app.kubernetes.io/version: v0.16.0
+    helm.sh/chart: cert-manager-csi-driver-spiffe-v0.16.0
+spec:
+  selector:
+    matchLabels:
+      app: cert-manager-csi-driver-spiffe
+  template:
+    metadata:
+      labels:
+        app: cert-manager-csi-driver-spiffe
+        app.kubernetes.io/instance: csi-driver-spiffe
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: cert-manager-csi-driver-spiffe
+        app.kubernetes.io/version: v0.16.0
+        helm.sh/chart: cert-manager-csi-driver-spiffe-v0.16.0
+      annotations:
+        kubectl.kubernetes.io/default-container: cert-manager-csi-driver-spiffe
+    spec:
+      securityContext:
+        seccompProfile: {type: RuntimeDefault}
+      serviceAccountName: cert-manager-csi-driver-spiffe
+      containers:
+        - name: node-driver-registrar
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+            readOnlyRootFilesystem: true
+          image: "registry.k8s.io/sig-storage/csi-node-driver-registrar:v2.18.1@sha256:f847fb218cdf1d0f0fa79772ca6f46e11d25635eb49c06efb5dccd00b5245ef5"
+          imagePullPolicy: IfNotPresent
+          args:
+            - -v=1
+            - --csi-address=/plugin/csi.sock
+            - --kubelet-registration-path=/var/lib/kubelet/plugins/cert-manager-csi-driver-spiffe/csi.sock
+          env:
+            - name: KUBE_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+          volumeMounts:
+            - name: plugin-dir
+              mountPath: /plugin
+            - name: registration-dir
+              mountPath: /registration
+        - name: liveness-probe
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+            readOnlyRootFilesystem: true
+          image: "registry.k8s.io/sig-storage/livenessprobe:v2.20.1@sha256:d06ac4f9242654f278d9c8a4e343b0516542bfc614218d469959c6428765e97f"
+          imagePullPolicy: IfNotPresent
+          args:
+            - --csi-address=/plugin/csi.sock
+            - --probe-timeout=3s
+            - --health-port=9809
+            - -v=1
+          volumeMounts:
+            - name: plugin-dir
+              mountPath: /plugin
+        - name: cert-manager-csi-driver-spiffe
+          securityContext:
+            runAsUser: 0
+            privileged: true
+            capabilities: {drop: ["ALL"]}
+            readOnlyRootFilesystem: true
+          image: "quay.io/jetstack/cert-manager-csi-driver-spiffe:v0.16.0@sha256:9e7c9e0f80f35adcde3294ae40ff5abea3777344cded06d2c9c2ee5c2e92e2b0"
+          imagePullPolicy: IfNotPresent
+          args:
+            - --log-level=1
+            - --csi-driver-name=spiffe.csi.cert-manager.io
+            - --certificate-request-duration=24h
+            - --issuer-name=spiffe-ca
+            - --issuer-kind=ClusterIssuer
+            - --issuer-group=cert-manager.io
+            - --trust-domain=portableinfo.cloud
+            - --file-name-certificate=tls.crt
+            - --file-name-key=tls.key
+            - --file-name-ca=ca.crt
+            - --source-ca-bundle=
+            - --node-id=$(NODE_ID)
+            - --endpoint=$(CSI_ENDPOINT)
+            - --data-root=csi-data-dir
+            - "--runtime-issuance-config-map-name="
+            - "--runtime-issuance-config-map-namespace=csi-driver-spiffe-system"
+            - --use-own-service-account=true
+          env:
+            - name: NODE_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: CSI_ENDPOINT
+              value: unix://plugin/csi.sock
+          volumeMounts:
+            - name: plugin-dir
+              mountPath: /plugin
+            - name: pods-mount-dir
+              mountPath: /var/lib/kubelet/pods
+              mountPropagation: "Bidirectional"
+            - name: csi-data-dir
+              mountPath: /csi-data-dir
+              mountPropagation: "Bidirectional"
+          ports:
+            - containerPort: 9809
+              name: healthz
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: healthz
+            initialDelaySeconds: 5
+            timeoutSeconds: 5
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 25m
+              memory: 32Mi
+      priorityClassName: "platform"
+      nodeSelector:
+        kubernetes.io/os: linux
+      volumes:
+        - name: plugin-dir
+          hostPath:
+            path: /var/lib/kubelet/plugins/cert-manager-csi-driver-spiffe
+            type: DirectoryOrCreate
+        - name: pods-mount-dir
+          hostPath:
+            path: /var/lib/kubelet/pods
+            type: Directory
+        - hostPath:
+            path: /var/lib/kubelet/plugins_registry
+            type: Directory
+          name: registration-dir
+        - hostPath:
+            path: /var/lib/kubelet/cert-manager-csi-driver-spiffe
+            type: DirectoryOrCreate
+          name: csi-data-dir
