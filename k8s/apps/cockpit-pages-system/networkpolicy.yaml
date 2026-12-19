@@ -1,17 +1,4 @@
-# Default deny both ways, then an allowlist per pod. The pages hold no write right and no ServiceAccount token; the Trivy page's Dependency-Track key is read-only.
----
-# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: cockpit-pages-default-deny
-  namespace: cockpit-pages-system
-spec:
-  endpointSelector: {}
-  ingress:
-    - {}
-  egress:
-    - {}
+# An allowlist per pod, on top of the cluster's default deny. The pages hold no write right and no ServiceAccount token; the Trivy page's Dependency-Track key is read-only.
 ---
 # The Omni service exposer arrives as host or remote-node.
 apiVersion: cilium.io/v2
@@ -25,14 +12,7 @@ spec:
       app: claude-usage
   ingress:
     - fromCIDR:
-        - 192.168.1.6/31
-        - 192.168.1.8/29
-        - 192.168.1.16/28
-        - 192.168.1.32/27
-        - 192.168.1.64/26
-        - 192.168.1.128/26
-        - 192.168.1.192/29
-        - 192.168.1.200/32
+        - 192.168.1.0/24
       toPorts:
         - ports:
             - port: "8080"
@@ -89,14 +69,7 @@ spec:
       app: trivy
   ingress:
     - fromCIDR:
-        - 192.168.1.6/31
-        - 192.168.1.8/29
-        - 192.168.1.16/28
-        - 192.168.1.32/27
-        - 192.168.1.64/26
-        - 192.168.1.128/26
-        - 192.168.1.192/29
-        - 192.168.1.200/32
+        - 192.168.1.0/24
       toPorts:
         - ports:
             - port: "8080"
@@ -162,14 +135,7 @@ spec:
       app: volumes
   ingress:
     - fromCIDR:
-        - 192.168.1.6/31
-        - 192.168.1.8/29
-        - 192.168.1.16/28
-        - 192.168.1.32/27
-        - 192.168.1.64/26
-        - 192.168.1.128/26
-        - 192.168.1.192/29
-        - 192.168.1.200/32
+        - 192.168.1.0/24
       toPorts:
         - ports:
             - port: "8080"
