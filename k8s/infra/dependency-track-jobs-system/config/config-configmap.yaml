@@ -32,7 +32,7 @@ data:
       {
         "name": "cockpit-reader",
         "secret": "dependency-track-cockpit-api-key",
-        "namespace": "cockpit-system",
+        "namespace": "cockpit-pages-system",
         "permissions": ["VIEW_PORTFOLIO", "VIEW_VULNERABILITY"]
       }
     ]

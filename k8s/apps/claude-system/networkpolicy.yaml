@@ -97,13 +97,13 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
             k8s:app: claude-usage
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
             k8s:app: trivy
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
             k8s:app: volumes
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system

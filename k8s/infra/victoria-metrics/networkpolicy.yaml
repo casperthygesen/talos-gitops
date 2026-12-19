@@ -51,17 +51,8 @@ spec:
             k8s:io.kubernetes.pod.namespace: claude-system
             k8s:app: claude-rc
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: claude-usage
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: agents-helpers-system
             k8s:app: cockpit
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: trivy
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
-            k8s:app: volumes
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: garage-juicefs
@@ -81,6 +72,27 @@ spec:
         - ports:
             - port: "8429"
               protocol: TCP
+    # the edge pages only query: VMSingle has no authentication, so a compromised page must not write or delete
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
+            k8s:app: claude-usage
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
+            k8s:app: trivy
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
+            k8s:app: volumes
+      toPorts:
+        - ports:
+            - port: "8429"
+              protocol: TCP
+          rules:
+            http:
+              - method: GET
+                path: /api/v1/query(\?.*)?
+              - method: GET
+                path: /api/v1/query_range(\?.*)?
     # the Claude VM pushes OTLP to vmsingle-otlp-lb, which Cilium translates to this pod
     - fromEndpoints:
         - matchLabels:

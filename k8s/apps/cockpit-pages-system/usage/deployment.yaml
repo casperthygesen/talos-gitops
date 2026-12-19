@@ -2,20 +2,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: volumes
-  namespace: cockpit-system
+  name: claude-usage
+  namespace: cockpit-pages-system
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: volumes
+      app: claude-usage
   template:
     metadata:
       labels:
-        app: volumes
+        app: claude-usage
         prometheus-scrape: "true"
     spec:
       automountServiceAccountToken: false
+      runtimeClassName: gvisor # an edge pod that answers requests from the LAN and Omni
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -73,4 +74,4 @@ spec:
           emptyDir: {}
         - name: config
           configMap:
-            name: volumes-connect-config
+            name: claude-usage-connect-config

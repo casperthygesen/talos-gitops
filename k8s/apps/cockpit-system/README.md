@@ -2,6 +2,8 @@
 
 The status and break-glass pages the cockpit links to: usage, Trivy, Volumes, Garage (one per cluster), Registry, Elevate, Run jobs and Zones. Each is a Redpanda Connect pod with a page behind the Omni login. The namespace has zone `core` and no internet access. The cockpit pod itself runs in `agents-helpers-system` because it calls GitHub.
 
+The Usage, Trivy and Volumes pages only read and run in `cockpit-pages-system` (zone `edge`, `../cockpit-pages-system/`): the sections below describe them, and the paths `usage/`, `trivy/` and `volumes/` are in that directory.
+
 `claude-rc` reads the pages over their `Service`; Elevate writes its tokens into the Secret `claude-elevated-kubeconfigs` in `claude-system` (`rbac.yaml` there), the one cross-namespace write.
 
 ### Links in the pages
@@ -26,7 +28,7 @@ A failed VMSingle query answers `502`. Query parameters are clamped numbers or p
 Only series VMSingle holds are shown. Tokens, cost and lines have a `model` label; sessions, commits, pull requests and active
 time do not, so they are per environment only (and so is cost per commit). The page loads Lit from jsDelivr (pinned versions, ES modules), so the browser needs internet access; the numbers are `increase()` over
 the window, so the very first export of a new model or environment is not counted.
-From `claude-rc`: `curl -s http://claude-usage.cockpit-system.svc/api/v1/summary`.
+From `claude-rc`: `curl -s http://claude-usage.cockpit-pages-system.svc/api/v1/summary`.
 
 ### Trivy vulnerabilities page and API
 
@@ -42,7 +44,7 @@ From `claude-rc`: `curl -s http://claude-usage.cockpit-system.svc/api/v1/summary
 
 Scan age is `time() - kube_customresource_vulnerabilityreport_created` (kube-state-metrics custom resource state, `k8s/infra/kube-prometheus-stack/`), joined to the trivy series on namespace and report name: the operator recreates the report on every rescan.
 Every query takes the `max` or `count` per image digest, because the operator can run twice during a rollout and exports one series per container. A failed query answers `502`.
-From `claude-rc`: `curl -s http://trivy.cockpit-system.svc/api/v1/images`.
+From `claude-rc`: `curl -s http://trivy.cockpit-pages-system.svc/api/v1/images`.
 
 ### Volumes page and API
 
@@ -58,7 +60,7 @@ From `claude-rc`: `curl -s http://trivy.cockpit-system.svc/api/v1/images`.
 - Seconds until full is `(capacity - used) / deriv(used[12h])` for growing volumes only, and only when it is under 90 days. Runner scratch volumes grow in bursts: read it as a hint.
 - Volumes of storage class `juicefs` share one filesystem, so they are left out of the percentages, the table and the cockpit panel's ranking, and listed in the JuiceFS panel instead.
 - A metric that does not exist gives an empty list or `null` (the page then says "no metric"), not an error. A failed VMSingle answers `502`.
-From `claude-rc`: `curl -s http://volumes.cockpit-system.svc/api/v1/volumes`.
+From `claude-rc`: `curl -s http://volumes.cockpit-pages-system.svc/api/v1/volumes`.
 
 ### Garage page and API
 

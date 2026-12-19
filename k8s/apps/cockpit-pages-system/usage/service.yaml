@@ -3,7 +3,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: claude-usage
-  namespace: cockpit-system
+  namespace: cockpit-pages-system
   annotations:
     omni-kube-service-exposer.sidero.dev/icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTYgMTl2LTZNMTIgMTlWNk0xOCAxOXYtOSIvPjwvZz48L3N2Zz4=
     omni-kube-service-exposer.sidero.dev/label: "Claude usage"
@@ -21,12 +21,12 @@ spec:
       port: 4195
       targetPort: metrics
 ---
-# 192.168.1.222, the LAN address of this page (network policy: 192.168.1.6-200, the DHCP range and the kiosk). Local keeps the client address for that rule.
+# 192.168.1.222, the LAN address of this page (network policy: the LAN, 192.168.1.0/24). Local keeps the client address for that rule.
 apiVersion: v1
 kind: Service
 metadata:
   name: claude-usage-lb
-  namespace: cockpit-system
+  namespace: cockpit-pages-system
   annotations:
     metallb.io/loadBalancerIPs: 192.168.1.222
 spec:
