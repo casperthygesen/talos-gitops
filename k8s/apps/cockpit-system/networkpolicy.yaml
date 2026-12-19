@@ -228,6 +228,15 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # no prometheus-scrape label: the cluster-wide scrape policy would also open 8080 to VMSingle
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
+      toPorts:
+        - ports:
+            - port: "4195"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:

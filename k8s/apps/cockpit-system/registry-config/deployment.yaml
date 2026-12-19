@@ -13,7 +13,6 @@ spec:
     metadata:
       labels:
         app: registry-config
-        prometheus-scrape: "true"
     spec:
       serviceAccountName: registry-config
       automountServiceAccountToken: false
