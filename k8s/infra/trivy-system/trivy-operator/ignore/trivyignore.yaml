@@ -93,3 +93,5 @@ vulnerabilities:
     statement: Kerberos/GSSAPI is not used in any image; the krb5 libraries are only transitive dependencies
   - id: CVE-2026-97031
     statement: TLS server Encrypted Client Hello is opt-in (Config.EncryptedClientHelloKeys) and no image configures it
+  - id: CVE-2026-150246
+    statement: needs AccountsService (or another privileged caller) to pass an attacker string to usermod; no image has AccountsService or runs usermod on external input
