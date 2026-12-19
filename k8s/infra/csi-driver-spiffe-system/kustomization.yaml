@@ -6,4 +6,5 @@ resources:
   - networkpolicy.yaml
   - helm-repository.yaml
   - helm-release.yaml
-  - issuer.yaml
+  - cluster-issuer.yaml
+  - certificate.yaml

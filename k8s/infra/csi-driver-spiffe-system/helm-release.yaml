@@ -1,7 +1,7 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/helm.toolkit.fluxcd.io/helmrelease_v2.json
 # Delivers a SPIFFE identity to a pod that mounts the CSI volume `spiffe.csi.cert-manager.io`: a key made on the node and a certificate for
-# spiffe://<trustDomain>/ns/<namespace>/sa/<serviceaccount> from the ClusterIssuer spiffe-ca (issuer.yaml).
+# spiffe://<trustDomain>/ns/<namespace>/sa/<serviceaccount> from the ClusterIssuer spiffe-ca (cluster-issuer.yaml).
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -43,6 +43,12 @@ spec:
         # the driver's own ServiceAccount creates the CertificateRequests, so no pod ServiceAccount needs a right to create them; the approver
         # then checks the requester is the driver
         useOwnServiceAccount: true
+        resources:
+          requests:
+            cpu: 25m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
         # under /var/lib/kubelet, which the kubelet shares with the host; the chart's /tmp default may be a mount that is not shared
         csiDataDir: /var/lib/kubelet/cert-manager-csi-driver-spiffe
         nodeDriverRegistrarImage:
@@ -58,4 +64,10 @@ spec:
       approver:
         # approves only this signer's requests (the chart default approves every signer)
         signerName: clusterissuers.cert-manager.io/spiffe-ca
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
     priorityClassName: platform
