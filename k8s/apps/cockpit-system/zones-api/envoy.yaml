@@ -1,6 +1,10 @@
 ---
 # Only the Zones page may call zones-api: a client certificate from the SPIFFE CA with exactly this identity.
 # The certificates come from SDS files (envoy-sds.yaml), which Envoy reloads when the files change.
+# SDS needs a node identity
+node:
+  id: zones-api
+  cluster: cockpit-system
 static_resources:
   listeners:
     - name: mtls
