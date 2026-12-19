@@ -302,6 +302,7 @@ processor_resources:
         "ips": s.status.loadBalancer.ingress.or([]).map_each(i -> i.ip.or(i.hostname.or(""))).filter(i -> i != ""),
         "ports": s.spec.ports.or([]).map_each(p -> p.port.string() + "/" + p.protocol.or("TCP")),
         "omni": s.metadata.annotations.or({}).keys().contains("omni-kube-service-exposer.sidero.dev/port"),
+        "label": s.metadata.annotations.or({})."omni-kube-service-exposer.sidero.dev/label".or(""),
         "protected_by": s.metadata.annotations.or({})."portableinfo.cloud/protected-by".or("")
       })
       root.cluster_policies = metadata("cluster_policies").or([]).map_each(p -> p.metadata.name)
