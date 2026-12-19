@@ -2,20 +2,20 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: registry
+  name: registry-config
   namespace: cockpit-system
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: registry
+      app: registry-config
   template:
     metadata:
       labels:
-        app: registry
+        app: registry-config
         prometheus-scrape: "true"
     spec:
-      serviceAccountName: registry
+      serviceAccountName: registry-config
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -35,9 +35,6 @@ spec:
               value: 200MiB # about 80% of the limit: Go does not read the cgroup limit
             - name: GOGC
               value: "50"
-          envFrom:
-            - configMapRef:
-                name: page-links
           ports:
             - name: http
               containerPort: 8080
@@ -77,7 +74,7 @@ spec:
           emptyDir: {}
         - name: config
           configMap:
-            name: registry-connect-config
+            name: registry-config-connect-config
         - name: kube-api-access
           projected:
             sources:

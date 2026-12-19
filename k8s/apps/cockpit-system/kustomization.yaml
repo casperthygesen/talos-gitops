@@ -9,11 +9,10 @@ resources:
   - garage/deployment.yaml
   - garage/service.yaml
   - garage/podmonitor.yaml
-  - registry/rbac.yaml
-  - registry/deployment.yaml
-  - registry/service.yaml
-  - registry/podmonitor.yaml
-  - registry/prometheusrule.yaml
+  - registry-config/rbac.yaml
+  - registry-config/deployment.yaml
+  - registry-config/service.yaml
+  - registry-config/podmonitor.yaml
   - elevate/rbac.yaml
   - elevate/configmap.yaml
   - elevate/validatingadmissionpolicy.yaml
@@ -48,14 +47,6 @@ configMapGenerator:
     files:
       - garage/redpanda-connect.yaml
       - garage/index.html
-  - name: registry-connect-config
-    namespace: cockpit-system
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - registry/redpanda-connect.yaml
-      - registry/index.html
   - name: claude-elevate-connect-config
     namespace: cockpit-system
     options:
@@ -86,3 +77,10 @@ configMapGenerator:
     files:
       - zones/redpanda-connect.yaml
       - zones/index.html
+  - name: registry-config-connect-config
+    namespace: cockpit-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - registry-config/redpanda-connect.yaml

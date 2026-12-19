@@ -2,7 +2,7 @@
 
 The status and break-glass pages the cockpit links to: usage, Trivy, Volumes, Garage (one per cluster), Registry, Elevate, Run jobs and Zones. Each is a Redpanda Connect pod with a page behind the Omni login. The namespace has zone `core` and no internet access. The cockpit pod itself runs in `agents-helpers-system` because it calls GitHub.
 
-The Usage, Trivy and Volumes pages only read and run in `cockpit-pages-system` (zone `edge`, `../cockpit-pages-system/`): the sections below describe them, and the paths `usage/`, `trivy/` and `volumes/` are in that directory.
+The Usage, Trivy, Volumes, Garage and Registry pages only read and run in `cockpit-pages-system` (zone `edge`, `../cockpit-pages-system/`): the sections below describe them, and the paths `usage/`, `trivy/`, `volumes/`, `garage/` and `registry/` are in that directory. `registry-config/` stays here: it holds the ServiceAccount token that reads the retention rules of zot's ConfigMap and serves only those to the Registry page.
 
 `claude-rc` reads the pages over their `Service`; Elevate writes its tokens into the Secret `claude-elevated-kubeconfigs` in `claude-system` (`rbac.yaml` there), the one cross-namespace write.
 
@@ -105,7 +105,7 @@ copies to `cockpit-system`. To replace one, delete that Secret, then remove the 
 - The search call asks for up to 1000 repositories, like the cockpit panel; the page warns when `total` is larger.
 - **Next GC.** The page applies the retention rules to the tag times the way zot's garbage collection does (`pkg/retention` in zot): the first policy matching the repository, each tag in the first `keepTags` entry whose patterns match, kept by the count and time rules of that entry. "Due for GC" tags fail all of them and go with the next GC run (`gcInterval`); "next GC in" is when the time rules of the soonest tag run out. A tag kept by a count rule has no time, it goes when newer pushes displace it. Cosign tags and untagged manifests are not looked at. The rules are read at run time from the ConfigMap (`ServiceAccount/registry`, a Role in `registry-system` that gets only `zot-config`), so the page cannot differ from zot's config.
 - A failed source is left out of the answer and the page says so. A failed zot gives no repository list; a failed VMSingle gives the list without request counts.
-From `claude-rc`: `curl -s http://registry.cockpit-system.svc/api/v1/registry`.
+From `claude-rc`: `curl -s http://registry.cockpit-pages-system.svc/api/v1/registry`.
 
 
 ### Registry delete page

@@ -46,3 +46,11 @@ configMapGenerator:
     files:
       - volumes/redpanda-connect.yaml
       - volumes/index.html
+  - name: registry-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - registry/redpanda-connect.yaml
+      - registry/index.html
