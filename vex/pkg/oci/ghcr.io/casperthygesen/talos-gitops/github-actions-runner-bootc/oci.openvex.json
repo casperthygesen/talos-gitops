@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-17T11:55:36Z",
-  "version": 1,
+  "timestamp": "2026-12-19T05:43:46Z",
+  "version": 2,
   "statements": [
     {
       "vulnerability": {
@@ -125,33 +125,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
       "impact_statement": "The flaw is in the QEMU guest agent (qga, guest-ssh-add-authorized-keys). The image has no qemu-ga or qemu-guest-agent package: the qemu packages installed are qemu-system-x86, qemu-system-common, qemu-system-data and qemu-utils, and a listing of the image (sha256:b4ea2594516bffba7de2fad7d4dc691e43b0def74fda985b4591465ed587b60e) finds no qemu-ga binary. Trivy reports a source-package CVE on every binary package of that source."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-121876"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/github-actions-runner-bootc?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-bootc",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/ubuntu/libsystemd0"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/libudev1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/ubuntu/libsystemd0"
-        },
-        {
-          "@id": "pkg:deb/ubuntu/libudev1"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_present",
-      "impact_statement": "The flaw is in systemd-gpt-auto-generator (systemd package). The image installs only the libraries libsystemd0 and libudev1: it has no systemd-gpt-auto-generator and no systemd-generators other than podman-system-generator (listing of sha256:b4ea2594516bffba7de2fad7d4dc691e43b0def74fda985b4591465ed587b60e, usr/lib/systemd/system-generators)."
     },
     {
       "vulnerability": {

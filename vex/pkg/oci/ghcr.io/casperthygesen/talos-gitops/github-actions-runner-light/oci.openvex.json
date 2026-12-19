@@ -3,36 +3,9 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-17T11:55:36Z",
-  "version": 1,
+  "timestamp": "2026-12-19T05:43:46Z",
+  "version": 2,
   "statements": [
-    {
-      "vulnerability": {
-        "name": "CVE-2026-121876"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/github-actions-runner-light?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Fgithub-actions-runner-light",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/ubuntu/libsystemd0"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/libudev1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/ubuntu/libsystemd0"
-        },
-        {
-          "@id": "pkg:deb/ubuntu/libudev1"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_present",
-      "impact_statement": "The flaw is in systemd-gpt-auto-generator (systemd package). The image (sha256:2e88970081ae027fbcc2501d15cdfccf56b67d8b460bdbcdd998d2c0f3b0ea7d) installs only the libraries libsystemd0 and libudev1: a listing of the image finds no systemd-gpt-auto-generator and no usr/lib/systemd/system-generators directory."
-    },
     {
       "vulnerability": {
         "name": "CVE-2026-137326"
