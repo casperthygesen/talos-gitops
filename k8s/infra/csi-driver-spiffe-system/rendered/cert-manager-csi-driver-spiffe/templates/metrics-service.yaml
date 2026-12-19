@@ -1,0 +1,23 @@
+---
+# Source: cert-manager-csi-driver-spiffe/templates/metrics-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cert-manager-csi-driver-spiffe-approver-metrics
+  namespace: csi-driver-spiffe-system
+  labels:
+    app: cert-manager-csi-driver-spiffe-approver
+    app.kubernetes.io/instance: csi-driver-spiffe
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: cert-manager-csi-driver-spiffe
+    app.kubernetes.io/version: v0.16.0
+    helm.sh/chart: cert-manager-csi-driver-spiffe-v0.16.0
+spec:
+  type: ClusterIP
+  ports:
+    - port: 9402
+      targetPort: 9402
+      protocol: TCP
+      name: metrics
+  selector:
+    app: cert-manager-csi-driver-spiffe-approver
