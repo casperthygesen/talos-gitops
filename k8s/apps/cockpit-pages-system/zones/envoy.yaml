@@ -53,6 +53,8 @@ static_resources:
           common_tls_context:
             tls_params:
               tls_minimum_protocol_version: TLSv1_3
+              # the client default maximum is TLS 1.2, which would leave no version with the minimum above
+              tls_maximum_protocol_version: TLSv1_3
             tls_certificate_sds_secret_configs:
               - name: spiffe
                 sds_config:
