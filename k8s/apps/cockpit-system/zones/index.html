@@ -159,13 +159,13 @@ const COCKPIT_URL = "@@COCKPIT_URL@@";
 const ON_OMNI = location.hostname.endsWith(new URL(COCKPIT_URL).hostname.slice("cockpit".length));
 const COCKPIT_HOME = ON_OMNI ? COCKPIT_URL : "http://192.168.1.242/";
 document.querySelector("a.back").href = COCKPIT_HOME;
-// What each zone is for, from docs/security.md. `level` is what the zone allows: closed (no internet), named (domains only), any (an address on the internet).
+// Fixed display order. What each zone is for, from docs/security.md. `level` is what the zone allows: closed (no internet), named (domains only), any (an address on the internet).
 const ZONES = [
-  { name: "core", color: "#77756f", level: "closed", rule: "Platform, state and the control plane. No route to the internet: no domain, no world or all entity, no public CIDR. Accepts connections from the cluster and the LAN only. The Kyverno policies core-no-internet-egress and core-no-internet-ingress warn on a violation." },
-  { name: "agents", color: "#c4623f", level: "named", rule: "Agent workloads and the helpers of the agent that reach the internet, each pod limited to the domains in its policy." },
-  { name: "egress", color: "#1f63b5", level: "named", rule: "Trusted like core but allowed to reach the internet: the External Secrets controller, the token minters and the image signer. Only the hosts they need, and it accepts connections from the cluster only (egress-no-external-ingress)." },
-  { name: "workstation", color: "#7c3aed", level: "any", rule: "Hand-managed VMs. No pod-level allowlist." },
   { name: "edge", color: "#b3261e", level: "named", rule: "Workloads exposed to untrusted networks (the internet, IoT devices), treated as compromised. They run in this cluster or in another; this page lists the ones in this cluster." },
+  { name: "core", color: "#77756f", level: "closed", rule: "Platform, state and the control plane. No route to the internet: no domain, no world or all entity, no public CIDR. Accepts connections from the cluster and the LAN only. The Kyverno policies core-no-internet-egress and core-no-internet-ingress warn on a violation." },
+  { name: "egress", color: "#1f63b5", level: "named", rule: "Trusted like core but allowed to reach the internet: the External Secrets controller, the token minters and the image signer. Only the hosts they need, and it accepts connections from the cluster only (egress-no-external-ingress)." },
+  { name: "agents", color: "#c4623f", level: "named", rule: "Agent workloads and the helpers of the agent that reach the internet, each pod limited to the domains in its policy." },
+  { name: "workstation", color: "#7c3aed", level: "any", rule: "Hand-managed VMs. No pod-level allowlist." },
 ];
 const GATEWAY_NODE_LABEL = "portableinfo.cloud/egress-gateway";
 const REFRESH_MS = 60000;
@@ -260,7 +260,7 @@ function inboundOf(w, nsLabels, d) {
     if (svc.namespace !== w.namespace || !Object.keys(svc.selector).length || !selects({ matchLabels: svc.selector }, labels)) continue;
     if (svc.type === "LoadBalancer" && (anyWorld || privateCidrs.length))
       out.lan.push({ service: svc.name, ips: svc.ips, ports: svc.ports, from: anyWorld ? ANY_OUTSIDE : [...new Set(privateCidrs.map((c) => (c.startsWith("192.168.1.") ? "LAN" : c)))].join(", ") });
-    if (svc.omni && nodes) out.omni.push({ service: svc.name, ports: svc.ports, protectedBy: svc.protected_by });
+    if (svc.omni && nodes) out.omni.push({ service: svc.name, ports: svc.ports, protectedBy: svc.protected_by, label: svc.label });
   }
   return out;
 }
@@ -375,8 +375,8 @@ function workloadsTable(shown) {
     const inb = [...w.inbound.internet.map((x) => item("open", "Internet", x.what)),
       ...w.inbound.lan.map((x) => item(x.from === ANY_OUTSIDE ? "open" : "mixed", `LAN ${esc(x.ips.join(", "))}`, `${x.service} · ${x.ports.join(", ") || "all ports"} · from ${x.from}`)),
       ...w.inbound.omni.map((x) => item(x.protectedBy ? "closed" : "mixed", x.protectedBy ? `Omni + ${esc(x.protectedBy)}` : "Omni", `${x.service} · ${x.ports.join(", ") || "all ports"} · from Omni login`, x.protectedBy ? `Every change needs a ${x.protectedBy} approval that the pod holding the credential checks` : ""))];
-    const iso = ISOLATION[w.isolation];
-    return `<li class="wl${iso ? " iso" : ""}"><div class="wl-name"><b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div>${iso ? `<span class="chip iso" title="${esc(iso.tip)}">${esc(iso.label)}</span>` : ""}</div>
+    const iso = ISOLATION[w.isolation], page = (w.inbound.omni.find((x) => x.label) || {}).label;
+    return `<li class="wl${iso ? " iso" : ""}"><div class="wl-name">${page ? `<b>${esc(page)}</b><div class="sm"><span class="chip named" title="Published through the Omni service exposer">Omni page</span> ${esc(w.name)} · ${esc(w.namespace)}</div>` : `<b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div>`}${iso ? `<span class="chip iso" title="${esc(iso.tip)}">${esc(iso.label)}</span>` : ""}</div>
       <div class="wl-in"><div class="dir-h"><span aria-hidden="true">&#8601;</span> Inbound <span class="sm">from outside</span></div>${inb.length ? `<div class="inbs">${inb.join("")}</div>` : `<span class="chip closed">No inbound</span>`}</div>
       <div class="wl-main"><div class="dir-h"><span aria-hidden="true">&#8599;</span> Egress <span class="sm">to the internet</span></div>${eg}<div class="wl-meta">${[route, flows, denied].filter(Boolean).join(" · ")}</div></div></li>`;
   };
