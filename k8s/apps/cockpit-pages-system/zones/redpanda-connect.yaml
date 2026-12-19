@@ -5,6 +5,12 @@ http:
   address: 0.0.0.0:4195
   debug_endpoints: false
 
+# the token the kubelet projects for the backend; it rotates, so it is read on every request
+cache_resources:
+  - label: backend_token
+    file:
+      directory: /var/run/secrets/backend
+
 input:
   http_server:
     address: 0.0.0.0:8080
@@ -36,9 +42,12 @@ pipeline:
 
         - check: '@http_server_request_path == "/api/v1/zones"'
           processors:
+            - resource: backend_login
             - http:
                 url: '${ZONES_API_URL:http://zones-api.cockpit-system.svc}/api/v1/zones'
                 verb: GET
+                headers:
+                  Authorization: 'Bearer ${! @backend_token }'
                 timeout: 30s
                 retries: 0
 
@@ -58,3 +67,14 @@ pipeline:
 
 output:
   sync_response: {}
+
+processor_resources:
+  - label: backend_login
+    branch:
+      request_map: 'root = ""'
+      processors:
+        - cache:
+            resource: backend_token
+            operator: get
+            key: token
+      result_map: 'meta backend_token = content().string().trim()'

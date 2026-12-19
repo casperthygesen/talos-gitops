@@ -53,6 +53,13 @@ rules:
     verbs:
       - get
       - list
+  # checks the token of the calling page (TokenReview)
+  - apiGroups:
+      - authentication.k8s.io
+    resources:
+      - tokenreviews
+    verbs:
+      - create
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding

@@ -18,10 +18,12 @@ resources:
   - garage/deployment.yaml
   - garage/service.yaml
   - garage/podmonitor.yaml
+  - registry/serviceaccount.yaml
   - registry/deployment.yaml
   - registry/service.yaml
   - registry/podmonitor.yaml
   - registry/prometheusrule.yaml
+  - zones/serviceaccount.yaml
   - zones/deployment.yaml
   - zones/service.yaml
   - zones/podmonitor.yaml
