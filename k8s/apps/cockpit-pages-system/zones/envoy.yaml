@@ -1,3 +1,4 @@
+---
 # The client side of the mTLS call to zones-api: connect talks plain HTTP on the loopback, this adds the pod's SPIFFE certificate.
 # The certificate comes from an SDS file (envoy-sds.yaml), which Envoy reloads when the SPIFFE driver renews the files.
 static_resources:
@@ -16,7 +17,8 @@ static_resources:
                 route_config:
                   virtual_hosts:
                     - name: zones_api
-                      domains: ["*"]
+                      domains:
+                        - "*"
                       routes:
                         - match:
                             prefix: /

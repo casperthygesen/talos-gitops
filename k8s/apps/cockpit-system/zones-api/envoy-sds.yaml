@@ -1,3 +1,4 @@
+---
 resources:
   - "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.Secret
     name: server
