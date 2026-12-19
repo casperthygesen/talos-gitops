@@ -16,6 +16,7 @@ spec:
         prometheus-scrape: "true"
     spec:
       automountServiceAccountToken: false
+      runtimeClassName: gvisor # an edge pod that answers requests from the LAN and Omni
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
