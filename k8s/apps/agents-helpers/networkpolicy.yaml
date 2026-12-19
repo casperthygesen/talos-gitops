@@ -314,13 +314,13 @@ spec:
     # Garage: GET /api/v1/garage
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
             k8s:app: garage-juicefs
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
             k8s:app: garage-shared
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
             k8s:app: garage-registry
       toPorts:
         - ports:

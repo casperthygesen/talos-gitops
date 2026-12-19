@@ -4,7 +4,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
   name: garage-juicefs
-  namespace: cockpit-system
+  namespace: cockpit-pages-system
   labels:
     release: kube-prometheus-stack
 spec:
@@ -20,7 +20,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
   name: garage-shared
-  namespace: cockpit-system
+  namespace: cockpit-pages-system
   labels:
     release: kube-prometheus-stack
 spec:
@@ -36,7 +36,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
   name: garage-registry
-  namespace: cockpit-system
+  namespace: cockpit-pages-system
   labels:
     release: kube-prometheus-stack
 spec:

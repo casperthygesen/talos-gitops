@@ -2,7 +2,7 @@
 
 The status and break-glass pages the cockpit links to: usage, Trivy, Volumes, Garage (one per cluster), Registry, Elevate, Run jobs and Zones. Each is a Redpanda Connect pod with a page behind the Omni login. The namespace has zone `core` and no internet access. The cockpit pod itself runs in `agents-helpers-system` because it calls GitHub.
 
-The Usage, Trivy and Volumes pages only read and run in `cockpit-pages-system` (zone `edge`, `../cockpit-pages-system/`): the sections below describe them, and the paths `usage/`, `trivy/` and `volumes/` are in that directory.
+The Usage, Trivy, Volumes and Garage pages only read and run in `cockpit-pages-system` (zone `edge`, `../cockpit-pages-system/`): the sections below describe them, and the paths `usage/`, `trivy/`, `volumes/` and `garage/` are in that directory.
 
 `claude-rc` reads the pages over their `Service`; Elevate writes its tokens into the Secret `claude-elevated-kubeconfigs` in `claude-system` (`rbac.yaml` there), the one cross-namespace write.
 
@@ -88,7 +88,7 @@ The cockpit's Garage panel lists both with a link to each, and the Garage volume
 
 **Token.** Each page reads with an admin API token limited to read calls, created in GitOps: External Secrets asks that Garage for it once
 (`webhook.yaml` in the cluster's namespace) and keeps it in `Secret/garage-page-token` there, which `ClusterSecretStore/secret-store-<namespace>-page-token`
-copies to `cockpit-system`. To replace one, delete that Secret, then remove the old token with `garage admin-token delete`.
+copies to `cockpit-pages-system`. To replace one, delete that Secret, then remove the old token with `garage admin-token delete`.
 
 ### Registry page and API
 
