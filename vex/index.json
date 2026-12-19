@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T05:43:49Z",
+  "updated_at": "2026-12-19T05:43:46Z",
   "packages": [
     {
       "id": "pkg:apk/alpine/busybox",
@@ -811,7 +811,7 @@
     },
     {
       "id": "pkg:deb/ubuntu/libsystemd0",
-      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libtsan0",
@@ -827,7 +827,7 @@
     },
     {
       "id": "pkg:deb/ubuntu/libudev1",
-      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libxslt1.1",
