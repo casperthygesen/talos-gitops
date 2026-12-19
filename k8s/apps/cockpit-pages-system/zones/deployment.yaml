@@ -38,7 +38,7 @@ spec:
             - /etc/envoy/envoy.yaml
             - --disable-hot-restart
             - --component-log-level
-            - tls:debug,connection:debug
+            - connection:debug,secret:debug
           # no probes: the image has no shell or wget for an exec probe on the loopback, and the kubelet's probes from the node address are denied under gVisor
           resources:
             requests:
