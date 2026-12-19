@@ -5,16 +5,6 @@ resources:
   - namespace.yaml
   - networkpolicy.yaml
   - clusterrole-elevated.yaml
-  - dependency-track/rbac.yaml
-  - usage/deployment.yaml
-  - usage/service.yaml
-  - usage/podmonitor.yaml
-  - trivy/deployment.yaml
-  - trivy/service.yaml
-  - trivy/podmonitor.yaml
-  - volumes/deployment.yaml
-  - volumes/service.yaml
-  - volumes/podmonitor.yaml
   - garage/externalsecret.yaml
   - garage/deployment.yaml
   - garage/service.yaml
@@ -50,31 +40,6 @@ configMapGenerator:
     literals:
       - OMNI_URL=https://%s-portableinfo.workload.eu-central-1.omni.siderolabs.io/
       - DTRACK_URL=https://dtrack.portableinfo.cloud/
-  - name: claude-usage-connect-config
-    namespace: cockpit-system
-    options:
-      annotations:
-        # Redpanda Connect interpolations and a web page, not Flux variables: skip postBuild envsubst
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - usage/redpanda-connect.yaml
-      - usage/index.html
-  - name: trivy-connect-config
-    namespace: cockpit-system
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - trivy/redpanda-connect.yaml
-      - trivy/index.html
-  - name: volumes-connect-config
-    namespace: cockpit-system
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - volumes/redpanda-connect.yaml
-      - volumes/index.html
   - name: garage-connect-config
     namespace: cockpit-system
     options:

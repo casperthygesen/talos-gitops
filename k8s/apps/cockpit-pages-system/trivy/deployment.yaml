@@ -2,17 +2,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: volumes
-  namespace: cockpit-system
+  name: trivy
+  namespace: cockpit-pages-system
+  annotations:
+    secret.reloader.stakater.com/reload: dependency-track-cockpit-api-key
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: volumes
+      app: trivy
   template:
     metadata:
       labels:
-        app: volumes
+        app: trivy
         prometheus-scrape: "true"
     spec:
       automountServiceAccountToken: false
@@ -34,6 +36,14 @@ spec:
               value: 200MiB # about 80% of the limit: Go does not read the cgroup limit
             - name: GOGC
               value: "50"
+            - name: DT_URL
+              value: http://dependency-track-api-server.dependency-track-system.svc:8080
+            - name: DT_API_KEY # read-only use: the priority panel lists findings
+              valueFrom:
+                secretKeyRef:
+                  name: dependency-track-cockpit-api-key # created by the dependency-track-config CronJob (team cockpit-reader, read-only)
+                  key: api-key
+                  optional: true
           envFrom:
             - configMapRef:
                 name: page-links
@@ -73,4 +83,4 @@ spec:
           emptyDir: {}
         - name: config
           configMap:
-            name: volumes-connect-config
+            name: trivy-connect-config

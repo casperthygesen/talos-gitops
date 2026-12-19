@@ -3,14 +3,14 @@
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
-  name: trivy
-  namespace: cockpit-system
+  name: claude-usage
+  namespace: cockpit-pages-system
   labels:
     release: kube-prometheus-stack
 spec:
   selector:
     matchLabels:
-      app: trivy
+      app: claude-usage
   podMetricsEndpoints:
     - port: metrics
       path: /metrics

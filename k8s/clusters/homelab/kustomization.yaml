@@ -39,6 +39,7 @@ resources:
   - app-claude-system.yaml
   - app-agents-helpers.yaml
   - app-cockpit-system.yaml
+  - app-cockpit-pages-system.yaml
   - app-electricity-price.yaml
   - app-fileserver.yaml
   - app-garage-system.yaml

@@ -1,0 +1,48 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - networkpolicy.yaml
+  - dependency-track/rbac.yaml
+  - usage/deployment.yaml
+  - usage/service.yaml
+  - usage/podmonitor.yaml
+  - trivy/deployment.yaml
+  - trivy/service.yaml
+  - trivy/podmonitor.yaml
+  - volumes/deployment.yaml
+  - volumes/service.yaml
+  - volumes/podmonitor.yaml
+configMapGenerator:
+  # the links the pages serve: each page fills its @@TOKEN@@ placeholders from these at request time
+  - name: page-links
+    namespace: cockpit-pages-system
+    literals:
+      - OMNI_URL=https://%s-portableinfo.workload.eu-central-1.omni.siderolabs.io/
+      - DTRACK_URL=https://dtrack.portableinfo.cloud/
+  - name: claude-usage-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        # Redpanda Connect interpolations and a web page, not Flux variables: skip postBuild envsubst
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - usage/redpanda-connect.yaml
+      - usage/index.html
+  - name: trivy-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - trivy/redpanda-connect.yaml
+      - trivy/index.html
+  - name: volumes-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - volumes/redpanda-connect.yaml
+      - volumes/index.html

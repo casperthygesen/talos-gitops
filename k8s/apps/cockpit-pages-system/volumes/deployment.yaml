@@ -2,17 +2,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: claude-usage
-  namespace: cockpit-system
+  name: volumes
+  namespace: cockpit-pages-system
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: claude-usage
+      app: volumes
   template:
     metadata:
       labels:
-        app: claude-usage
+        app: volumes
         prometheus-scrape: "true"
     spec:
       automountServiceAccountToken: false
@@ -73,4 +73,4 @@ spec:
           emptyDir: {}
         - name: config
           configMap:
-            name: claude-usage-connect-config
+            name: volumes-connect-config
