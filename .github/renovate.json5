@@ -657,7 +657,7 @@
       "customType": "regex",
       "description": "npm packages the cockpit, usage and jobs pages load from jsDelivr, in their import map or an import (cdn.jsdelivr.net/npm/<package>@<version>/...)",
       "managerFilePatterns": [
-        "k8s/apps/{cockpit-pages-system/usage,cockpit-system/jobs,agents-helpers/cockpit}/index.html"
+        "k8s/apps/{cockpit-pages-system/usage,cockpit-pages-system/jobs,agents-helpers/cockpit}/index.html"
       ],
       "matchStrings": [
         "https://cdn\\.jsdelivr\\.net/npm/(?<depName>(?:@[^/@\"'\\s]+/)?[^/@\"'\\s]+)@(?<currentValue>[^/\"'\\s]+)/"

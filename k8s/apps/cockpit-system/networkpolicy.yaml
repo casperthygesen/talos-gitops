@@ -92,30 +92,22 @@ spec:
     - toEntities:
         - kube-apiserver
 ---
-# Run jobs. claude-rc has no ingress rule: the page starts Jobs, so Claude must not reach it.
+# The API behind the Run jobs page: it creates Jobs and reads logs cluster-wide, so only the exposed page (cockpit-pages-system) calls it.
 # The pod does not carry the prometheus-scrape label, whose cluster-wide rule would also open 8080.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: jobs
+  name: jobs-api
   namespace: cockpit-system
 spec:
   endpointSelector:
     matchLabels:
-      app: jobs
+      app: jobs-api
   ingress:
-    - fromEntities:
-        - host
-        - remote-node
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
-    # The cockpit lists the jobs and their schedules
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: agents-helpers-system
-            k8s:app: cockpit
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
+            k8s:app: jobs
       toPorts:
         - ports:
             - port: "8080"

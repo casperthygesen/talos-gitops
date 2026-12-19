@@ -77,7 +77,9 @@ spec:
           {'namespace': 'juicefs-system', 'label': 'k8s:app.kubernetes.io/name', 'value': 'garage', 'from': 'cockpit-pages-system'},
           {'namespace': 'registry-system', 'label': 'k8s:app.kubernetes.io/name', 'value': 'garage', 'from': 'cockpit-pages-system'},
           // registry-config: the exposed Registry page reads the retention rules of zot's ConfigMap through it (read-only ServiceAccount, one path), port 8080
-          {'namespace': 'cockpit-system', 'label': 'k8s:app', 'value': 'registry-config', 'from': 'cockpit-pages-system'}
+          {'namespace': 'cockpit-system', 'label': 'k8s:app', 'value': 'registry-config', 'from': 'cockpit-pages-system'},
+          // jobs-api: the exposed Run jobs page forwards three requests to it (the ServiceAccount creates Jobs and reads logs cluster-wide, guarded by csrf and the opt-in label), port 8080
+          {'namespace': 'cockpit-system', 'label': 'k8s:app', 'value': 'jobs-api', 'from': 'cockpit-pages-system'}
         ]
   validations:
     - expression: >-

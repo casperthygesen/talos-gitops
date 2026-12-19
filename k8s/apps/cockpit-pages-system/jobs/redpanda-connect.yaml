@@ -1,0 +1,114 @@
+---
+# The page that the Omni exposer reaches. It holds no Kubernetes token: it serves the HTML and forwards three requests to jobs-api,
+# the only pod that can read logs and create Jobs, which is never exposed and checks the csrf value and the opt-in label itself.
+http:
+  enabled: true
+  address: 0.0.0.0:4195
+  debug_endpoints: false
+
+input:
+  http_server:
+    address: 0.0.0.0:8080
+    path: /
+    timeout: 35s
+    allowed_verbs:
+      - GET
+      - POST
+    sync_response:
+      status: '${! @status.or("200") }'
+      headers:
+        Content-Type: '${! @content_type.or("application/json") }'
+        Cache-Control: no-store
+
+pipeline:
+  threads: 1
+  processors:
+    - switch:
+        - check: '@http_server_verb == "GET" && (@http_server_request_path == "/" || @http_server_request_path == "/index.html")'
+          processors:
+            - mapping: |
+                meta content_type = "text/html; charset=utf-8"
+                root = file("/etc/connect/index.html").string().replace_all("@@COCKPIT_URL@@", env("OMNI_URL").not_null().replace_all("%s", "cockpit"))
+
+        - check: '@http_server_request_path == "/healthz"'
+          processors:
+            - mapping: |
+                meta content_type = "text/plain"
+                root = "ok"
+
+        - check: '@http_server_verb == "GET" && @http_server_request_path == "/api/v1/status"'
+          processors:
+            - mutation: |
+                meta api_path = "/api/v1/status"
+                root = ""
+            - resource: api_get
+
+        - check: '@http_server_verb == "GET" && @http_server_request_path == "/api/v1/logs"'
+          processors:
+            - mutation: |
+                meta api_path = "/api/v1/logs?namespace=" + @namespace.or("").string().escape_url_query() + "&cronjob=" + @cronjob.or("").string().escape_url_query()
+                root = ""
+            - resource: api_get
+
+        # the body ({namespace, cronjob, csrf}) goes on unchanged
+        - check: '@http_server_verb == "POST" && @http_server_request_path == "/api/v1/jobs"'
+          processors:
+            - mutation: |
+                meta api_path = "/api/v1/jobs"
+            - resource: api_post
+
+        - processors:
+            - mapping: |
+                meta status = "404"
+                root = {"error": "not found"}
+
+    - catch:
+        - log:
+            level: WARN
+            message: request failed
+            fields_mapping: 'root.error = error()'
+        - mapping: |
+            meta status = "502"
+            root = {"error": "jobs-api did not answer"}
+
+output:
+  sync_response: {}
+
+processor_resources:
+  # The answer and its status code come back as they are. The verb is a fixed string, not an interpolation, so GET and POST are two resources.
+  # No retries: a start must not be sent twice.
+  - label: api_get
+    try:
+      - http:
+          url: 'http://jobs-api.cockpit-system.svc${! @api_path }'
+          verb: GET
+          timeout: 30s
+          retries: 0
+          successful_on:
+            - 400
+            - 403
+            - 404
+            - 502
+      - resource: answer
+
+  - label: api_post
+    try:
+      - http:
+          url: 'http://jobs-api.cockpit-system.svc${! @api_path }'
+          verb: POST
+          headers:
+            Content-Type: application/json
+          timeout: 30s
+          retries: 0
+          successful_on:
+            - 400
+            - 403
+            - 404
+            - 502
+      - resource: answer
+
+  - label: answer
+    mapping: |
+      meta status = if @http_status_code != null { @http_status_code.string() } else if this.error != null { "502" } else { "200" }
+      meta content_type = deleted()
+      root = this
