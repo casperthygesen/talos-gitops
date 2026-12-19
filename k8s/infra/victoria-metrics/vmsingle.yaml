@@ -32,7 +32,7 @@ spec:
       - ReadWriteOnce
     resources:
       requests:
-        storage: 10Gi
+        storage: 20Gi
   securityContext:
     runAsNonRoot: true
     runAsUser: 65534
