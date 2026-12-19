@@ -4,6 +4,9 @@ kind: Deployment
 metadata:
   name: zones
   namespace: cockpit-pages-system
+  annotations:
+    # the proxy reads the internal root CA once, from the subPath mount Kyverno injects, which does not follow the ConfigMap
+    configmap.reloader.stakater.com/reload: portableinfo-internal-ca-bundle
 spec:
   replicas: 1
   strategy:
