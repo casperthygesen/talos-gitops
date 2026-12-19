@@ -22,10 +22,10 @@ spec:
               protocol: TCP
             - port: "3903"
               protocol: TCP
-    # the Garage page (k8s/apps/cockpit-system/garage/): admin API only
+    # the Garage page (k8s/apps/cockpit-pages-system/garage/): admin API only
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
             k8s:app: garage-juicefs
       toPorts:
         - ports:

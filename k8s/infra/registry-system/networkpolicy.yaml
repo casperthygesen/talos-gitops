@@ -173,10 +173,10 @@ spec:
         - ports:
             - port: "3903"
               protocol: TCP
-    # the Garage page (k8s/apps/cockpit-system/garage/) and External Secrets, which creates its token and the repair token: admin API only
+    # the Garage page (k8s/apps/cockpit-pages-system/garage/) and External Secrets, which creates its token and the repair token: admin API only
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
             k8s:app: garage-registry
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: external-secrets-system

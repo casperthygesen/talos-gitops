@@ -3,7 +3,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: garage-juicefs
-  namespace: cockpit-system
+  namespace: cockpit-pages-system
   annotations:
     omni-kube-service-exposer.sidero.dev/icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgMTFsOC02IDggNnY4SDR6Ii8+PHBhdGggZD0iTTggMTl2LTZoOHY2TTggMTZoOCIvPjwvZz48L3N2Zz4=
     omni-kube-service-exposer.sidero.dev/label: "Garage JuiceFS"
@@ -25,7 +25,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: garage-shared
-  namespace: cockpit-system
+  namespace: cockpit-pages-system
   annotations:
     omni-kube-service-exposer.sidero.dev/icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgMTFsOC02IDggNnY4SDR6Ii8+PHBhdGggZD0iTTggMTl2LTZoOHY2TTggMTZoOCIvPjwvZz48L3N2Zz4=
     omni-kube-service-exposer.sidero.dev/label: "Garage shared"
@@ -48,7 +48,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: garage-juicefs-lb
-  namespace: cockpit-system
+  namespace: cockpit-pages-system
   annotations:
     metallb.io/loadBalancerIPs: 192.168.1.226
 spec:
@@ -67,7 +67,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: garage-shared-lb
-  namespace: cockpit-system
+  namespace: cockpit-pages-system
   annotations:
     metallb.io/loadBalancerIPs: 192.168.1.227
 spec:
@@ -85,7 +85,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: garage-registry
-  namespace: cockpit-system
+  namespace: cockpit-pages-system
   annotations:
     omni-kube-service-exposer.sidero.dev/icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2M0NjIzZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgMTFsOC02IDggNnY4SDR6Ii8+PHBhdGggZD0iTTggMTl2LTZoOHY2TTggMTZoOCIvPjwvZz48L3N2Zz4=
     omni-kube-service-exposer.sidero.dev/label: "Garage registry"
@@ -108,7 +108,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: garage-registry-lb
-  namespace: cockpit-system
+  namespace: cockpit-pages-system
   annotations:
     metallb.io/loadBalancerIPs: 192.168.1.228
 spec:

@@ -5,10 +5,6 @@ resources:
   - namespace.yaml
   - networkpolicy.yaml
   - clusterrole-elevated.yaml
-  - garage/externalsecret.yaml
-  - garage/deployment.yaml
-  - garage/service.yaml
-  - garage/podmonitor.yaml
   - registry-config/rbac.yaml
   - registry-config/deployment.yaml
   - registry-config/service.yaml
@@ -39,14 +35,6 @@ configMapGenerator:
     literals:
       - OMNI_URL=https://%s-portableinfo.workload.eu-central-1.omni.siderolabs.io/
       - DTRACK_URL=https://dtrack.portableinfo.cloud/
-  - name: garage-connect-config
-    namespace: cockpit-system
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - garage/redpanda-connect.yaml
-      - garage/index.html
   - name: claude-elevate-connect-config
     namespace: cockpit-system
     options:

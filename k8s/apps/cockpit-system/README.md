@@ -88,7 +88,7 @@ The cockpit's Garage panel lists both with a link to each, and the Garage volume
 
 **Token.** Each page reads with an admin API token limited to read calls, created in GitOps: External Secrets asks that Garage for it once
 (`webhook.yaml` in the cluster's namespace) and keeps it in `Secret/garage-page-token` there, which `ClusterSecretStore/secret-store-<namespace>-page-token`
-copies to `cockpit-system`. To replace one, delete that Secret, then remove the old token with `garage admin-token delete`.
+copies to `cockpit-pages-system`. To replace one, delete that Secret, then remove the old token with `garage admin-token delete`.
 
 ### Registry page and API
 

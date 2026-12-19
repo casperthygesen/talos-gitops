@@ -743,7 +743,7 @@ processor_resources:
               request_map: 'root = ""'
               processors:
                 - http:
-                    url: '${GARAGE_JUICEFS_URL:http://garage-juicefs.cockpit-system.svc}/api/v1/garage'
+                    url: '${GARAGE_JUICEFS_URL:http://garage-juicefs.cockpit-pages-system.svc}/api/v1/garage'
                     verb: GET
                     timeout: 15s
                 - mapping: |
@@ -758,7 +758,7 @@ processor_resources:
               request_map: 'root = ""'
               processors:
                 - http:
-                    url: '${GARAGE_SHARED_URL:http://garage-shared.cockpit-system.svc}/api/v1/garage'
+                    url: '${GARAGE_SHARED_URL:http://garage-shared.cockpit-pages-system.svc}/api/v1/garage'
                     verb: GET
                     timeout: 15s
                 - mapping: |
@@ -773,7 +773,7 @@ processor_resources:
               request_map: 'root = ""'
               processors:
                 - http:
-                    url: '${GARAGE_REGISTRY_URL:http://garage-registry.cockpit-system.svc}/api/v1/garage'
+                    url: '${GARAGE_REGISTRY_URL:http://garage-registry.cockpit-pages-system.svc}/api/v1/garage'
                     verb: GET
                     timeout: 15s
                 - mapping: |
