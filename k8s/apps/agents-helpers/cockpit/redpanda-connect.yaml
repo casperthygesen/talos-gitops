@@ -577,8 +577,6 @@ processor_resources:
                     timeout: 15s
                     tls:
                       enabled: true
-                      # the certificate names zot.registry-system.svc and there is no CA bundle here; the hop stays inside the cluster
-                      skip_cert_verify: true
                 - mapping: |
                     # the registry of a repository is the first segment of its name, as on the Registry page
                     map registry { root = if this.contains("/") { this.split("/").index(0) } else { "(top level)" } }

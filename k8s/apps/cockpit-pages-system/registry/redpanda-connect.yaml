@@ -87,7 +87,6 @@ processor_resources:
           timeout: 30s
           tls:
             enabled: true
-            skip_cert_verify: true
       - mapping: |
           let res = this.data.ImageList.Results.filter(r -> !r.Tag.or("").re_match("^sha256-[0-9a-f]{64}\\.[a-z0-9]+$") && !r.RepoName.re_match("^(buildcache|pr)/|trivy-db|trivy-java-db") && r.RepoName.split("/").index(0).contains("."))
           let images = $res.map_each(r -> {"image": r.RepoName + ":" + r.Tag.or(""), "untrusted": if r.SignatureInfo.or([]).any(s -> s.IsTrusted == true) { 0 } else { 1 }})
@@ -144,8 +143,6 @@ processor_resources:
                     timeout: 15s
                     tls:
                       enabled: true
-                      # the certificate names zot.registry-system.svc and there is no CA bundle here; the hop stays inside the cluster
-                      skip_cert_verify: true
                 - mapping: |
                     root.total = this.data.GlobalSearch.Page.TotalCount
                     root.repos = this.data.GlobalSearch.Repos.map_each(r -> {"name": r.Name, "size": r.Size.number().catch(0), "updated": r.LastUpdated.or("")})
@@ -166,7 +163,6 @@ processor_resources:
                     timeout: 15s
                     tls:
                       enabled: true
-                      skip_cert_verify: true
                 - mapping: |
                     # cosign stores signatures, attestations and SBOMs as tags named sha256-<digest>.sig, .att and .sbom: not versions, so they are neither counted nor newest
                     let res = this.data.ImageList.Results.filter(r -> !r.Tag.or("").re_match("^sha256-[0-9a-f]{64}\\.[a-z0-9]+$"))
