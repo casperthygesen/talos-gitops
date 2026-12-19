@@ -885,6 +885,24 @@ data:
         - livenessProbeMissing
         - readinessProbeMissing
       - controllerNames:
+        - cert-manager-csi-driver-spiffe-driver
+        namespace: csi-driver-spiffe-system
+        rules:
+        - runAsPrivileged
+        - runAsRootAllowed
+        - privilegeEscalationAllowed
+        - hostPathSet
+        - cpuRequestsMissing
+        - memoryRequestsMissing
+        - memoryLimitsMissing
+      - controllerNames:
+        - cert-manager-csi-driver-spiffe
+        namespace: csi-driver-spiffe-system
+        rules:
+        - rolePodExecAttach
+        - rolebindingClusterAdminRole
+        - rolebindingRolePodExecAttach
+      - controllerNames:
         - juicefs-csi-node
         - juicefs-csi-controller
         namespace: juicefs-system

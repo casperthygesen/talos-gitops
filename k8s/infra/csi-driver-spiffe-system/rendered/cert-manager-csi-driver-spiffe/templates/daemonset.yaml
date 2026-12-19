@@ -120,7 +120,12 @@ spec:
               port: healthz
             initialDelaySeconds: 5
             timeoutSeconds: 5
-          resources: {}
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 25m
+              memory: 32Mi
       priorityClassName: "platform"
       nodeSelector:
         kubernetes.io/os: linux
