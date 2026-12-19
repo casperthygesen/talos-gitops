@@ -8,6 +8,12 @@ http:
   address: 0.0.0.0:4195
   debug_endpoints: false
 
+# the token the kubelet projects for the backend; it rotates, so it is read on every request
+cache_resources:
+  - label: backend_token
+    file:
+      directory: /var/run/secrets/backend
+
 input:
   broker:
     inputs:
@@ -71,6 +77,16 @@ output:
   sync_response: {}
 
 processor_resources:
+  - label: backend_login
+    branch:
+      request_map: 'root = ""'
+      processors:
+        - cache:
+            resource: backend_token
+            operator: get
+            key: token
+      result_map: 'meta backend_token = content().string().trim()'
+
   # zot verifies each cosign signature against the key in _cosign (k8s/infra/registry-system/zot) every 2 hours and when an image is pushed, and
   # reports it per image. Prometheus has no such metric, so it is read from the search API here. Images with no signature that verifies against
   # the key get zot_image_untrusted 1 (0 when trusted), one series per image; zot_checked_images says how many were looked at per registry. A failed call sets no gauge and leaves the
@@ -174,9 +190,12 @@ processor_resources:
             retention:
               request_map: 'root = ""'
               processors:
+                - resource: backend_login
                 - http:
                     url: '${REGISTRY_CONFIG_URL:http://registry-config.cockpit-system.svc}/api/v1/retention'
                     verb: GET
+                    headers:
+                      Authorization: 'Bearer ${! @backend_token }'
                     timeout: 10s
               result_map: |
                 root.retention = this.retention

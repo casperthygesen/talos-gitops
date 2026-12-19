@@ -37,13 +37,16 @@ pipeline:
 
         - check: '@http_server_request_path == "/api/v1/retention"'
           processors:
-            - resource: login
-            - mapping: 'meta path = "/api/v1/namespaces/registry-system/configmaps/zot-config"'
-            - resource: get
-            - mapping: |
-                let zot = this.data."config.json".parse_json()
-                root.retention = $zot.storage.retention
-                root.gc_interval = $zot.storage.gcInterval.or("")
+            # a rejected caller stops here: nothing after verify_caller runs for it
+            - try:
+                - resource: verify_caller
+                - resource: login
+                - mapping: 'meta path = "/api/v1/namespaces/registry-system/configmaps/zot-config"'
+                - resource: get
+                - mapping: |
+                    let zot = this.data."config.json".parse_json()
+                    root.retention = $zot.storage.retention
+                    root.gc_interval = $zot.storage.gcInterval.or("")
 
         - processors:
             - mapping: |
@@ -52,14 +55,40 @@ pipeline:
 
     - catch:
         - mapping: |
-            meta status = "502"
+            meta status = if error().contains("caller") { "401" } else { "502" }
             meta content_type = "application/json"
-            root = {"error": "upstream unavailable"}
+            root = {"error": if error().contains("caller") { "caller not allowed" } else { "upstream unavailable" }}
 
 output:
   sync_response: {}
 
 processor_resources:
+  # The caller's identity: a ServiceAccount token that the kubelet projects into the edge pod for the audience registry-config, checked with a TokenReview.
+  # Network policy is the other control; this one holds if traffic bypasses it. `Authorization` is a header, but a query parameter or cookie of the same name overwrites it: only a valid token passes either way.
+  - label: verify_caller
+    try:
+      - resource: login
+      - branch:
+          request_map: |
+            root = if @Authorization.or("").has_prefix("Bearer ") {
+              {"apiVersion": "authentication.k8s.io/v1", "kind": "TokenReview", "spec": {"token": @Authorization.trim_prefix("Bearer "), "audiences": ["registry-config"]}}
+            } else { throw("no caller token") }
+          processors:
+            - http:
+                url: 'https://kubernetes.default.svc/apis/authentication.k8s.io/v1/tokenreviews'
+                verb: POST
+                headers:
+                  Authorization: 'Bearer ${! @token }'
+                  Content-Type: application/json
+                timeout: 10s
+                retries: 0
+                tls:
+                  enabled: true
+                  root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          result_map: 'meta caller = if this.status.authenticated.or(false) { this.status.user.username.or("") } else { "" }'
+      - mapping: |
+          root = if metadata("caller") != "system:serviceaccount:cockpit-pages-system:registry" { throw("caller not allowed") } else { content() }
+
   - label: login
     branch:
       request_map: 'root = ""'

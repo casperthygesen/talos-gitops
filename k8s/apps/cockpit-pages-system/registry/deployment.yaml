@@ -15,6 +15,7 @@ spec:
         app: registry
         prometheus-scrape: "true"
     spec:
+      serviceAccountName: registry
       automountServiceAccountToken: false
       runtimeClassName: gvisor # an edge pod that answers requests from the LAN and Omni
       securityContext:
@@ -64,12 +65,22 @@ spec:
               drop:
                 - ALL
           volumeMounts:
+            - name: backend-token
+              mountPath: /var/run/secrets/backend
+              readOnly: true
             - name: tmp
               mountPath: /tmp
             - name: config
               mountPath: /etc/connect
               readOnly: true
       volumes:
+        - name: backend-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  audience: registry-config
+                  path: token
+                  expirationSeconds: 600
         - name: tmp
           emptyDir: {}
         - name: config
