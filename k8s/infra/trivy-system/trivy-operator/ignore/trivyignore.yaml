@@ -95,3 +95,5 @@ vulnerabilities:
     statement: TLS server Encrypted Client Hello is opt-in (Config.EncryptedClientHelloKeys) and no image configures it
   - id: CVE-2026-150246
     statement: needs AccountsService (or another privileged caller) to pass an attacker string to usermod; no image has AccountsService or runs usermod on external input
+  - id: CVE-2026-136270
+    statement: setuid escalation; every unprivileged workload sets allowPrivilegeEscalation=false (no_new_privs) and the privileged ones already run as root
