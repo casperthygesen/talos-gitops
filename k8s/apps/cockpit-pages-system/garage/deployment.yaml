@@ -3,7 +3,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: garage-juicefs
-  namespace: cockpit-system
+  namespace: cockpit-pages-system
 spec:
   replicas: 1
   selector:
@@ -16,6 +16,7 @@ spec:
         prometheus-scrape: "true"
     spec:
       automountServiceAccountToken: false
+      runtimeClassName: gvisor # an edge pod that answers requests from the LAN and Omni
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -95,7 +96,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: garage-shared
-  namespace: cockpit-system
+  namespace: cockpit-pages-system
 spec:
   replicas: 1
   selector:
@@ -108,6 +109,7 @@ spec:
         prometheus-scrape: "true"
     spec:
       automountServiceAccountToken: false
+      runtimeClassName: gvisor # an edge pod that answers requests from the LAN and Omni
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -187,7 +189,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: garage-registry
-  namespace: cockpit-system
+  namespace: cockpit-pages-system
 spec:
   replicas: 1
   selector:
@@ -200,6 +202,7 @@ spec:
         prometheus-scrape: "true"
     spec:
       automountServiceAccountToken: false
+      runtimeClassName: gvisor # an edge pod that answers requests from the LAN and Omni
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001

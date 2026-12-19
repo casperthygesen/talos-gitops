@@ -106,13 +106,13 @@ spec:
             k8s:io.kubernetes.pod.namespace: cockpit-pages-system
             k8s:app: volumes
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
             k8s:app: garage-juicefs
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
             k8s:app: garage-shared
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
             k8s:app: garage-registry
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
