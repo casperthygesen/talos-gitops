@@ -214,6 +214,7 @@ rules:
       - mirror.gcr.io/dependencytrack/apiserver
       - mirror.gcr.io/dependencytrack/frontend
       - mirror.gcr.io/dxflrs/garage
+      - mirror.gcr.io/envoyproxy/envoy
       - mirror.gcr.io/juicedata/juicefs-csi-driver
       - mirror.gcr.io/juicedata/mount
       - mirror.gcr.io/kindest/node

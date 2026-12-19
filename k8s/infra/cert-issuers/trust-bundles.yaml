@@ -40,3 +40,21 @@ spec:
         key: ca-bundle.p12
         password: not-a-secret
         profile: Modern2023
+---
+# The SPIFFE CA (csi-driver-spiffe-system) for the proxy in front of zones-api, which only accepts client certificates it signed.
+# Only cockpit-system gets it: a namespace that holds the CA can verify SPIFFE identities.
+apiVersion: trust.cert-manager.io/v1alpha1
+kind: Bundle
+metadata:
+  name: spiffe-ca-bundle
+spec:
+  sources:
+    - secret:
+        name: spiffe-ca
+        key: ca.crt
+  target:
+    configMap:
+      key: ca.crt
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: cockpit-system

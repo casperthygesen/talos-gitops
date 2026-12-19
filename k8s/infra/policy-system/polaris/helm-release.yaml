@@ -908,6 +908,13 @@ spec:
                                           type: string
                                           pattern: (^|,)\s*portableinfo-internal-ca-bundle\s*(,|$)
       exemptions:
+        # The Envoy sidecar of the Zones page is distroless: no exec probe on the loopback, and the kubelet's probes are denied under gVisor
+        - namespace: cockpit-pages-system
+          controllerNames:
+            - zones
+          rules:
+            - livenessProbeMissing
+            - readinessProbeMissing
         # Images the Talos and Omni machine config sets, without a digest (same list as require-image-digest)
         - controllerNames:
             - kube-apiserver

@@ -1,0 +1,65 @@
+---
+# The client side of the mTLS call to zones-api: connect talks plain HTTP on the loopback, this adds the pod's SPIFFE certificate.
+# The certificate comes from an SDS file (envoy-sds.yaml), which Envoy reloads when the SPIFFE driver renews the files.
+static_resources:
+  listeners:
+    - name: local
+      address:
+        socket_address:
+          address: 127.0.0.1
+          port_value: 8081
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: local
+                route_config:
+                  virtual_hosts:
+                    - name: zones_api
+                      domains:
+                        - "*"
+                      routes:
+                        - match:
+                            prefix: /
+                          route:
+                            cluster: zones_api
+                            timeout: 35s
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+  clusters:
+    - name: zones_api
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: zones_api
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: zones-api.cockpit-system.svc.cluster.local
+                      port_value: 443
+      transport_socket:
+        name: envoy.transport_sockets.tls
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+          sni: zones-api.cockpit-system.svc.cluster.local
+          common_tls_context:
+            tls_params:
+              tls_minimum_protocol_version: TLSv1_3
+            tls_certificate_sds_secret_configs:
+              - name: spiffe
+                sds_config:
+                  resource_api_version: V3
+                  path_config_source:
+                    path: /etc/envoy/envoy-sds.yaml
+            # the serving certificate comes from the internal root CA, which Kyverno mounts in every container
+            validation_context:
+              trusted_ca:
+                filename: /etc/ssl/certs/ca-certificates.crt
+              match_typed_subject_alt_names:
+                - san_type: DNS
+                  matcher:
+                    exact: zones-api.cockpit-system.svc.cluster.local

@@ -140,7 +140,7 @@ spec:
             k8s:app: zones
       toPorts:
         - ports:
-            - port: "8080"
+            - port: "8443"
               protocol: TCP
     - fromEndpoints:
         - matchLabels:

@@ -89,6 +89,14 @@ configMapGenerator:
     files:
       - zones/redpanda-connect.yaml
       - zones/index.html
+  - name: zones-envoy-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - zones/envoy.yaml
+      - zones/envoy-sds.yaml
   - name: jobs-connect-config
     namespace: cockpit-pages-system
     options:
