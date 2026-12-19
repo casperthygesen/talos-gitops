@@ -13,9 +13,9 @@ resources:
   - elevate/configmap.yaml
   - elevate/validatingadmissionpolicy.yaml
   - elevate/validatingadmissionpolicybinding.yaml
-  - elevate/deployment.yaml
-  - elevate/service.yaml
-  - elevate/podmonitor.yaml
+  - elevate/api-deployment.yaml
+  - elevate/api-service.yaml
+  - elevate/api-podmonitor.yaml
   - elevate/granter-deployment.yaml
   - elevate/granter-podmonitor.yaml
   - zones-api/rbac.yaml
@@ -35,15 +35,13 @@ configMapGenerator:
     literals:
       - OMNI_URL=https://%s-portableinfo.workload.eu-central-1.omni.siderolabs.io/
       - DTRACK_URL=https://dtrack.portableinfo.cloud/
-  - name: claude-elevate-connect-config
+  - name: elevate-api-connect-config
     namespace: cockpit-system
     options:
       annotations:
         kustomize.toolkit.fluxcd.io/substitute: disabled
     files:
       - elevate/redpanda-connect.yaml
-      - elevate/index.html
-      - elevate/enroll.html
   # the public keys of the passkeys that may approve a grant; an empty file refuses every grant
   - name: claude-elevate-keys
     namespace: cockpit-system

@@ -337,7 +337,7 @@ spec:
     # Elevate Claude: active grants (GET /api/v1/status)
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
             k8s:app: claude-elevate
       toPorts:
         - ports:

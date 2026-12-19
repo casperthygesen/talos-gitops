@@ -191,7 +191,7 @@ only the endpoint and the environment name differ:
 
 ## Pages in other namespaces
 
-The Elevate page, `jobs-api`, `registry-config` and `zones-api` run in `cockpit-system`, the usage, Trivy, Volumes, Garage, Registry, Zones and Run jobs pages in `cockpit-pages-system` (`../cockpit-system/`, [README](../cockpit-system/README.md); `../cockpit-pages-system/`); they are the pages the cockpit links to and have no internet access. Their tokens for `claude-rc` land in the Secret `claude-elevated-kubeconfigs` in `rbac.yaml` here.
+`elevate-api`, `jobs-api`, `registry-config` and `zones-api` run in `cockpit-system`, the usage, Trivy, Volumes, Garage, Registry, Zones, Run jobs and Elevate pages in `cockpit-pages-system` (`../cockpit-system/`, [README](../cockpit-system/README.md); `../cockpit-pages-system/`); they are the pages the cockpit links to and have no internet access. Their tokens for `claude-rc` land in the Secret `claude-elevated-kubeconfigs` in `rbac.yaml` here.
 
 The Update VMs page (`vm-upgrade/`), the share URLs page (`urlshare/`) and the cockpit (`cockpit/`) run in `agents-helpers-system` (`../agents-helpers/`, [README](../agents-helpers/README.md)): they reach the internet, so they are kept out of this namespace.
 

@@ -2,7 +2,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: claude-elevate
+  name: elevate-api
   namespace: cockpit-system
 spec:
   replicas: 1
@@ -10,14 +10,13 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      app: claude-elevate
+      app: elevate-api
   template:
     metadata:
       labels:
-        app: claude-elevate
+        app: elevate-api
     spec:
-      runtimeClassName: gvisor # serves a page that creates grant requests
-      serviceAccountName: claude-elevate-page
+      serviceAccountName: claude-elevate-api
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -32,9 +31,6 @@ spec:
             - -c
             - /etc/connect/redpanda-connect.yaml
             - --disable-telemetry
-          envFrom:
-            - configMapRef:
-                name: page-links
           ports:
             - name: http
               containerPort: 8080
@@ -74,7 +70,7 @@ spec:
           emptyDir: {}
         - name: config
           configMap:
-            name: claude-elevate-connect-config
+            name: elevate-api-connect-config
         - name: kube-api-access
           projected:
             sources:

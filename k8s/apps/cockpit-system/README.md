@@ -1,6 +1,6 @@
 # cockpit-system
 
-The status and break-glass pages the cockpit links to: usage, Trivy, Volumes, Garage (one per cluster), Registry, Elevate, Run jobs and Zones. The Elevate page, `jobs-api`, `registry-config` and `zones-api` run here; the other pages run in `cockpit-pages-system`. Each is a Redpanda Connect pod with a page behind the Omni login. The namespace has zone `core` and no internet access. The cockpit pod itself runs in `agents-helpers-system` because it calls GitHub.
+The status and break-glass pages the cockpit links to: usage, Trivy, Volumes, Garage (one per cluster), Registry, Elevate, Run jobs and Zones. `elevate-api`, `jobs-api`, `registry-config` and `zones-api` run here; the other pages run in `cockpit-pages-system`. Each is a Redpanda Connect pod with a page behind the Omni login. The namespace has zone `core` and no internet access. The cockpit pod itself runs in `agents-helpers-system` because it calls GitHub.
 
 The Usage, Trivy, Volumes, Garage, Registry and Zones pages only read and run in `cockpit-pages-system` (zone `edge`, `../cockpit-pages-system/`): the sections below describe them, and the paths `usage/`, `trivy/`, `volumes/`, `garage/`, `registry/` and `zones/` are in that directory. `registry-config/` and `zones-api/` stay here: they hold the ServiceAccount tokens that read the retention rules of zot's ConfigMap and the cluster, and serve only that to their page.
 
@@ -114,7 +114,7 @@ Two pods in their own namespaces (`k8s/apps/registry-admin-system/README.md`): t
 
 ### Elevate Claude (break-glass page)
 
-A page behind the Omni exposer (`Service/claude-elevate`, port 50094): pick a tier, a namespace and a time, approve with a passkey, and Claude gets a short-lived token for
+A page behind the Omni exposer (`Service/claude-elevate` in `cockpit-pages-system`, port 50094) that holds no token and forwards its requests to `elevate-api/` here (not exposed; `ServiceAccount/claude-elevate-api` writes the request ConfigMaps): pick a tier, a namespace and a time, approve with a passkey, and Claude gets a short-lived token for
 that tier there, as `/etc/elevated/<tier>-<namespace>.kubeconfig` (a Secret mount the kubelet refreshes within about a minute, so no restart: the
 Secret has no Reloader annotation, a restart would end the session; use it with `kubectl --kubeconfig`).
 
@@ -137,8 +137,8 @@ Two pods: the page (`claude-elevate`, Redpanda Connect, `elevate/redpanda-connec
   behind hold no valid token, and the next grant replaces them. A revoke deletes the ServiceAccount, which kills its tokens at once.
 - **Limits.** The granter, the API server and the admission policies validate. RBAC pins the granter to the five roles and to `claude-elevate-<tier>` objects;
   `claude-elevator-rolebindings` allows only that ServiceAccount, only in an opted-in namespace; `claude-elevator-tokens` caps a token at the tier's
-  minutes in `ConfigMap/claude-elevate-limits` (the page reads it too). The granter holds a credential that can grant, bounded by these; the page's ServiceAccount `claude-elevate-page` can list namespaces and ServiceAccounts and create and read ConfigMaps in this namespace.
-- **Reach.** Only the Omni exposer, the cockpit (page port, to list the active grants; it drops the csrf value) and VMSingle (metrics port) reach the page pod, never `claude-rc`; only VMSingle (metrics port) reaches the granter. A POST must carry the `csrf` value from the status
+  minutes in `ConfigMap/claude-elevate-limits` (the page reads it too). The granter holds a credential that can grant, bounded by these; `claude-elevate-api`'s ServiceAccount can list namespaces and ServiceAccounts and create and read ConfigMaps in this namespace.
+- **Reach.** Only the Omni exposer, the cockpit (page port, to list the active grants; it drops the csrf value) and VMSingle (metrics port) reach the page pod, never `claude-rc`; only the page pod reaches `elevate-api` (VMSingle the metrics port) and only VMSingle (metrics port) reaches the granter. A POST must carry the `csrf` value from the status
   (a hash of the pod's token, which a page on another site cannot read; a header would not do, Connect copies query parameters into the same metadata),
   and requests are handled one at a time.
 - **Not offered.** Patching workloads (rollout restarts) and any Flux change beyond the reconcile annotations. `debug` reads whatever a pod in the namespace can
