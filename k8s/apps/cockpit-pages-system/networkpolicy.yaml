@@ -453,3 +453,12 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
+    # the retention rules of zot's ConfigMap, read by registry-config (the page holds no ServiceAccount token)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:app: registry-config
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

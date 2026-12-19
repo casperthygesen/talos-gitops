@@ -70,12 +70,3 @@ configMapGenerator:
     files:
       - registry/redpanda-connect.yaml
       - registry/index.html
-  # the file zot runs from: the page applies its retention rules to the tag times. Flux builds outside the directory (LoadRestrictionsNone);
-  # kubectl kustomize needs --load-restrictor=LoadRestrictionsNone. zot.json holds `$` in patterns, so no substitution.
-  - name: zot-config
-    namespace: cockpit-pages-system
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - config.json=../../infra/registry-system/zot/zot.json

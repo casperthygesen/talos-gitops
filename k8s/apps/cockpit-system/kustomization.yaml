@@ -5,6 +5,10 @@ resources:
   - namespace.yaml
   - networkpolicy.yaml
   - clusterrole-elevated.yaml
+  - registry-config/rbac.yaml
+  - registry-config/deployment.yaml
+  - registry-config/service.yaml
+  - registry-config/podmonitor.yaml
   - elevate/rbac.yaml
   - elevate/configmap.yaml
   - elevate/validatingadmissionpolicy.yaml
@@ -61,3 +65,10 @@ configMapGenerator:
     files:
       - zones/redpanda-connect.yaml
       - zones/index.html
+  - name: registry-config-connect-config
+    namespace: cockpit-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - registry-config/redpanda-connect.yaml

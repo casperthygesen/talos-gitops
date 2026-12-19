@@ -207,3 +207,35 @@ spec:
         - ports:
             - port: "8429"
               protocol: TCP
+
+---
+# The one pod of this namespace that reads the cluster for a page: the retention rules of zot's ConfigMap. Only the exposed registry page (cockpit-pages-system) calls it.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: registry-config
+  namespace: cockpit-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: registry-config
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cockpit-pages-system
+            k8s:app: registry
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEntities:
+        - kube-apiserver

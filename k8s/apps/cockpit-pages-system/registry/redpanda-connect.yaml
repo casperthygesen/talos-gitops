@@ -169,15 +169,15 @@ processor_resources:
                     root = $res.map_each(r -> r.RepoName).unique().map_each(n -> {"name": n, "count": $res.filter(r -> r.RepoName == n).length(), "newest": $res.filter(r -> r.RepoName == n).sort_by(r -> r.PushTimestamp.or("")).index(-1).Tag.or(""), "newest_size": $res.filter(r -> r.RepoName == n).sort_by(r -> r.PushTimestamp.or("")).index(-1).Size.number().catch(0), "list": $res.filter(r -> r.RepoName == n).map_each(r -> [r.Tag, r.PushTimestamp.or(""), r.TaggedTimestamp.or(""), r.LastPullTimestamp.or("")])})
               result_map: 'root.tags = this'
 
-            # The retention rules zot runs: storage.retention of zot.json (k8s/infra/registry-system/zot), mounted from a copy of the file that
-            # zot's ConfigMap is built from, which the page applies to the tag times above.
+            # The retention rules zot runs: storage.retention of the zot-config ConfigMap (zot.json in k8s/infra/registry-system/zot), which the page applies
+            # to the tag times above. Read from the cluster so that they cannot differ from zot's, by registry-config: this pod holds no token.
             retention:
               request_map: 'root = ""'
               processors:
-                - mapping: |
-                    let zot = file("/etc/zot/config.json").parse_json()
-                    root.retention = $zot.storage.retention
-                    root.gc_interval = $zot.storage.gcInterval.or("")
+                - http:
+                    url: '${REGISTRY_CONFIG_URL:http://registry-config.cockpit-system.svc}/api/v1/retention'
+                    verb: GET
+                    timeout: 10s
               result_map: |
                 root.retention = this.retention
                 root.gc_interval = this.gc_interval
