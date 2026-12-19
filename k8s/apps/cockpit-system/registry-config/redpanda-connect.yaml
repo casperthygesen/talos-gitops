@@ -37,14 +37,16 @@ pipeline:
 
         - check: '@http_server_request_path == "/api/v1/retention"'
           processors:
-            - resource: verify_caller
-            - resource: login
-            - mapping: 'meta path = "/api/v1/namespaces/registry-system/configmaps/zot-config"'
-            - resource: get
-            - mapping: |
-                let zot = this.data."config.json".parse_json()
-                root.retention = $zot.storage.retention
-                root.gc_interval = $zot.storage.gcInterval.or("")
+            # a rejected caller stops here: nothing after verify_caller runs for it
+            - try:
+                - resource: verify_caller
+                - resource: login
+                - mapping: 'meta path = "/api/v1/namespaces/registry-system/configmaps/zot-config"'
+                - resource: get
+                - mapping: |
+                    let zot = this.data."config.json".parse_json()
+                    root.retention = $zot.storage.retention
+                    root.gc_interval = $zot.storage.gcInterval.or("")
 
         - processors:
             - mapping: |

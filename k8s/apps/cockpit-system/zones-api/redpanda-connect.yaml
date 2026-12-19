@@ -42,9 +42,11 @@ pipeline:
 
         - check: '@http_server_request_path == "/api/v1/zones"'
           processors:
-            - resource: verify_caller
-            - resource: read
-            - resource: reduce
+            # a rejected caller stops here: nothing after verify_caller runs for it
+            - try:
+                - resource: verify_caller
+                - resource: read
+                - resource: reduce
 
         - processors:
             - mapping: |
