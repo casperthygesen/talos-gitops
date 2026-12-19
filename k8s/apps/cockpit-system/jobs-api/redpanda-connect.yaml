@@ -57,7 +57,7 @@ pipeline:
         - processors:
             - mapping: |
                 meta status = "404"
-                root = {"error": "not found"}
+                root = {"status": 404, "error": "not found"}
 
     - catch:
         - log:
@@ -65,8 +65,10 @@ pipeline:
             message: request failed
             fields_mapping: 'root.error = error()'
         - mapping: |
-            meta status = if error().contains("bad csrf token") { "403" } else { "502" }
-            root = {"error": error().re_find_object("Error: (?P<json>\\{.*\\})").json.parse_json().message.catch(error())}
+            let code = if error().contains("bad csrf token") { 403 } else { 502 }
+            meta status = $code.string()
+            # the page takes the status code from the body: Connect sets no status metadata on a successful_on answer
+            root = {"status": $code, "error": error().re_find_object("Error: (?P<json>\\{.*\\})").json.parse_json().message.catch(error())}
 
 output:
   sync_response: {}

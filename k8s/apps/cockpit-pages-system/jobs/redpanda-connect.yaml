@@ -109,6 +109,7 @@ processor_resources:
 
   - label: answer
     mapping: |
-      meta status = if @http_status_code != null { @http_status_code.string() } else if this.error != null { "502" } else { "200" }
+      # jobs-api puts the status code of an error in the body; a success has none
+      meta status = this.status.or(200).string()
       meta content_type = deleted()
-      root = this
+      root = this.without("status")
