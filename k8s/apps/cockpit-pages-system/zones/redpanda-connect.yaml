@@ -11,6 +11,8 @@ input:
     path: /
     allowed_verbs:
       - GET
+    # longer than the call to zones-api below, so a slow answer still gets its 502
+    timeout: 35s
     sync_response:
       status: '${! @status.or("200") }'
       headers:
@@ -38,6 +40,7 @@ pipeline:
                 url: '${ZONES_API_URL:http://zones-api.cockpit-system.svc}/api/v1/zones'
                 verb: GET
                 timeout: 30s
+                retries: 0
 
         - processors:
             - mapping: |

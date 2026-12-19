@@ -22,6 +22,8 @@ input:
     path: /
     allowed_verbs:
       - GET
+    # inside the 30 s the page waits for this pod
+    timeout: 25s
     sync_response:
       status: '${! @status.or("200") }'
       headers:
