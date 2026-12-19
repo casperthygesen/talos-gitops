@@ -511,14 +511,14 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-    # the data of the page: zones-api reads the Kubernetes API and VictoriaMetrics
+    # the data of the page: zones-api reads the Kubernetes API and VictoriaMetrics; the haproxy sidecar calls it with the SPIFFE certificate
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
             k8s:app: zones-api
       toPorts:
         - ports:
-            - port: "8080"
+            - port: "8443"
               protocol: TCP
 ---
 # Run jobs. claude-rc has no ingress rule: the page starts Jobs, so Claude must not reach it.

@@ -19,6 +19,7 @@ resources:
   - elevate/granter-deployment.yaml
   - elevate/granter-podmonitor.yaml
   - zones-api/rbac.yaml
+  - zones-api/certificate.yaml
   - zones-api/deployment.yaml
   - zones-api/service.yaml
   - zones-api/podmonitor.yaml
@@ -61,6 +62,13 @@ configMapGenerator:
         kustomize.toolkit.fluxcd.io/substitute: disabled
     files:
       - zones-api/redpanda-connect.yaml
+  - name: zones-api-haproxy-config
+    namespace: cockpit-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - zones-api/haproxy.cfg
   - name: registry-config-connect-config
     namespace: cockpit-system
     options:

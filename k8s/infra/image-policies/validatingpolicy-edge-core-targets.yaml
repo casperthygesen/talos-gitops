@@ -71,7 +71,7 @@ spec:
           {'namespace': 'registry-admin-system', 'label': 'k8s:app', 'value': 'registry-admin-api', 'from': 'registry-admin-ui-system'},
           // Dependency-Track API: the Trivy page lists findings with a read-only key (team cockpit-reader: view portfolio and vulnerabilities), port 8080
           {'namespace': 'dependency-track-system', 'label': 'k8s:app.kubernetes.io/name', 'value': 'dependency-track-api-server', 'from': 'cockpit-pages-system'},
-          // zones-api: the exposed Zones page asks it for the cluster data (read-only ServiceAccount with a cluster-wide read, one path), port 8080
+          // zones-api: the exposed Zones page asks it for the cluster data (read-only ServiceAccount with a cluster-wide read, one path), port 8443 (mTLS: only the SPIFFE identity of the page)
           {'namespace': 'cockpit-system', 'label': 'k8s:app', 'value': 'zones-api', 'from': 'cockpit-pages-system'},
           // the admin API of the JuiceFS and registry Garage clusters: the Garage pages read health with a token scoped to read calls, port 3903
           {'namespace': 'juicefs-system', 'label': 'k8s:app.kubernetes.io/name', 'value': 'garage', 'from': 'cockpit-pages-system'},

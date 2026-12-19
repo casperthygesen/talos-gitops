@@ -1,6 +1,6 @@
 ---
 # The data of the Zones page. Every request reads the Kubernetes API live (GET only, the zones-api ServiceAccount has no write verbs) and holds no data.
-# The exposed page (cockpit-pages-system) holds no token and calls this pod, which is not exposed itself.
+# The exposed page (cockpit-pages-system) holds no token and calls this pod through the mTLS proxy (haproxy.cfg); the input listens on the loopback only.
 # /api/v1/zones gives the namespaces with their zone, the workloads with their pod labels, the egress rules that reach the internet (toFQDNs,
 # the world and all entities, CIDRs), the ingress rules from outside the cluster, the LoadBalancer and Omni-exposed Services, and the Cilium
 # egress gateway policies and nodes; the page matches selectors in the browser.
@@ -18,7 +18,7 @@ cache_resources:
 
 input:
   http_server:
-    address: 0.0.0.0:8080
+    address: 127.0.0.1:8080
     path: /
     allowed_verbs:
       - GET

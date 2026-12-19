@@ -4,6 +4,10 @@ kind: Deployment
 metadata:
   name: zones-api
   namespace: cockpit-system
+  annotations:
+    # haproxy reads the certificate and the CA once; the CA bundle is created by trust-manager, invisible to auto
+    secret.reloader.stakater.com/reload: zones-api-tls
+    configmap.reloader.stakater.com/reload: spiffe-ca-bundle,zones-api-haproxy-config
 spec:
   replicas: 1
   strategy:
@@ -25,6 +29,40 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
+        # terminates mTLS for connect (haproxy.cfg): the Zones page is the only caller it lets through
+        - name: mtls
+          image: mirror.gcr.io/library/haproxy:3.5.1-alpine@sha256:b3655cd258dd979783745f9b58f9779c6943775a8c6846d84f5cb1308b8ccab2
+          ports:
+            - name: https
+              containerPort: 8443
+          readinessProbe:
+            tcpSocket:
+              port: https
+          livenessProbe:
+            tcpSocket:
+              port: https
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: haproxy-config
+              mountPath: /usr/local/etc/haproxy
+              readOnly: true
+            - name: tls
+              mountPath: /etc/haproxy/tls
+              readOnly: true
+            - name: spiffe-ca
+              mountPath: /etc/haproxy/ca
+              readOnly: true
         - name: connect
           image: mirror.gcr.io/redpandadata/connect:4.122.0@sha256:134af692caf33585d0c5bc7abbd47692a23560caa4b543abe9992fb601c31476
           args:
@@ -32,8 +70,6 @@ spec:
             - /etc/connect/redpanda-connect.yaml
             - --disable-telemetry
           ports:
-            - name: http
-              containerPort: 8080
             - name: metrics
               containerPort: 4195
           readinessProbe:
@@ -66,6 +102,15 @@ spec:
               mountPath: /var/run/secrets/kubernetes.io/serviceaccount
               readOnly: true
       volumes:
+        - name: haproxy-config
+          configMap:
+            name: zones-api-haproxy-config
+        - name: tls
+          secret:
+            secretName: zones-api-tls
+        - name: spiffe-ca
+          configMap:
+            name: spiffe-ca-bundle
         - name: tmp
           emptyDir: {}
         - name: config

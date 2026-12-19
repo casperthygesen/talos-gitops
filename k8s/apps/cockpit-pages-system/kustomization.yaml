@@ -89,6 +89,14 @@ configMapGenerator:
     files:
       - zones/redpanda-connect.yaml
       - zones/index.html
+  - name: zones-mtls-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - zones/haproxy.cfg
+      - zones/mtls.sh
   - name: jobs-connect-config
     namespace: cockpit-pages-system
     options:

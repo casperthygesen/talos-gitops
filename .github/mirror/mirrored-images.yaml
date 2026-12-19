@@ -171,6 +171,9 @@ mirror.gcr.io:
     library/golang:
       # renovate: datasource=docker depName=mirror.gcr.io/library/golang
       - "1.27-alpine"
+    library/haproxy:
+      # renovate: datasource=docker depName=mirror.gcr.io/library/haproxy
+      - "sha256:b3655cd258dd979783745f9b58f9779c6943775a8c6846d84f5cb1308b8ccab2" # 3.5.1-alpine
     library/python:
       # renovate: datasource=docker depName=mirror.gcr.io/library/python
       - "sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd" # 3.15-alpine

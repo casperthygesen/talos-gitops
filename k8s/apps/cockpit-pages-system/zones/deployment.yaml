@@ -26,6 +26,51 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
+        # the client side of the mTLS call to zones-api (haproxy.cfg): connect calls it on the loopback; the pod's identity is
+        # spiffe://portableinfo.cloud/ns/cockpit-pages-system/sa/zones
+        - name: mtls
+          image: mirror.gcr.io/library/haproxy:3.5.1-alpine@sha256:b3655cd258dd979783745f9b58f9779c6943775a8c6846d84f5cb1308b8ccab2
+          command:
+            - /bin/sh
+            - /etc/mtls/mtls.sh
+          # exec probes on the loopback, as for connect
+          readinessProbe:
+            exec:
+              command:
+                - nc
+                - -z
+                - 127.0.0.1
+                - "8081"
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command:
+                - nc
+                - -z
+                - 127.0.0.1
+                - "8081"
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: mtls-config
+              mountPath: /etc/mtls
+              readOnly: true
+            - name: spiffe
+              mountPath: /var/run/secrets/spiffe.io
+              readOnly: true
+            - name: mtls-run
+              mountPath: /run/mtls
         - name: connect
           image: mirror.gcr.io/redpandadata/connect:4.122.0@sha256:134af692caf33585d0c5bc7abbd47692a23560caa4b543abe9992fb601c31476
           args:
@@ -76,11 +121,6 @@ spec:
             - name: backend-token
               mountPath: /var/run/secrets/backend
               readOnly: true
-            # trial of csi-driver-spiffe (#2784): the page does not read it yet; the pod's identity is
-            # spiffe://portableinfo.cloud/ns/cockpit-pages-system/sa/zones
-            - name: spiffe
-              mountPath: /var/run/secrets/spiffe.io
-              readOnly: true
             - name: tmp
               mountPath: /tmp
             - name: config
@@ -98,6 +138,14 @@ spec:
           csi:
             driver: spiffe.csi.cert-manager.io
             readOnly: true
+            volumeAttributes:
+              spiffe.csi.cert-manager.io/fs-group: "10001"
+        - name: mtls-run
+          emptyDir:
+            medium: Memory
+        - name: mtls-config
+          configMap:
+            name: zones-mtls-config
         - name: tmp
           emptyDir: {}
         - name: config
