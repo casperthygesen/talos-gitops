@@ -3,9 +3,9 @@
 # kubectl: keep within one minor version of the cluster.
 [tools]
 kubectl = "1.37.4"
-gh = "2.106.1"
+gh = "2.107.0"
 "aqua:google/go-containerregistry" = "0.22.1" # crane
-yq = "4.54.3"
+yq = "4.55.1"
 kustomize = "5.8.3"
 kubeconform = "0.8.0"
 "github:fluxcd/flux-schema" = "0.18.1"
