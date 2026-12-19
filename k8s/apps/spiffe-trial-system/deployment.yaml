@@ -1,0 +1,78 @@
+---
+# A pod in gVisor that mounts the SPIFFE volume of csi-driver-spiffe, to see whether the driver works there and what it delivers. It logs the
+# directory listing and the public certificate every ten minutes, and only the size of the private key.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trial
+  namespace: spiffe-trial-system
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: trial
+  template:
+    metadata:
+      labels:
+        app: trial
+    spec:
+      serviceAccountName: trial
+      automountServiceAccountToken: false
+      runtimeClassName: gvisor
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: trial
+          # the Connect image is BusyBox: sh, ls, cat and wc exist
+          image: mirror.gcr.io/redpandadata/connect:4.122.0@sha256:134af692caf33585d0c5bc7abbd47692a23560caa4b543abe9992fb601c31476
+          command:
+            - /bin/sh
+            - -c
+            - |
+              while true; do
+                echo "--- $(date -u +%FT%TZ) $(id)"
+                ls -ln /var/run/secrets/spiffe.io
+                cat /var/run/secrets/spiffe.io/tls.crt
+                echo "tls.key bytes: $(wc -c < /var/run/secrets/spiffe.io/tls.key)"
+                sleep 600
+              done
+          readinessProbe:
+            exec:
+              command:
+                - test
+                - -s
+                - /var/run/secrets/spiffe.io/tls.crt
+          livenessProbe:
+            exec:
+              command:
+                - test
+                - -s
+                - /var/run/secrets/spiffe.io/tls.crt
+            initialDelaySeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: spiffe
+              mountPath: /var/run/secrets/spiffe.io
+              readOnly: true
+      volumes:
+        - name: spiffe
+          csi:
+            driver: spiffe.csi.cert-manager.io
+            readOnly: true
