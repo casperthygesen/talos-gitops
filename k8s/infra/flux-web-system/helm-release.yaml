@@ -55,6 +55,12 @@ spec:
               - op: add
                 path: /spec/template/spec/automountServiceAccountToken
                 value: true
+              # the UI looks for the FluxInstance and the controllers in this namespace; its own is flux-web-system
+              - op: replace
+                path: /spec/template/spec/containers/0/env/0
+                value:
+                  name: RUNTIME_NAMESPACE
+                  value: flux-system
           - target:
               kind: ClusterRole
               name: flux-web-view
@@ -71,6 +77,9 @@ spec:
                       - image.toolkit.fluxcd.io
                       - notification.toolkit.fluxcd.io
                     resources: ["*"]
+                    verbs: ["get", "list", "watch"]
+                  - apiGroups: ["apiextensions.k8s.io"]
+                    resources: ["customresourcedefinitions"]
                     verbs: ["get", "list", "watch"]
                   - apiGroups: [""]
                     resources: ["namespaces", "nodes", "pods"]
