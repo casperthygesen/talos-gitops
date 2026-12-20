@@ -994,6 +994,34 @@ spec:
             - rolePodExecAttach
             - rolebindingClusterAdminRole
             - rolebindingRolePodExecAttach
+        # The agent reads the kubelet and the container runtime of its node (host network, host PID, host paths) and the CSI driver publishes the
+        # Workload API socket into pods; the audit reads the chart's default render, the values in spire-system/spire/helm-release.yaml harden the server
+        - namespace: spire-system
+          controllerNames:
+            - spire-agent
+            - spire-spiffe-csi-driver
+          rules:
+            - hostNetworkSet
+            - hostPIDSet
+            - hostPathSet
+            - runAsPrivileged
+            - runAsRootAllowed
+            - privilegeEscalationAllowed
+            - insecureCapabilities
+            - linuxHardening
+            - notReadOnlyRootFilesystem
+            - livenessProbeMissing
+            - readinessProbeMissing
+        - namespace: spire-system
+          controllerNames:
+            - spire-server
+          rules:
+            - privilegeEscalationAllowed
+            - insecureCapabilities
+            - notReadOnlyRootFilesystem
+            - cpuRequestsMissing
+            - memoryRequestsMissing
+            - memoryLimitsMissing
         # FUSE mounts into the kubelet directory: the plugin is privileged (the controller adds SYS_ADMIN) and the chart sets no securityContext
         # or probes on its sidecars, which serve nothing to probe
         - namespace: juicefs-system

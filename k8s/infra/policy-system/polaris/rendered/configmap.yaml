@@ -909,6 +909,32 @@ data:
         - rolebindingClusterAdminRole
         - rolebindingRolePodExecAttach
       - controllerNames:
+        - spire-agent
+        - spire-spiffe-csi-driver
+        namespace: spire-system
+        rules:
+        - hostNetworkSet
+        - hostPIDSet
+        - hostPathSet
+        - runAsPrivileged
+        - runAsRootAllowed
+        - privilegeEscalationAllowed
+        - insecureCapabilities
+        - linuxHardening
+        - notReadOnlyRootFilesystem
+        - livenessProbeMissing
+        - readinessProbeMissing
+      - controllerNames:
+        - spire-server
+        namespace: spire-system
+        rules:
+        - privilegeEscalationAllowed
+        - insecureCapabilities
+        - notReadOnlyRootFilesystem
+        - cpuRequestsMissing
+        - memoryRequestsMissing
+        - memoryLimitsMissing
+      - controllerNames:
         - juicefs-csi-node
         - juicefs-csi-controller
         namespace: juicefs-system

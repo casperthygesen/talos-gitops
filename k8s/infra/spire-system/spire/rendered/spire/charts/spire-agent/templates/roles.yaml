@@ -1,0 +1,31 @@
+---
+# Source: spire/charts/spire-agent/templates/roles.yaml
+# Required cluster role to allow spire-agent to query k8s API server
+kind: ClusterRole
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: "spire-agent"
+  namespace: spire-system
+rules:
+  - apiGroups: [""]
+    resources:
+      - pods
+      - nodes
+      - nodes/proxy
+    verbs: ["get"]
+---
+# Source: spire/charts/spire-agent/templates/roles.yaml
+# Binds above cluster role to spire-agent service account
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: "spire-agent"
+  namespace: spire-system
+subjects:
+  - kind: ServiceAccount
+    name: "spire-agent"
+    namespace: "spire-system"
+roleRef:
+  kind: ClusterRole
+  name: "spire-agent"
+  apiGroup: rbac.authorization.k8s.io
