@@ -908,10 +908,11 @@ spec:
                                           type: string
                                           pattern: (^|,)\s*portableinfo-internal-ca-bundle\s*(,|$)
       exemptions:
-        # The Envoy sidecar of the Zones page is distroless: no exec probe on the loopback, and the kubelet's probes are denied under gVisor
+        # The Envoy sidecar of the Zones and Run jobs pages is distroless: no exec probe on the loopback
         - namespace: cockpit-pages-system
           controllerNames:
             - zones
+            - jobs
           rules:
             - livenessProbeMissing
             - readinessProbeMissing

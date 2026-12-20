@@ -1,0 +1,15 @@
+---
+# The SPIRE identity of the Run jobs page pods: spiffe://<trust domain>/ns/<namespace>/sa/<serviceaccount>.
+apiVersion: spire.spiffe.io/v1alpha1
+kind: ClusterSPIFFEID
+metadata:
+  name: cockpit-pages-system-jobs
+spec:
+  className: spire-system-spire
+  spiffeIDTemplate: "spiffe://{{ .TrustDomain }}/ns/{{ .PodMeta.Namespace }}/sa/{{ .PodSpec.ServiceAccountName }}"
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: cockpit-pages-system
+  podSelector:
+    matchLabels:
+      app: jobs

@@ -558,6 +558,8 @@ spec:
         - ports:
             - port: "4195"
               protocol: TCP
+            - port: "9901"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:
@@ -573,7 +575,7 @@ spec:
             k8s:app: jobs-api
       toPorts:
         - ports:
-            - port: "8080"
+            - port: "8443"
               protocol: TCP
 ---
 # Elevate Claude. claude-rc has no ingress rule: it receives the rights the page grants, so it must not reach the page.

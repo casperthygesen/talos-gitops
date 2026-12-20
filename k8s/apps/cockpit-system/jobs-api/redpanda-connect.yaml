@@ -1,5 +1,6 @@
 ---
 # The API behind the Run jobs page (cockpit-pages-system/jobs), never exposed: it holds the token and checks the csrf value and the opt-in label itself.
+# Listens on the loopback: the Envoy sidecar (envoy.yaml) terminates mutual TLS and lets only the page through.
 # Runs a CronJob now. No validation here: the API server decides (RBAC, the admission policy job-runner) and failures answer 502 with the reason.
 # CSRF guard is a hash of the pod's token from the status, not a header: Connect copies query parameters into metadata.
 http:
@@ -15,7 +16,7 @@ cache_resources:
 
 input:
   http_server:
-    address: 0.0.0.0:8080
+    address: 127.0.0.1:8080
     path: /
     timeout: 25s
     allowed_verbs:
