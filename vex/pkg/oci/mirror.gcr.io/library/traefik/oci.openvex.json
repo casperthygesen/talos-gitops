@@ -1,0 +1,73 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/mirror.gcr.io/library/traefik",
+  "author": "Dependency-Track",
+  "role": "Automated export from Dependency-Track",
+  "timestamp": "2026-12-20T05:43:59Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124747"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/traefik?repository_url=mirror.gcr.io%2Flibrary%2Ftraefik",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "CVE-2026-124747: heap overflow in busybox wget FTP resume (-c on an ftp:// URL whose offset exceeds the reported size); an attacker needs a hostile FTP server that a wget in this pod connects to. Finding is on package busybox from the busybox source. Checked: ingress-system is default-deny; egress is limited to kube-dns 53, kube-apiserver and in-cluster backends on fixed ports (harper-pad-sync 9000, notification-controller 9292, DT frontend 8080); no rule allows an FTP server or an attacker-chosen host; the pod does not use hostNetwork; the repo contains no ftp:// URL and its wget calls (garage admin scripts) use http. Flaw is client-side, so ingress exposure is irrelevant."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124747"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/traefik?repository_url=mirror.gcr.io%2Flibrary%2Ftraefik",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox-binsh"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "CVE-2026-124747: heap overflow in busybox wget FTP resume (-c on an ftp:// URL whose offset exceeds the reported size); an attacker needs a hostile FTP server that a wget in this pod connects to. Finding is on package busybox-binsh from the busybox source. Checked: ingress-system is default-deny; egress is limited to kube-dns 53, kube-apiserver and in-cluster backends on fixed ports (harper-pad-sync 9000, notification-controller 9292, DT frontend 8080); no rule allows an FTP server or an attacker-chosen host; the pod does not use hostNetwork; the repo contains no ftp:// URL and its wget calls (garage admin scripts) use http. Flaw is client-side, so ingress exposure is irrelevant."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124747"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/traefik?repository_url=mirror.gcr.io%2Flibrary%2Ftraefik",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/ssl_client"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/ssl_client"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "CVE-2026-124747: heap overflow in busybox wget FTP resume (-c on an ftp:// URL whose offset exceeds the reported size); an attacker needs a hostile FTP server that a wget in this pod connects to. Finding is on package ssl_client from the busybox source. Checked: ingress-system is default-deny; egress is limited to kube-dns 53, kube-apiserver and in-cluster backends on fixed ports (harper-pad-sync 9000, notification-controller 9292, DT frontend 8080); no rule allows an FTP server or an attacker-chosen host; the pod does not use hostNetwork; the repo contains no ftp:// URL and its wget calls (garage admin scripts) use http. Flaw is client-side, so ingress exposure is irrelevant."
+    }
+  ]
+}

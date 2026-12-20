@@ -3,9 +3,30 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/registry.k8s.io/metrics-server/metrics-server",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-06T20:49:03Z",
-  "version": 4,
+  "timestamp": "2026-12-20T05:44:00Z",
+  "version": 5,
   "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56851"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/metrics-server?repository_url=registry.k8s.io%2Fmetrics-server%2Fmetrics-server",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/text"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/golang.org/x/text"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "CVE-2026-56851 (GO-2026-6629): out-of-bounds slice in the golang.org/x/text Nickname profile (secure/precis). Checked with govulncheck v1.10.0 (DB 2026-12-16) in binary mode with -show verbose on image registry.k8s.io/metrics-server/metrics-server@sha256:9b0ba1926e1d3089673f45461c3c1416109dea33b3ba3434048defd380df329b, binary metrics-server: the module is linked but no vulnerable symbol of GO-2026-6629 (precis Profile and Transformer methods) is in the binary (module-level result only, no Symbol Results entry)."
+    },
     {
       "vulnerability": {
         "name": "CVE-2026-56854"

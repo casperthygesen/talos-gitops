@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/fluxcd/source-controller",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-17T11:55:37Z",
-  "version": 7,
+  "timestamp": "2026-12-20T05:43:59Z",
+  "version": 8,
   "statements": [
     {
       "vulnerability": {
@@ -329,6 +329,69 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "The pod runs one process: the image entrypoint is the source-controller Go binary, with no shell or wrapper, and the pod's security context is read-only root filesystem, non-root, all capabilities dropped. It does not link OpenSSL (Go crypto). The programs of image sha256:bd319b86a104e1e9ead3b72031f6c34effb667d05392e5ac6dda2b3ada53637d that import libssl or libcrypto are c_rehash, ssl_client and apk (libapk), and none runs in the pod. source-controller has no os/exec call in its non-test Go sources at its release tag, so it starts no helper."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124747"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/source-controller?repository_url=ghcr.io%2Ffluxcd%2Fsource-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "CVE-2026-124747: heap overflow in busybox wget FTP resume (-c on an ftp:// URL whose offset exceeds the reported size); an attacker needs a hostile FTP server that a wget in this pod connects to. Finding is on package busybox from the busybox source. Checked: flux-system is default-deny; egress is limited to kube-dns 53, kube-apiserver, in-cluster endpoints (toEndpoints {}), zot 5000 and the flux-hook notification-controller 9090; no external address is allowed; no rule allows an FTP server or an attacker-chosen host; the pod does not use hostNetwork; the repo contains no ftp:// URL and its wget calls (garage admin scripts) use http. Flaw is client-side, so ingress exposure is irrelevant."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124747"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/source-controller?repository_url=ghcr.io%2Ffluxcd%2Fsource-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox-binsh"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "CVE-2026-124747: heap overflow in busybox wget FTP resume (-c on an ftp:// URL whose offset exceeds the reported size); an attacker needs a hostile FTP server that a wget in this pod connects to. Finding is on package busybox-binsh from the busybox source. Checked: flux-system is default-deny; egress is limited to kube-dns 53, kube-apiserver, in-cluster endpoints (toEndpoints {}), zot 5000 and the flux-hook notification-controller 9090; no external address is allowed; no rule allows an FTP server or an attacker-chosen host; the pod does not use hostNetwork; the repo contains no ftp:// URL and its wget calls (garage admin scripts) use http. Flaw is client-side, so ingress exposure is irrelevant."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124747"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/source-controller?repository_url=ghcr.io%2Ffluxcd%2Fsource-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/ssl_client"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/ssl_client"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "CVE-2026-124747: heap overflow in busybox wget FTP resume (-c on an ftp:// URL whose offset exceeds the reported size); an attacker needs a hostile FTP server that a wget in this pod connects to. Finding is on package ssl_client from the busybox source. Checked: flux-system is default-deny; egress is limited to kube-dns 53, kube-apiserver, in-cluster endpoints (toEndpoints {}), zot 5000 and the flux-hook notification-controller 9090; no external address is allowed; no rule allows an FTP server or an attacker-chosen host; the pod does not use hostNetwork; the repo contains no ftp:// URL and its wget calls (garage admin scripts) use http. Flaw is client-side, so ingress exposure is irrelevant."
     },
     {
       "vulnerability": {

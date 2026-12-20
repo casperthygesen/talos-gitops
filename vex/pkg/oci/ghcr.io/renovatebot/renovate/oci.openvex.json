@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/renovatebot/renovate",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-17T11:55:36Z",
-  "version": 1,
+  "timestamp": "2026-12-20T05:43:59Z",
+  "version": 2,
   "statements": [
     {
       "vulnerability": {
@@ -1559,33 +1559,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-121876"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/renovate?repository_url=ghcr.io%2Frenovatebot%2Frenovate",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/ubuntu/libsystemd0"
-            },
-            {
-              "@id": "pkg:deb/ubuntu/libudev1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/ubuntu/libsystemd0"
-        },
-        {
-          "@id": "pkg:deb/ubuntu/libudev1"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_present",
-      "impact_statement": "The flaw is in systemd-gpt-auto-generator (systemd package). The image (sha256:b67ab160f2a7644924de421240ab488f04d827b8fd2ebe56b5c0043755026bf4) installs only the libraries libsystemd0 and libudev1: a listing finds no systemd-gpt-auto-generator and no usr/lib/systemd/system-generators directory."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-127428"
       },
       "products": [
@@ -1647,8 +1620,7 @@
         }
       ],
       "status": "not_affected",
-      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
-      "impact_statement": "The flaw needs an attacker who sets OUTPUT_CHARSET for a setuid program. The Renovate container (isolated cluster, renovate-jobs/renovatejob.yaml) runs as uid 12021 with allowPrivilegeEscalation false (no_new_privs, so setuid bits give no privilege), all capabilities dropped, a read-only root filesystem, and the namespace enforces PodSecurity restricted."
+      "impact_statement": "setuid escalation; every unprivileged workload sets allowPrivilegeEscalation=false (no_new_privs) and the privileged ones already run as root"
     },
     {
       "vulnerability": {
@@ -1751,6 +1723,32 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "The PostgreSQL CVEs are in the postgresql-16 source package (Trivy reports them on its binary packages). A search of the dynamic symbols of every ELF file in the image (sha256:b67ab160f2a7644924de421240ab488f04d827b8fd2ebe56b5c0043755026bf4), including /opt/containerbase, finds no importer of PQconnectdb, PQconnectdbParams, PQconnectStart, PQsetdbLogin, PQexec or PQexecParams: no program in the image loads libpq. libpq-dev only adds headers and the link name. Renovate (isolated cluster, renovate-jobs/renovatejob.yaml) talks to GitHub and the job cache (Valkey) and installs no database client."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-150246"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/renovate?repository_url=ghcr.io%2Frenovatebot%2Frenovate",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/login"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/passwd"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/login"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/passwd"
+        }
+      ],
+      "status": "not_affected",
+      "impact_statement": "needs AccountsService (or another privileged caller) to pass an attacker string to usermod; no image has AccountsService or runs usermod on external input"
     },
     {
       "vulnerability": {
