@@ -1,4 +1,19 @@
 ---
+# The admin API for the admin page in fileserver-admin-ui-system, over mTLS (envoy.yaml).
+apiVersion: v1
+kind: Service
+metadata:
+  name: fileserver-admin-api
+  namespace: fileserver-system
+spec:
+  type: ClusterIP
+  selector:
+    app: fileserver
+  ports:
+    - name: https
+      port: 8443
+      targetPort: mtls
+---
 # Cluster-internal, for the runners: http://fileserver-upload.fileserver-system.svc:8082
 apiVersion: v1
 kind: Service

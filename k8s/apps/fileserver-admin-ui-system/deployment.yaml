@@ -1,0 +1,75 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fileserver-admin-ui
+  namespace: fileserver-admin-ui-system
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: fileserver-admin-ui
+  template:
+    metadata:
+      labels:
+        app: fileserver-admin-ui
+    spec:
+      serviceAccountName: fileserver-admin-ui
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        # the pod's identity is spiffe://spire.portableinfo.cloud/ns/fileserver-admin-ui-system/sa/fileserver-admin-ui (clusterspiffeid.yaml).
+        # Not under gVisor: the SPIRE agent cannot attest a pod that runs in it.
+        - name: proxy
+          image: mirror.gcr.io/envoyproxy/envoy:distroless-v1.40.2@sha256:09ca6f2140a61ad8df11779a4a30d52b48433d444466328494f9188c9c35eded
+          args:
+            - -c
+            - /etc/envoy/envoy.yaml
+            - --disable-hot-restart
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: admin
+              containerPort: 9901
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: admin
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: admin
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: envoy-config
+              mountPath: /etc/envoy
+              readOnly: true
+            - name: spiffe
+              mountPath: /spiffe-workload-api
+              readOnly: true
+      volumes:
+        - name: spiffe
+          csi:
+            driver: csi.spiffe.io
+            readOnly: true
+        - name: envoy-config
+          configMap:
+            name: fileserver-admin-ui-envoy-config

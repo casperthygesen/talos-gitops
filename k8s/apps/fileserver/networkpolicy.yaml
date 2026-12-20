@@ -40,6 +40,15 @@ spec:
     matchLabels:
       app: fileserver
   ingress:
+    # the admin page (an edge proxy): mTLS with its SPIRE identity, the admin API only
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: fileserver-admin-ui-system
+            k8s:app: fileserver-admin-ui
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: arc-runners-system
