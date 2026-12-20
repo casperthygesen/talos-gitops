@@ -71,7 +71,9 @@ func main() {
 		a := tokenAuth()
 		m.addCollector(storeCollector(s))
 		m.addCollector(tokenCollector(a))
-		acfg := adminConfig{PublicURL: strings.TrimRight(os.Getenv("PUBLIC_URL"), "/"), UploadURL: strings.TrimRight(os.Getenv("UPLOAD_URL"), "/"), QuotaBytes: envInt("QUOTA_BYTES", 0)}
+		pk, err := NewPasskey(env("KEYS_FILE", "/etc/fileserver/keys.pem"), os.Getenv("ORIGIN"))
+		fatal(err)
+		acfg := adminConfig{Passkey: pk, PublicURL: strings.TrimRight(os.Getenv("PUBLIC_URL"), "/"), UploadURL: strings.TrimRight(os.Getenv("UPLOAD_URL"), "/"), QuotaBytes: envInt("QUOTA_BYTES", 0)}
 		handler, addr = adminHandler(s, a, maxBytes, acfg), env("LISTEN_ADDR", ":8081")
 	case "upload":
 		s, err := NewStore(cfg)

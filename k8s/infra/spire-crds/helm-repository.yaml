@@ -5,6 +5,9 @@ kind: OCIRepository
 metadata:
   name: spire-crds
   namespace: spire-system
+  annotations:
+    # deleting the release deletes the CRDs and every ClusterSPIFFEID with them
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   interval: 12h
   url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/spiffe/helm-charts/spire-crds
