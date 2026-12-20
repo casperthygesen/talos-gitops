@@ -195,6 +195,15 @@
       "enabled": false
     },
     {
+      "description": "chainguard/nginx only publishes latest on the free tier, so a new build is a digest change: the mirror list names the digest itself, so it is copied as a new entry. Weekly, and reviewed: the mirror has no signature to check.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mirror.gcr.io/chainguard/nginx"],
+      "matchUpdateTypes": ["digest"],
+      "enabled": true,
+      "schedule": ["* 0-5 * * 1"],
+      "automerge": false
+    },
+    {
       "description": "A patch bump of an image that nobody vouches for is reviewed. Only our own images and the images with a signature-checking rule in .github/mirror/mirror-verify.yaml (a rule without unsigned: true) automerge; the mirror checks the signature of a new tag before it copies it. This list is every such rule's repos, with the glob's trailing /* written as /** (scripts/ci/check_renovate_verified_images.py fails if the two differ). Explicit rules below still win for their packages.",
       "matchDatasources": ["docker"],
       "matchUpdateTypes": ["patch"],
