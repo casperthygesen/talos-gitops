@@ -5,6 +5,9 @@ kind: HelmRelease
 metadata:
   name: spire-crds
   namespace: spire-system
+  annotations:
+    # deleting the release deletes the CRDs and every ClusterSPIFFEID with them
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   interval: 30m
   chartRef:
