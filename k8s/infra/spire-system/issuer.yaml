@@ -1,0 +1,18 @@
+---
+# The CA of the SPIRE server (upstream authority `cert-manager`): the server's signing keys live in memory and its CA certificate is issued from here.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: spire-server-selfsigned
+  namespace: spire-system
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: spire-server-ca
+  namespace: spire-system
+spec:
+  ca:
+    secretName: spire-server-ca-keys

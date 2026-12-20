@@ -26,6 +26,7 @@ resources:
   - jobs-api/rbac.yaml
   - jobs-api/validatingadmissionpolicy.yaml
   - jobs-api/validatingadmissionpolicybinding.yaml
+  - jobs-api/clusterspiffeid.yaml
   - jobs-api/deployment.yaml
   - jobs-api/service.yaml
   - jobs-api/podmonitor.yaml
@@ -48,6 +49,13 @@ configMapGenerator:
     namespace: cockpit-system
     files:
       - elevate/keys.pem
+  - name: jobs-api-envoy-config
+    namespace: cockpit-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - jobs-api/envoy.yaml
   - name: jobs-api-connect-config
     namespace: cockpit-system
     options:

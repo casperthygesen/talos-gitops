@@ -1,0 +1,51 @@
+# Default deny both ways, then an allowlist for the one pod. The namespace is edge: the proxy names the pod it reaches and nothing else.
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fileserver-admin-ui-default-deny
+  namespace: fileserver-admin-ui-system
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+# Only the Omni exposer reaches the proxy (host or remote-node; no LB, no claude-rc). Its one way out is the admin API of the fileserver, with the SPIRE identity.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fileserver-admin-ui
+  namespace: fileserver-admin-ui-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: fileserver-admin-ui
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: fileserver-system
+            k8s:app: fileserver
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP

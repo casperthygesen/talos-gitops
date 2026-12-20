@@ -1,0 +1,164 @@
+---
+# Only the admin page pod in fileserver-admin-ui-system may call the admin API: a client certificate from SPIRE with exactly this identity.
+# The server certificate and the trust bundle come from the SPIRE agent over SDS and follow its rotation. Only the calls the page makes are
+# routed (no /api/token); everything else answers 404. The admin container listens on the loopback.
+# SDS needs a node identity
+node:
+  id: fileserver
+  cluster: fileserver-system
+admin:
+  # /ready for the probes and the Prometheus stats; the other admin endpoints answer 403
+  address:
+    socket_address:
+      address: 0.0.0.0
+      port_value: 9901
+  allow_paths:
+    - exact: /ready
+    - exact: /stats/prometheus
+static_resources:
+  listeners:
+    - name: mtls
+      address:
+        socket_address:
+          address: 0.0.0.0
+          port_value: 8443
+      filter_chains:
+        - transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              require_client_certificate: true
+              common_tls_context:
+                tls_params:
+                  tls_minimum_protocol_version: TLSv1_3
+                tls_certificate_sds_secret_configs:
+                  - name: default
+                    sds_config:
+                      resource_api_version: V3
+                      api_config_source:
+                        api_type: GRPC
+                        transport_api_version: V3
+                        grpc_services:
+                          - envoy_grpc:
+                              cluster_name: spire_agent
+                combined_validation_context:
+                  default_validation_context:
+                    match_typed_subject_alt_names:
+                      - san_type: URI
+                        matcher:
+                          exact: spiffe://spire.portableinfo.cloud/ns/fileserver-admin-ui-system/sa/fileserver-admin-ui
+                  validation_context_sds_secret_config:
+                    name: ROOTCA
+                    sds_config:
+                      resource_api_version: V3
+                      api_config_source:
+                        api_type: GRPC
+                        transport_api_version: V3
+                        grpc_services:
+                          - envoy_grpc:
+                              cluster_name: spire_agent
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: mtls
+                # files are several GiB: no request timeout, only an idle one
+                stream_idle_timeout: 600s
+                route_config:
+                  virtual_hosts:
+                    - name: admin
+                      domains:
+                        - "*"
+                      routes:
+                        - match:
+                            path: /
+                            headers:
+                              - name: :method
+                                string_match:
+                                  exact: GET
+                          route:
+                            cluster: admin
+                            timeout: 0s
+                        - match:
+                            path: /api/info
+                            headers:
+                              - name: :method
+                                string_match:
+                                  exact: GET
+                          route:
+                            cluster: admin
+                            timeout: 0s
+                        - match:
+                            path: /api/files
+                            headers:
+                              - name: :method
+                                string_match:
+                                  safe_regex:
+                                    regex: GET|POST
+                          route:
+                            cluster: admin
+                            timeout: 0s
+                        - match:
+                            safe_regex:
+                              regex: /api/files/[^/]+
+                            headers:
+                              - name: :method
+                                string_match:
+                                  exact: DELETE
+                          route:
+                            cluster: admin
+                            timeout: 0s
+                        - match:
+                            safe_regex:
+                              regex: /api/files/[^/]+/visibility
+                            headers:
+                              - name: :method
+                                string_match:
+                                  exact: POST
+                          route:
+                            cluster: admin
+                            timeout: 0s
+                        - match:
+                            safe_regex:
+                              regex: /download/(public|private)/[^/]+
+                            headers:
+                              - name: :method
+                                string_match:
+                                  safe_regex:
+                                    regex: GET|HEAD
+                          route:
+                            cluster: admin
+                            timeout: 0s
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+  clusters:
+    # the SPIRE agent of the node: the Workload API socket that the SPIFFE CSI volume mounts; it also answers SDS
+    - name: spire_agent
+      connect_timeout: 1s
+      type: STATIC
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      load_assignment:
+        cluster_name: spire_agent
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    pipe:
+                      path: /spiffe-workload-api/spire-agent.sock
+    - name: admin
+      type: STATIC
+      load_assignment:
+        cluster_name: admin
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: 127.0.0.1
+                      port_value: 8081

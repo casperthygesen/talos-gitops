@@ -1,0 +1,54 @@
+---
+# Source: spire/charts/spire-server/templates/controller-manager-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: spire-controller-manager
+  namespace: spire-system
+data:
+  controller-manager-config.yaml: |
+
+    apiVersion: spire.spiffe.io/v1alpha1
+    kind: ControllerManagerConfig
+    metadata:
+      name: spire-controller-manager
+      namespace: spire-system
+      labels:
+        helm.sh/chart: spire-server-0.1.0
+        app.kubernetes.io/name: server
+        app.kubernetes.io/instance: spire
+        app.kubernetes.io/version: "1.16.0"
+        app.kubernetes.io/managed-by: Helm
+    metrics:
+      bindAddress: "0"
+    health:
+      healthProbeBindAddress: 0.0.0.0:8083
+    gcInterval: 1e+10
+    logLevel: info
+    logEncoding: console
+    leaderElection:
+      leaderElect: true
+      resourceName: edb05a13.spiffe.io
+      resourceNamespace: spire-system
+      leaseDuration: 15s
+      renewDeadline: 10s
+      retryPeriod: 2s
+    validatingWebhookConfigurationName: spire-system-spire-controller-manager-webhook
+    entryIDPrefix: homelab
+    clusterName: homelab
+    trustDomain: spire.portableinfo.cloud
+    ignoreNamespaces:
+      - kube-system
+      - kube-public
+      - local-path-storage
+      - openshift-.*
+      - ibm-.*
+    spireServerSocketPath: "/tmp/spire-server/private/api.sock"
+    className: "spire-system-spire"
+    watchClassless: false
+    filterByClassName: false
+    parentIDTemplate: "spiffe://{{ .TrustDomain }}/spire/agent/k8s_psat/{{ .ClusterName }}/{{ .NodeMeta.UID }}"
+    reconcile:
+      clusterSPIFFEIDs: true
+      clusterStaticEntries: true
+      clusterFederatedTrustDomains: true

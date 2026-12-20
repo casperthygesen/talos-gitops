@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - serviceaccount.yaml
+  - clusterspiffeid.yaml
   - external-secrets.yaml
   - fileserver-r2.enc.yaml
   - sync
@@ -12,3 +13,12 @@ resources:
   - networkpolicy.yaml
   - podmonitor.yaml
   - prometheusrule.yaml
+configMapGenerator:
+  - name: fileserver-envoy-config
+    namespace: fileserver-system
+    options:
+      annotations:
+        # an Envoy config, not Flux variables: skip postBuild envsubst
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - envoy.yaml

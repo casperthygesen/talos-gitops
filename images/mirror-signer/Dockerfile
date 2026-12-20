@@ -16,7 +16,7 @@ FROM mirror.gcr.io/ubuntu/python:3.12-24.04@sha256:a5d62cd654c7e51cccba679602240
 FROM mirror.gcr.io/library/python:3.15-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS fetch
 # the tool version of the image tag
 # renovate: datasource=github-releases depName=sigstore/cosign
-ARG COSIGN_VERSION=3.1.6
+ARG COSIGN_VERSION=3.1.7
 # renovate: datasource=pypi depName=PyYAML
 ARG PYYAML_VERSION=6.0.5
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]

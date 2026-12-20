@@ -55,7 +55,7 @@ spec:
           {'namespace': 'harper-pad-system', 'label': 'k8s:cnpg.io/cluster', 'value': 'harper-pad-db'},
           // zot: image and chart pulls
           {'namespace': 'registry-system', 'label': 'k8s:app.kubernetes.io/name', 'value': 'zot'},
-          // fileserver: upload with a token
+          // fileserver: upload with a token (8082); the admin page calls the admin API with its SPIRE identity (8443, mTLS)
           {'namespace': 'fileserver-system', 'label': 'k8s:app', 'value': 'fileserver'},
           // Garage: the shared S3
           {'namespace': 'garage-system', 'label': 'k8s:app.kubernetes.io/name', 'value': 'garage'},
@@ -78,7 +78,7 @@ spec:
           {'namespace': 'registry-system', 'label': 'k8s:app.kubernetes.io/name', 'value': 'garage', 'from': 'cockpit-pages-system'},
           // registry-config: the exposed Registry page reads the retention rules of zot's ConfigMap through it (read-only ServiceAccount, one path), port 8080
           {'namespace': 'cockpit-system', 'label': 'k8s:app', 'value': 'registry-config', 'from': 'cockpit-pages-system'},
-          // jobs-api: the exposed Run jobs page forwards three requests to it (the ServiceAccount creates Jobs and reads logs cluster-wide, guarded by csrf and the opt-in label), port 8080
+          // jobs-api: the exposed Run jobs page forwards three requests to it (the ServiceAccount creates Jobs and reads logs cluster-wide, guarded by csrf and the opt-in label), port 8443 (mTLS: only the SPIRE identity of the page)
           {'namespace': 'cockpit-system', 'label': 'k8s:app', 'value': 'jobs-api', 'from': 'cockpit-pages-system'},
           // elevate-api: the exposed Elevate page forwards its requests to it (ServiceAccount that creates request ConfigMaps and lists namespaces; granting needs the passkey signature), port 8080
           {'namespace': 'cockpit-system', 'label': 'k8s:app', 'value': 'elevate-api', 'from': 'cockpit-pages-system'}

@@ -1,0 +1,122 @@
+---
+# Source: spire/charts/spire-server/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: spire-server
+  namespace: spire-system
+data:
+  server.conf: |
+    {
+      "health_checks": {
+        "bind_address": "0.0.0.0",
+        "bind_port": "8080",
+        "listener_enabled": true,
+        "live_path": "/live",
+        "ready_path": "/ready"
+      },
+      "plugins": {
+        "BundlePublisher": [
+          {
+            "k8s_configmap": {
+              "plugin_data": {
+                "clusters": [
+                  {
+                    "chart-internal": {
+                      "configmap_key": "bundle.spiffe",
+                      "configmap_name": "spire-bundle",
+                      "format": "spiffe",
+                      "namespace": "spire-system"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "DataStore": [
+          {
+            "sql": {
+              "plugin_data": {
+                "connection_string": "memdb?mode=memory\u0026cache=shared",
+                "database_type": "sqlite3",
+                "disable_migration": false,
+                "max_idle_conns": 2,
+                "max_open_conns": 100
+              }
+            }
+          }
+        ],
+        "KeyManager": [
+          {
+            "memory": {
+              "plugin_data": null
+            }
+          }
+        ],
+        "NodeAttestor": [
+          {
+            "k8s_psat": {
+              "plugin_data": {
+                "clusters": [
+                  {
+                    "homelab": {
+                      "allowed_node_label_keys": [],
+                      "allowed_pod_label_keys": [],
+                      "audience": [
+                        "spire-server"
+                      ],
+                      "service_account_allow_list": [
+                        "spire-system:spire-agent"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "UpstreamAuthority": [
+          {
+            "cert-manager": {
+              "plugin_data": {
+                "issuer_group": "cert-manager.io",
+                "issuer_kind": "Issuer",
+                "issuer_name": "spire-server-ca",
+                "namespace": "spire-system"
+              }
+            }
+          }
+        ]
+      },
+      "server": {
+        "audit_log_enabled": false,
+        "bind_address": "0.0.0.0",
+        "bind_port": "8081",
+        "ca_key_type": "rsa-2048",
+        "ca_subject": [
+          {
+            "common_name": "example.org",
+            "country": [
+              "ARPA"
+            ],
+            "organization": [
+              "Example"
+            ]
+          }
+        ],
+        "ca_ttl": "24h",
+        "data_dir": "/run/spire/data",
+        "default_jwt_svid_ttl": "1h",
+        "default_x509_svid_ttl": "4h",
+        "disable_jwt_svids": false,
+        "jwt_issuer": "https://oidc-discovery.spire.portableinfo.cloud",
+        "log_format": "text",
+        "log_level": "info",
+        "ratelimit": {
+          "attestation": true,
+          "signing": true
+        },
+        "trust_domain": "spire.portableinfo.cloud"
+      }
+    }

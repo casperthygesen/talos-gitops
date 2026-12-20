@@ -1,0 +1,134 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# SPIRE gives a workload an X509-SVID for spiffe://spire.portableinfo.cloud/ns/<namespace>/sa/<serviceaccount> over a Workload API socket that the
+# SPIFFE CSI driver mounts into the pod. This is a trial next to csi-driver-spiffe (its own trust domain), with an in-memory datastore: the server
+# starts empty after a restart and the controller manager writes the entries again from the ClusterSPIFFEID objects.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: spire
+  namespace: spire-system
+spec:
+  interval: 30m
+  timeout: 10m
+  dependsOn:
+    - name: spire-crds
+    - name: cert-manager
+      namespace: cert-manager-system
+  chartRef:
+    kind: OCIRepository
+    name: spire
+  driftDetection:
+    mode: enabled
+  install:
+    strategy:
+      name: RetryOnFailure
+  upgrade:
+    remediation:
+      retries: 3
+  # https://github.com/spiffe/helm-charts-hardened/blob/main/charts/spire/values.yaml
+  values:
+    global:
+      spire:
+        clusterName: homelab
+        trustDomain: spire.portableinfo.cloud
+        # server and agent share the namespace
+        namespaces:
+          server:
+            name: spire-system
+      # the hooks and the test pod run kubectl and curl images for installs with Helm only
+      installAndUpgradeHooks:
+        enabled: false
+      deleteHooks:
+        enabled: false
+    spiffe-oidc-discovery-provider:
+      enabled: false
+    spire-server:
+      kind: deployment
+      persistence:
+        type: emptyDir
+      # one server with its own datastore: no second pod during a rollout
+      updateStrategy:
+        type: Recreate
+      dataStore:
+        sql:
+          inMemory: true
+      keyManager:
+        disk:
+          enabled: false
+        memory:
+          enabled: true
+      upstreamAuthority:
+        certManager:
+          enabled: true
+          issuerName: spire-server-ca
+          # issuer.yaml
+          ca:
+            create: false
+      # a runAsUser here skips the chart's root chown init container
+      podSecurityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
+      image:
+        # renovate: datasource=docker depName=ghcr.io/spiffe/spire-server versioning=docker
+        tag: 1.16.0@sha256:ff546f4c62dafc479a0cd79eae9a7b6df2975754d75efd31706098e0d7548837
+      controllerManager:
+        enabled: true
+        # no identity for every pod: each workload gets its own ClusterSPIFFEID in its namespace
+        identities:
+          clusterSPIFFEIDs:
+            default:
+              enabled: false
+            oidc-discovery-provider:
+              enabled: false
+            test-keys:
+              enabled: false
+        image:
+          # renovate: datasource=docker depName=ghcr.io/spiffe/spire-controller-manager versioning=docker
+          tag: 0.8.1@sha256:4d2e7d0f46535190a0fb6b276db44b8b3fd9376b9f42e58c643ba407a3e5e15e
+      resources:
+        requests:
+          cpu: 25m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+      priorityClassName: platform
+    spire-agent:
+      image:
+        # renovate: datasource=docker depName=ghcr.io/spiffe/spire-agent versioning=docker
+        tag: 1.16.0@sha256:ab3a8ce70435374cc5d84c81eabf0278dc046ddbc0a736d59694ba9e5975b1b6
+      # no init container that links alternate socket names
+      socketAlternate:
+        names: []
+      resources:
+        requests:
+          cpu: 25m
+          memory: 64Mi
+        limits:
+          memory: 128Mi
+      priorityClassName: platform
+    spiffe-csi-driver:
+      image:
+        # renovate: datasource=docker depName=ghcr.io/spiffe/spiffe-csi-driver versioning=docker
+        tag: 0.4.0@sha256:c8852e1fd48421aae805847abb083abf50e709bce373476ef1bb86e6039f73a4
+      nodeDriverRegistrar:
+        image:
+          # renovate: datasource=docker depName=registry.k8s.io/sig-storage/csi-node-driver-registrar versioning=docker
+          tag: v2.18.1@sha256:f847fb218cdf1d0f0fa79772ca6f46e11d25635eb49c06efb5dccd00b5245ef5
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 64Mi
+      priorityClassName: platform

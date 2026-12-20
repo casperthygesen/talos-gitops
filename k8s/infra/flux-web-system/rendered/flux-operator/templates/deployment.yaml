@@ -1,0 +1,108 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/instance: flux-web
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: flux-operator
+    app.kubernetes.io/version: v0.65.0
+    helm.sh/chart: flux-operator-0.65.0
+  name: flux-web
+  namespace: flux-web-system
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: flux-web
+      app.kubernetes.io/name: flux-operator
+  template:
+    metadata:
+      annotations:
+        checksum/web-config: ed4858c08c4b7acb597ff7af4c105dac08ce3a7bd30f06b281abb8223890f34e
+        prometheus.io/path: /metrics
+        prometheus.io/port: "8080"
+        prometheus.io/scrape: "true"
+      labels:
+        app.kubernetes.io/instance: flux-web
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: flux-operator
+        app.kubernetes.io/version: v0.65.0
+        helm.sh/chart: flux-operator-0.65.0
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/os
+                operator: In
+                values:
+                - linux
+      automountServiceAccountToken: true
+      containers:
+      - args:
+        - --log-level=info
+        - --metrics-addr=:8080
+        - --health-addr=:8081
+        - --web-server-only=true
+        - --web-config=/etc/flux-operator/web/config.yaml
+        env:
+        - name: RUNTIME_NAMESPACE
+          value: flux-system
+        - name: REPORTING_INTERVAL
+          value: 5m
+        - name: WEB_SERVER_PORT
+          value: "9080"
+        image: ghcr.io/controlplaneio-fluxcd/flux-operator:v0.65.0@sha256:5621f0e4df2aa9864ca3419ab60a288d7ccc413d546e72d21eb29d037bc2c464
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        name: manager
+        ports:
+        - containerPort: 8080
+          name: http-metrics
+          protocol: TCP
+        - containerPort: 8081
+          name: http
+          protocol: TCP
+        - containerPort: 9080
+          name: http-web
+          protocol: TCP
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        resources:
+          limits:
+            cpu: 2000m
+            memory: 1Gi
+          requests:
+            cpu: 100m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - mountPath: /tmp
+          name: temp
+        - mountPath: /etc/flux-operator/web
+          name: web-config
+          readOnly: true
+      serviceAccountName: flux-web
+      volumes:
+      - emptyDir: {}
+        name: temp
+      - name: web-config
+        secret:
+          secretName: flux-web-web-config

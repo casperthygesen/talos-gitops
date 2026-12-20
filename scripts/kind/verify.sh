@@ -75,7 +75,7 @@ stage_apps() {
   apps="$(mktemp)"
   trap 'rm -f "${apps}"' EXIT
   # renovate needs CRDs from app-controllers, which is suspended
-  for app in adguard agents-helpers arc-runner claude-system cockpit-pages-system cockpit-system fileserver gha-cache harper-pad; do
+  for app in adguard agents-helpers arc-runner claude-system cockpit-pages-system cockpit-system fileserver fileserver-admin-ui-system gha-cache harper-pad; do
     kustomize_build "k8s/apps/${app}" --load-restrictor=LoadRestrictionsNone
     echo "---"
   done >"${apps}"

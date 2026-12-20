@@ -10,7 +10,7 @@ import (
 	"net/http"
 )
 
-//go:embed web/index.html
+//go:embed web/index.html web/enroll.html
 var webFS embed.FS
 
 // downloadHeaders makes every file a download, so an uploaded HTML or SVG never runs on this origin.
@@ -139,6 +139,7 @@ type adminConfig struct {
 	PublicURL  string
 	UploadURL  string
 	QuotaBytes int64 // shown as the capacity; 0 = unknown
+	Passkey    *Passkey
 }
 
 // adminHandler has no login of its own (Omni is the gate). State-changing calls need X-Requested-With so other origins cannot trigger them.
@@ -153,13 +154,26 @@ func adminHandler(s *Store, a *TokenAuth, max int64, cfg adminConfig) http.Handl
 			h(w, r)
 		}
 	}
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		b, _ := webFS.ReadFile("web/index.html")
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'")
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		_, _ = w.Write(b)
-	})
+	page := func(file string) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			b, _ := webFS.ReadFile(file)
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'")
+			w.Header().Set("X-Content-Type-Options", "nosniff")
+			_, _ = w.Write(b)
+		}
+	}
+	mux.HandleFunc("GET /{$}", page("web/index.html"))
+	// creates a passkey and shows its public key, which goes into keys.pem; the page stores nothing
+	mux.HandleFunc("GET /enroll", page("web/enroll.html"))
+	// deleting and making public need a signed request (passkey.go); a refusal says why
+	passkeyGate := func(w http.ResponseWriter, r *http.Request, op, to string) bool {
+		if err := cfg.Passkey.Check(r, op, r.PathValue("name"), to); err != nil {
+			http.Error(w, "passkey: "+err.Error(), http.StatusForbidden)
+			return false
+		}
+		return true
+	}
 	mux.HandleFunc("GET /api/info", func(w http.ResponseWriter, r *http.Request) {
 		list, err := s.List()
 		if err != nil {
@@ -172,7 +186,7 @@ func adminHandler(s *Store, a *TokenAuth, max int64, cfg adminConfig) http.Handl
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"usedBytes": used, "capacityBytes": cfg.QuotaBytes, "maxFileBytes": max,
-			"publicUrl": cfg.PublicURL, "uploadUrl": cfg.UploadURL,
+			"publicUrl": cfg.PublicURL, "uploadUrl": cfg.UploadURL, "passkey": cfg.Passkey.Enabled(),
 		})
 	})
 	mux.HandleFunc("GET /api/files", func(w http.ResponseWriter, r *http.Request) {
@@ -198,6 +212,11 @@ func adminHandler(s *Store, a *TokenAuth, max int64, cfg adminConfig) http.Handl
 		}
 		if !vis.valid() {
 			http.Error(w, "visibility must be public or private", http.StatusBadRequest)
+			return
+		}
+		// publishing needs the passkey, which signs the name: upload private, then make it public
+		if vis == Public {
+			http.Error(w, "upload private, then make the file public with a passkey", http.StatusForbidden)
 			return
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, max+(1<<20)) // the file plus multipart framing
@@ -233,6 +252,9 @@ func adminHandler(s *Store, a *TokenAuth, max int64, cfg adminConfig) http.Handl
 		http.Error(w, "no file part", http.StatusBadRequest)
 	}))
 	mux.HandleFunc("DELETE /api/files/{name}", guard(func(w http.ResponseWriter, r *http.Request) {
+		if !passkeyGate(w, r, "delete", "") {
+			return
+		}
 		if err := s.Delete(r.PathValue("name")); err != nil {
 			httpError(w, err)
 			return
@@ -242,6 +264,10 @@ func adminHandler(s *Store, a *TokenAuth, max int64, cfg adminConfig) http.Handl
 	}))
 	mux.HandleFunc("POST /api/files/{name}/visibility", guard(func(w http.ResponseWriter, r *http.Request) {
 		to := Visibility(r.URL.Query().Get("to"))
+		// only publishing needs the passkey: making a file private reduces what is exposed
+		if to == Public && !passkeyGate(w, r, "visibility", string(Public)) {
+			return
+		}
 		if err := s.Move(r.PathValue("name"), to); err != nil {
 			httpError(w, err)
 			return

@@ -11,6 +11,7 @@ resources:
   - gitops-infra-openebs-system.yaml
   - gitops-infra-flux-system.yaml
   - gitops-infra-flux-hook-system.yaml
+  - gitops-infra-flux-web-system.yaml
   - gitops-infra-metrics-server.yaml
   - gitops-infra-coredns.yaml
   - gitops-infra-kube-prometheus-stack.yaml
@@ -27,6 +28,8 @@ resources:
   - gitops-infra-github-tokens-system.yaml
   - gitops-infra-dependency-track-system.yaml
   - gitops-infra-dependency-track-jobs-system.yaml
+  - gitops-infra-spire-crds.yaml
+  - gitops-infra-spire-system.yaml
   - gitops-infra-trivy-system.yaml
   - gitops-infra-reloader-system.yaml
   - gitops-infra-csi-driver-spiffe-system.yaml
@@ -49,6 +52,7 @@ resources:
   - app-juicefs-system.yaml
   - app-registry-admin-system.yaml
   - app-registry-admin-ui-system.yaml
+  - app-fileserver-admin-ui-system.yaml
   - app-shelly-mqtt.yaml
   - virtualmachines.yaml
 configMapGenerator:

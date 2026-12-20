@@ -1,0 +1,103 @@
+---
+# Source: spire/charts/spire-server/templates/roles.yaml
+# ClusterRole to allow spire-server node attestor to query Token Review API
+kind: ClusterRole
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: spire-system-spire-server
+  namespace: spire-system
+rules:
+  - apiGroups: [authentication.k8s.io]
+    resources: [tokenreviews]
+    verbs:
+      - get
+      - watch
+      - list
+      - create
+  - apiGroups: [""]
+    resources: [nodes, pods]
+    verbs:
+      - get
+      - list
+---
+# Source: spire/charts/spire-server/templates/roles.yaml
+# Binds above cluster role to spire-server service account
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: spire-system-spire-server
+  namespace: spire-system
+subjects:
+  - kind: ServiceAccount
+    name: spire-server
+    namespace: spire-system
+roleRef:
+  kind: ClusterRole
+  name: spire-system-spire-server
+  apiGroup: rbac.authorization.k8s.io
+---
+# Source: spire/charts/spire-server/templates/roles.yaml
+# Role to be able to push certificate bundles to a configmap
+kind: Role
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: spire-bundle
+  namespace: spire-system
+rules:
+  - apiGroups: [""]
+    resources: [configmaps]
+    resourceNames: [spire-bundle]
+    verbs:
+      - get
+      - patch
+      - create
+---
+# Source: spire/charts/spire-server/templates/roles.yaml
+# Role to be able to manage cert requests with Cert-Manager
+kind: Role
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: spire-server-cm
+  namespace: spire-system
+rules:
+  - apiGroups: ["cert-manager.io"]
+    resources:
+      - certificaterequests
+      - issuers
+    verbs:
+      - list
+      - get
+      - create
+      - delete
+      - patch
+      - update
+---
+# Source: spire/charts/spire-server/templates/roles.yaml
+kind: RoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: spire-server-cm
+  namespace: spire-system
+subjects:
+  - kind: ServiceAccount
+    name: spire-server
+    namespace: spire-system
+roleRef:
+  kind: Role
+  name: spire-server-cm
+  apiGroup: rbac.authorization.k8s.io
+---
+# Source: spire/charts/spire-server/templates/roles.yaml
+kind: RoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: spire-bundle
+  namespace: spire-system
+subjects:
+  - kind: ServiceAccount
+    name: spire-server
+    namespace: spire-system
+roleRef:
+  kind: Role
+  name: spire-bundle
+  apiGroup: rbac.authorization.k8s.io

@@ -20,6 +20,7 @@ spec:
     - name: gitops-infra-secret-store
     - name: app-controllers
     - name: app-arc-runner
+    - name: gitops-infra-spire-system
   sourceRef:
     kind: OCIRepository
     name: flux-system

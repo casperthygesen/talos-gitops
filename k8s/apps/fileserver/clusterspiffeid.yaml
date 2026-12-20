@@ -1,0 +1,15 @@
+---
+# The SPIRE identity of the fileserver pods: spiffe://<trust domain>/ns/<namespace>/sa/<serviceaccount>.
+apiVersion: spire.spiffe.io/v1alpha1
+kind: ClusterSPIFFEID
+metadata:
+  name: fileserver-system-fileserver
+spec:
+  className: spire-system-spire
+  spiffeIDTemplate: "spiffe://{{ .TrustDomain }}/ns/{{ .PodMeta.Namespace }}/sa/{{ .PodSpec.ServiceAccountName }}"
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: fileserver-system
+  podSelector:
+    matchLabels:
+      app: fileserver

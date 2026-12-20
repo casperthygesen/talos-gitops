@@ -1,0 +1,113 @@
+---
+# The admin page of the fileserver: Omni reaches this proxy and nothing else. It holds no Secret and no token; it adds the pod's SPIRE
+# certificate to the call to the admin API, which accepts only this identity and routes only the calls the page makes.
+# The certificate and the trust bundle come from the SPIRE agent over SDS and follow its rotation; the server must present the
+# identity of the fileserver.
+# SDS needs a node identity
+node:
+  id: fileserver-admin-ui
+  cluster: fileserver-admin-ui-system
+admin:
+  # /ready for the probes and the Prometheus stats; the other admin endpoints answer 403
+  address:
+    socket_address:
+      address: 0.0.0.0
+      port_value: 9901
+  allow_paths:
+    - exact: /ready
+    - exact: /stats/prometheus
+static_resources:
+  listeners:
+    - name: http
+      address:
+        socket_address:
+          address: 0.0.0.0
+          port_value: 8080
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: http
+                # files are several GiB: no request timeout, only an idle one
+                stream_idle_timeout: 600s
+                route_config:
+                  virtual_hosts:
+                    - name: fileserver_admin
+                      domains:
+                        - "*"
+                      routes:
+                        - match:
+                            prefix: /
+                          route:
+                            cluster: fileserver_admin
+                            timeout: 0s
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+  clusters:
+    # the SPIRE agent of the node: the Workload API socket that the SPIFFE CSI volume mounts; it also answers SDS
+    - name: spire_agent
+      connect_timeout: 1s
+      type: STATIC
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      load_assignment:
+        cluster_name: spire_agent
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    pipe:
+                      path: /spiffe-workload-api/spire-agent.sock
+    - name: fileserver_admin
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: fileserver_admin
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: fileserver-admin-api.fileserver-system.svc.cluster.local
+                      port_value: 8443
+      transport_socket:
+        name: envoy.transport_sockets.tls
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+          sni: fileserver-admin-api.fileserver-system.svc.cluster.local
+          common_tls_context:
+            tls_params:
+              tls_minimum_protocol_version: TLSv1_3
+              # the client default maximum is TLS 1.2, which would leave no version with the minimum above
+              tls_maximum_protocol_version: TLSv1_3
+            tls_certificate_sds_secret_configs:
+              - name: default
+                sds_config:
+                  resource_api_version: V3
+                  api_config_source:
+                    api_type: GRPC
+                    transport_api_version: V3
+                    grpc_services:
+                      - envoy_grpc:
+                          cluster_name: spire_agent
+            combined_validation_context:
+              default_validation_context:
+                match_typed_subject_alt_names:
+                  - san_type: URI
+                    matcher:
+                      exact: spiffe://spire.portableinfo.cloud/ns/fileserver-system/sa/fileserver
+              validation_context_sds_secret_config:
+                name: ROOTCA
+                sds_config:
+                  resource_api_version: V3
+                  api_config_source:
+                    api_type: GRPC
+                    transport_api_version: V3
+                    grpc_services:
+                      - envoy_grpc:
+                          cluster_name: spire_agent

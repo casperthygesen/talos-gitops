@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: spire-crds
+  namespace: spire-system
+  annotations:
+    # deleting the release deletes the CRDs and every ClusterSPIFFEID with them
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: spire-crds
+  driftDetection:
+    mode: enabled
+  install:
+    strategy:
+      name: RetryOnFailure
+  upgrade:
+    remediation:
+      retries: 3

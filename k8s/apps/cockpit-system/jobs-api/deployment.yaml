@@ -25,6 +25,44 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
+        # terminates mTLS for connect (envoy.yaml): the Run jobs page is the only caller it lets through; the pod's identity is
+        # spiffe://spire.portableinfo.cloud/ns/cockpit-system/sa/job-runner (clusterspiffeid.yaml)
+        - name: mtls
+          image: mirror.gcr.io/envoyproxy/envoy:distroless-v1.40.2@sha256:09ca6f2140a61ad8df11779a4a30d52b48433d444466328494f9188c9c35eded
+          args:
+            - -c
+            - /etc/envoy/envoy.yaml
+            - --disable-hot-restart
+          ports:
+            - name: https
+              containerPort: 8443
+            - name: admin
+              containerPort: 9901
+          readinessProbe:
+            tcpSocket:
+              port: https
+          livenessProbe:
+            tcpSocket:
+              port: https
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: envoy-config
+              mountPath: /etc/envoy
+              readOnly: true
+            - name: spiffe
+              mountPath: /spiffe-workload-api
+              readOnly: true
         - name: connect
           image: mirror.gcr.io/redpandadata/connect:4.122.0@sha256:134af692caf33585d0c5bc7abbd47692a23560caa4b543abe9992fb601c31476
           args:
@@ -66,6 +104,13 @@ spec:
               mountPath: /var/run/secrets/kubernetes.io/serviceaccount
               readOnly: true
       volumes:
+        - name: envoy-config
+          configMap:
+            name: jobs-api-envoy-config
+        - name: spiffe
+          csi:
+            driver: csi.spiffe.io
+            readOnly: true
         - name: tmp
           emptyDir: {}
         - name: config

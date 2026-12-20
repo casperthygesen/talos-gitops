@@ -168,7 +168,7 @@ patches:
   - target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
-      name: ^gitops-infra-(cilium|coredns)$
+      name: ^gitops-infra-(cilium|coredns|spire-crds)$
     patch: |-
       apiVersion: kustomize.toolkit.fluxcd.io/v1
       kind: Kustomization
@@ -333,7 +333,7 @@ patches:
   - target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
-      name: ^gitops-infra-(cilium|coredns)$
+      name: ^gitops-infra-(cilium|coredns|spire-crds)$
     patch: |-
       apiVersion: kustomize.toolkit.fluxcd.io/v1
       kind: Kustomization
