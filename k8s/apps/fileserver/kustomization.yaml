@@ -22,3 +22,10 @@ configMapGenerator:
         kustomize.toolkit.fluxcd.io/substitute: disabled
     files:
       - envoy.yaml
+  - name: fileserver-passkeys
+    namespace: fileserver-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - keys.pem

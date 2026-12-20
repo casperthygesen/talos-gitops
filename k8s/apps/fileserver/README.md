@@ -18,6 +18,10 @@ certificate (`spiffe://spire.portableinfo.cloud/ns/fileserver-admin-ui-system/sa
 identity and routes only the calls the page makes (list, upload, download, delete, move, info); `/api/token` is not routed, so the page does not show the upload token.
 The admin container listens on the loopback of the pod.
 
+Deleting a file and making it public need a passkey signature: the admin container checks it against the public keys in `keys.pem` (ConfigMap
+`fileserver-passkeys`, mounted at `/etc/fileserver`) for the page origin in `ORIGIN`. With no key in the file both answer 403. To add a key, open
+`/enroll` on the page, create the passkey, and put the PEM it shows into `keys.pem` in a pull request.
+
 ## Downloads from R2
 
 The `fileserver-sync` Deployment (`sync/`) copies `public/` of the Garage bucket `fileserver` to a Cloudflare R2 bucket every minute (`rclone sync`, so a file deleted or moved to

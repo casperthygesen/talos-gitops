@@ -80,6 +80,15 @@ static_resources:
                             cluster: admin
                             timeout: 0s
                         - match:
+                            path: /enroll
+                            headers:
+                              - name: :method
+                                string_match:
+                                  exact: GET
+                          route:
+                            cluster: admin
+                            timeout: 0s
+                        - match:
                             path: /api/info
                             headers:
                               - name: :method
