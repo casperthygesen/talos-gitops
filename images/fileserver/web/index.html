@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Fileserver</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230e7490'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z'/%3E%3C/g%3E%3C/svg%3E">
-<meta name="description" content="Admin page of the homelab fileserver: storage used, uploads, files and the upload token.">
+<meta name="description" content="Admin page of the homelab fileserver: storage used, uploads and files.">
 <style>
   /* public = blue, private = orange, free = pale blue; dark mode has its own steps */
   :root {
@@ -58,8 +58,6 @@
   .legend { display: flex; gap: 1.1rem; margin-top: .55rem; flex-wrap: wrap; font-size: .88rem; }
   .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: .4rem; vertical-align: -1px; }
   .sw.pub { background: var(--public); } .sw.priv { background: var(--private); } .sw.oth { background: var(--muted); } .sw.free { background: var(--meter-track); border: 1px solid var(--axis); }
-  /* token */
-  .tok { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: .35rem; }
   code { font: .88rem ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--wash); padding: .25rem .45rem; border-radius: 6px; overflow-wrap: anywhere; }
   /* controls */
   select, input[type=search] { font: inherit; color: inherit; }
@@ -129,7 +127,7 @@
   select { background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: .3rem .5rem; min-height: 32px; }
   @media (max-width: 40rem) {
     main { padding: 1rem .75rem 3rem; }
-    .kpis > #k-disk { min-height: 14.5rem; } .kpis > #k-token { min-height: 11.5rem; }
+    .kpis > #k-disk { min-height: 14.5rem; }
     .card { padding: .85rem .9rem; }
     button, a.btn, select, input[type=search] { min-height: 44px; }
     button.icon, a.btn.icon { width: 44px; }
@@ -153,10 +151,7 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
-  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.7C3.9 8.6 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
-  <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></symbol>
@@ -177,16 +172,6 @@
       <div class="seg" id="dk-seg" role="group" aria-label="Storage used by public and private files, and the remaining quota"></div>
       <div class="legend" id="dk-legend"></div>
       <div class="note" id="dk-note"></div>
-    </div>
-    <div class="card" id="k-token">
-      <div class="label">Upload token <span class="sr">(internal upload API only)</span></div>
-      <div class="tok"><code id="tok-val">hidden</code></div>
-      <div class="tok">
-        <button id="tok-show" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span class="t">Show</span></button>
-        <button id="tok-copy" type="button"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span class="t">Copy</span></button>
-        <button id="tok-curl" type="button" title="Copy a ready-to-run curl command"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg><span class="t">Copy curl</span></button>
-      </div>
-      <div class="note" id="tok-note"></div>
     </div>
   </section>
 
@@ -252,7 +237,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const H = { 'X-Requested-With': 'fileserver' };
-const state = { files: [], info: {}, token: {}, filter: 'all', q: '', sort: 'modified', dir: -1 };
+const state = { files: [], info: {}, filter: 'all', q: '', sort: 'modified', dir: -1 };
 
 const fmtBytes = n => n >= 2 ** 30 ? (n / 2 ** 30).toFixed(n >= 10 * 2 ** 30 ? 1 : 2) + ' GiB' : n >= 2 ** 20 ? (n / 2 ** 20).toFixed(1) + ' MiB' : n >= 1024 ? (n / 1024).toFixed(0) + ' KiB' : n + ' B';
 const ago = d => { const s = (Date.now() - new Date(d)) / 1000; if (s < 90) return 'just now'; const m = s / 60; if (m < 90) return Math.round(m) + ' min ago'; const h = m / 60; if (h < 36) return Math.round(h) + ' h ago'; return Math.round(h / 24) + ' days ago'; };
@@ -368,14 +353,6 @@ function renderStats() {
   const note = $('dk-note'); note.replaceChildren(
     el('span', { className: 'st st-' + status[0], textContent: status[1] + ' ' + status[2] }),
     document.createTextNode(cap ? `${state.files.length} files \u00B7 ${Math.round(pct)}% used` : `${state.files.length} files`));
-
-  // token
-  const t = state.token, note2 = $('tok-note'); note2.replaceChildren();
-  if (!t.current) { note2.append(el('span', { className: 'st st-warn', textContent: '⚠ No token yet. The rotation job has not run.' })); return; }
-  const overdue = (Date.now() - new Date(t.rotatedAt)) / 864e5 > 35; // rotated monthly
-  note2.append(el('span', { className: 'st ' + (overdue ? 'st-crit' : 'st-ok'), textContent: overdue ? '⚠ Rotation overdue' : '✓ Rotating normally' }),
-    document.createTextNode(`Rotated ${ago(t.rotatedAt)}`));
-  $('tok-curl').style.display = state.info.uploadUrl ? '' : 'none';
 }
 
 function renderRows() {
@@ -415,8 +392,8 @@ function renderRows() {
 }
 
 async function refresh() {
-  const [files, info, token] = await Promise.all([call('api/files').then(r => r.json()), call('api/info').then(r => r.json()), call('api/token').then(r => r.json())]);
-  Object.assign(state, { files, info, token });
+  const [files, info] = await Promise.all([call('api/files').then(r => r.json()), call('api/info').then(r => r.json())]);
+  Object.assign(state, { files, info });
   $('limit').textContent = `Up to ${fmtBytes(info.maxFileBytes || 0)} per file. Same name replaces the file.`;
   renderStats(); renderRows();
 }
@@ -446,18 +423,6 @@ function deleteBtn(f) {
   return b;
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') armed.forEach(disarm); });
-
-/* token */
-let revealed = false;
-const mask = t => t ? t.slice(0, 3) + '•'.repeat(12) + t.slice(-4) : 'none';
-function showToken() {
-  $('tok-val').textContent = revealed ? (state.token.current || 'none') : mask(state.token.current);
-  const b = $('tok-show'); b.querySelector('.t').textContent = revealed ? 'Hide' : 'Show';
-  b.querySelector('use').setAttribute('href', revealed ? '#i-eye-off' : '#i-eye'); b.setAttribute('aria-pressed', revealed);
-}
-$('tok-show').onclick = () => { revealed = !revealed; showToken(); };
-$('tok-copy').onclick = e => copy(state.token.current || '', e.currentTarget, 'Copied');
-$('tok-curl').onclick = e => copy(`curl --fail -T FILE -H "Authorization: Bearer ${state.token.current}" "${state.info.uploadUrl}/v1/files/NAME?visibility=private"`, e.currentTarget, 'Copied');
 
 /* upload: one file at a time, with progress, speed and cancel */
 let xhr = null, queue = [];
@@ -507,7 +472,7 @@ document.querySelectorAll('th button').forEach(b => b.onclick = () => {
 });
 $('sort').onchange = e => { const [k, d] = e.target.value.split(':'); state.sort = k; state.dir = Number(d); renderRows(); };
 
-refresh().then(showToken).catch(e => toast(e.message, true));
+refresh().catch(e => toast(e.message, true));
 </script>
 </body>
 </html>
