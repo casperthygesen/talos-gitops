@@ -64,6 +64,7 @@ jobs:
           - load-redpanda-charts.yaml
           - load-kubernetes-metrics-server.yaml
           - load-juicefs-charts.yaml
+          - load-spire-charts.yaml
 
     steps:
       - name: Checkout

@@ -1,0 +1,16 @@
+---
+# SPIRE publishes its charts only to a Helm repository (https://spiffe.github.io/helm-charts-hardened/)
+source:
+  repo:
+    kind: HELM
+    url: "https://spiffe.github.io/helm-charts-hardened/"
+target:
+  repo:
+    kind: OCI
+    url: "https://ghcr.io/casperthygesen/talos-gitops/charts"
+
+charts:
+  - spire
+  - spire-crds
+
+skipImages: true
