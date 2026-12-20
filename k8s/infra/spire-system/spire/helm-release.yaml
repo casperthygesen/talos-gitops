@@ -1,25 +1,5 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/helm.toolkit.fluxcd.io/helmrelease_v2.json
-apiVersion: helm.toolkit.fluxcd.io/v2
-kind: HelmRelease
-metadata:
-  name: spire-crds
-  namespace: spire-system
-spec:
-  interval: 30m
-  chartRef:
-    kind: OCIRepository
-    name: spire-crds
-  driftDetection:
-    mode: enabled
-  install:
-    strategy:
-      name: RetryOnFailure
-  upgrade:
-    remediation:
-      retries: 3
----
-# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/helm.toolkit.fluxcd.io/helmrelease_v2.json
 # SPIRE gives a workload an X509-SVID for spiffe://spire.portableinfo.cloud/ns/<namespace>/sa/<serviceaccount> over a Workload API socket that the
 # SPIFFE CSI driver mounts into the pod. This is a trial next to csi-driver-spiffe (its own trust domain), with an in-memory datastore: the server
 # starts empty after a restart and the controller manager writes the entries again from the ClusterSPIFFEID objects.

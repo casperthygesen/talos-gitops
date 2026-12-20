@@ -4,6 +4,6 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - networkpolicy.yaml
-  - helm-repository.yaml
+  - crds/
   - issuer.yaml
-  - helm-release.yaml
+  - spire/
