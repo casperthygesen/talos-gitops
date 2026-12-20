@@ -93,9 +93,9 @@
       // The Fedora base image: every update (new release, digest pin, digest bump) is only created
       // once ticked on the Dependency Dashboard, so a rebuild of the whole image is a decision.
       // One group: the FROM lines of the containerfiles and BASE_IMAGE of build-bootc-images.yaml move together.
-      matchPackageNames: ['quay.io/fedora/fedora-bootc'],
+      matchPackageNames: ["quay.io/fedora/fedora-bootc"],
       dependencyDashboardApproval: true,
-      groupName: 'fedora-bootc base image',
+      groupName: "fedora-bootc base image",
     },
     {
       "description": "The runner ships Node 20 and 24; npm 12 needs Node 22+, so the npm in images/github-actions-runner stays on 11.",
