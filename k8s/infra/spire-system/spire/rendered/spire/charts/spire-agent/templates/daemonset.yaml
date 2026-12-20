@@ -1,0 +1,109 @@
+---
+# Source: spire/charts/spire-agent/templates/daemonset.yaml
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: "spire-agent"
+  namespace: "spire-system"
+  labels:
+    helm.sh/chart: "spire-agent-0.1.0"
+    app.kubernetes.io/name: "agent"
+    app.kubernetes.io/instance: "spire"
+    app.kubernetes.io/version: "1.16.0"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/component: "default"
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: "agent"
+      app.kubernetes.io/instance: "spire"
+      app.kubernetes.io/component: "default"
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/default-container: "spire-agent"
+        checksum/config: "ffe3d6e371b67bbffa782f2f2039586f55709c2834d48b266d4a8a1739db43af"
+      labels:
+        app.kubernetes.io/name: "agent"
+        app.kubernetes.io/instance: "spire"
+        app.kubernetes.io/component: "default"
+    spec:
+      hostPID: true
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      serviceAccountName: "spire-agent"
+      securityContext: {}
+      priorityClassName: "platform"
+      initContainers:
+      containers:
+        - name: "spire-agent"
+          image: "ghcr.io/spiffe/spire-agent:1.16.0@sha256:ab3a8ce70435374cc5d84c81eabf0278dc046ddbc0a736d59694ba9e5975b1b6"
+          imagePullPolicy: "IfNotPresent"
+          args: ["-config", "/opt/spire/conf/agent/agent.conf"]
+          securityContext: {}
+          env:
+            - name: PATH
+              value: "/opt/spire/bin:/bin"
+          ports:
+            - containerPort: 9982
+              name: healthz
+          volumeMounts:
+            - name: spire-config
+              mountPath: /opt/spire/conf/agent
+              readOnly: true
+            - name: spire-agent-persistence
+              mountPath: /var/lib/spire
+            - name: spire-bundle
+              readOnly: true
+              mountPath: /run/spire/bundle
+            - name: spire-agent-socket-dir
+              mountPath: /tmp/spire-agent/public
+              readOnly: false
+            - name: spire-token
+              mountPath: /var/run/secrets/tokens
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: healthz
+            initialDelaySeconds: 15
+            periodSeconds: 60
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: healthz
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 25m
+              memory: 64Mi
+      volumes:
+        - name: spire-config
+          configMap:
+            name: "spire-agent"
+        - name: spire-agent-admin-socket-dir
+          emptyDir: {}
+        - name: spire-agent-broker-socket-dir
+          emptyDir: {}
+        - name: spire-agent-persistence
+          emptyDir: {}
+        - name: spire-bundle
+          configMap:
+            name: "spire-bundle"
+        - name: spire-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: spire-agent
+                  expirationSeconds: 7200
+                  audience: spire-server
+        - name: spire-agent-socket-dir
+          hostPath:
+            path: /run/spire/agent-sockets
+            type: DirectoryOrCreate
