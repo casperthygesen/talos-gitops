@@ -47,7 +47,7 @@ spec:
             - name: REPORTING_INTERVAL
               value: 5m
             - name: WEB_SERVER_PORT
-              value: "9080"
+              value: "0"
             - name: SSL_CERT_DIR
               value: /etc/private-ca
           securityContext:
@@ -67,9 +67,6 @@ spec:
               protocol: TCP
             - name: http
               containerPort: 8081
-              protocol: TCP
-            - name: http-web
-              containerPort: 9080
               protocol: TCP
           livenessProbe:
             httpGet:

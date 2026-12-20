@@ -44,9 +44,9 @@ spec:
       - name: private-ca
         mountPath: /etc/private-ca
         readOnly: true
+    # The web UI runs as its own pod in k8s/infra/flux-web-system/; the operator is cluster-admin and serves no page.
     web:
-      networkPolicy:
-        create: false # k8s/infra/flux-system/ciliumnetworkpolicy.yaml (flux-operator-web)
+      enabled: false
     tolerations:
       - key: node-role.kubernetes.io/control-plane
         operator: Exists

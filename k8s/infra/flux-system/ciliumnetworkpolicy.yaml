@@ -1,24 +1,4 @@
 ---
-# The chart's policy admits only pods; the Omni exposer runs on the host network (host or remote-node entity).
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: flux-operator-web-omni-exposer
-  namespace: flux-system
-spec:
-  endpointSelector:
-    matchLabels:
-      app.kubernetes.io/instance: flux-operator
-      app.kubernetes.io/name: flux-operator
-  ingress:
-    - fromEntities:
-        - host
-        - remote-node
-      toPorts:
-        - ports:
-            - port: "9080"
-              protocol: TCP
----
 # Replaces the NetworkPolicies of the FluxInstance and the chart (both disabled); their allow-egress allowed everything,
 # which made a default deny meaningless.
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
@@ -72,26 +52,6 @@ spec:
         - cluster
       toPorts:
         - ports:
-            - port: "8080"
-              protocol: TCP
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: flux-operator-web
-  namespace: flux-system
-spec:
-  endpointSelector:
-    matchLabels:
-      app.kubernetes.io/name: flux-operator
-      app.kubernetes.io/instance: flux-operator
-  ingress:
-    - fromEntities:
-        - cluster
-      toPorts:
-        - ports:
-            - port: "9080"
-              protocol: TCP
             - port: "8080"
               protocol: TCP
 ---
