@@ -6,7 +6,7 @@ Garage, path-style) accessed with [minio-go](https://github.com/minio/minio-go),
 | Mode | Port | Mounts | What it does |
 |---|---|---|---|
 | `--mode=public` | 8080 | `public/` prefix only | `GET /<name>`, no listing. Not deployed: R2 serves the downloads |
-| `--mode=admin` | 8081 | whole bucket | List, upload, download, delete, move between public and private, show the upload token. No login: only Omni reaches it |
+| `--mode=admin` | 8081 | whole bucket | List, upload (private), download, delete, move between public and private, show the upload token. No login of its own: only Omni reaches it; deleting and making public need a passkey |
 | `--mode=upload` | 8082 | whole bucket | `PUT /v1/files/<name>` with the bearer token; private only (403 for `visibility=public`). Cluster-internal |
 
 ```mermaid
@@ -52,6 +52,18 @@ flowchart TB
 - **Downloads** are proxied from S3 with `Range` and `If-*` support (200, 206, 304, 416).
 - **Downloads are never pages**: `application/octet-stream`, `attachment`, `nosniff`, `CSP: sandbox`.
 
+## Passkey
+
+Deleting a file and making it public are signed on the admin page with a WebAuthn passkey (ES256, user presence and verification). The server checks the signature itself
+(`passkey.go`, the check of `images/elevate-granter`) against the keys in `KEYS_FILE`, so whatever sits in front of it cannot do either. The key signs a hash of the operation, the
+name, the target visibility, a nonce and the time (`fileserver/v1|op|len:name|to|nonce|issued`). A request is valid for 120 s (30 s of clock skew) and a nonce works once.
+The headers are `X-Passkey-Nonce`, `X-Passkey-Issued`, `X-Passkey-Authenticator-Data`, `X-Passkey-Client-Data` and `X-Passkey-Signature` (base64url).
+
+- An upload through the admin page is always private; a public one is published afterwards with the passkey.
+- Making a file private, listing and downloading need none.
+- Without `ORIGIN` or without a key, deleting and making public answer 403. `/enroll` on the page creates a passkey and shows its public key for `KEYS_FILE`; a passkey belongs to
+  the hostname of the page.
+
 ## Upload token
 
 External Secrets writes a new token into the Secret every 30 days (`current` and `rotated-at`); Reloader restarts the pod. The app only
@@ -77,5 +89,7 @@ reads the mounted files. Only the upload API accepts the token, and the admin pa
 | `TOKEN_DIR` | `/var/run/fileserver-token` | admin, upload |
 | `PUBLIC_URL` | none: "Copy link" for public files | admin |
 | `UPLOAD_URL` | none: "Copy curl" for the token | admin |
+| `ORIGIN` | none: deleting and making public are refused. The https origin of the admin page | admin |
+| `KEYS_FILE` | `/etc/fileserver/keys.pem`: PEM public keys (SPKI, P-256) of the trusted passkeys; missing or empty: refused | admin |
 
 Run the tests with `go test -race ./...`.

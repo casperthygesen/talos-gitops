@@ -680,7 +680,8 @@ func TestPublicNeverServesPrivate(t *testing.T) {
 
 func TestAdminAPI(t *testing.T) {
 	s := newStore(t)
-	h := adminHandler(s, NewTokenAuth(t.TempDir()), 1<<20, adminConfig{})
+	pk, sign := newPasskeyFixture(t)
+	h := adminHandler(s, NewTokenAuth(t.TempDir()), 1<<20, adminConfig{Passkey: pk})
 
 	var buf bytes.Buffer
 	mw := multipart.NewWriter(&buf)
@@ -704,17 +705,35 @@ func TestAdminAPI(t *testing.T) {
 	if rec := do("POST", "/api/files?visibility=public", bytes.NewReader(buf.Bytes()), mw.FormDataContentType(), false); rec.Code != 403 {
 		t.Fatalf("no CSRF header: want 403, got %d", rec.Code)
 	}
-	if rec := do("POST", "/api/files?visibility=public", bytes.NewReader(buf.Bytes()), mw.FormDataContentType(), true); rec.Code != 201 {
+	if rec := do("POST", "/api/files?visibility=public", bytes.NewReader(buf.Bytes()), mw.FormDataContentType(), true); rec.Code != 403 {
+		t.Fatalf("public upload: want 403, got %d", rec.Code)
+	}
+	if rec := do("POST", "/api/files?visibility=private", bytes.NewReader(buf.Bytes()), mw.FormDataContentType(), true); rec.Code != 201 {
 		t.Fatalf("upload: %d %s", rec.Code, rec.Body)
 	}
 	rec := do("GET", "/api/files", nil, "", false)
 	var list []Entry
 	_ = json.Unmarshal(rec.Body.Bytes(), &list)
-	if len(list) != 1 || list[0].Name != "doc.txt" || list[0].Visibility != Public {
+	if len(list) != 1 || list[0].Name != "doc.txt" || list[0].Visibility != Private {
 		t.Fatalf("list: %s", rec.Body)
 	}
+	// publishing and deleting need a signed request
+	signed := func(method, url, op, name, to string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(method, url, nil)
+		req.Header.Set("X-Requested-With", "fileserver")
+		sign(req, op, name, to)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec
+	}
+	if rec := do("POST", "/api/files/doc.txt/visibility?to=public", nil, "", true); rec.Code != 403 {
+		t.Fatalf("publish without a passkey: want 403, got %d", rec.Code)
+	}
+	if rec := signed("POST", "/api/files/doc.txt/visibility?to=public", "visibility", "doc.txt", "public"); rec.Code != 204 {
+		t.Fatalf("publish with a passkey: %d %s", rec.Code, rec.Body)
+	}
 	if rec := do("POST", "/api/files/doc.txt/visibility?to=private", nil, "", true); rec.Code != 204 {
-		t.Fatalf("move: %d", rec.Code)
+		t.Fatalf("make private again: %d", rec.Code)
 	}
 	if rec := do("GET", "/download/private/doc.txt", nil, "", false); rec.Code != 200 || rec.Body.String() != "content" {
 		t.Fatalf("download: %d %q", rec.Code, rec.Body)
@@ -722,10 +741,13 @@ func TestAdminAPI(t *testing.T) {
 	if rec := do("GET", "/download/public/doc.txt", nil, "", false); rec.Code != 404 {
 		t.Fatalf("download of the old visibility: %d", rec.Code)
 	}
-	if rec := do("DELETE", "/api/files/doc.txt", nil, "", true); rec.Code != 204 {
+	if rec := do("DELETE", "/api/files/doc.txt", nil, "", true); rec.Code != 403 {
+		t.Fatalf("delete without a passkey: want 403, got %d", rec.Code)
+	}
+	if rec := signed("DELETE", "/api/files/doc.txt", "delete", "doc.txt", ""); rec.Code != 204 {
 		t.Fatalf("delete: %d", rec.Code)
 	}
-	if rec := do("DELETE", "/api/files/doc.txt", nil, "", true); rec.Code != 404 {
+	if rec := signed("DELETE", "/api/files/doc.txt", "delete", "doc.txt", ""); rec.Code != 404 {
 		t.Fatalf("second delete: %d", rec.Code)
 	}
 }
