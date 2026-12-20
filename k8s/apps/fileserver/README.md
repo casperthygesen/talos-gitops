@@ -1,14 +1,22 @@
 # fileserver
 
-An admin page and a CI upload API in one pod (`fileserver-system`, zone core), and the R2 sync in its own namespace (`fileserver-sync-system`, zone egress). Public downloads are served by Cloudflare R2. The app: `images/fileserver/README.md`.
+An admin API and a CI upload API in one pod (`fileserver-system`, zone core), the admin page as an edge proxy (`fileserver-admin-ui-system`), and the R2 sync in its own namespace (`fileserver-sync-system`, zone egress). Public downloads are served by Cloudflare R2. The app: `images/fileserver/README.md`.
 
 | Port | Service | Reached by |
 |---|---|---|
-| 8081 admin | none | nothing: no Service and no ingress rule, so the admin page is not reachable |
+| 8443 admin API (mTLS) | `fileserver-admin-api` | the admin page pod, with its SPIRE identity |
+| 8080 admin page | `fileserver-admin` in `fileserver-admin-ui-system` | the Omni exposer, prefix `files` |
 | 8082 upload | `fileserver-upload` | the ARC runners only |
 | 8082 upload | `fileserver-upload-lb` (192.168.1.251) | the runner VM `bootc-iso-runner-vm`, which cannot resolve cluster names |
 
 Downloads: `https://shared-files.portableinfo.cloud/<name>`, the R2 bucket `homeserver-files`, a Cloudflare custom domain.
+
+## Admin page
+
+The page is an Envoy proxy in `fileserver-admin-ui-system` (zone edge) that holds no Secret and no token. Its call to the admin API is mTLS with a SPIRE
+certificate (`spiffe://spire.portableinfo.cloud/ns/fileserver-admin-ui-system/sa/fileserver-admin-ui`). The `mtls` sidecar of the fileserver pod accepts only that
+identity and routes only the calls the page makes (list, upload, download, delete, move, info); `/api/token` is not routed, so the page does not show the upload token.
+The admin container listens on the loopback of the pod.
 
 ## Downloads from R2
 
