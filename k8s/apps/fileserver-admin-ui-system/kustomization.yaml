@@ -1,0 +1,19 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - networkpolicy.yaml
+  - serviceaccount.yaml
+  - clusterspiffeid.yaml
+  - deployment.yaml
+  - service.yaml
+configMapGenerator:
+  - name: fileserver-admin-ui-envoy-config
+    namespace: fileserver-admin-ui-system
+    options:
+      annotations:
+        # an Envoy config, not Flux variables: skip postBuild envsubst
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - envoy.yaml
