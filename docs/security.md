@@ -155,7 +155,7 @@ Specs are in HelmRelease values (`k8s/apps/arc-runner/`), not `rendered/`. The n
 
 - The scale sets `arc-github-runner-bootc-upload` and `arc-talos-gitops-light` have no privileged container; every privileged job runs in a runner VM (`k8s/virtualmachines/`, a guest of its own instead of root on a node).
 - `bootc-e2e-runner-vm` serves public repositories, and `bootc-iso-runner-vm` serves `github-runner-bootc`.
-- `arc-github-runner-bootc-upload` and the VM `bootc-iso-runner-vm` can read `FILESERVER_TOKEN` (fileserver upload, private only: a person makes a file public on the admin page); the other runners cannot.
+- `arc-github-runner-bootc-upload` and the VM `bootc-iso-runner-vm` can read `FILESERVER_TOKEN` (fileserver upload, private only; the admin page, where a person makes a file public, is not reachable); the other runners cannot.
 - Controls *outside the repo*: owner-only write access, approval for outside collaborators' runs, `environment: file-upload`.
 
 ### Virtual machines
