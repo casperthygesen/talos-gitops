@@ -62,6 +62,10 @@ spec:
         - name: conf
           configMap:
             name: zot-ui-proxy
+            # nginx.conf includes conf.d/*.conf, so nginx-main.conf must not land there.
+            items:
+              - key: default.conf
+                path: default.conf
         - name: nginx-main
           configMap:
             name: zot-ui-proxy
