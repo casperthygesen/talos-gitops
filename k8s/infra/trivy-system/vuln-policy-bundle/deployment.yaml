@@ -8,7 +8,12 @@ metadata:
   annotations:
     reloader.stakater.com/auto: "true"
 spec:
-  replicas: 1
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app.kubernetes.io/name: vuln-policy-bundle
@@ -17,6 +22,13 @@ spec:
       labels:
         app.kubernetes.io/name: vuln-policy-bundle
     spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: vuln-policy-bundle
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -57,7 +69,7 @@ spec:
                 - ALL
       containers:
         - name: server
-          image: mirror.gcr.io/nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+          image: mirror.gcr.io/chainguard/nginx:latest@sha256:d3a7b97eb956c84b4818456e886afa019629f66b0dee9265ce5fd78c8fbec714
           ports:
             - name: http
               containerPort: 8080
@@ -71,6 +83,10 @@ spec:
           volumeMounts:
             - name: srv
               mountPath: /usr/share/nginx/html
+              readOnly: true
+            - name: nginx-main
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
               readOnly: true
             - name: tmp
               mountPath: /tmp
@@ -93,6 +109,12 @@ spec:
         - name: ignorefile
           configMap:
             name: trivy-ignorefile
+        - name: nginx-main
+          configMap:
+            name: vuln-policy-bundle-nginx
+            items:
+              - key: nginx-main.conf
+                path: nginx.conf
         - name: srv
           emptyDir:
             sizeLimit: 8Mi

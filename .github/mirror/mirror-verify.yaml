@@ -210,6 +210,7 @@ rules:
   # Official Images only carry buildkit provenance, see above)
   - repos:
       - mirror.gcr.io/adguard/adguardhome
+      - mirror.gcr.io/chainguard/nginx
       - mirror.gcr.io/cloudflare/cloudflared
       - mirror.gcr.io/dependencytrack/apiserver
       - mirror.gcr.io/dependencytrack/frontend
@@ -220,7 +221,6 @@ rules:
       - mirror.gcr.io/kindest/node
       - mirror.gcr.io/library/*
       - mirror.gcr.io/moby/buildkit
-      - mirror.gcr.io/nginxinc/nginx-unprivileged
       - mirror.gcr.io/oliver006/redis_exporter
       - mirror.gcr.io/openebs/lvm-driver
       - mirror.gcr.io/rclone/rclone

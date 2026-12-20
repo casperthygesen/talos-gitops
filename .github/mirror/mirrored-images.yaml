@@ -133,6 +133,9 @@ mirror.gcr.io:
     aquasec/trivy-operator:
       # renovate: datasource=docker depName=mirror.gcr.io/aquasec/trivy-operator
       - "sha256:4dfe61ed257069e865b695f4bf9b7a03c858507aa14a281358902c7716048a46" # 0.37.0
+    chainguard/nginx:
+      # renovate: datasource=docker depName=mirror.gcr.io/chainguard/nginx
+      - "sha256:d3a7b97eb956c84b4818456e886afa019629f66b0dee9265ce5fd78c8fbec714" # latest
     cloudflare/cloudflared:
       # renovate: datasource=docker depName=mirror.gcr.io/cloudflare/cloudflared
       - "sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4" # 2026.12.2
@@ -186,9 +189,6 @@ mirror.gcr.io:
     moby/buildkit:
       # renovate: datasource=docker depName=moby/buildkit
       - "v0.35.1"
-    nginxinc/nginx-unprivileged:
-      # renovate: datasource=docker depName=mirror.gcr.io/nginxinc/nginx-unprivileged
-      - "sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e" # 1.31.7-alpine
     oliver006/redis_exporter:
       # renovate: datasource=docker depName=mirror.gcr.io/oliver006/redis_exporter
       - "sha256:726d1dfe7f19aba7118541081a4991e367f6e6fda012756ab3cea3a3a9852ea9" # v1.100.0

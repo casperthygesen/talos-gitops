@@ -5,7 +5,11 @@ namespace: trivy-system
 resources:
   - deployment.yaml
   - service.yaml
+  - pdb.yaml
 configMapGenerator:
   - name: vuln-policy-bundle-build
     files:
       - build.sh
+  - name: vuln-policy-bundle-nginx
+    files:
+      - nginx-main.conf

@@ -4,9 +4,11 @@ kind: Kustomization
 resources:
   - deployment.yaml
   - service.yaml
+  - pdb.yaml
 configMapGenerator:
   - name: zot-ui-proxy
     options:
       disableNameSuffixHash: true
     files:
       - default.conf=nginx.conf
+      - nginx-main.conf
