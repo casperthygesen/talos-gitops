@@ -24,7 +24,12 @@ def main() -> None:
                 pos += 1
                 continue
             entries, pos = decoder.raw_decode(text, pos)
-            old_refs.update({extract.digest_key(e["ref"]): extract.digest_key(e["oldref"]) for e in entries if e["oldref"]})
+            for e in entries:
+                if not e["oldref"]:
+                    continue
+                new, old = extract.upstream(e["ref"]), extract.upstream(e["oldref"])
+                # a list entry that is a tag (no digest pin in the list) is scanned by its tag: REF is then registry/repository:tag
+                old_refs[extract.digest_key(new)] = old_refs[extract.mirror_key(new)] = extract.digest_key(old)
     print(json.dumps(old_refs, separators=(",", ":")))
 
 
