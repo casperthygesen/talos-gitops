@@ -1,0 +1,139 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zones
+  namespace: cockpit-pages-system
+  annotations:
+    # the proxy reads the internal root CA once, from the subPath mount Kyverno injects, which does not follow the ConfigMap
+    configmap.reloader.stakater.com/reload: portableinfo-internal-ca-bundle
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: zones
+  template:
+    metadata:
+      labels:
+        app: zones
+    spec:
+      serviceAccountName: zones
+      automountServiceAccountToken: false
+      runtimeClassName: gvisor # an edge pod that answers requests from the LAN and Omni
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        # the client side of the mTLS call to zones-api (envoy.yaml): connect calls it on the loopback; the pod's identity is
+        # spiffe://portableinfo.cloud/ns/cockpit-pages-system/sa/zones
+        - name: mtls
+          image: mirror.gcr.io/envoyproxy/envoy:distroless-v1.40.2@sha256:09ca6f2140a61ad8df11779a4a30d52b48433d444466328494f9188c9c35eded
+          args:
+            - -c
+            - /etc/envoy/envoy.yaml
+            - --disable-hot-restart
+          ports:
+            - name: admin
+              containerPort: 9901
+          # no probes: the image has no shell or wget for an exec probe on the loopback, and the kubelet's probes from the node address are denied under gVisor
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: envoy-config
+              mountPath: /etc/envoy
+              readOnly: true
+            - name: spiffe
+              mountPath: /var/run/secrets/spiffe.io
+              readOnly: true
+        - name: connect
+          image: mirror.gcr.io/redpandadata/connect:4.122.0@sha256:134af692caf33585d0c5bc7abbd47692a23560caa4b543abe9992fb601c31476
+          args:
+            - -c
+            - /etc/connect/redpanda-connect.yaml
+            - --disable-telemetry
+          envFrom:
+            - configMapRef:
+                name: page-links
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: metrics
+              containerPort: 4195
+          # exec probes on the loopback: the pod runs in gVisor, and the kubelet's probes from the node address leave denied packets to the node address
+          # (the image is BusyBox, so wget exists)
+          readinessProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - -O
+                - /dev/null
+                - http://127.0.0.1:4195/ready
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - -O
+                - /dev/null
+                - http://127.0.0.1:4195/ping
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: backend-token
+              mountPath: /var/run/secrets/backend
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: config
+              mountPath: /etc/connect
+              readOnly: true
+      volumes:
+        - name: backend-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  audience: zones-api
+                  path: token
+                  expirationSeconds: 600
+        - name: spiffe
+          csi:
+            driver: spiffe.csi.cert-manager.io
+            readOnly: true
+            volumeAttributes:
+              spiffe.csi.cert-manager.io/fs-group: "10001"
+        - name: envoy-config
+          configMap:
+            name: zones-envoy-config
+        - name: tmp
+          emptyDir: {}
+        - name: config
+          configMap:
+            name: zones-connect-config

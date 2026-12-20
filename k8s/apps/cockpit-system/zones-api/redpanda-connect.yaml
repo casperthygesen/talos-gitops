@@ -1,0 +1,346 @@
+---
+# The data of the Zones page. Every request reads the Kubernetes API live (GET only, the zones-api ServiceAccount has no write verbs) and holds no data.
+# The exposed page (cockpit-pages-system) holds no token and calls this pod through the mTLS proxy (envoy.yaml); the input listens on the loopback only.
+# /api/v1/zones gives the namespaces with their zone, the workloads with their pod labels, the egress rules that reach the internet (toFQDNs,
+# the world and all entities, CIDRs), the ingress rules from outside the cluster, the LoadBalancer and Omni-exposed Services, and the Cilium
+# egress gateway policies and nodes; the page matches selectors in the browser.
+# A list that fails is empty and named in `failed`.
+http:
+  enabled: true
+  address: 0.0.0.0:4195
+  debug_endpoints: false
+
+# the token rotates, so it is read on every request
+cache_resources:
+  - label: serviceaccount
+    file:
+      directory: /var/run/secrets/kubernetes.io/serviceaccount
+
+input:
+  http_server:
+    address: 127.0.0.1:8080
+    path: /
+    allowed_verbs:
+      - GET
+    # inside the 30 s the page waits for this pod
+    timeout: 25s
+    sync_response:
+      status: '${! @status.or("200") }'
+      headers:
+        Content-Type: '${! @content_type.or("application/json") }'
+        Cache-Control: no-store
+
+pipeline:
+  threads: 1
+  processors:
+    - switch:
+        - check: '@http_server_request_path == "/healthz"'
+          processors:
+            - mapping: |
+                meta content_type = "text/plain"
+                root = "ok"
+
+        - check: '@http_server_request_path == "/api/v1/zones"'
+          processors:
+            # a rejected caller stops here: nothing after verify_caller runs for it
+            - try:
+                - resource: verify_caller
+                - resource: read
+                - resource: reduce
+
+        - processors:
+            - mapping: |
+                meta status = "404"
+                root = {"error": "not found"}
+
+    - catch:
+        - log:
+            level: WARN
+            message: request failed
+            fields_mapping: 'root.error = error()'
+        - mapping: |
+            meta status = if error().contains("caller") { "401" } else { "502" }
+            root = {"error": error()}
+
+output:
+  sync_response: {}
+
+processor_resources:
+  # The caller's identity: a ServiceAccount token that the kubelet projects into the edge pod for the audience zones-api, checked with a TokenReview.
+  # Network policy is the other control; this one holds if traffic bypasses it. `Authorization` is a header, but a query parameter or cookie of the same name overwrites it: only a valid token passes either way.
+  - label: verify_caller
+    try:
+      - resource: login
+      - branch:
+          request_map: |
+            root = if @Authorization.or("").has_prefix("Bearer ") {
+              {"apiVersion": "authentication.k8s.io/v1", "kind": "TokenReview", "spec": {"token": @Authorization.trim_prefix("Bearer "), "audiences": ["zones-api"]}}
+            } else { throw("no caller token") }
+          processors:
+            - http:
+                url: 'https://kubernetes.default.svc/apis/authentication.k8s.io/v1/tokenreviews'
+                verb: POST
+                headers:
+                  Authorization: 'Bearer ${! @token }'
+                  Content-Type: application/json
+                timeout: 10s
+                retries: 0
+                tls:
+                  enabled: true
+                  root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          result_map: 'meta caller = if this.status.authenticated.or(false) { this.status.user.username.or("") } else { "" }'
+      - mapping: |
+          root = if metadata("caller") != "system:serviceaccount:cockpit-pages-system:zones" { throw("caller not allowed") } else { content() }
+
+  - label: login
+    branch:
+      request_map: 'root = ""'
+      processors:
+        - cache:
+            resource: serviceaccount
+            operator: get
+            key: token
+      result_map: 'meta token = content().string().trim()'
+
+  - label: get_raw
+    http:
+      url: 'https://kubernetes.default.svc${! @path }'
+      verb: GET
+      headers:
+        Authorization: 'Bearer ${! @token }'
+      timeout: 10s
+      tls:
+        enabled: true
+        root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+
+  # GET @path; a list that fails comes back empty and flagged, so one missing API (no KubeVirt, no egress gateway CRD) leaves only its part out
+  - label: list
+    for_each:
+      - resource: get_raw
+      - catch:
+          - log:
+              level: WARN
+              message: list failed
+              fields_mapping: 'root = {"path": metadata("path"), "error": error()}'
+          - mapping: 'root = {"items": [], "failed": true}'
+
+  # Every list into message metadata; `failed` names the lists that did not come back
+  - label: read
+    try:
+      - resource: login
+      - branch:
+          request_map: 'meta path = "/api/v1/namespaces"'
+          processors:
+            - resource: list
+          result_map: |
+            meta namespaces = this.items
+            meta failed = if this.failed.or(false) { ["namespaces"] } else { [] }
+      - branch:
+          request_map: 'meta path = "/api/v1/nodes"'
+          processors:
+            - resource: list
+          result_map: |
+            meta nodes = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["nodes"] } else { [] })
+      - branch:
+          request_map: 'meta path = "/apis/apps/v1/deployments"'
+          processors:
+            - resource: list
+          result_map: |
+            meta deployments = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["deployments"] } else { [] })
+      - branch:
+          request_map: 'meta path = "/apis/apps/v1/statefulsets"'
+          processors:
+            - resource: list
+          result_map: |
+            meta statefulsets = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["statefulsets"] } else { [] })
+      - branch:
+          request_map: 'meta path = "/apis/apps/v1/daemonsets"'
+          processors:
+            - resource: list
+          result_map: |
+            meta daemonsets = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["daemonsets"] } else { [] })
+      - branch:
+          request_map: 'meta path = "/apis/batch/v1/cronjobs"'
+          processors:
+            - resource: list
+          result_map: |
+            meta cronjobs = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["cronjobs"] } else { [] })
+      - branch:
+          request_map: 'meta path = "/apis/kubevirt.io/v1/virtualmachines"'
+          processors:
+            - resource: list
+          result_map: |
+            meta virtualmachines = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["virtualmachines"] } else { [] })
+      - branch:
+          request_map: 'meta path = "/api/v1/services"'
+          processors:
+            - resource: list
+          result_map: |
+            meta services = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["services"] } else { [] })
+      - branch:
+          request_map: 'meta path = "/apis/cilium.io/v2/ciliumnetworkpolicies"'
+          processors:
+            - resource: list
+          result_map: |
+            meta policies = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["ciliumnetworkpolicies"] } else { [] })
+      - branch:
+          request_map: 'meta path = "/apis/cilium.io/v2/ciliumclusterwidenetworkpolicies"'
+          processors:
+            - resource: list
+          result_map: |
+            meta cluster_policies = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["ciliumclusterwidenetworkpolicies"] } else { [] })
+      - branch:
+          request_map: 'meta path = "/apis/cilium.io/v2/ciliumegressgatewaypolicies"'
+          processors:
+            - resource: list
+          result_map: |
+            meta gateway_policies = this.items
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["ciliumegressgatewaypolicies"] } else { [] })
+      # Hubble: what the network policies denied in the last 24 hours and the last hour (two queries), outbound to a peer with no workload (the internet and the nodes). Same series as the
+      # cockpit's dropped-traffic panel, so the zot replies it leaves out are left out here too. A failed query leaves the list empty.
+      - branch:
+          request_map: 'root = ""'
+          processors:
+            - for_each:
+                - http:
+                    url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! "sum by (source_namespace, source_workload, destination)(increase(cilium:hubble_drop_policy_denied:total{traffic_direction=\"egress\", destination_workload=\"\"}[24h])) > 0".escape_url_query() }'
+                    verb: GET
+                    timeout: 10s
+                - catch:
+                    - log:
+                        level: WARN
+                        message: hubble query failed
+                        fields_mapping: 'root.error = error()'
+                    - mapping: 'root = {"data": {"result": []}, "failed": true}'
+          result_map: |
+            meta drops = this.data.result
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["hubble"] } else { [] })
+      - branch:
+          request_map: 'root = ""'
+          processors:
+            - for_each:
+                - http:
+                    url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! "sum by (source_namespace, source_workload, destination)(increase(cilium:hubble_drop_policy_denied:total{traffic_direction=\"egress\", destination_workload=\"\"}[1h])) > 0".escape_url_query() }'
+                    verb: GET
+                    timeout: 10s
+                - catch:
+                    - log:
+                        level: WARN
+                        message: hubble query failed
+                        fields_mapping: 'root.error = error()'
+                    - mapping: 'root = {"data": {"result": []}, "failed": true}'
+          result_map: |
+            meta drops_hour = this.data.result
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["hubble"] } else { [] })
+      # Hubble flow events to the internet per source workload (destination reserved:world, forwarded), last 24 hours and last hour. The flow metric
+      # names its source by workload name only (sourceContext=workload-name in the Cilium values), so the page matches on the name. Events, not bytes.
+      - branch:
+          request_map: 'root = ""'
+          processors:
+            - for_each:
+                - http:
+                    url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! "sum by (source)(increase(hubble_flows_processed_total{type=\"Trace\", verdict=\"FORWARDED\", destination=\"reserved:world\"}[24h])) > 0".escape_url_query() }'
+                    verb: GET
+                    timeout: 10s
+                - catch:
+                    - log:
+                        level: WARN
+                        message: hubble flow query failed
+                        fields_mapping: 'root.error = error()'
+                    - mapping: 'root = {"data": {"result": []}, "failed": true}'
+          result_map: |
+            meta flows_day = this.data.result
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["hubble flows"] } else { [] })
+      - branch:
+          request_map: 'root = ""'
+          processors:
+            - for_each:
+                - http:
+                    url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! "sum by (source)(increase(hubble_flows_processed_total{type=\"Trace\", verdict=\"FORWARDED\", destination=\"reserved:world\"}[1h])) > 0".escape_url_query() }'
+                    verb: GET
+                    timeout: 10s
+                - catch:
+                    - mapping: 'root = {"data": {"result": []}, "failed": true}'
+          result_map: |
+            meta flows_hour = this.data.result
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["hubble flows"] } else { [] })
+      - mapping: 'root = ""'
+
+  # The message becomes the page's data. Rules to endpoints and the cluster entities are left out of the egress rules, and so are deny rules.
+  # A VM's pod label kubevirt.io/vm is added only when its template lacks it: merging the same key turns the value into a list that no selector matches.
+  # A Cilium policy has spec, specs or both; each gets its own endpoint selector. A `labels` key written with a dot needs the quoted path.
+  - label: reduce
+    mapping: |
+      let wl = metadata("deployments").or([]).map_each(w -> {"kind": "Deployment", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}), "isolation": if w.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "tunnel": w.spec.template.spec.containers.or([]).filter(c -> (c.name + " " + c.image).contains("cloudflared")).length() > 0}).concat(
+        metadata("statefulsets").or([]).map_each(w -> {"kind": "StatefulSet", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}), "isolation": if w.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "tunnel": w.spec.template.spec.containers.or([]).filter(c -> (c.name + " " + c.image).contains("cloudflared")).length() > 0}),
+        metadata("daemonsets").or([]).map_each(w -> {"kind": "DaemonSet", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}), "isolation": if w.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "tunnel": w.spec.template.spec.containers.or([]).filter(c -> (c.name + " " + c.image).contains("cloudflared")).length() > 0}),
+        metadata("cronjobs").or([]).map_each(w -> {"kind": "CronJob", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.jobTemplate.spec.template.metadata.labels.or({}), "isolation": if w.spec.jobTemplate.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "tunnel": false}),
+        metadata("virtualmachines").or([]).map_each(w -> {"kind": "VirtualMachine", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": if w.spec.template.metadata.labels.or({})."kubevirt.io/vm" == null { w.spec.template.metadata.labels.or({}).merge({"kubevirt.io/vm": w.metadata.name}) } else { w.spec.template.metadata.labels }, "isolation": "vm", "tunnel": false}))
+      root.namespaces = metadata("namespaces").or([]).map_each(n -> {"name": n.metadata.name, "zone": n.metadata.labels.or({})."portableinfo.cloud/zone".or(""), "labels": n.metadata.labels.or({})})
+      root.workloads = $wl
+      root.policies = metadata("policies").or([]).concat(metadata("cluster_policies").or([])).map_each(p -> (if p.spec != null { [p.spec] } else { [] }).concat(p.specs.or([])).map_each(s -> {
+        "namespace": p.metadata.namespace.or(""),
+        "cluster_wide": p.metadata.namespace == null,
+        "name": p.metadata.name,
+        "selector": s.endpointSelector.or({}),
+        "ingress": s.ingress.or([]).filter(r -> r.icmps == null).map_each(r -> {
+          "entities": r.fromEntities.or([]).filter(e -> e == "world" || e == "all" || e == "host" || e == "remote-node"),
+          "cidrs": r.fromCIDR.or([]).concat(r.fromCIDRSet.or([]).map_each(c -> c.cidr.or(""))).filter(c -> c != ""),
+          "ports": r.toPorts.or([]).map_each(t -> t.ports.or([]).map_each(q -> q.port.or("") + if q.protocol.or("ANY") != "ANY" { "/" + q.protocol } else { "" })).flatten()
+        }).filter(r -> r.entities.length() + r.cidrs.length() > 0),
+        "egress": s.egress.or([]).map_each(r -> {
+          "fqdns": r.toFQDNs.or([]).map_each(f -> f.matchName.or(f.matchPattern.or(""))).filter(f -> f != ""),
+          "entities": r.toEntities.or([]).filter(e -> e == "world" || e == "all" || e == "world-ipv4" || e == "world-ipv6"),
+          "cidrs": r.toCIDR.or([]).concat(r.toCIDRSet.or([]).map_each(c -> c.cidr.or(""))).filter(c -> c != "" && !c.re_match("^(10\\.|127\\.|169\\.254\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|fc|fd|fe80|::1)")),
+          "public_only": r.toCIDRSet.or([]).filter(c -> c.cidr.or("") == "0.0.0.0/0" && c.except.or([]).contains("10.0.0.0/8") && c.except.or([]).contains("172.16.0.0/12") && c.except.or([]).contains("192.168.0.0/16")).length() > 0,
+          "ports": r.toPorts.or([]).map_each(t -> t.ports.or([]).map_each(q -> q.port.or("") + if q.protocol.or("ANY") != "ANY" { "/" + q.protocol } else { "" })).flatten()
+        }).filter(r -> r.fqdns.length() + r.entities.length() + r.cidrs.length() > 0)
+      })).flatten().filter(s -> s.egress.length() + s.ingress.length() > 0)
+      let hour = metadata("flows_hour").or([])
+      root.flows = metadata("flows_day").or([]).map_each(r -> {
+        "workload": r.metric.source.or(""),
+        "day": r.value.index(1).number().round(),
+        "hour": $hour.filter(x -> x.metric.source == r.metric.source).map_each(x -> x.value.index(1).number()).sum().round()
+      }).filter(r -> r.workload != "")
+      let drops_hour = metadata("drops_hour").or([])
+      root.drops = metadata("drops").or([]).map_each(r -> {
+        "namespace": r.metric.source_namespace.or(""),
+        "workload": r.metric.source_workload.or(""),
+        "destination": r.metric.destination.or(""),
+        "count": r.value.index(1).number().round(),
+        "hour": $drops_hour.filter(x -> x.metric.source_namespace == r.metric.source_namespace && x.metric.source_workload == r.metric.source_workload && x.metric.destination == r.metric.destination).map_each(x -> x.value.index(1).number()).sum().round()
+      }).filter(r -> r.namespace != "" && r.count > 0)
+      # what can be reached from outside the cluster: LoadBalancer Services (the LAN) and the Services the Omni exposer publishes
+      root.services = metadata("services").or([]).filter(s -> s.spec.type == "LoadBalancer" || s.metadata.annotations.or({}).keys().contains("omni-kube-service-exposer.sidero.dev/port")).map_each(s -> {
+        "namespace": s.metadata.namespace,
+        "name": s.metadata.name,
+        "type": s.spec.type.or("ClusterIP"),
+        "selector": s.spec.selector.or({}),
+        "ips": s.status.loadBalancer.ingress.or([]).map_each(i -> i.ip.or(i.hostname.or(""))).filter(i -> i != ""),
+        "ports": s.spec.ports.or([]).map_each(p -> p.port.string() + "/" + p.protocol.or("TCP")),
+        "omni": s.metadata.annotations.or({}).keys().contains("omni-kube-service-exposer.sidero.dev/port"),
+        "label": s.metadata.annotations.or({})."omni-kube-service-exposer.sidero.dev/label".or(""),
+        "protected_by": s.metadata.annotations.or({})."portableinfo.cloud/protected-by".or("")
+      })
+      root.cluster_policies = metadata("cluster_policies").or([]).map_each(p -> p.metadata.name)
+      root.gateway_policies = metadata("gateway_policies").or([]).map_each(g -> {
+        "name": g.metadata.name,
+        "selectors": g.spec.selectors.or([]),
+        "gateways": g.spec.egressGateways.or(if g.spec.egressGateway != null { [g.spec.egressGateway] } else { [] }).map_each(e -> {"node_selector": e.nodeSelector.matchLabels.or({}), "egress_ip": e.egressIP.or("")}),
+        "excluded": g.spec.excludedCIDRs.or([])
+      })
+      root.gateway_nodes = metadata("nodes").or([]).filter(n -> n.metadata.labels.or({}).keys().contains("portableinfo.cloud/egress-gateway")).map_each(n -> {
+        "name": n.metadata.name,
+        "labels": n.metadata.labels,
+        "ready": n.status.conditions.or([]).filter(c -> c.type == "Ready" && c.status == "True").length() > 0
+      })
+      root.failed = metadata("failed").or([])

@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/mirror.gcr.io/valkey/valkey",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-06T20:49:03Z",
-  "version": 5,
+  "timestamp": "2026-12-20T05:44:00Z",
+  "version": 6,
   "statements": [
     {
       "vulnerability": {
@@ -1207,6 +1207,58 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "The package passwd 1:4.17.4-2 is a program or library package that no program of the image runs or links. Programs that run (pod specs and the operator's scripts ConfigMap read): valkey-server and valkey-cli (libc6, libssl3t64, libsystemd0 for server), /bin/sh (dash) for the probe, init and primary-handoff scripts, and awk (mawk), sed, tr, head, find, rm, date, sleep, touch, hostname, grep from those scripts; both pods override the image entrypoint (command is set), so tini and docker-entrypoint.sh do not run, and no valkey module is loaded. `image-files needed` and the dpkg Depends closure (22 of 79 packages) do not contain passwd, so it is never loaded. Image mirror.gcr.io/valkey/valkey:9.2.1, component passwd 1:4.17.4-2."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-136270"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin"
+            },
+            {
+              "@id": "pkg:deb/debian/libc6"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc-bin"
+        },
+        {
+          "@id": "pkg:deb/debian/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "impact_statement": "setuid escalation; every unprivileged workload sets allowPrivilegeEscalation=false (no_new_privs) and the privileged ones already run as root"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-150246"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=mirror.gcr.io%2Fvalkey%2Fvalkey",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login.defs"
+            },
+            {
+              "@id": "pkg:deb/debian/passwd"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/login.defs"
+        },
+        {
+          "@id": "pkg:deb/debian/passwd"
+        }
+      ],
+      "status": "not_affected",
+      "impact_statement": "needs AccountsService (or another privileged caller) to pass an attacker string to usermod; no image has AccountsService or runs usermod on external input"
     },
     {
       "vulnerability": {

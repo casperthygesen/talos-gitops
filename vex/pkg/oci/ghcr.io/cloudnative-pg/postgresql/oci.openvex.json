@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/cloudnative-pg/postgresql",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-10T05:43:46Z",
-  "version": 8,
+  "timestamp": "2026-12-20T05:43:59Z",
+  "version": 9,
   "statements": [
     {
       "vulnerability": {
@@ -1136,6 +1136,32 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "A double free in the X.509 name constraints enforcement of GnuTLS 3.8.13 on all platforms allows a remote attacker to cause a denial of service (application crash) via a certificate chain containing a NameConstraints extension The package libgnutls30t64 3.8.9-3+deb13u4 is a program or library package that no program of the image runs or links. Programs that run (CloudNativePG v1.30.2 instance manager exec calls, source read): postgres, pg_ctl, initdb, pg_rewind, pg_controldata, pg_isready and pg_basebackup (the last two through the Perl pg_wrapper, /usr/bin/perl from perl-base), pg_dump/pg_restore for import, /bin/sh (dash) for archive_command; `image-files needed` on them and the dpkg Depends closure (47 of 143 packages) do not contain libgnutls30t64, so it is never loaded. ghcr.io/cloudnative-pg/postgresql:18.7-202611230809-minimal-trixie."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-150246"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/postgresql?repository_url=ghcr.io%2Fcloudnative-pg%2Fpostgresql",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login.defs"
+            },
+            {
+              "@id": "pkg:deb/debian/passwd"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/login.defs"
+        },
+        {
+          "@id": "pkg:deb/debian/passwd"
+        }
+      ],
+      "status": "not_affected",
+      "impact_statement": "needs AccountsService (or another privileged caller) to pass an attacker string to usermod; no image has AccountsService or runs usermod on external input"
     },
     {
       "vulnerability": {

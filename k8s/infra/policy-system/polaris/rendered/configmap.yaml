@@ -835,6 +835,12 @@ data:
         target: cilium.io/CiliumNetworkPolicy
     exemptions:
       - controllerNames:
+        - zones
+        namespace: cockpit-pages-system
+        rules:
+        - livenessProbeMissing
+        - readinessProbeMissing
+      - controllerNames:
         - kube-apiserver
         - kube-controller-manager
         - kube-scheduler
@@ -884,6 +890,24 @@ data:
         rules:
         - livenessProbeMissing
         - readinessProbeMissing
+      - controllerNames:
+        - cert-manager-csi-driver-spiffe-driver
+        namespace: csi-driver-spiffe-system
+        rules:
+        - runAsPrivileged
+        - runAsRootAllowed
+        - privilegeEscalationAllowed
+        - hostPathSet
+        - cpuRequestsMissing
+        - memoryRequestsMissing
+        - memoryLimitsMissing
+      - controllerNames:
+        - cert-manager-csi-driver-spiffe
+        namespace: csi-driver-spiffe-system
+        rules:
+        - rolePodExecAttach
+        - rolebindingClusterAdminRole
+        - rolebindingRolePodExecAttach
       - controllerNames:
         - juicefs-csi-node
         - juicefs-csi-controller

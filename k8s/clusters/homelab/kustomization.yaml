@@ -29,6 +29,7 @@ resources:
   - gitops-infra-dependency-track-jobs-system.yaml
   - gitops-infra-trivy-system.yaml
   - gitops-infra-reloader-system.yaml
+  - gitops-infra-csi-driver-spiffe-system.yaml
   - gitops-infra-kubevirt.yaml
   - gitops-infra-post.yaml
   - gitops-infra-kyverno-policies.yaml
@@ -39,6 +40,7 @@ resources:
   - app-claude-system.yaml
   - app-agents-helpers.yaml
   - app-cockpit-system.yaml
+  - app-cockpit-pages-system.yaml
   - app-electricity-price.yaml
   - app-fileserver.yaml
   - app-garage-system.yaml

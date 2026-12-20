@@ -1,6 +1,8 @@
 # cockpit-system
 
-The status and break-glass pages the cockpit links to: usage, Trivy, Volumes, Garage (one per cluster), Registry, Elevate, Run jobs and Zones. Each is a Redpanda Connect pod with a page behind the Omni login. The namespace has zone `core` and no internet access. The cockpit pod itself runs in `agents-helpers-system` because it calls GitHub.
+The status and break-glass pages the cockpit links to: usage, Trivy, Volumes, Garage (one per cluster), Registry, Elevate, Run jobs and Zones. `elevate-api`, `jobs-api`, `registry-config` and `zones-api` run here; the other pages run in `cockpit-pages-system`. Each is a Redpanda Connect pod with a page behind the Omni login. The namespace has zone `core` and no internet access. The cockpit pod itself runs in `agents-helpers-system` because it calls GitHub.
+
+The Usage, Trivy, Volumes, Garage, Registry and Zones pages only read and run in `cockpit-pages-system` (zone `edge`, `../cockpit-pages-system/`): the sections below describe them, and the paths `usage/`, `trivy/`, `volumes/`, `garage/`, `registry/` and `zones/` are in that directory. `registry-config/` and `zones-api/` stay here: they hold the ServiceAccount tokens that read the retention rules of zot's ConfigMap and the cluster, and serve only that to their page. Each accepts a call only with a ServiceAccount token that the kubelet projects into the page pod for the audience `zones-api` or `registry-config`, checked with a `TokenReview` (`ClusterRole` rule `tokenreviews: create`) and bound to the page's ServiceAccount (`zones`, `registry` in `cockpit-pages-system`, no rights). `zones-api` also takes only mutual TLS on port 8443: an Envoy sidecar (`zones-api/envoy.yaml`, serving certificate `zones-api-tls` from the internal root CA) accepts a client certificate signed by `spiffe-ca` (the Bundle `spiffe-ca-bundle`) whose URI SAN is the Zones page's SPIFFE identity, and Connect listens on the loopback. Both Envoy proxies (this one and the Zones page's) serve only `/stats/prometheus` on port 9901 to VMSingle: the `envoy_listener_ssl_*` and `envoy_cluster_ssl_*` counters show handshake and certificate failures. The network policy stays as the other control.
 
 `claude-rc` reads the pages over their `Service`; Elevate writes its tokens into the Secret `claude-elevated-kubeconfigs` in `claude-system` (`rbac.yaml` there), the one cross-namespace write.
 
@@ -26,7 +28,7 @@ A failed VMSingle query answers `502`. Query parameters are clamped numbers or p
 Only series VMSingle holds are shown. Tokens, cost and lines have a `model` label; sessions, commits, pull requests and active
 time do not, so they are per environment only (and so is cost per commit). The page loads Lit from jsDelivr (pinned versions, ES modules), so the browser needs internet access; the numbers are `increase()` over
 the window, so the very first export of a new model or environment is not counted.
-From `claude-rc`: `curl -s http://claude-usage.cockpit-system.svc/api/v1/summary`.
+From `claude-rc`: `curl -s http://claude-usage.cockpit-pages-system.svc/api/v1/summary`.
 
 ### Trivy vulnerabilities page and API
 
@@ -42,7 +44,7 @@ From `claude-rc`: `curl -s http://claude-usage.cockpit-system.svc/api/v1/summary
 
 Scan age is `time() - kube_customresource_vulnerabilityreport_created` (kube-state-metrics custom resource state, `k8s/infra/kube-prometheus-stack/`), joined to the trivy series on namespace and report name: the operator recreates the report on every rescan.
 Every query takes the `max` or `count` per image digest, because the operator can run twice during a rollout and exports one series per container. A failed query answers `502`.
-From `claude-rc`: `curl -s http://trivy.cockpit-system.svc/api/v1/images`.
+From `claude-rc`: `curl -s http://trivy.cockpit-pages-system.svc/api/v1/images`.
 
 ### Volumes page and API
 
@@ -58,7 +60,7 @@ From `claude-rc`: `curl -s http://trivy.cockpit-system.svc/api/v1/images`.
 - Seconds until full is `(capacity - used) / deriv(used[12h])` for growing volumes only, and only when it is under 90 days. Runner scratch volumes grow in bursts: read it as a hint.
 - Volumes of storage class `juicefs` share one filesystem, so they are left out of the percentages, the table and the cockpit panel's ranking, and listed in the JuiceFS panel instead.
 - A metric that does not exist gives an empty list or `null` (the page then says "no metric"), not an error. A failed VMSingle answers `502`.
-From `claude-rc`: `curl -s http://volumes.cockpit-system.svc/api/v1/volumes`.
+From `claude-rc`: `curl -s http://volumes.cockpit-pages-system.svc/api/v1/volumes`.
 
 ### Garage page and API
 
@@ -86,7 +88,7 @@ The cockpit's Garage panel lists both with a link to each, and the Garage volume
 
 **Token.** Each page reads with an admin API token limited to read calls, created in GitOps: External Secrets asks that Garage for it once
 (`webhook.yaml` in the cluster's namespace) and keeps it in `Secret/garage-page-token` there, which `ClusterSecretStore/secret-store-<namespace>-page-token`
-copies to `cockpit-system`. To replace one, delete that Secret, then remove the old token with `garage admin-token delete`.
+copies to `cockpit-pages-system`. To replace one, delete that Secret, then remove the old token with `garage admin-token delete`.
 
 ### Registry page and API
 
@@ -103,7 +105,7 @@ copies to `cockpit-system`. To replace one, delete that Secret, then remove the 
 - The search call asks for up to 1000 repositories, like the cockpit panel; the page warns when `total` is larger.
 - **Next GC.** The page applies the retention rules to the tag times the way zot's garbage collection does (`pkg/retention` in zot): the first policy matching the repository, each tag in the first `keepTags` entry whose patterns match, kept by the count and time rules of that entry. "Due for GC" tags fail all of them and go with the next GC run (`gcInterval`); "next GC in" is when the time rules of the soonest tag run out. A tag kept by a count rule has no time, it goes when newer pushes displace it. Cosign tags and untagged manifests are not looked at. The rules are read at run time from the ConfigMap (`ServiceAccount/registry`, a Role in `registry-system` that gets only `zot-config`), so the page cannot differ from zot's config.
 - A failed source is left out of the answer and the page says so. A failed zot gives no repository list; a failed VMSingle gives the list without request counts.
-From `claude-rc`: `curl -s http://registry.cockpit-system.svc/api/v1/registry`.
+From `claude-rc`: `curl -s http://registry.cockpit-pages-system.svc/api/v1/registry`.
 
 
 ### Registry delete page
@@ -112,7 +114,7 @@ Two pods in their own namespaces (`k8s/apps/registry-admin-system/README.md`): t
 
 ### Elevate Claude (break-glass page)
 
-A page behind the Omni exposer (`Service/claude-elevate`, port 50094): pick a tier, a namespace and a time, approve with a passkey, and Claude gets a short-lived token for
+A page behind the Omni exposer (`Service/claude-elevate` in `cockpit-pages-system`, port 50094) that holds no token and forwards its requests to `elevate-api/` here (not exposed; `ServiceAccount/claude-elevate-api` writes the request ConfigMaps): pick a tier, a namespace and a time, approve with a passkey, and Claude gets a short-lived token for
 that tier there, as `/etc/elevated/<tier>-<namespace>.kubeconfig` (a Secret mount the kubelet refreshes within about a minute, so no restart: the
 Secret has no Reloader annotation, a restart would end the session; use it with `kubectl --kubeconfig`).
 
@@ -135,8 +137,8 @@ Two pods: the page (`claude-elevate`, Redpanda Connect, `elevate/redpanda-connec
   behind hold no valid token, and the next grant replaces them. A revoke deletes the ServiceAccount, which kills its tokens at once.
 - **Limits.** The granter, the API server and the admission policies validate. RBAC pins the granter to the five roles and to `claude-elevate-<tier>` objects;
   `claude-elevator-rolebindings` allows only that ServiceAccount, only in an opted-in namespace; `claude-elevator-tokens` caps a token at the tier's
-  minutes in `ConfigMap/claude-elevate-limits` (the page reads it too). The granter holds a credential that can grant, bounded by these; the page's ServiceAccount `claude-elevate-page` can list namespaces and ServiceAccounts and create and read ConfigMaps in this namespace.
-- **Reach.** Only the Omni exposer, the cockpit (page port, to list the active grants; it drops the csrf value) and VMSingle (metrics port) reach the page pod, never `claude-rc`; only VMSingle (metrics port) reaches the granter. A POST must carry the `csrf` value from the status
+  minutes in `ConfigMap/claude-elevate-limits` (the page reads it too). The granter holds a credential that can grant, bounded by these; `claude-elevate-api`'s ServiceAccount can list namespaces and ServiceAccounts and create and read ConfigMaps in this namespace.
+- **Reach.** Only the Omni exposer, the cockpit (page port, to list the active grants; it drops the csrf value) and VMSingle (metrics port) reach the page pod, never `claude-rc`; only the page pod reaches `elevate-api` (VMSingle the metrics port) and only VMSingle (metrics port) reaches the granter. A POST must carry the `csrf` value from the status
   (a hash of the pod's token, which a page on another site cannot read; a header would not do, Connect copies query parameters into the same metadata),
   and requests are handled one at a time.
 - **Not offered.** Patching workloads (rollout restarts) and any Flux change beyond the reconcile annotations. `debug` reads whatever a pod in the namespace can
@@ -146,11 +148,11 @@ Two pods: the page (`claude-elevate`, Redpanda Connect, `elevate/redpanda-connec
 
 ### Run jobs (CronJobs now)
 
-A page behind the Omni exposer (`Service/jobs`, port 50098), in its own pod so that the elevator keeps no `jobs` rights. It lists the CronJobs of
+A page behind the Omni exposer (`Service/jobs` in `cockpit-pages-system`, port 50098) that holds no token and forwards three requests to `jobs-api/` here (not exposed; it holds `ServiceAccount/job-runner` and checks the csrf value and the opt-in label), in its own pod so that the elevator keeps no `jobs` rights. It lists the CronJobs of
 the opted-in namespaces with their schedule, time zone, next run (computed in the browser with Croner; Kubernetes reports none) and last run, and runs
-one now (`POST /api/v1/jobs`), the way `kubectl create job --from=cronjob/<name>` does. The pod creates the Job from the CronJob's own template and
+one now (`POST /api/v1/jobs`), the way `kubectl create job --from=cronjob/<name>` does. `jobs-api` creates the Job from the CronJob's own template and
 owner reference; Claude's tokens get no `jobs` rights. **Show logs** on each job reads the last 300 lines of the newest run's pod (`GET /api/v1/logs?namespace=&cronjob=`;
-manual runs included; refreshes every 5 s until the run finishes). Routes and steps: `jobs/redpanda-connect.yaml`.
+manual runs included; refreshes every 5 s until the run finishes). Routes and steps: `jobs-api/redpanda-connect.yaml`; the page and its forwarding: `../cockpit-pages-system/jobs/`.
 
 - **Opt-in.** Only namespaces labelled `jobs/run: "true"` (`dependency-track-system`, `trivy-system`, `juicefs-system`, `registry-system`); the page shows each CronJob's one-line description from its
   annotation `jobs/description` (add it to every CronJob in such a namespace). The annotations `jobs/group` (a heading) and
@@ -158,12 +160,12 @@ manual runs included; refreshes every 5 s until the run finishes). Routes and st
 - **Limits.** `ServiceAccount/job-runner` can list namespaces, CronJobs and Jobs (a CronJob counts as running while a Job it owns is unfinished, manual ones included), get a CronJob, list pods, read pod logs and create Jobs, nothing else (the logs route checks the namespace label itself, as a ClusterRole cannot). The admission policy
   `job-runner` allows a Job only in an opted-in namespace, with the manual annotation, one CronJob owner. The policy cannot compare the pod spec
   with the CronJob's, so the pod's token (`create jobs` cluster-wide, gated by that label) is the trust boundary.
-- **Reach.** Only the Omni exposer, the cockpit (page port, read-only status; it drops the csrf value) and VMSingle (metrics port) reach the pod, never
+- **Reach.** Only the page pod reaches `jobs-api` (VMSingle the metrics port). Only the Omni exposer, the cockpit (page port, read-only status; it drops the csrf value) and VMSingle reach the page, never
   `claude-rc`. A POST must carry the `csrf` value from the status, as on the Elevate page. Starts are log lines and count in `jobs_requests{action}`.
 
 ### Zones page and API
 
-`zones/` (`Service/zones`, port 50102, prefix `zones`, read-only) shows each zone, the namespaces labelled into it, the workloads in them and how each reaches the internet. The cockpit's Dropped traffic panel links to it ("Open Zones").
+`zones/` (`Service/zones`, port 50102, prefix `zones`, read-only; the data comes from `zones-api/`, which holds the token and is not exposed) shows each zone, the namespaces labelled into it, the workloads in them and how each reaches the internet. The cockpit's Dropped traffic panel links to it ("Open Zones").
 
 | Request | Answer |
 |---|---|
@@ -172,7 +174,7 @@ manual runs included; refreshes every 5 s until the run finishes). Routes and st
 | `GET /healthz` | `ok` |
 
 - **Page.** An overview table (one row per zone) sits under the egress gateway panel, then one always-open card per zone. Each workload is one row with its egress destinations, route (gateway or node address), flows, failed count (traffic dropped by network policy) and inbound chips, so nothing sits behind a tab or a collapse. Inbound ("from outside") comes first, then Egress ("to the internet"), as two labelled blocks in every row. Workloads with no internet, no inbound and no denied traffic fold into one line under the list. Rows sort by risk weight, then by flows in the chosen window, then by name. The weight is the worst inbound source (Omni login 1, a LoadBalancer reachable from named private ranges 2, from any host outside the cluster such as Traefik, or from the internet through a tunnel or public CIDR 3) plus the egress level (named domains 1, any address 3). A workload with per-destination counts (`flows.byDestination`, read by `destTraffic`) shows a ranked list, busiest first with a bar and the count and the top 5 visible; without counts it shows destination chips sorted by name. A Window switch (1 hour, the default, or 24 hours; kept in the browser's localStorage as `zones.window`) sets the period of the flow, blocked and per-destination counts.
-- **Live.** Every request reads the API server (`ClusterRole/zones`: get and list on namespaces, nodes, Services, the workload kinds, Cilium policies and egress gateway policies; no Secrets, no write verbs). Nothing is stored. A list that fails (for example no KubeVirt) comes back empty and is named in `failed`; the page then says it is incomplete.
+- **Live.** Every request to `zones-api` reads the API server (`ClusterRole/zones-api`: get and list on namespaces, nodes, Services, the workload kinds, Cilium policies and egress gateway policies; no Secrets, no write verbs). Nothing is stored. A list that fails (for example no KubeVirt) comes back empty and is named in `failed`; the page then says it is incomplete.
 - **Matching happens in the page.** The page matches each Cilium policy's `endpointSelector` against the pod template labels of the workloads in the namespace, and each gateway policy's selectors against the pod labels, the namespace labels and the namespace name. A selector on the namespace label (`io.cilium.k8s.namespace.labels.*`) and one on `namespaceSelector` both work. A KubeVirt VM carries `kubevirt.io/vm: <name>`.
 - **What counts as internet access.** A `toFQDNs` rule is a named domain; `toEntities` `world` or `all` and a `0.0.0.0/0` CIDR are "any address"; a CIDR outside the private ranges is listed as a destination. Rules to endpoints, the cluster entities and private CIDRs do not count. Kubernetes NetworkPolicies, and deny rules are not read. Cluster-wide policies are read: one that allowed the internet would count for every pod it selects, in every zone (today `cilium-health`, `allow-icmp-time-exceeded` and `prometheus-scrape` allow none). A workload shows as leaving "from the node address" when no gateway policy selects it.
 - **Zone rules** shown on the cards are fixed text in `index.html` (from `docs/security.md`, *Zones*); the `edge` card lists the edge namespaces of this cluster; those of the `homelab-runners` cluster are not here.

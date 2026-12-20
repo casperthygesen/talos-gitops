@@ -577,8 +577,6 @@ processor_resources:
                     timeout: 15s
                     tls:
                       enabled: true
-                      # the certificate names zot.registry-system.svc and there is no CA bundle here; the hop stays inside the cluster
-                      skip_cert_verify: true
                 - mapping: |
                     # the registry of a repository is the first segment of its name, as on the Registry page
                     map registry { root = if this.contains("/") { this.split("/").index(0) } else { "(top level)" } }
@@ -745,7 +743,7 @@ processor_resources:
               request_map: 'root = ""'
               processors:
                 - http:
-                    url: '${GARAGE_JUICEFS_URL:http://garage-juicefs.cockpit-system.svc}/api/v1/garage'
+                    url: '${GARAGE_JUICEFS_URL:http://garage-juicefs.cockpit-pages-system.svc}/api/v1/garage'
                     verb: GET
                     timeout: 15s
                 - mapping: |
@@ -760,7 +758,7 @@ processor_resources:
               request_map: 'root = ""'
               processors:
                 - http:
-                    url: '${GARAGE_SHARED_URL:http://garage-shared.cockpit-system.svc}/api/v1/garage'
+                    url: '${GARAGE_SHARED_URL:http://garage-shared.cockpit-pages-system.svc}/api/v1/garage'
                     verb: GET
                     timeout: 15s
                 - mapping: |
@@ -775,7 +773,7 @@ processor_resources:
               request_map: 'root = ""'
               processors:
                 - http:
-                    url: '${GARAGE_REGISTRY_URL:http://garage-registry.cockpit-system.svc}/api/v1/garage'
+                    url: '${GARAGE_REGISTRY_URL:http://garage-registry.cockpit-pages-system.svc}/api/v1/garage'
                     verb: GET
                     timeout: 15s
                 - mapping: |
@@ -814,7 +812,7 @@ processor_resources:
               request_map: 'root = ""'
               processors:
                 - http:
-                    url: '${ELEVATE_URL:http://claude-elevate.cockpit-system.svc}/api/v1/status'
+                    url: '${ELEVATE_URL:http://claude-elevate.cockpit-pages-system.svc}/api/v1/status'
                     verb: GET
                     timeout: 10s
                 - mapping: |
@@ -830,7 +828,7 @@ processor_resources:
               request_map: 'root = ""'
               processors:
                 - http:
-                    url: '${JOBS_URL:http://jobs.cockpit-system.svc}/api/v1/status'
+                    url: '${JOBS_URL:http://jobs.cockpit-pages-system.svc}/api/v1/status'
                     verb: GET
                     timeout: 10s
                 - mapping: |

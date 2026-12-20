@@ -1,0 +1,116 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - networkpolicy.yaml
+  - dependency-track/rbac.yaml
+  - usage/deployment.yaml
+  - usage/service.yaml
+  - usage/podmonitor.yaml
+  - trivy/deployment.yaml
+  - trivy/service.yaml
+  - trivy/podmonitor.yaml
+  - volumes/deployment.yaml
+  - volumes/service.yaml
+  - volumes/podmonitor.yaml
+  - garage/externalsecret.yaml
+  - garage/deployment.yaml
+  - garage/service.yaml
+  - garage/podmonitor.yaml
+  - registry/serviceaccount.yaml
+  - registry/deployment.yaml
+  - registry/service.yaml
+  - registry/podmonitor.yaml
+  - registry/prometheusrule.yaml
+  - zones/serviceaccount.yaml
+  - zones/deployment.yaml
+  - zones/service.yaml
+  - zones/podmonitor.yaml
+  - jobs/deployment.yaml
+  - jobs/service.yaml
+  - jobs/podmonitor.yaml
+  - elevate/deployment.yaml
+  - elevate/service.yaml
+  - elevate/podmonitor.yaml
+configMapGenerator:
+  # the links the pages serve: each page fills its @@TOKEN@@ placeholders from these at request time
+  - name: page-links
+    namespace: cockpit-pages-system
+    literals:
+      - OMNI_URL=https://%s-portableinfo.workload.eu-central-1.omni.siderolabs.io/
+      - DTRACK_URL=https://dtrack.portableinfo.cloud/
+  - name: claude-usage-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        # Redpanda Connect interpolations and a web page, not Flux variables: skip postBuild envsubst
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - usage/redpanda-connect.yaml
+      - usage/index.html
+  - name: trivy-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - trivy/redpanda-connect.yaml
+      - trivy/index.html
+  - name: volumes-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - volumes/redpanda-connect.yaml
+      - volumes/index.html
+  - name: garage-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - garage/redpanda-connect.yaml
+      - garage/index.html
+  - name: registry-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - registry/redpanda-connect.yaml
+      - registry/index.html
+  - name: zones-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - zones/redpanda-connect.yaml
+      - zones/index.html
+  - name: zones-envoy-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - zones/envoy.yaml
+      - zones/envoy-sds.yaml
+  - name: jobs-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - jobs/redpanda-connect.yaml
+      - jobs/index.html
+  - name: claude-elevate-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - elevate/redpanda-connect.yaml
+      - elevate/index.html
+      - elevate/enroll.html

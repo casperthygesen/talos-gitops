@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/project-zot/zot",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-06T20:49:02Z",
-  "version": 4,
+  "timestamp": "2026-12-20T05:43:59Z",
+  "version": 5,
   "statements": [
     {
       "vulnerability": {
@@ -25,6 +25,26 @@
       ],
       "status": "not_affected",
       "impact_statement": "glibc stack-guard bypass disputed upstream, not a vulnerability by itself"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-136270"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/zot?repository_url=ghcr.io%2Fproject-zot%2Fzot",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc6"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "impact_statement": "setuid escalation; every unprivileged workload sets allowPrivilegeEscalation=false (no_new_privs) and the privileged ones already run as root"
     }
   ]
 }

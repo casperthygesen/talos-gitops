@@ -30,6 +30,12 @@ rules:
     # images with OCI referrers (v1.37.3) fail cosign 3's default bundle lookup; their .sig tag verifies
     new-bundle-format: false
 
+  # csi-driver-spiffe is signed keyless by its release workflow, not with the cert-manager key below (this rule has to come first)
+  - repos:
+      - quay.io/jetstack/cert-manager-csi-driver-spiffe
+      - quay.io/jetstack/cert-manager-csi-driver-spiffe-approver
+    github: cert-manager/csi-driver-spiffe
+    workflow: release.yaml
   # cert-manager signs with a key in a cloud KMS and no transparency log entry (https://cert-manager.io/docs/installation/code-signing/;
   # the key is cert-manager/website, public/public-keys/cert-manager-pubkey-2021-09-20.pem)
   - repos: "quay.io/jetstack/cert-manager-*"
@@ -208,6 +214,7 @@ rules:
       - mirror.gcr.io/dependencytrack/apiserver
       - mirror.gcr.io/dependencytrack/frontend
       - mirror.gcr.io/dxflrs/garage
+      - mirror.gcr.io/envoyproxy/envoy
       - mirror.gcr.io/juicedata/juicefs-csi-driver
       - mirror.gcr.io/juicedata/mount
       - mirror.gcr.io/kindest/node
@@ -249,4 +256,5 @@ rules:
       - ghcr.io/traefik/helm/traefik
       - ghcr.io/valkey-io/valkey-helm/*
       - quay.io/jetstack/charts/trust-manager
+      - quay.io/jetstack/charts/cert-manager-csi-driver-spiffe
     unsigned: true

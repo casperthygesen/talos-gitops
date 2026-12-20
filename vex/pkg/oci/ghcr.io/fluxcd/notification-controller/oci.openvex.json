@@ -3,9 +3,156 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/ghcr.io/fluxcd/notification-controller",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-16T20:08:05Z",
-  "version": 7,
+  "timestamp": "2026-12-20T05:43:59Z",
+  "version": 8,
   "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-116591"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/notification-controller?repository_url=ghcr.io%2Ffluxcd%2Fnotification-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/github.com/klauspost/compress"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:golang/github.com/klauspost/compress"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "CVE-2026-116591 (GO-2026-6865): crafted zstd/huff0 input can exhaust resources in github.com/klauspost/compress. Checked with govulncheck v1.10.0 (DB 2026-12-16) in binary mode with -show verbose on image ghcr.io/fluxcd/notification-controller@sha256:74d21c931e072ab5ec8880f4b83a1cc3d243e530b20633183deea125a1069098, binary usr/local/bin/notification-controller: the module is linked but no vulnerable symbol of GO-2026-6865 (huff0 Compress, Decompress, ReadTable) is in the binary (module-level result only, no Symbol Results entry)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124747"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/notification-controller?repository_url=ghcr.io%2Ffluxcd%2Fnotification-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "CVE-2026-124747: heap overflow in busybox wget FTP resume (-c on an ftp:// URL whose offset exceeds the reported size); an attacker needs a hostile FTP server that a wget in this pod connects to. Finding is on package busybox from the busybox source. Checked: flux-hook-system is default-deny; egress is limited to kube-dns 53 and kube-apiserver; no rule allows an FTP server or an attacker-chosen host; the pod does not use hostNetwork; the repo contains no ftp:// URL and its wget calls (garage admin scripts) use http. Flaw is client-side, so ingress exposure is irrelevant."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124747"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/notification-controller?repository_url=ghcr.io%2Ffluxcd%2Fnotification-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "CVE-2026-124747: heap overflow in busybox wget FTP resume (-c on an ftp:// URL whose offset exceeds the reported size); an attacker needs a hostile FTP server that a wget in this pod connects to. Finding is on package busybox from the busybox source. Checked: flux-system is default-deny; egress is limited to kube-dns 53, kube-apiserver, in-cluster endpoints (toEndpoints {}), zot 5000 and the flux-hook notification-controller 9090; no external address is allowed; no rule allows an FTP server or an attacker-chosen host; the pod does not use hostNetwork; the repo contains no ftp:// URL and its wget calls (garage admin scripts) use http. Flaw is client-side, so ingress exposure is irrelevant."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124747"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/notification-controller?repository_url=ghcr.io%2Ffluxcd%2Fnotification-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox-binsh"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "CVE-2026-124747: heap overflow in busybox wget FTP resume (-c on an ftp:// URL whose offset exceeds the reported size); an attacker needs a hostile FTP server that a wget in this pod connects to. Finding is on package busybox-binsh from the busybox source. Checked: flux-hook-system is default-deny; egress is limited to kube-dns 53 and kube-apiserver; no rule allows an FTP server or an attacker-chosen host; the pod does not use hostNetwork; the repo contains no ftp:// URL and its wget calls (garage admin scripts) use http. Flaw is client-side, so ingress exposure is irrelevant."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124747"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/notification-controller?repository_url=ghcr.io%2Ffluxcd%2Fnotification-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox-binsh"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "CVE-2026-124747: heap overflow in busybox wget FTP resume (-c on an ftp:// URL whose offset exceeds the reported size); an attacker needs a hostile FTP server that a wget in this pod connects to. Finding is on package busybox-binsh from the busybox source. Checked: flux-system is default-deny; egress is limited to kube-dns 53, kube-apiserver, in-cluster endpoints (toEndpoints {}), zot 5000 and the flux-hook notification-controller 9090; no external address is allowed; no rule allows an FTP server or an attacker-chosen host; the pod does not use hostNetwork; the repo contains no ftp:// URL and its wget calls (garage admin scripts) use http. Flaw is client-side, so ingress exposure is irrelevant."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124747"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/notification-controller?repository_url=ghcr.io%2Ffluxcd%2Fnotification-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/ssl_client"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/ssl_client"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "CVE-2026-124747: heap overflow in busybox wget FTP resume (-c on an ftp:// URL whose offset exceeds the reported size); an attacker needs a hostile FTP server that a wget in this pod connects to. Finding is on package ssl_client from the busybox source. Checked: flux-hook-system is default-deny; egress is limited to kube-dns 53 and kube-apiserver; no rule allows an FTP server or an attacker-chosen host; the pod does not use hostNetwork; the repo contains no ftp:// URL and its wget calls (garage admin scripts) use http. Flaw is client-side, so ingress exposure is irrelevant."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124747"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/notification-controller?repository_url=ghcr.io%2Ffluxcd%2Fnotification-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/ssl_client"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:apk/alpine/ssl_client"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "impact_statement": "CVE-2026-124747: heap overflow in busybox wget FTP resume (-c on an ftp:// URL whose offset exceeds the reported size); an attacker needs a hostile FTP server that a wget in this pod connects to. Finding is on package ssl_client from the busybox source. Checked: flux-system is default-deny; egress is limited to kube-dns 53, kube-apiserver, in-cluster endpoints (toEndpoints {}), zot 5000 and the flux-hook notification-controller 9090; no external address is allowed; no rule allows an FTP server or an attacker-chosen host; the pod does not use hostNetwork; the repo contains no ftp:// URL and its wget calls (garage admin scripts) use http. Flaw is client-side, so ingress exposure is irrelevant."
+    },
     {
       "vulnerability": {
         "name": "CVE-2026-4738"

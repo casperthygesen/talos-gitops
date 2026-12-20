@@ -44,7 +44,7 @@ ghcr.io:
       - "sha256:511bee3a9c4f33ac3218a8185dded6e7c12d960b2053b4c75bf8cd8f3a7bc83f" # 2.339.0-20261217.1981
     casperthygesen/talos-gitops/github-actions-runner-docker:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-docker versioning=semver
-      - "2.338.2-20261216.709"
+      - "2.339.1-20261219.1365"
     casperthygesen/talos-gitops/github-actions-runner-light:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light versioning=semver
       - "sha256:065ede59a0000d58e26756b4daf7fa802401a560f856cf6cebe9d9ef9f6b7608" # 2.339.0-20261217.1981
@@ -145,6 +145,9 @@ mirror.gcr.io:
     dxflrs/garage:
       # renovate: datasource=docker depName=mirror.gcr.io/dxflrs/garage
       - "sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013" # v2.6.0
+    envoyproxy/envoy:
+      # renovate: datasource=docker depName=mirror.gcr.io/envoyproxy/envoy
+      - "sha256:09ca6f2140a61ad8df11779a4a30d52b48433d444466328494f9188c9c35eded" # distroless-v1.40.2
     juicedata/juicefs-csi-driver:
       # renovate: datasource=docker depName=mirror.gcr.io/juicedata/juicefs-csi-driver
       - "sha256:1b5e366728a081448b6d03f73ae88e4ee2fde0f343c6f46c1fe98470f6ae9976" # v0.34.0
@@ -230,6 +233,12 @@ quay.io:
     jetstack/cert-manager-cainjector:
       # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-cainjector
       - "sha256:bdadc8b553f396f148ad62586b573f8faf47a1e4fc4891114374e1ac387aa7ca" # v1.22.0
+    jetstack/cert-manager-csi-driver-spiffe:
+      # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-csi-driver-spiffe
+      - "sha256:9e7c9e0f80f35adcde3294ae40ff5abea3777344cded06d2c9c2ee5c2e92e2b0" # v0.16.0
+    jetstack/cert-manager-csi-driver-spiffe-approver:
+      # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-csi-driver-spiffe-approver
+      - "sha256:0a66b352c21249cef3739f78f0b9595fa8eacdf3d6a22612969db62df09d3f8c" # v0.16.0
     jetstack/cert-manager-controller:
       # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-controller
       - "sha256:cf1702d844d598bb53e8a4dd4effe4f841b3794859283f82fb8f450dd0e46802" # v1.22.0

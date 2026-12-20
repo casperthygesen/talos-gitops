@@ -1,0 +1,270 @@
+---
+# The API behind the Run jobs page (cockpit-pages-system/jobs), never exposed: it holds the token and checks the csrf value and the opt-in label itself.
+# Runs a CronJob now. No validation here: the API server decides (RBAC, the admission policy job-runner) and failures answer 502 with the reason.
+# CSRF guard is a hash of the pod's token from the status, not a header: Connect copies query parameters into metadata.
+http:
+  enabled: true
+  address: 0.0.0.0:4195
+  debug_endpoints: false
+
+# the token rotates, so it is read on every request
+cache_resources:
+  - label: serviceaccount
+    file:
+      directory: /var/run/secrets/kubernetes.io/serviceaccount
+
+input:
+  http_server:
+    address: 0.0.0.0:8080
+    path: /
+    timeout: 25s
+    allowed_verbs:
+      - GET
+      - POST
+    sync_response:
+      status: '${! @status.or("200") }'
+      headers:
+        Content-Type: '${! @content_type.or("application/json") }'
+        Cache-Control: no-store
+
+pipeline:
+  threads: 1
+  processors:
+    - switch:
+        - check: '@http_server_request_path == "/healthz"'
+          processors:
+            - mapping: |
+                meta content_type = "text/plain"
+                root = "ok"
+
+        - check: '@http_server_verb == "GET" && @http_server_request_path == "/api/v1/status"'
+          processors:
+            - resource: status
+
+        - check: '@http_server_verb == "GET" && @http_server_request_path == "/api/v1/logs"'
+          processors:
+            - mapping: |
+                root = {"namespace": @namespace.or("").string(), "cronjob": @cronjob.or("").string()}
+            - resource: logs
+
+        - check: '@http_server_verb == "POST" && @http_server_request_path == "/api/v1/jobs"'
+          processors:
+            - mapping: |
+                let b = content().parse_json()
+                root = {"namespace": $b.namespace.escape_url_path(), "cronjob": $b.cronjob.escape_url_path(), "csrf": $b.csrf}
+            - resource: run_job
+
+        - processors:
+            - mapping: |
+                meta status = "404"
+                root = {"error": "not found"}
+
+    - catch:
+        - log:
+            level: WARN
+            message: request failed
+            fields_mapping: 'root.error = error()'
+        - mapping: |
+            meta status = if error().contains("bad csrf token") { "403" } else { "502" }
+            root = {"error": error().re_find_object("Error: (?P<json>\\{.*\\})").json.parse_json().message.catch(error())}
+
+output:
+  sync_response: {}
+
+processor_resources:
+  - label: check_csrf
+    mapping: |
+      root = if this.csrf != metadata("token").hash("sha256").encode("hex") { throw("bad csrf token") } else { this.without("csrf") }
+
+  - label: login
+    branch:
+      request_map: 'root = ""'
+      processors:
+        - cache:
+            resource: serviceaccount
+            operator: get
+            key: token
+      result_map: 'meta token = content().string().trim()'
+
+  - label: get
+    http:
+      url: 'https://kubernetes.default.svc${! @path }'
+      verb: GET
+      headers:
+        Authorization: 'Bearer ${! @token }'
+      tls:
+        enabled: true
+        root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+
+  - label: post
+    http:
+      url: 'https://kubernetes.default.svc${! @path }'
+      verb: POST
+      headers:
+        Authorization: 'Bearer ${! @token }'
+        Content-Type: application/json
+      tls:
+        enabled: true
+        root_cas_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+
+  - label: status
+    try:
+      - resource: login
+      - branch:
+          request_map: |
+            meta path = "/api/v1/namespaces"
+            root = ""
+          processors:
+            - resource: get
+          result_map: 'meta namespaces = this.items'
+      - branch:
+          request_map: |
+            meta path = "/apis/batch/v1/cronjobs"
+            root = ""
+          processors:
+            - resource: get
+          result_map: 'meta cronjobs = this.items'
+      - branch:
+          request_map: |
+            meta path = "/apis/batch/v1/jobs"
+            root = ""
+          processors:
+            - resource: get
+          result_map: 'meta jobs = this.items'
+      # status.active leaves out manual Jobs, so count the unfinished Jobs the CronJob owns; last_result is the outcome of the newest finished Job it owns (the history limits keep a few)
+      - mapping: |
+          root.csrf = @token.hash("sha256").encode("hex")
+          root.cronjobs = @cronjobs.filter(c -> @namespaces.filter(n -> n.metadata.name == c.metadata.namespace && n.metadata.labels.or({}).get("jobs/run") == "true").length() > 0).map_each(c -> {
+            "namespace": c.metadata.namespace,
+            "name": c.metadata.name,
+            "schedule": c.spec.schedule,
+            "time_zone": c.spec.timeZone.or(""),
+            "suspended": c.spec.suspend.or(false),
+            "last_run": c.status.lastScheduleTime.or(""),
+            "running": @jobs.filter(j -> j.metadata.ownerReferences.or([]).filter(o -> o.uid == c.metadata.uid).length() > 0 && j.status.conditions.or([]).filter(x -> (x.type == "Complete" || x.type == "Failed") && x.status == "True").length() == 0).length(),
+            "last_result": @jobs.filter(j -> j.metadata.ownerReferences.or([]).filter(o -> o.uid == c.metadata.uid).length() > 0 && j.status.conditions.or([]).filter(x -> (x.type == "Complete" || x.type == "Failed") && x.status == "True").length() > 0).sort_by(j -> j.metadata.creationTimestamp).map_each(j -> if j.status.conditions.or([]).filter(x -> x.type == "Failed" && x.status == "True").length() > 0 { "failed" } else { "succeeded" }).index(-1).catch(""),
+            "description": c.metadata.annotations.or({}).get("jobs/description").or(""),
+            "group": c.metadata.annotations.or({}).get("jobs/group").or(""),
+            "order": c.metadata.annotations.or({}).get("jobs/order").or("")
+          })
+
+  - label: run_job
+    try:
+      - resource: login
+      - resource: check_csrf
+      - branch:
+          request_map: |
+            meta path = "/apis/batch/v1/namespaces/" + this.namespace + "/cronjobs/" + this.cronjob
+            root = ""
+          processors:
+            - resource: get
+          result_map: 'meta cronjob = this'
+      - branch:
+          request_map: |
+            let cj = metadata("cronjob")
+            let name = $cj.metadata.name.slice(0, 40) + "-manual-" + now().ts_unix().string()
+            meta job_name = $name
+            meta path = "/apis/batch/v1/namespaces/" + this.namespace + "/jobs"
+            root = {
+              "apiVersion": "batch/v1",
+              "kind": "Job",
+              "metadata": {
+                "name": $name,
+                "namespace": $cj.metadata.namespace,
+                "labels": $cj.spec.jobTemplate.metadata.labels.or({}),
+                "annotations": $cj.spec.jobTemplate.metadata.annotations.or({}).merge({"cronjob.kubernetes.io/instantiate": "manual"}),
+                "ownerReferences": [{"apiVersion": "batch/v1", "kind": "CronJob", "name": $cj.metadata.name, "uid": $cj.metadata.uid, "controller": true}]
+              },
+              "spec": $cj.spec.jobTemplate.spec
+            }
+          processors:
+            - resource: post
+          # the API server answers with the created Job; a meta set in request_map does not reach this message
+          result_map: 'meta job_name = this.metadata.name'
+      - log:
+          message: job started
+          fields_mapping: 'root = {"namespace": this.namespace, "cronjob": this.cronjob, "job": metadata("job_name")}'
+      - metric:
+          type: counter
+          name: jobs_requests
+          labels:
+            action: run_job
+      - mapping: 'root = {"started": true, "job": metadata("job_name")}'
+
+  # The log of the newest Job a CronJob owns (manual ones included): its newest pod, the last 300 lines. Read only; the namespace must have opted in.
+  - label: logs
+    try:
+      - resource: login
+      - mapping: |
+          root = if !this.namespace.re_match("^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$") || !this.cronjob.re_match("^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$") { throw("bad namespace or cronjob name") } else { this }
+      - branch:
+          request_map: |
+            meta path = "/api/v1/namespaces/" + this.namespace
+            root = ""
+          processors:
+            - resource: get
+          result_map: 'meta opted_in = this.metadata.labels.or({}).get("jobs/run").or("") == "true"'
+      - mapping: 'root = if !metadata("opted_in").bool() { throw("the namespace has not opted in (label jobs/run)") } else { this }'
+      - branch:
+          request_map: |
+            meta path = "/apis/batch/v1/namespaces/" + this.namespace + "/cronjobs/" + this.cronjob
+            root = ""
+          processors:
+            - resource: get
+          result_map: 'meta cronjob_uid = this.metadata.uid'
+      - branch:
+          request_map: |
+            meta path = "/apis/batch/v1/namespaces/" + this.namespace + "/jobs"
+            root = ""
+          processors:
+            - resource: get
+          result_map: |
+            let mine = this.items.filter(j -> j.metadata.ownerReferences.or([]).filter(o -> o.uid == metadata("cronjob_uid")).length() > 0).sort_by(j -> j.metadata.creationTimestamp)
+            meta job = if $mine.length() == 0 { throw("no run yet: the CronJob has not started a Job") } else { $mine.index(-1).metadata.name }
+            meta job_started = $mine.index(-1).metadata.creationTimestamp
+            meta job_manual = $mine.index(-1).metadata.annotations.or({})."cronjob.kubernetes.io/instantiate".or("") == "manual"
+            meta job_result = $mine.index(-1).status.conditions.or([]).filter(x -> (x.type == "Complete" || x.type == "Failed") && x.status == "True").map_each(x -> x.type.lowercase()).index(0).catch("running")
+      - branch:
+          request_map: |
+            meta path = "/api/v1/namespaces/" + this.namespace + "/pods?labelSelector=" + ("job-name=" + metadata("job")).escape_url_query()
+            root = ""
+          processors:
+            - resource: get
+          result_map: |
+            let pods = this.items.sort_by(p -> p.metadata.creationTimestamp)
+            meta pod = if $pods.length() == 0 { "" } else { $pods.index(-1).metadata.name }
+            meta pod_phase = if $pods.length() == 0 { "" } else { $pods.index(-1).status.phase.or("") }
+            meta container = if $pods.length() == 0 { "" } else { $pods.index(-1).spec.containers.index(0).name }
+      - branch:
+          request_map: |
+            root = ""
+            meta path = if metadata("pod") == "" { "" } else { "/api/v1/namespaces/" + this.namespace + "/pods/" + metadata("pod") + "/log?tailLines=300&container=" + metadata("container") }
+          processors:
+            # a pod whose container has not started (the API answers 400) has no log; the phase says why. Any other failure (403, 5xx) is an error.
+            - switch:
+                - check: '@path == ""'
+                  processors:
+                    - mapping: 'root = ""'
+                - processors:
+                    - resource: get
+                    - catch:
+                        - mapping: |
+                            let code = error().re_find_object("Error: (?P<json>\\{.*\\})").json.parse_json().code.catch(0)
+                            root = if $code == 400 { "" } else { throw(error()) }
+          result_map: 'meta log = content().string()'
+      - metric:
+          type: counter
+          name: jobs_requests
+          labels:
+            action: logs
+      - mapping: |
+          meta content_type = "application/json"
+          root = {
+            "job": metadata("job"),
+            "pod": metadata("pod"),
+            "pod_phase": metadata("pod_phase"),
+            "result": metadata("job_result"),
+            "manual": metadata("job_manual"),
+            "started": metadata("job_started"),
+            "log": metadata("log")
+          }

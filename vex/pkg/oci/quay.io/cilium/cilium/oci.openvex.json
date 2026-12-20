@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/quay.io/cilium/cilium",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-18T05:43:49Z",
-  "version": 8,
+  "timestamp": "2026-12-20T05:44:00Z",
+  "version": 10,
   "statements": [
     {
       "vulnerability": {
@@ -29,30 +29,29 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-121876"
+        "name": "CVE-2026-150246"
       },
       "products": [
         {
           "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
           "subcomponents": [
             {
-              "@id": "pkg:deb/ubuntu/libsystemd0"
+              "@id": "pkg:deb/ubuntu/login.defs"
             },
             {
-              "@id": "pkg:deb/ubuntu/libudev1"
+              "@id": "pkg:deb/ubuntu/passwd"
             }
           ]
         },
         {
-          "@id": "pkg:deb/ubuntu/libsystemd0"
+          "@id": "pkg:deb/ubuntu/login.defs"
         },
         {
-          "@id": "pkg:deb/ubuntu/libudev1"
+          "@id": "pkg:deb/ubuntu/passwd"
         }
       ],
       "status": "not_affected",
-      "justification": "vulnerable_code_not_present",
-      "impact_statement": "systemd-gpt-auto-generator auto-mounting injected GPT partitions in confidential VM guests. The flaw is in the generator, which is not in the image (image-files ls finds no gpt-auto generator), and libsystemd0/libudev1 are linked by no running binary (image-files needed). Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+      "impact_statement": "needs AccountsService (or another privileged caller) to pass an attacker string to usermod; no image has AccountsService or runs usermod on external input"
     },
     {
       "vulnerability": {

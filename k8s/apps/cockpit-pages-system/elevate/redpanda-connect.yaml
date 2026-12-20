@@ -1,0 +1,123 @@
+---
+# The page that the Omni exposer reaches. It holds no Kubernetes token: it serves the HTML and forwards the requests to elevate-api,
+# which is never exposed, writes the request ConfigMaps and checks the csrf value. The granter acts only on a request with a valid passkey signature.
+http:
+  enabled: true
+  address: 0.0.0.0:4195
+  debug_endpoints: false
+
+input:
+  http_server:
+    address: 0.0.0.0:8080
+    path: /
+    timeout: 35s
+    allowed_verbs:
+      - GET
+      - POST
+    sync_response:
+      status: '${! @status.or("200") }'
+      headers:
+        Content-Type: '${! @content_type.or("application/json") }'
+        Cache-Control: no-store
+        X-Content-Type-Options: nosniff
+        Content-Security-Policy: "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+
+pipeline:
+  threads: 1
+  processors:
+    - switch:
+        - check: '@http_server_verb == "GET" && (@http_server_request_path == "/" || @http_server_request_path == "/index.html")'
+          processors:
+            - mapping: |
+                meta content_type = "text/html; charset=utf-8"
+                root = file("/etc/connect/index.html").string().replace_all("@@COCKPIT_URL@@", env("OMNI_URL").not_null().replace_all("%s", "cockpit"))
+
+        - check: '@http_server_request_path == "/healthz"'
+          processors:
+            - mapping: |
+                meta content_type = "text/plain"
+                root = "ok"
+
+        - check: '@http_server_verb == "GET" && @http_server_request_path == "/api/v1/status"'
+          processors:
+            - mutation: |
+                meta api_path = "/api/v1/status"
+                root = ""
+            - resource: api_get
+
+        - check: '@http_server_verb == "GET" && @http_server_request_path == "/enroll"'
+          processors:
+            - mapping: |
+                meta content_type = "text/html; charset=utf-8"
+                root = file("/etc/connect/enroll.html").string()
+
+        # the body (csrf, tier, namespace, minutes and the passkey signature) goes on unchanged
+        - check: '@http_server_verb == "POST" && ["/api/v1/grants", "/api/v1/revoke"].contains(@http_server_request_path)'
+          processors:
+            - mutation: |
+                meta api_path = @http_server_request_path
+            - resource: api_post
+
+        - check: '@http_server_verb == "GET" && @http_server_request_path.has_prefix("/api/v1/requests/")'
+          processors:
+            - mutation: |
+                let n = @http_server_request_path.trim_prefix("/api/v1/requests/")
+                meta api_path = if $n.re_match("^[0-9a-f]{32}$") { "/api/v1/requests/" + $n } else { throw("bad nonce") }
+                root = ""
+            - resource: api_get
+
+        - processors:
+            - mapping: |
+                meta status = "404"
+                root = {"error": "not found"}
+
+    - catch:
+        - log:
+            level: WARN
+            message: request failed
+            fields_mapping: 'root.error = error()'
+        - mapping: |
+            meta status = if error().contains("bad nonce") { "400" } else { "502" }
+            root = {"error": if error().contains("bad nonce") { "bad nonce" } else { "elevate-api did not answer" }}
+
+output:
+  sync_response: {}
+
+processor_resources:
+  # The answer and its status code come back as they are. The verb is a fixed string, not an interpolation, so GET and POST are two resources.
+  # No retries: a start must not be sent twice.
+  - label: api_get
+    try:
+      - http:
+          url: 'http://elevate-api.cockpit-system.svc${! @api_path }'
+          verb: GET
+          timeout: 30s
+          retries: 0
+          successful_on:
+            - 400
+            - 403
+            - 404
+            - 502
+      - resource: answer
+
+  - label: api_post
+    try:
+      - http:
+          url: 'http://elevate-api.cockpit-system.svc${! @api_path }'
+          verb: POST
+          headers:
+            Content-Type: application/json
+          timeout: 30s
+          retries: 0
+          successful_on:
+            - 400
+            - 403
+            - 404
+            - 502
+      - resource: answer
+
+  - label: answer
+    mapping: |
+      meta status = if @http_status_code != null { @http_status_code.string() } else if this.error != null { "502" } else { "200" }
+      meta content_type = deleted()
+      root = this

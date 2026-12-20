@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-18T05:43:49Z",
+  "updated_at": "2026-12-20T05:44:00Z",
   "packages": [
     {
       "id": "pkg:apk/alpine/busybox",
-      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/tools/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/busybox-binsh",
-      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/tools/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/libcrypto3",
@@ -55,7 +55,7 @@
     },
     {
       "id": "pkg:apk/alpine/ssl_client",
-      "location": "pkg/oci/ghcr.io/fluxcd/helm-controller/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/tools/oci.openvex.json"
     },
     {
       "id": "pkg:apk/alpine/xfsprogs",
@@ -519,7 +519,7 @@
     },
     {
       "id": "pkg:deb/debian/login.defs",
-      "location": "pkg/oci/mirror.gcr.io/valkey/valkey/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/lrzsz",
@@ -563,7 +563,7 @@
     },
     {
       "id": "pkg:deb/debian/passwd",
-      "location": "pkg/oci/mirror.gcr.io/valkey/valkey/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/cloudnative-pg/postgresql/oci.openvex.json"
     },
     {
       "id": "pkg:deb/debian/perl",
@@ -811,7 +811,7 @@
     },
     {
       "id": "pkg:deb/ubuntu/libsystemd0",
-      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc/oci.openvex.json"
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libtsan0",
@@ -827,7 +827,7 @@
     },
     {
       "id": "pkg:deb/ubuntu/libudev1",
-      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc/oci.openvex.json"
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
     },
     {
       "id": "pkg:deb/ubuntu/libxslt1.1",
@@ -839,6 +839,18 @@
     },
     {
       "id": "pkg:deb/ubuntu/linux-libc-dev",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/login",
+      "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/login.defs",
+      "location": "pkg/oci/quay.io/cilium/cilium/oci.openvex.json"
+    },
+    {
+      "id": "pkg:deb/ubuntu/passwd",
       "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
     },
     {
@@ -879,7 +891,7 @@
     },
     {
       "id": "pkg:golang/github.com/klauspost/compress",
-      "location": "pkg/oci/mirror.gcr.io/juicedata/mount/oci.openvex.json"
+      "location": "pkg/oci/ghcr.io/fluxcd/notification-controller/oci.openvex.json"
     },
     {
       "id": "pkg:golang/github.com/tidwall/gjson",
@@ -912,6 +924,10 @@
     {
       "id": "pkg:oci/adguardhome?repository_url=mirror.gcr.io%2Fadguard%2Fadguardhome",
       "location": "pkg/oci/mirror.gcr.io/adguard/adguardhome/oci.openvex.json"
+    },
+    {
+      "id": "pkg:oci/apiserver?repository_url=mirror.gcr.io%2Fdependencytrack%2Fapiserver",
+      "location": "pkg/oci/mirror.gcr.io/dependencytrack/apiserver/oci.openvex.json"
     },
     {
       "id": "pkg:oci/cdi-apiserver?repository_url=quay.io%2Fkubevirt%2Fcdi-apiserver",
@@ -948,6 +964,14 @@
     {
       "id": "pkg:oci/controller?repository_url=quay.io%2Fmetallb%2Fcontroller",
       "location": "pkg/oci/quay.io/metallb/controller/oci.openvex.json"
+    },
+    {
+      "id": "pkg:oci/envoy?repository_url=mirror.gcr.io%2Fenvoyproxy%2Fenvoy",
+      "location": "pkg/oci/mirror.gcr.io/envoyproxy/envoy/oci.openvex.json"
+    },
+    {
+      "id": "pkg:oci/frontend?repository_url=mirror.gcr.io%2Fdependencytrack%2Ffrontend",
+      "location": "pkg/oci/mirror.gcr.io/dependencytrack/frontend/oci.openvex.json"
     },
     {
       "id": "pkg:oci/gha-runner-scale-set-controller?repository_url=ghcr.io%2Factions%2Fgha-runner-scale-set-controller",
@@ -1022,12 +1046,24 @@
       "location": "pkg/oci/mirror.gcr.io/library/python/oci.openvex.json"
     },
     {
+      "id": "pkg:oci/rclone?repository_url=mirror.gcr.io%2Frclone%2Frclone",
+      "location": "pkg/oci/mirror.gcr.io/rclone/rclone/oci.openvex.json"
+    },
+    {
       "id": "pkg:oci/renovate?repository_url=ghcr.io%2Frenovatebot%2Frenovate",
       "location": "pkg/oci/ghcr.io/renovatebot/renovate/oci.openvex.json"
     },
     {
       "id": "pkg:oci/source-controller?repository_url=ghcr.io%2Ffluxcd%2Fsource-controller",
       "location": "pkg/oci/ghcr.io/fluxcd/source-controller/oci.openvex.json"
+    },
+    {
+      "id": "pkg:oci/tools?repository_url=ghcr.io%2Fcasperthygesen%2Ftalos-gitops%2Ftools",
+      "location": "pkg/oci/ghcr.io/casperthygesen/talos-gitops/tools/oci.openvex.json"
+    },
+    {
+      "id": "pkg:oci/traefik?repository_url=mirror.gcr.io%2Flibrary%2Ftraefik",
+      "location": "pkg/oci/mirror.gcr.io/library/traefik/oci.openvex.json"
     },
     {
       "id": "pkg:oci/trust-manager?repository_url=quay.io%2Fjetstack%2Ftrust-manager",

@@ -1,5 +1,5 @@
 ---
-# The page holds no right to grant: it writes a request ConfigMap, and the granter (images/elevate-granter) acts on it only with a passkey signature.
+# The API behind the Elevate page (cockpit-pages-system/elevate), never exposed. It holds no right to grant: it writes a request ConfigMap, and the granter (images/elevate-granter) acts on it only with a passkey signature.
 # No validation here beyond the CSRF check: the granter and the API server decide, and a refusal is read back from the request's status.
 # CSRF guard is a hash of the pod's token from the status, not a header: Connect copies query parameters into metadata.
 http:
@@ -17,6 +17,7 @@ input:
   http_server:
     address: 0.0.0.0:8080
     path: /
+    timeout: 25s
     allowed_verbs:
       - GET
       - POST
@@ -25,19 +26,11 @@ input:
       headers:
         Content-Type: '${! @content_type.or("application/json") }'
         Cache-Control: no-store
-        X-Content-Type-Options: nosniff
-        Content-Security-Policy: "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
 pipeline:
   threads: 1 # the steps of one grant must not interleave with another request
   processors:
     - switch:
-        - check: '@http_server_verb == "GET" && (@http_server_request_path == "/" || @http_server_request_path == "/index.html")'
-          processors:
-            - mapping: |
-                meta content_type = "text/html; charset=utf-8"
-                root = file("/etc/connect/index.html").string().replace_all("@@COCKPIT_URL@@", env("OMNI_URL").not_null().replace_all("%s", "cockpit"))
-
         - check: '@http_server_request_path == "/healthz"'
           processors:
             - mapping: |
@@ -47,12 +40,6 @@ pipeline:
         - check: '@http_server_verb == "GET" && @http_server_request_path == "/api/v1/status"'
           processors:
             - resource: status
-
-        - check: '@http_server_verb == "GET" && @http_server_request_path == "/enroll"'
-          processors:
-            - mapping: |
-                meta content_type = "text/html; charset=utf-8"
-                root = file("/etc/connect/enroll.html").string()
 
         - check: '@http_server_verb == "POST" && ["/api/v1/grants", "/api/v1/revoke"].contains(@http_server_request_path)'
           processors:

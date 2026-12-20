@@ -1,0 +1,17 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jobs-api
+  namespace: cockpit-system
+spec:
+  type: ClusterIP
+  selector:
+    app: jobs-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+    - name: metrics
+      port: 4195
+      targetPort: metrics

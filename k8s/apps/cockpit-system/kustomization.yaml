@@ -5,44 +5,30 @@ resources:
   - namespace.yaml
   - networkpolicy.yaml
   - clusterrole-elevated.yaml
-  - dependency-track/rbac.yaml
-  - usage/deployment.yaml
-  - usage/service.yaml
-  - usage/podmonitor.yaml
-  - trivy/deployment.yaml
-  - trivy/service.yaml
-  - trivy/podmonitor.yaml
-  - volumes/deployment.yaml
-  - volumes/service.yaml
-  - volumes/podmonitor.yaml
-  - garage/externalsecret.yaml
-  - garage/deployment.yaml
-  - garage/service.yaml
-  - garage/podmonitor.yaml
-  - registry/rbac.yaml
-  - registry/deployment.yaml
-  - registry/service.yaml
-  - registry/podmonitor.yaml
-  - registry/prometheusrule.yaml
+  - registry-config/rbac.yaml
+  - registry-config/deployment.yaml
+  - registry-config/service.yaml
+  - registry-config/podmonitor.yaml
   - elevate/rbac.yaml
   - elevate/configmap.yaml
   - elevate/validatingadmissionpolicy.yaml
   - elevate/validatingadmissionpolicybinding.yaml
-  - elevate/deployment.yaml
-  - elevate/service.yaml
-  - elevate/podmonitor.yaml
+  - elevate/api-deployment.yaml
+  - elevate/api-service.yaml
+  - elevate/api-podmonitor.yaml
   - elevate/granter-deployment.yaml
   - elevate/granter-podmonitor.yaml
-  - jobs/rbac.yaml
-  - jobs/validatingadmissionpolicy.yaml
-  - jobs/validatingadmissionpolicybinding.yaml
-  - jobs/deployment.yaml
-  - jobs/service.yaml
-  - jobs/podmonitor.yaml
-  - zones/rbac.yaml
-  - zones/deployment.yaml
-  - zones/service.yaml
-  - zones/podmonitor.yaml
+  - zones-api/rbac.yaml
+  - zones-api/certificate.yaml
+  - zones-api/deployment.yaml
+  - zones-api/service.yaml
+  - zones-api/podmonitor.yaml
+  - jobs-api/rbac.yaml
+  - jobs-api/validatingadmissionpolicy.yaml
+  - jobs-api/validatingadmissionpolicybinding.yaml
+  - jobs-api/deployment.yaml
+  - jobs-api/service.yaml
+  - jobs-api/podmonitor.yaml
 configMapGenerator:
   # the links the pages serve: each page fills its @@TOKEN@@ placeholders from these at request time
   - name: page-links
@@ -50,74 +36,44 @@ configMapGenerator:
     literals:
       - OMNI_URL=https://%s-portableinfo.workload.eu-central-1.omni.siderolabs.io/
       - DTRACK_URL=https://dtrack.portableinfo.cloud/
-  - name: claude-usage-connect-config
-    namespace: cockpit-system
-    options:
-      annotations:
-        # Redpanda Connect interpolations and a web page, not Flux variables: skip postBuild envsubst
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - usage/redpanda-connect.yaml
-      - usage/index.html
-  - name: trivy-connect-config
-    namespace: cockpit-system
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - trivy/redpanda-connect.yaml
-      - trivy/index.html
-  - name: volumes-connect-config
-    namespace: cockpit-system
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - volumes/redpanda-connect.yaml
-      - volumes/index.html
-  - name: garage-connect-config
-    namespace: cockpit-system
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - garage/redpanda-connect.yaml
-      - garage/index.html
-  - name: registry-connect-config
-    namespace: cockpit-system
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
-    files:
-      - registry/redpanda-connect.yaml
-      - registry/index.html
-  - name: claude-elevate-connect-config
+  - name: elevate-api-connect-config
     namespace: cockpit-system
     options:
       annotations:
         kustomize.toolkit.fluxcd.io/substitute: disabled
     files:
       - elevate/redpanda-connect.yaml
-      - elevate/index.html
-      - elevate/enroll.html
   # the public keys of the passkeys that may approve a grant; an empty file refuses every grant
   - name: claude-elevate-keys
     namespace: cockpit-system
     files:
       - elevate/keys.pem
-  - name: jobs-connect-config
+  - name: jobs-api-connect-config
     namespace: cockpit-system
     options:
       annotations:
         kustomize.toolkit.fluxcd.io/substitute: disabled
     files:
-      - jobs/redpanda-connect.yaml
-      - jobs/index.html
-  - name: zones-connect-config
+      - jobs-api/redpanda-connect.yaml
+  - name: zones-api-connect-config
     namespace: cockpit-system
     options:
       annotations:
         kustomize.toolkit.fluxcd.io/substitute: disabled
     files:
-      - zones/redpanda-connect.yaml
-      - zones/index.html
+      - zones-api/redpanda-connect.yaml
+  - name: zones-api-envoy-config
+    namespace: cockpit-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - zones-api/envoy.yaml
+      - zones-api/envoy-sds.yaml
+  - name: registry-config-connect-config
+    namespace: cockpit-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - registry-config/redpanda-connect.yaml

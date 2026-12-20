@@ -1,0 +1,73 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# Delivers a SPIFFE identity to a pod that mounts the CSI volume `spiffe.csi.cert-manager.io`: a key made on the node and a certificate for
+# spiffe://<trustDomain>/ns/<namespace>/sa/<serviceaccount> from the ClusterIssuer spiffe-ca (cluster-issuer.yaml).
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: csi-driver-spiffe
+  namespace: csi-driver-spiffe-system
+spec:
+  interval: 30m
+  timeout: 10m
+  dependsOn:
+    - name: cert-manager
+      namespace: cert-manager-system
+  chartRef:
+    kind: OCIRepository
+    name: csi-driver-spiffe
+  driftDetection:
+    mode: enabled
+  install:
+    strategy:
+      name: RetryOnFailure
+  upgrade:
+    remediation:
+      retries: 3
+  # https://github.com/cert-manager/csi-driver-spiffe/blob/main/deploy/charts/csi-driver-spiffe/values.yaml
+  values:
+    driverImage:
+      # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-csi-driver-spiffe versioning=docker
+      tag: v0.16.0@sha256:9e7c9e0f80f35adcde3294ae40ff5abea3777344cded06d2c9c2ee5c2e92e2b0
+    approverImage:
+      # renovate: datasource=docker depName=quay.io/jetstack/cert-manager-csi-driver-spiffe-approver versioning=docker
+      tag: v0.16.0@sha256:0a66b352c21249cef3739f78f0b9595fa8eacdf3d6a22612969db62df09d3f8c
+    app:
+      trustDomain: portableinfo.cloud
+      issuer:
+        name: spiffe-ca
+        kind: ClusterIssuer
+        group: cert-manager.io
+      certificateRequestDuration: 24h
+      driver:
+        # the driver's own ServiceAccount creates the CertificateRequests, so no pod ServiceAccount needs a right to create them; the approver
+        # then checks the requester is the driver
+        useOwnServiceAccount: true
+        resources:
+          requests:
+            cpu: 25m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+        # under /var/lib/kubelet, which the kubelet shares with the host; the chart's /tmp default may be a mount that is not shared
+        csiDataDir: /var/lib/kubelet/cert-manager-csi-driver-spiffe
+        nodeDriverRegistrarImage:
+          registry: registry.k8s.io
+          repository: sig-storage/csi-node-driver-registrar
+          # renovate: datasource=docker depName=registry.k8s.io/sig-storage/csi-node-driver-registrar versioning=docker
+          tag: v2.18.1@sha256:f847fb218cdf1d0f0fa79772ca6f46e11d25635eb49c06efb5dccd00b5245ef5
+        livenessProbeImage:
+          registry: registry.k8s.io
+          repository: sig-storage/livenessprobe
+          # renovate: datasource=docker depName=registry.k8s.io/sig-storage/livenessprobe versioning=docker
+          tag: v2.20.1@sha256:d06ac4f9242654f278d9c8a4e343b0516542bfc614218d469959c6428765e97f
+      approver:
+        # approves only this signer's requests (the chart default approves every signer)
+        signerName: clusterissuers.cert-manager.io/spiffe-ca
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+    priorityClassName: platform

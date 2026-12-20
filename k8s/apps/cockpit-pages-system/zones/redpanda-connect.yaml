@@ -1,0 +1,80 @@
+---
+# The Zones page. It holds no token: the data comes from zones-api (cockpit-system), which reads the Kubernetes API and VictoriaMetrics.
+http:
+  enabled: true
+  address: 0.0.0.0:4195
+  debug_endpoints: false
+
+# the token the kubelet projects for the backend; it rotates, so it is read on every request
+cache_resources:
+  - label: backend_token
+    file:
+      directory: /var/run/secrets/backend
+
+input:
+  http_server:
+    address: 0.0.0.0:8080
+    path: /
+    allowed_verbs:
+      - GET
+    # longer than the call to zones-api below, so a slow answer still gets its 502
+    timeout: 35s
+    sync_response:
+      status: '${! @status.or("200") }'
+      headers:
+        Content-Type: '${! @content_type.or("application/json") }'
+        Cache-Control: no-store
+
+pipeline:
+  processors:
+    - switch:
+        - check: '@http_server_request_path == "/" || @http_server_request_path == "/index.html"'
+          processors:
+            - mapping: |
+                meta content_type = "text/html; charset=utf-8"
+                root = file("/etc/connect/index.html").string().replace_all("@@COCKPIT_URL@@", env("OMNI_URL").not_null().replace_all("%s", "cockpit"))
+
+        - check: '@http_server_request_path == "/healthz"'
+          processors:
+            - mapping: |
+                meta content_type = "text/plain"
+                root = "ok"
+
+        - check: '@http_server_request_path == "/api/v1/zones"'
+          processors:
+            - resource: backend_login
+            - http:
+                url: '${ZONES_API_URL:http://127.0.0.1:8081}/api/v1/zones'
+                verb: GET
+                headers:
+                  Authorization: 'Bearer ${! @backend_token }'
+                timeout: 30s
+                retries: 0
+
+        - processors:
+            - mapping: |
+                meta status = "404"
+                root = {"error": "not found"}
+
+    - catch:
+        - log:
+            level: WARN
+            message: request failed
+            fields_mapping: 'root.error = error()'
+        - mapping: |
+            meta status = "502"
+            root = {"error": "upstream unavailable"}
+
+output:
+  sync_response: {}
+
+processor_resources:
+  - label: backend_login
+    branch:
+      request_map: 'root = ""'
+      processors:
+        - cache:
+            resource: backend_token
+            operator: get
+            key: token
+      result_map: 'meta backend_token = content().string().trim()'
