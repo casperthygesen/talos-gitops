@@ -8,7 +8,12 @@ metadata:
   annotations:
     reloader.stakater.com/auto: "true"
 spec:
-  replicas: 1
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app.kubernetes.io/name: zot-ui-proxy
@@ -17,6 +22,13 @@ spec:
       labels:
         app.kubernetes.io/name: zot-ui-proxy
     spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: zot-ui-proxy
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
