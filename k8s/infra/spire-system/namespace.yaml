@@ -8,3 +8,6 @@ metadata:
     claude-elevate/assess: "true"
     # the agent runs on the host network and PID namespace with hostPath mounts, and the CSI driver is privileged
     pod-security.kubernetes.io/enforce: privileged
+  annotations:
+    # deleting a Namespace deletes everything in it
+    kustomize.toolkit.fluxcd.io/prune: disabled
