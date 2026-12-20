@@ -4,7 +4,7 @@
 Usage: extract_images.py <old-file> <new-file> [<name>]
 
 Both files are read as Kubernetes YAML with the Flux variables already resolved (`flux envsubst`); the old one may be empty
-(a new file). A `.conf` file (a Quadlet drop-in such as runner-site.conf) is no YAML: only its digest-pinned references count. An image of the new file that the old file lacks is reported with `oldref`, the image of the same repository it
+(a new file). A `.conf` file (a Quadlet drop-in such as runner-site.conf) is no YAML: only its `Image=` values count. An image of the new file that the old file lacks is reported with `oldref`, the image of the same repository it
 replaced ("" if none). Prints a JSON array of {file, oldref, ref}, [] when no image changed; `file` is <name>, by default
 <new-file>. Needs PyYAML.
 """
@@ -66,8 +66,9 @@ def pinned_images(content):
 
 
 def conf_images(content):
-    """The digest-pinned references of a .conf file, which is no YAML."""
-    return list(dict.fromkeys(PINNED.findall(content)))
+    """The `Image=` values of a Quadlet .conf file, which is no YAML."""
+    values = (line.partition("=") for line in content.splitlines())
+    return list(dict.fromkeys(value.strip() for key, _, value in values if key == "Image"))
 
 
 def all_images(content):
