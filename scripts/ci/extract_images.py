@@ -65,6 +65,11 @@ def pinned_images(content):
     return list(dict.fromkeys([r for r in images_in(content) if "@" in r] + PINNED.findall(content)))
 
 
+def conf_images(content):
+    """The digest-pinned references of a .conf file, which is no YAML."""
+    return list(dict.fromkeys(PINNED.findall(content)))
+
+
 def all_images(content):
     """images_in plus the pinned references that it does not find, so a change of an embedded pin counts as a changed image."""
     return list(dict.fromkeys(images_in(content) + pinned_images(content)))
@@ -114,7 +119,7 @@ def main():
     parser.add_argument("name", nargs="?")
     args = parser.parse_args()
 
-    find = (lambda text: list(dict.fromkeys(PINNED.findall(text)))) if (args.name or args.new).endswith(".conf") else all_images
+    find = conf_images if (args.name or args.new).endswith(".conf") else all_images
     old = find(Path(args.old).read_text())
     new = find(Path(args.new).read_text())
     old_by_repo = {repository(ref): ref for ref in old}
