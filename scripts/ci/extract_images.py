@@ -4,7 +4,7 @@
 Usage: extract_images.py <old-file> <new-file> [<name>]
 
 Both files are read as Kubernetes YAML with the Flux variables already resolved (`flux envsubst`); the old one may be empty
-(a new file). An image of the new file that the old file lacks is reported with `oldref`, the image of the same repository it
+(a new file). A `.conf` file (a Quadlet drop-in such as runner-site.conf) is no YAML: only its `Image=` values count. An image of the new file that the old file lacks is reported with `oldref`, the image of the same repository it
 replaced ("" if none). Prints a JSON array of {file, oldref, ref}, [] when no image changed; `file` is <name>, by default
 <new-file>. Needs PyYAML.
 """
@@ -65,9 +65,24 @@ def pinned_images(content):
     return list(dict.fromkeys([r for r in images_in(content) if "@" in r] + PINNED.findall(content)))
 
 
+def conf_images(content):
+    """The `Image=` values of a Quadlet .conf file, which is no YAML."""
+    values = (line.partition("=") for line in content.splitlines())
+    return list(dict.fromkeys(value.strip() for key, _, value in values if key == "Image"))
+
+
 def all_images(content):
     """images_in plus the pinned references that it does not find, so a change of an embedded pin counts as a changed image."""
     return list(dict.fromkeys(images_in(content) + pinned_images(content)))
+
+
+# the zot of the LAN: a reference that reads from it by address names the upstream image behind the prefix
+ZOT_PREFIX = "192.168.1.240:5000/"
+
+
+def upstream(ref):
+    """The reference without the zot address: 192.168.1.240:5000/ghcr.io/a/b:1@sha256:... -> ghcr.io/a/b:1@sha256:..."""
+    return ref.removeprefix(ZOT_PREFIX)
 
 
 def repository(ref):
@@ -105,8 +120,9 @@ def main():
     parser.add_argument("name", nargs="?")
     args = parser.parse_args()
 
-    old = all_images(Path(args.old).read_text())
-    new = all_images(Path(args.new).read_text())
+    find = conf_images if (args.name or args.new).endswith(".conf") else all_images
+    old = find(Path(args.old).read_text())
+    new = find(Path(args.new).read_text())
     old_by_repo = {repository(ref): ref for ref in old}
     print(
         json.dumps(
