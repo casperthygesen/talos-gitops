@@ -9,3 +9,6 @@ configMapGenerator:
   - name: vuln-policy-bundle-build
     files:
       - build.sh
+  - name: vuln-policy-bundle-nginx
+    files:
+      - nginx-main.conf

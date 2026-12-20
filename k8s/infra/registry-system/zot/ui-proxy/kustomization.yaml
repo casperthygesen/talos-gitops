@@ -10,3 +10,4 @@ configMapGenerator:
       disableNameSuffixHash: true
     files:
       - default.conf=nginx.conf
+      - nginx-main.conf
