@@ -290,6 +290,23 @@ function toast(text, err) {
   const t = el('div', { className: err ? 'err' : '', textContent: text });
   $('toast').append(t); setTimeout(() => t.remove(), err ? 6000 : 2500);
 }
+/* deleting and making a file public are signed with a passkey (passkey.go): the key signs a hash of the operation, the name, a nonce and the time */
+function b64url(buf) {
+  let t = ''; new Uint8Array(buf).forEach(b => { t += String.fromCharCode(b); });
+  return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function passkeyHeaders(op, name, to) {
+  const rnd = new Uint8Array(16); crypto.getRandomValues(rnd);
+  const nonce = Array.from(rnd, b => b.toString(16).padStart(2, '0')).join('');
+  const issued = Math.floor(Date.now() / 1000);
+  const enc = new TextEncoder();
+  const payload = ['fileserver/v1', op, enc.encode(name).length + ':' + name, to, nonce, issued].join('|');
+  const hash = await crypto.subtle.digest('SHA-256', enc.encode(payload));
+  const c = await navigator.credentials.get({ publicKey: { challenge: hash, rpId: location.hostname, userVerification: 'required', timeout: 60000 } });
+  if (!c) throw new Error('no passkey answered');
+  return { 'X-Passkey-Nonce': nonce, 'X-Passkey-Issued': String(issued), 'X-Passkey-Authenticator-Data': b64url(c.response.authenticatorData),
+    'X-Passkey-Client-Data': b64url(c.response.clientDataJSON), 'X-Passkey-Signature': b64url(c.response.signature) };
+}
 async function call(url, opts) {
   const r = await fetch(url, { ...opts, headers: { ...H, ...(opts && opts.headers) } });
   if (!r.ok) throw new Error((await r.text()).trim() || r.statusText);
@@ -392,7 +409,7 @@ function renderRows() {
     box.append(dl);
     if (f.visibility === 'public' && state.info.publicUrl) box.append(ibtn('link', 'Copy link', 'ghost', e => copy(`${state.info.publicUrl}/${encodeURIComponent(f.name)}`, e.currentTarget, 'Copied')));
     const to = f.visibility === 'public' ? 'private' : 'public';
-    box.append(ibtn(to === 'public' ? 'globe' : 'lock', 'Make ' + to, 'ghost', e => run(() => call(`api/files/${encodeURIComponent(f.name)}/visibility?to=${to}`, { method: 'POST' }), `${f.name} is now ${to}`, e.currentTarget)),
+    box.append(ibtn(to === 'public' ? 'globe' : 'lock', 'Make ' + to, 'ghost', e => run(async () => call(`api/files/${encodeURIComponent(f.name)}/visibility?to=${to}`, { method: 'POST', headers: to === 'public' ? await passkeyHeaders('visibility', f.name, 'public') : {} }), `${f.name} is now ${to}`, e.currentTarget)),
       deleteBtn(f));
   }
 }
@@ -419,7 +436,7 @@ function disarm(b) {
 }
 function deleteBtn(f) {
   const b = ibtn('trash', 'Delete', 'ghost danger', () => {
-    if (b.dataset.armed) { disarm(b); run(() => call('api/files/' + encodeURIComponent(f.name), { method: 'DELETE' }), 'Deleted ' + f.name, b); return; }
+    if (b.dataset.armed) { disarm(b); run(async () => call('api/files/' + encodeURIComponent(f.name), { method: 'DELETE', headers: await passkeyHeaders('delete', f.name, '') }), 'Deleted ' + f.name, b); return; }
     b.dataset.armed = '1'; armed.add(b);
     b.classList.remove('ghost'); b.classList.add('danger-solid', 'armed');
     b.querySelector('.lbl').textContent = 'Confirm delete'; b.setAttribute('aria-label', `Confirm: delete ${f.name}`);
@@ -451,13 +468,23 @@ function uploadNext() {
   $('prog').classList.add('on'); $('prog-text').textContent = `Uploading ${f.name} (${vis})`;
   const fd = new FormData(); fd.append('file', f);
   xhr = new XMLHttpRequest(); const t0 = Date.now();
-  xhr.open('POST', 'api/files?visibility=' + vis); xhr.setRequestHeader('X-Requested-With', 'fileserver');
+  /* an upload is always private; a public one is published afterwards with a passkey */
+  xhr.open('POST', 'api/files?visibility=private'); xhr.setRequestHeader('X-Requested-With', 'fileserver');
   xhr.upload.onprogress = p => {
     const pc = p.lengthComputable ? p.loaded / p.total * 100 : 0, rate = p.loaded / Math.max(.5, (Date.now() - t0) / 1000);
     $('prog-fill').style.width = pc.toFixed(1) + '%'; $('prog-track').setAttribute('aria-valuenow', Math.round(pc));
     $('prog-sub').textContent = `${Math.round(pc)}% · ${fmtBytes(p.loaded)} of ${fmtBytes(p.total)} · ${fmtBytes(rate)}/s` + (queue.length ? ` · ${queue.length} more queued` : '');
   };
-  xhr.onload = () => { if (xhr.status === 201) toast('Uploaded ' + f.name); else toast(`${f.name}: ${xhr.responseText.trim() || xhr.statusText}`, true); $('prog-fill').style.width = '0'; uploadNext(); };
+  xhr.onload = async () => {
+    $('prog-fill').style.width = '0';
+    if (xhr.status !== 201) { toast(`${f.name}: ${xhr.responseText.trim() || xhr.statusText}`, true); return uploadNext(); }
+    toast('Uploaded ' + f.name);
+    if (vis === 'public') {
+      try { await call(`api/files/${encodeURIComponent(f.name)}/visibility?to=public`, { method: 'POST', headers: await passkeyHeaders('visibility', f.name, 'public') }); toast(f.name + ' is now public'); }
+      catch (e) { toast(`${f.name} stays private: ${e.message}`, true); }
+    }
+    uploadNext();
+  };
   xhr.onerror = () => { toast(`${f.name}: upload failed`, true); queue = []; uploadNext(); };
   xhr.onabort = () => { toast('Upload cancelled'); queue = []; uploadNext(); };
   xhr.send(fd);
