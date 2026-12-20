@@ -80,8 +80,7 @@ stage_apps() {
     echo "---"
   done >"${apps}"
   yq 'select(.kind == "Namespace")' "${apps}" | kubectl apply -f -
-  # ClusterSPIFFEID: its CRD comes from the spire-crds release, which is suspended in kind
-  yq 'select((has("sops") | not) and .kind != "ClusterSPIFFEID")' "${apps}" | kubectl apply --dry-run=server -f -
+  yq 'select(has("sops") | not)' "${apps}" | kubectl apply --dry-run=server -f -
 }
 
 stages=("$@")
