@@ -1,0 +1,18 @@
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: spire-server-ca
+  namespace: spire-system
+spec:
+  isCA: true
+  commonName: spire.portableinfo.cloud
+  secretName: spire-server-ca-keys
+  duration: 8760h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: spire-server-selfsigned
+    kind: Issuer
+    group: cert-manager.io

@@ -6,4 +6,5 @@ resources:
   - networkpolicy.yaml
   - crds/
   - issuer.yaml
+  - certificate.yaml
   - spire/
