@@ -150,6 +150,8 @@ spec:
         - ports:
             - port: "4195"
               protocol: TCP
+            - port: "9901"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:

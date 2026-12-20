@@ -37,6 +37,9 @@ spec:
             - -c
             - /etc/envoy/envoy.yaml
             - --disable-hot-restart
+          ports:
+            - name: admin
+              containerPort: 9901
           # no probes: the image has no shell or wget for an exec probe on the loopback, and the kubelet's probes from the node address are denied under gVisor
           resources:
             requests:

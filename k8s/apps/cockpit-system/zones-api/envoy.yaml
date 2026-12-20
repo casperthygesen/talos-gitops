@@ -5,6 +5,14 @@
 node:
   id: zones-api
   cluster: cockpit-system
+admin:
+  # only the Prometheus stats, for VMSingle (network policy); the other admin endpoints answer 403
+  address:
+    socket_address:
+      address: 0.0.0.0
+      port_value: 9901
+  allow_paths:
+    - exact: /stats/prometheus
 static_resources:
   listeners:
     - name: mtls
