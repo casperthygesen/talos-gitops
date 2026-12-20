@@ -36,7 +36,7 @@ spec:
       containers:
         - name: admin
           # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/fileserver versioning=semver
-          image: ghcr.io/casperthygesen/talos-gitops/fileserver:0.0.0-20261218.2571@sha256:08d280323b25f0e070038b08d9821016a5c241a91ddf9890c83511f8621557f3
+          image: ghcr.io/casperthygesen/talos-gitops/fileserver:0.0.0-20261220.2989@sha256:86b197ff0298fac30261375a898c412e9f63d97f07b9059e4d8d8b36ee164708
           args:
             - "--mode=admin"
           env:
@@ -64,6 +64,8 @@ spec:
               value: https://shared-files.portableinfo.cloud
             - name: UPLOAD_URL
               value: http://fileserver-upload.fileserver-system.svc:8082
+            - name: ORIGIN
+              value: https://files-portableinfo.workload.eu-central-1.omni.siderolabs.io # the page's origin: the passkey is bound to its host name
             - name: MAX_FILE_BYTES
               value: "8589934592" # 8 GiB
             - name: GOMEMLIMIT
@@ -96,6 +98,9 @@ spec:
           volumeMounts:
             - name: token
               mountPath: /var/run/fileserver-token
+              readOnly: true
+            - name: passkeys
+              mountPath: /etc/fileserver
               readOnly: true
 
         # the server side of the mTLS call from the admin page (envoy.yaml): it accepts only the SPIRE identity of the page and forwards the calls the
@@ -142,7 +147,7 @@ spec:
 
         - name: upload
           # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/fileserver versioning=semver
-          image: ghcr.io/casperthygesen/talos-gitops/fileserver:0.0.0-20261218.2571@sha256:08d280323b25f0e070038b08d9821016a5c241a91ddf9890c83511f8621557f3
+          image: ghcr.io/casperthygesen/talos-gitops/fileserver:0.0.0-20261220.2989@sha256:86b197ff0298fac30261375a898c412e9f63d97f07b9059e4d8d8b36ee164708
           args:
             - "--mode=upload"
           env:
@@ -208,6 +213,9 @@ spec:
         - name: envoy-config
           configMap:
             name: fileserver-envoy-config
+        - name: passkeys
+          configMap:
+            name: fileserver-passkeys
         # TOKEN_DIR is unset: the default path is used, and the name trips Polaris' sensitiveContainerEnvVar.
         # optional: uploads are refused until the first sync.
         - name: token
