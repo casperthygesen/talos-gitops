@@ -5,9 +5,6 @@ kind: HelmRelease
 metadata:
   name: spire-crds
   namespace: spire-system
-  labels:
-    # kind runs this release although the rest of the infra tier is suspended: the apps dry-run needs the ClusterSPIFFEID CRD
-    kind.homelab/helm: active
 spec:
   interval: 30m
   chartRef:

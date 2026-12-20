@@ -164,8 +164,7 @@ patches:
                 name: homelab-runners-secret-pusher
 
   # The HelmReleases that Flux runs in kind. Every other one of the infra tier is suspended (the Kustomizations still apply);
-  # bootstrap, controllers, post and post-workloads have no tier label and run all of theirs. Add a name here to run another, or label a
-  # HelmRelease kind.homelab/helm: active when the apps need its CRDs (spire-crds).
+  # bootstrap, controllers, post and post-workloads have no tier label and run all of theirs. Add a name here to run another.
   - target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
@@ -187,7 +186,6 @@ patches:
         value:
           target:
             kind: HelmRelease
-            labelSelector: "!kind.homelab/helm"
           patch: |
             - op: add
               path: /spec/suspend
