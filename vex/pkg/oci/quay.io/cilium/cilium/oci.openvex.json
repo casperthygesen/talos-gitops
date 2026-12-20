@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/quay.io/cilium/cilium",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-19T05:43:46Z",
-  "version": 9,
+  "timestamp": "2026-12-20T05:44:00Z",
+  "version": 10,
   "statements": [
     {
       "vulnerability": {
@@ -26,6 +26,32 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "dash printf builtin overflow on \\u/\\U escapes. dash runs only as sh for /init-container.sh, which uses [ ] tests and cilium-dbg and never calls printf or echo %b; every other script and command runs under bash. Checked at v1.20.5 source and the live DaemonSet: the agent is a static Go binary that only runs ip, iptables, ipset, the BPF compiler, and cilium-envoy only when embedded (here external-envoy-proxy=true); init containers run bash, cp, mv, mkdir, find, grep, mount, nsenter, sh with fixed commands."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-150246"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium?repository_url=quay.io%2Fcilium%2Fcilium",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/login.defs"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/passwd"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/login.defs"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/passwd"
+        }
+      ],
+      "status": "not_affected",
+      "impact_statement": "needs AccountsService (or another privileged caller) to pass an attacker string to usermod; no image has AccountsService or runs usermod on external input"
     },
     {
       "vulnerability": {
