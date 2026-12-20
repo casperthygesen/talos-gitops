@@ -836,6 +836,7 @@ data:
     exemptions:
       - controllerNames:
         - zones
+        - jobs
         namespace: cockpit-pages-system
         rules:
         - livenessProbeMissing
