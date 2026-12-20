@@ -1,9 +1,9 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policies.kyverno.io/validatingpolicy_v1.json
 # A namespace of zone edge is treated as compromised, so its network policies must not reach the API server, the nodes or the cluster as a whole. Name the
-# pods it needs instead. Three are allowed because they cannot work without it: a policy that selects CloudNativePG pods (the instance manager updates the Cluster),
+# pods it needs instead. Four are allowed because they cannot work without it: a policy that selects CloudNativePG pods (the instance manager updates the Cluster),
 # the Traefik policy in ingress-system (its providers watch Ingress and IngressRoute) and the notification-controller policy in flux-hook-system (it watches
-# the Receiver and annotates the OCIRepository, with the RBAC of k8s/infra/flux-hook-system/rbac.yaml). Warn and Audit only: the warnings are the list of edge workloads
+# the Receiver and annotates the OCIRepository, with the RBAC of k8s/infra/flux-hook-system/rbac.yaml) and the flux-web policy in flux-web-system (the Flux web UI, with the narrowed ClusterRole in its HelmRelease). Warn and Audit only: the warnings are the list of edge workloads
 # to review and allow one by one. Only admission is checked.
 apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
@@ -40,7 +40,8 @@ spec:
       expression: >-
         object.kind == 'CiliumNetworkPolicy' && ('cnpg.io/cluster' in object.?spec.?endpointSelector.?matchLabels.orValue({}) ||
           (namespaceObject.metadata.name == 'ingress-system' && object.metadata.name == 'traefik') ||
-          (namespaceObject.metadata.name == 'flux-hook-system' && object.metadata.name == 'notification-controller'))
+          (namespaceObject.metadata.name == 'flux-hook-system' && object.metadata.name == 'notification-controller') ||
+          (namespaceObject.metadata.name == 'flux-web-system' && object.metadata.name == 'flux-web'))
     - name: refused
       expression: >-
         variables.apiServerAllowed ? ['cluster', 'host', 'remote-node', 'all'] : ['kube-apiserver', 'cluster', 'host', 'remote-node', 'all']

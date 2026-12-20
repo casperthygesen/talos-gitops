@@ -1,0 +1,100 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# The Flux web UI as its own pod, apart from the flux-operator (cluster-admin, embedded UI off in k8s/infra/bootstrap/flux-system/).
+# Chart, image and version follow the operator release. The chart's ClusterRole for the pod reads every resource, Secrets included, and
+# impersonates any user or group: the patch below replaces it with the reads the UI documents as privileged
+# (https://fluxoperator.dev/docs/web-ui/web-least-privilege-rbac/) and impersonation of the one visitor identity.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: flux-web
+  namespace: flux-web-system
+spec:
+  interval: 30m
+  releaseName: flux-web
+  chartRef:
+    kind: OCIRepository
+    name: flux-web
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  # https://github.com/controlplaneio-fluxcd/charts/blob/main/charts/flux-operator/values.yaml
+  values:
+    fullnameOverride: flux-web
+    installCRDs: false
+    image:
+      # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/flux-operator versioning=docker
+      tag: v0.65.0@sha256:5621f0e4df2aa9864ca3419ab60a288d7ccc413d546e72d21eb29d037bc2c464
+    serviceAccount:
+      # edge-no-service-account-token: the pod asks for the token (patch below)
+      automount: false
+    web:
+      serverOnly: true
+      rbac:
+        # flux-web-user and flux-web-admin read every resource, Secrets included
+        createRoles: false
+      networkPolicy:
+        create: false # k8s/infra/flux-web-system/networkpolicy.yaml
+      config:
+        authentication:
+          type: Anonymous
+          anonymous:
+            username: flux-web-viewer
+            groups:
+              - flux-web-viewers
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: flux-web
+            patch: |
+              - op: add
+                path: /spec/template/spec/automountServiceAccountToken
+                value: true
+          - target:
+              kind: ClusterRole
+              name: flux-web-view
+            patch: |
+              - op: replace
+                path: /rules
+                value:
+                  - apiGroups:
+                      - fluxcd.controlplane.io
+                      - source.toolkit.fluxcd.io
+                      - source.extensions.fluxcd.io
+                      - kustomize.toolkit.fluxcd.io
+                      - helm.toolkit.fluxcd.io
+                      - image.toolkit.fluxcd.io
+                      - notification.toolkit.fluxcd.io
+                    resources: ["*"]
+                    verbs: ["get", "list", "watch"]
+                  - apiGroups: [""]
+                    resources: ["namespaces", "nodes", "pods"]
+                    verbs: ["get", "list", "watch"]
+                  - apiGroups: ["apps"]
+                    resources: ["deployments", "statefulsets", "daemonsets", "replicasets", "controllerrevisions"]
+                    verbs: ["get", "list", "watch"]
+                  - apiGroups: ["batch"]
+                    resources: ["jobs", "cronjobs"]
+                    verbs: ["get", "list", "watch"]
+                  - apiGroups: ["coordination.k8s.io"]
+                    resources: ["leases"]
+                    verbs: ["get", "list", "watch"]
+                  - apiGroups: ["metrics.k8s.io"]
+                    resources: ["nodes", "pods"]
+                    verbs: ["get", "list"]
+                  - apiGroups: [""]
+                    resources: ["events"]
+                    verbs: ["create"]
+                  - apiGroups: [""]
+                    resources: ["users"]
+                    resourceNames: ["flux-web-viewer"]
+                    verbs: ["impersonate"]
+                  - apiGroups: [""]
+                    resources: ["groups"]
+                    resourceNames: ["flux-web-viewers"]
+                    verbs: ["impersonate"]

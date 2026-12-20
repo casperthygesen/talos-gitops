@@ -11,6 +11,7 @@ resources:
   - gitops-infra-openebs-system.yaml
   - gitops-infra-flux-system.yaml
   - gitops-infra-flux-hook-system.yaml
+  - gitops-infra-flux-web-system.yaml
   - gitops-infra-metrics-server.yaml
   - gitops-infra-coredns.yaml
   - gitops-infra-kube-prometheus-stack.yaml
