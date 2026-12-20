@@ -79,6 +79,12 @@ ghcr.io:
     spegel-org/helm-charts/spegel:
       # renovate: datasource=docker depName=ghcr.io/spegel-org/helm-charts/spegel
       - "sha256:a1b0c2ba42915dea9985c113aa867e1991f01aef2bfc7d24b85f8d4c5e2aab79" # 0.8.3
+    spiffe/helm-charts/spire:
+      # renovate: datasource=docker depName=ghcr.io/spiffe/helm-charts/spire
+      - "sha256:244c470e3a03a2fe353967321a41eeaf50111af1e67e61a341dee1e5fcb728d2" # 0.31.1
+    spiffe/helm-charts/spire-crds:
+      # renovate: datasource=docker depName=ghcr.io/spiffe/helm-charts/spire-crds
+      - "sha256:396ad05059251f6da27170696a5b01f7e649048dbac3c5b014c10e64a1ffd2cd" # 0.6.1
     stakater/charts/reloader:
       # renovate: datasource=docker depName=ghcr.io/stakater/charts/reloader
       - "sha256:d8daf25bbedcc180fa4bb35297709f9539c0e231f1d7815080541810deadaa98" # 2.2.21
