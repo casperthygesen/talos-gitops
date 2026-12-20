@@ -24,6 +24,7 @@ resources:
   - registry/podmonitor.yaml
   - registry/prometheusrule.yaml
   - zones/serviceaccount.yaml
+  - zones/clusterspiffeid.yaml
   - zones/deployment.yaml
   - zones/service.yaml
   - zones/podmonitor.yaml
@@ -96,7 +97,6 @@ configMapGenerator:
         kustomize.toolkit.fluxcd.io/substitute: disabled
     files:
       - zones/envoy.yaml
-      - zones/envoy-sds.yaml
   - name: jobs-connect-config
     namespace: cockpit-pages-system
     options:

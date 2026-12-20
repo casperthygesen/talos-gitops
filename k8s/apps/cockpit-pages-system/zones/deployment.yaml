@@ -4,9 +4,6 @@ kind: Deployment
 metadata:
   name: zones
   namespace: cockpit-pages-system
-  annotations:
-    # the proxy reads the internal root CA once, from the subPath mount Kyverno injects, which does not follow the ConfigMap
-    configmap.reloader.stakater.com/reload: portableinfo-internal-ca-bundle
 spec:
   replicas: 1
   strategy:
@@ -21,7 +18,6 @@ spec:
     spec:
       serviceAccountName: zones
       automountServiceAccountToken: false
-      runtimeClassName: gvisor # an edge pod that answers requests from the LAN and Omni
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -30,7 +26,8 @@ spec:
           type: RuntimeDefault
       containers:
         # the client side of the mTLS call to zones-api (envoy.yaml): connect calls it on the loopback; the pod's identity is
-        # spiffe://portableinfo.cloud/ns/cockpit-pages-system/sa/zones
+        # spiffe://spire.portableinfo.cloud/ns/cockpit-pages-system/sa/zones (clusterspiffeid.yaml). Not under gVisor: the SPIRE agent
+        # cannot attest a pod that runs in it.
         - name: mtls
           image: mirror.gcr.io/envoyproxy/envoy:distroless-v1.40.2@sha256:09ca6f2140a61ad8df11779a4a30d52b48433d444466328494f9188c9c35eded
           args:
@@ -40,7 +37,7 @@ spec:
           ports:
             - name: admin
               containerPort: 9901
-          # no probes: the image has no shell or wget for an exec probe on the loopback, and the kubelet's probes from the node address are denied under gVisor
+          # no probes: the image has no shell or wget for an exec probe on the loopback
           resources:
             requests:
               cpu: 10m
@@ -58,7 +55,7 @@ spec:
               mountPath: /etc/envoy
               readOnly: true
             - name: spiffe
-              mountPath: /var/run/secrets/spiffe.io
+              mountPath: /spiffe-workload-api
               readOnly: true
         - name: connect
           image: mirror.gcr.io/redpandadata/connect:4.122.0@sha256:134af692caf33585d0c5bc7abbd47692a23560caa4b543abe9992fb601c31476
@@ -125,10 +122,8 @@ spec:
                   expirationSeconds: 600
         - name: spiffe
           csi:
-            driver: spiffe.csi.cert-manager.io
+            driver: csi.spiffe.io
             readOnly: true
-            volumeAttributes:
-              spiffe.csi.cert-manager.io/fs-group: "10001"
         - name: envoy-config
           configMap:
             name: zones-envoy-config

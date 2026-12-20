@@ -19,7 +19,7 @@ resources:
   - elevate/granter-deployment.yaml
   - elevate/granter-podmonitor.yaml
   - zones-api/rbac.yaml
-  - zones-api/certificate.yaml
+  - zones-api/clusterspiffeid.yaml
   - zones-api/deployment.yaml
   - zones-api/service.yaml
   - zones-api/podmonitor.yaml
@@ -69,7 +69,6 @@ configMapGenerator:
         kustomize.toolkit.fluxcd.io/substitute: disabled
     files:
       - zones-api/envoy.yaml
-      - zones-api/envoy-sds.yaml
   - name: registry-config-connect-config
     namespace: cockpit-system
     options:

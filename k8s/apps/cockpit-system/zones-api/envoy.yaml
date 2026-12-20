@@ -1,6 +1,6 @@
 ---
-# Only the Zones page may call zones-api: a client certificate from the SPIFFE CA with exactly this identity.
-# The certificates come from SDS files (envoy-sds.yaml), which Envoy reloads when the files change.
+# Only the Zones page may call zones-api: a client certificate from SPIRE with exactly this identity.
+# The server certificate and the trust bundle come from the SPIRE agent over SDS and follow its rotation.
 # SDS needs a node identity
 node:
   id: zones-api
@@ -30,18 +30,31 @@ static_resources:
                 tls_params:
                   tls_minimum_protocol_version: TLSv1_3
                 tls_certificate_sds_secret_configs:
-                  - name: server
+                  - name: default
                     sds_config:
                       resource_api_version: V3
-                      path_config_source:
-                        path: /etc/envoy/envoy-sds.yaml
-                validation_context:
-                  trusted_ca:
-                    filename: /etc/envoy/ca/ca.crt
-                  match_typed_subject_alt_names:
-                    - san_type: URI
-                      matcher:
-                        exact: spiffe://portableinfo.cloud/ns/cockpit-pages-system/sa/zones
+                      api_config_source:
+                        api_type: GRPC
+                        transport_api_version: V3
+                        grpc_services:
+                          - envoy_grpc:
+                              cluster_name: spire_agent
+                combined_validation_context:
+                  default_validation_context:
+                    match_typed_subject_alt_names:
+                      - san_type: URI
+                        matcher:
+                          exact: spiffe://spire.portableinfo.cloud/ns/cockpit-pages-system/sa/zones
+                  validation_context_sds_secret_config:
+                    name: ROOTCA
+                    sds_config:
+                      resource_api_version: V3
+                      api_config_source:
+                        api_type: GRPC
+                        transport_api_version: V3
+                        grpc_services:
+                          - envoy_grpc:
+                              cluster_name: spire_agent
           filters:
             - name: envoy.filters.network.http_connection_manager
               typed_config:
@@ -63,6 +76,23 @@ static_resources:
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
   clusters:
+    # the SPIRE agent of the node: the Workload API socket that the SPIFFE CSI volume mounts; it also answers SDS
+    - name: spire_agent
+      connect_timeout: 1s
+      type: STATIC
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      load_assignment:
+        cluster_name: spire_agent
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    pipe:
+                      path: /spiffe-workload-api/spire-agent.sock
     - name: connect
       type: STATIC
       load_assignment:
