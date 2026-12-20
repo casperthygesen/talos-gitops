@@ -1,7 +1,6 @@
 ---
-# The client side of the mTLS call to zones-api: connect talks plain HTTP on the loopback, this adds the pod's SPIRE certificate.
-# The certificate and the trust bundle come from the SPIRE agent over SDS and follow its rotation; the server must present the
-# identity of zones-api.
+# The client side of the mTLS call to zones-api: connect talks plain HTTP on the loopback, this adds the pod's SPIFFE certificate.
+# The certificate comes from an SDS file (envoy-sds.yaml), which Envoy reloads when the SPIFFE driver renews the files.
 # SDS needs a node identity
 node:
   id: zones
@@ -43,23 +42,6 @@ static_resources:
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
   clusters:
-    # the SPIRE agent of the node: the Workload API socket that the SPIFFE CSI volume mounts; it also answers SDS
-    - name: spire_agent
-      connect_timeout: 1s
-      type: STATIC
-      typed_extension_protocol_options:
-        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
-          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
-          explicit_http_config:
-            http2_protocol_options: {}
-      load_assignment:
-        cluster_name: spire_agent
-        endpoints:
-          - lb_endpoints:
-              - endpoint:
-                  address:
-                    pipe:
-                      path: /spiffe-workload-api/spire-agent.sock
     - name: zones_api
       type: STRICT_DNS
       load_assignment:
@@ -82,28 +64,16 @@ static_resources:
               # the client default maximum is TLS 1.2, which would leave no version with the minimum above
               tls_maximum_protocol_version: TLSv1_3
             tls_certificate_sds_secret_configs:
-              - name: default
+              - name: spiffe
                 sds_config:
                   resource_api_version: V3
-                  api_config_source:
-                    api_type: GRPC
-                    transport_api_version: V3
-                    grpc_services:
-                      - envoy_grpc:
-                          cluster_name: spire_agent
-            combined_validation_context:
-              default_validation_context:
-                match_typed_subject_alt_names:
-                  - san_type: URI
-                    matcher:
-                      exact: spiffe://spire.portableinfo.cloud/ns/cockpit-system/sa/zones-api
-              validation_context_sds_secret_config:
-                name: ROOTCA
-                sds_config:
-                  resource_api_version: V3
-                  api_config_source:
-                    api_type: GRPC
-                    transport_api_version: V3
-                    grpc_services:
-                      - envoy_grpc:
-                          cluster_name: spire_agent
+                  path_config_source:
+                    path: /etc/envoy/envoy-sds.yaml
+            # the serving certificate comes from the internal root CA, which Kyverno mounts in every container
+            validation_context:
+              trusted_ca:
+                filename: /etc/ssl/certs/ca-certificates.crt
+              match_typed_subject_alt_names:
+                - san_type: DNS
+                  matcher:
+                    exact: zones-api.cockpit-system.svc.cluster.local

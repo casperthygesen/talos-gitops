@@ -80,7 +80,7 @@ processor_resources:
   - label: api_get
     try:
       - http:
-          url: 'http://jobs-api.cockpit-system.svc${! @api_path }'
+          url: 'http://127.0.0.1:8081${! @api_path }'
           verb: GET
           timeout: 30s
           retries: 0
@@ -94,7 +94,7 @@ processor_resources:
   - label: api_post
     try:
       - http:
-          url: 'http://jobs-api.cockpit-system.svc${! @api_path }'
+          url: 'http://127.0.0.1:8081${! @api_path }'
           verb: POST
           headers:
             Content-Type: application/json

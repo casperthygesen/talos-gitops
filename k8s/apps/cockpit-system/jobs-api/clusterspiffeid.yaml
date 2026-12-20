@@ -1,15 +1,15 @@
 ---
-# The SPIRE identity of the zones pods: spiffe://<trust domain>/ns/<namespace>/sa/<serviceaccount>.
+# The SPIRE identity of the jobs-api pods: spiffe://<trust domain>/ns/<namespace>/sa/<serviceaccount>.
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterSPIFFEID
 metadata:
-  name: cockpit-pages-system-zones
+  name: cockpit-system-jobs-api
 spec:
   className: spire-system-spire
   spiffeIDTemplate: "spiffe://{{ .TrustDomain }}/ns/{{ .PodMeta.Namespace }}/sa/{{ .PodSpec.ServiceAccountName }}"
   namespaceSelector:
     matchLabels:
-      kubernetes.io/metadata.name: cockpit-pages-system
+      kubernetes.io/metadata.name: cockpit-system
   podSelector:
     matchLabels:
-      app: zones
+      app: jobs-api
