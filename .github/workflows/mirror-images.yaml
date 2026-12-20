@@ -92,6 +92,7 @@ jobs:
               - scripts/ci/upstream_verify.py
             k8s:
               - k8s/**/*.{yaml,yml}
+              - k8s/**/runner-site.conf
               - "!k8s/**/policies/tests/**"
       - name: Install flux
         if: steps.files.outputs.k8s_any_changed == 'true'

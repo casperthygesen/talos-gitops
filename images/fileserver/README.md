@@ -67,7 +67,7 @@ The headers are `X-Passkey-Nonce`, `X-Passkey-Issued`, `X-Passkey-Authenticator-
 ## Upload token
 
 External Secrets writes a new token into the Secret every 30 days (`current` and `rotated-at`); Reloader restarts the pod. The app only
-reads the mounted files. Only the upload API accepts the token, and the admin page shows it.
+reads the mounted files. Only the upload API accepts the token; the admin page does not show it.
 
 ## Metrics
 
