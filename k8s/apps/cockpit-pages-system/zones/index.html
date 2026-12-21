@@ -349,7 +349,7 @@ function workloadsTable(shown) {
     const e = w.egress, online = e.level !== "closed";
     const dests = [...e.domains, ...e.cidrs].sort(cmp);
     const shownD = dests.slice(0, 3), rest = dests.slice(3);
-    const chip = (d) => `<span class="chip mono">${esc(d)}</span>`;
+    const chip = (d) => `<span class="chip mono">${esc(d).replace(/\./g, ".<wbr>")}</span>`;
     const anyChip = e.level === "any" ? `<span class="chip open">Any ${e.publicOnly ? "public " : ""}address${e.ports.size ? " · " + esc([...e.ports].sort(cmp).join(", ")) : ""}</span>` : "";
     const list = `${shownD.map(chip).join("")}${rest.length ? `<details class="more"><summary class="chip">+${rest.length} more</summary><div class="chips">${rest.map(chip).join("")}</div></details>` : ""}`;
     const eg = !online ? `<span class="sm">no internet</span>`
