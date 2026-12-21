@@ -17,3 +17,4 @@ resources:
   - validatingpolicy-edge-no-service-account-token.yaml
   - validatingadmissionpolicy-zot-client-certificates.yaml
   - validatingadmissionpolicybinding-zot-client-certificates.yaml
+  - validatingadmissionpolicy-fileserver-client-certificates.yaml

@@ -48,6 +48,11 @@ guest dials `fileserver-upload-lb` 192.168.1.251:8082 (`k8s/apps/fileserver/serv
 `networkpolicy.yaml`. The token is rotated every 30 days and read at boot only: restart the VM after a rotation (an upload with the old
 token fails with 401).
 
+The mTLS upload replaces the token: the guest dials 192.168.1.251:8445 with the client certificate of `fileserver-client-certificate.yaml` (ClusterIssuer
+`fileserver-client`, one DNS name, a disk copied by the cloud-init bootcmd and mounted into the runner container by the drop-in as `FILESERVER_CLIENT_CERT`
+and `FILESERVER_CLIENT_KEY`; `FILESERVER_MTLS_URL` is the address). The server certificate comes from the internal CA that the guest already trusts. The disk is fixed at
+the start of the VM, so a renewed certificate needs a restart (alert `ISORunnerVMFileserverCertificateStale`).
+
 ## Logs
 
 There is no exec into the guest, so the runner units and `github-runner-image-load.service` log to the serial console as well as the journal

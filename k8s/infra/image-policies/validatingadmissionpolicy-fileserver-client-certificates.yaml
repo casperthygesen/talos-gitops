@@ -1,0 +1,53 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/admissionregistration.k8s.io/validatingadmissionpolicy_v1.json
+# The ClusterIssuer fileserver-client signs the certificates the fileserver accepts for uploads, so who may request one is who may upload. A
+# Certificate for it needs the one common name and DNS name of the ISO runner VM in arc-runners-system and is no CA; a CertificateRequest for it
+# comes only from cert-manager. Native admission, not Kyverno: it covers every namespace (Kyverno's webhooks skip kube-system and policy-system).
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: fileserver-client-certificates
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - cert-manager.io
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - certificates
+          - certificaterequests
+  matchConditions:
+    - name: fileserver-client-issuer
+      expression: >-
+        has(object.spec.issuerRef) && object.spec.issuerRef.name == 'fileserver-client' &&
+        object.spec.issuerRef.?kind.orValue('Issuer') == 'ClusterIssuer'
+  validations:
+    - expression: >-
+        object.kind != 'Certificate' ||
+        (object.metadata.namespace == 'arc-runners-system' &&
+         object.spec.?commonName.orValue('') == 'bootc-iso-runner-vm' &&
+         object.spec.?dnsNames.orValue([]) == ['bootc-iso-runner-vm.arc-runners-system.svc'])
+      message: a Certificate of the ClusterIssuer fileserver-client must be the one of the ISO runner VM (arc-runners-system, commonName bootc-iso-runner-vm, dnsNames bootc-iso-runner-vm.arc-runners-system.svc)
+    - expression: >-
+        object.kind != 'Certificate' ||
+        (!object.spec.?isCA.orValue(false) && !('cert sign' in object.spec.?usages.orValue([])))
+      message: a Certificate of the ClusterIssuer fileserver-client must not be a CA (isCA, cert sign)
+    - expression: >-
+        object.kind != 'CertificateRequest' ||
+        request.userInfo.username == 'system:serviceaccount:cert-manager-system:cert-manager'
+      message: a CertificateRequest of the ClusterIssuer fileserver-client is created by cert-manager from an allowed Certificate
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/admissionregistration.k8s.io/validatingadmissionpolicybinding_v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: fileserver-client-certificates
+spec:
+  policyName: fileserver-client-certificates
+  validationActions:
+    - Deny

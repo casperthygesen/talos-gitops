@@ -9,6 +9,7 @@ resources:
   - virtualmachine.yaml
   - networkpolicy.yaml
   - zot-client-certificate.yaml
+  - fileserver-client-certificate.yaml
 configMapGenerator:
   - name: bootc-runner-site
     behavior: merge

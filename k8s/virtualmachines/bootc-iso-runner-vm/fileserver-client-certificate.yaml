@@ -1,0 +1,24 @@
+---
+# Presented by the jobs of this VM when they upload to the fileserver (8445, mTLS): the one identity the fileserver's Envoy accepts there.
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: fileserver-client-iso-vm
+  namespace: arc-runners-system
+spec:
+  secretName: fileserver-client-iso-vm
+  commonName: bootc-iso-runner-vm
+  dnsNames:
+    - bootc-iso-runner-vm.arc-runners-system.svc
+  # the guest copies the Secret disk at the start of the VM, so a year (renewed after 11 months) like the zot client certificate
+  duration: 8760h
+  renewBefore: 720h
+  usages:
+    - client auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: fileserver-client
+    kind: ClusterIssuer

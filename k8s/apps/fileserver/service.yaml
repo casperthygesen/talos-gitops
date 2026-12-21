@@ -61,3 +61,6 @@ spec:
     - name: http
       port: 8082
       targetPort: upload
+    - name: https
+      port: 8445
+      targetPort: upload-vm

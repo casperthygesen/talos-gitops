@@ -1,0 +1,24 @@
+---
+# The server certificate of the upload listener the ISO runner VM dials (envoy.yaml, 8445), by the LAN address of fileserver-upload-lb. The guest
+# trusts the internal CA through its CA bundle disk.
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: fileserver-vm-tls
+  namespace: fileserver-system
+spec:
+  secretName: fileserver-vm-tls
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: certificate-cluster-issuer
+  commonName: fileserver-upload-lb.fileserver-system.svc
+  dnsNames:
+    - fileserver-upload-lb.fileserver-system.svc
+  ipAddresses:
+    - 192.168.1.251
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  isCA: false
