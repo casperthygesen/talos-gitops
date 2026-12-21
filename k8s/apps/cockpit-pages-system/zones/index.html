@@ -119,19 +119,6 @@
   .nsline { margin: 0; color: var(--muted); font-size: var(--fs-sm); overflow-wrap: anywhere; }
   details.quiet { border-top: 1px solid var(--grid); padding-top: 10px; }
   details.quiet > summary { cursor: pointer; color: var(--accent); font-size: var(--fs-md); }
-  .dl { margin-top: 6px; max-width: 640px; }
-  .dl-head { display: flex; justify-content: space-between; color: var(--muted); font-size: var(--fs-sm); padding-bottom: 2px; }
-  .dr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(40px, 120px) 3.2em; gap: 10px; align-items: center; padding: 2px 0; font-size: var(--fs-md); }
-  .dr .mono { font-family: var(--mono); overflow-wrap: anywhere; }
-  .dr .bar { height: 6px; border-radius: 3px; background: var(--chip); overflow: hidden; } .dr .bar i { display: block; height: 100%; background: var(--zc); }
-  .dr .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .dr.idle { color: var(--muted); }
-  @media (max-width: 640px) { .dr { grid-template-columns: minmax(0, 1fr) 3.2em; } .dr .bar { grid-column: 1 / -1; grid-row: 2; height: 4px; } .dr .mono { overflow-wrap: anywhere; } }
-  .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; padding: 2px; }
-  .seg button:hover { filter: none; }
-  .seg button { all: unset; cursor: pointer; padding: 5px 12px; border-radius: 8px; color: var(--ink-2); font-size: var(--fs-md); white-space: nowrap; }
-  .seg button[aria-pressed="true"] { background: var(--info-bg); color: var(--accent); font-weight: 600; }
-  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   details.more-rows > summary { cursor: pointer; color: var(--accent); font-size: var(--fs-sm); padding-top: 4px; }
   ul.wls { list-style: none; margin: 0; padding: 0; }
   li.wl { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 13rem) minmax(0, 1fr); gap: 6px 16px; padding: 12px 0; border-top: 1px solid var(--grid); align-items: start; }
@@ -154,7 +141,7 @@
   <a class="back" href="@@COCKPIT_URL@@">← Cockpit</a>
   <header>
     <div><h1>Zones</h1><p class="sub">How each zone reaches the internet, and what reaches it.</p></div>
-    <div class="hdr-r"><span id="updated" class="live" role="status"></span><div class="seg" role="group" aria-label="Window" id="winSeg"><button type="button" data-win="hour">1 hour</button><button type="button" data-win="day">24 hours</button></div><button type="button" id="refresh">Refresh</button></div>
+    <div class="hdr-r"><span id="updated" class="live" role="status"></span><button type="button" id="refresh">Refresh</button></div>
   </header>
   <div id="banner" role="alert" hidden></div>
   <section id="gateway" style="display:flex;flex-direction:column;gap:16px"></section>
@@ -247,7 +234,7 @@ function gatewayOf(w, nsLabels, gatewayPolicies) {
   return gatewayPolicies.find((g) => g.selectors.some((s) => selects(s.podSelector, labels) && selects(s.namespaceSelector, nsLabels))) || null;
 }
 
-// ---- Inbound: what can be reached from outside the cluster ----
+// ---- Ingress: what can be reached from outside the cluster ----
 
 const ANY_OUTSIDE = "any host outside the cluster";
 // Reachable from the internet: a Cloudflare tunnel in the pod, or a rule that admits a public CIDR. From the LAN: a LoadBalancer Service whose
@@ -292,10 +279,7 @@ function build(d) {
     if (!z) continue;
     const e = egressOf(w, nsLabels[w.namespace], d.policies);
     const gw = e.level === "closed" ? null : gatewayOf(w, nsLabels[w.namespace], d.gateway_policies);
-    // Hubble names a flow's source by workload name alone, so a name used in two namespaces shares its count
-    const f = d.flows.find((x) => x.workload === w.name);
-    const denied = d.drops.filter((x) => x.namespace === w.namespace && x.workload === w.name).sort((a, b) => b.count - a.count);
-    z.workloads.push({ ...w, egress: e, gateway: gw, flows: f || null, denied, inbound: inboundOf(w, nsLabels[w.namespace], d) });
+    z.workloads.push({ ...w, egress: e, gateway: gw, inbound: inboundOf(w, nsLabels[w.namespace], d) });
   }
   for (const z of zones) {
     z.workloads.sort((a, b) => cmp(a.namespace + "/" + a.name, b.namespace + "/" + b.name));
@@ -316,8 +300,6 @@ function build(d) {
     z.internet = z.workloads.filter((w) => w.egress.level !== "closed");
     z.viaGateway = z.internet.filter((w) => w.gateway);
     z.viaNode = z.internet.filter((w) => !w.gateway);
-    z.flowsDay = z.workloads.reduce((a, w) => a + (w.flows ? w.flows[win()] : 0), 0);
-    z.flowsHour = z.workloads.reduce((a, w) => a + (w.flows ? w.flows.hour : 0), 0);
     z.actual = z.open.length ? (z.domains.length ? "mixed" : "open") : z.internet.length ? "named" : "closed";
   }
   return zones;
@@ -325,8 +307,6 @@ function build(d) {
 
 // ---- Drawing ----
 
-const compact = (n) => (n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(Math.round(n)));
-let hubbleOk = true; // false when the flow query failed: then "no traffic" would be a guess
 const EGRESS = { closed: ["closed", "No internet"], named: ["named", "Listed domains"], mixed: ["mixed", "Listed domains and any address"], open: ["open", "Any address"] };
 // what the reader opened or chose; it survives the refresh
 let last = null; // { d, zones }
@@ -336,28 +316,20 @@ const egressChip = (z) => (z.namespaces.length ? `<span class="chip ${EGRESS[z.a
 function overview(zones) {
   const rows = zones.map((z) => `<tr>
     <td><a class="zname" style="--zc:${z.color}" href="#z-${z.name}"><span class="dot"></span>${z.name}</a></td>
+    <td>${[z.fromInternet.length ? `<span class="chip open">${z.fromInternet.length} from internet</span>` : "", z.fromLan.length ? `<span class="chip ${z.fromLan.some((w) => w.inbound.lan.some((x) => x.from === ANY_OUTSIDE)) ? "open" : "mixed"}">${z.fromLan.length} from LAN</span>` : ""].filter(Boolean).join(" ") || `<span class="sm">none</span>`}</td>
     <td>${egressChip(z)}</td>
     <td class="r num hide-sm">${z.namespaces.length}</td><td class="r num hide-sm">${z.workloads.length}</td><td class="r num hide-sm">${z.domains.length}</td>
-    <td class="r num hide-sm">${z.hubbleFlows == null ? "" : compact(z.flowsDay)}</td>
-    <td>${[z.fromInternet.length ? `<span class="chip open">${z.fromInternet.length} from internet</span>` : "", z.fromLan.length ? `<span class="chip ${z.fromLan.some((w) => w.inbound.lan.some((x) => x.from === ANY_OUTSIDE)) ? "open" : "mixed"}">${z.fromLan.length} from LAN</span>` : ""].filter(Boolean).join(" ") || `<span class="sm">none</span>`}</td></tr>`).join("");
-  return `<table><thead><tr><th>Zone</th><th>Internet egress</th><th class="r hide-sm">Namespaces</th><th class="r hide-sm">Workloads</th><th class="r hide-sm">Destinations</th><th class="r hide-sm">Flows, ${WINDOWS[win()]}</th><th>Inbound</th></tr></thead><tbody>${rows}</tbody></table>`;
+  </tr>`).join("");
+  return `<table><thead><tr><th>Zone</th><th>Ingress</th><th>Internet egress</th><th class="r hide-sm">Namespaces</th><th class="r hide-sm">Workloads</th><th class="r hide-sm">Destinations</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-// Per-destination traffic from Hubble (events in the chosen window), or null while the metric is not collected.
-// Rows and chips sort by it when present and by name otherwise, so no layout changes when it arrives.
-const WINDOWS = { hour: "1 h", day: "24 h" };
-const win = () => (localStorage.getItem("zones.window") === "day" ? "day" : "hour");
-// Per-destination counts, when the API has them: flows.byDestination = { hour: { name: n }, day: { name: n } }.
-const destTraffic = (w, dest) => w.flows?.byDestination?.[win()]?.[dest] ?? null;
-const deniedOf = (w) => w.denied.map((x) => ({ ...x, n: win() === "day" ? x.count : x.hour })).filter((x) => x.n > 0);
 // Risk weight of a workload: how exposed it is from outside plus how far it may reach out. Each direction counts its worst source.
-// Inbound: Omni login 1, a LoadBalancer reachable from named private ranges 2, from any host outside the cluster (Traefik) or the internet (tunnel, public CIDR) 3.
+// Ingress: Omni login 1, a LoadBalancer reachable from named private ranges 2, from any host outside the cluster (Traefik) or the internet (tunnel, public CIDR) 3.
 // Egress: named domains 1 (up to 5), 2 (up to 20), 4 (more), any address 6. The sum sorts the rows, highest first.
 const RISK_INBOUND = (w) => Math.max(0, ...w.inbound.internet.map(() => 3), ...w.inbound.lan.map((x) => (x.from === ANY_OUTSIDE ? 3 : 2)), ...w.inbound.omni.map(() => 1));
 const RISK_EGRESS = (e) => (e.level === "any" ? 6 : e.level === "named" ? [1, 2, 4][(e.domains.size + e.cidrs.size > 5) + (e.domains.size + e.cidrs.size > 20)] : 0);
 const riskOf = (w) => RISK_INBOUND(w) + RISK_EGRESS(w.egress);
-const byRisk = (a, b) => riskOf(b) - riskOf(a) || (b.flows?.[win()] ?? -1) - (a.flows?.[win()] ?? -1) || cmp(a.name, b.name);
-const byTraffic = (get) => (a, b) => (get(b) ?? -1) - (get(a) ?? -1) || cmp(a.name ?? a, b.name ?? b);
+const byRisk = (a, b) => riskOf(b) - riskOf(a) || cmp(a.name, b.name);
 
 // An extra layer of protection: a sandbox or a VM between the workload and the node, or a passkey that every change to the workload needs.
 const ISOLATION = {
@@ -375,42 +347,32 @@ function workloadsTable(shown) {
   if (!shown.length) return `<div class="empty">No workloads.</div>`;
   const row = (w) => {
     const e = w.egress, online = e.level !== "closed";
-    const dests = [...e.domains, ...e.cidrs].sort(byTraffic((d) => destTraffic(w, d)));
-    const traffic = dests.map((d) => destTraffic(w, d));
+    const dests = [...e.domains, ...e.cidrs].sort(cmp);
     const shownD = dests.slice(0, 3), rest = dests.slice(3);
-    const ranked = traffic.some((n) => n != null);
     const chip = (d) => `<span class="chip mono">${esc(d)}</span>`;
-    const top = Math.max(1, ...traffic.map((n) => n || 0));
-    const line = (d, n) => `<div class="dr${n ? "" : " idle"}"><span class="mono">${esc(d)}</span><span class="bar"><i style="width:${n ? Math.max(3, Math.round((100 * n) / top)) : 0}%"></i></span><span class="num">${n ? compact(n) : "0"}</span></div>`;
     const anyChip = e.level === "any" ? `<span class="chip open">Any ${e.publicOnly ? "public " : ""}address${e.ports.size ? " · " + esc([...e.ports].sort(cmp).join(", ")) : ""}</span>` : "";
-    const list = !ranked ? `${shownD.map(chip).join("")}${rest.length ? `<details class="more"><summary class="chip">+${rest.length} more</summary><div class="chips">${rest.map(chip).join("")}</div></details>` : ""}`
-      : "";
+    const list = `${shownD.map(chip).join("")}${rest.length ? `<details class="more"><summary class="chip">+${rest.length} more</summary><div class="chips">${rest.map(chip).join("")}</div></details>` : ""}`;
     const eg = !online ? `<span class="sm">no internet</span>`
-      : ranked ? `${anyChip ? `<div class="chips">${anyChip}</div>` : ""}<div class="dl"><div class="dl-head"><span>Destination</span><span>Flows, ${WINDOWS[win()]}</span></div>${dests.slice(0, 5).map((d, k) => line(d, traffic[k])).join("")}${dests.length > 5 ? `<details class="more-rows"><summary>${dests.length - 5} more</summary>${dests.slice(5).map((d, k) => line(d, traffic[k + 5])).join("")}</details>` : ""}</div>`
       : `<div class="chips">${anyChip}${list}</div>`;
-    const dd = deniedOf(w), dn = dd.reduce((a, x) => a + x.n, 0);
     const route = !online ? "" : w.gateway ? `<span class="route-gw" title="Policy ${esc(w.gateway.name)}">via gateway</span>` : `<span class="route-node">from the node's address</span>`;
-    const flows = !online || !hubbleOk ? "" : w.flows ? `<span class="sm num">${compact(w.flows[win()])} flows in ${WINDOWS[win()]}</span>` : `<span class="sm">0 flows in ${WINDOWS[win()]}</span>`;
-    const denied = dn ? `<span class="sm num" title="${esc(dd.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.n).join("\n"))}">${compact(dn)} failed</span>` : "";
     const item = (cls, label, detail, tip) => `<div class="inb"><span class="chip ${cls}" title="${esc(tip || detail)}">${label}</span><div class="sm">${esc(detail)}</div></div>`;
     const inb = [...w.inbound.internet.map((x) => item("open", "Internet", x.what)),
       ...w.inbound.lan.map((x) => item(x.from === ANY_OUTSIDE ? "open" : "mixed", "LAN", `${x.ips.join(", ")} · ${x.service} · ${x.ports.join(", ") || "all ports"} · from ${x.from}`)),
       ...w.inbound.omni.map((x) => item(x.protectedBy ? "closed" : "mixed", x.protectedBy ? `Omni + ${esc(x.protectedBy)}` : "Omni", `${x.service} · ${x.ports.join(", ") || "all ports"} · from Omni login`, x.protectedBy ? `Its sensitive actions need a ${x.protectedBy} approval, checked by the service that holds the credential` : ""))];
     const marks = marksOf(w), page = (w.inbound.omni.find((x) => x.label) || {}).label;
     return `<li class="wl${marks.length ? " iso" : ""}"><div class="wl-name">${page ? `<b>${esc(pageTitle(page, w.namespace))}</b><div class="sm">${esc(w.name)} · ${esc(w.namespace)} · ${esc(w.kind)}</div>` : `<b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div>`}${marks.map((m) => `<span class="chip iso" title="${esc(m.tip)}">${esc(m.label)}</span>`).join(" ")}${w.suspended ? `<span class="chip" title="${esc(SUSPENDED_TIP)}">Suspended</span>` : ""}</div>
-      <div class="wl-in" data-l="Inbound from outside">${inb.length ? `<div class="inbs">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div>
-      <div class="wl-main" data-l="Egress to the internet">${eg}<div class="wl-meta">${[route, flows, denied].filter(Boolean).join(" · ")}</div></div></li>`;
+      <div class="wl-in" data-l="Ingress from outside">${inb.length ? `<div class="inbs">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div>
+      <div class="wl-main" data-l="Egress to the internet">${eg}<div class="wl-meta">${[route].filter(Boolean).join(" · ")}</div></div></li>`;
   };
   const quiet = (w) => w.egress.level === "closed" && !w.inbound.internet.length && !w.inbound.lan.length && !w.inbound.omni.length;
   const active = shown.filter((w) => !quiet(w)).sort(byRisk);
   const rest = shown.filter(quiet);
-  const failed = rest.reduce((a, w) => a + deniedOf(w).reduce((b, x) => b + x.n, 0), 0);
-  return `${active.length ? `<div class="wl-head"><span>Workload</span><span>Inbound from outside</span><span>Egress to the internet</span></div><ul class="wls">${active.map(row).join("")}</ul>` : ""}${rest.length ? `<details class="quiet"><summary>${plural(rest.length, "workload")} with no internet and no inbound${failed ? ` · ${compact(failed)} failed` : ""}</summary><ul class="wls">${rest.map(row).join("")}</ul></details>` : ""}`;
+  return `${active.length ? `<div class="wl-head"><span>Workload</span><span>Ingress from outside</span><span>Egress to the internet</span></div><ul class="wls">${active.map(row).join("")}</ul>` : ""}${rest.length ? `<details class="quiet"><summary>${plural(rest.length, "workload")} with no internet and no ingress</summary><ul class="wls">${rest.map(row).join("")}</ul></details>` : ""}`;
 }
 
 function zoneCard(z) {
   const shown = z.workloads;
-  const figs = [plural(z.workloads.length, "workload"), z.domains.length ? plural(z.domains.length, "destination") : "", z.hubbleFlows == null || !z.internet.length ? "" : `${compact(z.flowsDay)} flows in ${WINDOWS[win()]}`,
+  const figs = [plural(z.workloads.length, "workload"), z.domains.length ? plural(z.domains.length, "destination") : "",
     z.fromInternet.length ? `${z.fromInternet.length} from the internet` : "", z.fromLan.length ? `${z.fromLan.length} from the LAN` : "", z.workloads.some((w) => ISOLATION[w.isolation]) ? `${z.workloads.filter((w) => ISOLATION[w.isolation]).length} isolated (gVisor or VM)` : "", z.workloads.some((w) => marksOf(w).includes(PASSKEY)) ? `${z.workloads.filter((w) => marksOf(w).includes(PASSKEY)).length} behind a passkey` : ""].filter(Boolean);
   return `<section class="zone" id="z-${z.name}" style="--zc:${z.color}">
     <div class="zone-head">
@@ -506,9 +468,7 @@ function drawZones() {
 }
 
 function render(d) {
-  hubbleOk = !d.failed.some((f) => f.startsWith("hubble"));
   const zones = build(d);
-  for (const z of zones) z.hubbleFlows = hubbleOk ? z.flowsDay : null;
   last = { d, zones };
   document.getElementById("gateway").innerHTML = gatewayCard(d, zones) + clusterCard(d);
   document.getElementById("overview").innerHTML = overview(zones);
@@ -530,15 +490,6 @@ function load() {
 
 if (typeof document !== "undefined" && document.getElementById("refresh")) {
   document.getElementById("refresh").addEventListener("click", load);
-  const syncWin = () => document.querySelectorAll("#winSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.win === win())));
-  document.getElementById("winSeg").addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-win]");
-    if (!b) return;
-    localStorage.setItem("zones.window", b.dataset.win);
-    syncWin();
-    if (last) render(last.d);
-  });
-  syncWin();
   load();
 }
 </script>
