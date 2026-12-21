@@ -6,10 +6,10 @@ metadata:
   name: external-secrets-webhook
   namespace: external-secrets-system
   labels:
-    helm.sh/chart: external-secrets-2.15.0
+    helm.sh/chart: external-secrets-3.0.0
     app.kubernetes.io/name: external-secrets-webhook
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.15.0"
+    app.kubernetes.io/version: "v3.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   replicas: 1
@@ -21,16 +21,17 @@ spec:
   template:
     metadata:
       labels:
-        helm.sh/chart: external-secrets-2.15.0
+        helm.sh/chart: external-secrets-3.0.0
         app.kubernetes.io/name: external-secrets-webhook
         app.kubernetes.io/instance: external-secrets
-        app.kubernetes.io/version: "v2.15.0"
+        app.kubernetes.io/version: "v3.0.0"
         app.kubernetes.io/managed-by: Helm
         prometheus-scrape: "true"
     spec:
       hostNetwork: false
       serviceAccountName: external-secrets-webhook
       automountServiceAccountToken: true
+      terminationGracePeriodSeconds: 30
       containers:
         - name: webhook
           securityContext:
@@ -83,6 +84,10 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
             successThreshold: 1
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 10
           resources:
             limits:
               memory: 128Mi

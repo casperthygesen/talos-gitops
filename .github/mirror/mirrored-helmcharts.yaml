@@ -50,8 +50,8 @@ ghcr.io:
       # renovate: datasource=docker depName=ghcr.io/dependencytrack/helm-charts/dependency-track
       - "sha256:a05ccb053159e963b24ea17e84fc258fd12526f66ea692e27eaf64a7104460ba" # 2.12.0
     external-secrets/charts/external-secrets:
-      # renovate: datasource=docker depName=ghcr.io/external-secrets/charts/external-secrets
-      - "sha256:839666a0c7dd395b4c6bdc616e31b3a839407afbedf33620696578ab6f2268cb" # 2.15.0
+      # renovate: datasource=docker depName=ghcr.io/external-secrets/charts/external-secrets versioning=docker
+      - "sha256:5dd124b65ae97d5196aab684427b79ee55d513036839d7e44a940d95c3ef3f86" # 3.0.0
     falcondev-oss/charts/github-actions-cache-server:
       # renovate: datasource=docker depName=ghcr.io/falcondev-oss/charts/github-actions-cache-server
       - "sha256:b46c938f97832c0a1b5badfce4c975f46fb0e860a582252326b08b27d082f0b3" # 2.1.0
