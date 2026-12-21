@@ -86,11 +86,11 @@ podman run -ti --rm -v "$(pwd)/tmp:/tmp:Z" quay.io/fedora/fedora-bootc:45 /tmp/f
 `dnf download` (dnf5 in `fedora-bootc:45`) fetches the three RPMs without their dependencies. `:Z` relabels `tmp` for SELinux, so the container can run the script.
 The result is `tmp/efi/boot/efi/rpi-u-boot.bin`.
 
-Re-insert the card, find its FAT partition (the small one with the label `EFI-SYSTEM`), and copy the files into its root:
+The flashed card has three partitions: 1 EFI-SYSTEM (vfat, 501M), 2 `/boot` (1G) and 3 root. Re-insert the card (or run `sudo partprobe /dev/sdX`) and copy the files into the root of partition 1:
 
 ```sh
 lsblk -f /dev/sdX
-sudo mount /dev/sdXN /mnt        # N: the vfat partition from lsblk (EFI-SYSTEM)
+sudo mount /dev/sdX1 /mnt        # EFI-SYSTEM
 sudo cp -r tmp/efi/boot/efi/. /mnt/
 sudo umount /mnt
 ```
