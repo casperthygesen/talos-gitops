@@ -2,18 +2,35 @@
 # Asks the echo server on the LAN which source address it sees and fails unless that is an egress gateway address.
 # A new pod can send its first packets before Cilium enforces the gateway policy (they leave with the pod or node address), so the
 # check retries until a deadline that is shorter than the Job's activeDeadlineSeconds.
+# Each run pushes its result to VMSingle for the Zones page; a run whose push fails fails too, so CronJobLastRunFailed reports a page that
+# would otherwise show a stale result.
 set -euo pipefail
 url=http://192.168.1.200:8080/
 gateways="192.168.1.218 192.168.1.219"
+import_url=http://vmsingle-vm.victoria-metrics-system.svc:8428/api/v1/import/prometheus
 window=40
 pause=3
 
 log() { echo "$(date -u +%FT%TZ) $1 ${*:2}"; }
 
+# source_ip is empty when the echo server gave no address
+push() {
+  local success=$1 source_ip=$2 now
+  now=$(date +%s)
+  {
+    echo "egress_test_success ${success}"
+    echo "egress_test_last_run_timestamp_seconds ${now}"
+    if [ "${success}" = 1 ]; then echo "egress_test_last_success_timestamp_seconds ${now}"; fi
+    echo "egress_test_source_info{source_ip=\"${source_ip}\"} ${now}"
+  } | curl -fsS --max-time 5 --data-binary @- "${import_url}"
+}
+
 attempt=0
 problem=""
+source_ip=""
 while :; do
   attempt=$((attempt + 1))
+  source_ip=""
   if ! body=$(curl -fsS --max-time 5 "${url}" 2>&1); then
     problem="no answer from ${url}: ${body}"
   else
@@ -22,6 +39,7 @@ while :; do
       problem="the answer of ${url} has no RemoteAddr line"
     elif [[ " ${gateways} " == *" ${source_ip} "* ]]; then
       log INFO "the echo server saw ${source_ip}, an egress gateway address (attempt ${attempt})"
+      push 1 "${source_ip}"
       exit 0
     else
       problem="the echo server saw ${source_ip}, not one of: ${gateways}"
@@ -29,6 +47,7 @@ while :; do
   fi
   if [ "${SECONDS}" -ge "${window}" ]; then
     log ERROR "${problem} (${attempt} attempts in ${SECONDS}s)"
+    push 0 "${source_ip}"
     exit 1
   fi
   log WARN "${problem} (attempt ${attempt}), retrying in ${pause}s"

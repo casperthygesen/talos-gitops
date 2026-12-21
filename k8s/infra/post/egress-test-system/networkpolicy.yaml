@@ -1,5 +1,5 @@
 # The echo server is the Raspberry Pi on the LAN (docs/egress-echo-pi/README.md). Its address is also in check.sh and
-# in the CiliumEgressGatewayPolicy egress-test.
+# in the CiliumEgressGatewayPolicy egress-test. Each run pushes its result to VMSingle.
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -16,4 +16,20 @@ spec:
       toPorts:
         - ports:
             - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
+      toPorts:
+        - ports:
+            - port: "8429"
               protocol: TCP

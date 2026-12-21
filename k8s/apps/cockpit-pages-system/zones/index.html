@@ -424,25 +424,28 @@ const skipText = (ex) => (PRIVATE_RANGES.every((r) => ex.includes(r)) && ex.leng
 
 // The CronJob that tests the gateway end to end (k8s/infra/post/egress-test-system) and the gateway policy its traffic takes.
 const EGRESS_TEST = { namespace: "egress-test-system", name: "egress-test", policy: "egress-test" };
-// It runs every 5 minutes, so a last success older than this means the test has stopped running or passing.
-const EGRESS_TEST_STALE_MS = 15 * 60000;
-const ago = (t) => {
-  const m = Math.round((Date.now() - Date.parse(t)) / 60000);
+// A run is scheduled, starts and pushes its result within its 60 s deadline; this much later the run has not reported.
+const EGRESS_TEST_REPORT_S = 90;
+const ago = (secs) => {
+  const m = Math.round((Date.now() / 1000 - secs) / 60);
   return m < 1 ? "just now" : m < 120 ? plural(m, "minute") + " ago" : m < 2880 ? plural(Math.round(m / 60), "hour") + " ago" : plural(Math.round(m / 1440), "day") + " ago";
 };
-// The last result of the egress test as a chip class, a short text and a detail; null when the CronJob does not exist.
-// A run that started after the last success and is no longer active failed, as in the CronJobLastRunFailed alert.
+// The last result the egress test pushed, as a chip class, a short text and a detail. null without the CronJob, and with a zones-api
+// that does not send the result (during a rollout).
 function egressTest(d) {
-  if (d.failed.includes("cronjobs")) return { cls: "", text: "Test result unknown", detail: "The CronJobs could not be read." };
+  const r = d.egress_test;
   const j = d.workloads.find((w) => w.kind === "CronJob" && w.namespace === EGRESS_TEST.namespace && w.name === EGRESS_TEST.name);
-  if (!j) return null;
-  const ran = Date.parse(j.last_schedule) || 0, ok = Date.parse(j.last_success) || 0;
-  const last = ok ? `Last pass ${ago(j.last_success)}.` : "No run has passed yet.";
-  if (j.suspended) return { cls: "mixed", text: "Test suspended", detail: last };
-  if (ran > ok && !j.active) return { cls: "open", text: `Test failed ${ago(j.last_schedule)}`, detail: last + " The job logs say which address the echo server saw." };
-  if (!ok) return { cls: "", text: j.active ? "Test running" : "Not tested yet", detail: last };
-  if (Date.now() - ok > EGRESS_TEST_STALE_MS) return { cls: "mixed", text: `Last test passed ${ago(j.last_success)}`, detail: `No run has passed for ${Math.round(EGRESS_TEST_STALE_MS / 60000)} minutes or more.` };
-  return { cls: "closed", text: `Test passed ${ago(j.last_success)}`, detail: "" };
+  if (!r || (!j && !d.failed.includes("cronjobs"))) return null;
+  const pass = r.last_success ? `Last pass ${ago(r.last_success)}.` : "No pass in the last day.";
+  if (j && j.suspended) return { cls: "mixed", text: "Test suspended", detail: pass };
+  if (r.last_run == null) return d.failed.includes("egress test result")
+    ? { cls: "", text: "Test result unknown", detail: "VMSingle could not be read." }
+    : { cls: "", text: "No test result", detail: "No run has reported in the last day." };
+  const scheduled = j && Date.parse(j.last_schedule) / 1000;
+  if (scheduled && !j.active && scheduled > r.last_run + EGRESS_TEST_REPORT_S)
+    return { cls: "open", text: `Test did not report ${ago(scheduled)}`, detail: `The run did not push a result; the job logs say why. ${pass}` };
+  if (!r.success) return { cls: "open", text: `Test failed ${ago(r.last_run)}`, detail: (r.source_ip ? `The echo server saw ${r.source_ip}, not a gateway address.` : "The echo server gave no address.") + ` ${pass}` };
+  return { cls: "closed", text: `Test passed ${ago(r.last_run)}`, detail: `The echo server saw ${r.source_ip}.`, ip: r.source_ip };
 }
 
 const GW_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6"/><path d="M20 5v14"/></svg>`;
@@ -456,15 +459,16 @@ function gatewayCard(d, zones) {
   const ready = nodes.filter((n) => n.ready).length;
   const ipsOf = (n) => [...new Set(policies.flatMap((p) => p.gateways.filter((g) => selects({ matchLabels: g.node_selector }, n.labels)).map((g) => g.egress_ip)))].filter(Boolean);
   const usage = policies.map((p) => ({ p, n: internet.filter((x) => x.w.gateway && x.w.gateway.name === p.name).length }));
-  const unused = usage.filter((x) => !x.n && x.p.name !== EGRESS_TEST.policy).map((x) => x.p.name);
   const test = egressTest(d);
-  const testChip = test ? `<span class="chip ${test.cls}"${test.detail ? ` title="${esc(test.detail)}"` : ""}>${esc(test.text)}</span>` : "";
-  const testLine = test ? `<div class="sm">Tested every 5 minutes by the CronJob ${esc(EGRESS_TEST.namespace + "/" + EGRESS_TEST.name)}: through the policy ${esc(EGRESS_TEST.policy)} it calls an echo server on the LAN and passes when the echo server sees one of the gateway addresses. ${esc(test.detail)}</div>` : "";
+  const unused = usage.filter((x) => !x.n && !(test && x.p.name === EGRESS_TEST.policy)).map((x) => x.p.name);
+  const testChip = test ? `<span class="chip ${test.cls}" title="${esc(test.detail)}">${esc(test.text)}</span>` : "";
+  const testLine = test ? `<div class="sm">The CronJob ${esc(EGRESS_TEST.namespace + "/" + EGRESS_TEST.name)} calls an echo server on the LAN through the policy ${esc(EGRESS_TEST.policy)} and passes when the echo server sees a gateway address. ${esc(test.detail)}</div>` : "";
   const pol = usage.filter((x) => x.n).map(({ p, n }) => `<div class="gw-box"><b>${plural(n, "workload")}</b>
       <div class="ns">${gatewayScope(p.selectors).map(esc).join("<br>")}</div>${p.excluded.length ? `<div class="ns muted">${esc(skipText(p.excluded))}</div>` : ""}<div class="ns sm muted">Policy ${esc(p.name)}</div></div>`).join("")
     + (unused.length ? `<div class="sm muted">No workload uses ${esc(unused.join(", "))}.</div>` : "");
   const nodeBoxes = nodes.length ? nodes.map((n) => `<div class="gw-box gw-node ${n.ready ? "" : "down"}"><div class="gw-ip">${esc(ipsOf(n).join(", ") || "no egress IP")}</div>
       <div title="${esc(GATEWAY_NODE_LABEL + ": " + (n.labels[GATEWAY_NODE_LABEL] || ""))}"><b>${esc(n.name)}</b> <span class="chip ${n.ready ? "closed" : "open"}">${n.ready ? "Ready" : "NotReady"}</span></div>
+      ${test && test.ip && ipsOf(n).includes(test.ip) ? `<div class="sm">The last egress test left here</div>` : ""}
 </div>`).join("") : `<div class="gw-box muted">No node carries the label ${esc(GATEWAY_NODE_LABEL)}.</div>`;
   const byZone = {}; direct.forEach((x) => { byZone[x.zone] = (byZone[x.zone] || 0) + 1; });
   const directText = direct.length
