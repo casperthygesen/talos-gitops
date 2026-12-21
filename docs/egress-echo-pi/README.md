@@ -36,12 +36,6 @@ The user `core` and its SSH key come from the bootc-image-builder config, so the
 name = "core"
 key = "ssh-ed25519 AAAA... you@host"
 groups = ["wheel"]
-
-# Root partition size. The disk image is this plus about 2.6 GB (EFI and /boot) and must fit on the card:
-# a 16 GB card holds about 14.6 GiB. Step 5 grows the root file system to fill the card.
-[[customizations.filesystem]]
-mountpoint = "/"
-minsize = "10 GiB"
 ```
 
 ```sh
@@ -55,12 +49,12 @@ sudo podman run --rm -it --privileged --pull=newer --security-opt label=type:unc
   ghcr.io/casperthygesen/talos-gitops/rpi-bootc:latest
 ```
 
-The image is `output/image/disk.raw`, with a 10 GiB ext4 root partition set by `minsize` in `config.toml` (the fedora-bootc base has no default root file system type, so `--rootfs` is required).
-It is about 12.6 GiB in all, so a 16 GB card (about 14.6 GiB) is enough. For a smaller card, lower `minsize`.
+The image is `output/image/disk.raw`, 10 GiB (10737418240 bytes) in all, with an ext4 root partition (the fedora-bootc base has no default root file system type, so `--rootfs` is required).
+It fits a 16 GB card (14.56 GiB, 15634268160 bytes). Step 5 grows the root partition to fill the card.
 
 ## 3. Flash the microSD card
 
-Find the card with `lsblk` (below it is `/dev/sdX`; check twice, `dd` overwrites the device). The size must be the card's real size; `0B` means
+Find the card with `lsblk` (below it is `/dev/sdX`; check twice, `dd` overwrites the device). Write to the whole device (`/dev/sdX`), not a partition (`/dev/sdX1`): the image contains its own partition table. The size must be the card's real size; `0B` means
 the reader does not see a card. If the desktop mounted the card, unmount its partitions first.
 
 ```sh
@@ -69,8 +63,7 @@ echo "image: $(stat -c %s output/image/disk.raw) bytes, card: $(lsblk -bdno SIZE
 sudo dd if=output/image/disk.raw of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
-`dd` writes the whole image, so the time is the image size divided by the card's write speed: a Class 4 card (about 4 MB/s) needs close to an hour,
-a Class 10 / A1 card a few minutes.
+`dd` writes the whole image: 10 GiB took about 25 minutes (7 MB/s on average) on a 16 GB Class 4 microSD card.
 
 ## 4. Add the Raspberry Pi firmware
 
