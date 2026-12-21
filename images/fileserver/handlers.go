@@ -101,7 +101,7 @@ func publicHandler(s *Store) http.Handler {
 func uploadHandler(s *Store, a *TokenAuth, max int64) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("PUT /v1/files/{name}", func(w http.ResponseWriter, r *http.Request) {
-		// a == nil: the caller was authenticated before it got here (the mTLS sidecar on the loopback listener)
+		// a == nil only on the loopback listener: the mTLS sidecar authenticated the caller, and every container of the pod can reach that listener
 		if a != nil {
 			if err := a.Check(r.Header.Get("Authorization")); err != nil {
 				slog.Warn("upload refused", "remote", r.RemoteAddr)

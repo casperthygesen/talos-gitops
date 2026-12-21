@@ -859,6 +859,14 @@ func TestUploadTrustedListener(t *testing.T) {
 	}
 }
 
+func TestCheckLoopback(t *testing.T) {
+	for addr, ok := range map[string]bool{"127.0.0.1:8083": true, "[::1]:8083": true, "0.0.0.0:8083": false, ":8083": false, "localhost:8083": false, "10.0.0.1:8083": false, "127.0.0.1": false, "": false} {
+		if err := checkLoopback(addr); (err == nil) != ok {
+			t.Errorf("%q: err=%v, want ok=%v", addr, err, ok)
+		}
+	}
+}
+
 func TestAdminShowsToken(t *testing.T) {
 	dir := t.TempDir()
 	writeToken(t, dir, "tok", time.Now())

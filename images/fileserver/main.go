@@ -12,6 +12,7 @@ import (
 	"flag"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -103,14 +104,12 @@ func main() {
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer stop()
-	errc := make(chan error, 2)
+	errc := make(chan error, 3)
 	go func() { errc <- srv.ListenAndServe() }()
 	// upload mode only: a second listener without the token check, for the mTLS sidecar that authenticates the caller; it must stay on the loopback
 	var trusted *http.Server
 	if ta := os.Getenv("TRUSTED_LISTEN_ADDR"); *mode == "upload" && ta != "" {
-		if !strings.HasPrefix(ta, "127.0.0.1:") {
-			fatal(fmt.Errorf("TRUSTED_LISTEN_ADDR must be on 127.0.0.1"))
-		}
+		fatal(checkLoopback(ta))
 		trusted = &http.Server{Addr: ta, Handler: m.instrument(*mode, uploadHandler(store, nil, maxBytes)), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 2 * time.Minute}
 		go func() { errc <- trusted.ListenAndServe() }()
 	}
@@ -129,6 +128,18 @@ func main() {
 		_ = trusted.Shutdown(shutdown)
 	}
 	_ = health.Shutdown(shutdown)
+}
+
+// checkLoopback accepts only host:port with a loopback IP, so the listener without the token check cannot bind to the pod network.
+func checkLoopback(addr string) error {
+	host, _, err := net.SplitHostPort(addr)
+	if err != nil {
+		return fmt.Errorf("TRUSTED_LISTEN_ADDR: %w", err)
+	}
+	if ip := net.ParseIP(host); ip == nil || !ip.IsLoopback() {
+		return fmt.Errorf("TRUSTED_LISTEN_ADDR must be a loopback address such as 127.0.0.1:8083, got %q", addr)
+	}
+	return nil
 }
 
 func fatal(err error) {
