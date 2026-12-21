@@ -55,7 +55,7 @@ spec:
           {'namespace': 'harper-pad-system', 'label': 'k8s:cnpg.io/cluster', 'value': 'harper-pad-db'},
           // zot: image and chart pulls
           {'namespace': 'registry-system', 'label': 'k8s:app.kubernetes.io/name', 'value': 'zot'},
-          // fileserver: upload with a token (8082); the admin page calls the admin API with its SPIRE identity (8443, mTLS)
+          // fileserver: upload with a token (8082) or with the SPIRE identity of the upload runner pod (8444, mTLS); the admin page calls the admin API with its SPIRE identity (8443, mTLS)
           {'namespace': 'fileserver-system', 'label': 'k8s:app', 'value': 'fileserver'},
           // Garage: the shared S3
           {'namespace': 'garage-system', 'label': 'k8s:app.kubernetes.io/name', 'value': 'garage'},

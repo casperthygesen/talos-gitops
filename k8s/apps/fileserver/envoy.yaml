@@ -1,6 +1,7 @@
 ---
 # Flux substitutes variables in this file (a dollar-brace in a comment breaks it): SPIFFE_PEER_SAN (cluster-vars.env) replaces the identity pattern below (warn mode).
-# Only the admin page pod in fileserver-admin-ui-system may call the admin API: a client certificate from SPIRE with exactly this identity.
+# Two mTLS listeners, each accepting a client certificate from SPIRE with exactly one identity: the admin page pod in fileserver-admin-ui-system
+# (8443, the admin API) and the upload runner pod in arc-runners-system (8444, PUT /v1/files/* only).
 # The server certificate and the trust bundle come from the SPIRE agent over SDS and follow its rotation. Only the calls the page makes are
 # routed (no /api/token); everything else answers 404. The admin container listens on the loopback.
 # SDS needs a node identity
@@ -159,6 +160,89 @@ static_resources:
                   - name: envoy.filters.http.router
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+    - name: upload_mtls
+      address:
+        socket_address:
+          address: 0.0.0.0
+          port_value: 8444
+      filter_chains:
+        - transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              require_client_certificate: true
+              common_tls_context:
+                tls_params:
+                  tls_minimum_protocol_version: TLSv1_3
+                tls_certificate_sds_secret_configs:
+                  - name: default
+                    sds_config:
+                      resource_api_version: V3
+                      api_config_source:
+                        api_type: GRPC
+                        transport_api_version: V3
+                        grpc_services:
+                          - envoy_grpc:
+                              cluster_name: spire_agent
+                combined_validation_context:
+                  default_validation_context:
+                    match_typed_subject_alt_names:
+                      - san_type: URI
+                        matcher:
+                          safe_regex:
+                            regex: '${SPIFFE_PEER_SAN:=spiffe://spire[.]portableinfo[.]cloud/ns/arc-runners-system/sa/arc-github-runner-bootc-upload-gha-rs-no-permission}'
+                  validation_context_sds_secret_config:
+                    name: ROOTCA
+                    sds_config:
+                      resource_api_version: V3
+                      api_config_source:
+                        api_type: GRPC
+                        transport_api_version: V3
+                        grpc_services:
+                          - envoy_grpc:
+                              cluster_name: spire_agent
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: upload_mtls
+                # files are several GiB: no request timeout, only an idle one
+                stream_idle_timeout: 600s
+                route_config:
+                  virtual_hosts:
+                    - name: upload
+                      domains:
+                        - "*"
+                      routes:
+                        - match:
+                            safe_regex:
+                              regex: /v1/files/[^/]+
+                            headers:
+                              - name: :method
+                                string_match:
+                                  exact: PUT
+                          route:
+                            cluster: upload
+                            timeout: 0s
+                http_filters:
+                  - name: envoy.filters.http.rbac
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC
+                      # counts the calls whose peer identity is not the expected one (also when SPIFFE_PEER_SAN lets them through); enforces nothing
+                      shadow_rules_stat_prefix: spiffe_
+                      shadow_rules:
+                        action: ALLOW
+                        policies:
+                          peer:
+                            permissions:
+                              - any: true
+                            principals:
+                              - authenticated:
+                                  principal_name:
+                                    exact: spiffe://spire.portableinfo.cloud/ns/arc-runners-system/sa/arc-github-runner-bootc-upload-gha-rs-no-permission
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
   clusters:
     # the SPIRE agent of the node: the Workload API socket that the SPIFFE CSI volume mounts; it also answers SDS
     - name: spire_agent
@@ -188,3 +272,15 @@ static_resources:
                     socket_address:
                       address: 127.0.0.1
                       port_value: 8081
+    # the trusted listener of the upload container (TRUSTED_LISTEN_ADDR): no token check, the identity is checked above
+    - name: upload
+      type: STATIC
+      load_assignment:
+        cluster_name: upload
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: 127.0.0.1
+                      port_value: 8083

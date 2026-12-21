@@ -14,6 +14,21 @@ spec:
       port: 8443
       targetPort: mtls
 ---
+# The upload API for the upload runner pod in arc-runners-system, over mTLS (envoy.yaml).
+apiVersion: v1
+kind: Service
+metadata:
+  name: fileserver-upload-mtls
+  namespace: fileserver-system
+spec:
+  type: ClusterIP
+  selector:
+    app: fileserver
+  ports:
+    - name: https
+      port: 8444
+      targetPort: upload-mtls
+---
 # Cluster-internal, for the runners: http://fileserver-upload.fileserver-system.svc:8082
 apiVersion: v1
 kind: Service

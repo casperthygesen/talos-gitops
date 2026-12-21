@@ -115,6 +115,8 @@ spec:
           ports:
             - name: mtls
               containerPort: 8443
+            - name: upload-mtls
+              containerPort: 8444
             - name: m-mtls
               containerPort: 9901
           livenessProbe:
@@ -169,6 +171,8 @@ spec:
                   key: secret-access-key
             - name: LISTEN_ADDR
               value: ":8082"
+            - name: TRUSTED_LISTEN_ADDR
+              value: "127.0.0.1:8083" # only the mtls sidecar reaches it
             - name: HEALTH_ADDR
               value: ":9104"
             - name: MAX_FILE_BYTES
