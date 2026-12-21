@@ -513,7 +513,7 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-    # the data of the page: zones-api reads the Kubernetes API and VictoriaMetrics; the Envoy sidecar calls it with the SPIFFE certificate
+    # the data of the page: zones-api reads the Kubernetes API; the Envoy sidecar calls it with the SPIFFE certificate
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system
