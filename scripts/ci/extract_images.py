@@ -24,8 +24,11 @@ class Loader(yaml.SafeLoader):
 Loader.add_constructor("tag:yaml.org,2002:value", lambda loader, node: node.value)
 
 
-def images_in(content):
-    """All image references in a manifest: `image:` fields (a string, or a repository and tag mapping) and env vars named *_IMAGE, at any depth."""
+def images_in(content, mappings=False):
+    """All image references in a manifest: `image:` fields and env vars named *_IMAGE, at any depth.
+
+    With `mappings`, an `image: {repository, tag}` mapping counts too. The mirror list checks do not use it: they would then
+    require a digest entry for every such pin, which the lists keep as tag entries."""
     refs = []
 
     def walk(node):
@@ -36,7 +39,7 @@ def images_in(content):
             for key, value in node.items():
                 if key == "image" and isinstance(value, str):
                     refs.append(value)
-                elif key == "image" and isinstance(value, dict) and isinstance(value.get("repository"), str) and value.get("tag"):
+                elif mappings and key == "image" and isinstance(value, dict) and isinstance(value.get("repository"), str) and value.get("tag"):
                     # the operator and chart form: image: {repository: ..., tag: v1@sha256:...}
                     refs.append(f"{value['repository']}:{value['tag']}")
                 elif key == "imageName" and isinstance(value, str):
@@ -76,7 +79,7 @@ def conf_images(content):
 
 def all_images(content):
     """images_in plus the pinned references that it does not find, so a change of an embedded pin counts as a changed image."""
-    return list(dict.fromkeys(images_in(content) + pinned_images(content)))
+    return list(dict.fromkeys(images_in(content, mappings=True) + pinned_images(content)))
 
 
 # the zot of the LAN: a reference that reads from it by address names the upstream image behind the prefix
