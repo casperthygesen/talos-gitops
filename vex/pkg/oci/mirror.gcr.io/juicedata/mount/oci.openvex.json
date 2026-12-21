@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/mirror.gcr.io/juicedata/mount",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-16T20:08:05Z",
-  "version": 12,
+  "timestamp": "2026-12-21T05:44:02Z",
+  "version": 13,
   "statements": [
     {
       "vulnerability": {
@@ -6575,100 +6575,39 @@
           "subcomponents": [
             {
               "@id": "pkg:deb/debian/libc-bin"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libc-bin"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
-      "impact_statement": "glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE programs (privilege escalation in glibc 2.2 to 2.44), reported on package libc-bin. Needs an attacker who controls the environment of a setuid (AT_SECURE) program and can run it. The mount pod runs as uid 0, privileged, as the only user, and runs mount.juicefs through sh -c: the setuid umount runs with real uid 0, so AT_SECURE is not set, and its environment is fixed by the pod spec and the volume secret. The juicefs-gc CronJob runs as uid 65532 with allowPrivilegeEscalation false (no_new_privs, so no setuid program raises privileges) and runs no setuid program (sh, mkdir, cp, chmod, sed, juicefs). Nothing in either pod takes an environment value from a remote peer; ingress is only from host and remote-node (CiliumNetworkPolicy juicefs-csi, juicefs-csi-jobs allows none)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-136270"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
-          "subcomponents": [
+            },
             {
               "@id": "pkg:deb/debian/libc-dev-bin"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libc-dev-bin"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
-      "impact_statement": "glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE programs (privilege escalation in glibc 2.2 to 2.44), reported on package libc-dev-bin. Needs an attacker who controls the environment of a setuid (AT_SECURE) program and can run it. The mount pod runs as uid 0, privileged, as the only user, and runs mount.juicefs through sh -c: the setuid umount runs with real uid 0, so AT_SECURE is not set, and its environment is fixed by the pod spec and the volume secret. The juicefs-gc CronJob runs as uid 65532 with allowPrivilegeEscalation false (no_new_privs, so no setuid program raises privileges) and runs no setuid program (sh, mkdir, cp, chmod, sed, juicefs). Nothing in either pod takes an environment value from a remote peer; ingress is only from host and remote-node (CiliumNetworkPolicy juicefs-csi, juicefs-csi-jobs allows none)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-136270"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
-          "subcomponents": [
+            },
             {
               "@id": "pkg:deb/debian/libc-devtools"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libc-devtools"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
-      "impact_statement": "glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE programs (privilege escalation in glibc 2.2 to 2.44), reported on package libc-devtools. Needs an attacker who controls the environment of a setuid (AT_SECURE) program and can run it. The mount pod runs as uid 0, privileged, as the only user, and runs mount.juicefs through sh -c: the setuid umount runs with real uid 0, so AT_SECURE is not set, and its environment is fixed by the pod spec and the volume secret. The juicefs-gc CronJob runs as uid 65532 with allowPrivilegeEscalation false (no_new_privs, so no setuid program raises privileges) and runs no setuid program (sh, mkdir, cp, chmod, sed, juicefs). Nothing in either pod takes an environment value from a remote peer; ingress is only from host and remote-node (CiliumNetworkPolicy juicefs-csi, juicefs-csi-jobs allows none)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-136270"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
-          "subcomponents": [
+            },
+            {
+              "@id": "pkg:deb/debian/libc6"
+            },
             {
               "@id": "pkg:deb/debian/libc6-dev"
             }
           ]
         },
         {
+          "@id": "pkg:deb/debian/libc-bin"
+        },
+        {
+          "@id": "pkg:deb/debian/libc-dev-bin"
+        },
+        {
+          "@id": "pkg:deb/debian/libc-devtools"
+        },
+        {
+          "@id": "pkg:deb/debian/libc6"
+        },
+        {
           "@id": "pkg:deb/debian/libc6-dev"
         }
       ],
       "status": "not_affected",
-      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
-      "impact_statement": "glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE programs (privilege escalation in glibc 2.2 to 2.44), reported on package libc6-dev. Needs an attacker who controls the environment of a setuid (AT_SECURE) program and can run it. The mount pod runs as uid 0, privileged, as the only user, and runs mount.juicefs through sh -c: the setuid umount runs with real uid 0, so AT_SECURE is not set, and its environment is fixed by the pod spec and the volume secret. The juicefs-gc CronJob runs as uid 65532 with allowPrivilegeEscalation false (no_new_privs, so no setuid program raises privileges) and runs no setuid program (sh, mkdir, cp, chmod, sed, juicefs). Nothing in either pod takes an environment value from a remote peer; ingress is only from host and remote-node (CiliumNetworkPolicy juicefs-csi, juicefs-csi-jobs allows none)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-136270"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc6"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/debian/libc6"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
-      "impact_statement": "glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE programs (privilege escalation in glibc 2.2 to 2.44), reported on package libc6. Needs an attacker who controls the environment of a setuid (AT_SECURE) program and can run it. The mount pod runs as uid 0, privileged, as the only user, and runs mount.juicefs through sh -c: the setuid umount runs with real uid 0, so AT_SECURE is not set, and its environment is fixed by the pod spec and the volume secret. The juicefs-gc CronJob runs as uid 65532 with allowPrivilegeEscalation false (no_new_privs, so no setuid program raises privileges) and runs no setuid program (sh, mkdir, cp, chmod, sed, juicefs). Nothing in either pod takes an environment value from a remote peer; ingress is only from host and remote-node (CiliumNetworkPolicy juicefs-csi, juicefs-csi-jobs allows none)."
+      "impact_statement": "setuid escalation; every unprivileged workload sets allowPrivilegeEscalation=false (no_new_privs) and the privileged ones already run as root"
     },
     {
       "vulnerability": {
@@ -6837,6 +6776,32 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "libdbus flaw: a local attacker predicts the serial of a libdbus method call from a system service and forges the reply (authorization bypass such as polkit). Needs a D-Bus client or daemon process in the pod. Package libdbus-1-3 is not loaded: its Depends closure (dpkg status) is outside what the programs that run load: juicefs (libc, libfdb_c, librados2, libgfapi0), sh/bash, mount, umount and the coreutils and sed tools; the mount pod runs 'juicefs format' then 'mount.juicefs', and the juicefs-gc CronJob runs sh with mkdir, cp, chmod, sed, 'juicefs config' and 'juicefs gc'; no D-Bus daemon or client is started. Checked with the dpkg Depends closure on sha256:4177c77bc873898127debf45786515b78c79bee18fed378d276fb221baa85640."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-150246"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/mount?repository_url=mirror.gcr.io%2Fjuicedata%2Fmount",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login"
+            },
+            {
+              "@id": "pkg:deb/debian/passwd"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/debian/login"
+        },
+        {
+          "@id": "pkg:deb/debian/passwd"
+        }
+      ],
+      "status": "not_affected",
+      "impact_statement": "needs AccountsService (or another privileged caller) to pass an attacker string to usermod; no image has AccountsService or runs usermod on external input"
     },
     {
       "vulnerability": {

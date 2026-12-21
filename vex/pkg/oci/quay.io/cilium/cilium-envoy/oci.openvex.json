@@ -3,8 +3,8 @@
   "@id": "https://github.com/casperthygesen/talos-gitops/vex/pkg/oci/quay.io/cilium/cilium-envoy",
   "author": "Dependency-Track",
   "role": "Automated export from Dependency-Track",
-  "timestamp": "2026-12-16T20:08:05Z",
-  "version": 1,
+  "timestamp": "2026-12-21T05:44:02Z",
+  "version": 2,
   "statements": [
     {
       "vulnerability": {
@@ -37,37 +37,47 @@
           "subcomponents": [
             {
               "@id": "pkg:deb/ubuntu/libc-bin"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:deb/ubuntu/libc-bin"
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
-      "impact_statement": "Reported on package libc-bin 2.39-0ubuntu8.12. glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE (setuid) programs, privilege escalation in glibc 2.2 to 2.44. It needs an attacker who controls the environment of a setuid program and can run it. The container runs as root (the image User is unset and the container securityContext sets no runAsUser), so setuid programs run with real uid 0 and AT_SECURE is not set; the environment of every process comes from the pod spec and the program that starts it (cilium-agent, cilium-envoy-starter), and no value is taken from a remote peer. Exec into the pod needs the cluster's pods/exec permission, which only the owner has."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-136270"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/cilium-envoy?repository_url=quay.io%2Fcilium%2Fcilium-envoy",
-          "subcomponents": [
+            },
             {
               "@id": "pkg:deb/ubuntu/libc6"
             }
           ]
         },
         {
+          "@id": "pkg:deb/ubuntu/libc-bin"
+        },
+        {
           "@id": "pkg:deb/ubuntu/libc6"
         }
       ],
       "status": "not_affected",
-      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
-      "impact_statement": "Reported on package libc6 2.39-0ubuntu8.12. glibc flaw: OUTPUT_CHARSET is not sanitized for AT_SECURE (setuid) programs, privilege escalation in glibc 2.2 to 2.44. It needs an attacker who controls the environment of a setuid program and can run it. The container runs as root (the image User is unset and the container securityContext sets no runAsUser), so setuid programs run with real uid 0 and AT_SECURE is not set; the environment of every process comes from the pod spec and the program that starts it (cilium-agent, cilium-envoy-starter), and no value is taken from a remote peer. Exec into the pod needs the cluster's pods/exec permission, which only the owner has."
+      "impact_statement": "setuid escalation; every unprivileged workload sets allowPrivilegeEscalation=false (no_new_privs) and the privileged ones already run as root"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-150246"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/cilium-envoy?repository_url=quay.io%2Fcilium%2Fcilium-envoy",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/ubuntu/login"
+            },
+            {
+              "@id": "pkg:deb/ubuntu/passwd"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:deb/ubuntu/login"
+        },
+        {
+          "@id": "pkg:deb/ubuntu/passwd"
+        }
+      ],
+      "status": "not_affected",
+      "impact_statement": "needs AccountsService (or another privileged caller) to pass an attacker string to usermod; no image has AccountsService or runs usermod on external input"
     },
     {
       "vulnerability": {
