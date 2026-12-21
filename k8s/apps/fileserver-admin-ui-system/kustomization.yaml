@@ -11,9 +11,5 @@ resources:
 configMapGenerator:
   - name: fileserver-admin-ui-envoy-config
     namespace: fileserver-admin-ui-system
-    options:
-      annotations:
-        # an Envoy config, not Flux variables: skip postBuild envsubst
-        kustomize.toolkit.fluxcd.io/substitute: disabled
     files:
       - envoy.yaml

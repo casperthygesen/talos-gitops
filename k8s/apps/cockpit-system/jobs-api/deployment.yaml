@@ -4,6 +4,8 @@ kind: Deployment
 metadata:
   name: jobs-api
   namespace: cockpit-system
+  annotations:
+    reloader.stakater.com/auto: "true"
 spec:
   replicas: 1
   strategy:

@@ -4,6 +4,8 @@ kind: Deployment
 metadata:
   name: fileserver-admin-ui
   namespace: fileserver-admin-ui-system
+  annotations:
+    reloader.stakater.com/auto: "true"
 spec:
   replicas: 1
   strategy:

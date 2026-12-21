@@ -14,6 +14,7 @@ resources:
   - prometheusrule-kubevirt.yaml
   - prometheusrule-registry.yaml
   - prometheusrule-renovate.yaml
+  - prometheusrule-spiffe.yaml
   - prometheusrule-workloads.yaml
   - cilium-clusterwide-networkpolicy.yaml
   - networkpolicy.yaml

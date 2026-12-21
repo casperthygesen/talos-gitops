@@ -101,9 +101,6 @@ configMapGenerator:
       - zones/envoy-sds.yaml
   - name: jobs-envoy-config
     namespace: cockpit-pages-system
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
     files:
       - jobs/envoy.yaml
   - name: jobs-connect-config
