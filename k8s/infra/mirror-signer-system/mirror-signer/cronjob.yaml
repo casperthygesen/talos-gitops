@@ -9,6 +9,7 @@ metadata:
     reloader.stakater.com/auto: "true"
     # source.json changes with every commit; only a change of the lists or the code starts a Job
     configmaps.exclude.reloader.stakater.com/reload: mirror-source
+    jobs/title: Sign mirror images
     jobs/description: Signs and attests the mirror copies in zot that the mirror lists name and that lack the signature or the provenance of the images key. Safe to repeat.
     jobs/group: Registry
     jobs/order: "60"

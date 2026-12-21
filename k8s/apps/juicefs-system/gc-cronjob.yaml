@@ -9,6 +9,7 @@ metadata:
   name: juicefs-gc
   namespace: juicefs-system
   annotations:
+    jobs/title: Collect JuiceFS garbage
     jobs/description: Weekly juicefs gc; gc --delete to remove leaked objects, expired trash and delayed deleted slices.
     jobs/group: Storage
     jobs/order: "50"
