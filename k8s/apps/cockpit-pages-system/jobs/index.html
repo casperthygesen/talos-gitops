@@ -11,7 +11,7 @@
   :root {
     color-scheme: light dark;
     --page: #f4f4f1; --card: #ffffff; --ink: #141413; --ink-2: #4a4843; --line: #e3e2da; --chip: #f4f4f1;
-    --accent: #1f63b5; --on-accent: #ffffff; --btn-warn: #f2c230; --on-btn-warn: #2e2200; --btn-bad: #c62d22; --on-btn-bad: #ffffff; --ok: #146c3e; --ok-bg: #dff3e8; --warn: #8a5a00; --warn-bg: #fff4d6; --bad: #a3231a; --bad-bg: #fde4e1;
+    --accent: #1f63b5; --on-accent: #ffffff; --btn: #dce9f9; --on-btn: #174f93; --btn-warn: #fdf0c8; --on-btn-warn: #7a5200; --btn-bad: #fbdcd8; --on-btn-bad: #a3231a; --ok: #146c3e; --ok-bg: #dff3e8; --warn: #8a5a00; --warn-bg: #fff4d6; --bad: #a3231a; --bad-bg: #fde4e1;
     --font: system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
     --fs-sm: 13px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 28px;
@@ -19,7 +19,7 @@
   @media (prefers-color-scheme: dark) {
     :root {
       --page: #0d0d0d; --card: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --line: #2c2c2a; --chip: #232321;
-      --accent: #3987e5; --btn-warn: #e8b931; --on-btn-warn: #1a1400; --btn-bad: #ff9b8f; --on-btn-bad: #3a0a06; --ok: #3cc58a; --ok-bg: #12301f; --warn: #f2d98a; --warn-bg: #3a2f10; --bad: #ff9b8f; --bad-bg: #4a1a16;
+      --accent: #3987e5; --btn: #1c2f4a; --on-btn: #8bbcf4; --btn-warn: #3a2f10; --on-btn-warn: #f2d98a; --btn-bad: #4a1a16; --on-btn-bad: #ff9b8f; --ok: #3cc58a; --ok-bg: #12301f; --warn: #f2d98a; --warn-bg: #3a2f10; --bad: #ff9b8f; --bad-bg: #4a1a16;
     }
   }
   * { box-sizing: border-box; }
@@ -70,14 +70,14 @@
   .badge.run, .badge.succeeded, .badge.often { background: var(--ok-bg); color: var(--ok); }
   .badge.failed, .badge.disruptive { background: var(--bad-bg); color: var(--bad); }
   .badge.heavy, .badge.manualonly { background: var(--warn-bg); color: var(--warn); }
-  button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); cursor: pointer; grid-row: 1 / span 3; grid-column: 2; align-self: start; min-width: 7.5em; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 12px; background: var(--btn); color: var(--on-btn); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); cursor: pointer; grid-row: 1 / span 3; grid-column: 2; align-self: start; min-width: 7.5em; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   /* three kinds: blue runs it as usual (impact light), yellow is for a run that is seldom a good idea (heavy), red changes the running system (disruptive); the armed state keeps the colour and adds a ring */
   button.warn { background: var(--btn-warn); color: var(--on-btn-warn); }
   button.danger { background: var(--btn-bad); color: var(--on-btn-bad); }
   button.confirm { outline: 3px solid currentColor; outline-offset: 2px; }
-  button.confirm:not(.warn):not(.danger) { outline-color: var(--accent); }
-  button.warn.confirm { outline-color: var(--btn-warn); }
-  button.danger.confirm { outline-color: var(--btn-bad); }
+  button.confirm:not(.warn):not(.danger) { outline-color: var(--on-btn); }
+  button.warn.confirm { outline-color: var(--on-btn-warn); }
+  button.danger.confirm { outline-color: var(--on-btn-bad); }
   button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   button:disabled { opacity: .5; cursor: default; }
   /* details: where it lives, its schedule in words, and the last run's log */
