@@ -106,7 +106,7 @@ spec:
     spire-agent:
       image:
         # renovate: datasource=docker depName=ghcr.io/spiffe/spire-agent versioning=docker
-        tag: 1.16.1@sha256:9b3cc5ecf69dfb4ae942a5910614600d5ec6aff4a86e1eb71662949bf9a80c7a
+        tag: 1.17.0@sha256:c4d41fa99d607d9dfc9c176fc461bbdf4afc980252a15958bb666ba477ac5221
       # no init container that links alternate socket names
       socketAlternate:
         names: []
