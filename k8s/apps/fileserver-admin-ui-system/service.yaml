@@ -6,6 +6,7 @@ metadata:
   name: fileserver-admin
   namespace: fileserver-admin-ui-system
   annotations:
+    portableinfo.cloud/protected-by: passkey # deleting a file and making it public; the Zones page shows it
     omni-kube-service-exposer.sidero.dev/icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzBlNzQ5MCIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgOGEyIDIgMCAwIDEgMi0yaDNsMiAyaDdhMiAyIDAgMCAxIDIgMnY3YTIgMiAwIDAgMS0yIDJINmEyIDIgMCAwIDEtMi0yeiIvPjwvZz48L3N2Zz4=
     omni-kube-service-exposer.sidero.dev/label: Fileserver
     omni-kube-service-exposer.sidero.dev/port: "50093"
