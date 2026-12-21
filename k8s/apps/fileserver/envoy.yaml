@@ -18,6 +18,14 @@ admin:
   allow_paths:
     - exact: /ready
     - exact: /stats/prometheus
+# the identity pattern of the upload pod is longer than the default RE2 program size limit of 100
+layered_runtime:
+  layers:
+    - name: static
+      static_layer:
+        re2:
+          max_program_size:
+            error_level: 1000
 static_resources:
   listeners:
     - name: mtls
