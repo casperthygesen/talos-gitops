@@ -34,7 +34,7 @@ spec:
           fluxcd.controlplane.io/force: enabled # a commit that edits this Job reuses its name, and a Job template is immutable
       spec:
         backoffLimit: 0
-        activeDeadlineSeconds: 900
+        activeDeadlineSeconds: 1800
         template:
           metadata:
             labels:
@@ -59,11 +59,15 @@ spec:
                   - -eu
                   - -c
                   - |
+                    since=$(date +%s)
                     # rolling: the old pod serves the stale report until the new one is Ready
                     kubectl rollout restart deployment/polaris-dashboard -n policy-system
                     kubectl rollout status deployment/polaris-dashboard -n policy-system --timeout=300s
-                    # the new pod audits on its first request
-                    curl -fsS -o /tmp/results.json --max-time 120 --retry 10 --retry-all-errors --retry-delay 3 http://polaris-dashboard.policy-system.svc.cluster.local/results.json
+                    # the new pod audits on its first request; an old pod can still answer just after the rollout, with its cached audit
+                    until curl -fsS -o /tmp/results.json --max-time 120 --retry 10 --retry-all-errors --retry-delay 3 http://polaris-dashboard.policy-system.svc.cluster.local/results.json &&
+                      jq -e --argjson since "$since" '.AuditTime | fromdateiso8601 >= $since' /tmp/results.json > /dev/null; do
+                      sleep 5
+                    done
                     # only what the page shows leaves core; write $ names without braces, Flux substitutes the braced form
                     jq -c '
                       if .Score == null then error("no Score in results.json") else . end
@@ -76,12 +80,11 @@ spec:
                              check: .ID, severity: .Severity, category: .Category, message: .Message}
                         ]}' /tmp/results.json > /tmp/report.json
                     jq -n --rawfile report /tmp/report.json '{data: {"report.json": $report}}' > /tmp/patch.json
-                    # retried: on the first rollout the ConfigMap and the right to patch it may not be applied yet
-                    for attempt in $(seq 30); do
-                      kubectl patch configmap polaris-report -n cockpit-pages-system --type merge --patch-file /tmp/patch.json && exit 0
+                    # on the first rollout the ConfigMap and the right to patch it arrive with the pages, several Kustomizations later;
+                    # activeDeadlineSeconds ends the loop
+                    until kubectl patch configmap polaris-report -n cockpit-pages-system --type merge --patch-file /tmp/patch.json; do
                       sleep 10
                     done
-                    exit 1
                 securityContext:
                   allowPrivilegeEscalation: false
                   readOnlyRootFilesystem: true

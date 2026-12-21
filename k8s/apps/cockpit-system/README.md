@@ -48,7 +48,7 @@ From `claude-rc`: `curl -s http://trivy.cockpit-pages-system.svc/api/v1/images`.
 
 ### Polaris page
 
-`polaris/` (`Service/polaris`, port 50088, prefix `polaris`, Omni only) shows the Polaris score, the audit time and the failing checks. The page calls nothing: the `polaris-refresh` Job (`k8s/infra/policy-system/`) writes the report into `ConfigMap/polaris-report` after each published change, and the pod mounts it. A failed Job leaves the earlier report, so the page marks an audit time older than 48 hours.
+`polaris/` (`Service/polaris`, port 50088, prefix `polaris`, Omni only) shows the Polaris score, the audit time and the failing checks. The page calls nothing: the `polaris-refresh` Job (`k8s/infra/policy-system/`) writes the report into `ConfigMap/polaris-report` after each published change, and the pod mounts it. A failed Job leaves the earlier report and raises the `JobFailed` alert; the page shows the audit's age.
 
 | Request | Answer |
 |---|---|

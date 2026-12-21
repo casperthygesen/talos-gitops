@@ -104,7 +104,6 @@
   td small { display: block; color: var(--muted); font-size: var(--fs-sm); }
   td { overflow-wrap: anywhere; }
   .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; color: var(--c); border: 1px solid var(--c); white-space: nowrap; }
-  .stale { color: var(--sev-high); font-weight: 600; }
   #error { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: var(--fs-md); }
   @media (max-width: 40rem) {
     table, tbody, tr, td { display: block; }
@@ -134,8 +133,6 @@ import { LitElement, html, nothing } from "lit";
 
 const COCKPIT = "@@COCKPIT_URL@@#p-polaris-score";
 const REFRESH_MS = 60000;
-// An audit runs on every published change, so an old one means the polaris-refresh Job stopped writing.
-const STALE_H = 48;
 const SEVERITIES = [["danger", "Danger", "var(--sev-critical)"], ["warning", "Warning", "var(--sev-high)"]];
 const colour = (s) => SEVERITIES.find(([k]) => k === s)?.[2] ?? "var(--sev-low)";
 const rank = (s) => { const i = SEVERITIES.findIndex(([k]) => k === s); return i < 0 ? SEVERITIES.length : i; };
@@ -176,7 +173,7 @@ class PolarisApp extends LitElement {
       <div class="topline"><a class="back" href=${COCKPIT}>← Cockpit</a></div>
       <header>
         <h1>Polaris audit</h1>
-        ${report ? html`<div class="sub">Audited <span class=${age > STALE_H ? "stale" : ""}>${new Date(report.audit_time).toLocaleString()} (${ageText(age)})</span></div>` : html`<div class="sub">${error ? "" : "Loading…"}</div>`}
+        ${report ? html`<div class="sub">Audited ${new Date(report.audit_time).toLocaleString()} (${ageText(age)})</div>` : html`<div class="sub">${error ? "" : "Loading…"}</div>`}
       </header>
       ${error ? html`<p id="error" role="alert">Could not load the report: ${error}.${report ? " Showing the last data received." : ""}</p>` : nothing}
       ${report ? html`
