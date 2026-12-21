@@ -42,7 +42,7 @@ spec:
         containers:
           - name: runner
             # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
-            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.339.0-20261217.2459@sha256:5819a58a58275729d7e1acb35f343dbef8de40ecc23efce79c7d8f972dbe8dc9
+            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.339.1-20261221.2998@sha256:c9fd220d66ee14f5f4ca24e8ea83029f97466ec94b834d7401787981027c5299
             imagePullPolicy: IfNotPresent
             # the image sets XDG_RUNTIME_DIR=/run/user/1001, which does not exist: skopeo warns about it on every call
             command:
