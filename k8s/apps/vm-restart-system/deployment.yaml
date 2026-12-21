@@ -28,7 +28,7 @@ spec:
       containers:
         - name: app
           # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vm-restart versioning=semver
-          image: ghcr.io/casperthygesen/talos-gitops/vm-restart:IMAGE_TAG@sha256:IMAGE_DIGEST
+          image: ghcr.io/casperthygesen/talos-gitops/vm-restart:0.1.0-20261221.5@sha256:2d7f907dbc14b9b41966e92445d29783cdad2358969b6cbda07d02ec596efc8a
           env:
             # page name = namespace/name of the VirtualMachine; the Roles of rbac.yaml name the same VMs
             - name: VMS
