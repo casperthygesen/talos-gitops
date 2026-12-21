@@ -10,22 +10,6 @@ spec:
   groups:
     - name: fileserver
       rules:
-        - alert: FileserverTokenRotationOverdue
-          expr: max(fileserver_token_rotated_timestamp_seconds) > 0 and time() - max(fileserver_token_rotated_timestamp_seconds) > 32 * 86400
-          for: 1h
-          labels:
-            severity: warning
-          annotations:
-            summary: The fileserver upload token has not rotated for over 32 days
-            description: "The PushSecret secret-store-system/fileserver-upload-token should rotate it every 30 days: kubectl -n secret-store-system describe pushsecret fileserver-upload-token"
-        - alert: FileserverNoToken
-          expr: max(fileserver_token_rotated_timestamp_seconds) == 0
-          for: 1d
-          labels:
-            severity: warning
-          annotations:
-            summary: The fileserver has no upload token, so every upload is refused
-            description: "The ExternalSecret fileserver-upload-token has not created the Secret: kubectl -n fileserver-system describe externalsecret fileserver-upload-token"
         - alert: FileserverVMCertificateStale
           expr: |
             (certmanager_certificate_expiration_timestamp_seconds{namespace="fileserver-system", name="fileserver-vm-tls"} - 2160 * 3600)
