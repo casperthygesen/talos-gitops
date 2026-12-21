@@ -645,15 +645,15 @@
     },
     {
       "customType": "regex",
-      "description": "The digest entries of the same lists, `- \"sha256:<hex>\" # <tag>`, for an image that a manifest pins as tag@digest: the digest is currentDigest and the tag in the comment currentValue. The replacement is written out because Renovate replaces currentValue first, and a short tag such as 45 also occurs inside a digest on the same line",
+      "description": "The digest entries of the same lists, `- \"sha256:<hex>\" # <tag>`, for an image that a manifest pins as tag@digest: the digest is currentDigest and the tag in the comment currentValue. The replacement is written out because Renovate replaces currentValue first, and a short tag such as 45 also occurs inside a digest on the same line. It rebuilds the `# renovate:` comment from the fields Renovate exposes to a template (datasource, depName, packageName, versioning, indentation): any other named group, such as a captured prefix, renders empty, which drops the comment, so the entry stops matching and the update fails",
       "managerFilePatterns": [
         ".github/mirror/mirrored-images.yaml",
         ".github/mirror/mirrored-helmcharts.yaml"
       ],
       "matchStrings": [
-        "(?<prefix># renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?\\s+- )\"(?<currentDigest>sha256:[a-f0-9]+)\" # (?<currentValue>\\S+)"
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?(?<indentation>\\s+)- \"(?<currentDigest>sha256:[a-f0-9]+)\" # (?<currentValue>\\S+)"
       ],
-      "autoReplaceStringTemplate": "{{{prefix}}}\"{{{newDigest}}}\" # {{{newValue}}}"
+      "autoReplaceStringTemplate": "# renovate: datasource={{{datasource}}} depName={{{depName}}}{{#unless (equals packageName depName)}} packageName={{{packageName}}}{{/unless}}{{#if versioning}} versioning={{{versioning}}}{{/if}}{{{indentation}}}- \"{{{newDigest}}}\" # {{{newValue}}}"
     },
     {
       "customType": "regex",
