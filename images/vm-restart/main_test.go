@@ -86,22 +86,21 @@ func TestRestartWithoutAnEnrolledPasskeyIsRefused(t *testing.T) {
 	}
 }
 
-func TestListAndPages(t *testing.T) {
+func TestList(t *testing.T) {
 	h := handler(config{VMs: testVMs, Passkey: mustPasskey(t, filepath.Join(t.TempDir(), "missing.pem"), testOrigin), Kube: &fakeKube{}})
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest("GET", "/api/v1/restart/vms", nil))
 	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"restartRequired":true`) || !strings.Contains(rec.Body.String(), `"passkey":false`) {
 		t.Fatalf("list: %d %q", rec.Code, rec.Body)
 	}
-	for path, want := range map[string]string{"/enroll": "Create passkey"} {
-		rec := httptest.NewRecorder()
-		h.ServeHTTP(rec, httptest.NewRequest("GET", path, nil))
-		if rec.Code != 200 || !strings.Contains(rec.Body.String(), want) {
-			t.Fatalf("%s: %d", path, rec.Code)
-		}
-		if rec.Header().Get("Content-Security-Policy") == "" {
-			t.Fatalf("%s: no CSP", path)
-		}
+	if rec.Header().Get("Content-Security-Policy") == "" {
+		t.Fatal("no CSP")
+	}
+	// the enroll page is the Update VMs page's own
+	gone := httptest.NewRecorder()
+	h.ServeHTTP(gone, httptest.NewRequest("GET", "/enroll", nil))
+	if gone.Code != 404 {
+		t.Fatalf("/enroll: want 404, got %d", gone.Code)
 	}
 }
 

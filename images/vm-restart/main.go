@@ -4,7 +4,6 @@ package main
 
 import (
 	"context"
-	"embed"
 	"encoding/json"
 	"log"
 	"net/http"
@@ -14,21 +13,10 @@ import (
 	"time"
 )
 
-//go:embed web/enroll.html
-var web embed.FS
-
 type config struct {
 	VMs     []vmRef
 	Passkey *Passkey
 	Kube    vmAPI
-}
-
-func page(name string) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		b, _ := web.ReadFile(name)
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_, _ = w.Write(b)
-	}
 }
 
 func writeJSON(w http.ResponseWriter, code int, v any) {
@@ -39,9 +27,6 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 
 func handler(cfg config) http.Handler {
 	mux := http.NewServeMux()
-	// creates a passkey and shows its public key, which goes into keys.pem; nothing is stored. The Update VMs page forwards it, so the passkey
-	// belongs to the origin of that page
-	mux.HandleFunc("GET /enroll", page("web/enroll.html"))
 	mux.HandleFunc("GET /api/v1/restart/vms", func(w http.ResponseWriter, r *http.Request) {
 		// one deadline for all VMs, asked at the same time, so a slow API server does not stack the page's polls
 		ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
@@ -95,14 +80,13 @@ func handler(cfg config) http.Handler {
 	return secure(mux)
 }
 
-// secure sets the headers of a page that holds nothing but its own script.
+// secure sets the headers of an API that answers JSON and text only.
 func secure(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("Cache-Control", "no-store")
 		h.Set("X-Content-Type-Options", "nosniff")
-		// the pages of this service are the enroll page only
-		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+		h.Set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
 		next.ServeHTTP(w, r)
 	})
 }
