@@ -53,9 +53,11 @@ The image is `output/image/disk.raw`, with a 10 GB ext4 root partition (the fedo
 
 ## 3. Flash the microSD card
 
-Find the card with `lsblk` (below it is `/dev/sdX`; check twice, `dd` overwrites the device).
+Find the card with `lsblk` (below it is `/dev/sdX`; check twice, `dd` overwrites the device). The size must be the card's real size; `0B` means
+the reader does not see a card. If the desktop mounted the card, unmount its partitions first.
 
 ```sh
+sudo umount /dev/sdX*
 sudo dd if=output/image/disk.raw of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
@@ -68,14 +70,18 @@ The Pi 4 needs U-Boot, the firmware and the device tree files on the EFI partiti
 #!/bin/bash
 RELEASE=45
 mkdir -p /tmp/efi/boot/efi
-dnf install -y --downloadonly --release=$RELEASE --forcearch=aarch64 --destdir=/tmp/efi/ uboot-images-armv8 bcm283x-firmware bcm283x-overlays
+dnf download --releasever=$RELEASE --forcearch=aarch64 --destdir=/tmp/efi/ uboot-images-armv8 bcm283x-firmware bcm283x-overlays
 for rpm in /tmp/efi/*rpm; do rpm2cpio $rpm | cpio -idv -D /tmp/efi/; done
 mv /tmp/efi/usr/share/uboot/rpi_arm64/u-boot.bin /tmp/efi/boot/efi/rpi-u-boot.bin
 ```
 
 ```sh
-podman run -ti --rm -v "$(pwd)/tmp:/tmp" quay.io/fedora/fedora-bootc:45 /tmp/fetch_efi.sh
+podman run -ti --rm -v "$(pwd)/tmp:/tmp:Z" quay.io/fedora/fedora-bootc:45 /tmp/fetch_efi.sh
 ```
+
+The script uses `dnf download` because the `fedora-bootc:45` image has dnf5, where `--destdir` is not accepted by `install` and the release option is
+`--releasever`. The `:Z` relabels `tmp` for SELinux; without it the container cannot execute the script on an enforcing host ("Permission denied").
+The result is `tmp/efi/boot/efi/rpi-u-boot.bin`.
 
 Re-insert the card, find its FAT partition (the small one with the label `EFI-SYSTEM`), and copy the files into its root:
 
