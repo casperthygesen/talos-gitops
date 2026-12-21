@@ -18,3 +18,4 @@ resources:
   - validatingadmissionpolicy-zot-client-certificates.yaml
   - validatingadmissionpolicybinding-zot-client-certificates.yaml
   - validatingadmissionpolicy-fileserver-client-certificates.yaml
+  - validatingadmissionpolicybinding-fileserver-client-certificates.yaml
