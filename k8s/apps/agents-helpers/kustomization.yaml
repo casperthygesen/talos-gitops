@@ -36,6 +36,7 @@ configMapGenerator:
     files:
       - vm-upgrade/redpanda-connect.yaml
       - vm-upgrade/index.html
+      - vm-upgrade/enroll.html
   - name: vm-upgrade-restart-envoy-config
     namespace: agents-helpers-system
     files:

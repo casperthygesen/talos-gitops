@@ -367,7 +367,13 @@ processor_resources:
           - resource: set_flag
           - mapping: 'root = {"queued": true}'
 
-      - check: '@http_server_verb == "GET" && (@http_server_request_path == "/enroll" || @http_server_request_path == "/api/v1/restart/vms")'
+      - check: '@http_server_verb == "GET" && @http_server_request_path == "/enroll"'
+        processors:
+          - mapping: |
+              meta content_type = "text/html; charset=utf-8"
+              root = file("/etc/connect/enroll.html").string()
+
+      - check: '@http_server_verb == "GET" && @http_server_request_path == "/api/v1/restart/vms"'
         processors:
           - resource: restart_proxy_get
           - catch:
