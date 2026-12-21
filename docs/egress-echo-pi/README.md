@@ -90,8 +90,7 @@ mv /tmp/efi/usr/share/uboot/rpi_arm64/u-boot.bin /tmp/efi/boot/efi/rpi-u-boot.bi
 podman run -ti --rm -v "$(pwd)/tmp:/tmp:Z" quay.io/fedora/fedora-bootc:45 /tmp/fetch_efi.sh
 ```
 
-The script uses `dnf download` because the `fedora-bootc:45` image has dnf5, where `--destdir` is not accepted by `install` and the release option is
-`--releasever`. The `:Z` relabels `tmp` for SELinux; without it the container cannot execute the script on an enforcing host ("Permission denied").
+`dnf download` (dnf5 in `fedora-bootc:45`) fetches the three RPMs without their dependencies. `:Z` relabels `tmp` for SELinux, so the container can run the script.
 The result is `tmp/efi/boot/efi/rpi-u-boot.bin`.
 
 Re-insert the card, find its FAT partition (the small one with the label `EFI-SYSTEM`), and copy the files into its root:
