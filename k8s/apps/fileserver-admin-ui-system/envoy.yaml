@@ -1,5 +1,5 @@
 ---
-# Flux substitutes ${...} in this file: SPIFFE_PEER_SAN (cluster-vars.env) replaces the identity pattern below (warn mode).
+# Flux substitutes variables in this file (a dollar-brace in a comment breaks it): SPIFFE_PEER_SAN (cluster-vars.env) replaces the identity pattern below (warn mode).
 # The admin page of the fileserver: Omni reaches this proxy and nothing else. It holds no Secret and no token; it adds the pod's SPIRE
 # certificate to the call to the admin API, which accepts only this identity and routes only the calls the page makes.
 # The certificate and the trust bundle come from the SPIRE agent over SDS and follow its rotation; the server must present the

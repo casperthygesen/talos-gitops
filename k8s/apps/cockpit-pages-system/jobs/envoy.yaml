@@ -1,5 +1,5 @@
 ---
-# Flux substitutes ${...} in this file: SPIFFE_PEER_SAN (cluster-vars.env) replaces the identity pattern below (warn mode).
+# Flux substitutes variables in this file (a dollar-brace in a comment breaks it): SPIFFE_PEER_SAN (cluster-vars.env) replaces the identity pattern below (warn mode).
 # The client side of the mTLS call to jobs-api: connect talks plain HTTP on the loopback, this adds the pod's SPIRE certificate.
 # The certificate and the trust bundle come from the SPIRE agent over SDS and follow its rotation; the server must present the
 # identity of jobs-api.
