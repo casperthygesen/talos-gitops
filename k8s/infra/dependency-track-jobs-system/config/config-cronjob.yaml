@@ -10,6 +10,8 @@ metadata:
     jobs/description: Applies the Dependency-Track configuration (teams, API keys, properties, analyzers) and repairs drift. Safe to repeat.
     jobs/group: Dependency-Track
     jobs/order: "10"
+    jobs/impact: light
+    jobs/when: "After changing the Dependency-Track configuration, to apply it now."
     reloader.stakater.com/auto: "true"
 spec:
   schedule: "7 * * * *"

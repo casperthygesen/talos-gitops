@@ -12,6 +12,8 @@ metadata:
     jobs/description: "Re-synchronise the data blocks on all Garage nodes (repair blocks); run after a data volume was replaced."
     jobs/group: Storage
     jobs/order: "61"
+    jobs/impact: heavy
+    jobs/when: "After a Garage data volume was replaced."
 spec:
   # started from the Run jobs page, never by the schedule
   suspend: true

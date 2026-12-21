@@ -5,4 +5,5 @@ metadata:
   name: egress-test-system
   labels:
     portableinfo.cloud/zone: egress
+    jobs/run: "true" # the egress-test CronJob
     pod-security.kubernetes.io/enforce: restricted

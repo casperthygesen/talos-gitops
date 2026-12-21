@@ -11,15 +11,15 @@
   :root {
     color-scheme: light dark;
     --page: #f4f4f1; --card: #ffffff; --ink: #141413; --ink-2: #4a4843; --line: #e3e2da; --chip: #f4f4f1;
-    --accent: #1f63b5; --on-accent: #ffffff; --ok: #146c3e; --ok-bg: #dff3e8; --warn: #8a5a00; --warn-bg: #fff4d6; --bad: #a3231a; --bad-bg: #fde4e1;
+    --accent: #1f63b5; --on-accent: #ffffff; --btn: #dce9f9; --on-btn: #174f93; --btn-warn: #fdf0c8; --on-btn-warn: #7a5200; --btn-bad: #fbdcd8; --on-btn-bad: #a3231a; --ok: #146c3e; --ok-bg: #dff3e8; --warn: #8a5a00; --warn-bg: #fff4d6; --bad: #a3231a; --bad-bg: #fde4e1;
     --font: system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-    --fs-sm: 12px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 28px;
+    --fs-sm: 13px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 28px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --page: #0d0d0d; --card: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --line: #2c2c2a; --chip: #232321;
-      --accent: #3987e5; --ok: #3cc58a; --ok-bg: #12301f; --warn: #f2d98a; --warn-bg: #3a2f10; --bad: #ff9b8f; --bad-bg: #4a1a16;
+      --accent: #3987e5; --btn: #1c2f4a; --on-btn: #8bbcf4; --btn-warn: #3a2f10; --on-btn-warn: #f2d98a; --btn-bad: #4a1a16; --on-btn-bad: #ff9b8f; --ok: #3cc58a; --ok-bg: #12301f; --warn: #f2d98a; --warn-bg: #3a2f10; --bad: #ff9b8f; --bad-bg: #4a1a16;
     }
   }
   * { box-sizing: border-box; }
@@ -32,57 +32,79 @@
   .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
   h1 { font-size: var(--fs-xl); line-height: 1.25; margin: 0 0 2px; }
   .sub { margin: 0 0 16px; color: var(--ink-2); font-size: var(--fs-md); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; }
+  main { max-width: 820px; }
+  /* one panel per section, hairlines between the jobs */
+  details.sec { margin: 0 0 16px; padding: 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  details.sec > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; padding: 8px 0; cursor: pointer; list-style: none; }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  details.sec > summary::before { content: "\25b8"; color: var(--ink-2); width: 1em; }
+  details.sec[open] > summary::before { content: "\25be"; }
+  details.sec > summary:focus-visible, details.job > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  h2 { margin: 0; font-size: var(--fs-sm); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+  .hint { color: var(--ink-2); font-size: var(--fs-sm); }
+  @media (max-width: 639px) { .hint { display: none; } }
   ul { list-style: none; margin: 0; padding: 0; }
-  .card + .card, #jobs > .card { margin-bottom: 16px; }
-  h2 { margin: 12px 0 0; font-size: var(--fs-sm); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
-  li.job { display: grid; gap: 6px 12px; grid-template-columns: minmax(0, 1fr) auto; align-items: start; padding: 14px 0; border-top: 1px solid var(--line); }
-  li.job:first-child { border-top: 0; }
-  .id { grid-column: 1; min-width: 0; }
-  .ns { display: block; color: var(--ink-2); font-family: var(--mono); font-size: var(--fs-sm); overflow-wrap: anywhere; }
-  .name { font-family: var(--mono); font-size: var(--fs-lg); font-weight: 600; overflow-wrap: anywhere; }
-  .desc { grid-column: 1 / -1; margin: 0; color: var(--ink-2); font-size: var(--fs-md); }
-  /* three labelled facts: when it runs next, its schedule, when it last ran */
-  .facts { grid-column: 1 / -1; display: grid; gap: 6px 24px; margin: 4px 0 0; grid-template-columns: 1fr; }
-  .fact { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 0 8px; align-items: baseline; font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
-  .fact .lbl { color: var(--ink-2); font-size: var(--fs-sm); }
-  .fact .val { overflow-wrap: anywhere; }
-  .fact .val small { display: block; color: var(--ink-2); font-size: var(--fs-sm); }
-  .when { font-weight: 600; }
-  .msg { grid-column: 1 / -1; }
-  @media (min-width: 640px) {
-    .facts { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) minmax(0, 1fr); }
-    .fact { grid-template-columns: 1fr; gap: 1px; align-content: start; align-items: start; }
-  }
-  .msg { margin: 4px 0 0; padding: 8px 12px; border-radius: 10px; font-size: var(--fs-md); font-weight: 600; white-space: pre-line; }
+  li.job { display: grid; gap: 4px 14px; align-items: start; padding: 16px 0; border-top: 1px solid var(--line);
+           grid-template-columns: 12px minmax(0, 1fr) auto; grid-template-areas: "dot main btn" ". times times" ". msg msg"; }
+  @media (min-width: 640px) { li.job { grid-template-columns: 12px minmax(0, 1fr) 9.5em auto; grid-template-areas: "dot main times btn" ". msg msg msg"; } }
+  .dot { grid-area: dot; margin-top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--ink-2); opacity: .5; }
+  .dot.succeeded { background: var(--ok); opacity: 1; }
+  .dot.failed { background: var(--bad); opacity: 1; }
+  .dot.running { background: var(--accent); opacity: 1; }
+  .main { grid-area: main; min-width: 0; }
+  .title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+  .name { font-size: var(--fs-lg); font-weight: 600; overflow-wrap: anywhere; }
+  .ns { color: var(--ink-2); font-family: var(--mono); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+  .desc { margin: 2px 0 0; color: var(--ink-2); font-size: var(--fs-md); }
+  .whenrun { margin: 6px 0 0; font-size: var(--fs-md); }
+  .whenrun .lbl { margin-right: 6px; color: var(--ink-2); font-size: var(--fs-sm); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .times { grid-area: times; display: grid; gap: 1px; font-size: var(--fs-sm); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .times:not(:has(> div:not([hidden]))) { display: none; }
+  .times .v { color: var(--ink); font-size: var(--fs-md); }
+  @media (min-width: 640px) { .times { padding-top: 2px; } }
+  .msg { grid-area: msg; margin: 4px 0 0; padding: 8px 12px; border-radius: 8px; font-size: var(--fs-md); white-space: pre-line; }
   .msg:empty { display: none; }
   .msg.ok { color: var(--ok); background: var(--ok-bg); }
   .msg.warn { color: var(--warn); background: var(--warn-bg); }
+  .badge { display: inline-block; padding: 0 8px; border-radius: 999px; font-family: var(--font); font-size: var(--fs-sm); font-weight: 600; background: var(--chip); color: var(--ink-2); }
   .badge.run, .badge.succeeded { background: var(--ok-bg); color: var(--ok); }
-  .badge.failed { background: var(--bad-bg); color: var(--bad); }
-  .badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; background: var(--warn-bg); color: var(--warn); }
-  button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); cursor: pointer; grid-row: 1; grid-column: 2; align-self: start; min-width: 8.5em; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-  button.secondary { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
-  button.confirm { background: var(--warn-bg); color: var(--warn); box-shadow: inset 0 0 0 2px var(--warn); }
+  .badge.failed, .badge.disruptive { background: var(--bad-bg); color: var(--bad); }
+  .badge.heavy { background: var(--warn-bg); color: var(--warn); }
+  /* Run now: a soft tint in the impact colour (blue light, yellow heavy, red disruptive), a little darker on hover, a ring when armed */
+  button { font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button.run { grid-area: btn; min-height: 36px; min-width: 6.5em; padding: 4px 14px; border-radius: 8px; font-size: var(--fs-md); font-weight: 600; background: var(--btn); color: var(--on-btn); border: 1px solid transparent; }
+  @media (pointer: coarse) { button.run { min-height: 44px; } }
+  button.run.warn { background: var(--btn-warn); color: var(--on-btn-warn); }
+  button.run.danger { background: var(--btn-bad); color: var(--on-btn-bad); }
+  button.run:hover { filter: brightness(.94); }
+  @media (prefers-color-scheme: dark) { button.run:hover { filter: brightness(1.25); } }
+  button.run.confirm { outline: 2px solid currentColor; outline-offset: 2px; }
   button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   button:disabled { opacity: .5; cursor: default; }
-  /* last run's log: a toggle under the facts opens a monospace panel with the newest Job's pod log */
-  .logs { grid-column: 1 / -1; }
-  button.linklike { grid-row: auto; grid-column: auto; min-width: 0; min-height: 44px; padding: 4px 0; background: transparent; color: var(--accent); border-radius: 6px; }
+  /* details: schedule, namespace and the last run's log */
+  details.job { margin-top: 2px; }
+  details.job > summary { display: inline-flex; align-items: center; min-height: 36px; color: var(--ink-2); font-size: var(--fs-sm); cursor: pointer; }
+  details.job > summary:hover { color: var(--accent); }
+  @media (pointer: coarse) { details.job > summary { min-height: 44px; } }
+  .kv { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 2px 8px; margin: 0 0 4px; font-size: var(--fs-md); }
+  .kv dt { color: var(--ink-2); font-size: var(--fs-sm); }
+  .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .kv dd small { display: block; color: var(--ink-2); font-family: var(--mono); font-size: var(--fs-sm); }
+  .logs { margin-top: 4px; }
+  button.linklike { min-height: 36px; padding: 2px 0; background: transparent; border: 0; color: var(--accent); font-size: var(--fs-md); border-radius: 6px; }
   button.linklike:hover { text-decoration: underline; }
   .logbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-  .logbar .meta { color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .logbar .meta2 { color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .logbar .refresh { margin-left: auto; }
-  pre.log { margin: 4px 0 6px; padding: 10px 12px; max-height: 22em; overflow: auto; border-radius: 10px; background: var(--chip); border: 1px solid var(--line);
+  pre.log { margin: 4px 0 6px; padding: 10px 12px; max-height: 22em; overflow: auto; border-radius: 8px; background: var(--card); border: 1px solid var(--line);
             font: var(--fs-sm)/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
   pre.log.empty { color: var(--ink-2); font-style: italic; }
   .none { margin: 0; padding: 14px 0; color: var(--ink-2); font-size: var(--fs-md); }
   .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .stamp { color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .stamp:empty { display: none; }
-  .banner { margin: 0 0 16px; padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); font-size: var(--fs-md); white-space: pre-line; }
+  .banner { margin: 0 0 16px; padding: 10px 14px; border-radius: 8px; background: var(--warn-bg); color: var(--warn); font-size: var(--fs-md); white-space: pre-line; }
   .banner:empty { display: none; }
-  .status:not(:has(.none:not([hidden]))) { display: none; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -90,13 +112,11 @@
 <main>
   <div class="topline"><a class="back" href="@@COCKPIT_URL@@">← Cockpit</a><span id="updated" class="stamp" role="status"></span></div>
   <h1>Run jobs</h1>
-  <p class="sub">Scheduled CronJobs and when they run next. Run now starts one from its own template; Show logs reads the newest run's log.</p>
+  <p class="sub">What is worth running by hand, and what only after something broke. Most jobs run themselves; Run now starts one from its own template.</p>
   <p id="error" class="banner" role="alert"></p>
   <div id="jobs"></div>
-  <section class="card status" aria-label="Status">
-    <p id="loading" class="none">Loading jobs&hellip;</p>
-    <p id="none" class="none" hidden>No namespace allows running jobs.</p>
-  </section>
+  <p id="loading" class="none">Loading jobs&hellip;</p>
+  <p id="none" class="none" hidden>No namespace allows running jobs.</p>
 </main>
 <script>
 (function () {
@@ -141,33 +161,26 @@
   function whenText(j) {
     if (j.suspended) return "Suspended";
     var n = nextOf(j);
-    return n ? "in " + span(n - Date.now()) + " (" + new Date(n).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) + ")" : "unknown";
+    // without Croner (script blocked) the schedule in words is still better than "unknown"
+    return n ? "in " + span(n - Date.now()) + " (" + new Date(n).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) + ")" : cronWords(j.schedule);
   }
   function lastText(j) {
     var t = Date.parse(j.last_run);
     return isNaN(t) ? "never" : span(Date.now() - t) + " ago";
   }
 
-  // fixed order: groups by their lowest jobs/order, jobs by jobs/order inside a group, then by name; jobs without a group or order come last
-  var NO_GROUP = "Other";
+  // Two sections: the scheduled CronJobs, and the suspended ones, which only run when started by hand. Inside a section: jobs/order, then namespace and name;
+  // a failed job moves to the top when the status arrives (tick), without rebuilding the cards.
+  var SECTIONS = [
+    { key: "sched", title: "Scheduled", hint: "They run themselves; Run now starts an extra run", open: true },
+    { key: "manual", title: "Manual only", hint: "Never scheduled; run after a specific event", open: true }
+  ];
+  function sectionOf(j) { return j.suspended ? "manual" : "sched"; }
   function orderOf(j) { var n = parseInt(j.order, 10); return isNaN(n) ? Infinity : n; }
   function byName(a, b) { var x = a.namespace + "/" + a.name, y = b.namespace + "/" + b.name; return x < y ? -1 : x > y ? 1 : 0; }
-  function sorted() {
-    return (status.cronjobs || []).slice().sort(function (a, b) {
-      var oa = orderOf(a), ob = orderOf(b);
-      return oa === ob ? byName(a, b) : oa < ob ? -1 : 1;
-    });
-  }
-  function grouped() {
-    var groups = [], byGroup = {};
-    sorted().forEach(function (j) {
-      var g = j.group || NO_GROUP;
-      if (!byGroup.hasOwnProperty(g)) { byGroup[g] = { name: g, jobs: [] }; groups.push(byGroup[g]); }
-      byGroup[g].jobs.push(j);
-    });
-    // the ungrouped jobs stay last whatever their order
-    return groups.filter(function (g) { return g.name !== NO_GROUP; }).concat(groups.filter(function (g) { return g.name === NO_GROUP; }));
-  }
+  function byOrder(a, b) { var oa = orderOf(a), ob = orderOf(b); return oa === ob ? byName(a, b) : oa < ob ? -1 : 1; }
+  function impactOf(j) { return j.impact === "heavy" || j.impact === "disruptive" ? j.impact : "light"; }
+  function resultOf(j) { return j.running ? "running" : j.last_result || "never"; }
 
   // "Show logs" fetches the log of the CronJob's newest Job (manual runs included) and refreshes it every 5 s while the panel is open
   function logsPanel(j) {
@@ -175,7 +188,7 @@
     var bar = el("div", undefined, "logbar");
     var toggle = el("button", "Show logs", "linklike");
     toggle.type = "button"; toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-label", "Show logs: " + label);
-    var meta = el("span", "", "meta"); meta.setAttribute("role", "status");
+    var meta = el("span", "", "meta2"); meta.setAttribute("role", "status");
     var refresh = el("button", "Refresh", "linklike refresh"); refresh.type = "button"; refresh.hidden = true;
     refresh.setAttribute("aria-label", "Refresh logs: " + label);
     bar.appendChild(toggle); bar.appendChild(meta); bar.appendChild(refresh);
@@ -213,68 +226,99 @@
     return box;
   }
 
-  // the description, group and order come from the CronJob's jobs/description, jobs/group and jobs/order annotations
+  // description, group, order, impact and when come from the CronJob's jobs/* annotations
+  function jobRow(j, idx) {
+    var label = j.namespace + "/" + j.name, impact = impactOf(j);
+    var li = el("li", undefined, "job");
+    li.setAttribute("data-key", label);
+    li.setAttribute("data-i", String(idx));
+    li.appendChild(el("span", "", "dot"));
+    var main = el("div", undefined, "main");
+    var title = el("div", undefined, "title");
+    title.appendChild(el("span", j.name, "name"));
+    title.appendChild(el("span", j.namespace, "ns"));
+    if (impact !== "light") title.appendChild(el("span", impact, "badge " + impact));
+    title.appendChild(el("span", "", "badge state"));
+    main.appendChild(title);
+    main.appendChild(el("p", j.description || "No description. Add the annotation jobs/description to the CronJob.", "desc"));
+    if (j.when) {
+      var w = el("p", undefined, "whenrun");
+      w.appendChild(el("span", "When", "lbl"));
+      w.appendChild(document.createTextNode(j.when));
+      main.appendChild(w);
+    }
+    var det = el("details", undefined, "job");
+    det.appendChild(el("summary", "Schedule and logs"));
+    var kv = el("dl", undefined, "kv");
+    kv.appendChild(el("dt", "Schedule")); kv.appendChild(el("dd", "", "sched"));
+    kv.appendChild(el("dt", "Namespace")); kv.appendChild(el("dd", j.namespace));
+    kv.appendChild(el("dt", "Group")); kv.appendChild(el("dd", j.group || "Other"));
+    det.appendChild(kv);
+    det.appendChild(logsPanel(j));
+    main.appendChild(det);
+    li.appendChild(main);
+    var times = el("div", undefined, "times");
+    [["Next", "next"], ["Last", "last"]].forEach(function (f) {
+      var d = el("div");
+      d.appendChild(el("span", f[0] + " ", "lbl"));
+      d.appendChild(el("span", "", "v " + f[1]));
+      times.appendChild(d);
+    });
+    li.appendChild(times);
+    var b = el("button", "Run now", "run" + (impact === "heavy" ? " warn" : impact === "disruptive" ? " danger" : ""));
+    b.type = "button";
+    b.setAttribute("aria-label", "Run now: " + label);
+    li.appendChild(b);
+    var msg = el("p", "", "msg");
+    msg.setAttribute("role", "status");
+    li.appendChild(msg);
+    // a light job starts on the first tap. For a heavy or disruptive one the first tap arms the button for four seconds and
+    // states when to run it; taps in the first moments after arming are ignored, so a double tap cannot start the job; the next tap starts it
+    var armed = null, armedAt = 0, lock = impact === "disruptive" ? 1500 : 600;
+    var ask = impact === "disruptive" ? "Disruptive. Run?" : "Heavy. Run?";
+    function disarm() { clearTimeout(armed); armed = null; b.textContent = "Run now"; b.setAttribute("aria-label", "Run now: " + label); b.classList.remove("confirm"); }
+    b.addEventListener("click", function () {
+      if (impact === "light") { msg.textContent = ""; msg.className = "msg"; run(j, b, msg); return; }
+      if (!armed) {
+        armed = setTimeout(disarm, 4000); armedAt = Date.now();
+        b.textContent = ask; b.setAttribute("aria-label", ask + " " + label); b.classList.add("confirm");
+        msg.textContent = !j.when ? "" : (impact === "disruptive" ? "Disruptive. " : "Heavy. ") + "Run it " + j.when.charAt(0).toLowerCase() + j.when.slice(1);
+        msg.className = "msg warn";
+        return;
+      }
+      if (Date.now() - armedAt < lock) return;
+      disarm();
+      msg.textContent = ""; msg.className = "msg";
+      run(j, b, msg);
+    });
+    return li;
+  }
+
   function build() {
-    var groups = grouped(), jobs = [];
-    groups.forEach(function (g) { jobs = jobs.concat(g.jobs); });
-    var key = jobs.map(function (j) { return j.group + "|" + j.order + "|" + j.namespace + "/" + j.name + "|" + j.description + "|" + j.schedule + "|" + j.time_zone + "|" + j.suspended; }).join(",");
+    var jobs = (status.cronjobs || []).slice().sort(byOrder);
+    var key = jobs.map(function (j) { return [j.group, j.order, j.namespace + "/" + j.name, j.description, j.schedule, j.time_zone, j.suspended, j.impact, j.when].join("|"); }).join(",");
     $("none").hidden = jobs.length > 0;
     if (key === jobsKey) return;
     jobsKey = key;
+    var openState = {};
+    Array.prototype.forEach.call(document.querySelectorAll("#jobs details.sec"), function (d) { openState[d.getAttribute("data-sec")] = d.open; });
     var root = $("jobs");
     while (root.firstChild) root.removeChild(root.firstChild);
-    groups.forEach(function (g, i) {
-    var panel = el("section", undefined, "card");
-    var heading = el("h2", g.name);
-    heading.id = "group-" + i;
-    panel.setAttribute("aria-labelledby", heading.id);
-    panel.appendChild(heading);
-    var list = el("ul");
-    panel.appendChild(list);
-    root.appendChild(panel);
-    g.jobs.forEach(function (j) {
-      var li = el("li", undefined, "job");
-      li.setAttribute("data-key", j.namespace + "/" + j.name);
-      var id = el("div", undefined, "id");
-      id.appendChild(el("span", j.namespace, "ns"));
-      var name = el("div", j.name, "name");
-      if (j.suspended) name.appendChild(el("span", "suspended", "badge"));
-      var live = el("span", "running", "badge run");
-      live.hidden = true;
-      name.appendChild(live);
-      id.appendChild(name);
-      li.appendChild(id);
-      var b = el("button", "Run now", j.suspended ? "secondary" : "");
-      b.type = "button";
-      var label = j.namespace + "/" + j.name;
-      b.setAttribute("aria-label", "Run now: " + label);
-      li.appendChild(b);
-      li.appendChild(el("p", j.description || "No description. Add the annotation jobs/description to the CronJob.", "desc"));
-      var facts = el("div", undefined, "facts");
-      [["Next run", "when"], ["Schedule", "sched"], ["Last run", "last"]].forEach(function (f) {
-        var d = el("div", undefined, "fact");
-        d.appendChild(el("span", f[0], "lbl"));
-        d.appendChild(el("span", "", "val " + f[1]));
-        facts.appendChild(d);
-      });
-      li.appendChild(facts);
-      var msg = el("p", "", "msg");
-      msg.setAttribute("role", "status");
-      li.appendChild(msg);
-      li.appendChild(logsPanel(j));
-      // a first tap arms the button for four seconds; the second one starts the job
-      var armed = null;
-      b.addEventListener("click", function () {
-        if (!armed) {
-          armed = setTimeout(function () { armed = null; b.textContent = "Run now"; b.setAttribute("aria-label", "Run now: " + label); b.classList.remove("confirm"); }, 4000);
-          b.textContent = "Confirm run?"; b.setAttribute("aria-label", "Confirm run?: " + label); b.classList.add("confirm"); msg.textContent = ""; msg.className = "msg";
-          return;
-        }
-        clearTimeout(armed); armed = null; b.classList.remove("confirm"); b.setAttribute("aria-label", "Run now: " + label);
-        run(j, b, msg);
-      });
-      list.appendChild(li);
-    });
+    SECTIONS.forEach(function (sec) {
+      var mine = jobs.filter(function (j) { return sectionOf(j) === sec.key; });
+      if (!mine.length) return;
+      var d = el("details", undefined, "sec");
+      d.setAttribute("data-sec", sec.key);
+      d.open = openState.hasOwnProperty(sec.key) ? openState[sec.key] : sec.open;
+      var sum = el("summary");
+      sum.appendChild(el("h2", sec.title + " \u00b7 " + mine.length));
+      sum.appendChild(el("span", sec.hint, "hint"));
+      sum.appendChild(el("span", "", "badge failed secfail"));
+      d.appendChild(sum);
+      var list = el("ul");
+      mine.forEach(function (j, i) { list.appendChild(jobRow(j, i)); });
+      d.appendChild(list);
+      root.appendChild(d);
     });
   }
 
@@ -283,18 +327,38 @@
     if (!status) return;
     var byKey = {};
     (status.cronjobs || []).forEach(function (j) { byKey[j.namespace + "/" + j.name] = j; });
-    Array.prototype.forEach.call(document.querySelectorAll("#jobs li"), function (li) {
+    Array.prototype.forEach.call(document.querySelectorAll("#jobs ul"), function (ul) {
+      var items = Array.prototype.slice.call(ul.children);
+      // failed jobs first, otherwise the built order
+      items.sort(function (a, b) {
+        var fa = byKey[a.getAttribute("data-key")] && resultOf(byKey[a.getAttribute("data-key")]) === "failed" ? 0 : 1;
+        var fb = byKey[b.getAttribute("data-key")] && resultOf(byKey[b.getAttribute("data-key")]) === "failed" ? 0 : 1;
+        return fa !== fb ? fa - fb : a.getAttribute("data-i") - b.getAttribute("data-i");
+      });
+      items.forEach(function (li, i) { if (ul.children[i] !== li) ul.insertBefore(li, ul.children[i]); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#jobs li.job"), function (li) {
       var j = byKey[li.getAttribute("data-key")];
       if (!j) return;
-      li.querySelector(".when").textContent = whenText(j);
+      var res = resultOf(j);
+      li.querySelector(".dot").className = "dot " + res;
+      var nx = li.querySelector(".next"), la = li.querySelector(".last");
+      nx.textContent = j.suspended ? "" : whenText(j);
+      nx.parentNode.hidden = j.suspended;
+      la.textContent = res === "never" ? "" : lastText(j);
+      la.parentNode.hidden = res === "never";
       var sc = li.querySelector(".sched"), words = cronWords(j.schedule), zone = j.time_zone || "UTC";
-      sc.textContent = words === j.schedule ? j.schedule + " (" + zone + ")" : words + " (" + zone + ")";
-      if (words !== j.schedule) { var raw = el("small", j.schedule); sc.appendChild(raw); }
-      var last = li.querySelector(".last");
-      last.textContent = lastText(j);
-      // the outcome of the newest finished Job, so a red run is visible without kubectl
-      if (j.last_result) last.appendChild(el("span", j.last_result, "badge " + j.last_result));
-      li.querySelector(".badge.run").hidden = !j.running;
+      sc.textContent = j.suspended ? "Suspended; runs only when started by hand" : (words === j.schedule ? j.schedule : words) + " (" + zone + ")";
+      if (!j.suspended && words !== j.schedule) sc.appendChild(el("small", j.schedule));
+      // only the states that need attention get a badge; a healthy job is just a green dot
+      var st = li.querySelector(".state");
+      st.textContent = res === "failed" || res === "running" ? res : "";
+      st.className = "badge state " + (res === "running" ? "run" : res);
+      st.hidden = !st.textContent;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#jobs details.sec"), function (d) {
+      var n = d.querySelectorAll("li.job .dot.failed").length, f = d.querySelector(".secfail");
+      f.textContent = n + " failed"; f.hidden = n === 0;
     });
   }
 
