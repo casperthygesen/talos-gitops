@@ -35,6 +35,8 @@ spec:
             - -c
             - /etc/envoy/envoy.yaml
             - --disable-hot-restart
+            - --concurrency
+            - "1"
           ports:
             - name: http
               containerPort: 8080
