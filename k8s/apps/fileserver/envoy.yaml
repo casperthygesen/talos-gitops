@@ -1,4 +1,5 @@
 ---
+# SPIFFE_PEER_SAN (cluster-vars.env) replaces the identity pattern below: warn mode.
 # Only the admin page pod in fileserver-admin-ui-system may call the admin API: a client certificate from SPIRE with exactly this identity.
 # The server certificate and the trust bundle come from the SPIRE agent over SDS and follow its rotation. Only the calls the page makes are
 # routed (no /api/token); everything else answers 404. The admin container listens on the loopback.
@@ -46,7 +47,8 @@ static_resources:
                     match_typed_subject_alt_names:
                       - san_type: URI
                         matcher:
-                          exact: spiffe://spire.portableinfo.cloud/ns/fileserver-admin-ui-system/sa/fileserver-admin-ui
+                          safe_regex:
+                            regex: '${SPIFFE_PEER_SAN:=spiffe://spire[.]portableinfo[.]cloud/ns/fileserver-admin-ui-system/sa/fileserver-admin-ui}'
                   validation_context_sds_secret_config:
                     name: ROOTCA
                     sds_config:
@@ -139,6 +141,21 @@ static_resources:
                             cluster: admin
                             timeout: 0s
                 http_filters:
+                  - name: envoy.filters.http.rbac
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC
+                      # counts the calls whose peer identity is not the expected one (also when SPIFFE_PEER_SAN lets them through); enforces nothing
+                      shadow_rules_stat_prefix: spiffe_
+                      shadow_rules:
+                        action: ALLOW
+                        policies:
+                          peer:
+                            permissions:
+                              - any: true
+                            principals:
+                              - authenticated:
+                                  principal_name:
+                                    exact: spiffe://spire.portableinfo.cloud/ns/fileserver-admin-ui-system/sa/fileserver-admin-ui
                   - name: envoy.filters.http.router
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router

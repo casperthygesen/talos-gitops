@@ -51,9 +51,6 @@ configMapGenerator:
       - elevate/keys.pem
   - name: jobs-api-envoy-config
     namespace: cockpit-system
-    options:
-      annotations:
-        kustomize.toolkit.fluxcd.io/substitute: disabled
     files:
       - jobs-api/envoy.yaml
   - name: jobs-api-connect-config

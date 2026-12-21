@@ -1,0 +1,25 @@
+# No Alertmanager: alerts are only read from Prometheus (/api/v1/alerts), see the cluster-alerts skill. The ruleSelector requires the release label.
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: spiffe-alerts
+  namespace: kube-prometheus-stack-system
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: spiffe
+      rules:
+        - alert: SpiffeIdentityMismatch
+          # RBAC shadow rule of the mTLS servers: it counts a call whose peer identity is not the expected one. In warn mode (SPIFFE_PEER_SAN in
+          # cluster-vars.env) the call is still served; in enforce mode the handshake fails first and this stays at zero.
+          expr: sum by (namespace, pod) (increase({__name__=~"envoy_http.*spiffe_shadow_denied"}[10m])) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: A SPIRE mTLS server served a caller with an unexpected identity ({{ $labels.namespace }}/{{ $labels.pod }})
+            description: >-
+              {{ $value | humanize }} calls in 10m reached {{ $labels.namespace }}/{{ $labels.pod }} with a SPIFFE identity other than the expected one
+              while SPIFFE_PEER_SAN lets them through.

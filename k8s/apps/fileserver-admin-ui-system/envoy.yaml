@@ -1,4 +1,5 @@
 ---
+# SPIFFE_PEER_SAN (cluster-vars.env) replaces the identity pattern below: warn mode.
 # The admin page of the fileserver: Omni reaches this proxy and nothing else. It holds no Secret and no token; it adds the pod's SPIRE
 # certificate to the call to the admin API, which accepts only this identity and routes only the calls the page makes.
 # The certificate and the trust bundle come from the SPIRE agent over SDS and follow its rotation; the server must present the
@@ -100,7 +101,8 @@ static_resources:
                 match_typed_subject_alt_names:
                   - san_type: URI
                     matcher:
-                      exact: spiffe://spire.portableinfo.cloud/ns/fileserver-system/sa/fileserver
+                      safe_regex:
+                        regex: '${SPIFFE_PEER_SAN:=spiffe://spire[.]portableinfo[.]cloud/ns/fileserver-system/sa/fileserver}'
               validation_context_sds_secret_config:
                 name: ROOTCA
                 sds_config:

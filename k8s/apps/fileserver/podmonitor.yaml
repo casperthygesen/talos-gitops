@@ -16,3 +16,5 @@ spec:
       path: /metrics
     - port: m-upload
       path: /metrics
+    - port: m-mtls
+      path: /stats/prometheus

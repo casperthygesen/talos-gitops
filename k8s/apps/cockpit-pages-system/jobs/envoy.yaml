@@ -1,4 +1,5 @@
 ---
+# SPIFFE_PEER_SAN (cluster-vars.env) replaces the identity pattern below: warn mode.
 # The client side of the mTLS call to jobs-api: connect talks plain HTTP on the loopback, this adds the pod's SPIRE certificate.
 # The certificate and the trust bundle come from the SPIRE agent over SDS and follow its rotation; the server must present the
 # identity of jobs-api.
@@ -96,7 +97,8 @@ static_resources:
                 match_typed_subject_alt_names:
                   - san_type: URI
                     matcher:
-                      exact: spiffe://spire.portableinfo.cloud/ns/cockpit-system/sa/job-runner
+                      safe_regex:
+                        regex: '${SPIFFE_PEER_SAN:=spiffe://spire[.]portableinfo[.]cloud/ns/cockpit-system/sa/job-runner}'
               validation_context_sds_secret_config:
                 name: ROOTCA
                 sds_config:
