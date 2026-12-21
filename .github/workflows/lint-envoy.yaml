@@ -62,9 +62,11 @@ jobs:
           for file in "${files[@]}"; do
             echo "::group::${file}"
             dir=$(mktemp -d -p "${RUNNER_TEMP}")
-            mkdir "${dir}/tls" "${dir}/ca" "${dir}/spiffe"
+            mkdir "${dir}/tls" "${dir}/ca" "${dir}/spiffe" "${dir}/vm" "${dir}/client-ca"
             cp "${RUNNER_TEMP}"/tls.{crt,key} "${dir}/tls/"
             cp "${RUNNER_TEMP}"/tls.{crt,key} "${dir}/spiffe/"
+            cp "${RUNNER_TEMP}"/tls.{crt,key} "${dir}/vm/"
+            cp "${RUNNER_TEMP}/tls.crt" "${dir}/client-ca/ca.crt"
             cp "${RUNNER_TEMP}/tls.crt" "${dir}/ca/ca.crt"
             # Flux substitutes the variables in the cluster: take their defaults
             sed -E 's/\$\{[A-Z_]+:=([^}]*)\}/\1/g' "${file}" > "${dir}/envoy.yaml"
@@ -72,6 +74,7 @@ jobs:
             if [ -f "${sds}" ]; then cp "${sds}" "${dir}/"; fi
             chmod -R a+rX "${dir}"
             podman run --rm --volume "${dir}:/etc/envoy:ro" --volume "${dir}/spiffe:/var/run/secrets/spiffe.io:ro" \
+              --volume "${dir}/vm:/etc/fileserver-vm:ro" --volume "${dir}/client-ca:/etc/fileserver-client-ca:ro" \
               "mirror.gcr.io/envoyproxy/envoy:distroless-v${ENVOY_VERSION}" --mode validate -c /etc/envoy/envoy.yaml \
               || { echo "::error file=${file}::invalid Envoy config"; failed=1; }
             echo "::endgroup::"
