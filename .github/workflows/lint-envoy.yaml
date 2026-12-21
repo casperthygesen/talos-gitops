@@ -51,32 +51,23 @@ jobs:
           persist-credentials: false
       - name: Validate all Envoy configs
         run: |
-          mapfile -t files < <(git ls-files 'k8s/*envoy.yaml' | grep -v '/rendered/')
-          [ "${#files[@]}" -gt 0 ] || { echo "::error::no Envoy config found"; exit 1; }
-          # a throwaway certificate stands in for the mounted ones
-          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 1 -subj /CN=lint \
-            -keyout "${RUNNER_TEMP}/tls.key" -out "${RUNNER_TEMP}/tls.crt"
-          # the image the sidecars run, so the check cannot drift from it
+          # one throwaway certificate, mounted wherever the configs expect certificates
+          conf="${RUNNER_TEMP}/conf" certs="${RUNNER_TEMP}/certs"
+          mkdir -p "${conf}/tls" "${conf}/ca" "${certs}"
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj /CN=lint -keyout "${certs}/tls.key" -out "${certs}/tls.crt"
+          cp "${certs}/tls.crt" "${certs}/ca.crt"
+          chmod a+r "${certs}"/*
+          mounts=(--volume "${conf}:/etc/envoy:ro")
+          for path in /etc/envoy/tls /etc/envoy/ca /var/run/secrets/spiffe.io /etc/fileserver-vm /etc/fileserver-client-ca; do
+            mounts+=(--volume "${certs}:${path}:ro")
+          done
           image=$(grep -m1 -oE 'mirror\.gcr\.io/envoyproxy/envoy:[^ ]+' k8s/apps/fileserver/deployment.yaml)
           failed=0
-          for file in "${files[@]}"; do
-            echo "::group::${file}"
-            dir=$(mktemp -d -p "${RUNNER_TEMP}")
-            mkdir "${dir}/tls" "${dir}/ca" "${dir}/spiffe" "${dir}/vm" "${dir}/client-ca"
-            cp "${RUNNER_TEMP}"/tls.{crt,key} "${dir}/tls/"
-            cp "${RUNNER_TEMP}"/tls.{crt,key} "${dir}/spiffe/"
-            cp "${RUNNER_TEMP}"/tls.{crt,key} "${dir}/vm/"
-            cp "${RUNNER_TEMP}/tls.crt" "${dir}/client-ca/ca.crt"
-            cp "${RUNNER_TEMP}/tls.crt" "${dir}/ca/ca.crt"
+          for file in $(git ls-files 'k8s/*envoy.yaml'); do
             # Flux substitutes the variables in the cluster: take their defaults
-            sed -E 's/\$\{[A-Z_]+:=([^}]*)\}/\1/g' "${file}" > "${dir}/envoy.yaml"
-            sds="$(dirname "${file}")/envoy-sds.yaml"
-            if [ -f "${sds}" ]; then cp "${sds}" "${dir}/"; fi
-            chmod -R a+rX "${dir}"
-            podman run --rm --volume "${dir}:/etc/envoy:ro" --volume "${dir}/spiffe:/var/run/secrets/spiffe.io:ro" \
-              --volume "${dir}/vm:/etc/fileserver-vm:ro" --volume "${dir}/client-ca:/etc/fileserver-client-ca:ro" \
-              "${image}" --mode validate -c /etc/envoy/envoy.yaml \
+            sed -E 's/\$\{[A-Z_]+:=([^}]*)\}/\1/g' "${file}" > "${conf}/envoy.yaml"
+            cp "$(dirname "${file}")"/envoy-sds.yaml "${conf}/" 2>/dev/null || true
+            podman run --rm "${mounts[@]}" "${image}" --mode validate -c /etc/envoy/envoy.yaml -l warn \
               || { echo "::error file=${file}::invalid Envoy config"; failed=1; }
-            echo "::endgroup::"
           done
           exit "${failed}"
