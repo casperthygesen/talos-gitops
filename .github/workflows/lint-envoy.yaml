@@ -10,9 +10,6 @@ concurrency:
   group: lint-envoy-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
-env:
-  ENVOY_VERSION: "1.40.2" # renovate: datasource=docker depName=mirror.gcr.io/envoyproxy/envoy versioning=semver
-
 permissions:
   contents: read
 
@@ -36,6 +33,7 @@ jobs:
         with:
           files: |
             k8s/**/*envoy*.yaml
+            k8s/apps/fileserver/deployment.yaml
             .github/workflows/lint-envoy.yaml
           files_ignore: |
             **/rendered/**
@@ -58,6 +56,8 @@ jobs:
           # a throwaway certificate stands in for the mounted ones
           openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 1 -subj /CN=lint \
             -keyout "${RUNNER_TEMP}/tls.key" -out "${RUNNER_TEMP}/tls.crt"
+          # the image the sidecars run, so the check cannot drift from it
+          image=$(grep -m1 -oE 'mirror\.gcr\.io/envoyproxy/envoy:[^ ]+' k8s/apps/fileserver/deployment.yaml)
           failed=0
           for file in "${files[@]}"; do
             echo "::group::${file}"
@@ -75,7 +75,7 @@ jobs:
             chmod -R a+rX "${dir}"
             podman run --rm --volume "${dir}:/etc/envoy:ro" --volume "${dir}/spiffe:/var/run/secrets/spiffe.io:ro" \
               --volume "${dir}/vm:/etc/fileserver-vm:ro" --volume "${dir}/client-ca:/etc/fileserver-client-ca:ro" \
-              "mirror.gcr.io/envoyproxy/envoy:distroless-v${ENVOY_VERSION}" --mode validate -c /etc/envoy/envoy.yaml \
+              "${image}" --mode validate -c /etc/envoy/envoy.yaml \
               || { echo "::error file=${file}::invalid Envoy config"; failed=1; }
             echo "::endgroup::"
           done
