@@ -49,15 +49,21 @@ sudo podman run --rm -it --privileged --pull=newer --security-opt label=type:unc
   ghcr.io/casperthygesen/talos-gitops/rpi-bootc:latest
 ```
 
-The image is `output/image/disk.raw`, with a 10 GB ext4 root partition (the fedora-bootc base has no default root file system type, so `--rootfs` is required).
+The image is `output/image/disk.raw`, 10 GiB (10737418240 bytes) in all, with an ext4 root partition (the fedora-bootc base has no default root file system type, so `--rootfs` is required).
+It fits a 16 GB card (14.56 GiB, 15634268160 bytes). Step 5 grows the root partition to fill the card.
 
 ## 3. Flash the microSD card
 
-Find the card with `lsblk` (below it is `/dev/sdX`; check twice, `dd` overwrites the device).
+Find the card with `lsblk` (below it is `/dev/sdX`; check twice, `dd` overwrites the device). Write to the whole device (`/dev/sdX`), not a partition (`/dev/sdX1`): the image contains its own partition table. The size must be the card's real size; `0B` means
+the reader does not see a card. If the desktop mounted the card, unmount its partitions first.
 
 ```sh
+sudo umount /dev/sdX*
+echo "image: $(stat -c %s output/image/disk.raw) bytes, card: $(lsblk -bdno SIZE /dev/sdX) bytes"   # the image must be the smaller
 sudo dd if=output/image/disk.raw of=/dev/sdX bs=4M status=progress conv=fsync
 ```
+
+`dd` writes the whole image: 10 GiB took about 25 minutes (7 MB/s on average) on a 16 GB Class 4 microSD card.
 
 ## 4. Add the Raspberry Pi firmware
 
@@ -68,20 +74,23 @@ The Pi 4 needs U-Boot, the firmware and the device tree files on the EFI partiti
 #!/bin/bash
 RELEASE=45
 mkdir -p /tmp/efi/boot/efi
-dnf install -y --downloadonly --release=$RELEASE --forcearch=aarch64 --destdir=/tmp/efi/ uboot-images-armv8 bcm283x-firmware bcm283x-overlays
+dnf download --releasever=$RELEASE --forcearch=aarch64 --destdir=/tmp/efi/ uboot-images-armv8 bcm2711-firmware bcm283x-firmware bcm283x-overlays
 for rpm in /tmp/efi/*rpm; do rpm2cpio $rpm | cpio -idv -D /tmp/efi/; done
 mv /tmp/efi/usr/share/uboot/rpi_arm64/u-boot.bin /tmp/efi/boot/efi/rpi-u-boot.bin
 ```
 
 ```sh
-podman run -ti --rm -v "$(pwd)/tmp:/tmp" quay.io/fedora/fedora-bootc:45 /tmp/fetch_efi.sh
+podman run -ti --rm -v "$(pwd)/tmp:/tmp:Z" quay.io/fedora/fedora-bootc:45 /tmp/fetch_efi.sh
 ```
 
-Re-insert the card, find its FAT partition (the small one with the label `EFI-SYSTEM`), and copy the files into its root:
+`dnf download` (dnf5 in `fedora-bootc:45`) fetches the four RPMs without their dependencies. `:Z` relabels `tmp` for SELinux, so the container can run the script.
+The result is `tmp/efi/boot/efi/rpi-u-boot.bin`.
+
+The flashed card has three partitions: 1 EFI-SYSTEM (vfat, 501M), 2 `/boot` (1G) and 3 root. Re-insert the card (or run `sudo partprobe /dev/sdX`) and copy the files into the root of partition 1:
 
 ```sh
 lsblk -f /dev/sdX
-sudo mount /dev/sdX2 /mnt        # the vfat partition from lsblk
+sudo mount /dev/sdX1 /mnt        # EFI-SYSTEM
 sudo cp -r tmp/efi/boot/efi/. /mnt/
 sudo umount /mnt
 ```
@@ -97,6 +106,7 @@ sudo growpart /dev/mmcblk0 3
 A mounted root file system cannot be resized: shut the Pi down, put the card in the workstation and run (`/dev/sdX3` is the root partition):
 
 ```sh
+sudo e2fsck -f /dev/sdX3
 sudo resize2fs /dev/sdX3
 ```
 
