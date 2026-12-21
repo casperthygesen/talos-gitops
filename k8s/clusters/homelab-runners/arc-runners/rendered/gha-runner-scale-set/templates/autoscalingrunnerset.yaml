@@ -16,7 +16,7 @@ metadata:
     actions.github.com/scale-set-name: arc-mirror-a
     actions.github.com/scale-set-namespace: arc-runners-system
   annotations:
-    actions.github.com/values-hash: ac8da29cce7a4127614c8a41c3613570013892d61a237148297ced0cbfd5778
+    actions.github.com/values-hash: 57da32277211623de1e4a110707c420b199daa88a1ad4c6cfacc036397d4973
     actions.github.com/cleanup-manager-role-binding: arc-mirror-a-gha-rs-manager
     actions.github.com/cleanup-manager-role-name: arc-mirror-a-gha-rs-manager
     actions.github.com/cleanup-no-permission-service-account-name: arc-mirror-a-gha-rs-no-permission
@@ -63,7 +63,7 @@ spec:
             - /bin/bash
             - -c
             - install -d -m 700 "$XDG_RUNTIME_DIR" && exec /home/runner/run.sh
-          image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.339.1-20261221.3198@sha256:a80f5e7261716d75483d87d5d73da237247db4f2499ce95147face2537a49a4e
+          image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.339.1-20261221.3237@sha256:bce28e2fc56c6df9bc94ce434904538f08434212626c54f52e513159bb5c3c70
           imagePullPolicy: IfNotPresent
           resources:
             limits:
