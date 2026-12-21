@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -13,9 +14,13 @@ import (
 type fakeKube struct {
 	restarted []string
 	failWith  error
+	statusErr error
 }
 
 func (f *fakeKube) Status(_ context.Context, v vmRef) (vmStatus, error) {
+	if f.statusErr != nil {
+		return vmStatus{Alias: v.Alias}, f.statusErr
+	}
 	return vmStatus{Alias: v.Alias, State: "Running", RestartRequired: v.Name == "b"}, nil
 }
 
@@ -138,5 +143,22 @@ func TestKubeCallsTheRestartSubresource(t *testing.T) {
 	}
 	if method != "GET" || path != "/apis/kubevirt.io/v1/namespaces/ns/virtualmachines/a" {
 		t.Fatalf("got %s %s", method, path)
+	}
+}
+
+func TestAPIErrorsKeepTheKubernetesTextOffThePage(t *testing.T) {
+	p, sign := newPasskeyFixture(t)
+	secret := errors.New("the API server answered 403 for system:serviceaccount:x")
+	h := handler(config{VMs: testVMs, Passkey: p, Kube: &fakeKube{failWith: secret, statusErr: secret}})
+
+	rec := post(h, "/api/v1/vms/vm-a/restart", func(r *http.Request) { sign(r, "vm-a") }, true)
+	if rec.Code != 502 || strings.Contains(rec.Body.String(), "403") {
+		t.Fatalf("failed restart: want 502 without the API text, got %d %q", rec.Code, rec.Body)
+	}
+
+	list := httptest.NewRecorder()
+	h.ServeHTTP(list, httptest.NewRequest("GET", "/api/v1/restart/vms", nil))
+	if list.Code != 200 || strings.Contains(list.Body.String(), "403") || !strings.Contains(list.Body.String(), "could not be read") {
+		t.Fatalf("failed status: want a fixed message, got %d %q", list.Code, list.Body)
 	}
 }
