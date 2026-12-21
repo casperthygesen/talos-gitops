@@ -362,7 +362,7 @@ function workloadsTable(shown) {
     const marks = marksOf(w), page = (w.inbound.omni.find((x) => x.label) || {}).label;
     return `<li class="wl${marks.length ? " iso" : ""}"><div class="wl-name">${page ? `<b>${esc(pageTitle(page, w.namespace))}</b><div class="sm">${esc(w.name)} · ${esc(w.namespace)} · ${esc(w.kind)}</div>` : `<b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div>`}${marks.map((m) => `<span class="chip iso" title="${esc(m.tip)}">${esc(m.label)}</span>`).join(" ")}${w.suspended ? `<span class="chip" title="${esc(SUSPENDED_TIP)}">Suspended</span>` : ""}</div>
       <div class="wl-in" data-l="Ingress from outside">${inb.length ? `<div class="inbs">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div>
-      <div class="wl-main" data-l="Egress to the internet">${eg}<div class="wl-meta">${[route].filter(Boolean).join(" · ")}</div></div></li>`;
+      <div class="wl-main" data-l="Egress to the internet">${eg}<div class="wl-meta">${route}</div></div></li>`;
   };
   const quiet = (w) => w.egress.level === "closed" && !w.inbound.internet.length && !w.inbound.lan.length && !w.inbound.omni.length;
   const active = shown.filter((w) => !quiet(w)).sort(byRisk);
