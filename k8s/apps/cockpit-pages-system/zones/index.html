@@ -444,7 +444,7 @@ function egressTest(d) {
   const scheduled = j && Date.parse(j.last_schedule) / 1000;
   if (scheduled && !j.active && scheduled > r.last_run + EGRESS_TEST_REPORT_S)
     return { cls: "open", text: `Test did not report ${ago(scheduled)}`, detail: `The run did not push a result; the job logs say why. ${pass}` };
-  if (!r.success) return { cls: "open", text: `Test failed ${ago(r.last_run)}`, detail: (r.source_ip ? `The echo server saw ${r.source_ip}, not a gateway address.` : "The echo server gave no address.") + ` ${pass}` };
+  if (!r.success) return { cls: "open", text: `Test failed ${ago(r.last_run)}`, detail: (r.source_ip === "other" ? "The echo server saw an address outside the LAN, such as a pod address." : r.source_ip ? `The echo server saw ${r.source_ip}, not a gateway address.` : "The echo server gave no address.") + ` ${pass}` };
   return { cls: "closed", text: `Test passed ${ago(r.last_run)}`, detail: `The echo server saw ${r.source_ip}.`, ip: r.source_ip };
 }
 

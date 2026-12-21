@@ -13,16 +13,28 @@ pause=3
 
 log() { echo "$(date -u +%FT%TZ) $1 ${*:2}"; }
 
-# source_ip is empty when the echo server gave no address
+# The source_ip label: a LAN address as is (the gateways and nodes, a short list), "other" for any other address (a pod address changes
+# with every run), empty for none. The strict patterns also keep the echo server's text out of the import.
+source_label() {
+  if [[ $1 =~ ^192\.168\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
+    echo "$1"
+  elif [[ $1 =~ ^[0-9a-fA-F.:]+$ ]]; then
+    echo other
+  fi
+}
+
 push() {
-  local success=$1 source_ip=$2 now
+  local success=$1 now
   now=$(date +%s)
-  {
+  if ! {
     echo "egress_test_success ${success}"
     echo "egress_test_last_run_timestamp_seconds ${now}"
     if [ "${success}" = 1 ]; then echo "egress_test_last_success_timestamp_seconds ${now}"; fi
-    echo "egress_test_source_info{source_ip=\"${source_ip}\"} ${now}"
-  } | curl -fsS --max-time 5 --data-binary @- "${import_url}"
+    echo "egress_test_source_info{source_ip=\"$(source_label "$2")\"} ${now}"
+  } | curl -fsS --max-time 5 --data-binary @- "${import_url}"; then
+    log ERROR "the result could not be pushed to ${import_url}"
+    exit 1
+  fi
 }
 
 attempt=0
