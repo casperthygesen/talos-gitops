@@ -2,8 +2,8 @@
 # The data of the Zones page. Every request reads the Kubernetes API live (GET only, the zones-api ServiceAccount has no write verbs) and holds no data.
 # The exposed page (cockpit-pages-system) holds no token and calls this pod through the mTLS proxy (envoy.yaml); the input listens on the loopback only.
 # /api/v1/zones gives the namespaces with their zone, the workloads with their pod labels, the egress rules that reach the internet (toFQDNs,
-# the world and all entities, CIDRs), the ingress rules from outside the cluster, the LoadBalancer and Omni-exposed Services, and the Cilium
-# egress gateway policies and nodes; the page matches selectors in the browser.
+# the world and all entities, CIDRs), the ingress rules from outside the cluster, the LoadBalancer and Omni-exposed Services, the Cilium
+# egress gateway policies and nodes, and the run times of the CronJobs (the page reads the egress test from them); the page matches selectors in the browser.
 # A list that fails is empty and named in `failed`.
 http:
   enabled: true
@@ -215,7 +215,7 @@ processor_resources:
       let wl = metadata("deployments").or([]).map_each(w -> {"kind": "Deployment", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}), "isolation": if w.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "tunnel": w.spec.template.spec.containers.or([]).filter(c -> (c.name + " " + c.image).contains("cloudflared")).length() > 0}).concat(
         metadata("statefulsets").or([]).map_each(w -> {"kind": "StatefulSet", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}), "isolation": if w.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "tunnel": w.spec.template.spec.containers.or([]).filter(c -> (c.name + " " + c.image).contains("cloudflared")).length() > 0}),
         metadata("daemonsets").or([]).map_each(w -> {"kind": "DaemonSet", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}), "isolation": if w.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "tunnel": w.spec.template.spec.containers.or([]).filter(c -> (c.name + " " + c.image).contains("cloudflared")).length() > 0}),
-        metadata("cronjobs").or([]).map_each(w -> {"kind": "CronJob", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.jobTemplate.spec.template.metadata.labels.or({}), "isolation": if w.spec.jobTemplate.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "suspended": w.spec.suspend.or(false), "tunnel": false}),
+        metadata("cronjobs").or([]).map_each(w -> {"kind": "CronJob", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.jobTemplate.spec.template.metadata.labels.or({}), "isolation": if w.spec.jobTemplate.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "suspended": w.spec.suspend.or(false), "tunnel": false, "last_schedule": w.status.lastScheduleTime.or(""), "last_success": w.status.lastSuccessfulTime.or(""), "active": w.status.active.or([]).length() > 0}),
         metadata("virtualmachines").or([]).map_each(w -> {"kind": "VirtualMachine", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": if w.spec.template.metadata.labels.or({})."kubevirt.io/vm" == null { w.spec.template.metadata.labels.or({}).merge({"kubevirt.io/vm": w.metadata.name}) } else { w.spec.template.metadata.labels }, "isolation": "vm", "tunnel": false}))
       root.namespaces = metadata("namespaces").or([]).map_each(n -> {"name": n.metadata.name, "zone": n.metadata.labels.or({})."portableinfo.cloud/zone".or(""), "labels": n.metadata.labels.or({})})
       root.workloads = $wl

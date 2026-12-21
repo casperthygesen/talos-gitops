@@ -422,6 +422,29 @@ function gatewayScope(selectors) {
 const PRIVATE_RANGES = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"];
 const skipText = (ex) => (PRIVATE_RANGES.every((r) => ex.includes(r)) && ex.length === PRIVATE_RANGES.length ? "Not for private (LAN) addresses" : "Not for " + ex.join(", "));
 
+// The CronJob that tests the gateway end to end (k8s/infra/post/egress-test-system) and the gateway policy its traffic takes.
+const EGRESS_TEST = { namespace: "egress-test-system", name: "egress-test", policy: "egress-test" };
+// It runs every 5 minutes, so a last success older than this means the test has stopped running or passing.
+const EGRESS_TEST_STALE_MS = 15 * 60000;
+const ago = (t) => {
+  const m = Math.round((Date.now() - Date.parse(t)) / 60000);
+  return m < 1 ? "just now" : m < 120 ? plural(m, "minute") + " ago" : m < 2880 ? plural(Math.round(m / 60), "hour") + " ago" : plural(Math.round(m / 1440), "day") + " ago";
+};
+// The last result of the egress test as a chip class, a short text and a detail; null when the CronJob does not exist.
+// A run that started after the last success and is no longer active failed, as in the CronJobLastRunFailed alert.
+function egressTest(d) {
+  if (d.failed.includes("cronjobs")) return { cls: "", text: "Test result unknown", detail: "The CronJobs could not be read." };
+  const j = d.workloads.find((w) => w.kind === "CronJob" && w.namespace === EGRESS_TEST.namespace && w.name === EGRESS_TEST.name);
+  if (!j) return null;
+  const ran = Date.parse(j.last_schedule) || 0, ok = Date.parse(j.last_success) || 0;
+  const last = ok ? `Last pass ${ago(j.last_success)}.` : "No run has passed yet.";
+  if (j.suspended) return { cls: "mixed", text: "Test suspended", detail: last };
+  if (ran > ok && !j.active) return { cls: "open", text: `Test failed ${ago(j.last_schedule)}`, detail: last + " The job logs say which address the echo server saw." };
+  if (!ok) return { cls: "", text: j.active ? "Test running" : "Not tested yet", detail: last };
+  if (Date.now() - ok > EGRESS_TEST_STALE_MS) return { cls: "mixed", text: `Last test passed ${ago(j.last_success)}`, detail: `No run has passed for ${Math.round(EGRESS_TEST_STALE_MS / 60000)} minutes or more.` };
+  return { cls: "closed", text: `Test passed ${ago(j.last_success)}`, detail: "" };
+}
+
 const GW_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6"/><path d="M20 5v14"/></svg>`;
 function gatewayCard(d, zones) {
   const nodes = d.gateway_nodes.slice().sort((a, b) => cmp(a.name, b.name));
@@ -433,7 +456,10 @@ function gatewayCard(d, zones) {
   const ready = nodes.filter((n) => n.ready).length;
   const ipsOf = (n) => [...new Set(policies.flatMap((p) => p.gateways.filter((g) => selects({ matchLabels: g.node_selector }, n.labels)).map((g) => g.egress_ip)))].filter(Boolean);
   const usage = policies.map((p) => ({ p, n: internet.filter((x) => x.w.gateway && x.w.gateway.name === p.name).length }));
-  const unused = usage.filter((x) => !x.n).map((x) => x.p.name);
+  const unused = usage.filter((x) => !x.n && x.p.name !== EGRESS_TEST.policy).map((x) => x.p.name);
+  const test = egressTest(d);
+  const testChip = test ? `<span class="chip ${test.cls}"${test.detail ? ` title="${esc(test.detail)}"` : ""}>${esc(test.text)}</span>` : "";
+  const testLine = test ? `<div class="sm">Tested every 5 minutes by the CronJob ${esc(EGRESS_TEST.namespace + "/" + EGRESS_TEST.name)}: through the policy ${esc(EGRESS_TEST.policy)} it calls an echo server on the LAN and passes when the echo server sees one of the gateway addresses. ${esc(test.detail)}</div>` : "";
   const pol = usage.filter((x) => x.n).map(({ p, n }) => `<div class="gw-box"><b>${plural(n, "workload")}</b>
       <div class="ns">${gatewayScope(p.selectors).map(esc).join("<br>")}</div>${p.excluded.length ? `<div class="ns muted">${esc(skipText(p.excluded))}</div>` : ""}<div class="ns sm muted">Policy ${esc(p.name)}</div></div>`).join("")
     + (unused.length ? `<div class="sm muted">No workload uses ${esc(unused.join(", "))}.</div>` : "");
@@ -445,7 +471,7 @@ function gatewayCard(d, zones) {
     ? `<b>${plural(direct.length, "workload")}</b> with internet access ${direct.length === 1 ? "is" : "are"} not selected by a gateway policy and ${direct.length === 1 ? "leaves" : "leave"} from the address of the node: ${esc(Object.entries(byZone).map(([z, n]) => z + " " + n).join(", "))}.`
     : `Every workload with internet access leaves through the gateway.`;
   return `<div class="gw"><div class="gw-head"><h2>${GW_ICON}Cilium egress gateway</h2>
-      <span class="chip">${ready} of ${plural(nodes.length, "gateway node")} ready</span></div>
+      <span class="chip">${ready} of ${plural(nodes.length, "gateway node")} ready</span>${testChip}</div>
     <div class="gw-body">
       <p class="rule" style="margin:0">Workloads listed here reach the internet from a fixed address instead of the address of their node. With no ready gateway node their internet traffic is dropped.</p>
       <div class="gw-flow">
@@ -453,7 +479,7 @@ function gatewayCard(d, zones) {
         <div class="col"><h3>Exit address</h3>${nodeBoxes}</div><div class="gw-arrow" aria-hidden="true">→</div>
         <div class="col"><h3>&nbsp;</h3><div class="gw-net">Internet</div></div>
       </div>
-      <div class="gw-direct">${directText}</div>
+      <div class="gw-direct">${directText}</div>${testLine}
     </div></div>`;
 }
 
