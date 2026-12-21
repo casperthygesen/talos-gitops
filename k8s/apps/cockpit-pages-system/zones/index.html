@@ -424,7 +424,8 @@ const skipText = (ex) => (PRIVATE_RANGES.every((r) => ex.includes(r)) && ex.leng
 
 // The CronJob that tests the gateway end to end (k8s/infra/post/egress-test-system) and the gateway policy its traffic takes.
 const EGRESS_TEST = { namespace: "egress-test-system", name: "egress-test", policy: "egress-test" };
-// A run is scheduled, starts and pushes its result within its 60 s deadline; this much later the run has not reported.
+// A run pushes within its 60 s deadline, and VMSingle answers queries about 30 s behind (-search.latencyOffset): a run scheduled
+// this long ago whose result is still not there has not reported.
 const EGRESS_TEST_REPORT_S = 90;
 const ago = (secs) => {
   const m = Math.round((Date.now() / 1000 - secs) / 60);
@@ -442,7 +443,7 @@ function egressTest(d) {
     ? { cls: "", text: "Test result unknown", detail: "VMSingle could not be read." }
     : { cls: "", text: "No test result", detail: "No run has reported in the last day." };
   const scheduled = j && Date.parse(j.last_schedule) / 1000;
-  if (scheduled && !j.active && scheduled > r.last_run + EGRESS_TEST_REPORT_S)
+  if (scheduled && !j.active && r.last_run < scheduled && Date.now() / 1000 > scheduled + EGRESS_TEST_REPORT_S)
     return { cls: "open", text: `Test did not report ${ago(scheduled)}`, detail: `The run did not push a result; the job logs say why. ${pass}` };
   if (!r.success) return { cls: "open", text: `Test failed ${ago(r.last_run)}`, detail: (r.source_ip === "other" ? "The echo server saw an address outside the LAN, such as a pod address." : r.source_ip ? `The echo server saw ${r.source_ip}, not a gateway address.` : "The echo server gave no address.") + ` ${pass}` };
   return { cls: "closed", text: `Test passed ${ago(r.last_run)}`, detail: `The echo server saw ${r.source_ip}.`, ip: r.source_ip };
