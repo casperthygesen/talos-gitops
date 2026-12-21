@@ -84,6 +84,7 @@ reads the mounted files. Only the upload API accepts the token; the admin page d
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | required | all |
 | `QUOTA_BYTES` | 0: unknown, the admin page shows only the used bytes | admin |
 | `LISTEN_ADDR` | `:8080`, `:8081`, `:8082` | all |
+| `TRUSTED_LISTEN_ADDR` | unset | upload: a second listener on `127.0.0.1:<port>` without the token check, for the mTLS sidecar that authenticates the caller; every container of the pod can reach it, and a non-loopback address stops the pod |
 | `HEALTH_ADDR` | `:9102` | all |
 | `MAX_FILE_BYTES` | 8 GiB | admin, upload |
 | `TOKEN_DIR` | `/var/run/fileserver-token` | admin, upload |
