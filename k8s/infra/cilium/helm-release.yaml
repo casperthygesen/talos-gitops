@@ -126,38 +126,6 @@ spec:
           server:
             enabled: true
             mtls: true
-      ui:
-        enabled: true
-        backend:
-          image:
-            # renovate: datasource=docker depName=quay.io/cilium/hubble-ui-backend versioning=docker
-            tag: v0.13.7@sha256:e47a10fb74ee01ac6230895dafb2f180558fbfc4ff3cc0409e767ee995525b0f
-            useDigest: false
-          livenessProbe:
-            enabled: true
-          resources:
-            requests:
-              cpu: 10m
-              memory: 64Mi
-            limits:
-              memory: 256Mi
-        frontend:
-          image:
-            # renovate: datasource=docker depName=quay.io/cilium/hubble-ui versioning=docker
-            tag: v0.13.7@sha256:1773bca237e3fc3d922b50f6d0e40ef17f8eca3fe5cd1abc6620eef88a640346
-            useDigest: false
-          resources:
-            requests:
-              cpu: 5m
-              memory: 16Mi
-            limits:
-              memory: 64Mi
-        service:
-          annotations:
-            omni-kube-service-exposer.sidero.dev/port: "50081"
-            omni-kube-service-exposer.sidero.dev/icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2I0NTMwOSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTMuNSAxMlM3IDYgMTIgNnM4LjUgNiA4LjUgNi0zLjUgNi04LjUgNlMzLjUgMTIgMy41IDEyeiIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjIuNSIvPjwvZz48L3N2Zz4=
-            omni-kube-service-exposer.sidero.dev/label: Hubble
-            omni-kube-service-exposer.sidero.dev/prefix: hubble
       tls:
         auto:
           enabled: true
@@ -257,26 +225,3 @@ spec:
       autoMount:
         enabled: false
       hostRoot: /sys/fs/cgroup
-  # the chart exposes no value for the Hubble UI container security contexts
-  postRenderers:
-    - kustomize:
-        patches:
-          - target:
-              kind: Deployment
-              name: hubble-ui
-            patch: |
-              apiVersion: apps/v1
-              kind: Deployment
-              metadata:
-                name: hubble-ui
-                namespace: kube-system
-              spec:
-                template:
-                  spec:
-                    containers:
-                      - name: frontend
-                        securityContext:
-                          readOnlyRootFilesystem: true
-                      - name: backend
-                        securityContext:
-                          readOnlyRootFilesystem: true

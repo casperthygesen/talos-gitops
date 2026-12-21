@@ -99,15 +99,6 @@ spec:
   endpointSelector:
     matchLabels:
       k8s-app: hubble-relay
-  ingress:
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: hubble-ui
-      toPorts:
-        - ports:
-            - port: "4245"
-              protocol: TCP
   egress:
     - toEntities:
         - host
@@ -115,34 +106,6 @@ spec:
       toPorts:
         - ports:
             - port: "4244"
-              protocol: TCP
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: kube-system-hubble-ui
-  namespace: kube-system
-spec:
-  endpointSelector:
-    matchLabels:
-      k8s-app: hubble-ui
-  ingress:
-    - fromEntities:
-        - host
-        - remote-node
-        - kube-apiserver
-      toPorts:
-        - ports:
-            - port: "8081"
-              protocol: TCP
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: hubble-relay
-      toPorts:
-        - ports:
-            - port: "4245"
               protocol: TCP
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
