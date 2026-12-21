@@ -8,7 +8,6 @@ resources:
   - helm-repository.yaml
   - service.yaml
   - servicemonitor.yaml
-  - ui-proxy/
 configMapGenerator:
   - name: zot-config
     namespace: registry-system
