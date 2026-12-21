@@ -218,9 +218,6 @@
   ul.rank li { flex-wrap: nowrap; align-items: flex-start; }
   ul.rank .img, td.img { overflow-wrap: anywhere; }
   ul.rank .l .sub { display: block; }
-  a.img { color: var(--calm-ink); text-decoration: none; }
-  a.img:hover { text-decoration: underline; text-underline-offset: 2px; }
-  a.img:focus-visible { outline: 2px solid var(--env-rc); outline-offset: 2px; border-radius: 3px; }
   .tag { display: inline-block; max-width: 16ch; margin-left: 4px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--grid); color: var(--ink-2); font: var(--fs-sm)/1.5 var(--mono); vertical-align: -3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gc { display: block; margin-top: 2px; font-size: var(--fs-sm); color: var(--muted); }
   .gc::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; border: 1px solid var(--muted); vertical-align: 1px; box-sizing: border-box; }
@@ -258,7 +255,6 @@ const COCKPIT_URL = "@@COCKPIT_URL@@";
 const ON_OMNI = location.hostname.endsWith(new URL(COCKPIT_URL).hostname.slice("cockpit".length));
 const COCKPIT_HOME = ON_OMNI ? COCKPIT_URL : "http://192.168.1.242/";
 const COCKPIT = COCKPIT_HOME + "#p-registry";
-const ZOT_UI = "@@OMNI_URL@@".replace("%s", "zotui");
 const DELETE_URL = "@@OMNI_URL@@".replace("%s", "registryadmin");
 const TOP = 10;                  // images shown per registry before the fold
 const GIB = 2 ** 30;
@@ -412,7 +408,7 @@ const commonRule = (images) => {
   return top ? { keeps: top[0], other: sum([...n.values()]) - top[1] } : null;
 };
 const ImageList = (images, asked, common) => html`<ul class="rows rank">${images.map((i) => html`<li>
-  <span class="l">${ON_OMNI ? html`<a class="img" href=${ZOT_UI + "image/" + encodeURIComponent(i.name)} title="Open in zot">${i.image}</a>` : html`<span class="img">${i.image}</span>`}${i.newest ? html` <span class="tag" title=${"Most recently pushed tag: " + i.newest}>${i.newest}</span>` : nothing}<span class="sub">${i.tags === null ? "" : `${num(i.tags)} ${i.tags === 1 ? "tag" : "tags"} · `}${sizeText(i.size)}${i.newestSize ? html` <span title=${"Size of the most recently pushed tag, " + i.newest + ". The total counts every tag kept."}>· latest ${sizeText(i.newestSize)}</span>` : nothing}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}</span>${GcLine(i.gc, common)}</span>
+  <span class="l"><span class="img">${i.image}</span>${i.newest ? html` <span class="tag" title=${"Most recently pushed tag: " + i.newest}>${i.newest}</span>` : nothing}<span class="sub">${i.tags === null ? "" : `${num(i.tags)} ${i.tags === 1 ? "tag" : "tags"} · `}${sizeText(i.size)}${i.newestSize ? html` <span title=${"Size of the most recently pushed tag, " + i.newest + ". The total counts every tag kept."}>· latest ${sizeText(i.newestSize)}</span>` : nothing}${ageText(i.updated) ? " · updated " + ageText(i.updated) : ""}</span>${GcLine(i.gc, common)}</span>
   <span class=${"num n" + (asked && i.requests === 0 ? " none" : "")} title=${asked && i.requests === 0 ? "Not requested in 7 days" : nothing}>${asked ? num(i.requests) : "–"}</span>
 </li>`)}</ul>`;
 
@@ -481,7 +477,7 @@ class RegistryApp extends LitElement {
     const key = keys.includes(this.sort) ? this.sort : "size";
     return html`<main>
       ${top("Updated " + stamp)}
-      <header><h1>Registry</h1><div class="sub">zot, the pull-through cache and CI registry · one group per registry in the repository name${ON_OMNI ? html` · <a class="ext" href=${ZOT_UI}>Open zot</a> · <a class="ext" href=${DELETE_URL}>Delete a tag</a>` : nothing}</div></header>
+      <header><h1>Registry</h1><div class="sub">zot, the pull-through cache and CI registry · one group per registry in the repository name${ON_OMNI ? html` · <a class="ext" href=${DELETE_URL}>Delete a tag</a>` : nothing}</div></header>
       ${err}
       ${data.retention?.dryRun ? html`<p id="error" role="alert">Retention is in dry run: zot only logs what it would delete, so tags due for GC stay.</p>` : nothing}
       ${!data.repos ? html`<p id="error" role="alert">zot did not answer, so there is no repository list.</p>` : nothing}
