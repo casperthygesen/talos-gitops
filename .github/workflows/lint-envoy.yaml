@@ -33,7 +33,7 @@ jobs:
         with:
           files: |
             k8s/**/*envoy*.yaml
-            k8s/apps/fileserver/deployment.yaml
+            .github/mirror/mirrored-images.yaml
             .github/workflows/lint-envoy.yaml
           files_ignore: |
             **/rendered/**
@@ -65,14 +65,14 @@ jobs:
           for path in /etc/envoy/tls /etc/envoy/ca /var/run/secrets/spiffe.io /etc/fileserver-vm /etc/fileserver-client-ca; do
             mounts+=(--volume "${certs}:${path}:ro")
           done
-          # the image the sidecars run, so the check cannot drift from it
-          image=$(yq '.spec.template.spec.containers[] | select(.name == "mtls") | .image' k8s/apps/fileserver/deployment.yaml)
+          # the Envoy digest the manifests pin, from the mirror list
+          digest=$(yq '.. | select(has("envoyproxy/envoy")) | ."envoyproxy/envoy"[0]' .github/mirror/mirrored-images.yaml)
           failed=0
           for file in $(git ls-files 'k8s/*envoy.yaml'); do
             # Flux substitutes the variables in the cluster: take their defaults
             flux envsubst < "${file}" > "${conf}/envoy.yaml"
             cp "$(dirname "${file}")"/envoy-sds.yaml "${conf}/" 2>/dev/null || true
-            podman run --rm "${mounts[@]}" "${image}" --mode validate -c /etc/envoy/envoy.yaml -l warn \
+            podman run --rm "${mounts[@]}" "mirror.gcr.io/envoyproxy/envoy@${digest}" --mode validate -c /etc/envoy/envoy.yaml -l warn \
               || { echo "::error file=${file}::invalid Envoy config"; failed=1; }
           done
           exit "${failed}"
