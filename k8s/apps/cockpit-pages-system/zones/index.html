@@ -72,7 +72,7 @@
   /* a sandbox (gVisor) or a virtual machine between the workload and the node */
   .chip.iso { background: var(--iso-bg); border-color: transparent; color: var(--iso); }
   li.wl.iso .wl-name { border-left: 4px solid var(--iso); padding-left: 10px; }
-  li.wl.iso .wl-name .chip { margin-top: 6px; }
+  li.wl .wl-name .chip { margin-top: 6px; }
   .inbs { display: flex; flex-direction: column; gap: 6px; } .inb .sm { margin-top: 2px; overflow-wrap: anywhere; } .inb .chip { white-space: normal; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   /* zone cards */
@@ -364,6 +364,7 @@ const ISOLATION = {
   gvisor: { label: "gVisor", tip: "Runs in a gVisor sandbox: a user-space kernel between the container and the node kernel." },
   vm: { label: "VM", tip: "Runs in a KubeVirt virtual machine: its own kernel, behind the hypervisor." },
 };
+const SUSPENDED_TIP = "This CronJob never starts on its own. It is kept so its image is scanned, or it is run by hand.";
 const PASSKEY = { label: "Passkey", tip: "Every change needs a passkey approval that the pod holding the credential checks." };
 // The name of an Omni page: the Service's Omni label, with "cockpit page" or "page" after it so it cannot be mistaken for the workload it shows (Registry the page, registry the service)
 const pageTitle = (label, ns) => /\b(page|portal|ui)$/i.test(label) ? label : ns === "cockpit-pages-system" && !/cockpit/i.test(label) ? label + " cockpit page" : label + " page";
@@ -396,7 +397,7 @@ function workloadsTable(shown) {
       ...w.inbound.lan.map((x) => item(x.from === ANY_OUTSIDE ? "open" : "mixed", "LAN", `${x.ips.join(", ")} · ${x.service} · ${x.ports.join(", ") || "all ports"} · from ${x.from}`)),
       ...w.inbound.omni.map((x) => item(x.protectedBy ? "closed" : "mixed", x.protectedBy ? `Omni + ${esc(x.protectedBy)}` : "Omni", `${x.service} · ${x.ports.join(", ") || "all ports"} · from Omni login`, x.protectedBy ? `Every change needs a ${x.protectedBy} approval that the pod holding the credential checks` : ""))];
     const marks = marksOf(w), page = (w.inbound.omni.find((x) => x.label) || {}).label;
-    return `<li class="wl${marks.length ? " iso" : ""}"><div class="wl-name">${page ? `<b>${esc(pageTitle(page, w.namespace))}</b><div class="sm">${esc(w.name)} · ${esc(w.namespace)} · ${esc(w.kind)}</div>` : `<b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div>`}${marks.map((m) => `<span class="chip iso" title="${esc(m.tip)}">${esc(m.label)}</span>`).join(" ")}</div>
+    return `<li class="wl${marks.length ? " iso" : ""}"><div class="wl-name">${page ? `<b>${esc(pageTitle(page, w.namespace))}</b><div class="sm">${esc(w.name)} · ${esc(w.namespace)} · ${esc(w.kind)}</div>` : `<b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div>`}${marks.map((m) => `<span class="chip iso" title="${esc(m.tip)}">${esc(m.label)}</span>`).join(" ")}${w.suspended ? `<span class="chip" title="${esc(SUSPENDED_TIP)}">Suspended</span>` : ""}</div>
       <div class="wl-in" data-l="Inbound from outside">${inb.length ? `<div class="inbs">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div>
       <div class="wl-main" data-l="Egress to the internet">${eg}<div class="wl-meta">${[route, flows, denied].filter(Boolean).join(" · ")}</div></div></li>`;
   };
