@@ -10,6 +10,9 @@ metadata:
     jobs/description: Deletes Trivy VulnerabilityReports when a newer vex-cache artifact is published (only those of images whose VEX document changed if just the VEX changed, otherwise all), so they are scanned again.
     jobs/group: Trivy
     jobs/order: "40"
+    jobs/manual: rarely
+    jobs/impact: heavy
+    jobs/when: "Only to force a rescan of every image; it already checks every 10 minutes."
 spec:
   schedule: "*/10 * * * *"
   concurrencyPolicy: Forbid

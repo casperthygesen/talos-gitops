@@ -154,9 +154,11 @@ one now (`POST /api/v1/jobs`), the way `kubectl create job --from=cronjob/<name>
 owner reference; Claude's tokens get no `jobs` rights. **Show logs** on each job reads the last 300 lines of the newest run's pod (`GET /api/v1/logs?namespace=&cronjob=`;
 manual runs included; refreshes every 5 s until the run finishes). Routes and steps: `jobs-api/redpanda-connect.yaml`; the page and its forwarding: `../cockpit-pages-system/jobs/`.
 
-- **Opt-in.** Only namespaces labelled `jobs/run: "true"` (`dependency-track-system`, `trivy-system`, `juicefs-system`, `registry-system`); the page shows each CronJob's one-line description from its
+- **Opt-in.** Only namespaces labelled `jobs/run: "true"` (`dependency-track-jobs-system`, `trivy-system`, `juicefs-system`, `registry-system`, `mirror-signer-system`, `egress-test-system`); the page shows each CronJob's one-line description from its
   annotation `jobs/description` (add it to every CronJob in such a namespace). The annotations `jobs/group` (a heading) and
-  `jobs/order` (an integer) fix the order: the page lists the groups by their lowest order, the jobs of a group by order, then namespace and name; a CronJob without a group goes under "Other", last.
+  `jobs/order` (an integer) fix the order inside a section: by group (lowest order first), then order, then namespace and name; a CronJob without a group is tagged "Other".
+  Three more annotations say how a manual run fits: `jobs/manual` (`often`, `sometimes`, `rarely`: how often running it by hand makes sense; the page sorts the jobs into the sections "Run when needed", "Rarely" and, for a suspended CronJob that only ever runs by hand, "Manual only"),
+  `jobs/impact` (`light`, `heavy` for a long or data-deleting run, `disruptive` for one that changes the running storage; the badge and the confirm step follow it) and `jobs/when` (one sentence: when to run it). Set all three on every CronJob in an opted-in namespace; a missing `jobs/manual` counts as `sometimes`.
 - **Limits.** `ServiceAccount/job-runner` can list namespaces, CronJobs and Jobs (a CronJob counts as running while a Job it owns is unfinished, manual ones included), get a CronJob, list pods, read pod logs and create Jobs, nothing else (the logs route checks the namespace label itself, as a ClusterRole cannot). The admission policy
   `job-runner` allows a Job only in an opted-in namespace, with the manual annotation, one CronJob owner. The policy cannot compare the pod spec
   with the CronJob's, so the pod's token (`create jobs` cluster-wide, gated by that label) is the trust boundary.

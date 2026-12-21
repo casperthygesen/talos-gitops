@@ -11,6 +11,9 @@ metadata:
     jobs/description: Exports the VEX decisions made in Dependency-Track and opens a pull request with the changed documents.
     jobs/group: Dependency-Track
     jobs/order: "30"
+    jobs/manual: sometimes
+    jobs/impact: light
+    jobs/when: "After VEX decisions in Dependency-Track, to get the pull request now."
 spec:
   schedule: "43 5 * * *"
   concurrencyPolicy: Forbid

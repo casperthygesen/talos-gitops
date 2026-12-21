@@ -9,6 +9,9 @@ metadata:
     jobs/description: Calls the echo server on the LAN and fails unless it sees the source address of an egress gateway.
     jobs/group: Cilium
     jobs/order: "20"
+    jobs/manual: often
+    jobs/impact: light
+    jobs/when: "After a change to Cilium or the egress gateway, to test it now."
 spec:
   schedule: "*/5 * * * *"
   concurrencyPolicy: Forbid
