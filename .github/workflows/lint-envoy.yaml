@@ -1,0 +1,78 @@
+name: Lint Envoy
+
+# Envoy's own `--mode validate` on every sidecar config (field names, types, access log formats).
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+concurrency:
+  group: lint-envoy-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    if: github.event.action != 'closed'
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-light' || 'ubuntu-slim' }}
+    timeout-minutes: 3
+    outputs:
+      relevant: ${{ github.event_name == 'workflow_dispatch' || steps.changed.outputs.any_changed == 'true' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Get changed Envoy files
+        id: changed
+        if: github.event_name == 'pull_request'
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+        with:
+          files: |
+            k8s/**/*envoy*.yaml
+            .github/mirror/mirrored-images.yaml
+            .github/workflows/lint-envoy.yaml
+          files_ignore: |
+            **/rendered/**
+
+  lint:
+    name: Validate Envoy configs
+    needs: changes
+    if: needs.changes.outputs.relevant == 'true'
+    runs-on: ${{ vars.HOSTED_RUNNERS == 'true' && 'ubuntu-26.04' || vars.HOSTED_RUNNERS == 'false' && 'arc-talos-gitops-build' || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install flux and yq
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: "flux2 yq"
+      - name: Validate all Envoy configs
+        run: |
+          # one throwaway certificate, mounted wherever the configs expect certificates
+          conf="${RUNNER_TEMP}/conf" certs="${RUNNER_TEMP}/certs"
+          mkdir -p "${conf}/tls" "${conf}/ca" "${certs}"
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj /CN=lint -keyout "${certs}/tls.key" -out "${certs}/tls.crt"
+          cp "${certs}/tls.crt" "${certs}/ca.crt"
+          chmod a+r "${certs}"/*
+          mounts=(--volume "${conf}:/etc/envoy:ro")
+          for path in /etc/envoy/tls /etc/envoy/ca /var/run/secrets/spiffe.io /etc/fileserver-vm /etc/fileserver-client-ca; do
+            mounts+=(--volume "${certs}:${path}:ro")
+          done
+          # the Envoy digest the manifests pin, from the mirror list
+          digest=$(yq '.. | select(has("envoyproxy/envoy")) | ."envoyproxy/envoy"[0]' .github/mirror/mirrored-images.yaml)
+          failed=0
+          for file in $(git ls-files 'k8s/*envoy.yaml'); do
+            # Flux substitutes the variables in the cluster: take their defaults
+            flux envsubst < "${file}" > "${conf}/envoy.yaml"
+            cp "$(dirname "${file}")"/envoy-sds.yaml "${conf}/" 2>/dev/null || true
+            podman run --rm "${mounts[@]}" "mirror.gcr.io/envoyproxy/envoy@${digest}" --mode validate -c /etc/envoy/envoy.yaml -l warn \
+              || { echo "::error file=${file}::invalid Envoy config"; failed=1; }
+          done
+          exit "${failed}"
