@@ -11,7 +11,7 @@
   :root {
     color-scheme: light dark;
     --page: #f4f4f1; --surface: #ffffff; --ink: #141413; --ink-2: #4a4843; --muted: #6b6963; --grid: #e3e2da; --chip: #f4f4f1; --hover: #f0efe9;
-    --in: #6b3fb5; --in-bg: #efe8fa; --iso: #0a6b66; --iso-bg: #d5f0ed; --accent: #1f63b5; --ok: #1a7f4b; --ok-bg: #dff3e8; --warn: #8a5a00; --warn-bg: #fff4d6; --bad: #b3261e; --bad-bg: #fde4e1; --info-bg: #e3edf9;
+    --in: #6b3fb5; --in-bg: #efe8fa; --iso: #0a6b66; --iso-bg: #d5f0ed; --accent: #1f63b5; --ok: #166b3f; --ok-bg: #dff3e8; --warn: #8a5a00; --warn-bg: #fff4d6; --bad: #b3261e; --bad-bg: #fde4e1; --info-bg: #e3edf9;
     --font: system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
     --fs-sm: 13px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 24px;
@@ -21,9 +21,11 @@
       --in: #b392f0; --in-bg: #241b3b; --iso: #4fd1c5; --iso-bg: #0f2f2c; --accent: #3987e5; --ok: #3cc58a; --ok-bg: #12301f; --warn: #f2d98a; --warn-bg: #3a2f10; --bad: #ff8a80; --bad-bg: #3d1713; --info-bg: #14263d; }
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; background: var(--page); scroll-behavior: smooth; }
+  html { scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; background: var(--page); scroll-behavior: smooth; }
   body { margin: 0; background: var(--page); color: var(--ink); font: var(--fs-md)/1.45 var(--font);
          padding: 16px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
+  /* the sections appear together once the data is in, so nothing already on screen moves */
+  main:not(.ready) > section { display: none; }
   main { max-width: 72rem; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
   a { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
   a:hover { text-decoration: underline; }
@@ -70,8 +72,8 @@
   /* a sandbox (gVisor) or a virtual machine between the workload and the node */
   .chip.iso { background: var(--iso-bg); border-color: transparent; color: var(--iso); }
   li.wl.iso .wl-name { border-left: 4px solid var(--iso); padding-left: 10px; }
-  li.wl.iso .wl-name .chip { margin-top: 6px; }
-  .inbs { display: flex; flex-direction: column; gap: 6px; } .inb .sm { margin-top: 2px; overflow-wrap: anywhere; }
+  li.wl .wl-name .chip { margin-top: 6px; }
+  .inbs { display: flex; flex-direction: column; gap: 6px; } .inb .sm { margin-top: 2px; overflow-wrap: anywhere; } .inb .chip { white-space: normal; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   /* zone cards */
   .zones { display: flex; flex-direction: column; gap: 12px; }
@@ -93,12 +95,12 @@
   /* The egress gateway panel: its own colour, a heavier border and a flow of pods, gateway nodes and the internet */
   .gw { border: 1px solid var(--grid); background: var(--surface); border-radius: 14px; padding: 0; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
   .gw-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; border-bottom: 1px solid var(--grid); }
-  .gw-head h3 { display: flex; align-items: center; gap: 10px; }
+  .gw-head h2 { display: flex; align-items: center; gap: 10px; font-size: var(--fs-lg); margin: 0; letter-spacing: 0; text-transform: none; color: var(--ink); font-weight: 650; }
   .gw-head svg { width: 20px; height: 20px; stroke: var(--accent); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .gw-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
   .gw-flow { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, .45fr); gap: 8px; align-items: stretch; }
   .gw-flow .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .gw-flow h4 { margin: 0 0 2px; color: var(--muted); font-size: var(--fs-sm); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .gw-flow h3 { margin: 0 0 2px; color: var(--muted); font-size: var(--fs-sm); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
   .gw-arrow { align-self: center; text-align: center; color: var(--accent); font-size: 22px; font-weight: 700; }
   .gw-box { background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; padding: 8px 10px; min-width: 0; }
   .gw-node { border-left: 4px solid var(--ok); }
@@ -337,7 +339,7 @@ function overview(zones) {
     <td>${egressChip(z)}</td>
     <td class="r num hide-sm">${z.namespaces.length}</td><td class="r num hide-sm">${z.workloads.length}</td><td class="r num hide-sm">${z.domains.length}</td>
     <td class="r num hide-sm">${z.hubbleFlows == null ? "" : compact(z.flowsDay)}</td>
-    <td>${[z.fromInternet.length ? `<span class="chip open">Internet ${z.fromInternet.length}</span>` : "", z.fromLan.length ? `<span class="chip ${z.fromLan.some((w) => w.inbound.lan.some((x) => x.from === ANY_OUTSIDE)) ? "open" : "mixed"}">LAN ${z.fromLan.length}</span>` : ""].filter(Boolean).join(" ") || `<span class="sm">none</span>`}</td></tr>`).join("");
+    <td>${[z.fromInternet.length ? `<span class="chip open">${z.fromInternet.length} from internet</span>` : "", z.fromLan.length ? `<span class="chip ${z.fromLan.some((w) => w.inbound.lan.some((x) => x.from === ANY_OUTSIDE)) ? "open" : "mixed"}">${z.fromLan.length} from LAN</span>` : ""].filter(Boolean).join(" ") || `<span class="sm">none</span>`}</td></tr>`).join("");
   return `<table><thead><tr><th>Zone</th><th>Internet egress</th><th class="r hide-sm">Namespaces</th><th class="r hide-sm">Workloads</th><th class="r hide-sm">Destinations</th><th class="r hide-sm">Flows, ${WINDOWS[win()]}</th><th>Inbound</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
@@ -362,7 +364,10 @@ const ISOLATION = {
   gvisor: { label: "gVisor", tip: "Runs in a gVisor sandbox: a user-space kernel between the container and the node kernel." },
   vm: { label: "VM", tip: "Runs in a KubeVirt virtual machine: its own kernel, behind the hypervisor." },
 };
+const SUSPENDED_TIP = "This CronJob never starts on its own. It is kept so its image is scanned, or it is run by hand.";
 const PASSKEY = { label: "Passkey", tip: "Every change needs a passkey approval that the pod holding the credential checks." };
+// The name of an Omni page: the Service's Omni label, with "cockpit page" or "page" after it so it cannot be mistaken for the workload it shows (Registry the page, registry the service)
+const pageTitle = (label, ns) => /\b(page|portal|ui)$/i.test(label) ? label : ns === "cockpit-pages-system" && !/cockpit/i.test(label) ? label + " cockpit page" : label + " page";
 // the marks of a workload: its isolation, and a passkey when the page it serves is protected by one (annotation portableinfo.cloud/protected-by)
 const marksOf = (w) => [ISOLATION[w.isolation], w.inbound.omni.some((x) => x.protectedBy === "passkey") ? PASSKEY : null].filter(Boolean);
 
@@ -389,10 +394,10 @@ function workloadsTable(shown) {
     const denied = dn ? `<span class="sm num" title="${esc(dd.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.n).join("\n"))}">${compact(dn)} failed</span>` : "";
     const item = (cls, label, detail, tip) => `<div class="inb"><span class="chip ${cls}" title="${esc(tip || detail)}">${label}</span><div class="sm">${esc(detail)}</div></div>`;
     const inb = [...w.inbound.internet.map((x) => item("open", "Internet", x.what)),
-      ...w.inbound.lan.map((x) => item(x.from === ANY_OUTSIDE ? "open" : "mixed", `LAN ${esc(x.ips.join(", "))}`, `${x.service} · ${x.ports.join(", ") || "all ports"} · from ${x.from}`)),
+      ...w.inbound.lan.map((x) => item(x.from === ANY_OUTSIDE ? "open" : "mixed", "LAN", `${x.ips.join(", ")} · ${x.service} · ${x.ports.join(", ") || "all ports"} · from ${x.from}`)),
       ...w.inbound.omni.map((x) => item(x.protectedBy ? "closed" : "mixed", x.protectedBy ? `Omni + ${esc(x.protectedBy)}` : "Omni", `${x.service} · ${x.ports.join(", ") || "all ports"} · from Omni login`, x.protectedBy ? `Every change needs a ${x.protectedBy} approval that the pod holding the credential checks` : ""))];
     const marks = marksOf(w), page = (w.inbound.omni.find((x) => x.label) || {}).label;
-    return `<li class="wl${marks.length ? " iso" : ""}"><div class="wl-name">${page ? `<b>${esc(page)}</b><div class="sm"><span class="chip named" title="Published through the Omni service exposer">Omni page</span> ${esc(w.name)} · ${esc(w.namespace)}</div>` : `<b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div>`}${marks.map((m) => `<span class="chip iso" title="${esc(m.tip)}">${esc(m.label)}</span>`).join(" ")}</div>
+    return `<li class="wl${marks.length ? " iso" : ""}"><div class="wl-name">${page ? `<b>${esc(pageTitle(page, w.namespace))}</b><div class="sm">${esc(w.name)} · ${esc(w.namespace)} · ${esc(w.kind)}</div>` : `<b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div>`}${marks.map((m) => `<span class="chip iso" title="${esc(m.tip)}">${esc(m.label)}</span>`).join(" ")}${w.suspended ? `<span class="chip" title="${esc(SUSPENDED_TIP)}">Suspended</span>` : ""}</div>
       <div class="wl-in" data-l="Inbound from outside">${inb.length ? `<div class="inbs">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div>
       <div class="wl-main" data-l="Egress to the internet">${eg}<div class="wl-meta">${[route, flows, denied].filter(Boolean).join(" · ")}</div></div></li>`;
   };
@@ -449,7 +454,7 @@ function gatewayCard(d, zones) {
   const policies = d.gateway_policies;
   const internet = zones.flatMap((z) => z.internet.map((w) => ({ w, zone: z.name })));
   const direct = internet.filter((x) => !x.w.gateway);
-  if (!nodes.length && !policies.length) return `<div class="gw"><div class="gw-head"><h3>${GW_ICON}Cilium egress gateway</h3><span class="chip">No gateway policy</span></div>
+  if (!nodes.length && !policies.length) return `<div class="gw"><div class="gw-head"><h2>${GW_ICON}Cilium egress gateway</h2><span class="chip">No gateway policy</span></div>
     <div class="gw-body"><p class="rule">No <code>CiliumEgressGatewayPolicy</code> exists, so every workload with internet access leaves from the address of its node (${internet.length}).</p></div></div>`;
   const ready = nodes.filter((n) => n.ready).length;
   const ipsOf = (n) => [...new Set(policies.flatMap((p) => p.gateways.filter((g) => selects({ matchLabels: g.node_selector }, n.labels)).map((g) => g.egress_ip)))].filter(Boolean);
@@ -465,14 +470,14 @@ function gatewayCard(d, zones) {
   const directText = direct.length
     ? `<b>${plural(direct.length, "workload")}</b> with internet access ${direct.length === 1 ? "is" : "are"} not selected by a gateway policy and ${direct.length === 1 ? "leaves" : "leave"} from the address of the node: ${esc(Object.entries(byZone).map(([z, n]) => z + " " + n).join(", "))}.`
     : `Every workload with internet access leaves through the gateway.`;
-  return `<div class="gw"><div class="gw-head"><h3>${GW_ICON}Cilium egress gateway</h3>
+  return `<div class="gw"><div class="gw-head"><h2>${GW_ICON}Cilium egress gateway</h2>
       <span class="chip">${ready} of ${plural(nodes.length, "gateway node")} ready</span></div>
     <div class="gw-body">
       <p class="rule" style="margin:0">Workloads listed here reach the internet from a fixed address instead of the address of their node. With no ready gateway node their internet traffic is dropped.</p>
       <div class="gw-flow">
-        <div class="col"><h4>Workloads</h4>${pol}</div><div class="gw-arrow" aria-hidden="true">→</div>
-        <div class="col"><h4>Exit address</h4>${nodeBoxes}</div><div class="gw-arrow" aria-hidden="true">→</div>
-        <div class="col"><h4>&nbsp;</h4><div class="gw-net">Internet</div></div>
+        <div class="col"><h3>Workloads</h3>${pol}</div><div class="gw-arrow" aria-hidden="true">→</div>
+        <div class="col"><h3>Exit address</h3>${nodeBoxes}</div><div class="gw-arrow" aria-hidden="true">→</div>
+        <div class="col"><h3>&nbsp;</h3><div class="gw-net">Internet</div></div>
       </div>
       <div class="gw-direct">${directText}</div>
     </div></div>`;
@@ -520,7 +525,7 @@ function load() {
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
     .then((d) => { render(d); document.getElementById("updated").textContent = "Live from the kube-apiserver · " + new Date().toLocaleTimeString(); })
     .catch((e) => { const b = document.getElementById("banner"); b.hidden = false; b.textContent = "Could not load the zones: " + e.message; })
-    .finally(() => { timer = setTimeout(load, REFRESH_MS); });
+    .finally(() => { document.querySelector("main").classList.add("ready"); timer = setTimeout(load, REFRESH_MS); });
 }
 
 if (typeof document !== "undefined" && document.getElementById("refresh")) {
