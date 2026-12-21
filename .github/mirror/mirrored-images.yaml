@@ -68,7 +68,7 @@ ghcr.io:
       - "sha256:818e1677ee85e06443102cb7ab96c89e8d40acf10cccfd4a7b1d2ec18d6c10e0" # 0.0.0-20261221.2678.1
     casperthygesen/talos-gitops/vm-restart:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vm-restart versioning=semver
-      - "sha256:2d7f907dbc14b9b41966e92445d29783cdad2358969b6cbda07d02ec596efc8a" # 0.1.0-20261221.5
+      - "sha256:1a5a2b29509bbb9eb876453883d9e0e8a47c356657cbb51f3e43a9bf3bc13e81" # 0.1.1-20261221.29
     cloudnative-pg/cloudnative-pg:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/cloudnative-pg
       - "sha256:6ed63fb1eabc68487e1abdc5ca70973ccb8caced885f887a8953f0260ca9293e" # 1.31.0
