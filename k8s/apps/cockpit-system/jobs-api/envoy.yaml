@@ -1,5 +1,5 @@
 ---
-# SPIFFE_PEER_SAN (cluster-vars.env) replaces the identity pattern below: warn mode.
+# Flux substitutes ${...} in this file: SPIFFE_PEER_SAN (cluster-vars.env) replaces the identity pattern below (warn mode).
 # Only the Run jobs page may call jobs-api: a client certificate from SPIRE with exactly this identity.
 # The server certificate and the trust bundle come from the SPIRE agent over SDS and follow its rotation.
 # SDS needs a node identity

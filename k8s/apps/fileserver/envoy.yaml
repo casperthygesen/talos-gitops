@@ -1,5 +1,5 @@
 ---
-# SPIFFE_PEER_SAN (cluster-vars.env) replaces the identity pattern below: warn mode.
+# Flux substitutes ${...} in this file: SPIFFE_PEER_SAN (cluster-vars.env) replaces the identity pattern below (warn mode).
 # Only the admin page pod in fileserver-admin-ui-system may call the admin API: a client certificate from SPIRE with exactly this identity.
 # The server certificate and the trust bundle come from the SPIRE agent over SDS and follow its rotation. Only the calls the page makes are
 # routed (no /api/token); everything else answers 404. The admin container listens on the loopback.
