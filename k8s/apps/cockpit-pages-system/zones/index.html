@@ -134,7 +134,7 @@
   details.more { display: contents; } details.more summary { cursor: pointer; list-style: none; color: var(--accent); }
   details.more[open] summary { display: none; } details.more[open] .chips { display: contents; }
   .kind { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); border: 1px solid var(--grid); border-radius: 6px; padding: 0 6px; line-height: 1.5; }
-  .id code { font-size: 12px; }
+  .id { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; } .id code { font-size: 12px; } .id .ns { white-space: nowrap; } @media (min-width: 761px) { .id .ns { flex-basis: 100%; } }
   .egm { display: none; } .egm > summary { cursor: pointer; list-style: none; } .egm > summary::-webkit-details-marker { display: none; } .egm .chips { margin-top: 6px; }
   @media (max-width: 760px) {
     li.wl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 14px 0; }
@@ -372,7 +372,7 @@ function workloadsTable(shown) {
       ...w.inbound.lan.map((x) => item(x.from === ANY_OUTSIDE ? "open" : "mixed", "LAN", `${x.ips.join(", ")} · ${x.service} · ${x.ports.join(", ") || "all ports"} · from ${x.from}`)),
       ...w.inbound.omni.map((x) => item(x.protectedBy ? "closed" : "mixed", x.protectedBy ? `Omni + ${esc(x.protectedBy)}` : "Omni", `${x.service} · ${x.ports.join(", ") || "all ports"} · from Omni login`, x.protectedBy ? `Its sensitive actions need a ${x.protectedBy} approval, checked by the service that holds the credential` : "", "omni"))];
     const marks = marksOf(w), page = (w.inbound.omni.find((x) => x.label) || {}).label;
-    return `<li class="wl${marks.length ? " iso" : ""}"><div class="wl-name"><b>${esc(page ? pageTitle(page, w.namespace) : w.name)}</b><div class="sm id"><span class="kind">${esc(w.kind)}</span> ${page ? `<code>${esc(w.name)}</code> ` : ""}in <code>${esc(w.namespace)}</code></div>${marks.map((m) => `<span class="chip iso" title="${esc(m.tip)}">${esc(m.label)}</span>`).join(" ")}${w.suspended ? `<span class="chip" title="${esc(SUSPENDED_TIP)}">Suspended</span>` : ""}</div>
+    return `<li class="wl${marks.length ? " iso" : ""}"><div class="wl-name"><b>${esc(page ? pageTitle(page, w.namespace) : w.name)}</b><div class="sm id"><span class="kind">${esc(w.kind)}</span>${page ? `<code>${esc(w.name)}</code>` : ""}<span class="ns">in <code>${esc(w.namespace)}</code></span></div>${marks.map((m) => `<span class="chip iso" title="${esc(m.tip)}">${esc(m.label)}</span>`).join(" ")}${w.suspended ? `<span class="chip" title="${esc(SUSPENDED_TIP)}">Suspended</span>` : ""}</div>
       <div class="wl-in" data-l="Ingress from outside" data-s="Ingress">${inb.length ? `<div class="inbs">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div>
       <div class="wl-main" data-l="Egress to the internet" data-s="Egress">${eg}<div class="wl-meta">${route}</div></div></li>`;
   };
