@@ -71,7 +71,7 @@
   .chip.iso { background: var(--iso-bg); border-color: transparent; color: var(--iso); }
   li.wl.iso .wl-name { border-left: 4px solid var(--iso); padding-left: 10px; }
   li.wl.iso .wl-name .chip { margin-top: 6px; }
-  .inbs { display: flex; flex-direction: column; gap: 6px; } .inb .sm { margin-top: 2px; overflow-wrap: anywhere; }
+  .inbs { display: flex; flex-direction: column; gap: 6px; } .inb .sm { margin-top: 2px; overflow-wrap: anywhere; } .inb .chip { white-space: normal; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   /* zone cards */
   .zones { display: flex; flex-direction: column; gap: 12px; }
@@ -337,7 +337,7 @@ function overview(zones) {
     <td>${egressChip(z)}</td>
     <td class="r num hide-sm">${z.namespaces.length}</td><td class="r num hide-sm">${z.workloads.length}</td><td class="r num hide-sm">${z.domains.length}</td>
     <td class="r num hide-sm">${z.hubbleFlows == null ? "" : compact(z.flowsDay)}</td>
-    <td>${[z.fromInternet.length ? `<span class="chip open">Internet ${z.fromInternet.length}</span>` : "", z.fromLan.length ? `<span class="chip ${z.fromLan.some((w) => w.inbound.lan.some((x) => x.from === ANY_OUTSIDE)) ? "open" : "mixed"}">LAN ${z.fromLan.length}</span>` : ""].filter(Boolean).join(" ") || `<span class="sm">none</span>`}</td></tr>`).join("");
+    <td>${[z.fromInternet.length ? `<span class="chip open">${z.fromInternet.length} from internet</span>` : "", z.fromLan.length ? `<span class="chip ${z.fromLan.some((w) => w.inbound.lan.some((x) => x.from === ANY_OUTSIDE)) ? "open" : "mixed"}">${z.fromLan.length} from LAN</span>` : ""].filter(Boolean).join(" ") || `<span class="sm">none</span>`}</td></tr>`).join("");
   return `<table><thead><tr><th>Zone</th><th>Internet egress</th><th class="r hide-sm">Namespaces</th><th class="r hide-sm">Workloads</th><th class="r hide-sm">Destinations</th><th class="r hide-sm">Flows, ${WINDOWS[win()]}</th><th>Inbound</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
@@ -391,7 +391,7 @@ function workloadsTable(shown) {
     const denied = dn ? `<span class="sm num" title="${esc(dd.slice(0, 5).map((x) => (x.destination || "no DNS name") + " " + x.n).join("\n"))}">${compact(dn)} failed</span>` : "";
     const item = (cls, label, detail, tip) => `<div class="inb"><span class="chip ${cls}" title="${esc(tip || detail)}">${label}</span><div class="sm">${esc(detail)}</div></div>`;
     const inb = [...w.inbound.internet.map((x) => item("open", "Internet", x.what)),
-      ...w.inbound.lan.map((x) => item(x.from === ANY_OUTSIDE ? "open" : "mixed", `LAN ${esc(x.ips.join(", "))}`, `${x.service} · ${x.ports.join(", ") || "all ports"} · from ${x.from}`)),
+      ...w.inbound.lan.map((x) => item(x.from === ANY_OUTSIDE ? "open" : "mixed", "LAN", `${x.ips.join(", ")} · ${x.service} · ${x.ports.join(", ") || "all ports"} · from ${x.from}`)),
       ...w.inbound.omni.map((x) => item(x.protectedBy ? "closed" : "mixed", x.protectedBy ? `Omni + ${esc(x.protectedBy)}` : "Omni", `${x.service} · ${x.ports.join(", ") || "all ports"} · from Omni login`, x.protectedBy ? `Every change needs a ${x.protectedBy} approval that the pod holding the credential checks` : ""))];
     const marks = marksOf(w), page = (w.inbound.omni.find((x) => x.label) || {}).label;
     return `<li class="wl${marks.length ? " iso" : ""}"><div class="wl-name">${page ? `<b>${esc(pageTitle(page, w.namespace))}</b><div class="sm"><span class="chip named" title="Published through the Omni service exposer">Omni page</span> ${esc(w.name)} · ${esc(w.namespace)}</div>` : `<b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div>`}${marks.map((m) => `<span class="chip iso" title="${esc(m.tip)}">${esc(m.label)}</span>`).join(" ")}</div>
