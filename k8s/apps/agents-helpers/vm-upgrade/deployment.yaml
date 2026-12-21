@@ -123,6 +123,18 @@ spec:
             - -c
             - /etc/envoy/envoy.yaml
             - --disable-hot-restart
+          ports:
+            - name: admin
+              containerPort: 9901
+          # HTTP probes on the admin port (restart-envoy.yaml serves /ready): the image has no shell or wget for an exec probe
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: admin
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: admin
           resources:
             requests:
               cpu: 10m
