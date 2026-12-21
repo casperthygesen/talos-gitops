@@ -1,6 +1,6 @@
 name: Build and release the fileserver image
 
-# Caller of build-release-image.yaml. Wraps no tool, so the version is 0.0.0.
+# Caller of build-release-image.yaml. Wraps no tool, so the version is its own, derived from the conventional commits (build-release-image.yaml).
 on:
   push:
     branches:

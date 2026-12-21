@@ -46,7 +46,12 @@ The inputs of an image are pinned (base digests, tool versions), except OS packa
 | `mirror-signer`         | cosign (`ARG COSIGN_VERSION`)                                       | `3.1.6-20261114.58`      | `signer-3.1.6-20261114.58`    |
 | `claude-runner`         | Claude Code (`ARG CLAUDE_CODE_VERSION`)                             | `2.1.311-20261114.58`    | `claude-2.1.311-20261114.58`  |
 | `tools`                 | our own version (`ARG TOOLS_VERSION`, bumped by hand)               | `2.0.0-20261201.80`      | `tools-2.0.0-20261201.80`     |
-| `fileserver`            | none: our own code, so `0.0.0`                                      | `0.0.0-20261114.58`      | `fileserver-0.0.0-20261114.58` |
+| `fileserver`            | our own version, derived from the commits (see below)               | `0.1.0-20261114.58`      | `fileserver-0.1.0-20261114.58` |
+
+An image of our own (`fileserver`, `mosquitto-exporter`, `elevate-granter`) wraps no tool, so its version is the version of its last
+release, bumped by the Conventional Commits that touched its files since: `type!:` or a `BREAKING CHANGE:` footer is a major bump,
+`feat` a minor one, anything else a patch. A rebuild with no such commit (manual, weekly) keeps the version. The first release after
+the `0.0.0` tags comes from the commits since the last `0.0.0` release.
 
 The image tag is valid [semver](https://semver.org): the tool's version, then the build date and run number as the
 prerelease, which compare numerically, so newer builds and newer tool versions sort higher. Renovate bumps the two tool
