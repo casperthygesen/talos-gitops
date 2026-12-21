@@ -330,7 +330,7 @@ quay.io:
       - "v1.159.0"
     victoriametrics/vmalert:
       # renovate: datasource=docker depName=quay.io/victoriametrics/vmalert
-      - "v1.158.0"
+      - "v1.159.0"
     victoriametrics/vmagent:
       # renovate: datasource=docker depName=quay.io/victoriametrics/vmagent versioning=docker
       - "sha256:0ee1ecd8af77abec18f81a3905ea92f8dca3480bdbc4d85f178bab3ad4ac621e" # v1.159.0
