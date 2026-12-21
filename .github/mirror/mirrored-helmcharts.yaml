@@ -89,8 +89,8 @@ ghcr.io:
       # renovate: datasource=docker depName=ghcr.io/stakater/charts/reloader
       - "sha256:d8daf25bbedcc180fa4bb35297709f9539c0e231f1d7815080541810deadaa98" # 2.2.21
     traefik/helm/traefik:
-      # renovate: datasource=docker depName=ghcr.io/traefik/helm/traefik
-      - "sha256:ca730af0458d30a9a453eec0a75f6e344058652c755a05e95b59e4f3151206b6" # 43.3.0
+      # renovate: datasource=docker depName=ghcr.io/traefik/helm/traefik versioning=docker
+      - "sha256:efd10ce6ddca62bc94c947769229f10b880071e0130592e75d5ce087b5b2c37e" # 43.3.1
     valkey-io/valkey-helm/valkey-operator:
       # renovate: datasource=docker depName=ghcr.io/valkey-io/valkey-helm/valkey-operator
       - "sha256:4c217f68cee75c64b95d925bb78d2fedd92a712fdcb64220fb6a9521bf38de15" # 0.10.1
