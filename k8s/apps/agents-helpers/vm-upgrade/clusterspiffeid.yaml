@@ -1,0 +1,15 @@
+---
+# The SPIRE identity of the Update VMs page pod: spiffe://<trust domain>/ns/<namespace>/sa/<serviceaccount>. vm-restart accepts only this one.
+apiVersion: spire.spiffe.io/v1alpha1
+kind: ClusterSPIFFEID
+metadata:
+  name: agents-helpers-system-vm-upgrade
+spec:
+  className: spire-system-spire
+  spiffeIDTemplate: "spiffe://{{ .TrustDomain }}/ns/{{ .PodMeta.Namespace }}/sa/{{ .PodSpec.ServiceAccountName }}"
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: agents-helpers-system
+  podSelector:
+    matchLabels:
+      app: vm-upgrade

@@ -53,6 +53,7 @@ resources:
   - app-registry-admin-system.yaml
   - app-registry-admin-ui-system.yaml
   - app-fileserver-admin-ui-system.yaml
+  - app-vm-restart-system.yaml
   - app-shelly-mqtt.yaml
   - virtualmachines.yaml
 configMapGenerator:

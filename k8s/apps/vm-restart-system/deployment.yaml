@@ -1,0 +1,120 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vm-restart
+  namespace: vm-restart-system
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: vm-restart
+  template:
+    metadata:
+      labels:
+        app: vm-restart
+    spec:
+      serviceAccountName: vm-restart
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vm-restart versioning=semver
+          image: ghcr.io/casperthygesen/talos-gitops/vm-restart:IMAGE_TAG@sha256:IMAGE_DIGEST
+          env:
+            # page name = namespace/name of the VirtualMachine; the Roles of rbac.yaml name the same VMs
+            - name: VMS
+              value: claude-vm=claude-vm-system/claude-vm,homeserver=homeserver-vm-system/homeserver-vm,bootc-mirror-runner=arc-runners-system/bootc-mirror-runner-vm,bootc-build-runner=arc-runners-system/bootc-build-runner-vm,bootc-e2e-runner=arc-runners-system/bootc-e2e-runner-vm,bootc-iso-runner=arc-runners-system/bootc-iso-runner-vm,bootc-homeserver-runner=arc-runners-system/bootc-homeserver-runner-vm
+            # the page's origin: the passkey is bound to its host name
+            - name: ORIGIN
+              value: https://vmupgrade-portableinfo.workload.eu-central-1.omni.siderolabs.io
+            - name: KEYS_FILE
+              value: /etc/vm-restart/keys.pem
+          ports:
+            - name: health
+              containerPort: 9105
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          volumeMounts:
+            - name: passkeys
+              mountPath: /etc/vm-restart
+              readOnly: true
+
+        # the server side of the mTLS call from the Update VMs page (envoy.yaml): it accepts only the SPIRE identity of that pod and forwards the calls
+        # the page makes to the app on the loopback. The pod's identity is spiffe://spire.portableinfo.cloud/ns/vm-restart-system/sa/vm-restart
+        # (clusterspiffeid.yaml). Not under gVisor: the SPIRE agent cannot attest a pod that runs in it.
+        - name: mtls
+          image: mirror.gcr.io/envoyproxy/envoy:distroless-v1.40.2@sha256:09ca6f2140a61ad8df11779a4a30d52b48433d444466328494f9188c9c35eded
+          args:
+            - -c
+            - /etc/envoy/envoy.yaml
+            - --disable-hot-restart
+          ports:
+            - name: mtls
+              containerPort: 8443
+            - name: m-mtls
+              containerPort: 9901
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: m-mtls
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: m-mtls
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: envoy-config
+              mountPath: /etc/envoy
+              readOnly: true
+            - name: spiffe
+              mountPath: /spiffe-workload-api
+              readOnly: true
+      volumes:
+        - name: spiffe
+          csi:
+            driver: csi.spiffe.io
+            readOnly: true
+        - name: envoy-config
+          configMap:
+            name: vm-restart-envoy-config
+        - name: passkeys
+          configMap:
+            name: vm-restart-passkeys
