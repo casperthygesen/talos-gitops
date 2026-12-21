@@ -224,7 +224,7 @@
     return box;
   }
 
-  // description, group, order, impact and when come from the CronJob's jobs/* annotations
+  // title, description, group, order, impact and when come from the CronJob's jobs/* annotations
   function jobRow(j, idx) {
     var label = j.namespace + "/" + j.name, impact = impactOf(j);
     var li = el("li", undefined, "job");
@@ -233,7 +233,7 @@
     li.appendChild(el("span", "", "dot"));
     var main = el("div", undefined, "main");
     var title = el("div", undefined, "title");
-    title.appendChild(el("span", j.name, "name"));
+    title.appendChild(el("span", j.title || j.name, "name"));
     title.appendChild(el("span", j.namespace, "ns"));
     if (j.suspended) title.appendChild(el("span", "manual only", "badge manualonly"));
     if (impact !== "light") title.appendChild(el("span", impact, "badge " + impact));
@@ -250,7 +250,7 @@
     det.appendChild(el("summary", "Schedule and logs"));
     var kv = el("dl", undefined, "kv");
     kv.appendChild(el("dt", "Schedule")); kv.appendChild(el("dd", "", "sched"));
-    kv.appendChild(el("dt", "Namespace")); kv.appendChild(el("dd", j.namespace));
+    kv.appendChild(el("dt", "CronJob")); kv.appendChild(el("dd", j.namespace + "/" + j.name));
     det.appendChild(kv);
     det.appendChild(logsPanel(j));
     main.appendChild(det);
@@ -294,7 +294,7 @@
 
   function build() {
     var jobs = (status.cronjobs || []).slice().sort(byOrder);
-    var key = jobs.map(function (j) { return [j.group, j.order, j.namespace + "/" + j.name, j.description, j.schedule, j.time_zone, j.suspended, j.impact, j.when].join("|"); }).join(",");
+    var key = jobs.map(function (j) { return [j.group, j.order, j.namespace + "/" + j.name, j.title, j.description, j.schedule, j.time_zone, j.suspended, j.impact, j.when].join("|"); }).join(",");
     $("none").hidden = jobs.length > 0;
     if (key === jobsKey) return;
     jobsKey = key;
