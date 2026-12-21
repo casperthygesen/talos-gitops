@@ -70,18 +70,15 @@
   .badge.run, .badge.succeeded { background: var(--ok-bg); color: var(--ok); }
   .badge.failed, .badge.disruptive { background: var(--bad-bg); color: var(--bad); }
   .badge.heavy { background: var(--warn-bg); color: var(--warn); }
-  /* Run now: quiet by default (outline and text in the impact colour), tinted when hovered or armed */
+  /* Run now: a soft tint in the impact colour (blue light, yellow heavy, red disruptive), a little darker on hover, a ring when armed */
   button { font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-  button.run { grid-area: btn; min-height: 36px; min-width: 6.5em; padding: 4px 14px; border-radius: 8px; font-size: var(--fs-md); font-weight: 600; background: transparent; color: var(--on-btn); border: 1px solid color-mix(in srgb, currentColor 45%, transparent); }
+  button.run { grid-area: btn; min-height: 36px; min-width: 6.5em; padding: 4px 14px; border-radius: 8px; font-size: var(--fs-md); font-weight: 600; background: var(--btn); color: var(--on-btn); border: 1px solid transparent; }
   @media (pointer: coarse) { button.run { min-height: 44px; } }
-  button.run.warn { color: var(--on-btn-warn); }
-  button.run.danger { color: var(--on-btn-bad); }
-  button.run:hover { background: var(--btn); }
-  button.run.warn:hover { background: var(--btn-warn); }
-  button.run.danger:hover { background: var(--btn-bad); }
-  button.run.confirm { background: var(--btn); outline: 2px solid currentColor; outline-offset: 2px; }
-  button.run.warn.confirm { background: var(--btn-warn); }
-  button.run.danger.confirm { background: var(--btn-bad); }
+  button.run.warn { background: var(--btn-warn); color: var(--on-btn-warn); }
+  button.run.danger { background: var(--btn-bad); color: var(--on-btn-bad); }
+  button.run:hover { filter: brightness(.94); }
+  @media (prefers-color-scheme: dark) { button.run:hover { filter: brightness(1.25); } }
+  button.run.confirm { outline: 2px solid currentColor; outline-offset: 2px; }
   button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   button:disabled { opacity: .5; cursor: default; }
   /* details: schedule, namespace and the last run's log */
@@ -275,16 +272,17 @@
     var msg = el("p", "", "msg");
     msg.setAttribute("role", "status");
     li.appendChild(msg);
-    // the first tap arms the button for four seconds and a heavy or disruptive job states when to run it; taps in the first
-    // moments after arming are ignored, so a double tap cannot start the job; the next tap starts it
+    // a light job starts on the first tap. For a heavy or disruptive one the first tap arms the button for four seconds and
+    // states when to run it; taps in the first moments after arming are ignored, so a double tap cannot start the job; the next tap starts it
     var armed = null, armedAt = 0, lock = impact === "disruptive" ? 1500 : 600;
-    var ask = impact === "disruptive" ? "Disruptive. Run?" : impact === "heavy" ? "Heavy. Run?" : "Confirm run?";
+    var ask = impact === "disruptive" ? "Disruptive. Run?" : "Heavy. Run?";
     function disarm() { clearTimeout(armed); armed = null; b.textContent = "Run now"; b.setAttribute("aria-label", "Run now: " + label); b.classList.remove("confirm"); }
     b.addEventListener("click", function () {
+      if (impact === "light") { msg.textContent = ""; msg.className = "msg"; run(j, b, msg); return; }
       if (!armed) {
         armed = setTimeout(disarm, 4000); armedAt = Date.now();
         b.textContent = ask; b.setAttribute("aria-label", ask + " " + label); b.classList.add("confirm");
-        msg.textContent = impact === "light" || !j.when ? "" : (impact === "disruptive" ? "Disruptive. " : "Heavy. ") + "Run it " + j.when.charAt(0).toLowerCase() + j.when.slice(1);
+        msg.textContent = !j.when ? "" : (impact === "disruptive" ? "Disruptive. " : "Heavy. ") + "Run it " + j.when.charAt(0).toLowerCase() + j.when.slice(1);
         msg.className = "msg warn";
         return;
       }
