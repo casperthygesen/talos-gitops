@@ -225,3 +225,7 @@ spec:
       autoMount:
         enabled: false
       hostRoot: /sys/fs/cgroup
+  # without it the rendered output is raw helm output instead of kustomize-normalized
+  postRenderers:
+    - kustomize:
+        patches: []
