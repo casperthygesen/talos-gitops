@@ -133,7 +133,7 @@ ghcr.io:
       - "sha256:4d2e7d0f46535190a0fb6b276db44b8b3fd9376b9f42e58c643ba407a3e5e15e" # 0.8.1
     spiffe/spire-server:
       # renovate: datasource=docker depName=ghcr.io/spiffe/spire-server versioning=docker
-      - "sha256:8b10b89e4bde50ffb6ea9c0881e0a9de43d44cbfab597ef438c864801a2bafff" # 1.16.1
+      - "sha256:1bce841998c45ed3a826056f4d388aa3efa51bd199a5ccf783d337c75ffa2778" # 1.17.0
     stakater/reloader:
       # renovate: datasource=docker depName=ghcr.io/stakater/reloader
       - "sha256:db8b1818f5da373ab85c05b30220fcae80a9ac0532052e6d68a6a5999111f18f" # v1.4.25

@@ -81,7 +81,7 @@ spec:
             - ALL
       image:
         # renovate: datasource=docker depName=ghcr.io/spiffe/spire-server versioning=docker
-        tag: 1.16.1@sha256:8b10b89e4bde50ffb6ea9c0881e0a9de43d44cbfab597ef438c864801a2bafff
+        tag: 1.17.0@sha256:1bce841998c45ed3a826056f4d388aa3efa51bd199a5ccf783d337c75ffa2778
       controllerManager:
         enabled: true
         # no identity for every pod: each workload gets its own ClusterSPIFFEID in its namespace
