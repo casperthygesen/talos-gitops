@@ -210,7 +210,7 @@ static_resources:
                       - san_type: URI
                         matcher:
                           safe_regex:
-                            regex: '${SPIFFE_PEER_SAN:=spiffe://spire[.]portableinfo[.]cloud/ns/arc-runners-system/sa/arc-github-runner-bootc-upload-gha-rs-no-permission}'
+                            regex: '${SPIFFE_PEER_SAN:=spiffe://spire[.]portableinfo[.]cloud/ns/arc-runners-system/fileserver-upload}'
                   validation_context_sds_secret_config:
                     name: ROOTCA
                     sds_config:
@@ -270,7 +270,7 @@ static_resources:
                             principals:
                               - authenticated:
                                   principal_name:
-                                    exact: spiffe://spire.portableinfo.cloud/ns/arc-runners-system/sa/arc-github-runner-bootc-upload-gha-rs-no-permission
+                                    exact: spiffe://spire.portableinfo.cloud/ns/arc-runners-system/fileserver-upload
                   - name: envoy.filters.http.router
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
