@@ -187,6 +187,18 @@
       ]
     },
     {
+      "description": "The images of our own code take their version from the conventional commits (build-release-image.yaml): a feature is a minor bump and a breaking change a major one. The build and its tests are the check, as for a patch, so all of them automerge.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "ghcr.io/casperthygesen/talos-gitops/elevate-granter",
+        "ghcr.io/casperthygesen/talos-gitops/fileserver",
+        "ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter"
+      ],
+      "matchUpdateTypes": ["minor", "major"],
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
       "description": "Our own images are built per commit with a new tag each, and the pipeline of this repository consumes them: no delay.",
       "matchPackageNames": ["ghcr.io/casperthygesen/**"],
       "minimumReleaseAge": null
@@ -498,10 +510,10 @@
       "automergeType": "pr"
     },
     {
-      "description": "The fileserver image has two tag schemes: the old v0.x.y releases, which sort above everything and would read as an upgrade, and the current 0.0.0-<date>.<run>. Only the current one is offered.",
+      "description": "The fileserver image has two tag schemes: the old v0.x.y releases, which sort above everything and would read as an upgrade, and the current <x.y.z>-<date>.<run>. Only the current one is offered.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/casperthygesen/talos-gitops/fileserver"],
-      "allowedVersions": "/^0\\.0\\.0-/"
+      "allowedVersions": "/^[0-9]/"
     },
     {
       "description": "The tools in the Claude runner image move in one pull request, so one image build covers them. A group's name only titles a pull request that carries several updates; with one, Renovate falls back to the bare package name, so the topic names the image and a lone tool bump still reads as a runner change. Claude Code itself stays out: its patch releases automerge, and the new image tag then reaches the pod through the claude-runner rule above.",
