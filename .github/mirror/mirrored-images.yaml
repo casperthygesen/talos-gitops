@@ -38,7 +38,7 @@ ghcr.io:
       - "sha256:3a5b1dd3ed738fa8df51fbc11e6b193f5a861c3be5c6e2aa79c4f41cae857ce3" # 0.1.0-20261221.3094
     casperthygesen/talos-gitops/github-actions-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
-      - "sha256:c9fd220d66ee14f5f4ca24e8ea83029f97466ec94b834d7401787981027c5299" # 2.339.1-20261221.2998
+      - "sha256:a80f5e7261716d75483d87d5d73da237247db4f2499ce95147face2537a49a4e" # 2.339.1-20261221.3198
     casperthygesen/talos-gitops/github-actions-runner-bootc:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc versioning=semver
       - "sha256:5162eb0aefdc31aea8761c362b3f283df63834dd66aea2e9832e819ccf66d786" # 2.339.1-20261221.2519
