@@ -200,7 +200,7 @@ On the LAN each read-only page has its own MetalLB address, a `<name>-lb` Servic
 | Zones | `192.168.1.225` |
 | Garage (JuiceFS, shared) | `192.168.1.226`, `192.168.1.227` |
 
-The links that need Omni are left out on the LAN: Update VMs, Share URLs, Elevate Claude and Run jobs (they change things, and Omni's login is their only protection), Hubble, Flux, Polaris, zot and Renovate (no way back, or another cluster), and GitHub, Dependency-Track and the CVE pages (the kiosk is not logged in). The kiosk address is the first line of `/etc/kiosk/url`.
+The links that need Omni are left out on the LAN: Update VMs, Share URLs, Elevate Claude and Run jobs (they change things, and Omni's login is their only protection), Hubble, Flux, zot and Renovate (no way back, or another cluster), Polaris (its report lists the cluster's weak spots), and GitHub, Dependency-Track and the CVE pages (the kiosk is not logged in). The kiosk address is the first line of `/etc/kiosk/url`.
 
 ### On the iPhone Home Screen (cockpit and share URLs pages)
 

@@ -1,8 +1,8 @@
 # cockpit-system
 
-The status and break-glass pages the cockpit links to: usage, Trivy, Volumes, Garage (one per cluster), Registry, Elevate, Run jobs and Zones. `elevate-api`, `jobs-api`, `registry-config` and `zones-api` run here; the other pages run in `cockpit-pages-system`. Each is a Redpanda Connect pod with a page behind the Omni login. The namespace has zone `core` and no internet access. The cockpit pod itself runs in `agents-helpers-system` because it calls GitHub.
+The status and break-glass pages the cockpit links to: usage, Trivy, Volumes, Garage (one per cluster), Registry, Polaris, Elevate, Run jobs and Zones. `elevate-api`, `jobs-api`, `registry-config` and `zones-api` run here; the other pages run in `cockpit-pages-system`. Each is a Redpanda Connect pod with a page behind the Omni login. The namespace has zone `core` and no internet access. The cockpit pod itself runs in `agents-helpers-system` because it calls GitHub.
 
-The Usage, Trivy, Volumes, Garage, Registry and Zones pages only read and run in `cockpit-pages-system` (zone `edge`, `../cockpit-pages-system/`): the sections below describe them, and the paths `usage/`, `trivy/`, `volumes/`, `garage/`, `registry/` and `zones/` are in that directory. `registry-config/` and `zones-api/` stay here: they hold the ServiceAccount tokens that read the retention rules of zot's ConfigMap and the cluster, and serve only that to their page. Each accepts a call only with a ServiceAccount token that the kubelet projects into the page pod for the audience `zones-api` or `registry-config`, checked with a `TokenReview` (`ClusterRole` rule `tokenreviews: create`) and bound to the page's ServiceAccount (`zones`, `registry` in `cockpit-pages-system`, no rights). `zones-api` also takes only mutual TLS on port 8443: an Envoy sidecar (`zones-api/envoy.yaml`, serving certificate `zones-api-tls` from the internal root CA) accepts a client certificate signed by `spiffe-ca` (the Bundle `spiffe-ca-bundle`) whose URI SAN is the Zones page's SPIFFE identity, and Connect listens on the loopback. Both Envoy proxies (this one and the Zones page's) serve only `/stats/prometheus` on port 9901 to VMSingle: the `envoy_listener_ssl_*` and `envoy_cluster_ssl_*` counters show handshake and certificate failures. The network policy stays as the other control.
+The Usage, Trivy, Volumes, Garage, Registry, Polaris and Zones pages only read and run in `cockpit-pages-system` (zone `edge`, `../cockpit-pages-system/`): the sections below describe them, and the paths `usage/`, `trivy/`, `volumes/`, `garage/`, `registry/`, `polaris/` and `zones/` are in that directory. `registry-config/` and `zones-api/` stay here: they hold the ServiceAccount tokens that read the retention rules of zot's ConfigMap and the cluster, and serve only that to their page. Each accepts a call only with a ServiceAccount token that the kubelet projects into the page pod for the audience `zones-api` or `registry-config`, checked with a `TokenReview` (`ClusterRole` rule `tokenreviews: create`) and bound to the page's ServiceAccount (`zones`, `registry` in `cockpit-pages-system`, no rights). `zones-api` also takes only mutual TLS on port 8443: an Envoy sidecar (`zones-api/envoy.yaml`, serving certificate `zones-api-tls` from the internal root CA) accepts a client certificate signed by `spiffe-ca` (the Bundle `spiffe-ca-bundle`) whose URI SAN is the Zones page's SPIFFE identity, and Connect listens on the loopback. Both Envoy proxies (this one and the Zones page's) serve only `/stats/prometheus` on port 9901 to VMSingle: the `envoy_listener_ssl_*` and `envoy_cluster_ssl_*` counters show handshake and certificate failures. The network policy stays as the other control.
 
 `claude-rc` reads the pages over their `Service`; Elevate writes its tokens into the Secret `claude-elevated-kubeconfigs` in `claude-system` (`rbac.yaml` there), the one cross-namespace write.
 
@@ -45,6 +45,18 @@ From `claude-rc`: `curl -s http://claude-usage.cockpit-pages-system.svc/api/v1/s
 Scan age is `time() - kube_customresource_vulnerabilityreport_created` (kube-state-metrics custom resource state, `k8s/infra/kube-prometheus-stack/`), joined to the trivy series on namespace and report name: the operator recreates the report on every rescan.
 Every query takes the `max` or `count` per image digest, because the operator can run twice during a rollout and exports one series per container. A failed query answers `502`.
 From `claude-rc`: `curl -s http://trivy.cockpit-pages-system.svc/api/v1/images`.
+
+### Polaris page
+
+`polaris/` (`Service/polaris`, port 50088, prefix `polaris`, Omni only) shows the Polaris score, the audit time and the failing checks. The page calls nothing: the `polaris-refresh` Job (`k8s/infra/policy-system/`) writes the report into `ConfigMap/polaris-report` after each published change, and the pod mounts it. A failed Job leaves the earlier report and raises the `JobFailed` alert; the page shows the audit's age.
+
+| Request | Answer |
+|---|---|
+| `GET /` | the page (`polaris/index.html`) |
+| `GET /api/v1/report` | `score`, `audit_time` and `findings` (namespace, kind, name, container, check, severity, category, message); `503` until the first Job has written it |
+| `GET /healthz` | `ok` |
+
+`claude-rc` reads the full report from the dashboard itself (skill `polaris-report`).
 
 ### Volumes page and API
 

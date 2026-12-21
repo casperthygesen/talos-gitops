@@ -1,0 +1,55 @@
+---
+# Serves the report the polaris-refresh Job writes into the ConfigMap polaris-report: no query parameters, no outgoing calls.
+http:
+  enabled: true
+  address: 0.0.0.0:4195
+  debug_endpoints: false
+
+input:
+  http_server:
+    address: 0.0.0.0:8080
+    path: /
+    allowed_verbs:
+      - GET
+    sync_response:
+      status: '${! @status.or("200") }'
+      headers:
+        Content-Type: '${! @content_type.or("application/json") }'
+        Cache-Control: no-store
+
+pipeline:
+  processors:
+    - switch:
+        - check: '@http_server_request_path == "/" || @http_server_request_path == "/index.html"'
+          processors:
+            - mapping: |
+                meta content_type = "text/html; charset=utf-8"
+                root = file("/etc/connect/index.html").string().replace_all("@@COCKPIT_URL@@", env("OMNI_URL").not_null().replace_all("%s", "cockpit"))
+
+        - check: '@http_server_request_path == "/healthz"'
+          processors:
+            - mapping: |
+                meta content_type = "text/plain"
+                root = "ok"
+
+        # no_cache: file() otherwise keeps the first content it reads
+        - check: '@http_server_request_path == "/api/v1/report"'
+          processors:
+            - mapping: |
+                let report = file(path: "/etc/report/report.json", no_cache: true).parse_json()
+                meta status = if $report.exists("score") { "200" } else { "503" }
+                root = if $report.exists("score") { $report } else { {"error": "no report yet"} }
+
+        - processors:
+            - mapping: |
+                meta status = "404"
+                root = {"error": "not found"}
+
+    - catch:
+        - mapping: |
+            meta status = "502"
+            meta content_type = "application/json"
+            root = {"error": "report unreadable"}
+
+output:
+  sync_response: {}
