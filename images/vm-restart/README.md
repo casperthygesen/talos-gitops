@@ -13,4 +13,5 @@ Restarts KubeVirt VMs of an allowlist when a person signs the request with a pas
 - `GET /` the page (one Restart button per VM), `GET /enroll` creates a passkey and shows its public key, `GET /api/vms` the state of each VM.
 - `POST /api/vms/<namespace>/<name>/restart` needs the header `X-Requested-With: vm-restart` and a fresh passkey assertion over the VM
   (`passkey.go`: a hash of the VM, a nonce and the time; a nonce is used once). The service calls the KubeVirt `restart` subresource with its own
-  ServiceAccount, so a restart needs only that right on those VMs.
+  ServiceAccount, so a restart needs only that right on those VMs. The used nonces are kept in memory: a restart of the pod forgets them, so a
+  captured request could be replayed within its 120 s window.

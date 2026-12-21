@@ -3,12 +3,14 @@
 package main
 
 import (
+	"context"
 	"embed"
 	"encoding/json"
 	"log"
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -41,14 +43,24 @@ func handler(cfg config) http.Handler {
 	// creates a passkey and shows its public key, which goes into keys.pem; the page stores nothing
 	mux.HandleFunc("GET /enroll", page("web/enroll.html"))
 	mux.HandleFunc("GET /api/vms", func(w http.ResponseWriter, r *http.Request) {
-		out := make([]vmStatus, 0, len(cfg.VMs))
-		for _, v := range cfg.VMs {
-			st, err := cfg.Kube.Status(r.Context(), v)
-			if err != nil {
-				st.Error = err.Error()
-			}
-			out = append(out, st)
+		// one deadline for all VMs, asked at the same time, so a slow API server does not stack the page's polls
+		ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+		defer cancel()
+		out := make([]vmStatus, len(cfg.VMs))
+		var wg sync.WaitGroup
+		for i, v := range cfg.VMs {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				st, err := cfg.Kube.Status(ctx, v)
+				if err != nil {
+					log.Printf("status of %s: %v", v, err)
+					st.Error = "the state could not be read"
+				}
+				out[i] = st
+			}()
 		}
+		wg.Wait()
 		writeJSON(w, 200, map[string]any{"vms": out, "passkey": cfg.Passkey.Enabled()})
 	})
 	mux.HandleFunc("POST /api/vms/{ns}/{name}/restart", func(w http.ResponseWriter, r *http.Request) {
@@ -73,7 +85,7 @@ func handler(cfg config) http.Handler {
 		}
 		if err := cfg.Kube.Restart(r.Context(), v); err != nil {
 			log.Printf("restart %s failed: %v", v, err)
-			http.Error(w, "restart failed: "+err.Error(), http.StatusBadGateway)
+			http.Error(w, "restart failed (see the log of the service)", http.StatusBadGateway)
 			return
 		}
 		log.Printf("restart %s requested", v)
