@@ -1,0 +1,40 @@
+name: Build and release the vm-restart image
+
+# Caller of build-release-image.yaml. Wraps no tool, so the version is its own, derived from the conventional commits (build-release-image.yaml).
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      hosted_runners:
+        description: "Build on GitHub-hosted runners instead of the private arc-* runners (use while the cluster runners are down)"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event.action != 'closed'
+    permissions:
+      contents: write # create the release and its tag
+      packages: write # push the image to ghcr.io
+      id-token: write # sign the image keyless (build-release-image.yaml)
+      pull-requests: write # the scan comment on pull requests
+    uses: ./.github/workflows/build-release-image.yaml
+    secrets: inherit
+    with:
+      hosted_runners: ${{ inputs.hosted_runners == true }}
+      name: vm-restart
+      tag-prefix: vm-restart

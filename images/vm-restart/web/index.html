@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restart VMs</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 24px 16px; color: #1c1917; }
+  h1 { font-size: 1.4rem; }
+  .vm { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #d6d3d1; }
+  .vm .name { flex: 1; font-family: ui-monospace, monospace; }
+  .vm .state { color: #57534e; min-width: 7em; }
+  .badge { background: #fef3c7; color: #92400e; border-radius: 6px; padding: 1px 8px; font-size: .85rem; }
+  button { font: inherit; padding: 6px 16px; border-radius: 10px; border: 0; background: #0e7490; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .note { color: #57534e; }
+  .err { color: #b91c1c; }
+  #toast { position: fixed; bottom: 16px; left: 16px; right: 16px; }
+  #toast div { background: #1c1917; color: #fff; padding: 10px 14px; border-radius: 10px; margin-top: 6px; }
+  #toast div.err { background: #b91c1c; color: #fff; }
+  @media (prefers-color-scheme: dark) { body { background: #1c1917; color: #f5f5f4; } .vm { border-color: #44403c; } .vm .state, .note { color: #a8a29e; } .badge { background: #78350f; color: #fef3c7; } }
+</style>
+</head>
+<body>
+<h1>Restart VMs</h1>
+<p class="note">A restart stops the VM and starts it again from its current spec, so it picks up a new disk or certificate. A job that runs on it ends. Each restart asks for your passkey.</p>
+<p id="nokey" class="err" hidden>No passkey is enrolled: every restart is refused. <a href="enroll">Create one</a> and put its public key in <code>keys.pem</code>.</p>
+<div id="list"></div>
+<div id="toast" role="status"></div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  function b64url(buf) {
+    var t = ""; new Uint8Array(buf).forEach(function (b) { t += String.fromCharCode(b); });
+    return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function toast(text, err) {
+    var t = document.createElement("div"); t.textContent = text; if (err) t.className = "err";
+    $("toast").append(t); setTimeout(function () { t.remove(); }, err ? 8000 : 3000);
+  }
+  /* a restart is signed with a passkey (passkey.go): the key signs a hash of the VM, a nonce and the time */
+  async function passkeyHeaders(name) {
+    var rnd = new Uint8Array(16); crypto.getRandomValues(rnd);
+    var nonce = Array.from(rnd, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    var issued = Math.floor(Date.now() / 1000);
+    var enc = new TextEncoder();
+    var payload = ["vm-restart/v1", "restart", enc.encode(name).length + ":" + name, nonce, issued].join("|");
+    var hash = await crypto.subtle.digest("SHA-256", enc.encode(payload));
+    var c = await navigator.credentials.get({ publicKey: { challenge: hash, rpId: location.hostname, userVerification: "required", timeout: 60000 } });
+    if (!c) throw new Error("no passkey answered");
+    return { "X-Passkey-Nonce": nonce, "X-Passkey-Issued": String(issued), "X-Passkey-Authenticator-Data": b64url(c.response.authenticatorData),
+      "X-Passkey-Client-Data": b64url(c.response.clientDataJSON), "X-Passkey-Signature": b64url(c.response.signature) };
+  }
+  async function restart(vm, btn) {
+    var name = vm.namespace + "/" + vm.name;
+    btn.disabled = true;
+    try {
+      var h = await passkeyHeaders(name);
+      h["X-Requested-With"] = "vm-restart";
+      var r = await fetch("api/vms/" + encodeURIComponent(vm.namespace) + "/" + encodeURIComponent(vm.name) + "/restart", { method: "POST", headers: h });
+      if (!r.ok) throw new Error((await r.text()).trim() || r.statusText);
+      toast("Restart of " + name + " requested");
+    } catch (e) { toast(e.message, true); }
+    btn.disabled = false;
+    setTimeout(load, 3000);
+  }
+  function row(vm) {
+    var d = document.createElement("div"); d.className = "vm";
+    var n = document.createElement("span"); n.className = "name"; n.textContent = vm.namespace + "/" + vm.name;
+    var s = document.createElement("span"); s.className = "state"; s.textContent = vm.error ? "unknown" : (vm.state || "");
+    var b = document.createElement("button"); b.type = "button"; b.textContent = "Restart";
+    b.addEventListener("click", function () { restart(vm, b); });
+    d.append(n, s);
+    if (vm.restartRequired) { var g = document.createElement("span"); g.className = "badge"; g.textContent = "restart required"; d.append(g); }
+    if (vm.error) { var e = document.createElement("span"); e.className = "err"; e.textContent = vm.error; d.append(e); }
+    d.append(b);
+    return d;
+  }
+  async function load() {
+    try {
+      var r = await fetch("api/vms");
+      if (!r.ok) throw new Error(r.statusText);
+      var j = await r.json();
+      $("nokey").hidden = j.passkey;
+      $("list").replaceChildren.apply($("list"), j.vms.map(row));
+    } catch (e) { toast(e.message, true); }
+  }
+  load();
+  setInterval(load, 30000);
+})();
+</script>
+</body>
+</html>

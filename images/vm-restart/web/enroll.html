@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a passkey</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 24px 16px; color: #1c1917; }
+  button { font: inherit; padding: 10px 18px; border-radius: 10px; border: 0; background: #0e7490; color: #fff; }
+  pre { background: #f5f5f4; padding: 12px; border-radius: 8px; overflow-x: auto; user-select: all; }
+  .warn { color: #b91c1c; }
+  @media (prefers-color-scheme: dark) { body { background: #1c1917; color: #f5f5f4; } pre { background: #292524; } }
+</style>
+</head>
+<body>
+<h1>Add a passkey</h1>
+<p>Creates a passkey for this site and shows its public key. Nothing is stored here: this service trusts only the keys in <code>k8s/apps/vm-restart/keys.pem</code>, so put the key there in a pull request.</p>
+<p><button id="create" type="button">Create passkey</button></p>
+<p id="error" class="warn" role="alert"></p>
+<pre id="key" hidden></pre>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  function rand(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
+  $("create").addEventListener("click", function () {
+    $("error").textContent = "";
+    $("key").hidden = true;
+    navigator.credentials.create({ publicKey: {
+      rp: { id: location.hostname, name: "VM restart" },
+      user: { id: rand(16), name: "vm-restart", displayName: "VM restart" },
+      challenge: rand(32),
+      pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+      authenticatorSelection: { residentKey: "required", userVerification: "required" },
+      attestation: "none",
+      timeout: 60000
+    } }).then(function (c) {
+      var der = c.response.getPublicKey && c.response.getPublicKey();
+      if (!der || c.response.getPublicKeyAlgorithm() !== -7) throw new Error("this browser does not return an ES256 public key");
+      var b64 = btoa(String.fromCharCode.apply(null, new Uint8Array(der)));
+      $("key").textContent = "-----BEGIN PUBLIC KEY-----\n" + b64.match(/.{1,64}/g).join("\n") + "\n-----END PUBLIC KEY-----\n";
+      $("key").hidden = false;
+    }).catch(function (e) { $("error").textContent = e.message; });
+  });
+})();
+</script>
+</body>
+</html>

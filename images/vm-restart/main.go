@@ -1,0 +1,131 @@
+// vm-restart restarts the KubeVirt VMs of an allowlist when a person signs the request with a passkey. It listens on the loopback behind an
+// Envoy sidecar that accepts only the SPIRE identity of the edge page; the Kubernetes rights of its ServiceAccount are the restart of those VMs.
+package main
+
+import (
+	"embed"
+	"encoding/json"
+	"log"
+	"net/http"
+	"os"
+	"strings"
+	"time"
+)
+
+//go:embed web/index.html web/enroll.html
+var web embed.FS
+
+type config struct {
+	VMs     []vmRef
+	Passkey *Passkey
+	Kube    vmAPI
+}
+
+func page(name string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		b, _ := web.ReadFile(name)
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write(b)
+	}
+}
+
+func writeJSON(w http.ResponseWriter, code int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(code)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+func handler(cfg config) http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", page("web/index.html"))
+	// creates a passkey and shows its public key, which goes into keys.pem; the page stores nothing
+	mux.HandleFunc("GET /enroll", page("web/enroll.html"))
+	mux.HandleFunc("GET /api/vms", func(w http.ResponseWriter, r *http.Request) {
+		out := make([]vmStatus, 0, len(cfg.VMs))
+		for _, v := range cfg.VMs {
+			st, err := cfg.Kube.Status(r.Context(), v)
+			if err != nil {
+				st.Error = err.Error()
+			}
+			out = append(out, st)
+		}
+		writeJSON(w, 200, map[string]any{"vms": out, "passkey": cfg.Passkey.Enabled()})
+	})
+	mux.HandleFunc("POST /api/vms/{ns}/{name}/restart", func(w http.ResponseWriter, r *http.Request) {
+		// a cross-site form cannot set this header
+		if r.Header.Get("X-Requested-With") != "vm-restart" {
+			http.Error(w, "missing X-Requested-With", http.StatusForbidden)
+			return
+		}
+		v := vmRef{r.PathValue("ns"), r.PathValue("name")}
+		known := false
+		for _, a := range cfg.VMs {
+			known = known || a == v
+		}
+		if !known {
+			http.Error(w, "unknown VM", http.StatusNotFound)
+			return
+		}
+		if err := cfg.Passkey.Check(r, v.String()); err != nil {
+			log.Printf("restart %s refused: %v", v, err)
+			http.Error(w, "passkey: "+err.Error(), http.StatusForbidden)
+			return
+		}
+		if err := cfg.Kube.Restart(r.Context(), v); err != nil {
+			log.Printf("restart %s failed: %v", v, err)
+			http.Error(w, "restart failed: "+err.Error(), http.StatusBadGateway)
+			return
+		}
+		log.Printf("restart %s requested", v)
+		writeJSON(w, 200, map[string]string{"restarted": v.String()})
+	})
+	return secure(mux)
+}
+
+// secure sets the headers of a page that holds nothing but its own script.
+func secure(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("Cache-Control", "no-store")
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+		next.ServeHTTP(w, r)
+	})
+}
+
+func env(k, d string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return d
+}
+
+func main() {
+	vms, err := parseVMs(os.Getenv("VMS"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	pk, err := NewPasskey(env("KEYS_FILE", "/etc/vm-restart/keys.pem"), os.Getenv("ORIGIN"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	k, err := newKube()
+	if err != nil {
+		log.Fatal(err)
+	}
+	if !pk.Enabled() {
+		log.Print("no passkey is enrolled: every restart is refused")
+	}
+	health := http.NewServeMux()
+	health.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("ok")) })
+	go func() { log.Fatal(http.ListenAndServe(env("HEALTH_ADDR", ":9105"), health)) }()
+
+	addr := env("LISTEN_ADDR", "127.0.0.1:8081")
+	if !strings.HasPrefix(addr, "127.0.0.1:") {
+		log.Fatal("LISTEN_ADDR must be on 127.0.0.1: only the Envoy sidecar may reach it")
+	}
+	srv := &http.Server{Addr: addr, Handler: handler(config{VMs: vms, Passkey: pk, Kube: k}), ReadHeaderTimeout: 10 * time.Second}
+	log.Printf("listening on %s for %d VMs", addr, len(vms))
+	log.Fatal(srv.ListenAndServe())
+}
+

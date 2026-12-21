@@ -1,6 +1,6 @@
 # Releasing
 
-The images `github-actions-runner`, `github-actions-runner-light`, `github-actions-runner-bootc`, `github-actions-runner-docker`, `mirror-signer`, `claude-runner`, `tools`, `fileserver`, `mosquitto-exporter` and `elevate-granter` in `images/` are built, signed and released
+The images `github-actions-runner`, `github-actions-runner-light`, `github-actions-runner-bootc`, `github-actions-runner-docker`, `mirror-signer`, `claude-runner`, `tools`, `fileserver`, `mosquitto-exporter`, `elevate-granter` and `vm-restart` in `images/` are built, signed and released
 automatically. There is no draft to publish and no repo-wide version.
 
 ## Write Conventional Commit PR titles
@@ -24,6 +24,7 @@ Each image has a small workflow that calls `.github/workflows/build-release-imag
 | `fileserver`            | `build-fileserver.yaml`            | change to `images/fileserver/**`, manual             |
 | `mosquitto-exporter`    | `build-mosquitto-exporter.yaml`    | change to `images/mosquitto-exporter/**`, manual     |
 | `elevate-granter`       | `build-elevate-granter.yaml`       | change to `images/elevate-granter/**`, manual        |
+| `vm-restart`            | `build-vm-restart.yaml`            | change to `images/vm-restart/**`, manual             |
 
 A build of `main` pushes `ghcr.io/casperthygesen/talos-gitops/<image>:<tag>` and `latest` and creates a release. It carries no
 signature: the image is in the mirror lists, and the mirror-signer signs its zot copy. A pull request, or a manual run on another branch, builds the image to check it, pushes only its `pr-<n>` tag (same-repository PRs) and comments a Trivy scan against `latest`.
@@ -48,7 +49,7 @@ The inputs of an image are pinned (base digests, tool versions), except OS packa
 | `tools`                 | our own version (`ARG TOOLS_VERSION`, bumped by hand)               | `2.0.0-20261201.80`      | `tools-2.0.0-20261201.80`     |
 | `fileserver`            | our own version, derived from the commits (see below)               | `0.1.0-20261114.58`      | `fileserver-0.1.0-20261114.58` |
 
-An image of our own (`fileserver`, `mosquitto-exporter`, `elevate-granter`) wraps no tool, so its version is the version of its last
+An image of our own (`fileserver`, `mosquitto-exporter`, `elevate-granter`, `vm-restart`) wraps no tool, so its version is the version of its last
 release, bumped by the Conventional Commits that touched its files since: `type!:` or a `BREAKING CHANGE:` footer is a major bump,
 `feat` a minor one, anything else a patch. A rebuild with no such commit (manual, weekly) keeps the version. The first release after
 the `0.0.0` tags comes from the commits since the last `0.0.0` release.
