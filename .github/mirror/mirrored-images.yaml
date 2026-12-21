@@ -80,8 +80,8 @@ ghcr.io:
       # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/flux-operator
       - "sha256:5621f0e4df2aa9864ca3419ab60a288d7ccc413d546e72d21eb29d037bc2c464" # v0.65.0
     external-secrets/external-secrets:
-      # renovate: datasource=docker depName=ghcr.io/external-secrets/external-secrets
-      - "sha256:6888f243e5f8f7592c6d7fae2a5547c9e33531441b47b53807b9093b25a00e31" # v2.15.0
+      # renovate: datasource=docker depName=ghcr.io/external-secrets/external-secrets versioning=semver
+      - "sha256:2400b8eb28f4e58ddfba772facbe46bb8cffd0dae3c8d66a75bfe8744d1c2069" # v3.0.0
     falcondev-oss/github-actions-cache-server:
       # renovate: datasource=docker depName=ghcr.io/falcondev-oss/github-actions-cache-server
       - "sha256:253dcbca38217f6948d1ec2493e8ad8a1744255a7770e54fc896a2aeb3bf4077" # 10.1.0
