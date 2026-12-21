@@ -53,7 +53,7 @@ ghcr.io:
       - "3.1.7-20261220.2477"
       # the tag of the mirror-signer CronJob, which moves in a pull request of its own (.github/renovate.json5): it stays listed until then
       # renovate: datasource=docker depName=mirror-signer-runner packageName=ghcr.io/casperthygesen/talos-gitops/mirror-signer versioning=semver
-      - "sha256:6499b6edb05e0b5bf417f926d639415b02d2a561b9fe6e507df4d74d45053e1c" # 3.1.6-20261211.828
+      - "sha256:954dde1e388c5e82efb3db2bfec8534303a5a2407ddaca60b7143abf8bf4ffdf" # 3.1.7-20261220.2477
     casperthygesen/talos-gitops/mosquitto-exporter:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter versioning=semver
       - "sha256:04a0e44bc25e1e4bb7742b93a67355dc57a708e74272bed9a353c9f02d9f3aa9" # 0.0.0-20261216.1974
