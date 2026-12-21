@@ -70,6 +70,7 @@
   .badge.run, .badge.succeeded { background: var(--ok-bg); color: var(--ok); }
   .badge.failed, .badge.disruptive { background: var(--bad-bg); color: var(--bad); }
   .badge.heavy { background: var(--warn-bg); color: var(--warn); }
+  .badge.manualonly { background: var(--chip); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
   /* Run now: a soft tint in the impact colour (blue light, yellow heavy, red disruptive), a little darker on hover, a ring when armed */
   button { font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   button.run { grid-area: btn; min-height: 36px; min-width: 6.5em; padding: 4px 14px; border-radius: 8px; font-size: var(--fs-md); font-weight: 600; background: var(--btn); color: var(--on-btn); border: 1px solid transparent; }
@@ -169,13 +170,10 @@
     return isNaN(t) ? "never" : span(Date.now() - t) + " ago";
   }
 
-  // Two sections: the scheduled CronJobs, and the suspended ones, which only run when started by hand. Inside a section: jobs/order, then namespace and name;
+  // One panel per jobs/group, the groups by their lowest jobs/order, "Other" (no group) last. Inside a panel: jobs/order, then namespace and name;
   // a failed job moves to the top when the status arrives (tick), without rebuilding the cards.
-  var SECTIONS = [
-    { key: "sched", title: "Scheduled", hint: "They run themselves; Run now starts an extra run", open: true },
-    { key: "manual", title: "Manual only", hint: "Never scheduled; run after a specific event", open: true }
-  ];
-  function sectionOf(j) { return j.suspended ? "manual" : "sched"; }
+  var NO_GROUP = "Other";
+  function groupOf(j) { return j.group || NO_GROUP; }
   function orderOf(j) { var n = parseInt(j.order, 10); return isNaN(n) ? Infinity : n; }
   function byName(a, b) { var x = a.namespace + "/" + a.name, y = b.namespace + "/" + b.name; return x < y ? -1 : x > y ? 1 : 0; }
   function byOrder(a, b) { var oa = orderOf(a), ob = orderOf(b); return oa === ob ? byName(a, b) : oa < ob ? -1 : 1; }
@@ -237,6 +235,7 @@
     var title = el("div", undefined, "title");
     title.appendChild(el("span", j.name, "name"));
     title.appendChild(el("span", j.namespace, "ns"));
+    if (j.suspended) title.appendChild(el("span", "manual only", "badge manualonly"));
     if (impact !== "light") title.appendChild(el("span", impact, "badge " + impact));
     title.appendChild(el("span", "", "badge state"));
     main.appendChild(title);
@@ -252,7 +251,6 @@
     var kv = el("dl", undefined, "kv");
     kv.appendChild(el("dt", "Schedule")); kv.appendChild(el("dd", "", "sched"));
     kv.appendChild(el("dt", "Namespace")); kv.appendChild(el("dd", j.namespace));
-    kv.appendChild(el("dt", "Group")); kv.appendChild(el("dd", j.group || "Other"));
     det.appendChild(kv);
     det.appendChild(logsPanel(j));
     main.appendChild(det);
@@ -304,19 +302,23 @@
     Array.prototype.forEach.call(document.querySelectorAll("#jobs details.sec"), function (d) { openState[d.getAttribute("data-sec")] = d.open; });
     var root = $("jobs");
     while (root.firstChild) root.removeChild(root.firstChild);
-    SECTIONS.forEach(function (sec) {
-      var mine = jobs.filter(function (j) { return sectionOf(j) === sec.key; });
-      if (!mine.length) return;
+    var groups = [], byGroup = {};
+    jobs.forEach(function (j) {
+      var g = groupOf(j);
+      if (!byGroup.hasOwnProperty(g)) { byGroup[g] = { name: g, jobs: [] }; groups.push(byGroup[g]); }
+      byGroup[g].jobs.push(j);
+    });
+    groups = groups.filter(function (g) { return g.name !== NO_GROUP; }).concat(groups.filter(function (g) { return g.name === NO_GROUP; }));
+    groups.forEach(function (g) {
       var d = el("details", undefined, "sec");
-      d.setAttribute("data-sec", sec.key);
-      d.open = openState.hasOwnProperty(sec.key) ? openState[sec.key] : sec.open;
+      d.setAttribute("data-sec", g.name);
+      d.open = openState.hasOwnProperty(g.name) ? openState[g.name] : true;
       var sum = el("summary");
-      sum.appendChild(el("h2", sec.title + " \u00b7 " + mine.length));
-      sum.appendChild(el("span", sec.hint, "hint"));
+      sum.appendChild(el("h2", g.name + " \u00b7 " + g.jobs.length));
       sum.appendChild(el("span", "", "badge failed secfail"));
       d.appendChild(sum);
       var list = el("ul");
-      mine.forEach(function (j, i) { list.appendChild(jobRow(j, i)); });
+      g.jobs.forEach(function (j, i) { list.appendChild(jobRow(j, i)); });
       d.appendChild(list);
       root.appendChild(d);
     });
