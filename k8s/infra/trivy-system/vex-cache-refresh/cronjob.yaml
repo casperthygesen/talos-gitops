@@ -7,6 +7,7 @@ metadata:
   name: vex-cache-refresh
   namespace: trivy-system
   annotations:
+    jobs/title: Rescan after a VEX change
     jobs/description: Deletes Trivy VulnerabilityReports when a newer vex-cache artifact is published (only those of images whose VEX document changed if just the VEX changed, otherwise all), so they are scanned again.
     jobs/group: Trivy
     jobs/order: "40"
