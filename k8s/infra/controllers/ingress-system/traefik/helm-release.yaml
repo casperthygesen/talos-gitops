@@ -26,7 +26,7 @@ spec:
       registry: mirror.gcr.io
       repository: library/traefik
       # renovate: datasource=docker depName=mirror.gcr.io/library/traefik versioning=docker
-      tag: v3.8.2@sha256:72627d0bb6cf903d5bf83bc5c7ed623172b1d1abc3dd750cc00fb8f6890fe531
+      tag: v3.8.3@sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09
     deployment:
       replicas: 2
     priorityClassName: platform

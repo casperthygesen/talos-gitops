@@ -8,7 +8,7 @@ metadata:
   labels:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/instance: traefik-ingress-system
-    app.kubernetes.io/version: "v3.8.2"
+    app.kubernetes.io/version: "v3.8.3"
     helm.sh/chart: traefik-43.3.0
     app.kubernetes.io/managed-by: Helm
   annotations:
@@ -34,7 +34,7 @@ spec:
         app.kubernetes.io/instance: traefik-ingress-system
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: traefik
-        app.kubernetes.io/version: v3.8.2
+        app.kubernetes.io/version: v3.8.3
     spec:
       automountServiceAccountToken: true
       containers:
@@ -71,7 +71,7 @@ spec:
               value: traefik
             - name: GOMEMLIMIT
               value: 172MiB
-          image: mirror.gcr.io/library/traefik:v3.8.2@sha256:72627d0bb6cf903d5bf83bc5c7ed623172b1d1abc3dd750cc00fb8f6890fe531
+          image: mirror.gcr.io/library/traefik:v3.8.3@sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09
           imagePullPolicy: IfNotPresent
           lifecycle: null
           livenessProbe:
