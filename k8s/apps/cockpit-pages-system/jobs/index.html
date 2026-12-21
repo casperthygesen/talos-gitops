@@ -33,9 +33,9 @@
   h1 { font-size: var(--fs-xl); line-height: 1.25; margin: 0 0 2px; }
   .sub { margin: 0 0 16px; color: var(--ink-2); font-size: var(--fs-md); }
   main { max-width: 820px; }
-  /* flat sections on the page, hairlines between jobs: one container level only */
-  details.sec { margin: 0 0 28px; }
-  details.sec > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; padding: 8px 0; cursor: pointer; list-style: none; border-bottom: 1px solid var(--line); }
+  /* one panel per section, hairlines between the jobs */
+  details.sec { margin: 0 0 16px; padding: 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  details.sec > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; padding: 8px 0; cursor: pointer; list-style: none; }
   details.sec > summary::-webkit-details-marker { display: none; }
   details.sec > summary::before { content: "\25b8"; color: var(--ink-2); width: 1em; }
   details.sec[open] > summary::before { content: "\25be"; }
@@ -44,7 +44,7 @@
   .hint { color: var(--ink-2); font-size: var(--fs-sm); }
   @media (max-width: 639px) { .hint { display: none; } }
   ul { list-style: none; margin: 0; padding: 0; }
-  li.job { display: grid; gap: 4px 14px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--line);
+  li.job { display: grid; gap: 4px 14px; align-items: start; padding: 16px 0; border-top: 1px solid var(--line);
            grid-template-columns: 12px minmax(0, 1fr) auto; grid-template-areas: "dot main btn" ". times times" ". msg msg"; }
   @media (min-width: 640px) { li.job { grid-template-columns: 12px minmax(0, 1fr) 9.5em auto; grid-template-areas: "dot main times btn" ". msg msg msg"; } }
   .dot { grid-area: dot; margin-top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--ink-2); opacity: .5; }
