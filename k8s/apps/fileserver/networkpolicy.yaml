@@ -49,6 +49,15 @@ spec:
         - ports:
             - port: "8443"
               protocol: TCP
+    # the upload runner pod: mTLS with its SPIRE identity, PUT /v1/files/* only
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: arc-runners-system
+            k8s:portableinfo.cloud/fileserver-upload: "true"
+      toPorts:
+        - ports:
+            - port: "8444"
+              protocol: TCP
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: arc-runners-system

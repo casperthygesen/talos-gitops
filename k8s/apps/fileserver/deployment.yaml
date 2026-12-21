@@ -36,7 +36,7 @@ spec:
       containers:
         - name: admin
           # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/fileserver versioning=semver
-          image: ghcr.io/casperthygesen/talos-gitops/fileserver:0.0.0-20261220.2989@sha256:86b197ff0298fac30261375a898c412e9f63d97f07b9059e4d8d8b36ee164708
+          image: ghcr.io/casperthygesen/talos-gitops/fileserver:0.1.0-20261221.3094@sha256:3a5b1dd3ed738fa8df51fbc11e6b193f5a861c3be5c6e2aa79c4f41cae857ce3
           args:
             - "--mode=admin"
           env:
@@ -115,6 +115,8 @@ spec:
           ports:
             - name: mtls
               containerPort: 8443
+            - name: upload-mtls
+              containerPort: 8444
             - name: m-mtls
               containerPort: 9901
           livenessProbe:
@@ -147,7 +149,7 @@ spec:
 
         - name: upload
           # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/fileserver versioning=semver
-          image: ghcr.io/casperthygesen/talos-gitops/fileserver:0.0.0-20261220.2989@sha256:86b197ff0298fac30261375a898c412e9f63d97f07b9059e4d8d8b36ee164708
+          image: ghcr.io/casperthygesen/talos-gitops/fileserver:0.1.0-20261221.3094@sha256:3a5b1dd3ed738fa8df51fbc11e6b193f5a861c3be5c6e2aa79c4f41cae857ce3
           args:
             - "--mode=upload"
           env:
@@ -169,6 +171,8 @@ spec:
                   key: secret-access-key
             - name: LISTEN_ADDR
               value: ":8082"
+            - name: TRUSTED_LISTEN_ADDR
+              value: "127.0.0.1:8083" # only the mtls sidecar reaches it
             - name: HEALTH_ADDR
               value: ":9104"
             - name: MAX_FILE_BYTES

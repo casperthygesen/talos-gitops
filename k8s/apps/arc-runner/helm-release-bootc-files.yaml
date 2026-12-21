@@ -1,6 +1,7 @@
 ---
-# Upload-only scale set: only the `upload` job runs here, so build steps and third-party actions never see FILESERVER_TOKEN.
-# SECURITY: every job here can read the token and the repo is public: keep write access to yourself, require approval
+# Upload-only scale set: only the `upload` job runs here, so build steps and third-party actions never get to the fileserver.
+# The job holds no token: the mtls sidecar adds the pod's SPIRE identity to its upload.
+# SECURITY: every job here can upload through the sidecar and the repo is public: keep write access to yourself, require approval
 # for outside collaborators' runs, and keep `environment: file-upload` on the job.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -74,6 +75,9 @@ spec:
     containerMode: {}
     template:
       metadata:
+        labels:
+          # selects the SPIRE identity of the pod (clusterspiffeid-bootc-files.yaml)
+          portableinfo.cloud/fileserver-upload: "true"
         annotations:
           # Public + internal CAs: the runner talks to github.com, and the default is the internal-only bundle.
           trust.portableinfo.cloud/public: "true"
@@ -110,20 +114,46 @@ spec:
                 drop:
                   - ALL
             env:
-              # optional: the runner starts before the first sync.
-              - name: FILESERVER_TOKEN
-                valueFrom:
-                  secretKeyRef:
-                    name: fileserver-upload-token
-                    key: current
-                    optional: true
+              # the sidecar below: it adds the pod's SPIRE certificate, so the job holds no token
               - name: FILESERVER_URL
-                value: http://fileserver-upload.fileserver-system.svc:8082
+                value: http://127.0.0.1:8084
             volumeMounts:
               - name: work
                 mountPath: /home/runner/_work
               - name: tmp
                 mountPath: /tmp
+          # the client side of the mTLS call to the fileserver (fileserver-upload-envoy.yaml). The pod's identity is
+          # spiffe://spire.portableinfo.cloud/ns/arc-runners-system/sa/arc-github-runner-bootc-upload-gha-rs-no-permission (clusterspiffeid-bootc-files.yaml).
+          # Not under gVisor: the SPIRE agent cannot attest a pod that runs in it.
+          - name: mtls
+            # renovate: datasource=docker depName=mirror.gcr.io/envoyproxy/envoy versioning=semver
+            image: mirror.gcr.io/envoyproxy/envoy:distroless-v1.40.2@sha256:09ca6f2140a61ad8df11779a4a30d52b48433d444466328494f9188c9c35eded
+            args:
+              - -c
+              - /etc/envoy/envoy.yaml
+              - --disable-hot-restart
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+            securityContext:
+              runAsUser: 65532
+              runAsGroup: 65532
+              runAsNonRoot: true
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            volumeMounts:
+              - name: envoy-config
+                mountPath: /etc/envoy
+                readOnly: true
+              - name: spiffe
+                mountPath: /spiffe-workload-api
+                readOnly: true
         securityContext:
           fsGroup: 1001
           seccompProfile:
@@ -137,6 +167,13 @@ spec:
             emptyDir:
               medium: Memory
               sizeLimit: 128Mi
+          - name: envoy-config
+            configMap:
+              name: fileserver-upload-envoy-config
+          - name: spiffe
+            csi:
+              driver: csi.spiffe.io
+              readOnly: true
     listenerTemplate:
       metadata:
         labels:

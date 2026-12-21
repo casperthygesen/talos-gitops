@@ -11,3 +11,12 @@ resources:
   - github-app-auth.enc.yaml
   - certificate.yaml
   - cronjob.yaml
+  - clusterspiffeid-bootc-files.yaml
+# the HelmRelease refers to the ConfigMap by its plain name
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+  - name: fileserver-upload-envoy-config
+    namespace: arc-runners-system
+    files:
+      - envoy.yaml=fileserver-upload-envoy.yaml

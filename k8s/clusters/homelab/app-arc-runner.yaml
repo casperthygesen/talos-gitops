@@ -18,6 +18,7 @@ spec:
   dependsOn:
     - name: gitops-infra-post
     - name: app-controllers
+    - name: gitops-infra-spire-system
   sourceRef:
     kind: OCIRepository
     name: flux-system
