@@ -843,6 +843,22 @@ func TestUploadWithToken(t *testing.T) {
 	}
 }
 
+// The trusted listener has no token check; the rest of the upload rules still apply.
+func TestUploadTrustedListener(t *testing.T) {
+	h := uploadHandler(newStore(t), nil, 1<<20)
+	send := func(path string) int {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest("PUT", path, strings.NewReader("data")))
+		return rec.Code
+	}
+	if c := send("/v1/files/a?visibility=private"); c != 201 {
+		t.Errorf("no token: %d", c)
+	}
+	if c := send("/v1/files/a?visibility=public"); c != 403 {
+		t.Errorf("public upload: %d", c)
+	}
+}
+
 func TestAdminShowsToken(t *testing.T) {
 	dir := t.TempDir()
 	writeToken(t, dir, "tok", time.Now())

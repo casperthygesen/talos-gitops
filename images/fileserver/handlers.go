@@ -101,11 +101,14 @@ func publicHandler(s *Store) http.Handler {
 func uploadHandler(s *Store, a *TokenAuth, max int64) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("PUT /v1/files/{name}", func(w http.ResponseWriter, r *http.Request) {
-		if err := a.Check(r.Header.Get("Authorization")); err != nil {
-			slog.Warn("upload refused", "remote", r.RemoteAddr)
-			w.Header().Set("WWW-Authenticate", "Bearer")
-			http.Error(w, err.Error(), http.StatusUnauthorized)
-			return
+		// a == nil: the caller was authenticated before it got here (the mTLS sidecar on the loopback listener)
+		if a != nil {
+			if err := a.Check(r.Header.Get("Authorization")); err != nil {
+				slog.Warn("upload refused", "remote", r.RemoteAddr)
+				w.Header().Set("WWW-Authenticate", "Bearer")
+				http.Error(w, err.Error(), http.StatusUnauthorized)
+				return
+			}
 		}
 		vis := Visibility(r.URL.Query().Get("visibility"))
 		if vis == "" {

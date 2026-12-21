@@ -60,6 +60,7 @@ func main() {
 
 	var handler http.Handler
 	var addr string
+	var store *Store
 	switch *mode {
 	case "public":
 		s, err := NewStore(cfg)
@@ -78,6 +79,7 @@ func main() {
 	case "upload":
 		s, err := NewStore(cfg)
 		fatal(err)
+		store = s
 		a := tokenAuth()
 		m.addCollector(storeCollector(s))
 		m.addCollector(tokenCollector(a))
@@ -103,6 +105,15 @@ func main() {
 	defer stop()
 	errc := make(chan error, 2)
 	go func() { errc <- srv.ListenAndServe() }()
+	// upload mode only: a second listener without the token check, for the mTLS sidecar that authenticates the caller; it must stay on the loopback
+	var trusted *http.Server
+	if ta := os.Getenv("TRUSTED_LISTEN_ADDR"); *mode == "upload" && ta != "" {
+		if !strings.HasPrefix(ta, "127.0.0.1:") {
+			fatal(fmt.Errorf("TRUSTED_LISTEN_ADDR must be on 127.0.0.1"))
+		}
+		trusted = &http.Server{Addr: ta, Handler: m.instrument(*mode, uploadHandler(store, nil, maxBytes)), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 2 * time.Minute}
+		go func() { errc <- trusted.ListenAndServe() }()
+	}
 	go func() { errc <- health.ListenAndServe() }()
 	slog.Info("listening", "mode", *mode, "addr", addr)
 
@@ -114,6 +125,9 @@ func main() {
 	shutdown, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	_ = srv.Shutdown(shutdown)
+	if trusted != nil {
+		_ = trusted.Shutdown(shutdown)
+	}
 	_ = health.Shutdown(shutdown)
 }
 
