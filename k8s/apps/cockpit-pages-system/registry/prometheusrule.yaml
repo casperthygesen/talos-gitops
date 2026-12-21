@@ -12,14 +12,31 @@ spec:
     - name: zot-signatures
       rules:
         # Only images a pod uses: copies for open pull requests are signed after the merge. image_spec is the manifest reference
-        # (image is the runtime's, often a bare digest), without its @digest to match zot's <repo>:<tag>.
+        # (image is the runtime's, often a bare digest). A reference with a digest is matched on zot's pin-<digest prefix> tag,
+        # because the version tag in zot can hold another digest; without such a tag, on <repo>:<tag>.
         # min over 3h: zot's two replicas keep their own search index, so a reading from the one that is behind does not fire it.
         - alert: ZotUntrustedImages
           expr: |
             (min_over_time(zot_image_untrusted[3h]) > 0)
             and on (image)
             group by (image) (
-              label_replace(kube_pod_container_info or kube_pod_init_container_info, "image", "$1", "image_spec", "([^@]+)(@.*)?")
+              label_replace(
+                group by (image_spec) (kube_pod_container_info or kube_pod_init_container_info),
+                "image", "$1:pin-$3", "image_spec", "([^@]+?)(:[^:/@]*)?@sha256:([0-9a-f]{16})[0-9a-f]*"
+              )
+              or
+              label_replace(
+                group by (image_spec) (kube_pod_container_info or kube_pod_init_container_info)
+                unless on (image_spec)
+                (
+                  label_replace(
+                    group by (image_spec) (kube_pod_container_info or kube_pod_init_container_info),
+                    "image", "$1:pin-$3", "image_spec", "([^@]+?)(:[^:/@]*)?@sha256:([0-9a-f]{16})[0-9a-f]*"
+                  )
+                  and on (image) zot_image_untrusted
+                ),
+                "image", "$1", "image_spec", "([^@]+)(@.*)?"
+              )
             )
           for: 15m
           labels:
