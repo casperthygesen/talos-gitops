@@ -29,6 +29,7 @@ spec:
       - clusterissuers.cert-manager.io/letsencrypt-dns01
       - clusterissuers.cert-manager.io/portableinfo-pmx01-root-ca-bootstrap
       - clusterissuers.cert-manager.io/zot-client
+      - clusterissuers.cert-manager.io/fileserver-client
       - clusterissuers.cert-manager.io/spiffe-ca-bootstrap
     acmesolver:
       image:

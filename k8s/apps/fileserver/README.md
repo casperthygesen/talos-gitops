@@ -8,7 +8,8 @@ An admin API and a CI upload API in one pod (`fileserver-system`, zone core), th
 | 8080 admin page | `fileserver-admin` in `fileserver-admin-ui-system` | the Omni exposer, prefix `files` |
 | 8444 upload (mTLS) | `fileserver-upload-mtls` | the upload runner pod (`arc-runners-bootc-files`), with its SPIRE identity; `PUT /v1/files/*` only |
 | 8082 upload | `fileserver-upload` | the ARC runners, with the token |
-| 8082 upload | `fileserver-upload-lb` (192.168.1.251) | the runner VM `bootc-iso-runner-vm`, which cannot resolve cluster names |
+| 8082 upload | `fileserver-upload-lb` (192.168.1.251) | the runner VM `bootc-iso-runner-vm`, which cannot resolve cluster names, with the token |
+| 8445 upload (mTLS) | `fileserver-upload-lb` (192.168.1.251) | the runner VM `bootc-iso-runner-vm`, with a client certificate of the ClusterIssuer `fileserver-client`; `PUT /v1/files/*` only |
 
 Downloads: `https://shared-files.portableinfo.cloud/<name>`, the R2 bucket `homeserver-files`, a Cloudflare custom domain.
 

@@ -1,7 +1,8 @@
 ---
 # Flux substitutes variables in this file (a dollar-brace in a comment breaks it): SPIFFE_PEER_SAN (cluster-vars.env) replaces the identity pattern below (warn mode).
 # Two mTLS listeners, each accepting a client certificate from SPIRE with exactly one identity: the admin page pod in fileserver-admin-ui-system
-# (8443, the admin API) and the upload runner pod in arc-runners-system (8444, PUT /v1/files/* only).
+# (8443, the admin API) and the upload runner pod in arc-runners-system (8444, PUT /v1/files/* only). A third, 8445, is for the ISO runner VM, which
+# has no SPIRE: a client certificate of the ClusterIssuer fileserver-client with one DNS name, and a server certificate from files (vm-certificate.yaml).
 # The server certificate and the trust bundle come from the SPIRE agent over SDS and follow its rotation. Only the calls the page makes are
 # routed (no /api/token); everything else answers 404. The admin container listens on the loopback.
 # SDS needs a node identity
@@ -240,6 +241,59 @@ static_resources:
                               - authenticated:
                                   principal_name:
                                     exact: spiffe://spire.portableinfo.cloud/ns/arc-runners-system/sa/arc-github-runner-bootc-upload-gha-rs-no-permission
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+    - name: upload_vm
+      address:
+        socket_address:
+          address: 0.0.0.0
+          port_value: 8445
+      filter_chains:
+        - transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              require_client_certificate: true
+              common_tls_context:
+                tls_params:
+                  tls_minimum_protocol_version: TLSv1_3
+                tls_certificates:
+                  - certificate_chain:
+                      filename: /etc/fileserver-vm/tls.crt
+                    private_key:
+                      filename: /etc/fileserver-vm/tls.key
+                validation_context:
+                  trusted_ca:
+                    filename: /etc/fileserver-client-ca/ca.crt
+                  match_typed_subject_alt_names:
+                    - san_type: DNS
+                      matcher:
+                        exact: bootc-iso-runner-vm.arc-runners-system.svc
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: upload_vm
+                # files are several GiB: no request timeout, only an idle one
+                stream_idle_timeout: 600s
+                route_config:
+                  virtual_hosts:
+                    - name: upload
+                      domains:
+                        - "*"
+                      routes:
+                        - match:
+                            safe_regex:
+                              regex: /v1/files/[^/]+
+                            headers:
+                              - name: :method
+                                string_match:
+                                  exact: PUT
+                          route:
+                            cluster: upload
+                            timeout: 0s
+                http_filters:
                   - name: envoy.filters.http.router
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router

@@ -117,6 +117,8 @@ spec:
               containerPort: 8443
             - name: upload-mtls
               containerPort: 8444
+            - name: upload-vm
+              containerPort: 8445
             - name: m-mtls
               containerPort: 9901
           livenessProbe:
@@ -145,6 +147,12 @@ spec:
               readOnly: true
             - name: spiffe
               mountPath: /spiffe-workload-api
+              readOnly: true
+            - name: vm-tls
+              mountPath: /etc/fileserver-vm
+              readOnly: true
+            - name: client-ca
+              mountPath: /etc/fileserver-client-ca
               readOnly: true
 
         - name: upload
@@ -220,6 +228,13 @@ spec:
         - name: passkeys
           configMap:
             name: fileserver-passkeys
+        # the server certificate (vm-certificate.yaml) and the CA of the client certificates (the Bundle fileserver-client-ca) of the 8445 listener
+        - name: vm-tls
+          secret:
+            secretName: fileserver-vm-tls
+        - name: client-ca
+          configMap:
+            name: fileserver-client-ca
         # TOKEN_DIR is unset: the default path is used, and the name trips Polaris' sensitiveContainerEnvVar.
         # optional: uploads are refused until the first sync.
         - name: token

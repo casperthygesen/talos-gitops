@@ -1,0 +1,20 @@
+---
+# One CA signs the client certificates of the runners that upload to the fileserver; the fileserver's Envoy trusts only this CA and one DNS name
+# (apps/fileserver/envoy.yaml). It lives in the cert-manager namespace so that the ClusterIssuer fileserver-client can issue into any namespace.
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: fileserver-client-ca
+  namespace: cert-manager-system
+spec:
+  isCA: true
+  duration: 87600h # outlives the client certificates it signs; the key stays the same on renewal
+  commonName: fileserver-client-ca
+  secretName: fileserver-client-ca
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: portableinfo-pmx01-root-ca-bootstrap
+    kind: ClusterIssuer
