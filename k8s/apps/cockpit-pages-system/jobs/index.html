@@ -32,76 +32,81 @@
   .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
   h1 { font-size: var(--fs-xl); line-height: 1.25; margin: 0 0 2px; }
   .sub { margin: 0 0 16px; color: var(--ink-2); font-size: var(--fs-md); }
-  details.sec { margin: 0 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0 16px; }
-  details.sec > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-height: 48px; padding: 12px 0; cursor: pointer; list-style: none; }
+  main { max-width: 820px; }
+  /* flat sections on the page, hairlines between jobs: one container level only */
+  details.sec { margin: 0 0 28px; }
+  details.sec > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; padding: 8px 0; cursor: pointer; list-style: none; border-bottom: 1px solid var(--line); }
   details.sec > summary::-webkit-details-marker { display: none; }
   details.sec > summary::before { content: "\25b8"; color: var(--ink-2); width: 1em; }
   details.sec[open] > summary::before { content: "\25be"; }
   details.sec > summary:focus-visible, details.job > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-  h2 { margin: 0; font-size: var(--fs-lg); font-weight: 700; }
+  h2 { margin: 0; font-size: var(--fs-sm); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
   .hint { color: var(--ink-2); font-size: var(--fs-sm); }
   @media (max-width: 639px) { .hint { display: none; } }
   ul { list-style: none; margin: 0; padding: 0; }
-  li.job { display: grid; gap: 2px 12px; grid-template-columns: minmax(0, 1fr) auto; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
-  .id { grid-column: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
-  .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--ink-2); opacity: .55; align-self: center; }
-  .nm { min-width: 0; }
-  .grp { color: var(--ink-2); font-size: var(--fs-sm); }
+  li.job { display: grid; gap: 4px 14px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--line);
+           grid-template-columns: 12px minmax(0, 1fr) auto; grid-template-areas: "dot main btn" ". times times" ". msg msg"; }
+  @media (min-width: 640px) { li.job { grid-template-columns: 12px minmax(0, 1fr) 9.5em auto; grid-template-areas: "dot main times btn" ". msg msg msg"; } }
+  .dot { grid-area: dot; margin-top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--ink-2); opacity: .5; }
   .dot.succeeded { background: var(--ok); opacity: 1; }
   .dot.failed { background: var(--bad); opacity: 1; }
   .dot.running { background: var(--accent); opacity: 1; }
-  .name { font-family: var(--mono); font-size: var(--fs-md); font-weight: 600; overflow-wrap: anywhere; }
-  .name small { color: var(--ink-2); font-size: var(--fs-sm); font-weight: 400; display: block; }
-  @media (min-width: 640px) { .name small { display: inline; } }
-  .desc, .whenrun { grid-column: 1; margin: 0; }
-  @media (max-width: 639px) { .desc, .whenrun { grid-column: 1 / -1; } button { grid-row: 1; } }
-  .row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
-  .row:not(:has(.meta > span:not([hidden]))) .meta { display: none; }
-  .desc { color: var(--ink-2); font-size: var(--fs-md); }
-  .whenrun { font-size: var(--fs-md); }
-  .whenrun b { font-weight: 600; }
-  .meta { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0; font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
-  .meta .lbl { color: var(--ink-2); font-size: var(--fs-sm); margin-right: 4px; }
-  .msg { grid-column: 1 / -1; margin: 4px 0 0; padding: 8px 12px; border-radius: 10px; font-size: var(--fs-md); font-weight: 600; white-space: pre-line; }
+  .main { grid-area: main; min-width: 0; }
+  .title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+  .name { font-size: var(--fs-lg); font-weight: 600; overflow-wrap: anywhere; }
+  .ns { color: var(--ink-2); font-family: var(--mono); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+  .desc { margin: 2px 0 0; color: var(--ink-2); font-size: var(--fs-md); }
+  .whenrun { margin: 6px 0 0; font-size: var(--fs-md); }
+  .whenrun .lbl { margin-right: 6px; color: var(--ink-2); font-size: var(--fs-sm); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .times { grid-area: times; display: grid; gap: 1px; font-size: var(--fs-sm); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .times:not(:has(> div:not([hidden]))) { display: none; }
+  .times .v { color: var(--ink); font-size: var(--fs-md); }
+  @media (min-width: 640px) { .times { padding-top: 2px; } }
+  .msg { grid-area: msg; margin: 4px 0 0; padding: 8px 12px; border-radius: 8px; font-size: var(--fs-md); white-space: pre-line; }
   .msg:empty { display: none; }
   .msg.ok { color: var(--ok); background: var(--ok-bg); }
   .msg.warn { color: var(--warn); background: var(--warn-bg); }
-  .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-family: var(--font); font-size: var(--fs-sm); font-weight: 600; background: var(--chip); color: var(--ink-2); }
-  .badge.run, .badge.succeeded, .badge.often { background: var(--ok-bg); color: var(--ok); }
+  .badge { display: inline-block; padding: 0 8px; border-radius: 999px; font-family: var(--font); font-size: var(--fs-sm); font-weight: 600; background: var(--chip); color: var(--ink-2); }
+  .badge.run, .badge.succeeded { background: var(--ok-bg); color: var(--ok); }
   .badge.failed, .badge.disruptive { background: var(--bad-bg); color: var(--bad); }
-  .badge.heavy, .badge.manualonly { background: var(--warn-bg); color: var(--warn); }
-  button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 12px; background: var(--btn); color: var(--on-btn); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); cursor: pointer; grid-row: 1 / span 3; grid-column: 2; align-self: start; min-width: 7.5em; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-  /* three kinds: blue runs it as usual (impact light), yellow is for a run that is seldom a good idea (heavy), red changes the running system (disruptive); the armed state keeps the colour and adds a ring */
-  button.warn { background: var(--btn-warn); color: var(--on-btn-warn); }
-  button.danger { background: var(--btn-bad); color: var(--on-btn-bad); }
-  button.confirm { outline: 3px solid currentColor; outline-offset: 2px; }
-  button.confirm:not(.warn):not(.danger) { outline-color: var(--on-btn); }
-  button.warn.confirm { outline-color: var(--on-btn-warn); }
-  button.danger.confirm { outline-color: var(--on-btn-bad); }
+  .badge.heavy { background: var(--warn-bg); color: var(--warn); }
+  /* Run now: quiet by default (outline and text in the impact colour), tinted when hovered or armed */
+  button { font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button.run { grid-area: btn; min-height: 36px; min-width: 6.5em; padding: 4px 14px; border-radius: 8px; font-size: var(--fs-md); font-weight: 600; background: transparent; color: var(--on-btn); border: 1px solid color-mix(in srgb, currentColor 45%, transparent); }
+  @media (pointer: coarse) { button.run { min-height: 44px; } }
+  button.run.warn { color: var(--on-btn-warn); }
+  button.run.danger { color: var(--on-btn-bad); }
+  button.run:hover { background: var(--btn); }
+  button.run.warn:hover { background: var(--btn-warn); }
+  button.run.danger:hover { background: var(--btn-bad); }
+  button.run.confirm { background: var(--btn); outline: 2px solid currentColor; outline-offset: 2px; }
+  button.run.warn.confirm { background: var(--btn-warn); }
+  button.run.danger.confirm { background: var(--btn-bad); }
   button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   button:disabled { opacity: .5; cursor: default; }
-  /* details: where it lives, its schedule in words, and the last run's log */
-  details.job { flex: 1 1 auto; }
-  details.job[open] { flex-basis: 100%; }
-  details.job > summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: var(--fs-md); cursor: pointer; }
+  /* details: schedule, namespace and the last run's log */
+  details.job { margin-top: 2px; }
+  details.job > summary { display: inline-flex; align-items: center; min-height: 36px; color: var(--ink-2); font-size: var(--fs-sm); cursor: pointer; }
+  details.job > summary:hover { color: var(--accent); }
+  @media (pointer: coarse) { details.job > summary { min-height: 44px; } }
   .kv { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 2px 8px; margin: 0 0 4px; font-size: var(--fs-md); }
   .kv dt { color: var(--ink-2); font-size: var(--fs-sm); }
   .kv dd { margin: 0; overflow-wrap: anywhere; }
   .kv dd small { display: block; color: var(--ink-2); font-family: var(--mono); font-size: var(--fs-sm); }
   .logs { margin-top: 4px; }
-  button.linklike { grid-row: auto; grid-column: auto; min-width: 0; min-height: 44px; padding: 4px 0; background: transparent; color: var(--accent); border-radius: 6px; }
+  button.linklike { min-height: 36px; padding: 2px 0; background: transparent; border: 0; color: var(--accent); font-size: var(--fs-md); border-radius: 6px; }
   button.linklike:hover { text-decoration: underline; }
   .logbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
   .logbar .meta2 { color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .logbar .refresh { margin-left: auto; }
-  pre.log { margin: 4px 0 6px; padding: 10px 12px; max-height: 22em; overflow: auto; border-radius: 10px; background: var(--chip); border: 1px solid var(--line);
+  pre.log { margin: 4px 0 6px; padding: 10px 12px; max-height: 22em; overflow: auto; border-radius: 8px; background: var(--card); border: 1px solid var(--line);
             font: var(--fs-sm)/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
   pre.log.empty { color: var(--ink-2); font-style: italic; }
   .none { margin: 0; padding: 14px 0; color: var(--ink-2); font-size: var(--fs-md); }
   .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .stamp { color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .stamp:empty { display: none; }
-  .banner { margin: 0 0 16px; padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); font-size: var(--fs-md); white-space: pre-line; }
+  .banner { margin: 0 0 16px; padding: 10px 14px; border-radius: 8px; background: var(--warn-bg); color: var(--warn); font-size: var(--fs-md); white-space: pre-line; }
   .banner:empty { display: none; }
   [hidden] { display: none !important; }
 </style>
@@ -230,45 +235,43 @@
     var li = el("li", undefined, "job");
     li.setAttribute("data-key", label);
     li.setAttribute("data-i", String(idx));
-    var id = el("div", undefined, "id");
-    id.appendChild(el("span", "", "dot"));
-    var nm = el("span", undefined, "nm name");
-    nm.appendChild(el("small", j.namespace + "/"));
-    nm.appendChild(document.createTextNode(j.name));
-    id.appendChild(nm);
-    if (impact !== "light") id.appendChild(el("span", impact, "badge " + impact));
-    id.appendChild(el("span", "", "badge state"));
-    id.appendChild(el("span", j.group || "Other", "grp"));
-    li.appendChild(id);
-    var b = el("button", "Run now", impact === "heavy" ? "warn" : impact === "disruptive" ? "danger" : "");
-    b.type = "button";
-    b.setAttribute("aria-label", "Run now: " + label);
-    li.appendChild(b);
-    li.appendChild(el("p", j.description || "No description. Add the annotation jobs/description to the CronJob.", "desc"));
+    li.appendChild(el("span", "", "dot"));
+    var main = el("div", undefined, "main");
+    var title = el("div", undefined, "title");
+    title.appendChild(el("span", j.name, "name"));
+    title.appendChild(el("span", j.namespace, "ns"));
+    if (impact !== "light") title.appendChild(el("span", impact, "badge " + impact));
+    title.appendChild(el("span", "", "badge state"));
+    main.appendChild(title);
+    main.appendChild(el("p", j.description || "No description. Add the annotation jobs/description to the CronJob.", "desc"));
     if (j.when) {
       var w = el("p", undefined, "whenrun");
-      w.appendChild(el("b", "Run it: "));
+      w.appendChild(el("span", "When", "lbl"));
       w.appendChild(document.createTextNode(j.when));
-      li.appendChild(w);
+      main.appendChild(w);
     }
-    var row = el("div", undefined, "row");
-    var meta = el("p", undefined, "meta");
-    [["Next", "next"], ["Last", "last"]].forEach(function (f) {
-      var d = el("span");
-      d.appendChild(el("span", f[0], "lbl"));
-      d.appendChild(el("span", "", f[1]));
-      meta.appendChild(d);
-    });
-    row.appendChild(meta);
     var det = el("details", undefined, "job");
     det.appendChild(el("summary", "Schedule and logs"));
     var kv = el("dl", undefined, "kv");
     kv.appendChild(el("dt", "Schedule")); kv.appendChild(el("dd", "", "sched"));
     kv.appendChild(el("dt", "Namespace")); kv.appendChild(el("dd", j.namespace));
+    kv.appendChild(el("dt", "Group")); kv.appendChild(el("dd", j.group || "Other"));
     det.appendChild(kv);
     det.appendChild(logsPanel(j));
-    row.appendChild(det);
-    li.appendChild(row);
+    main.appendChild(det);
+    li.appendChild(main);
+    var times = el("div", undefined, "times");
+    [["Next", "next"], ["Last", "last"]].forEach(function (f) {
+      var d = el("div");
+      d.appendChild(el("span", f[0] + " ", "lbl"));
+      d.appendChild(el("span", "", "v " + f[1]));
+      times.appendChild(d);
+    });
+    li.appendChild(times);
+    var b = el("button", "Run now", "run" + (impact === "heavy" ? " warn" : impact === "disruptive" ? " danger" : ""));
+    b.type = "button";
+    b.setAttribute("aria-label", "Run now: " + label);
+    li.appendChild(b);
     var msg = el("p", "", "msg");
     msg.setAttribute("role", "status");
     li.appendChild(msg);
