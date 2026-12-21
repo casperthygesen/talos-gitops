@@ -192,7 +192,8 @@
       "matchPackageNames": [
         "ghcr.io/casperthygesen/talos-gitops/elevate-granter",
         "ghcr.io/casperthygesen/talos-gitops/fileserver",
-        "ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter"
+        "ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter",
+        "ghcr.io/casperthygesen/talos-gitops/vm-restart"
       ],
       "matchUpdateTypes": ["minor", "major"],
       "automerge": true,
@@ -498,6 +499,7 @@
         "ghcr.io/casperthygesen/talos-gitops/fileserver",
         "ghcr.io/casperthygesen/talos-gitops/mosquitto-exporter",
         "ghcr.io/casperthygesen/talos-gitops/elevate-granter",
+        "ghcr.io/casperthygesen/talos-gitops/vm-restart",
         "ghcr.io/casperthygesen/talos-gitops/vex-cache"
       ],
       "ignoreUnstable": false
