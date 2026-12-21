@@ -193,8 +193,8 @@ mirror.gcr.io:
       # renovate: datasource=docker depName=mirror.gcr.io/library/python
       - "sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd" # 3.15-alpine
     library/traefik:
-      # renovate: datasource=docker depName=mirror.gcr.io/library/traefik
-      - "sha256:72627d0bb6cf903d5bf83bc5c7ed623172b1d1abc3dd750cc00fb8f6890fe531" # v3.8.2
+      # renovate: datasource=docker depName=mirror.gcr.io/library/traefik versioning=docker
+      - "sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09" # v3.8.3
     library/registry:
       # renovate: datasource=docker depName=mirror.gcr.io/library/registry
       - "3.1.4"
