@@ -26,6 +26,16 @@ spec:
           annotations:
             summary: The fileserver has no upload token, so every upload is refused
             description: "The ExternalSecret fileserver-upload-token has not created the Secret: kubectl -n fileserver-system describe externalsecret fileserver-upload-token"
+        - alert: FileserverVMCertificateStale
+          expr: |
+            (certmanager_certificate_expiration_timestamp_seconds{namespace="fileserver-system", name="fileserver-vm-tls"} - 2160 * 3600)
+              > scalar(max(kube_pod_start_time{namespace="fileserver-system", pod=~"fileserver-.*"}))
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: The fileserver pod started before its current server certificate of the 8445 listener was issued
+            description: The Envoy reads the certificate at start and Reloader should have restarted the pod. Check the Reloader and restart the Deployment fileserver-system/fileserver.
         - alert: FileserverDown
           expr: kube_deployment_status_replicas_available{namespace="fileserver-system", deployment="fileserver"} < 1
           for: 10m

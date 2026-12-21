@@ -10,6 +10,7 @@ resources:
   - sync
   - deployment.yaml
   - service.yaml
+  - vm-certificate.yaml
   - networkpolicy.yaml
   - podmonitor.yaml
   - prometheusrule.yaml

@@ -64,6 +64,8 @@ spec:
         - ports:
             - port: "8082"
               protocol: TCP
+            - port: "8445"
+              protocol: TCP
     # the Update VMs page (agents-helpers-system/vm-upgrade): the guest dials vm-upgrade-lb, which Cilium translates to the pod
     - toEndpoints:
         - matchLabels:

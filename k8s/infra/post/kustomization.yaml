@@ -20,5 +20,8 @@ resources:
   - registry-system/zot-client-ca-certificate.yaml
   - registry-system/zot-client-clusterissuer.yaml
   - registry-system/zot-client-ca-bundle.yaml
+  - fileserver-system/fileserver-client-ca-certificate.yaml
+  - fileserver-system/fileserver-client-clusterissuer.yaml
+  - fileserver-system/fileserver-client-ca-bundle.yaml
   - registry-system/zot-client-mirror-runner-a-certificate.yaml
   - mirror-signer-system/zot-client-signer-certificate.yaml

@@ -77,6 +77,10 @@ spec:
               serial: UPGRADEPOLL00001
               disk:
                 bus: virtio
+            - name: fileserver-client
+              serial: FSCLIENT00000001
+              disk:
+                bus: virtio
           interfaces:
             - name: default
               masquerade: {}
@@ -110,6 +114,11 @@ spec:
         - name: zot-client
           secret:
             secretName: zot-client-iso-vm
+        # the client certificate of the fileserver upload (cert-manager Secret fileserver-client-iso-vm: tls.crt, tls.key): the cloud-init bootcmd copies it
+        # into the guest and the drop-in mounts it into the runner container
+        - name: fileserver-client
+          secret:
+            secretName: fileserver-client-iso-vm
         # the drop-in of the runner unit (runner-site.conf) and boot.sh, which copies it into the guest on every boot
         - name: runner-site
           configMap:
