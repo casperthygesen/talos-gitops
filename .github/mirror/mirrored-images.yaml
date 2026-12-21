@@ -123,8 +123,8 @@ ghcr.io:
       # renovate: datasource=docker depName=ghcr.io/spiffe/spiffe-csi-driver
       - "sha256:c8852e1fd48421aae805847abb083abf50e709bce373476ef1bb86e6039f73a4" # 0.4.0
     spiffe/spire-agent:
-      # renovate: datasource=docker depName=ghcr.io/spiffe/spire-agent
-      - "sha256:ab3a8ce70435374cc5d84c81eabf0278dc046ddbc0a736d59694ba9e5975b1b6" # 1.16.0
+      # renovate: datasource=docker depName=ghcr.io/spiffe/spire-agent versioning=docker
+      - "sha256:9b3cc5ecf69dfb4ae942a5910614600d5ec6aff4a86e1eb71662949bf9a80c7a" # 1.16.1
     spiffe/spire-controller-manager:
       # renovate: datasource=docker depName=ghcr.io/spiffe/spire-controller-manager
       - "sha256:4d2e7d0f46535190a0fb6b276db44b8b3fd9376b9f42e58c643ba407a3e5e15e" # 0.8.1
