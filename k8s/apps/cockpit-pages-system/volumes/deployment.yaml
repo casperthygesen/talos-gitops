@@ -25,7 +25,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: connect
-          image: mirror.gcr.io/redpandadata/connect:4.122.0@sha256:134af692caf33585d0c5bc7abbd47692a23560caa4b543abe9992fb601c31476
+          image: mirror.gcr.io/redpandadata/connect:4.124.0@sha256:9c6d280b7d89c8730c301552f6d8531c9162c9ad184ba1cf49d749d0ae76fa03
           args:
             - -c
             - /etc/connect/redpanda-connect.yaml
