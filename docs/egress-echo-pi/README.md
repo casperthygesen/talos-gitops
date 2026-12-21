@@ -36,6 +36,12 @@ The user `core` and its SSH key come from the bootc-image-builder config, so the
 name = "core"
 key = "ssh-ed25519 AAAA... you@host"
 groups = ["wheel"]
+
+# Root partition size. The disk image is this plus about 2.6 GB (EFI and /boot) and must fit on the card:
+# a 16 GB card holds about 14.6 GiB. Step 5 grows the root file system to fill the card.
+[[customizations.filesystem]]
+mountpoint = "/"
+minsize = "10 GiB"
 ```
 
 ```sh
@@ -49,7 +55,8 @@ sudo podman run --rm -it --privileged --pull=newer --security-opt label=type:unc
   ghcr.io/casperthygesen/talos-gitops/rpi-bootc:latest
 ```
 
-The image is `output/image/disk.raw`, with a 10 GB ext4 root partition (the fedora-bootc base has no default root file system type, so `--rootfs` is required).
+The image is `output/image/disk.raw`, with a 10 GiB ext4 root partition set by `minsize` in `config.toml` (the fedora-bootc base has no default root file system type, so `--rootfs` is required).
+It is about 12.6 GiB in all, so a 16 GB card (about 14.6 GiB) is enough. For a smaller card, lower `minsize`.
 
 ## 3. Flash the microSD card
 
@@ -58,8 +65,12 @@ the reader does not see a card. If the desktop mounted the card, unmount its par
 
 ```sh
 sudo umount /dev/sdX*
+echo "image: $(stat -c %s output/image/disk.raw) bytes, card: $(lsblk -bdno SIZE /dev/sdX) bytes"   # the image must be the smaller
 sudo dd if=output/image/disk.raw of=/dev/sdX bs=4M status=progress conv=fsync
 ```
+
+`dd` writes the whole image, so the time is the image size divided by the card's write speed: a Class 4 card (about 4 MB/s) needs close to an hour,
+a Class 10 / A1 card a few minutes.
 
 ## 4. Add the Raspberry Pi firmware
 
@@ -87,7 +98,7 @@ Re-insert the card, find its FAT partition (the small one with the label `EFI-SY
 
 ```sh
 lsblk -f /dev/sdX
-sudo mount /dev/sdX2 /mnt        # the vfat partition from lsblk
+sudo mount /dev/sdXN /mnt        # N: the vfat partition from lsblk (EFI-SYSTEM)
 sudo cp -r tmp/efi/boot/efi/. /mnt/
 sudo umount /mnt
 ```
@@ -103,6 +114,7 @@ sudo growpart /dev/mmcblk0 3
 A mounted root file system cannot be resized: shut the Pi down, put the card in the workstation and run (`/dev/sdX3` is the root partition):
 
 ```sh
+sudo e2fsck -f /dev/sdX3
 sudo resize2fs /dev/sdX3
 ```
 
