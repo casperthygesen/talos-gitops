@@ -2,7 +2,7 @@
 # Flux substitutes variables in this file (a dollar-brace in a comment breaks it): SPIFFE_PEER_SAN (cluster-vars.env) replaces the identity pattern below (warn mode).
 # Only the Update VMs page pod in agents-helpers-system may call the restart API: a client certificate from SPIRE with exactly this identity.
 # The server certificate and the trust bundle come from the SPIRE agent over SDS and follow its rotation. Only the calls the page makes are
-# routed; everything else answers 404. The app listens on the loopback.
+# routed (the enroll page is the Update VMs page's own); everything else answers 404. The app listens on the loopback.
 # SDS needs a node identity
 node:
   id: vm-restart
@@ -81,14 +81,6 @@ static_resources:
                       domains:
                         - "*"
                       routes:
-                        - match:
-                            path: /enroll
-                            headers:
-                              - name: :method
-                                string_match:
-                                  exact: GET
-                          route:
-                            cluster: app
                         - match:
                             path: /api/v1/restart/vms
                             headers:
