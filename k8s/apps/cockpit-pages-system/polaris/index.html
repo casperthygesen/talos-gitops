@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polaris audit</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzdjM2FlZCIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDRsMi40IDUgNS42LjctNC4xIDMuOCAxLjEgNS41TDEyIDE2LjMgNyAxOWwxLjEtNS41TDQgOS43IDkuNiA5eiIvPjwvZz48L3N2Zz4=">
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f4f4f1;
+    --surface: #ffffff;
+    --ink: #141413;
+    --ink-2: #4a4843;
+    --muted: #6b6963;
+    --grid: #e3e2da;
+    --axis: #c3c2b7;
+    --ring: rgba(11, 11, 11, 0.10);
+    --env-rc: #2a78d6;
+    --accent: #c4623f;
+    --bar-neutral: #b9b7ae;
+    /* Severity colours, the same slots as the cockpit's Trivy panel. */
+    --sev-critical: #b3261e; --sev-high: #8a5a00; --sev-medium: #c4623f; --sev-low: #77756f; --sev-unknown: #6d28d9;
+    --ok: #1a7f4b;
+    --warn-bg: #fff4d6; --warn-ink: #5b4300;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    /* Shared with the cockpit: the type scale is small (labels, metadata), medium (body), large (titles), extra large (page title, headline numbers). */
+    --fs-sm: 12px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 28px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781;
+      --grid: #2c2c2a; --axis: #383835; --ring: rgba(255, 255, 255, 0.10);
+      --env-rc: #3987e5; --bar-neutral: #4a4945;
+      --sev-critical: #ff8a80; --sev-high: #f2d98a; --sev-medium: #e08a66; --sev-low: #8d8b85; --sev-unknown: #b388ff; --ok: #3cc58a;
+      --warn-bg: #3a2f10; --warn-ink: #f2d98a;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255, 255, 255, 0.10);
+    --env-rc: #3987e5; --bar-neutral: #4a4945;
+    --sev-critical: #ff8a80; --sev-high: #f2d98a; --sev-medium: #e08a66; --sev-low: #8d8b85; --sev-unknown: #b388ff; --ok: #3cc58a;
+    --warn-bg: #3a2f10; --warn-ink: #f2d98a;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink); font: var(--fs-md)/1.45 var(--font);
+    padding-block: 20px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main { max-width: 68rem; margin: 0 auto; display: grid; gap: 16px; }
+  h1 { font-size: var(--fs-xl); margin: 0; letter-spacing: -0.01em; }
+  h2 { font-size: var(--fs-md); margin: 0; font-weight: 650; }
+  .sub { color: var(--muted); font-size: var(--fs-sm); }
+  .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 2px; color: var(--env-rc); text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  .back:focus-visible { outline: 2px solid var(--env-rc); outline-offset: 2px; border-radius: 3px; }
+  code, .src { font-family: var(--mono); font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+
+  .topright { display: flex; align-items: center; gap: 12px; }
+  .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .stamp { color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stamp:empty { display: none; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+  .group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .seg { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--ring); border-radius: 8px; padding: 2px; }
+  .seg button { all: unset; cursor: pointer; padding: 5px 12px; border-radius: 6px; color: var(--ink-2); font-size: var(--fs-md); white-space: nowrap; flex: none; }
+  .seg button[aria-pressed="true"] { background: var(--page); color: var(--ink); font-weight: 600; }
+  .seg button:focus-visible { outline: 2px solid var(--env-rc); outline-offset: 1px; }
+  select, input[type="search"] {
+    font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 6px 10px; min-height: 34px; max-width: 100%;
+  }
+  select:focus-visible, input:focus-visible { outline: 2px solid var(--env-rc); outline-offset: 1px; }
+
+  .panel { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px; min-width: 0; }
+  .panel-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+  .cols { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+  @media (min-width: 60rem) { .cols { grid-template-columns: 4fr 5fr; } }
+
+  .stack { display: grid; gap: 16px; min-width: 0; }
+  .counts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+  .counts > div { background: var(--page); border-radius: 8px; padding: 10px 12px; }
+  .counts .k { display: block; color: var(--ink-2); font-size: var(--fs-sm); }
+  .counts .n { display: block; font-size: var(--fs-xl); line-height: 1.2; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 12px; }
+  .tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+  .tile .k { color: var(--ink-2); font-size: var(--fs-sm); }
+  .tile .v { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.02em; margin: 2px 0; }
+  .tile .s { color: var(--muted); font-size: var(--fs-sm); }
+  .tile .src { display: block; margin-top: 6px; font-size: 11px; }
+  .tile.sev { border-left: 4px solid var(--c); }
+  .tile.sev .v { color: var(--c); }
+
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--grid); }
+  th { color: var(--muted); font-weight: 500; font-size: var(--fs-sm); white-space: nowrap; }
+  td small { display: block; color: var(--muted); font-size: var(--fs-sm); }
+  td { overflow-wrap: anywhere; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; color: var(--c); border: 1px solid var(--c); white-space: nowrap; }
+  .stale { color: var(--sev-high); font-weight: 600; }
+  #error { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: var(--fs-md); }
+  @media (max-width: 40rem) {
+    table, tbody, tr, td { display: block; }
+    thead { display: none; }
+    tr { padding: 10px 0; border-bottom: 1px solid var(--grid); }
+    td { padding: 2px 0; border: 0; }
+  }
+</style>
+</head>
+<body>
+<polaris-app></polaris-app>
+<!-- Lit comes from jsDelivr as plain ES modules, every package pinned to an exact version. Bump the versions here. -->
+<script type="importmap">
+{
+  "imports": {
+    "lit": "https://cdn.jsdelivr.net/npm/lit@3.3.3/index.js",
+    "lit-element/": "https://cdn.jsdelivr.net/npm/lit-element@4.2.2/",
+    "lit-html": "https://cdn.jsdelivr.net/npm/lit-html@3.3.3/lit-html.js",
+    "lit-html/": "https://cdn.jsdelivr.net/npm/lit-html@3.3.3/",
+    "@lit/reactive-element": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.1.2/reactive-element.js",
+    "@lit/reactive-element/": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.1.2/"
+  }
+}
+</script>
+<script type="module">
+import { LitElement, html, nothing } from "lit";
+
+const COCKPIT = "@@COCKPIT_URL@@#p-polaris-score";
+const REFRESH_MS = 60000;
+// An audit runs on every published change, so an old one means the polaris-refresh Job stopped writing.
+const STALE_H = 48;
+const SEVERITIES = [["danger", "Danger", "var(--sev-critical)"], ["warning", "Warning", "var(--sev-high)"]];
+const colour = (s) => SEVERITIES.find(([k]) => k === s)?.[2] ?? "var(--sev-low)";
+const rank = (s) => { const i = SEVERITIES.findIndex(([k]) => k === s); return i < 0 ? SEVERITIES.length : i; };
+const ageText = (h) => (h < 1 ? "under 1h" : h < 48 ? Math.round(h) + "h" : Math.round(h / 24) + "d") + " ago";
+const workload = (f) => [f.namespace, f.kind + "/" + f.name].filter(Boolean).join(" · ");
+
+const Row = (f) => html`<tr>
+  <td><span class="pill" style="--c: ${colour(f.severity)}">${f.severity}</span></td>
+  <td>${workload(f)}${f.container ? html`<small>container ${f.container}</small>` : nothing}</td>
+  <td>${f.message}<small>${f.check} · ${f.category}</small></td>
+</tr>`;
+
+class PolarisApp extends LitElement {
+  static properties = { report: { state: true }, error: { state: true } };
+  constructor() { super(); this.report = null; this.error = null; }
+  createRenderRoot() { return this; }
+  // A failed load keeps the last data and shows the error.
+  connectedCallback() {
+    super.connectedCallback();
+    const load = async () => {
+      try {
+        const r = await fetch("api/v1/report", { headers: { accept: "application/json" } });
+        const body = await r.json();
+        if (!r.ok) throw new Error(body.error ?? "status " + r.status);
+        this.report = body;
+        this.error = null;
+      } catch (e) { this.error = e.message; }
+    };
+    load();
+    this._t = setInterval(load, REFRESH_MS);
+  }
+  disconnectedCallback() { clearInterval(this._t); super.disconnectedCallback(); }
+  render() {
+    const { report, error } = this;
+    const age = report ? (Date.now() - Date.parse(report.audit_time)) / 3600000 : 0;
+    const rows = report ? [...report.findings].sort((a, b) => rank(a.severity) - rank(b.severity) || workload(a).localeCompare(workload(b)) || a.check.localeCompare(b.check)) : [];
+    return html`<main>
+      <div class="topline"><a class="back" href=${COCKPIT}>← Cockpit</a></div>
+      <header>
+        <h1>Polaris audit</h1>
+        ${report ? html`<div class="sub">Audited <span class=${age > STALE_H ? "stale" : ""}>${new Date(report.audit_time).toLocaleString()} (${ageText(age)})</span></div>` : html`<div class="sub">${error ? "" : "Loading…"}</div>`}
+      </header>
+      ${error ? html`<p id="error" role="alert">Could not load the report: ${error}.${report ? " Showing the last data received." : ""}</p>` : nothing}
+      ${report ? html`
+        <div class="tiles">
+          <div class="tile"><div class="k">Score</div><div class="v">${report.score}/100</div></div>
+          ${SEVERITIES.map(([k, name, c]) => html`<div class="tile sev" style="--c: ${c}"><div class="k">${name}</div><div class="v">${rows.filter((f) => f.severity === k).length}</div></div>`)}
+        </div>
+        <section class="panel">
+          <div class="panel-head"><h2>Failing checks</h2></div>
+          ${rows.length ? html`<div class="scroll"><table>
+            <thead><tr><th>Severity</th><th>Workload</th><th>Finding</th></tr></thead>
+            <tbody>${rows.map(Row)}</tbody>
+          </table></div>` : html`<p class="sub">No failing checks.</p>`}
+        </section>` : nothing}
+    </main>`;
+  }
+}
+customElements.define("polaris-app", PolarisApp);
+</script>
+</body>
+</html>

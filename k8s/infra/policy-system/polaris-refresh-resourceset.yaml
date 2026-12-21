@@ -1,5 +1,6 @@
 # Polaris audits once on its first request and has no refresh option, so the score goes stale. A Job per published manifests artifact (digest)
-# (a new name is how an immutable Job runs again) restarts the dashboard and requests /results.json to trigger the audit.
+# (a new name is how an immutable Job runs again) restarts the dashboard, requests /results.json to trigger the audit and writes the score and the
+# failing checks into the ConfigMap the Polaris page serves (k8s/apps/cockpit-pages-system/polaris/).
 # dependsOn is not tied to the sha: right after a push the audit may see the cluster one commit behind; the next commit corrects it.
 ---
 apiVersion: fluxcd.controlplane.io/v1
@@ -62,7 +63,25 @@ spec:
                     kubectl rollout restart deployment/polaris-dashboard -n policy-system
                     kubectl rollout status deployment/polaris-dashboard -n policy-system --timeout=300s
                     # the new pod audits on its first request
-                    curl -fsS -o /dev/null --max-time 120 --retry 10 --retry-all-errors --retry-delay 3 http://polaris-dashboard.policy-system.svc.cluster.local/results.json
+                    curl -fsS -o /tmp/results.json --max-time 120 --retry 10 --retry-all-errors --retry-delay 3 http://polaris-dashboard.policy-system.svc.cluster.local/results.json
+                    # only what the page shows leaves core; write $ names without braces, Flux substitutes the braced form
+                    jq -c '
+                      if .Score == null then error("no Score in results.json") else . end
+                      | {score: .Score, audit_time: .AuditTime, findings: [
+                          .Results[] as $r
+                          | ({container: "", checks: $r.Results}, {container: "", checks: $r.PodResult.Results},
+                             ($r.PodResult.ContainerResults[]? | {container: .Name, checks: .Results})) as $s
+                          | ($s.checks // {})[] | select(.Success | not)
+                          | {namespace: $r.Namespace, kind: $r.Kind, name: $r.Name, container: $s.container,
+                             check: .ID, severity: .Severity, category: .Category, message: .Message}
+                        ]}' /tmp/results.json > /tmp/report.json
+                    jq -n --rawfile report /tmp/report.json '{data: {"report.json": $report}}' > /tmp/patch.json
+                    # retried: on the first rollout the ConfigMap and the right to patch it may not be applied yet
+                    for attempt in $(seq 30); do
+                      kubectl patch configmap polaris-report -n cockpit-pages-system --type merge --patch-file /tmp/patch.json && exit 0
+                      sleep 10
+                    done
+                    exit 1
                 securityContext:
                   allowPrivilegeEscalation: false
                   readOnlyRootFilesystem: true
@@ -75,3 +94,9 @@ spec:
                     memory: 32Mi
                   limits:
                     memory: 128Mi
+                volumeMounts:
+                  - name: tmp
+                    mountPath: /tmp
+            volumes:
+              - name: tmp
+                emptyDir: {}
