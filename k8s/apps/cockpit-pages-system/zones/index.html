@@ -159,7 +159,7 @@
   <section><h2>Overview</h2><div id="overview" class="card tbl-wrap"></div></section>
   <section>
     <h2>Zones</h2>
-    <details class="about" style="margin:0 0 12px"><summary>How to read the zones</summary><p class="sub" style="margin:4px 0 0">Workloads are listed from highest to lowest exposure: the worst thing that can reach them plus how far they can reach out. Red chips are open to any address or any host outside the cluster, amber is limited, green is closed. A teal <span class="chip iso">gVisor</span> or <span class="chip iso">VM</span> chip and bar mark a workload that runs in a sandbox or a virtual machine, which is more isolated from the node than a plain container.</p></details>
+    <details class="about" style="margin:0 0 12px"><summary>How to read the zones</summary><p class="sub" style="margin:4px 0 0">Workloads are listed from highest to lowest exposure: the worst thing that can reach them plus how far they can reach out. Red chips are open to any address or any host outside the cluster, amber is limited, green is closed. A teal <span class="chip iso">gVisor</span>, <span class="chip iso">VM</span> or <span class="chip iso">Passkey</span> chip and bar mark a workload with an extra layer of protection: it runs in a sandbox or a virtual machine, which is more isolated from the node than a plain container, or every change to it needs a passkey approval.</p></details>
     <div id="zones" class="zones"></div>
   </section>
 </main>
@@ -357,11 +357,14 @@ const riskOf = (w) => RISK_INBOUND(w) + RISK_EGRESS(w.egress);
 const byRisk = (a, b) => riskOf(b) - riskOf(a) || (b.flows?.[win()] ?? -1) - (a.flows?.[win()] ?? -1) || cmp(a.name, b.name);
 const byTraffic = (get) => (a, b) => (get(b) ?? -1) - (get(a) ?? -1) || cmp(a.name ?? a, b.name ?? b);
 
-// A workload that runs in a sandbox or a VM is more isolated from the node than a plain container.
+// An extra layer of protection: a sandbox or a VM between the workload and the node, or a passkey that every change to the workload needs.
 const ISOLATION = {
   gvisor: { label: "gVisor", tip: "Runs in a gVisor sandbox: a user-space kernel between the container and the node kernel." },
   vm: { label: "VM", tip: "Runs in a KubeVirt virtual machine: its own kernel, behind the hypervisor." },
 };
+const PASSKEY = { label: "Passkey", tip: "Every change needs a passkey approval that the pod holding the credential checks." };
+// the marks of a workload: its isolation, and a passkey when the page it serves is protected by one (annotation portableinfo.cloud/protected-by)
+const marksOf = (w) => [ISOLATION[w.isolation], w.inbound.omni.some((x) => x.protectedBy === "passkey") ? PASSKEY : null].filter(Boolean);
 
 function workloadsTable(shown) {
   if (!shown.length) return `<div class="empty">No workloads.</div>`;
@@ -388,8 +391,8 @@ function workloadsTable(shown) {
     const inb = [...w.inbound.internet.map((x) => item("open", "Internet", x.what)),
       ...w.inbound.lan.map((x) => item(x.from === ANY_OUTSIDE ? "open" : "mixed", `LAN ${esc(x.ips.join(", "))}`, `${x.service} · ${x.ports.join(", ") || "all ports"} · from ${x.from}`)),
       ...w.inbound.omni.map((x) => item(x.protectedBy ? "closed" : "mixed", x.protectedBy ? `Omni + ${esc(x.protectedBy)}` : "Omni", `${x.service} · ${x.ports.join(", ") || "all ports"} · from Omni login`, x.protectedBy ? `Every change needs a ${x.protectedBy} approval that the pod holding the credential checks` : ""))];
-    const iso = ISOLATION[w.isolation], page = (w.inbound.omni.find((x) => x.label) || {}).label;
-    return `<li class="wl${iso ? " iso" : ""}"><div class="wl-name">${page ? `<b>${esc(page)}</b><div class="sm"><span class="chip named" title="Published through the Omni service exposer">Omni page</span> ${esc(w.name)} · ${esc(w.namespace)}</div>` : `<b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div>`}${iso ? `<span class="chip iso" title="${esc(iso.tip)}">${esc(iso.label)}</span>` : ""}</div>
+    const marks = marksOf(w), page = (w.inbound.omni.find((x) => x.label) || {}).label;
+    return `<li class="wl${marks.length ? " iso" : ""}"><div class="wl-name">${page ? `<b>${esc(page)}</b><div class="sm"><span class="chip named" title="Published through the Omni service exposer">Omni page</span> ${esc(w.name)} · ${esc(w.namespace)}</div>` : `<b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div>`}${marks.map((m) => `<span class="chip iso" title="${esc(m.tip)}">${esc(m.label)}</span>`).join(" ")}</div>
       <div class="wl-in" data-l="Inbound from outside">${inb.length ? `<div class="inbs">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div>
       <div class="wl-main" data-l="Egress to the internet">${eg}<div class="wl-meta">${[route, flows, denied].filter(Boolean).join(" · ")}</div></div></li>`;
   };
@@ -403,7 +406,7 @@ function workloadsTable(shown) {
 function zoneCard(z) {
   const shown = z.workloads;
   const figs = [plural(z.workloads.length, "workload"), z.domains.length ? plural(z.domains.length, "destination") : "", z.hubbleFlows == null || !z.internet.length ? "" : `${compact(z.flowsDay)} flows in ${WINDOWS[win()]}`,
-    z.fromInternet.length ? `${z.fromInternet.length} from the internet` : "", z.fromLan.length ? `${z.fromLan.length} from the LAN` : "", z.workloads.some((w) => ISOLATION[w.isolation]) ? `${z.workloads.filter((w) => ISOLATION[w.isolation]).length} isolated (gVisor or VM)` : ""].filter(Boolean);
+    z.fromInternet.length ? `${z.fromInternet.length} from the internet` : "", z.fromLan.length ? `${z.fromLan.length} from the LAN` : "", z.workloads.some((w) => ISOLATION[w.isolation]) ? `${z.workloads.filter((w) => ISOLATION[w.isolation]).length} isolated (gVisor or VM)` : "", z.workloads.some((w) => marksOf(w).includes(PASSKEY)) ? `${z.workloads.filter((w) => marksOf(w).includes(PASSKEY)).length} behind a passkey` : ""].filter(Boolean);
   return `<section class="zone" id="z-${z.name}" style="--zc:${z.color}">
     <div class="zone-head">
       <span class="zname"><span class="dot"></span><h3>${z.name}</h3></span>${egressChip(z)}
