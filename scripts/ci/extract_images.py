@@ -25,7 +25,7 @@ Loader.add_constructor("tag:yaml.org,2002:value", lambda loader, node: node.valu
 
 
 def images_in(content):
-    """All image references in a manifest: `image:` fields and env vars named *_IMAGE, at any depth."""
+    """All image references in a manifest: `image:` fields (a string, or a repository and tag mapping) and env vars named *_IMAGE, at any depth."""
     refs = []
 
     def walk(node):
@@ -36,6 +36,9 @@ def images_in(content):
             for key, value in node.items():
                 if key == "image" and isinstance(value, str):
                     refs.append(value)
+                elif key == "image" and isinstance(value, dict) and isinstance(value.get("repository"), str) and value.get("tag"):
+                    # the operator and chart form: image: {repository: ..., tag: v1@sha256:...}
+                    refs.append(f"{value['repository']}:{value['tag']}")
                 elif key == "imageName" and isinstance(value, str):
                     refs.append(value)
                 elif key == "env" and isinstance(value, list):
