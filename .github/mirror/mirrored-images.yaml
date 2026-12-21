@@ -29,7 +29,7 @@ ghcr.io:
       - "sha256:703d16e9ea6aad6c945dc69f36263c5d33f5689889763777ad369ab5b4063252" # v4.6.0
     casperthygesen/talos-gitops/claude-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/claude-runner versioning=semver
-      - "sha256:217d9bc8c62570d99353fe7db682985db5094456d71c9d080a730e4bc8b8a22d" # 2.1.347-20261217.2532
+      - "sha256:6ddddfbc0901f1853dd7bdede4ef8989c20bcc30398e4e16b3135d6c181f9562" # 2.1.352-20261220.2968
     casperthygesen/talos-gitops/elevate-granter:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/elevate-granter versioning=semver
       - "sha256:4fe408ee12b7c64187d57540878f666b1d853b4702323804594a86b6a11b4e79" # 0.0.0-20261218.5
