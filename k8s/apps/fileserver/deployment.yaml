@@ -62,8 +62,6 @@ spec:
               value: ":9103"
             - name: PUBLIC_URL
               value: https://shared-files.portableinfo.cloud
-            - name: UPLOAD_URL
-              value: http://fileserver-upload.fileserver-system.svc:8082
             - name: ORIGIN
               value: https://files-portableinfo.workload.eu-central-1.omni.siderolabs.io # the page's origin: the passkey is bound to its host name
             - name: MAX_FILE_BYTES
@@ -175,8 +173,6 @@ spec:
                   name: fileserver-s3-key
                   key: secret-access-key
             - name: LISTEN_ADDR
-              value: ":8082"
-            - name: TRUSTED_LISTEN_ADDR
               value: "127.0.0.1:8083" # only the mtls sidecar reaches it
             - name: HEALTH_ADDR
               value: ":9104"
@@ -185,8 +181,6 @@ spec:
             - name: GOMEMLIMIT
               value: 300MiB
           ports:
-            - name: upload
-              containerPort: 8082
             - name: m-upload
               containerPort: 9104
           livenessProbe:
