@@ -1,0 +1,15 @@
+---
+# The call from the Update VMs page (agents-helpers-system), mTLS with its SPIRE identity (envoy.yaml).
+apiVersion: v1
+kind: Service
+metadata:
+  name: vm-restart
+  namespace: vm-restart-system
+spec:
+  type: ClusterIP
+  selector:
+    app: vm-restart
+  ports:
+    - name: mtls
+      port: 8443
+      targetPort: mtls
