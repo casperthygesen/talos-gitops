@@ -1,21 +1,19 @@
----
-# Source: cilium/templates/hubble/peer-service.yaml
 apiVersion: v1
 kind: Service
 metadata:
+  labels:
+    app.kubernetes.io/name: hubble-peer
+    app.kubernetes.io/part-of: cilium
+    helm.sh/chart: cilium-1.20.6
+    k8s-app: cilium
   name: hubble-peer
   namespace: kube-system
-  labels:
-    k8s-app: cilium
-    app.kubernetes.io/part-of: cilium
-    app.kubernetes.io/name: hubble-peer
-    helm.sh/chart: cilium-1.20.6
 spec:
+  internalTrafficPolicy: Local
+  ports:
+  - name: peer-service
+    port: 443
+    protocol: TCP
+    targetPort: 4244
   selector:
     k8s-app: cilium
-  ports:
-    - name: peer-service
-      port: 443
-      protocol: TCP
-      targetPort: 4244
-  internalTrafficPolicy: Local

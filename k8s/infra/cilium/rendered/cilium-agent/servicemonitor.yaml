@@ -1,33 +1,29 @@
----
-# Source: cilium/templates/cilium-agent/servicemonitor.yaml
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
+  labels:
+    app.kubernetes.io/name: cilium-agent
+    app.kubernetes.io/part-of: cilium
+    helm.sh/chart: cilium-1.20.6
   name: cilium-agent
   namespace: kube-system
-  labels:
-    app.kubernetes.io/part-of: cilium
-    app.kubernetes.io/name: cilium-agent
-    helm.sh/chart: cilium-1.20.6
 spec:
+  endpoints:
+  - honorLabels: true
+    interval: 60s
+    path: /metrics
+    port: metrics
+    relabelings:
+    - action: replace
+      replacement: ${1}
+      sourceLabels:
+      - __meta_kubernetes_pod_node_name
+      targetLabel: node
+  namespaceSelector:
+    matchNames:
+    - kube-system
   selector:
     matchLabels:
       app.kubernetes.io/name: cilium-agent
-  namespaceSelector:
-    matchNames:
-      - kube-system
-  endpoints:
-    - port: metrics
-      interval: "60s"
-      honorLabels: true
-      path: /metrics
-      relabelings:
-        - action: replace
-          replacement: ${1}
-          sourceLabels:
-            - __meta_kubernetes_pod_node_name
-          targetLabel: node
-  # If envoy DaemonSet is enabled, we'll create a separate service for it
-  # If it is not enabled, that means envoy runs inside cilium-agent and we'll monitor using same service
   targetLabels:
-    - k8s-app
+  - k8s-app
