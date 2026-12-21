@@ -58,6 +58,33 @@ spec:
             - port: "8429"
               protocol: TCP
 ---
+# No egress: the report is a mounted ConfigMap. Omni only, no LAN address: the report lists the cluster's weak spots.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: polaris
+  namespace: cockpit-pages-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: polaris
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: victoria-metrics-system
+            k8s:app.kubernetes.io/name: vmsingle
+      toPorts:
+        - ports:
+            - port: "4195"
+              protocol: TCP
+---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -513,7 +540,7 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-    # the data of the page: zones-api reads the Kubernetes API and VictoriaMetrics; the Envoy sidecar calls it with the SPIFFE certificate
+    # the data of the page: zones-api reads the Kubernetes API; the Envoy sidecar calls it with the SPIFFE certificate
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-system

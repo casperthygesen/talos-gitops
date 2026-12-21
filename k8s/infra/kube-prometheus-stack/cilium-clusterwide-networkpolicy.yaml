@@ -16,7 +16,7 @@ spec:
       toPorts:
         - ports:
             # zot, config-reloader, operator-managed exporters, Dependency-Track, Prometheus, Harper Pad, AdGuard exporter,
-            # Claude usage API (Redpanda Connect 4195), fileserver metrics (9102 to 9104)
+            # Claude usage API (Redpanda Connect 4195), fileserver metrics (9102 to 9104, Envoy 9901)
             - port: "4195"
               protocol: TCP
             - port: "5000"
@@ -47,6 +47,8 @@ spec:
             - port: "9187"
               protocol: TCP
             - port: "9618"
+              protocol: TCP
+            - port: "9901"
               protocol: TCP
             # cert-manager (controller, webhook and cainjector metrics)
             - port: "9402"

@@ -25,7 +25,7 @@ sequenceDiagram
 
     You->>Omni: open Update VMs
     Omni->>UI: GET /
-    UI-->>You: one card per VM
+    UI-->>You: one row per VM
     You->>UI: POST /api/v1/vms/VM/upgrade (X-Requested-With header)
     UI->>Flag: set VM:pending = now (expires after 10 min)
     UI-->>You: queued
@@ -56,7 +56,7 @@ sequenceDiagram
 the `/api/v1/status` handler, its pod selector in `CiliumNetworkPolicy/vm-upgrade` (ingress and egress), a label in `index.html`, a token (a `Password`
 generator and `PushSecret` in `k8s/infra/secret-store/`, an entry in `vm-upgrade/externalsecret.yaml` plus a way into the guest (below), an env var in `deployment.yaml`), and the `dnsConfig` in the VM's `virtualmachine.yaml`.
 
-The page groups the cards by the annotations of the `VirtualMachine` objects: `vm-upgrade.portableinfo.cloud/name` (the name above) and `vm-upgrade.portableinfo.cloud/group`. The pipeline lists the VMs through the Kubernetes API (ServiceAccount `vm-upgrade`, `list` on `virtualmachines`) and returns `groups` in the status; the cockpit panel uses the same answer. A VM without them is listed last under "Other VMs"; a further VM needs both annotations.
+The page groups the VMs by the annotations of the `VirtualMachine` objects: `vm-upgrade.portableinfo.cloud/name` (the name above) and `vm-upgrade.portableinfo.cloud/group`. The pipeline lists the VMs through the Kubernetes API (ServiceAccount `vm-upgrade`, `list` on `virtualmachines`) and returns `groups` in the status; the cockpit panel uses the same answer. A VM without them is listed last under "Other VMs"; a further VM needs both annotations.
 
 The flag lives 10 minutes and is cleared by the first claim, so one click is at most one upgrade; a pod restart drops an unclaimed click.
 The poll listener has no way to queue an upgrade, and the page listener has no `claim`.
@@ -200,7 +200,7 @@ On the LAN each read-only page has its own MetalLB address, a `<name>-lb` Servic
 | Zones | `192.168.1.225` |
 | Garage (JuiceFS, shared) | `192.168.1.226`, `192.168.1.227` |
 
-The links that need Omni are left out on the LAN: Update VMs, Share URLs, Elevate Claude and Run jobs (they change things, and Omni's login is their only protection), Hubble, Flux, Polaris, zot and Renovate (no way back, or another cluster), and GitHub, Dependency-Track and the CVE pages (the kiosk is not logged in). The kiosk address is the first line of `/etc/kiosk/url`.
+The links that need Omni are left out on the LAN: Update VMs, Share URLs, Elevate Claude and Run jobs (they change things, and Omni's login is their only protection), Hubble, Flux, zot and Renovate (no way back, or another cluster), Polaris (its report lists the cluster's weak spots), and GitHub, Dependency-Track and the CVE pages (the kiosk is not logged in). The kiosk address is the first line of `/etc/kiosk/url`.
 
 ### On the iPhone Home Screen (cockpit and share URLs pages)
 

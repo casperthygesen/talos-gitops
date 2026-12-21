@@ -1,0 +1,12 @@
+---
+# The report the page serves. The polaris-refresh Job (k8s/infra/policy-system/) writes it, so the page needs no route to Polaris.
+# IfNotPresent: Flux creates the ConfigMap and leaves what the Job writes alone.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: polaris-report
+  namespace: cockpit-pages-system
+  annotations:
+    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
+data:
+  report.json: "{}"

@@ -165,7 +165,6 @@ spec:
               protocol: ANY
     - toEntities:
         - kube-apiserver
-    # Hubble drop counts (denied traffic of the last 24 hours)
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: victoria-metrics-system

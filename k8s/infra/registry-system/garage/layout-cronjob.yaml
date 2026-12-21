@@ -12,9 +12,12 @@ metadata:
     app.kubernetes.io/instance: garage
     app.kubernetes.io/component: layout
   annotations:
+    jobs/title: Set up the Garage layout
     jobs/description: "Set up the Garage layout again (zones, bucket, key) and drop the roles of replaced nodes; run after a Garage pod got new volumes."
     jobs/group: Storage
     jobs/order: "62"
+    jobs/impact: disruptive
+    jobs/when: "After a Garage pod got new volumes."
 spec:
   suspend: true
   schedule: "0 4 1 1 *"

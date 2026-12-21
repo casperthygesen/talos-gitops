@@ -2,9 +2,9 @@
 # The data of the Zones page. Every request reads the Kubernetes API live (GET only, the zones-api ServiceAccount has no write verbs) and holds no data.
 # The exposed page (cockpit-pages-system) holds no token and calls this pod through the mTLS proxy (envoy.yaml); the input listens on the loopback only.
 # /api/v1/zones gives the namespaces with their zone, the workloads with their pod labels, the egress rules that reach the internet (toFQDNs,
-# the world and all entities, CIDRs), the ingress rules from outside the cluster, the LoadBalancer and Omni-exposed Services, and the Cilium
-# egress gateway policies and nodes; the page matches selectors in the browser.
-# A list that fails is empty and named in `failed`.
+# the world and all entities, CIDRs), the ingress rules from outside the cluster, the LoadBalancer and Omni-exposed Services, the Cilium
+# egress gateway policies and nodes, the last schedule of the CronJobs, and the last result the egress test pushed to VMSingle; the page matches
+# selectors in the browser. A list that fails is empty and named in `failed`.
 http:
   enabled: true
   address: 0.0.0.0:4195
@@ -205,74 +205,26 @@ processor_resources:
           result_map: |
             meta gateway_policies = this.items
             meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["ciliumegressgatewaypolicies"] } else { [] })
-      # Hubble: what the network policies denied in the last 24 hours and the last hour (two queries), outbound to a peer with no workload (the internet and the nodes). Same series as the
-      # cockpit's dropped-traffic panel, so the zot replies it leaves out are left out here too. A failed query leaves the list empty.
+      # keep_metric_names: a rollup function drops the name, which tells the series apart
       - branch:
-          request_map: 'root = ""'
+          request_map: |
+            meta promql = "last_over_time({__name__=~\"egress_test_.+\"}[1d]) keep_metric_names"
+            root = ""
           processors:
-            - for_each:
-                - http:
-                    url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! "sum by (source_namespace, source_workload, destination)(increase(cilium:hubble_drop_policy_denied:total{traffic_direction=\"egress\", destination_workload=\"\"}[24h])) > 0".escape_url_query() }'
-                    verb: GET
-                    timeout: 10s
-                - catch:
-                    - log:
-                        level: WARN
-                        message: hubble query failed
-                        fields_mapping: 'root.error = error()'
-                    - mapping: 'root = {"data": {"result": []}, "failed": true}'
+            - http:
+                url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! @promql.escape_url_query() }'
+                verb: GET
+                timeout: 10s
+                retries: 0
+            - catch:
+                - log:
+                    level: WARN
+                    message: egress test query failed
+                    fields_mapping: 'root.error = error()'
+                - mapping: 'root = {"data": {"result": []}, "failed": true}'
           result_map: |
-            meta drops = this.data.result
-            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["hubble"] } else { [] })
-      - branch:
-          request_map: 'root = ""'
-          processors:
-            - for_each:
-                - http:
-                    url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! "sum by (source_namespace, source_workload, destination)(increase(cilium:hubble_drop_policy_denied:total{traffic_direction=\"egress\", destination_workload=\"\"}[1h])) > 0".escape_url_query() }'
-                    verb: GET
-                    timeout: 10s
-                - catch:
-                    - log:
-                        level: WARN
-                        message: hubble query failed
-                        fields_mapping: 'root.error = error()'
-                    - mapping: 'root = {"data": {"result": []}, "failed": true}'
-          result_map: |
-            meta drops_hour = this.data.result
-            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["hubble"] } else { [] })
-      # Hubble flow events to the internet per source workload (destination reserved:world, forwarded), last 24 hours and last hour. The flow metric
-      # names its source by workload name only (sourceContext=workload-name in the Cilium values), so the page matches on the name. Events, not bytes.
-      - branch:
-          request_map: 'root = ""'
-          processors:
-            - for_each:
-                - http:
-                    url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! "sum by (source)(increase(hubble_flows_processed_total{type=\"Trace\", verdict=\"FORWARDED\", destination=\"reserved:world\"}[24h])) > 0".escape_url_query() }'
-                    verb: GET
-                    timeout: 10s
-                - catch:
-                    - log:
-                        level: WARN
-                        message: hubble flow query failed
-                        fields_mapping: 'root.error = error()'
-                    - mapping: 'root = {"data": {"result": []}, "failed": true}'
-          result_map: |
-            meta flows_day = this.data.result
-            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["hubble flows"] } else { [] })
-      - branch:
-          request_map: 'root = ""'
-          processors:
-            - for_each:
-                - http:
-                    url: '${PROM_URL:http://vmsingle-vm.victoria-metrics-system.svc:8428}/api/v1/query?query=${! "sum by (source)(increase(hubble_flows_processed_total{type=\"Trace\", verdict=\"FORWARDED\", destination=\"reserved:world\"}[1h])) > 0".escape_url_query() }'
-                    verb: GET
-                    timeout: 10s
-                - catch:
-                    - mapping: 'root = {"data": {"result": []}, "failed": true}'
-          result_map: |
-            meta flows_hour = this.data.result
-            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["hubble flows"] } else { [] })
+            meta egress_test = this.data.result
+            meta failed = metadata("failed").or([]).concat(if this.failed.or(false) { ["egress test result"] } else { [] })
       - mapping: 'root = ""'
 
   # The message becomes the page's data. Rules to endpoints and the cluster entities are left out of the egress rules, and so are deny rules.
@@ -283,7 +235,7 @@ processor_resources:
       let wl = metadata("deployments").or([]).map_each(w -> {"kind": "Deployment", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}), "isolation": if w.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "tunnel": w.spec.template.spec.containers.or([]).filter(c -> (c.name + " " + c.image).contains("cloudflared")).length() > 0}).concat(
         metadata("statefulsets").or([]).map_each(w -> {"kind": "StatefulSet", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}), "isolation": if w.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "tunnel": w.spec.template.spec.containers.or([]).filter(c -> (c.name + " " + c.image).contains("cloudflared")).length() > 0}),
         metadata("daemonsets").or([]).map_each(w -> {"kind": "DaemonSet", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.template.metadata.labels.or({}), "isolation": if w.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "tunnel": w.spec.template.spec.containers.or([]).filter(c -> (c.name + " " + c.image).contains("cloudflared")).length() > 0}),
-        metadata("cronjobs").or([]).map_each(w -> {"kind": "CronJob", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.jobTemplate.spec.template.metadata.labels.or({}), "isolation": if w.spec.jobTemplate.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "tunnel": false}),
+        metadata("cronjobs").or([]).map_each(w -> {"kind": "CronJob", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": w.spec.jobTemplate.spec.template.metadata.labels.or({}), "isolation": if w.spec.jobTemplate.spec.template.spec.runtimeClassName == "gvisor" { "gvisor" } else { "" }, "suspended": w.spec.suspend.or(false), "tunnel": false, "last_schedule": w.status.lastScheduleTime.or(""), "active": w.status.active.or([]).length() > 0}),
         metadata("virtualmachines").or([]).map_each(w -> {"kind": "VirtualMachine", "namespace": w.metadata.namespace, "name": w.metadata.name, "labels": if w.spec.template.metadata.labels.or({})."kubevirt.io/vm" == null { w.spec.template.metadata.labels.or({}).merge({"kubevirt.io/vm": w.metadata.name}) } else { w.spec.template.metadata.labels }, "isolation": "vm", "tunnel": false}))
       root.namespaces = metadata("namespaces").or([]).map_each(n -> {"name": n.metadata.name, "zone": n.metadata.labels.or({})."portableinfo.cloud/zone".or(""), "labels": n.metadata.labels.or({})})
       root.workloads = $wl
@@ -305,20 +257,6 @@ processor_resources:
           "ports": r.toPorts.or([]).map_each(t -> t.ports.or([]).map_each(q -> q.port.or("") + if q.protocol.or("ANY") != "ANY" { "/" + q.protocol } else { "" })).flatten()
         }).filter(r -> r.fqdns.length() + r.entities.length() + r.cidrs.length() > 0)
       })).flatten().filter(s -> s.egress.length() + s.ingress.length() > 0)
-      let hour = metadata("flows_hour").or([])
-      root.flows = metadata("flows_day").or([]).map_each(r -> {
-        "workload": r.metric.source.or(""),
-        "day": r.value.index(1).number().round(),
-        "hour": $hour.filter(x -> x.metric.source == r.metric.source).map_each(x -> x.value.index(1).number()).sum().round()
-      }).filter(r -> r.workload != "")
-      let drops_hour = metadata("drops_hour").or([])
-      root.drops = metadata("drops").or([]).map_each(r -> {
-        "namespace": r.metric.source_namespace.or(""),
-        "workload": r.metric.source_workload.or(""),
-        "destination": r.metric.destination.or(""),
-        "count": r.value.index(1).number().round(),
-        "hour": $drops_hour.filter(x -> x.metric.source_namespace == r.metric.source_namespace && x.metric.source_workload == r.metric.source_workload && x.metric.destination == r.metric.destination).map_each(x -> x.value.index(1).number()).sum().round()
-      }).filter(r -> r.namespace != "" && r.count > 0)
       # what can be reached from outside the cluster: LoadBalancer Services (the LAN) and the Services the Omni exposer publishes
       root.services = metadata("services").or([]).filter(s -> s.spec.type == "LoadBalancer" || s.metadata.annotations.or({}).keys().contains("omni-kube-service-exposer.sidero.dev/port")).map_each(s -> {
         "namespace": s.metadata.namespace,
@@ -343,4 +281,12 @@ processor_resources:
         "labels": n.metadata.labels,
         "ready": n.status.conditions.or([]).filter(c -> c.type == "Ready" && c.status == "True").length() > 0
       })
+      # sorted oldest first, so the fold keeps the newest series of a name (source_info has one per address seen); no series gives the fold's start
+      let et = metadata("egress_test").or([]).map_each(r -> {"name": r.metric.__name__.or(""), "source_ip": r.metric.source_ip.or(""), "value": r.value.index(1).number()}).sort_by(r -> r.value)
+      root.egress_test = {
+        "success": $et.filter(r -> r.name == "egress_test_success").fold(null, i -> i.value.value == 1),
+        "last_run": $et.filter(r -> r.name == "egress_test_last_run_timestamp_seconds").fold(null, i -> i.value.value),
+        "last_success": $et.filter(r -> r.name == "egress_test_last_success_timestamp_seconds").fold(null, i -> i.value.value),
+        "source_ip": $et.filter(r -> r.name == "egress_test_source_info").fold("", i -> i.value.source_ip)
+      }
       root.failed = metadata("failed").or([])

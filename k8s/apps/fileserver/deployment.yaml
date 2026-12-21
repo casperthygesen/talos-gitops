@@ -36,7 +36,7 @@ spec:
       containers:
         - name: admin
           # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/fileserver versioning=semver
-          image: ghcr.io/casperthygesen/talos-gitops/fileserver:0.1.0-20261221.3094@sha256:3a5b1dd3ed738fa8df51fbc11e6b193f5a861c3be5c6e2aa79c4f41cae857ce3
+          image: ghcr.io/casperthygesen/talos-gitops/fileserver:0.1.1-20261221.3235@sha256:89f212c7974517386413cfc32f843874607bfdf8af2ef0b7ea6a7019aae61672
           args:
             - "--mode=admin"
           env:
@@ -62,8 +62,6 @@ spec:
               value: ":9103"
             - name: PUBLIC_URL
               value: https://shared-files.portableinfo.cloud
-            - name: UPLOAD_URL
-              value: http://fileserver-upload.fileserver-system.svc:8082
             - name: ORIGIN
               value: https://files-portableinfo.workload.eu-central-1.omni.siderolabs.io # the page's origin: the passkey is bound to its host name
             - name: MAX_FILE_BYTES
@@ -96,9 +94,6 @@ spec:
             limits:
               memory: 384Mi
           volumeMounts:
-            - name: token
-              mountPath: /var/run/fileserver-token
-              readOnly: true
             - name: passkeys
               mountPath: /etc/fileserver
               readOnly: true
@@ -157,7 +152,7 @@ spec:
 
         - name: upload
           # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/fileserver versioning=semver
-          image: ghcr.io/casperthygesen/talos-gitops/fileserver:0.1.0-20261221.3094@sha256:3a5b1dd3ed738fa8df51fbc11e6b193f5a861c3be5c6e2aa79c4f41cae857ce3
+          image: ghcr.io/casperthygesen/talos-gitops/fileserver:0.1.1-20261221.3235@sha256:89f212c7974517386413cfc32f843874607bfdf8af2ef0b7ea6a7019aae61672
           args:
             - "--mode=upload"
           env:
@@ -178,8 +173,6 @@ spec:
                   name: fileserver-s3-key
                   key: secret-access-key
             - name: LISTEN_ADDR
-              value: ":8082"
-            - name: TRUSTED_LISTEN_ADDR
               value: "127.0.0.1:8083" # only the mtls sidecar reaches it
             - name: HEALTH_ADDR
               value: ":9104"
@@ -188,8 +181,6 @@ spec:
             - name: GOMEMLIMIT
               value: 300MiB
           ports:
-            - name: upload
-              containerPort: 8082
             - name: m-upload
               containerPort: 9104
           livenessProbe:
@@ -213,9 +204,6 @@ spec:
             limits:
               memory: 384Mi
           volumeMounts:
-            - name: token
-              mountPath: /var/run/fileserver-token
-              readOnly: true
 
       volumes:
         - name: spiffe
@@ -235,10 +223,3 @@ spec:
         - name: client-ca
           configMap:
             name: fileserver-client-ca
-        # TOKEN_DIR is unset: the default path is used, and the name trips Polaris' sensitiveContainerEnvVar.
-        # optional: uploads are refused until the first sync.
-        - name: token
-          secret:
-            secretName: fileserver-upload-token
-            optional: true
-            defaultMode: 0440

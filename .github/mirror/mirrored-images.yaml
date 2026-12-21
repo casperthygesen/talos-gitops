@@ -29,25 +29,25 @@ ghcr.io:
       - "sha256:703d16e9ea6aad6c945dc69f36263c5d33f5689889763777ad369ab5b4063252" # v4.6.0
     casperthygesen/talos-gitops/claude-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/claude-runner versioning=semver
-      - "sha256:6ddddfbc0901f1853dd7bdede4ef8989c20bcc30398e4e16b3135d6c181f9562" # 2.1.352-20261220.2968
+      - "sha256:290d0dc2be04dc782caf95a878343b7ce1c1d3b5b09f25252ca8cbb1c0ee56e7" # 2.1.353-20261221.3313
     casperthygesen/talos-gitops/elevate-granter:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/elevate-granter versioning=semver
       - "sha256:4fe408ee12b7c64187d57540878f666b1d853b4702323804594a86b6a11b4e79" # 0.0.0-20261218.5
     casperthygesen/talos-gitops/fileserver:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/fileserver versioning=semver
-      - "sha256:3a5b1dd3ed738fa8df51fbc11e6b193f5a861c3be5c6e2aa79c4f41cae857ce3" # 0.1.0-20261221.3094
+      - "sha256:89f212c7974517386413cfc32f843874607bfdf8af2ef0b7ea6a7019aae61672" # 0.1.1-20261221.3235
     casperthygesen/talos-gitops/github-actions-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
-      - "sha256:c9fd220d66ee14f5f4ca24e8ea83029f97466ec94b834d7401787981027c5299" # 2.339.1-20261221.2998
+      - "sha256:bce28e2fc56c6df9bc94ce434904538f08434212626c54f52e513159bb5c3c70" # 2.339.1-20261221.3237
     casperthygesen/talos-gitops/github-actions-runner-bootc:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc versioning=semver
-      - "sha256:5162eb0aefdc31aea8761c362b3f283df63834dd66aea2e9832e819ccf66d786" # 2.339.1-20261221.2519
+      - "sha256:7a9080915f9a25aa149bc7aef1b3c33615e5cbd498570a5bc8b8d2933d9fa4b4" # 2.339.1-20261221.2758
     casperthygesen/talos-gitops/github-actions-runner-docker:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-docker versioning=semver
-      - "2.339.1-20261221.1530"
+      - "2.339.1-20261221.1769"
     casperthygesen/talos-gitops/github-actions-runner-light:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light versioning=semver
-      - "sha256:a2b2fa71cdd5dab51cb2917b41e0c5bf9a29c5c163731e25000803e73ae1e61f" # 2.339.1-20261221.2519
+      - "sha256:148d5b6e9c66a464ae0c87fa157389c8fb85bd513bd7899006d408a9e57b3878" # 2.339.1-20261221.2758
     casperthygesen/talos-gitops/mirror-signer:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mirror-signer versioning=semver
       - "3.1.7-20261220.2477"
@@ -68,7 +68,7 @@ ghcr.io:
       - "sha256:818e1677ee85e06443102cb7ab96c89e8d40acf10cccfd4a7b1d2ec18d6c10e0" # 0.0.0-20261221.2678.1
     casperthygesen/talos-gitops/vm-restart:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vm-restart versioning=semver
-      - "sha256:2d7f907dbc14b9b41966e92445d29783cdad2358969b6cbda07d02ec596efc8a" # 0.1.0-20261221.5
+      - "sha256:1a5a2b29509bbb9eb876453883d9e0e8a47c356657cbb51f3e43a9bf3bc13e81" # 0.1.1-20261221.29
     cloudnative-pg/cloudnative-pg:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/cloudnative-pg
       - "sha256:6ed63fb1eabc68487e1abdc5ca70973ccb8caced885f887a8953f0260ca9293e" # 1.31.0
@@ -83,8 +83,8 @@ ghcr.io:
       # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/flux-operator
       - "sha256:5621f0e4df2aa9864ca3419ab60a288d7ccc413d546e72d21eb29d037bc2c464" # v0.65.0
     external-secrets/external-secrets:
-      # renovate: datasource=docker depName=ghcr.io/external-secrets/external-secrets
-      - "sha256:6888f243e5f8f7592c6d7fae2a5547c9e33531441b47b53807b9093b25a00e31" # v2.15.0
+      # renovate: datasource=docker depName=ghcr.io/external-secrets/external-secrets versioning=semver
+      - "sha256:2400b8eb28f4e58ddfba772facbe46bb8cffd0dae3c8d66a75bfe8744d1c2069" # v3.0.0
     falcondev-oss/github-actions-cache-server:
       # renovate: datasource=docker depName=ghcr.io/falcondev-oss/github-actions-cache-server
       - "sha256:253dcbca38217f6948d1ec2493e8ad8a1744255a7770e54fc896a2aeb3bf4077" # 10.1.0
@@ -127,13 +127,13 @@ ghcr.io:
       - "sha256:c8852e1fd48421aae805847abb083abf50e709bce373476ef1bb86e6039f73a4" # 0.4.0
     spiffe/spire-agent:
       # renovate: datasource=docker depName=ghcr.io/spiffe/spire-agent versioning=docker
-      - "sha256:9b3cc5ecf69dfb4ae942a5910614600d5ec6aff4a86e1eb71662949bf9a80c7a" # 1.16.1
+      - "sha256:c4d41fa99d607d9dfc9c176fc461bbdf4afc980252a15958bb666ba477ac5221" # 1.17.0
     spiffe/spire-controller-manager:
       # renovate: datasource=docker depName=ghcr.io/spiffe/spire-controller-manager
       - "sha256:4d2e7d0f46535190a0fb6b276db44b8b3fd9376b9f42e58c643ba407a3e5e15e" # 0.8.1
     spiffe/spire-server:
       # renovate: datasource=docker depName=ghcr.io/spiffe/spire-server versioning=docker
-      - "sha256:8b10b89e4bde50ffb6ea9c0881e0a9de43d44cbfab597ef438c864801a2bafff" # 1.16.1
+      - "sha256:1bce841998c45ed3a826056f4d388aa3efa51bd199a5ccf783d337c75ffa2778" # 1.17.0
     stakater/reloader:
       # renovate: datasource=docker depName=ghcr.io/stakater/reloader
       - "sha256:db8b1818f5da373ab85c05b30220fcae80a9ac0532052e6d68a6a5999111f18f" # v1.4.25

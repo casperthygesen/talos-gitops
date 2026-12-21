@@ -29,23 +29,8 @@ spec:
       port: 8444
       targetPort: upload-mtls
 ---
-# Cluster-internal, for the runners: http://fileserver-upload.fileserver-system.svc:8082
-apiVersion: v1
-kind: Service
-metadata:
-  name: fileserver-upload
-  namespace: fileserver-system
-spec:
-  type: ClusterIP
-  selector:
-    app: fileserver
-  ports:
-    - name: http
-      port: 8082
-      targetPort: upload
----
 # For the runner VM bootc-iso-runner-vm, which cannot resolve cluster names: it dials 192.168.1.251, which Cilium translates to the pod, so
-# the VM's egress rule names the pod, not the address. The ingress rule of the pod for arc-runners-system covers the VM.
+# the VM's egress rule names the pod, not the address.
 apiVersion: v1
 kind: Service
 metadata:
@@ -58,9 +43,6 @@ spec:
   selector:
     app: fileserver
   ports:
-    - name: http
-      port: 8082
-      targetPort: upload
     - name: https
       port: 8445
       targetPort: upload-vm

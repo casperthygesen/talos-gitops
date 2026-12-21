@@ -8,9 +8,12 @@ metadata:
   name: garage-node-cleanup
   namespace: registry-system
   annotations:
+    jobs/title: Clean up after a Garage node
     jobs/description: "Clean up after a Garage node that got a new id: delete its discovery object and retire the layout version it holds open; they make every pod keep dialling a dead address."
     jobs/group: Storage
     jobs/order: "64"
+    jobs/impact: light
+    jobs/when: "After a Garage node got a new id."
 spec:
   schedule: "17 * * * *"
   concurrencyPolicy: Forbid

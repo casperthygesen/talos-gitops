@@ -35,6 +35,11 @@ resources:
   - elevate/deployment.yaml
   - elevate/service.yaml
   - elevate/podmonitor.yaml
+  - polaris/configmap.yaml
+  - polaris/rbac.yaml
+  - polaris/deployment.yaml
+  - polaris/service.yaml
+  - polaris/podmonitor.yaml
 configMapGenerator:
   # the links the pages serve: each page fills its @@TOKEN@@ placeholders from these at request time
   - name: page-links
@@ -51,6 +56,14 @@ configMapGenerator:
     files:
       - usage/redpanda-connect.yaml
       - usage/index.html
+  - name: polaris-connect-config
+    namespace: cockpit-pages-system
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - polaris/redpanda-connect.yaml
+      - polaris/index.html
   - name: trivy-connect-config
     namespace: cockpit-pages-system
     options:

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Add a passkey</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: #f4f4f1; --card: #ffffff; --ink: #141413; --ink-2: #4a4843; --line: #e3e2da; --chip: #f4f4f1;
+    --accent: #1f63b5; --btn: #dce9f9; --on-btn: #174f93; --ok: #146c3e; --ok-bg: #dff3e8; --bad: #a3231a; --bad-bg: #fde4e1;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --fs-sm: 13px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 28px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --page: #0d0d0d; --card: #1a1a19; --ink: #f0efec; --ink-2: #c9c7be; --line: #2c2c2a; --chip: #232321;
+            --accent: #3987e5; --btn: #1c2f4a; --on-btn: #8bbcf4; --ok: #3cc58a; --ok-bg: #12301f; --bad: #ff9b8f; --bad-bg: #4a1a16; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: var(--fs-lg)/1.5 var(--font);
+         padding: 20px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); display: flex; justify-content: center; }
+  main { width: 100%; max-width: 640px; }
+  a { color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .back { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-md); text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  h1 { font-size: var(--fs-xl); line-height: 1.25; margin: 0 0 2px; }
+  .sub { margin: 0 0 16px; color: var(--ink-2); font-size: var(--fs-md); }
+  .card { padding: 4px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  li.step { counter-increment: step; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 12px; padding: 16px 0; border-top: 1px solid var(--line); }
+  li.step:first-child { border-top: 0; }
+  li.step::before { content: counter(step); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink-2); font-size: var(--fs-md); font-weight: 600; }
+  li.step.done::before { content: "\2713"; background: var(--ok-bg); color: var(--ok); }
+  h2 { margin: 0; font-size: var(--fs-lg); }
+  .step p { margin: 2px 0 0; color: var(--ink-2); font-size: var(--fs-md); }
+  .body { min-width: 0; }
+  code { font-family: var(--mono); font-size: var(--fs-sm); }
+  button { font: inherit; font-weight: 600; font-size: var(--fs-md); min-height: 36px; margin-top: 10px; padding: 4px 16px; border: 0; border-radius: 8px; background: var(--btn); color: var(--on-btn); cursor: pointer; touch-action: manipulation; }
+  @media (pointer: coarse) { button { min-height: 44px; } }
+  button:hover { filter: brightness(.95); }
+  @media (prefers-color-scheme: dark) { button:hover { filter: brightness(1.2); } }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .55; cursor: default; }
+  .msg { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; font-size: var(--fs-md); }
+  .msg:empty { display: none; }
+  .msg.bad { background: var(--bad-bg); color: var(--bad); }
+  pre { margin: 10px 0 0; padding: 12px; border-radius: 8px; background: var(--chip); border: 1px solid var(--line); font: var(--fs-sm)/1.5 var(--mono); overflow-x: auto; user-select: all; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← Update VMs</a>
+  <h1>Add a passkey</h1>
+  <p class="sub">A restart of a VM is signed with a passkey. Nothing is stored here: the restart service trusts only the keys in <code>k8s/apps/vm-restart-system/keys.pem</code>.</p>
+  <section class="card">
+    <ol>
+      <li class="step" id="s1"><div class="body">
+        <h2>Create the passkey</h2>
+        <p>Your browser asks for a fingerprint, face or PIN, and makes a key for this site.</p>
+        <button id="create" type="button">Create passkey</button>
+        <p id="error" class="msg bad" role="alert"></p>
+      </div></li>
+      <li class="step" id="s2"><div class="body">
+        <h2>Copy the public key</h2>
+        <p>It is public and safe to paste into a pull request.</p>
+        <pre id="key" hidden></pre>
+        <button id="copy" type="button" hidden>Copy key</button>
+      </div></li>
+      <li class="step" id="s3"><div class="body">
+        <h2>Add it to the repository</h2>
+        <p>Append the key to <code>k8s/apps/vm-restart-system/keys.pem</code> in a pull request. After it merges, Restart on the Update VMs page accepts this passkey.</p>
+      </div></li>
+    </ol>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  function rand(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
+  $("create").addEventListener("click", function () {
+    $("error").textContent = "";
+    $("key").hidden = true; $("copy").hidden = true;
+    $("s1").classList.remove("done"); $("s2").classList.remove("done");
+    navigator.credentials.create({ publicKey: {
+      rp: { id: location.hostname, name: "Update VMs" },
+      user: { id: rand(16), name: "vm-restart", displayName: "Update VMs" },
+      challenge: rand(32),
+      pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+      authenticatorSelection: { residentKey: "required", userVerification: "required" },
+      attestation: "none",
+      timeout: 60000
+    } }).then(function (c) {
+      var der = c.response.getPublicKey && c.response.getPublicKey();
+      if (!der || c.response.getPublicKeyAlgorithm() !== -7) throw new Error("this browser does not return an ES256 public key");
+      var b64 = btoa(String.fromCharCode.apply(null, new Uint8Array(der)));
+      $("key").textContent = "-----BEGIN PUBLIC KEY-----\n" + b64.match(/.{1,64}/g).join("\n") + "\n-----END PUBLIC KEY-----\n";
+      $("key").hidden = false; $("copy").hidden = false; $("copy").textContent = "Copy key";
+      $("s1").classList.add("done");
+      $("s2").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }).catch(function (e) { $("error").textContent = e.name === "NotAllowedError" ? "The passkey request was cancelled or timed out." : e.message; });
+  });
+  $("copy").addEventListener("click", function () {
+    var text = $("key").textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+      $("copy").textContent = "Copied"; $("s2").classList.add("done");
+    }).catch(function () {
+      // no clipboard access (plain HTTP, old browser): select the key so the user can copy it by hand
+      var r = document.createRange(); r.selectNodeContents($("key")); var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      $("copy").textContent = "Selected: copy it";
+    });
+  });
+})();
+</script>
+</body>
+</html>

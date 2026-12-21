@@ -96,20 +96,12 @@ func publicHandler(s *Store) http.Handler {
 	return mux
 }
 
-// uploadHandler: PUT /v1/files/<name>?visibility=private with the bearer token. The same name replaces the file. Public is refused: the token
-// is held by CI jobs, and only a person publishes a file (admin page).
-func uploadHandler(s *Store, a *TokenAuth, max int64) http.Handler {
+// uploadHandler: PUT /v1/files/<name>?visibility=private, without a check of its own: the mTLS sidecar authenticates the caller, and every
+// container of the pod can reach the loopback listener. The same name replaces the file. Public is refused: CI jobs upload, and only a person
+// publishes a file (admin page).
+func uploadHandler(s *Store, max int64) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("PUT /v1/files/{name}", func(w http.ResponseWriter, r *http.Request) {
-		// a == nil only on the loopback listener: the mTLS sidecar authenticated the caller, and every container of the pod can reach that listener
-		if a != nil {
-			if err := a.Check(r.Header.Get("Authorization")); err != nil {
-				slog.Warn("upload refused", "remote", r.RemoteAddr)
-				w.Header().Set("WWW-Authenticate", "Bearer")
-				http.Error(w, err.Error(), http.StatusUnauthorized)
-				return
-			}
-		}
 		vis := Visibility(r.URL.Query().Get("visibility"))
 		if vis == "" {
 			vis = Private
@@ -140,13 +132,12 @@ func uploadHandler(s *Store, a *TokenAuth, max int64) http.Handler {
 // adminConfig: the URLs the admin page shows (links to copy).
 type adminConfig struct {
 	PublicURL  string
-	UploadURL  string
 	QuotaBytes int64 // shown as the capacity; 0 = unknown
 	Passkey    *Passkey
 }
 
 // adminHandler has no login of its own (Omni is the gate). State-changing calls need X-Requested-With so other origins cannot trigger them.
-func adminHandler(s *Store, a *TokenAuth, max int64, cfg adminConfig) http.Handler {
+func adminHandler(s *Store, max int64, cfg adminConfig) http.Handler {
 	mux := http.NewServeMux()
 	guard := func(h http.HandlerFunc) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
@@ -189,7 +180,7 @@ func adminHandler(s *Store, a *TokenAuth, max int64, cfg adminConfig) http.Handl
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"usedBytes": used, "capacityBytes": cfg.QuotaBytes, "maxFileBytes": max,
-			"publicUrl": cfg.PublicURL, "uploadUrl": cfg.UploadURL, "passkey": cfg.Passkey.Enabled(),
+			"publicUrl": cfg.PublicURL, "passkey": cfg.Passkey.Enabled(),
 		})
 	})
 	mux.HandleFunc("GET /api/files", func(w http.ResponseWriter, r *http.Request) {
@@ -203,11 +194,6 @@ func adminHandler(s *Store, a *TokenAuth, max int64, cfg adminConfig) http.Handl
 		}
 		writeJSON(w, http.StatusOK, list)
 	})
-	// shown on purpose: reaching this page takes the Omni login
-	mux.HandleFunc("GET /api/token", guard(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "no-store")
-		writeJSON(w, http.StatusOK, a.Info())
-	}))
 	mux.HandleFunc("POST /api/files", guard(func(w http.ResponseWriter, r *http.Request) {
 		vis := Visibility(r.URL.Query().Get("visibility"))
 		if vis == "" {

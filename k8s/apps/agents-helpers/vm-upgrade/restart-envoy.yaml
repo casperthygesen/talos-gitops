@@ -36,10 +36,6 @@ static_resources:
                         - "*"
                       routes:
                         - match:
-                            path: /enroll
-                          route:
-                            cluster: vm_restart
-                        - match:
                             path: /api/v1/restart/vms
                           route:
                             cluster: vm_restart

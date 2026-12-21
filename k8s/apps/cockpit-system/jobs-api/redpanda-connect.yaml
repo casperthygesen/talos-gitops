@@ -144,9 +144,12 @@ processor_resources:
             "last_run": c.status.lastScheduleTime.or(""),
             "running": @jobs.filter(j -> j.metadata.ownerReferences.or([]).filter(o -> o.uid == c.metadata.uid).length() > 0 && j.status.conditions.or([]).filter(x -> (x.type == "Complete" || x.type == "Failed") && x.status == "True").length() == 0).length(),
             "last_result": @jobs.filter(j -> j.metadata.ownerReferences.or([]).filter(o -> o.uid == c.metadata.uid).length() > 0 && j.status.conditions.or([]).filter(x -> (x.type == "Complete" || x.type == "Failed") && x.status == "True").length() > 0).sort_by(j -> j.metadata.creationTimestamp).map_each(j -> if j.status.conditions.or([]).filter(x -> x.type == "Failed" && x.status == "True").length() > 0 { "failed" } else { "succeeded" }).index(-1).catch(""),
+            "title": c.metadata.annotations.or({}).get("jobs/title").or(""),
             "description": c.metadata.annotations.or({}).get("jobs/description").or(""),
             "group": c.metadata.annotations.or({}).get("jobs/group").or(""),
-            "order": c.metadata.annotations.or({}).get("jobs/order").or("")
+            "order": c.metadata.annotations.or({}).get("jobs/order").or(""),
+            "impact": c.metadata.annotations.or({}).get("jobs/impact").or(""),
+            "when": c.metadata.annotations.or({}).get("jobs/when").or("")
           })
 
   - label: run_job

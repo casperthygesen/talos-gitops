@@ -202,7 +202,6 @@ rules:
     resources:
       - secrets
     resourceNames:
-      - fileserver-upload-token
       - fileserver-s3-key
     verbs:
       - get
@@ -246,7 +245,6 @@ rules:
     resources:
       - secrets
     resourceNames:
-      - fileserver-upload-token
       - bootc-mirror-runner-vm-upgrade-token
       - bootc-build-runner-vm-upgrade-token
       - bootc-e2e-runner-vm-upgrade-token

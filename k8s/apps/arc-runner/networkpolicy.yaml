@@ -198,8 +198,6 @@ spec:
             k8s:app: fileserver
       toPorts:
         - ports:
-            - port: "8082"
-              protocol: TCP
             - port: "8444"
               protocol: TCP
     # gha-cache server

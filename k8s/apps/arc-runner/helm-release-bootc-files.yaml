@@ -94,7 +94,7 @@ spec:
         containers:
           - name: runner
             # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc versioning=semver
-            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc:2.339.1-20261221.2519@sha256:5162eb0aefdc31aea8761c362b3f283df63834dd66aea2e9832e819ccf66d786
+            image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc:2.339.1-20261221.2758@sha256:7a9080915f9a25aa149bc7aef1b3c33615e5cbd498570a5bc8b8d2933d9fa4b4
             imagePullPolicy: IfNotPresent
             command:
               - "/home/runner/run.sh"
@@ -123,7 +123,7 @@ spec:
               - name: tmp
                 mountPath: /tmp
           # the client side of the mTLS call to the fileserver (fileserver-upload-envoy.yaml). The pod's identity is
-          # spiffe://spire.portableinfo.cloud/ns/arc-runners-system/sa/arc-github-runner-bootc-upload-gha-rs-no-permission (clusterspiffeid-bootc-files.yaml).
+          # spiffe://spire.portableinfo.cloud/ns/arc-runners-system/fileserver-upload (clusterspiffeid-bootc-files.yaml).
           # Not under gVisor: the SPIRE agent cannot attest a pod that runs in it.
           - name: mtls
             # renovate: datasource=docker depName=mirror.gcr.io/envoyproxy/envoy versioning=semver
