@@ -33,7 +33,7 @@ spec:
             - port: "53"
               protocol: ANY
 ---
-# VMSingle: scrape egress to the cluster's metrics ports; ingress from vmalert, the claude-rc pod (queries and OTLP), the usage page and the cockpit, trivy, volumes and registry connectors (queries) and the Claude VM (OTLP).
+# VMSingle: scrape egress to the cluster's metrics ports; ingress from vmalert, the claude-rc pod (queries and OTLP), the usage page and the cockpit, trivy, volumes, registry and zones connectors (queries), the egress test (import) and the Claude VM (OTLP).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -57,7 +57,7 @@ spec:
         - ports:
             - port: "8429"
               protocol: TCP
-    # the edge pages only query: VMSingle has no authentication, so a compromised page must not write or delete
+    # the pages and zones-api only query: VMSingle has no authentication, so a compromised page must not write or delete
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-pages-system
@@ -80,6 +80,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: cockpit-pages-system
             k8s:app: registry
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cockpit-system
+            k8s:app: zones-api
       toPorts:
         - ports:
             - port: "8429"
@@ -99,6 +102,19 @@ spec:
         - ports:
             - port: "8429"
               protocol: TCP
+    # the egress test pushes its result; only the import path is open
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: egress-test-system
+            k8s:app.kubernetes.io/name: egress-test
+      toPorts:
+        - ports:
+            - port: "8429"
+              protocol: TCP
+          rules:
+            http:
+              - method: POST
+                path: /api/v1/import/prometheus
     # the vmagent of the isolated cluster homelab-runners remote-writes through the same LB; the runners there are untrusted, so only the write path is open
     - fromEndpoints:
         - matchLabels:
