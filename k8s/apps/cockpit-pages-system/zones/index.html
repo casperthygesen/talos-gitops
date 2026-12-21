@@ -68,7 +68,7 @@
   .chip.named { background: var(--info-bg); border-color: transparent; color: var(--accent); }
   .chip.open { background: var(--bad-bg); border-color: transparent; color: var(--bad); }
   .chip.mixed { background: var(--warn-bg); border-color: transparent; color: var(--warn); }
-  .chip.mono { font-family: var(--mono); font-weight: 500; }
+  .chip.mono { font-family: var(--mono); font-weight: 500; white-space: normal; overflow-wrap: anywhere; text-align: left; border-radius: 14px; }
   /* a sandbox (gVisor) or a virtual machine between the workload and the node */
   .chip.iso { background: var(--iso-bg); border-color: transparent; color: var(--iso); }
   li.wl.iso .wl-name { border-left: 4px solid var(--iso); padding-left: 10px; }
