@@ -362,7 +362,7 @@ const ISOLATION = {
   gvisor: { label: "gVisor", tip: "Runs in a gVisor sandbox: a user-space kernel between the container and the node kernel." },
   vm: { label: "VM", tip: "Runs in a KubeVirt virtual machine: its own kernel, behind the hypervisor." },
 };
-const PASSKEY = { label: "Passkey", tip: "Every change needs a passkey approval that the pod holding the credential checks." };
+const PASSKEY = { label: "Passkey", tip: "Its sensitive actions (grant, delete, restart) need a passkey approval, checked by the service that holds the credential." };
 // the marks of a workload: its isolation, and a passkey when the page it serves is protected by one (annotation portableinfo.cloud/protected-by)
 const marksOf = (w) => [ISOLATION[w.isolation], w.inbound.omni.some((x) => x.protectedBy === "passkey") ? PASSKEY : null].filter(Boolean);
 
@@ -390,7 +390,7 @@ function workloadsTable(shown) {
     const item = (cls, label, detail, tip) => `<div class="inb"><span class="chip ${cls}" title="${esc(tip || detail)}">${label}</span><div class="sm">${esc(detail)}</div></div>`;
     const inb = [...w.inbound.internet.map((x) => item("open", "Internet", x.what)),
       ...w.inbound.lan.map((x) => item(x.from === ANY_OUTSIDE ? "open" : "mixed", `LAN ${esc(x.ips.join(", "))}`, `${x.service} · ${x.ports.join(", ") || "all ports"} · from ${x.from}`)),
-      ...w.inbound.omni.map((x) => item(x.protectedBy ? "closed" : "mixed", x.protectedBy ? `Omni + ${esc(x.protectedBy)}` : "Omni", `${x.service} · ${x.ports.join(", ") || "all ports"} · from Omni login`, x.protectedBy ? `Every change needs a ${x.protectedBy} approval that the pod holding the credential checks` : ""))];
+      ...w.inbound.omni.map((x) => item(x.protectedBy ? "closed" : "mixed", x.protectedBy ? `Omni + ${esc(x.protectedBy)}` : "Omni", `${x.service} · ${x.ports.join(", ") || "all ports"} · from Omni login`, x.protectedBy ? `Its sensitive actions need a ${x.protectedBy} approval, checked by the service that holds the credential` : ""))];
     const marks = marksOf(w), page = (w.inbound.omni.find((x) => x.label) || {}).label;
     return `<li class="wl${marks.length ? " iso" : ""}"><div class="wl-name">${page ? `<b>${esc(page)}</b><div class="sm"><span class="chip named" title="Published through the Omni service exposer">Omni page</span> ${esc(w.name)} · ${esc(w.namespace)}</div>` : `<b>${esc(w.name)}</b><div class="sm">${esc(w.namespace)} · ${esc(w.kind)}</div>`}${marks.map((m) => `<span class="chip iso" title="${esc(m.tip)}">${esc(m.label)}</span>`).join(" ")}</div>
       <div class="wl-in" data-l="Inbound from outside">${inb.length ? `<div class="inbs">${inb.join("")}</div>` : `<span class="sm">none</span>`}</div>
