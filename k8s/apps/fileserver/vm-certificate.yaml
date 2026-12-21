@@ -9,6 +9,7 @@ metadata:
   namespace: fileserver-system
 spec:
   secretName: fileserver-vm-tls
+  duration: 2160h # the alert FileserverVMCertificateStale subtracts it
   issuerRef:
     group: cert-manager.io
     kind: ClusterIssuer
