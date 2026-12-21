@@ -74,7 +74,7 @@ The Pi 4 needs U-Boot, the firmware and the device tree files on the EFI partiti
 #!/bin/bash
 RELEASE=45
 mkdir -p /tmp/efi/boot/efi
-dnf download --releasever=$RELEASE --forcearch=aarch64 --destdir=/tmp/efi/ uboot-images-armv8 bcm283x-firmware bcm283x-overlays
+dnf download --releasever=$RELEASE --forcearch=aarch64 --destdir=/tmp/efi/ uboot-images-armv8 bcm2711-firmware bcm283x-firmware bcm283x-overlays
 for rpm in /tmp/efi/*rpm; do rpm2cpio $rpm | cpio -idv -D /tmp/efi/; done
 mv /tmp/efi/usr/share/uboot/rpi_arm64/u-boot.bin /tmp/efi/boot/efi/rpi-u-boot.bin
 ```
@@ -83,7 +83,7 @@ mv /tmp/efi/usr/share/uboot/rpi_arm64/u-boot.bin /tmp/efi/boot/efi/rpi-u-boot.bi
 podman run -ti --rm -v "$(pwd)/tmp:/tmp:Z" quay.io/fedora/fedora-bootc:45 /tmp/fetch_efi.sh
 ```
 
-`dnf download` (dnf5 in `fedora-bootc:45`) fetches the three RPMs without their dependencies. `:Z` relabels `tmp` for SELinux, so the container can run the script.
+`dnf download` (dnf5 in `fedora-bootc:45`) fetches the four RPMs without their dependencies. `:Z` relabels `tmp` for SELinux, so the container can run the script.
 The result is `tmp/efi/boot/efi/rpi-u-boot.bin`.
 
 The flashed card has three partitions: 1 EFI-SYSTEM (vfat, 501M), 2 `/boot` (1G) and 3 root. Re-insert the card (or run `sudo partprobe /dev/sdX`) and copy the files into the root of partition 1:
