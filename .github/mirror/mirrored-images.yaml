@@ -143,8 +143,8 @@ ghcr.io:
 mirror.gcr.io:
   images:
     adguard/adguardhome:
-      # renovate: datasource=docker depName=mirror.gcr.io/adguard/adguardhome
-      - "sha256:bf07bd1fcdc47c4b5878897442d77ff8ed103de9cbe65c6b1d868829bf86d152" # v1.0.2
+      # renovate: datasource=docker depName=mirror.gcr.io/adguard/adguardhome versioning=docker
+      - "sha256:3b4649c9b1488ba0f4aca57c9a054bf70af1d712d34accd061c7d6fb7e450eb5" # v1.0.3
     aquasec/trivy-operator:
       # renovate: datasource=docker depName=mirror.gcr.io/aquasec/trivy-operator
       - "sha256:4dfe61ed257069e865b695f4bf9b7a03c858507aa14a281358902c7716048a46" # 0.37.0
