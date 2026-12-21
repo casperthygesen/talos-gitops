@@ -49,6 +49,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install flux and yq
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: "flux2 yq"
       - name: Validate all Envoy configs
         run: |
           # one throwaway certificate, mounted wherever the configs expect certificates
@@ -61,11 +65,12 @@ jobs:
           for path in /etc/envoy/tls /etc/envoy/ca /var/run/secrets/spiffe.io /etc/fileserver-vm /etc/fileserver-client-ca; do
             mounts+=(--volume "${certs}:${path}:ro")
           done
-          image=$(grep -m1 -oE 'mirror\.gcr\.io/envoyproxy/envoy:[^ ]+' k8s/apps/fileserver/deployment.yaml)
+          # the image the sidecars run, so the check cannot drift from it
+          image=$(yq '.spec.template.spec.containers[] | select(.name == "mtls") | .image' k8s/apps/fileserver/deployment.yaml)
           failed=0
           for file in $(git ls-files 'k8s/*envoy.yaml'); do
             # Flux substitutes the variables in the cluster: take their defaults
-            sed -E 's/\$\{[A-Z_]+:=([^}]*)\}/\1/g' "${file}" > "${conf}/envoy.yaml"
+            flux envsubst < "${file}" > "${conf}/envoy.yaml"
             cp "$(dirname "${file}")"/envoy-sds.yaml "${conf}/" 2>/dev/null || true
             podman run --rm "${mounts[@]}" "${image}" --mode validate -c /etc/envoy/envoy.yaml -l warn \
               || { echo "::error file=${file}::invalid Envoy config"; failed=1; }
