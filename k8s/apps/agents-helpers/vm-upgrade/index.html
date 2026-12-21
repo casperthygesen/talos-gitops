@@ -84,7 +84,7 @@
 <main>
   <div class="topline"><a class="back" href="@@COCKPIT_URL@@">← Cockpit</a><span id="updated" class="stamp" role="status"></span></div>
   <h1>Update VMs</h1>
-  <p class="sub">Runs <code>bootc upgrade --apply</code> on a VM. A VM that finds no new image does not reboot.</p>
+  <p class="sub">Runs <code>bootc upgrade --apply</code> on a VM. A VM that finds no new image does not reboot. A restart needs your passkey. <a href="enroll">Add a passkey</a></p>
   <p id="error" class="banner" role="alert"></p>
   <div id="cards"><p id="loading" class="empty">Loading status…</p></div>
 
@@ -93,7 +93,7 @@
 
 <template id="card">
   <section class="card">
-    <div class="head"><h2></h2><span class="badge" hidden></span></div>
+    <div class="head"><h2></h2><span class="badge" hidden></span><span class="badge rbadge" hidden>Restart required</span></div>
     <div class="health"><span class="dot" aria-hidden="true"></span><span class="health-text">Checking…</span><small class="health-ago"></small></div>
     <dl>
       <dt>Running</dt><dd class="booted">…</dd>
@@ -105,6 +105,8 @@
       <p class="confirm" hidden></p>
       <button type="button" class="go" disabled>Update now</button>
       <button type="button" class="link cancel" hidden>Cancel</button>
+      <p class="hint restart-hint" role="status" aria-live="polite"></p>
+      <button type="button" class="link restart">Restart VM</button>
     </div>
   </section>
 </template>
@@ -151,6 +153,39 @@
     return s < 90 ? s + ' s ago' : Math.round(s / 60) + ' min ago';
   }
 
+  /* A restart is signed with a passkey (vm-restart checks it): the key signs a hash of the VM, a nonce and the time. The page only forwards it. */
+  var restartInfo = {};    // vm name -> { state, restartRequired, error }
+  function b64url(buf) {
+    var t = ''; new Uint8Array(buf).forEach(function (b) { t += String.fromCharCode(b); });
+    return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  async function passkeyHeaders(name) {
+    var rnd = new Uint8Array(16); crypto.getRandomValues(rnd);
+    var nonce = Array.from(rnd, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    var issued = Math.floor(Date.now() / 1000);
+    var enc = new TextEncoder();
+    var payload = ['vm-restart/v1', 'restart', enc.encode(name).length + ':' + name, nonce, issued].join('|');
+    var hash = await crypto.subtle.digest('SHA-256', enc.encode(payload));
+    var c = await navigator.credentials.get({ publicKey: { challenge: hash, rpId: location.hostname, userVerification: 'required', timeout: 60000 } });
+    if (!c) throw new Error('no passkey answered');
+    return { 'X-Passkey-Nonce': nonce, 'X-Passkey-Issued': String(issued), 'X-Passkey-Authenticator-Data': b64url(c.response.authenticatorData),
+      'X-Passkey-Client-Data': b64url(c.response.clientDataJSON), 'X-Passkey-Signature': b64url(c.response.signature), 'X-Requested-With': 'vm-restart' };
+  }
+  function restartHint(c, text, warn) { c.restartHint.className = warn ? 'hint restart-hint warn' : 'hint restart-hint'; c.restartHint.textContent = text; }
+  function renderRestart(c) {
+    var r = restartInfo[c.name];
+    c.restart.classList.toggle('danger', c.restartArmed);
+    c.restart.textContent = c.restartArmed ? 'Confirm restart' : 'Restart VM';
+    c.el.querySelector('.rbadge').hidden = !(r && r.restartRequired);
+  }
+  function loadRestart() {
+    fetch('api/v1/restart/vms', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+      restartInfo = {};
+      d.vms.forEach(function (v) { restartInfo[v.vm] = v; });
+      Object.keys(cards).forEach(function (n) { renderRestart(cards[n]); });
+    }).catch(function () {});
+  }
+
   function card(name) {
     if (cards[name]) return cards[name];
     var el = document.getElementById('card').content.firstElementChild.cloneNode(true);
@@ -171,6 +206,20 @@
         .catch(function () { c.confirming = false; c.hint.className = 'hint warn'; c.hint.textContent = 'Failed: could not reach the page.'; render(c); });
     });
     c.cancel.addEventListener('click', function () { c.confirming = false; render(c); });
+    c.restart = el.querySelector('.restart'); c.restartHint = el.querySelector('.restart-hint'); c.restartArmed = false;
+    c.restart.addEventListener('click', function () {
+      if (!c.restartArmed) {
+        c.restartArmed = true; restartHint(c, (LABELS[name] || name) + ' stops and starts again, and anything running on it ends. Click again, then confirm with your passkey.', true); renderRestart(c);
+        setTimeout(function () { if (c.restartArmed) { c.restartArmed = false; restartHint(c, '', false); renderRestart(c); } }, 8000);
+        return;
+      }
+      c.restartArmed = false; c.restart.disabled = true; restartHint(c, 'Waiting for the passkey…', false); renderRestart(c);
+      passkeyHeaders(name).then(function (h) { return fetch('api/v1/vms/' + encodeURIComponent(name) + '/restart', { method: 'POST', headers: h }); })
+        .then(function (r) { return r.text().then(function (t) { if (!r.ok) throw new Error(t.replace(/<[^>]*>/g, '').slice(0, 120) || r.status); }); })
+        .then(function () { restartHint(c, 'Restart requested.', false); setTimeout(loadRestart, 3000); })
+        .catch(function (e) { restartHint(c, 'Restart failed: ' + e.message, true); })
+        .then(function () { c.restart.disabled = false; renderRestart(c); });
+    });
     cards[name] = c;
     return c;
   }
@@ -249,6 +298,8 @@
 
   refresh();
   setInterval(refresh, 5000);
+  loadRestart();
+  setInterval(loadRestart, 30000);
 })();
 </script>
 </body>

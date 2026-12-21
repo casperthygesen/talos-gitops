@@ -87,6 +87,15 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
+    # the restart service (mTLS with the SPIRE identity of this pod): the Restart buttons of the page
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: vm-restart-system
+            k8s:app: vm-restart
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP
     # the registry: the digest of the latest VM images (token and manifest only, no layers)
     - toFQDNs:
         - matchName: ghcr.io

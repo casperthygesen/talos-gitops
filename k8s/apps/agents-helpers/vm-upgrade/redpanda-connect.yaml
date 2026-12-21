@@ -255,6 +255,56 @@ processor_resources:
             "latest_digest": @latest_digest
           }
 
+  # The restart calls of the page go to vm-restart through the mtls sidecar (restart-envoy.yaml), which adds the SPIRE certificate. vm-restart
+  # checks the passkey; this only forwards the request and its answer. The verb of the http processor is not interpolated: one resource per verb.
+  - label: restart_proxy_get
+    try:
+      - http:
+          url: 'http://127.0.0.1:8082${! @http_server_request_path }'
+          verb: GET
+          headers:
+            X-Requested-With: '${! metadata("X-Requested-With").or("") }'
+          metadata:
+            include_patterns:
+              - ^X-Passkey-
+          extract_headers:
+            include_patterns:
+              - ^Content-Type$
+          timeout: 20s
+          retries: 0
+          successful_on:
+            - 400
+            - 403
+            - 404
+            - 502
+      - mapping: |
+          meta status = @http_status_code.string()
+          meta content_type = @"Content-Type".or("application/json")
+
+  - label: restart_proxy_post
+    try:
+      - http:
+          url: 'http://127.0.0.1:8082${! @http_server_request_path }'
+          verb: POST
+          headers:
+            X-Requested-With: '${! metadata("X-Requested-With").or("") }'
+          metadata:
+            include_patterns:
+              - ^X-Passkey-
+          extract_headers:
+            include_patterns:
+              - ^Content-Type$
+          timeout: 20s
+          retries: 0
+          successful_on:
+            - 400
+            - 403
+            - 404
+            - 502
+      - mapping: |
+          meta status = @http_status_code.string()
+          meta content_type = @"Content-Type".or("application/json")
+
   - label: not_found
     mapping: |
       meta status = "404"
@@ -316,6 +366,28 @@ processor_resources:
               meta flag_ttl = "10m"
           - resource: set_flag
           - mapping: 'root = {"queued": true}'
+
+      - check: '@http_server_verb == "GET" && @http_server_request_path == "/enroll"'
+        processors:
+          - mapping: |
+              meta content_type = "text/html; charset=utf-8"
+              root = file("/etc/connect/enroll.html").string()
+
+      - check: '@http_server_verb == "GET" && @http_server_request_path == "/api/v1/restart/vms"'
+        processors:
+          - resource: restart_proxy_get
+          - catch:
+              - mapping: |
+                  meta status = "502"
+                  root = {"error": "the restart service did not answer"}
+
+      - check: '@http_server_verb == "POST" && @action == "restart" && @vm != ""'
+        processors:
+          - resource: restart_proxy_post
+          - catch:
+              - mapping: |
+                  meta status = "502"
+                  root = {"error": "the restart service did not answer"}
 
       - processors:
           - resource: not_found

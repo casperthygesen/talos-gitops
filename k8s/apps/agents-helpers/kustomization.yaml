@@ -7,6 +7,7 @@ resources:
   - externalsecret.yaml
   - vm-upgrade/rbac.yaml
   - vm-upgrade/deployment.yaml
+  - vm-upgrade/clusterspiffeid.yaml
   - vm-upgrade/externalsecret.yaml
   - vm-upgrade/service.yaml
   - vm-upgrade/podmonitor.yaml
@@ -35,6 +36,11 @@ configMapGenerator:
     files:
       - vm-upgrade/redpanda-connect.yaml
       - vm-upgrade/index.html
+      - vm-upgrade/enroll.html
+  - name: vm-upgrade-restart-envoy-config
+    namespace: agents-helpers-system
+    files:
+      - envoy.yaml=vm-upgrade/restart-envoy.yaml
   - name: urlshare-connect-config
     namespace: agents-helpers-system
     options:

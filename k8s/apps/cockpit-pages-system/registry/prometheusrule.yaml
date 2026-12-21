@@ -12,20 +12,38 @@ spec:
     - name: zot-signatures
       rules:
         # Only images a pod uses: copies for open pull requests are signed after the merge. image_spec is the manifest reference
-        # (image is the runtime's, often a bare digest), without its @digest to match zot's <repo>:<tag>.
+        # (image is the runtime's, often a bare digest). A reference with a digest fires unless zot holds that digest signed, in a
+        # repository zot checks; the tag in zot can hold another digest. One without a digest is matched on <repo>:<tag>.
         # min over 3h: zot's two replicas keep their own search index, so a reading from the one that is behind does not fire it.
         - alert: ZotUntrustedImages
           expr: |
-            (min_over_time(zot_image_untrusted[3h]) > 0)
-            and on (image)
-            group by (image) (
-              label_replace(kube_pod_container_info or kube_pod_init_container_info, "image", "$1", "image_spec", "([^@]+)(@.*)?")
+            (
+              (min_over_time(zot_image_untrusted[3h]) > 0)
+              and on (image)
+              group by (image) (
+                label_replace(
+                  kube_pod_container_info{image_spec!~".+@.+"} or kube_pod_init_container_info{image_spec!~".+@.+"},
+                  "image", "$1", "image_spec", "(.+)"
+                )
+              )
+            )
+            or
+            (
+              label_replace(
+                label_replace(
+                  group by (image_spec) (kube_pod_container_info{image_spec=~".+@.+"} or kube_pod_init_container_info{image_spec=~".+@.+"}),
+                  "image", "$1$3", "image_spec", "([^@]+?)(:[^:/@]*)?(@sha256:[0-9a-f]{64})"
+                ),
+                "repo", "$1", "image", "([^@]+)@.+"
+              )
+              and on (repo) group by (repo) (last_over_time(zot_digest_untrusted[3h]))
+              unless on (image) (min_over_time(zot_digest_untrusted[3h]) == 0)
             )
           for: 15m
           labels:
             severity: warning
           annotations:
-            summary: "{{ $labels.image }} is used by a pod and has no signature in zot that verifies against cosign/images.pub"
+            summary: "{{ $labels.image }} is used by a pod and zot holds no copy with a signature that verifies against cosign/images.pub"
             description: Talos refuses to pull it. The signer signs a copy once its list entry is on main; check the mirror-signer Job log for diverged, refused or error.
         - alert: ZotSignatureCheckStale
           expr: time() - max(zot_signature_check_timestamp_seconds) > 3600 or absent(zot_signature_check_timestamp_seconds)

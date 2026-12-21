@@ -1,0 +1,148 @@
+---
+# Flux substitutes variables in this file (a dollar-brace in a comment breaks it): SPIFFE_PEER_SAN (cluster-vars.env) replaces the identity pattern below (warn mode).
+# Only the Update VMs page pod in agents-helpers-system may call the restart API: a client certificate from SPIRE with exactly this identity.
+# The server certificate and the trust bundle come from the SPIRE agent over SDS and follow its rotation. Only the calls the page makes are
+# routed (the enroll page is the Update VMs page's own); everything else answers 404. The app listens on the loopback.
+# SDS needs a node identity
+node:
+  id: vm-restart
+  cluster: vm-restart-system
+admin:
+  # /ready for the probes and the Prometheus stats; the other admin endpoints answer 403
+  address:
+    socket_address:
+      address: 0.0.0.0
+      port_value: 9901
+  allow_paths:
+    - exact: /ready
+    - exact: /stats/prometheus
+static_resources:
+  listeners:
+    - name: mtls
+      address:
+        socket_address:
+          address: 0.0.0.0
+          port_value: 8443
+      filter_chains:
+        - transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              require_client_certificate: true
+              common_tls_context:
+                tls_params:
+                  tls_minimum_protocol_version: TLSv1_3
+                tls_certificate_sds_secret_configs:
+                  - name: default
+                    sds_config:
+                      resource_api_version: V3
+                      api_config_source:
+                        api_type: GRPC
+                        transport_api_version: V3
+                        grpc_services:
+                          - envoy_grpc:
+                              cluster_name: spire_agent
+                combined_validation_context:
+                  default_validation_context:
+                    match_typed_subject_alt_names:
+                      - san_type: URI
+                        matcher:
+                          safe_regex:
+                            regex: '${SPIFFE_PEER_SAN:=spiffe://spire[.]portableinfo[.]cloud/ns/agents-helpers-system/sa/vm-upgrade}'
+                  validation_context_sds_secret_config:
+                    name: ROOTCA
+                    sds_config:
+                      resource_api_version: V3
+                      api_config_source:
+                        api_type: GRPC
+                        transport_api_version: V3
+                        grpc_services:
+                          - envoy_grpc:
+                              cluster_name: spire_agent
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: mtls
+                # one reading of the path for the route match and the app
+                normalize_path: true
+                merge_slashes: true
+                path_with_escaped_slashes_action: REJECT_REQUEST
+                access_log:
+                  - name: envoy.access_loggers.stdout
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog
+                      log_format:
+                        text_format_source:
+                          inline_string: "[%START_TIME%] %REQ(:METHOD)% %REQ(:PATH)% %RESPONSE_CODE% %RESPONSE_FLAGS% %RESPONSE_CODE_DETAILS% rx=%BYTES_RECEIVED% tx=%BYTES_SENT% ms=%DURATION% peer=%DOWNSTREAM_PEER_URI_SAN%\n"
+                route_config:
+                  virtual_hosts:
+                    - name: restart
+                      domains:
+                        - "*"
+                      routes:
+                        - match:
+                            path: /api/v1/restart/vms
+                            headers:
+                              - name: :method
+                                string_match:
+                                  exact: GET
+                          route:
+                            cluster: app
+                        - match:
+                            safe_regex:
+                              regex: /api/v1/vms/[a-z0-9-]+/restart
+                            headers:
+                              - name: :method
+                                string_match:
+                                  exact: POST
+                          route:
+                            cluster: app
+                http_filters:
+                  - name: envoy.filters.http.rbac
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC
+                      # counts the calls whose peer identity is not the expected one (also when SPIFFE_PEER_SAN lets them through); enforces nothing
+                      shadow_rules_stat_prefix: spiffe_
+                      shadow_rules:
+                        action: ALLOW
+                        policies:
+                          peer:
+                            permissions:
+                              - any: true
+                            principals:
+                              - authenticated:
+                                  principal_name:
+                                    exact: spiffe://spire.portableinfo.cloud/ns/agents-helpers-system/sa/vm-upgrade
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+  clusters:
+    # the SPIRE agent of the node: the Workload API socket that the SPIFFE CSI volume mounts; it also answers SDS
+    - name: spire_agent
+      connect_timeout: 1s
+      type: STATIC
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      load_assignment:
+        cluster_name: spire_agent
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    pipe:
+                      path: /spiffe-workload-api/spire-agent.sock
+    - name: app
+      type: STATIC
+      load_assignment:
+        cluster_name: app
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: 127.0.0.1
+                      port_value: 8081

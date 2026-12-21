@@ -1,0 +1,124 @@
+---
+# The restart of the VMs the Update VMs page lists, and nothing else: a Role per namespace with the names of the VMs. The subresource is the one
+# `virtctl restart` calls. VMS in deployment.yaml names the same VMs.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/role-rbac-v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vm-restart
+  namespace: arc-runners-system
+rules:
+  - apiGroups:
+      - kubevirt.io
+    resources:
+      - virtualmachines
+    verbs:
+      - get
+    resourceNames:
+      - bootc-mirror-runner-vm
+      - bootc-build-runner-vm
+      - bootc-e2e-runner-vm
+      - bootc-iso-runner-vm
+      - bootc-homeserver-runner-vm
+  - apiGroups:
+      - subresources.kubevirt.io
+    resources:
+      - virtualmachines/restart
+    verbs:
+      - update
+    resourceNames:
+      - bootc-mirror-runner-vm
+      - bootc-build-runner-vm
+      - bootc-e2e-runner-vm
+      - bootc-iso-runner-vm
+      - bootc-homeserver-runner-vm
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: vm-restart
+  namespace: arc-runners-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: vm-restart
+subjects:
+  - kind: ServiceAccount
+    name: vm-restart
+    namespace: vm-restart-system
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/role-rbac-v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vm-restart
+  namespace: claude-vm-system
+rules:
+  - apiGroups:
+      - kubevirt.io
+    resources:
+      - virtualmachines
+    verbs:
+      - get
+    resourceNames:
+      - claude-vm
+  - apiGroups:
+      - subresources.kubevirt.io
+    resources:
+      - virtualmachines/restart
+    verbs:
+      - update
+    resourceNames:
+      - claude-vm
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: vm-restart
+  namespace: claude-vm-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: vm-restart
+subjects:
+  - kind: ServiceAccount
+    name: vm-restart
+    namespace: vm-restart-system
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/role-rbac-v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vm-restart
+  namespace: homeserver-vm-system
+rules:
+  - apiGroups:
+      - kubevirt.io
+    resources:
+      - virtualmachines
+    verbs:
+      - get
+    resourceNames:
+      - homeserver-vm
+  - apiGroups:
+      - subresources.kubevirt.io
+    resources:
+      - virtualmachines/restart
+    verbs:
+      - update
+    resourceNames:
+      - homeserver-vm
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: vm-restart
+  namespace: homeserver-vm-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: vm-restart
+subjects:
+  - kind: ServiceAccount
+    name: vm-restart
+    namespace: vm-restart-system

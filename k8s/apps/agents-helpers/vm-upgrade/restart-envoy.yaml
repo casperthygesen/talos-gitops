@@ -1,0 +1,116 @@
+---
+# Flux substitutes variables in this file (a dollar-brace in a comment breaks it): SPIFFE_PEER_SAN (cluster-vars.env) replaces the identity pattern below (warn mode).
+# The client side of the call from the Update VMs page to vm-restart: Connect talks plain HTTP on the loopback, this adds the pod's SPIRE
+# certificate. vm-restart accepts only this identity and routes only the calls the page makes. The certificate and the trust bundle come from
+# the SPIRE agent over SDS and follow its rotation; the server must present the identity of vm-restart.
+# SDS needs a node identity
+node:
+  id: vm-upgrade-restart
+  cluster: agents-helpers-system
+admin:
+  # /ready for the probes and the Prometheus stats; the other admin endpoints answer 403
+  address:
+    socket_address:
+      address: 0.0.0.0
+      port_value: 9901
+  allow_paths:
+    - exact: /ready
+    - exact: /stats/prometheus
+static_resources:
+  listeners:
+    - name: restart
+      address:
+        socket_address:
+          address: 127.0.0.1
+          port_value: 8082
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: restart
+                route_config:
+                  virtual_hosts:
+                    - name: vm_restart
+                      domains:
+                        - "*"
+                      routes:
+                        - match:
+                            path: /api/v1/restart/vms
+                          route:
+                            cluster: vm_restart
+                        - match:
+                            safe_regex:
+                              regex: /api/v1/vms/[a-z0-9-]+/restart
+                          route:
+                            cluster: vm_restart
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+  clusters:
+    # the SPIRE agent of the node: the Workload API socket that the SPIFFE CSI volume mounts; it also answers SDS
+    - name: spire_agent
+      connect_timeout: 1s
+      type: STATIC
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      load_assignment:
+        cluster_name: spire_agent
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    pipe:
+                      path: /spiffe-workload-api/spire-agent.sock
+    - name: vm_restart
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: vm_restart
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: vm-restart.vm-restart-system.svc.cluster.local
+                      port_value: 8443
+      transport_socket:
+        name: envoy.transport_sockets.tls
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+          sni: vm-restart.vm-restart-system.svc.cluster.local
+          common_tls_context:
+            tls_params:
+              tls_minimum_protocol_version: TLSv1_3
+              # the client default maximum is TLS 1.2, which would leave no version with the minimum above
+              tls_maximum_protocol_version: TLSv1_3
+            tls_certificate_sds_secret_configs:
+              - name: default
+                sds_config:
+                  resource_api_version: V3
+                  api_config_source:
+                    api_type: GRPC
+                    transport_api_version: V3
+                    grpc_services:
+                      - envoy_grpc:
+                          cluster_name: spire_agent
+            combined_validation_context:
+              default_validation_context:
+                match_typed_subject_alt_names:
+                  - san_type: URI
+                    matcher:
+                      safe_regex:
+                        regex: '${SPIFFE_PEER_SAN:=spiffe://spire[.]portableinfo[.]cloud/ns/vm-restart-system/sa/vm-restart}'
+              validation_context_sds_secret_config:
+                name: ROOTCA
+                sds_config:
+                  resource_api_version: V3
+                  api_config_source:
+                    api_type: GRPC
+                    transport_api_version: V3
+                    grpc_services:
+                      - envoy_grpc:
+                          cluster_name: spire_agent

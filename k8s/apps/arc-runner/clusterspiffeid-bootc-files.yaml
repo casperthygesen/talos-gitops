@@ -1,5 +1,5 @@
 ---
-# The SPIRE identity of the upload runner pods (arc-runners-bootc-files): spiffe://<trust domain>/ns/<namespace>/sa/<serviceaccount>.
+# The SPIRE identity of the upload runner pods (arc-runners-bootc-files): spiffe://<trust domain>/ns/<namespace>/fileserver-upload, not the service account, whose name the chart derives from the scale set and which is too long for the Envoy pattern.
 # The label is set in the pod template of helm-release-bootc-files.yaml.
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterSPIFFEID
@@ -7,7 +7,7 @@ metadata:
   name: arc-runners-system-bootc-upload
 spec:
   className: spire-system-spire
-  spiffeIDTemplate: "spiffe://{{ .TrustDomain }}/ns/{{ .PodMeta.Namespace }}/sa/{{ .PodSpec.ServiceAccountName }}"
+  spiffeIDTemplate: "spiffe://{{ .TrustDomain }}/ns/{{ .PodMeta.Namespace }}/fileserver-upload"
   namespaceSelector:
     matchLabels:
       kubernetes.io/metadata.name: arc-runners-system

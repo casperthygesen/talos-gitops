@@ -2,9 +2,7 @@
 //
 //	--mode=public  GET /<name> from the public/ prefix of the bucket, read-only
 //	--mode=admin   admin page and JSON API, reached through the Omni service exposer
-//	--mode=upload  PUT /v1/files/<name> for CI, authenticated with a bearer token from a mounted Secret
-//
-// The token Secret is written by a CronJob (k8s/apps/fileserver); the app only reads it.
+//	--mode=upload  PUT /v1/files/<name> for CI, on a loopback address: the mTLS sidecar of the pod authenticates the caller
 package main
 
 import (
@@ -42,9 +40,6 @@ func envInt(key string, def int64) int64 {
 	return n
 }
 
-// The token directory may not exist before the first rotation: uploads are refused until it does.
-func tokenAuth() *TokenAuth { return NewTokenAuth(env("TOKEN_DIR", "/var/run/fileserver-token")) }
-
 func main() {
 	mode := flag.String("mode", "", "public, admin or upload")
 	flag.Parse()
@@ -61,7 +56,6 @@ func main() {
 
 	var handler http.Handler
 	var addr string
-	var store *Store
 	switch *mode {
 	case "public":
 		s, err := NewStore(cfg)
@@ -70,21 +64,18 @@ func main() {
 	case "admin":
 		s, err := NewStore(cfg)
 		fatal(err)
-		a := tokenAuth()
 		m.addCollector(storeCollector(s))
-		m.addCollector(tokenCollector(a))
 		pk, err := NewPasskey(env("KEYS_FILE", "/etc/fileserver/keys.pem"), os.Getenv("ORIGIN"))
 		fatal(err)
-		acfg := adminConfig{Passkey: pk, PublicURL: strings.TrimRight(os.Getenv("PUBLIC_URL"), "/"), UploadURL: strings.TrimRight(os.Getenv("UPLOAD_URL"), "/"), QuotaBytes: envInt("QUOTA_BYTES", 0)}
-		handler, addr = adminHandler(s, a, maxBytes, acfg), env("LISTEN_ADDR", ":8081")
+		acfg := adminConfig{Passkey: pk, PublicURL: strings.TrimRight(os.Getenv("PUBLIC_URL"), "/"), QuotaBytes: envInt("QUOTA_BYTES", 0)}
+		handler, addr = adminHandler(s, maxBytes, acfg), env("LISTEN_ADDR", ":8081")
 	case "upload":
 		s, err := NewStore(cfg)
 		fatal(err)
-		store = s
-		a := tokenAuth()
 		m.addCollector(storeCollector(s))
-		m.addCollector(tokenCollector(a))
-		handler, addr = uploadHandler(s, a, maxBytes), env("LISTEN_ADDR", ":8082")
+		addr = env("LISTEN_ADDR", "127.0.0.1:8083")
+		fatal(checkLoopback(addr))
+		handler = uploadHandler(s, maxBytes)
 	default:
 		fatal(fmt.Errorf("--mode must be public, admin or upload"))
 	}
@@ -104,15 +95,8 @@ func main() {
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer stop()
-	errc := make(chan error, 3)
+	errc := make(chan error, 2)
 	go func() { errc <- srv.ListenAndServe() }()
-	// upload mode only: a second listener without the token check, for the mTLS sidecar that authenticates the caller; it must stay on the loopback
-	var trusted *http.Server
-	if ta := os.Getenv("TRUSTED_LISTEN_ADDR"); *mode == "upload" && ta != "" {
-		fatal(checkLoopback(ta))
-		trusted = &http.Server{Addr: ta, Handler: m.instrument(*mode, uploadHandler(store, nil, maxBytes)), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 2 * time.Minute}
-		go func() { errc <- trusted.ListenAndServe() }()
-	}
 	go func() { errc <- health.ListenAndServe() }()
 	slog.Info("listening", "mode", *mode, "addr", addr)
 
@@ -124,20 +108,17 @@ func main() {
 	shutdown, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	_ = srv.Shutdown(shutdown)
-	if trusted != nil {
-		_ = trusted.Shutdown(shutdown)
-	}
 	_ = health.Shutdown(shutdown)
 }
 
-// checkLoopback accepts only host:port with a loopback IP, so the listener without the token check cannot bind to the pod network.
+// checkLoopback accepts only host:port with a loopback IP: the upload listener has no check of its own, so it cannot bind to the pod network.
 func checkLoopback(addr string) error {
 	host, _, err := net.SplitHostPort(addr)
 	if err != nil {
-		return fmt.Errorf("TRUSTED_LISTEN_ADDR: %w", err)
+		return fmt.Errorf("LISTEN_ADDR: %w", err)
 	}
 	if ip := net.ParseIP(host); ip == nil || !ip.IsLoopback() {
-		return fmt.Errorf("TRUSTED_LISTEN_ADDR must be a loopback address such as 127.0.0.1:8083, got %q", addr)
+		return fmt.Errorf("LISTEN_ADDR of the upload mode must be a loopback address such as 127.0.0.1:8083, got %q", addr)
 	}
 	return nil
 }

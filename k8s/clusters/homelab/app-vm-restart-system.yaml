@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-vm-restart-system
+  namespace: flux-system
+  labels:
+    gitops.homelab/tier: apps
+spec:
+  interval: 30m
+  retryInterval: 2m
+  prune: true
+  dependsOn:
+    - name: gitops-infra-spire-system
+    - name: gitops-virtualmachines
+  sourceRef:
+    kind: OCIRepository
+    name: flux-system
+  path: ../../k8s/apps/vm-restart-system
+  postBuild:
+    substitute:
+      var_substitution_enabled: "true"

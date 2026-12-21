@@ -8,7 +8,7 @@ Their network policy is `networkpolicy.yaml`, their secrets come from the `secre
 
 `vm-upgrade/` holds a Redpanda Connect with one in-memory flag per VM (`claude-vm`, `homeserver`, `bootc-mirror-runner`, `bootc-build-runner`, `bootc-e2e-runner`, `bootc-iso-runner`, `bootc-homeserver-runner`) and two listeners. Each VM polls its flag and
 runs `bootc upgrade --apply` itself (units in [homeserver-bootc](https://github.com/casperthygesen/homeserver-bootc)); the cluster never connects to
-a VM and never sends it a command. The page also shows the digest of each VM's latest image in `ghcr.io` (cached 5 minutes, read with the `ghcr-pull`
+a VM and never sends it a command. The Restart button is a different thing: the page forwards it, with the passkey signature, to `vm-restart` (`k8s/apps/vm-restart-system/`), which restarts the VM through the Kubernetes API; the page holds no right for it. The page also shows the digest of each VM's latest image in `ghcr.io` (cached 5 minutes, read with the `ghcr-pull`
 read:packages token like the cockpit page, egress to `ghcr.io` only) and marks a VM "Update available" when it runs an older one; without the Secret
 the Latest row says "unknown".
 

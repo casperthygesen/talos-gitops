@@ -14,8 +14,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	neturl "net/url"
-	"os"
-	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
@@ -681,7 +679,7 @@ func TestPublicNeverServesPrivate(t *testing.T) {
 func TestAdminAPI(t *testing.T) {
 	s := newStore(t)
 	pk, sign := newPasskeyFixture(t)
-	h := adminHandler(s, NewTokenAuth(t.TempDir()), 1<<20, adminConfig{Passkey: pk})
+	h := adminHandler(s, 1<<20, adminConfig{Passkey: pk})
 
 	var buf bytes.Buffer
 	mw := multipart.NewWriter(&buf)
@@ -755,7 +753,7 @@ func TestAdminAPI(t *testing.T) {
 func TestS3FailureIs500(t *testing.T) {
 	s, f := newStoreFake(t)
 	f.srv.Close()
-	h := adminHandler(s, NewTokenAuth(t.TempDir()), 1<<20, adminConfig{})
+	h := adminHandler(s, 1<<20, adminConfig{})
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest("GET", "/api/files", nil))
 	if rec.Code != 500 || strings.Contains(rec.Body.String(), "127.0.0.1") {
@@ -763,99 +761,37 @@ func TestS3FailureIs500(t *testing.T) {
 	}
 }
 
-func writeToken(t *testing.T, dir, cur string, at time.Time) {
-	t.Helper()
-	for k, v := range map[string]string{"current": cur, "rotated-at": at.UTC().Format(time.RFC3339)} {
-		if err := os.WriteFile(filepath.Join(dir, k), []byte(v+"\n"), 0o600); err != nil {
-			t.Fatal(err)
-		}
-	}
-}
-
-func TestTokenAuth(t *testing.T) {
-	dir := t.TempDir()
-	a := NewTokenAuth(dir)
-	if err := a.Check("Bearer anything"); err == nil {
-		t.Fatal("no Secret yet: every token must be refused")
-	}
-	writeToken(t, dir, "the-token", time.Now())
-	cases := map[string]bool{
-		"Bearer the-token": true,
-		"Bearer wrong":     false, "Bearer ": false, "the-token": false, "Basic the-token": false, "": false,
-	}
-	for h, ok := range cases {
-		if err := a.Check(h); (err == nil) != ok {
-			t.Errorf("Check(%q): ok=%v, want %v", h, err == nil, ok)
-		}
-	}
-	writeToken(t, dir, "rotated", time.Now()) // a rotation: the old token stops working at once
-	if err := a.Check("Bearer the-token"); err == nil {
-		t.Error("the old token must be refused after a rotation")
-	}
-	if err := a.Check("Bearer rotated"); err != nil {
-		t.Error("the new token must work")
-	}
-}
-
-func TestUploadWithToken(t *testing.T) {
-	dir := t.TempDir()
-	writeToken(t, dir, "tok", time.Now())
+func TestUpload(t *testing.T) {
 	s := newStore(t)
-	h := uploadHandler(s, NewTokenAuth(dir), 1<<20)
-	send := func(auth, path string) int {
-		req := httptest.NewRequest("PUT", path, strings.NewReader("data"))
-		if auth != "" {
-			req.Header.Set("Authorization", auth)
-		}
-		rec := httptest.NewRecorder()
-		h.ServeHTTP(rec, req)
-		return rec.Code
-	}
-	if c := send("", "/v1/files/a"); c != 401 {
-		t.Errorf("no token: %d", c)
-	}
-	if c := send("Bearer nope", "/v1/files/a"); c != 401 {
-		t.Errorf("bad token: %d", c)
-	}
-	if c := send("Bearer tok", "/v1/files/a?visibility=private"); c != 201 {
-		t.Errorf("good token: %d", c)
-	}
-	if c := send("Bearer tok", "/v1/files/a?visibility=private"); c != 201 { // CI always overwrites
-		t.Errorf("overwrite: %d", c)
-	}
-	if c := send("Bearer tok", "/v1/files/a?visibility=public"); c != 403 {
-		t.Errorf("public upload: %d", c)
-	}
-	if c := send("Bearer tok", "/v1/files/new?visibility=public"); c != 403 {
-		t.Errorf("new public upload: %d", c)
-	}
-	if _, err := s.Put("pub", Public, strings.NewReader("x"), 1<<20, 1, ""); err != nil {
-		t.Fatal(err)
-	}
-	if c := send("Bearer tok", "/v1/files/pub?visibility=private"); c != 409 {
-		t.Errorf("clash with a public file: %d", c)
-	}
-	if c := send("Bearer tok", "/v1/files/x?visibility=nope"); c != 400 {
-		t.Errorf("bad visibility: %d", c)
-	}
-	if c := send("Bearer tok", "/v1/files/.hidden"); c != 400 {
-		t.Errorf("bad name: %d", c)
-	}
-}
-
-// The trusted listener has no token check; the rest of the upload rules still apply.
-func TestUploadTrustedListener(t *testing.T) {
-	h := uploadHandler(newStore(t), nil, 1<<20)
+	h := uploadHandler(s, 1<<20)
 	send := func(path string) int {
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest("PUT", path, strings.NewReader("data")))
 		return rec.Code
 	}
 	if c := send("/v1/files/a?visibility=private"); c != 201 {
-		t.Errorf("no token: %d", c)
+		t.Errorf("upload: %d", c)
+	}
+	if c := send("/v1/files/a?visibility=private"); c != 201 { // CI always overwrites
+		t.Errorf("overwrite: %d", c)
 	}
 	if c := send("/v1/files/a?visibility=public"); c != 403 {
 		t.Errorf("public upload: %d", c)
+	}
+	if c := send("/v1/files/new?visibility=public"); c != 403 {
+		t.Errorf("new public upload: %d", c)
+	}
+	if _, err := s.Put("pub", Public, strings.NewReader("x"), 1<<20, 1, ""); err != nil {
+		t.Fatal(err)
+	}
+	if c := send("/v1/files/pub?visibility=private"); c != 409 {
+		t.Errorf("clash with a public file: %d", c)
+	}
+	if c := send("/v1/files/x?visibility=nope"); c != 400 {
+		t.Errorf("bad visibility: %d", c)
+	}
+	if c := send("/v1/files/.hidden"); c != 400 {
+		t.Errorf("bad name: %d", c)
 	}
 }
 
@@ -867,29 +803,15 @@ func TestCheckLoopback(t *testing.T) {
 	}
 }
 
-func TestAdminShowsToken(t *testing.T) {
-	dir := t.TempDir()
-	writeToken(t, dir, "tok", time.Now())
-	h := adminHandler(newStore(t), NewTokenAuth(dir), 1<<20, adminConfig{})
-	req := httptest.NewRequest("GET", "/api/token", nil)
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, req)
-	if rec.Code != 403 {
-		t.Fatalf("without header: %d", rec.Code)
-	}
-	req.Header.Set("X-Requested-With", "fileserver")
-	rec = httptest.NewRecorder()
-	h.ServeHTTP(rec, req)
-	var info TokenInfo
-	_ = json.Unmarshal(rec.Body.Bytes(), &info)
-	if rec.Code != 200 || info.Current != "tok" || info.RotatedAt == nil {
-		t.Fatalf("got %d %s", rec.Code, rec.Body)
-	}
-	// the public handler must know nothing about tokens
-	rec = httptest.NewRecorder()
-	publicHandler(newStore(t)).ServeHTTP(rec, httptest.NewRequest("GET", "/api/token", nil))
-	if rec.Code == 200 {
-		t.Fatal("public handler served /api/token")
+func TestAdminHasNoToken(t *testing.T) {
+	for _, h := range []http.Handler{adminHandler(newStore(t), 1<<20, adminConfig{}), publicHandler(newStore(t))} {
+		req := httptest.NewRequest("GET", "/api/token", nil)
+		req.Header.Set("X-Requested-With", "fileserver")
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != 404 {
+			t.Fatalf("/api/token: %d", rec.Code)
+		}
 	}
 }
 
@@ -932,24 +854,15 @@ func TestPutChecksum(t *testing.T) {
 
 func TestMetrics(t *testing.T) {
 	s := newStore(t)
-	dir := t.TempDir()
-	writeToken(t, dir, "tok", time.Now())
-	a := NewTokenAuth(dir)
 	reg := &metrics{reqs: map[[3]string]uint64{}, uploads: map[string]uint64{}, started: time.Now()}
 	reg.addCollector(storeCollector(s))
-	reg.addCollector(tokenCollector(a))
 
-	h := reg.instrument("upload", uploadHandler(s, a, 1<<20))
-	for _, c := range []struct{ auth, path string }{
-		{"Bearer tok", "/v1/files/a?visibility=private"},
-		{"Bearer tok", "/v1/files/a?visibility=public"}, // refused
-		{"", "/v1/files/b"}, // unauthorized
+	h := reg.instrument("upload", uploadHandler(s, 1<<20))
+	for _, path := range []string{
+		"/v1/files/a?visibility=private",
+		"/v1/files/a?visibility=public", // refused
 	} {
-		req := httptest.NewRequest("PUT", c.path, strings.NewReader("data"))
-		if c.auth != "" {
-			req.Header.Set("Authorization", c.auth)
-		}
-		h.ServeHTTP(httptest.NewRecorder(), req)
+		h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("PUT", path, strings.NewReader("data")))
 	}
 	reg.countUpload(nil, 4)
 	reg.countUpload(ErrClash, 0)
@@ -960,7 +873,6 @@ func TestMetrics(t *testing.T) {
 	for _, want := range []string{
 		`fileserver_http_requests_total{mode="upload",method="PUT",code="201"} 1`,
 		`fileserver_http_requests_total{mode="upload",method="PUT",code="403"} 1`,
-		`fileserver_http_requests_total{mode="upload",method="PUT",code="401"} 1`,
 		`fileserver_uploads_total{result="ok"} 1`,
 		`fileserver_uploads_total{result="clash"} 1`,
 		`fileserver_upload_bytes_total 4`,
@@ -969,23 +881,16 @@ func TestMetrics(t *testing.T) {
 		`# TYPE fileserver_bytes gauge`,
 		`fileserver_bytes{visibility="private"} 4`,
 		`fileserver_bytes{visibility="public"} 0`,
-		`fileserver_token_rotated_timestamp_seconds `,
 		`fileserver_http_requests_in_flight 0`,
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("metrics output lacks %q", want)
 		}
 	}
-	for _, gone := range []string{"disk_free", "no_space"} {
+	for _, gone := range []string{"disk_free", "no_space", "token"} {
 		if strings.Contains(out, gone) {
 			t.Errorf("metrics still mention %q", gone)
 		}
-	}
-	if strings.Contains(out, "fileserver_token_rotated_timestamp_seconds 0\n") {
-		t.Error("rotation time should be set")
-	}
-	if strings.Contains(out, "tok") && strings.Contains(out, "Bearer") {
-		t.Error("metrics must never contain the token")
 	}
 }
 
@@ -994,7 +899,7 @@ func TestAdminInfo(t *testing.T) {
 	_ = put(t, s, "a", Public, "12345")
 	_ = put(t, s, "b", Private, "123")
 	info := func(quota int64) map[string]any {
-		h := adminHandler(s, NewTokenAuth(t.TempDir()), 1<<20, adminConfig{PublicURL: "https://files.example", UploadURL: "http://upload.example:8082", QuotaBytes: quota})
+		h := adminHandler(s, 1<<20, adminConfig{PublicURL: "https://files.example", QuotaBytes: quota})
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest("GET", "/api/info", nil))
 		var m map[string]any
@@ -1005,7 +910,7 @@ func TestAdminInfo(t *testing.T) {
 		return m
 	}
 	m := info(1000)
-	if m["publicUrl"] != "https://files.example" || m["uploadUrl"] != "http://upload.example:8082" || m["usedBytes"].(float64) != 8 || m["capacityBytes"].(float64) != 1000 || m["maxFileBytes"].(float64) != 1<<20 {
+	if m["publicUrl"] != "https://files.example" || m["usedBytes"].(float64) != 8 || m["capacityBytes"].(float64) != 1000 || m["maxFileBytes"].(float64) != 1<<20 {
 		t.Fatalf("got %v", m)
 	}
 	if info(0)["capacityBytes"].(float64) != 0 {
