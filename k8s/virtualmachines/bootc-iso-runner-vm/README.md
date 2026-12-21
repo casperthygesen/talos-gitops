@@ -41,14 +41,7 @@ a rule in `networkpolicy.yaml`.
 
 ## Uploads to the fileserver
 
-The ISO job builds and uploads in one job, so the guest holds `FILESERVER_TOKEN` (every job on this runner can read it; the repository is
-public, so keep write access and the `file-upload` environment gate as for any runner of this repository). The cloud-init bootcmd writes it to
-`/etc/github-runner/fileserver.env` from the cluster store (`externalsecret.yaml`, key `fileserver-upload-token`), read by the drop-in. The
-guest dials `fileserver-upload-lb` 192.168.1.251:8082 (`k8s/apps/fileserver/service.yaml`), which Cilium translates to the pod; the egress rule is in
-`networkpolicy.yaml`. The token is rotated every 30 days and read at boot only: restart the VM after a rotation (an upload with the old
-token fails with 401).
-
-The mTLS upload replaces the token: the guest dials 192.168.1.251:8445 with the client certificate of `fileserver-client-certificate.yaml` (ClusterIssuer
+The ISO job builds and uploads in one job, so the guest holds a client certificate (every job on this runner can read it; the repository is public, so keep write access and the `file-upload` environment gate as for any runner of this repository). The guest dials `fileserver-upload-lb` 192.168.1.251:8445 (`k8s/apps/fileserver/service.yaml`, which Cilium translates to the pod; the egress rule is in `networkpolicy.yaml`) with the client certificate of `fileserver-client-certificate.yaml` (ClusterIssuer
 `fileserver-client`, one DNS name, a disk copied by the cloud-init bootcmd and mounted into the runner container by the drop-in as `FILESERVER_CLIENT_CERT`
 and `FILESERVER_CLIENT_KEY`; `FILESERVER_MTLS_URL` is the address). The server certificate comes from the internal CA that the guest already trusts. The disk is fixed at
 the start of the VM, so a renewed certificate needs a restart (alert `ISORunnerVMFileserverCertificateStale`).

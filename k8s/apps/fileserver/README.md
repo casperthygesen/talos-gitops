@@ -7,9 +7,7 @@ An admin API and a CI upload API in one pod (`fileserver-system`, zone core), th
 | 8443 admin API (mTLS) | `fileserver-admin-api` | the admin page pod, with its SPIRE identity |
 | 8080 admin page | `fileserver-admin` in `fileserver-admin-ui-system` | the Omni exposer, prefix `files` |
 | 8444 upload (mTLS) | `fileserver-upload-mtls` | the upload runner pod (`arc-runners-bootc-files`), with its SPIRE identity; `PUT /v1/files/*` only |
-| 8082 upload | `fileserver-upload` | the ARC runners, with the token |
-| 8082 upload | `fileserver-upload-lb` (192.168.1.251) | the runner VM `bootc-iso-runner-vm`, which cannot resolve cluster names, with the token |
-| 8445 upload (mTLS) | `fileserver-upload-lb` (192.168.1.251) | the runner VM `bootc-iso-runner-vm`, with a client certificate of the ClusterIssuer `fileserver-client`; `PUT /v1/files/*` only |
+| 8445 upload (mTLS) | `fileserver-upload-lb` (192.168.1.251) | the runner VM `bootc-iso-runner-vm`, which cannot resolve cluster names, with a client certificate of the ClusterIssuer `fileserver-client`; `PUT /v1/files/*` only |
 
 Downloads: `https://shared-files.portableinfo.cloud/<name>`, the R2 bucket `homeserver-files`, a Cloudflare custom domain.
 
@@ -38,23 +36,14 @@ the pod or Garage. It stays idle until the Secret `fileserver-r2` exists. It rea
 4. Cloudflare: bucket > Settings > Custom domains > `shared-files.portableinfo.cloud`, a WAF rate-limiting rule and a Transform Rule for
    HSTS and `nosniff`.
 
-## Upload token
-
-External Secrets generates the token (`k8s/infra/secret-store/password.yaml` and `pushsecret.yaml`, a Password generator and a PushSecret
-that replaces it every 30 days) in the namespace `secret-store-system`. An ExternalSecret in `fileserver-system` and one in
-`arc-runners-system` (`external-secrets.yaml`) copy it into the Secret `fileserver-upload-token` within 15 minutes, and Reloader
-restarts the fileserver. The runners read `FILESERVER_TOKEN` when they start; an upload that is running during
-a rotation fails and is retried. The admin page does not show it.
-
-To rotate the token now, delete the key `current` in the Secret `secret-store-system/fileserver-upload-token`, or wait for the next 30 days.
-
 ## Upload from a workflow
+
+Only the two mTLS listeners accept an upload. The upload runner pod sends to its sidecar (`FILESERVER_URL`, no credentials); the VM presents its client certificate:
 
 ```yaml
 - run: |
-    echo "::add-mask::$FILESERVER_TOKEN"
-    curl --fail --retry 3 --max-time 3600 -T "$FILE" -H "Authorization: Bearer $FILESERVER_TOKEN" \
-      -H "X-Content-SHA256: $(sha256sum "$FILE" | cut -d' ' -f1)" "$FILESERVER_URL/v1/files/$(basename "$FILE")"
+    curl --fail --retry 3 --max-time 3600 -T "$FILE" --cert "$FILESERVER_CLIENT_CERT" --key "$FILESERVER_CLIENT_KEY" \
+      -H "X-Content-SHA256: $(sha256sum "$FILE" | cut -d' ' -f1)" "$FILESERVER_MTLS_URL/v1/files/$(basename "$FILE")"
 ```
 
-Every job on those runners can read the token, so keep the runners private. Alerts are in `prometheusrule.yaml`.
+Alerts are in `prometheusrule.yaml`.

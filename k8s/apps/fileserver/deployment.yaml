@@ -96,9 +96,6 @@ spec:
             limits:
               memory: 384Mi
           volumeMounts:
-            - name: token
-              mountPath: /var/run/fileserver-token
-              readOnly: true
             - name: passkeys
               mountPath: /etc/fileserver
               readOnly: true
@@ -213,9 +210,6 @@ spec:
             limits:
               memory: 384Mi
           volumeMounts:
-            - name: token
-              mountPath: /var/run/fileserver-token
-              readOnly: true
 
       volumes:
         - name: spiffe
@@ -235,10 +229,3 @@ spec:
         - name: client-ca
           configMap:
             name: fileserver-client-ca
-        # TOKEN_DIR is unset: the default path is used, and the name trips Polaris' sensitiveContainerEnvVar.
-        # optional: uploads are refused until the first sync.
-        - name: token
-          secret:
-            secretName: fileserver-upload-token
-            optional: true
-            defaultMode: 0440
