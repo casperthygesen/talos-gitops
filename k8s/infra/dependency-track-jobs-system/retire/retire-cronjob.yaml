@@ -10,7 +10,6 @@ metadata:
     jobs/description: Marks Dependency-Track projects inactive when their image has no SbomReport and no upload for 2 days. Safe to repeat.
     jobs/group: Dependency-Track
     jobs/order: "20"
-    jobs/manual: rarely
     jobs/impact: light
     jobs/when: "After removing images, to retire their projects without waiting for the daily run."
 spec:

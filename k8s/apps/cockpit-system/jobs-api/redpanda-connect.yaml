@@ -147,7 +147,6 @@ processor_resources:
             "description": c.metadata.annotations.or({}).get("jobs/description").or(""),
             "group": c.metadata.annotations.or({}).get("jobs/group").or(""),
             "order": c.metadata.annotations.or({}).get("jobs/order").or(""),
-            "manual": c.metadata.annotations.or({}).get("jobs/manual").or(""),
             "impact": c.metadata.annotations.or({}).get("jobs/impact").or(""),
             "when": c.metadata.annotations.or({}).get("jobs/when").or("")
           })

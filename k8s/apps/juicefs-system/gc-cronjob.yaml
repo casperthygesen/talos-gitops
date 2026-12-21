@@ -12,7 +12,6 @@ metadata:
     jobs/description: Weekly juicefs gc; gc --delete to remove leaked objects, expired trash and delayed deleted slices.
     jobs/group: Storage
     jobs/order: "50"
-    jobs/manual: rarely
     jobs/impact: heavy
     jobs/when: "Only to reclaim space before the Sunday run; it deletes leaked objects and trash."
 spec:

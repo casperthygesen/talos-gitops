@@ -12,7 +12,6 @@ metadata:
     jobs/description: "Re-synchronise the data blocks on all Garage nodes (repair blocks); run after a data volume was replaced."
     jobs/group: Storage
     jobs/order: "63"
-    jobs/manual: rarely
     jobs/impact: heavy
     jobs/when: "After a Garage data volume was replaced."
 spec:
