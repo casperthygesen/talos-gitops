@@ -139,7 +139,8 @@
   @media (max-width: 760px) {
     li.wl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 14px 0; }
     li.wl .wl-name { grid-column: 1 / -1; margin-bottom: 8px; }
-    li.wl .wl-in, li.wl .wl-main { border: 1px solid var(--grid); padding: 8px 10px; }
+    li.wl { border-left: 4px solid transparent; padding-left: 10px; } li.wl.iso { border-left-color: var(--iso); } li.wl.iso .wl-name { border-left: 0; padding-left: 0; }
+    li.wl .wl-in, li.wl .wl-main { border: 1px solid var(--grid); padding: 8px 10px; align-self: stretch; }
     li.wl .wl-in { border-radius: 10px 0 0 10px; border-right: 0; } li.wl .wl-main { border-radius: 0 10px 10px 0; }
     .wl-in::before, .wl-main::before { content: attr(data-s); font-size: 11px; margin-bottom: 6px; }
     .inb.omni .sm { display: none; }
