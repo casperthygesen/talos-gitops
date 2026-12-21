@@ -327,7 +327,7 @@ quay.io:
       - "sha256:9cd445beaa43c3e6481918562c0aaa4e81c0afc9e10e2895f120b553b3079381" # config-reloader-v0.76.0
     victoriametrics/victoria-metrics:
       # renovate: datasource=docker depName=quay.io/victoriametrics/victoria-metrics
-      - "v1.158.0"
+      - "v1.159.0"
     victoriametrics/vmalert:
       # renovate: datasource=docker depName=quay.io/victoriametrics/vmalert
       - "v1.158.0"
