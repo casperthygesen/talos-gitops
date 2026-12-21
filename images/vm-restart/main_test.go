@@ -16,7 +16,7 @@ type fakeKube struct {
 }
 
 func (f *fakeKube) Status(_ context.Context, v vmRef) (vmStatus, error) {
-	return vmStatus{Namespace: v.NS, Name: v.Name, State: "Running", RestartRequired: v.Name == "b"}, nil
+	return vmStatus{Alias: v.Alias, State: "Running", RestartRequired: v.Name == "b"}, nil
 }
 
 func (f *fakeKube) Restart(_ context.Context, v vmRef) error {
@@ -27,7 +27,7 @@ func (f *fakeKube) Restart(_ context.Context, v vmRef) error {
 	return nil
 }
 
-var testVMs = []vmRef{{"ns", "a"}, {"ns", "b"}}
+var testVMs = []vmRef{{"vm-a", "ns", "a"}, {"vm-b", "ns", "b"}}
 
 func post(h http.Handler, path string, sign func(*http.Request), header bool) *httptest.ResponseRecorder {
 	req := httptest.NewRequest("POST", path, nil)
@@ -47,24 +47,24 @@ func TestRestartNeedsAPasskeyAndAKnownVM(t *testing.T) {
 	fk := &fakeKube{}
 	h := handler(config{VMs: testVMs, Passkey: p, Kube: fk})
 
-	if rec := post(h, "/api/vms/ns/a/restart", nil, true); rec.Code != 403 {
+	if rec := post(h, "/api/v1/vms/vm-a/restart", nil, true); rec.Code != 403 {
 		t.Fatalf("no passkey: want 403, got %d", rec.Code)
 	}
-	if rec := post(h, "/api/vms/ns/a/restart", func(r *http.Request) { sign(r, "ns/a") }, false); rec.Code != 403 {
+	if rec := post(h, "/api/v1/vms/vm-a/restart", func(r *http.Request) { sign(r, "vm-a") }, false); rec.Code != 403 {
 		t.Fatalf("no X-Requested-With: want 403, got %d", rec.Code)
 	}
 	// signed for another VM
-	if rec := post(h, "/api/vms/ns/a/restart", func(r *http.Request) { sign(r, "ns/b") }, true); rec.Code != 403 {
+	if rec := post(h, "/api/v1/vms/vm-a/restart", func(r *http.Request) { sign(r, "vm-b") }, true); rec.Code != 403 {
 		t.Fatalf("signed for another VM: want 403, got %d", rec.Code)
 	}
 	// not on the allowlist, even with a valid signature
-	if rec := post(h, "/api/vms/ns/c/restart", func(r *http.Request) { sign(r, "ns/c") }, true); rec.Code != 404 {
+	if rec := post(h, "/api/v1/vms/vm-c/restart", func(r *http.Request) { sign(r, "vm-c") }, true); rec.Code != 404 {
 		t.Fatalf("unknown VM: want 404, got %d", rec.Code)
 	}
 	if len(fk.restarted) != 0 {
 		t.Fatalf("restarted without a valid request: %v", fk.restarted)
 	}
-	if rec := post(h, "/api/vms/ns/a/restart", func(r *http.Request) { sign(r, "ns/a") }, true); rec.Code != 200 {
+	if rec := post(h, "/api/v1/vms/vm-a/restart", func(r *http.Request) { sign(r, "vm-a") }, true); rec.Code != 200 {
 		t.Fatalf("valid request: want 200, got %d %q", rec.Code, rec.Body)
 	}
 	if len(fk.restarted) != 1 || fk.restarted[0] != "ns/a" {
@@ -75,7 +75,7 @@ func TestRestartNeedsAPasskeyAndAKnownVM(t *testing.T) {
 func TestRestartWithoutAnEnrolledPasskeyIsRefused(t *testing.T) {
 	fk := &fakeKube{}
 	h := handler(config{VMs: testVMs, Passkey: mustPasskey(t, filepath.Join(t.TempDir(), "missing.pem"), testOrigin), Kube: fk})
-	rec := post(h, "/api/vms/ns/a/restart", nil, true)
+	rec := post(h, "/api/v1/vms/vm-a/restart", nil, true)
 	if rec.Code != 403 || !strings.Contains(rec.Body.String(), "no passkey is enrolled") || len(fk.restarted) != 0 {
 		t.Fatalf("want 403 no passkey enrolled, got %d %q", rec.Code, rec.Body)
 	}
@@ -84,11 +84,11 @@ func TestRestartWithoutAnEnrolledPasskeyIsRefused(t *testing.T) {
 func TestListAndPages(t *testing.T) {
 	h := handler(config{VMs: testVMs, Passkey: mustPasskey(t, filepath.Join(t.TempDir(), "missing.pem"), testOrigin), Kube: &fakeKube{}})
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest("GET", "/api/vms", nil))
+	h.ServeHTTP(rec, httptest.NewRequest("GET", "/api/v1/restart/vms", nil))
 	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"restartRequired":true`) || !strings.Contains(rec.Body.String(), `"passkey":false`) {
 		t.Fatalf("list: %d %q", rec.Code, rec.Body)
 	}
-	for path, want := range map[string]string{"/": "Restart VMs", "/enroll": "Create passkey"} {
+	for path, want := range map[string]string{"/enroll": "Create passkey"} {
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest("GET", path, nil))
 		if rec.Code != 200 || !strings.Contains(rec.Body.String(), want) {
@@ -101,11 +101,11 @@ func TestListAndPages(t *testing.T) {
 }
 
 func TestParseVMs(t *testing.T) {
-	got, err := parseVMs("a/b, c/d,")
-	if err != nil || len(got) != 2 || got[1] != (vmRef{"c", "d"}) {
+	got, err := parseVMs("x=a/b, y=c/d,")
+	if err != nil || len(got) != 2 || got[1] != (vmRef{"y", "c", "d"}) {
 		t.Fatalf("got %v, %v", got, err)
 	}
-	for _, bad := range []string{"", "a", "a/b/c", "A/b", "a/../b", "a/b c"} {
+	for _, bad := range []string{"", "a/b", "x=a", "x=a/b/c", "x=A/b", "x=a/../b", "x=a/b c", "x=a/b,x=c/d", "=a/b"} {
 		if _, err := parseVMs(bad); err == nil {
 			t.Fatalf("%q was accepted", bad)
 		}
@@ -126,13 +126,13 @@ func TestKubeCallsTheRestartSubresource(t *testing.T) {
 		t.Fatal(err)
 	}
 	k := &kube{base: srv.URL, client: srv.Client(), tokenFile: tok}
-	if err := k.Restart(context.Background(), vmRef{"ns", "a"}); err != nil {
+	if err := k.Restart(context.Background(), vmRef{"vm-a", "ns", "a"}); err != nil {
 		t.Fatal(err)
 	}
 	if method != "PUT" || path != "/apis/subresources.kubevirt.io/v1/namespaces/ns/virtualmachines/a/restart" || auth != "Bearer secret" {
 		t.Fatalf("got %s %s %q", method, path, auth)
 	}
-	st, err := k.Status(context.Background(), vmRef{"ns", "a"})
+	st, err := k.Status(context.Background(), vmRef{"vm-a", "ns", "a"})
 	if err != nil || st.State != "Running" || !st.RestartRequired {
 		t.Fatalf("status %+v, %v", st, err)
 	}

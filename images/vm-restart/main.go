@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-//go:embed web/index.html web/enroll.html
+//go:embed web/enroll.html
 var web embed.FS
 
 type config struct {
@@ -39,10 +39,10 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 
 func handler(cfg config) http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", page("web/index.html"))
-	// creates a passkey and shows its public key, which goes into keys.pem; the page stores nothing
+	// creates a passkey and shows its public key, which goes into keys.pem; nothing is stored. The Update VMs page forwards it, so the passkey
+	// belongs to the origin of that page
 	mux.HandleFunc("GET /enroll", page("web/enroll.html"))
-	mux.HandleFunc("GET /api/vms", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET /api/v1/restart/vms", func(w http.ResponseWriter, r *http.Request) {
 		// one deadline for all VMs, asked at the same time, so a slow API server does not stack the page's polls
 		ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
 		defer cancel()
@@ -63,22 +63,23 @@ func handler(cfg config) http.Handler {
 		wg.Wait()
 		writeJSON(w, 200, map[string]any{"vms": out, "passkey": cfg.Passkey.Enabled()})
 	})
-	mux.HandleFunc("POST /api/vms/{ns}/{name}/restart", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("POST /api/v1/vms/{vm}/restart", func(w http.ResponseWriter, r *http.Request) {
 		// a cross-site form cannot set this header
 		if r.Header.Get("X-Requested-With") != "vm-restart" {
 			http.Error(w, "missing X-Requested-With", http.StatusForbidden)
 			return
 		}
-		v := vmRef{r.PathValue("ns"), r.PathValue("name")}
-		known := false
+		var v vmRef
 		for _, a := range cfg.VMs {
-			known = known || a == v
+			if a.Alias == r.PathValue("vm") {
+				v = a
+			}
 		}
-		if !known {
+		if v.Alias == "" {
 			http.Error(w, "unknown VM", http.StatusNotFound)
 			return
 		}
-		if err := cfg.Passkey.Check(r, v.String()); err != nil {
+		if err := cfg.Passkey.Check(r, v.Alias); err != nil {
 			log.Printf("restart %s refused: %v", v, err)
 			http.Error(w, "passkey: "+err.Error(), http.StatusForbidden)
 			return
@@ -89,7 +90,7 @@ func handler(cfg config) http.Handler {
 			return
 		}
 		log.Printf("restart %s requested", v)
-		writeJSON(w, 200, map[string]string{"restarted": v.String()})
+		writeJSON(w, 200, map[string]string{"restarted": v.Alias})
 	})
 	return secure(mux)
 }
@@ -100,6 +101,7 @@ func secure(next http.Handler) http.Handler {
 		h := w.Header()
 		h.Set("Cache-Control", "no-store")
 		h.Set("X-Content-Type-Options", "nosniff")
+		// the pages of this service are the enroll page only
 		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 		next.ServeHTTP(w, r)
 	})

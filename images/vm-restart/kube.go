@@ -21,24 +21,27 @@ const saDir = "/var/run/secrets/kubernetes.io/serviceaccount"
 
 var dnsLabel = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]*[a-z0-9])?$`)
 
-// vmRef names one VirtualMachine.
-type vmRef struct{ NS, Name string }
+// vmRef names one VirtualMachine and the name the Update VMs page calls it.
+type vmRef struct{ Alias, NS, Name string }
 
 func (v vmRef) String() string { return v.NS + "/" + v.Name }
 
-// parseVMs reads "namespace/name,namespace/name".
+// parseVMs reads "alias=namespace/name,alias=namespace/name".
 func parseVMs(s string) ([]vmRef, error) {
 	var out []vmRef
+	seen := map[string]bool{}
 	for _, f := range strings.Split(s, ",") {
 		f = strings.TrimSpace(f)
 		if f == "" {
 			continue
 		}
-		ns, name, ok := strings.Cut(f, "/")
-		if !ok || !dnsLabel.MatchString(ns) || !dnsLabel.MatchString(name) {
-			return nil, fmt.Errorf("bad VM %q: want namespace/name", f)
+		alias, ref, ok := strings.Cut(f, "=")
+		ns, name, ok2 := strings.Cut(ref, "/")
+		if !ok || !ok2 || !dnsLabel.MatchString(alias) || !dnsLabel.MatchString(ns) || !dnsLabel.MatchString(name) || seen[alias] {
+			return nil, fmt.Errorf("bad VM %q: want alias=namespace/name, each alias once", f)
 		}
-		out = append(out, vmRef{ns, name})
+		seen[alias] = true
+		out = append(out, vmRef{alias, ns, name})
 	}
 	if len(out) == 0 {
 		return nil, errors.New("VMS lists no VM")
@@ -48,8 +51,7 @@ func parseVMs(s string) ([]vmRef, error) {
 
 // vmStatus is what the page shows of a VM.
 type vmStatus struct {
-	Namespace       string `json:"namespace"`
-	Name            string `json:"name"`
+	Alias           string `json:"vm"`
 	State           string `json:"state"`
 	RestartRequired bool   `json:"restartRequired"`
 	Error           string `json:"error,omitempty"`
@@ -111,7 +113,7 @@ func (k *kube) do(ctx context.Context, method, path string, body []byte) ([]byte
 }
 
 func (k *kube) Status(ctx context.Context, v vmRef) (vmStatus, error) {
-	st := vmStatus{Namespace: v.NS, Name: v.Name}
+	st := vmStatus{Alias: v.Alias}
 	data, err := k.do(ctx, "GET", fmt.Sprintf("/apis/kubevirt.io/v1/namespaces/%s/virtualmachines/%s", url.PathEscape(v.NS), url.PathEscape(v.Name)), nil)
 	if err != nil {
 		return st, err

@@ -97,18 +97,18 @@ func newPasskeyFixture(t *testing.T) (*Passkey, func(req *http.Request, name str
 func TestPasskeyAcceptsASignedRequestOnce(t *testing.T) {
 	p, sign := newPasskeyFixture(t)
 	req := httptest.NewRequest("POST", "/x", nil)
-	sign(req, "arc-runners-system/bootc-iso-runner-vm")
-	if err := p.Check(req, "arc-runners-system/bootc-iso-runner-vm"); err != nil {
+	sign(req, "bootc-iso-runner")
+	if err := p.Check(req, "bootc-iso-runner"); err != nil {
 		t.Fatalf("valid request: %v", err)
 	}
-	if err := p.Check(req, "arc-runners-system/bootc-iso-runner-vm"); err == nil || !strings.Contains(err.Error(), "already used") {
+	if err := p.Check(req, "bootc-iso-runner"); err == nil || !strings.Contains(err.Error(), "already used") {
 		t.Fatalf("replay: want already used, got %v", err)
 	}
 }
 
 func TestPasskeyBindsTheVM(t *testing.T) {
 	p, sign := newPasskeyFixture(t)
-	for _, tc := range [][2]string{{"ns/a", "ns/b"}, {"ns/a", "other/a"}, {"a|b", "a"}} {
+	for _, tc := range [][2]string{{"vm-a", "vm-b"}, {"ns/a", "vm-c"}, {"a|b", "a"}} {
 		req := httptest.NewRequest("POST", "/x", nil)
 		sign(req, tc[0])
 		if err := p.Check(req, tc[1]); err == nil || !strings.Contains(err.Error(), "challenge does not match") {
@@ -138,24 +138,24 @@ func TestPasskeyRefusals(t *testing.T) {
 		{"no user verification", key, now, flagUserPresent, "user presence and user verification"},
 	} {
 		req := httptest.NewRequest("POST", "/x", nil)
-		signWith(t, tc.signer, req, "ns/a", tc.issued, tc.flags)
-		if err := p.Check(req, "ns/a"); err == nil || !strings.Contains(err.Error(), tc.want) {
+		signWith(t, tc.signer, req, "vm-a", tc.issued, tc.flags)
+		if err := p.Check(req, "vm-a"); err == nil || !strings.Contains(err.Error(), tc.want) {
 			t.Fatalf("%s: want %q, got %v", tc.name, tc.want, err)
 		}
 	}
-	if err := p.Check(httptest.NewRequest("POST", "/x", nil), "ns/a"); err == nil {
+	if err := p.Check(httptest.NewRequest("POST", "/x", nil), "vm-a"); err == nil {
 		t.Fatal("a request without a passkey was accepted")
 	}
 	// another site's assertion
 	req := httptest.NewRequest("POST", "/x", nil)
 	nonce := hex.EncodeToString(make([]byte, 16))
-	a := assertion(t, key, "https://evil.example", "evil.example", passkeyChallenge("ns/a", nonce, now), flagUserPresent|flagUserVerified)
+	a := assertion(t, key, "https://evil.example", "evil.example", passkeyChallenge("vm-a", nonce, now), flagUserPresent|flagUserVerified)
 	req.Header.Set("X-Passkey-Nonce", nonce)
 	req.Header.Set("X-Passkey-Issued", strconv.FormatInt(now, 10))
 	req.Header.Set("X-Passkey-Authenticator-Data", b64(a.AuthenticatorData))
 	req.Header.Set("X-Passkey-Client-Data", b64(a.ClientDataJSON))
 	req.Header.Set("X-Passkey-Signature", b64(a.Signature))
-	if err := p.Check(req, "ns/a"); err == nil || !strings.Contains(err.Error(), "wrong origin") {
+	if err := p.Check(req, "vm-a"); err == nil || !strings.Contains(err.Error(), "wrong origin") {
 		t.Fatalf("other origin: want wrong origin, got %v", err)
 	}
 }
@@ -163,10 +163,10 @@ func TestPasskeyRefusals(t *testing.T) {
 func TestPasskeyExpiresWithTheClock(t *testing.T) {
 	p, sign := newPasskeyFixture(t)
 	req := httptest.NewRequest("POST", "/x", nil)
-	sign(req, "ns/a")
+	sign(req, "vm-a")
 	start := p.Now()
 	p.Now = func() time.Time { return start.Add(passkeyTTL + time.Second) }
-	if err := p.Check(req, "ns/a"); err == nil || !strings.Contains(err.Error(), "expired") {
+	if err := p.Check(req, "vm-a"); err == nil || !strings.Contains(err.Error(), "expired") {
 		t.Fatalf("late request: want expired, got %v", err)
 	}
 }
@@ -195,7 +195,7 @@ func TestPasskeyDisabledRefusesEverything(t *testing.T) {
 		if p.Enabled() {
 			t.Fatalf("%s: enabled", name)
 		}
-		if err := p.Check(httptest.NewRequest("POST", "/x", nil), "ns/a"); err != errNoPasskey {
+		if err := p.Check(httptest.NewRequest("POST", "/x", nil), "vm-a"); err != errNoPasskey {
 			t.Fatalf("%s: want errNoPasskey, got %v", name, err)
 		}
 	}
