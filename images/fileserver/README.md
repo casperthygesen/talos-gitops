@@ -6,22 +6,18 @@ Garage, path-style) accessed with [minio-go](https://github.com/minio/minio-go),
 | Mode | Port | Mounts | What it does |
 |---|---|---|---|
 | `--mode=public` | 8080 | `public/` prefix only | `GET /<name>`, no listing. Not deployed: R2 serves the downloads |
-| `--mode=admin` | 8081 | whole bucket | List, upload (private), download, delete, move between public and private, show the upload token. No login of its own: only Omni reaches it; deleting and making public need a passkey |
-| `--mode=upload` | 8082 | whole bucket | `PUT /v1/files/<name>` with the bearer token; private only (403 for `visibility=public`). Cluster-internal |
+| `--mode=admin` | 8081 | whole bucket | List, upload (private), download, delete, move between public and private. No login of its own: only Omni reaches it; deleting and making public need a passkey |
+| `--mode=upload` | 127.0.0.1:8083 | whole bucket | `PUT /v1/files/<name>`, private only (403 for `visibility=public`). No check of its own: the listener is on the loopback of the pod, and the mTLS sidecar authenticates the caller |
 
 ```mermaid
 flowchart TB
     NET["Internet<br/>shared-files.portableinfo.cloud"] --> R2["Cloudflare R2"]
     OP["Operator"] --> OMNI["Omni service exposer"]
-    RUN["ARC runner (arc-runners-system)<br/>env FILESERVER_TOKEN"]
-    ES["External Secrets<br/>new token every 30 days"]
-    RL["Reloader"]
     subgraph POD["Pod fileserver (fileserver-system)"]
-        ADM["admin :8081<br/>shows the token"]
-        UPL["upload :8082<br/>checks the token"]
+        ADM["admin :8081"]
+        UPL["upload 127.0.0.1:8083"]
+        ENV["mtls sidecar :8444, :8445"]
     end
-    S1[("Secret fileserver-system/<br/>fileserver-upload-token")]
-    S2[("Secret arc-runners-system/<br/>fileserver-upload-token")]
     SYNC["fileserver-sync (fileserver-sync-system)<br/>reads public/, read-only key"]
     subgraph BKT["Garage bucket"]
         D1["public/"]
@@ -29,11 +25,8 @@ flowchart TB
     end
     SYNC -->|"rclone sync every minute"| R2
     OMNI -->|":8081"| ADM
-    RUN -->|":8082"| UPL
-    ES --> S1 & S2
-    S1 -.-> ADM & UPL
-    S2 -.-> RUN
-    RL -.->|"restarts the pod when its Secret changes"| POD
+    RUN["ARC runner and ISO runner VM"] -->|"mTLS"| ENV
+    ENV --> UPL
     SYNC --> D1
     ADM --> D1 & D2
     UPL --> D1 & D2
@@ -64,15 +57,10 @@ The headers are `X-Passkey-Nonce`, `X-Passkey-Issued`, `X-Passkey-Authenticator-
 - Without `ORIGIN` or without a key, deleting and making public answer 403. `/enroll` on the page creates a passkey and shows its public key for `KEYS_FILE`; a passkey belongs to
   the hostname of the page.
 
-## Upload token
-
-External Secrets writes a new token into the Secret every 30 days (`current` and `rotated-at`); Reloader restarts the pod. The app only
-reads the mounted files. Only the upload API accepts the token; the admin page does not show it.
-
 ## Metrics
 
 `/metrics` and `/healthz` are on `HEALTH_ADDR`, which Omni does not route to: requests, uploads by result, files and bytes per visibility
-(a bucket listing per scrape) and the last token rotation.
+(a bucket listing per scrape).
 
 ## Configuration
 
@@ -83,13 +71,10 @@ reads the mounted files. Only the upload API accepts the token; the admin page d
 | `S3_BUCKET` | required | all |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | required | all |
 | `QUOTA_BYTES` | 0: unknown, the admin page shows only the used bytes | admin |
-| `LISTEN_ADDR` | `:8080`, `:8081`, `:8082` | all |
-| `TRUSTED_LISTEN_ADDR` | unset | upload: a second listener on `127.0.0.1:<port>` without the token check, for the mTLS sidecar that authenticates the caller; every container of the pod can reach it, and a non-loopback address stops the pod |
+| `LISTEN_ADDR` | `:8080`, `:8081`, `127.0.0.1:8083` | all; upload: a non-loopback address stops the pod |
 | `HEALTH_ADDR` | `:9102` | all |
 | `MAX_FILE_BYTES` | 8 GiB | admin, upload |
-| `TOKEN_DIR` | `/var/run/fileserver-token` | admin, upload |
 | `PUBLIC_URL` | none: "Copy link" for public files | admin |
-| `UPLOAD_URL` | none: "Copy curl" for the token | admin |
 | `ORIGIN` | none: deleting and making public are refused. The https origin of the admin page | admin |
 | `KEYS_FILE` | `/etc/fileserver/keys.pem`: PEM public keys (SPKI, P-256) of the trusted passkeys; missing or empty: refused | admin |
 

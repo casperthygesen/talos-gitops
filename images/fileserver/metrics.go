@@ -193,15 +193,3 @@ func storeCollector(s *Store) func(io.Writer) {
 		}
 	}
 }
-
-// tokenCollector reports the last rotation, to alert when rotation stops.
-func tokenCollector(a *TokenAuth) func(io.Writer) {
-	return func(w io.Writer) {
-		head(w, "fileserver_token_rotated_timestamp_seconds", "gauge", "Unix time of the last token rotation, 0 if there is no token.")
-		var ts int64
-		if r := a.rotatedAt(); !r.IsZero() {
-			ts = r.Unix()
-		}
-		fmt.Fprintf(w, "fileserver_token_rotated_timestamp_seconds %d\n", ts)
-	}
-}

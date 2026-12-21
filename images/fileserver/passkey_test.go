@@ -235,7 +235,7 @@ func TestAdminWithoutPasskeyRefusesDestructiveCalls(t *testing.T) {
 	if _, err := s.Put("a.txt", Private, strings.NewReader("x"), 1<<20, 0, ""); err != nil {
 		t.Fatal(err)
 	}
-	h := adminHandler(s, NewTokenAuth(t.TempDir()), 1<<20, adminConfig{})
+	h := adminHandler(s, 1<<20, adminConfig{})
 	for _, tc := range [][2]string{{"DELETE", "/api/files/a.txt"}, {"POST", "/api/files/a.txt/visibility?to=public"}} {
 		req := httptest.NewRequest(tc[0], tc[1], nil)
 		req.Header.Set("X-Requested-With", "fileserver")
