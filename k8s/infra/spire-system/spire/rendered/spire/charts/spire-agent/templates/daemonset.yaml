@@ -9,7 +9,7 @@ metadata:
     helm.sh/chart: "spire-agent-0.1.0"
     app.kubernetes.io/name: "agent"
     app.kubernetes.io/instance: "spire"
-    app.kubernetes.io/version: "1.16.0"
+    app.kubernetes.io/version: "1.16.1"
     app.kubernetes.io/managed-by: "Helm"
     app.kubernetes.io/component: "default"
 spec:
@@ -102,7 +102,7 @@ spec:
               - serviceAccountToken:
                   path: spire-agent
                   expirationSeconds: 7200
-                  audience: spire-server
+                  audience: "spire-server"
         - name: spire-agent-socket-dir
           hostPath:
             path: /run/spire/agent-sockets

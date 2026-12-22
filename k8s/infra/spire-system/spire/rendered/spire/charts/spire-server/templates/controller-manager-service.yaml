@@ -9,7 +9,7 @@ metadata:
     helm.sh/chart: spire-server-0.1.0
     app.kubernetes.io/name: server
     app.kubernetes.io/instance: spire
-    app.kubernetes.io/version: "1.16.0"
+    app.kubernetes.io/version: "1.16.1"
     app.kubernetes.io/managed-by: Helm
 spec:
   type: ClusterIP
