@@ -48,7 +48,7 @@ MetalLB L2 pool `192.168.1.221-254`, `autoAssign: false`. Cilium LB-IPAM and L2 
 | `.253` | AdGuard Home DNS, 53, 853, 443 | `world`, `cluster` |
 
 Host-network pods listen on node addresses and no pod policy covers them; node-exporter serves plain HTTP on `<node IP>:9100`. LAN reach to node addresses is the router's call (*outside the repo*).
-Policies: `networkpolicy.yaml` next to each workload.
+Policies: Cilium policies (`CiliumNetworkPolicy`, never plain `NetworkPolicy`), in `networkpolicy.yaml` or `ciliumnetworkpolicy.yaml` next to each workload.
 
 ### Omni service exposer
 

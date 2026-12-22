@@ -1,6 +1,6 @@
 # Internet access
 
-Overview of which workloads reach the internet and why, and how traffic gets in. Namespaces start from default deny; the rules are the `networkpolicy.yaml` next to each workload. Detail and controls: `docs/security.md`.
+Overview of which workloads reach the internet and why, and how traffic gets in. Namespaces start from default deny; the rules are Cilium policies (`CiliumNetworkPolicy`, in `networkpolicy.yaml` or `ciliumnetworkpolicy.yaml`) next to each workload. Detail and controls: `docs/security.md`.
 
 ## Outbound
 
