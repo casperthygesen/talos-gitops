@@ -11,8 +11,8 @@ spec:
   interval: 12h
   url: oci://${ZOT_MIRROR_GHCR:=ghcr.io}/casperthygesen/talos-gitops/charts/connect
   ref:
-    tag: 3.2.37
-    digest: sha256:db85982c63e78e81aad0c787787b0b3b6e6da7243dbd9f3048b3a935120e5a51
+    tag: 3.3.0
+    digest: sha256:e3f6749bc85440a8e75149a8efb7a1025890b6f250a2812c839af95b69c3bdb4
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: extract
