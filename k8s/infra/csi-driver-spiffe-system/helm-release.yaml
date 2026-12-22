@@ -24,6 +24,33 @@ spec:
   upgrade:
     remediation:
       retries: 3
+  # the chart has no resources value for the driver's sidecars
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: DaemonSet
+            patch: |
+              apiVersion: apps/v1
+              kind: DaemonSet
+              metadata:
+                name: all
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: node-driver-registrar
+                        resources:
+                          requests:
+                            memory: 32Mi
+                          limits:
+                            memory: 64Mi
+                      - name: liveness-probe
+                        resources:
+                          requests:
+                            memory: 32Mi
+                          limits:
+                            memory: 64Mi
   # https://github.com/cert-manager/csi-driver-spiffe/blob/main/deploy/charts/csi-driver-spiffe/values.yaml
   values:
     driverImage:

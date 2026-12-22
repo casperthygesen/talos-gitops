@@ -96,6 +96,11 @@ spec:
         image:
           # renovate: datasource=docker depName=ghcr.io/spiffe/spire-controller-manager versioning=docker
           tag: 0.8.1@sha256:4d2e7d0f46535190a0fb6b276db44b8b3fd9376b9f42e58c643ba407a3e5e15e
+        resources:
+          requests:
+            memory: 64Mi
+          limits:
+            memory: 128Mi
       resources:
         requests:
           cpu: 25m
