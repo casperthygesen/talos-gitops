@@ -13,7 +13,7 @@ operator        -> Cloudflare Access -> tunnel -> cloudflared (sidecar) -> harpe
 | `harper-pad-db` | CloudNativePG cluster. Client-certificate auth only (cert-manager issues the certificates), no passwords |
 | `harper-pad-sync` | The API in `harper-pad-sync-system` (zone `edge`: it parses requests from the internet). Reached only from Traefik (`ingressroute.yaml` adds headers and a body cap). The database client certificate (`harper_sync`) and the pull secret are copies made by External Secrets |
 | `harper-pad-admin` | Admin UI in `harper-pad-admin-system` (zone `edge`: the internet can reach it). No Service; listens on loopback and is reached only by its own `cloudflared` sidecar. The database client certificate (`harper_ui`, no DDL, no notes) and the pull secret are copies made by External Secrets; it waits for the schema (`MIGRATIONS=wait`) |
-| `networkpolicy.yaml` | Default deny for the migrate Job, then only what is needed; the database accepts the migrate Job and the two edge apps |
+| `ciliumnetworkpolicy.yaml` | Default deny for the migrate Job, then only what is needed; the database accepts the migrate Job and the two edge apps |
 
 Cloudflare owns DNS and TLS. There is no certificate or LAN address for the API.
 

@@ -1,6 +1,6 @@
 ---
 # PostgreSQL egress (DNS, API, other instances): Cilium because the CNPG instance manager needs the Kubernetes API.
-# Ingress is db-ingress in networkpolicy.yaml.
+# Ingress is db-ingress below.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -29,4 +29,75 @@ spec:
             - port: "5432"
               protocol: TCP
             - port: "8000"
+              protocol: TCP
+---
+# Default deny for the migrate Job (the empty ingress rule selects no peer), then DNS and the database.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: apps-default-deny-dns-and-db
+  namespace: harper-pad-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: harper-pad-migrate
+  ingress:
+    - {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: harper-pad-db
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+---
+# PostgreSQL ingress: only the migrate Job, the admin UI and sync API (edge zone), the instances themselves and the CNPG operator.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: db-ingress
+  namespace: harper-pad-system
+spec:
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: harper-pad-db
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: harper-pad-migrate
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: harper-pad-admin-system
+            app: harper-pad-admin
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: harper-pad-sync-system
+            app: harper-pad-sync
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: harper-pad-db # replication / instance manager between pods
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cnpg-system # CNPG operator: status 8000, 5432
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+            - port: "5432"
               protocol: TCP

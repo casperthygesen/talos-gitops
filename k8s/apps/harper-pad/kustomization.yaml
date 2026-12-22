@@ -11,7 +11,6 @@ resources:
   - postgres-cluster.yaml
   - postgres-database.yaml
   - migrate-job.yaml
-  - networkpolicy.yaml
   - ciliumnetworkpolicy.yaml
   - admin/
   - sync/
