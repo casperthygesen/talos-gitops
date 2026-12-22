@@ -200,7 +200,7 @@ mirror.gcr.io:
       - "sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09" # v3.8.3
     library/registry:
       # renovate: datasource=docker depName=mirror.gcr.io/library/registry
-      - "3.1.4"
+      - "3.1.5"
     moby/buildkit:
       # renovate: datasource=docker depName=moby/buildkit
       - "v0.35.1"
