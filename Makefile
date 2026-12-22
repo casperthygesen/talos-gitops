@@ -84,9 +84,9 @@ schemas:
 	mkdir -p .cache
 	crane export ghcr.io/fluxcd/flux-schema:v$$(flux-schema version) - | tar -x -C .cache catalog/latest
 	flux-schema extract crd $$(git grep -l -E '^kind: "?CustomResourceDefinition' -- k8s) --output-dir .cache/catalog/latest
-	@# Cilium creates its own CRDs, so no file has them: take them from its source at the version that k8s/infra/cilium installs
-	for crd in $$(gh api "repos/cilium/cilium/contents/pkg/k8s/apis/cilium.io/client/crds/v2?ref=v$$(yq '.spec.ref.tag' k8s/infra/cilium/helm-repository.yaml)" --jq '.[] | select(.name | endswith(".yaml")) | .download_url'); do \
-	  curl -fsSL "$$crd" | flux-schema extract crd --output-dir .cache/catalog/latest; \
+	@# no file of the repository has the CRDs that Cilium creates itself or that the Traefik chart installs: take them from the ecosystem catalog
+	for s in cilium.io/ciliumnetworkpolicy_v2 cilium.io/ciliumclusterwidenetworkpolicy_v2 cilium.io/ciliumegressgatewaypolicy_v2 traefik.io/ingressroute_v1alpha1 traefik.io/middleware_v1alpha1; do \
+	  mkdir -p .cache/catalog/latest/$${s%/*} && curl -fsSL https://schemas.fluxoperator.dev/catalog/$$s.json -o .cache/catalog/latest/$$s.json; \
 	done
 
 # A single-node kind cluster that runs the homelab Flux graph (docs/kind.md). KIND_RUNTIME=docker uses Docker, not rootful podman.
