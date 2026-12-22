@@ -96,11 +96,12 @@ spec:
                 claude mcp add --scope user --transport http cloudflare https://mcp.cloudflare.com/mcp \
                   --header 'Authorization: Bearer $${CLOUDFLARE_API_TOKEN}'
               fi
-              # Grafana MCP server (stdio), read-only: --disable-write drops the tools that create or change dashboards, alert rules and the like.
+              # Grafana MCP server (stdio) with its write tools, for drafting dashboards: the token has the Editor role. Grafana keeps nothing across a
+              # restart, so a dashboard only stays once it is a ConfigMap in Git (skill grafana-dashboards).
               # The token reaches the server through the environment variable, so it stays out of ~/.claude.json on the PVC.
               claude mcp remove --scope user grafana >/dev/null 2>&1 || true
               if [ -n "$GRAFANA_SERVICE_ACCOUNT_TOKEN" ]; then
-                claude mcp add --scope user grafana -- mcp-grafana --disable-write
+                claude mcp add --scope user grafana -- mcp-grafana
               fi
               # What `omnictl talosconfig` writes: the Omni endpoint and the service account identity; the key stays in OMNI_SERVICE_ACCOUNT_KEY
               if [ -n "$OMNI_ENDPOINT" ] && [ -n "$OMNI_SERVICE_ACCOUNT_KEY" ]; then
@@ -149,7 +150,7 @@ spec:
             - name: GRAFANA_SERVICE_ACCOUNT_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: claude-grafana # from the ExternalSecret of the same name (source: secret-store-system, SOPS), a Grafana service account token with the Viewer role
+                  name: claude-grafana # from the ExternalSecret of the same name (source: secret-store-system, SOPS), a Grafana service account token with the Editor role
                   key: GRAFANA_SERVICE_ACCOUNT_TOKEN
                   optional: true
             - name: OMNI_ENDPOINT

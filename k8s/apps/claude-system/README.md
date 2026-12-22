@@ -96,12 +96,13 @@ and restart the pod. Egress: `mcp.cloudflare.com` only. Check with `claude mcp l
 ## Grafana MCP server
 
 The image carries `mcp-grafana` (<https://github.com/grafana/mcp-grafana>). If the Secret `claude-grafana` exists, the deployment registers it as the
-user-scoped MCP server `grafana` at every start, with `--disable-write` (no tools that create or change dashboards, alert rules, annotations and the like).
+user-scoped MCP server `grafana` at every start, **with its write tools** (create and change dashboards, folders, alert rules, annotations), so Claude can draft dashboards.
 It talks to the in-cluster Grafana (`GRAFANA_URL`), which has the login form disabled and Keycloak sign-in only, so the credential is a **service account
-token** with the **Viewer** role: the role, not the flag, is what makes it read-only. The token is passed in the environment variable
+token** with the **Editor** role (the role bounds what the write tools can do: no users, datasources or settings; for a read-only server use Viewer and add `--disable-write`). Grafana has
+no volume, so what is saved through the MCP is lost at the next Grafana restart: dashboards that stay are ConfigMaps in Git, and the skill `grafana-dashboards` has Claude draft live and then commit them. The token is passed in the environment variable
 `GRAFANA_SERVICE_ACCOUNT_TOKEN`, so it is not written to `~/.claude.json` on the PVC.
 
-**Create** the token in Grafana (Administration, Users and access, Service accounts: role Viewer, then Add service account token, with an expiry) and store it
+**Create** the token in Grafana (Administration, Users and access, Service accounts: role Editor, then Add service account token; an expiry is optional, since the pod holds no state and the Secret is replaced by editing the source Secret and restarting) and store it
 as a SOPS-encrypted Secret `claude-grafana` with the key `GRAFANA_SERVICE_ACCOUNT_TOKEN` in `k8s/infra/secret-store/` (add it to that `kustomization.yaml`; "Secrets (SOPS)" in the root `readme.md`).
 The ExternalSecret `claude-grafana` copies it into `claude-system` (hourly; it reports a sync error until the source exists, like `ghcr-pull`). The reader role
 `reader-claude-system` may `get` only that name. Then restart the pod (`kubectl -n claude-system rollout restart deploy/claude-rc`): it registers the server only at start,

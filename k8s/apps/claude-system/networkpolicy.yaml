@@ -52,7 +52,7 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
-    # Grafana (service port 80 -> pod 3000): the Grafana MCP server, read-only through a Viewer token
+    # Grafana (service port 80 -> pod 3000): the Grafana MCP server (Editor token, write tools)
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: kube-prometheus-stack-system

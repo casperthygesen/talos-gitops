@@ -33,7 +33,7 @@ spec:
     - toEntities:
         - kube-apiserver
 ---
-# The Grafana MCP server of the claude-rc pod (read-only Viewer token). Additive: policies that allow ingress to Grafana from elsewhere stay as they are.
+# The Grafana MCP server of the claude-rc pod (Editor token, write tools). Additive: policies that allow ingress to Grafana from elsewhere stay as they are.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:

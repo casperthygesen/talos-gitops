@@ -100,7 +100,7 @@ RUN base="https://github.com/controlplaneio-fluxcd/flux-operator/releases/downlo
  && rm -rf "${tarball}" flux-operator-mcp
 
 # Grafana MCP server (https://github.com/grafana/mcp-grafana), a static Go binary, checksum verified against the release's checksums file
-# (anchored with $: the file also lists a .sbom.json next to each tarball). The deployment registers it with --disable-write.
+# (anchored with $: the file also lists a .sbom.json next to each tarball).
 RUN base="https://github.com/grafana/mcp-grafana/releases/download/v${MCP_GRAFANA_VERSION}" \
  && tarball="mcp-grafana_Linux_x86_64.tar.gz" \
  && cd /tmp \
