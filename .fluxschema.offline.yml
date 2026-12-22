@@ -1,0 +1,14 @@
+apiVersion: schema.plugin.fluxcd.io/v1beta1
+kind: Config
+# FLUX_SCHEMA_OFFLINE=1: no catalog, only what `make schemas` extracted. Run from the repository root.
+validate:
+  schemaLocation:
+    - .cache/catalog/latest
+  skipJSONPath:
+    - v1/Secret:/sops
+  # a kind without a schema fails the run, except these: no ecosystem schema exists, and the operators create their CRDs at start
+  skipKind:
+    - valkey.io/v1alpha1/ValkeyCluster
+    - kubevirt.io/v1/VirtualMachine
+    - cdi.kubevirt.io/v1beta1/StorageProfile
+  skipMissingSchemas: false
