@@ -69,7 +69,7 @@ spec:
           containers:
             - name: runner-bootc
               # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc versioning=semver
-              image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc:2.339.1-20261221.2758@sha256:7a9080915f9a25aa149bc7aef1b3c33615e5cbd498570a5bc8b8d2933d9fa4b4
+              image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-bootc:2.339.1-20261222.2874@sha256:4bd77776f32a732213ce61782b4fad1d84277d1ba2d3b00cb08790968aa75fe8
               command:
                 - /nonexistent
               resources:
