@@ -6,5 +6,11 @@ validate:
     - .cache/catalog/latest
   skipJSONPath:
     - v1/Secret:/sops
-  # a kind whose CRD no file of the repository has, such as one that a chart installs from its crds/ directory, has no schema here
-  skipMissingSchemas: true
+  # a kind without a schema fails the run, except these: their CRDs come from a chart's crds/ directory or from an operator at start, not from a file
+  skipKind:
+    - traefik.io/v1alpha1/IngressRoute
+    - traefik.io/v1alpha1/Middleware
+    - valkey.io/v1alpha1/ValkeyCluster
+    - kubevirt.io/v1/VirtualMachine
+    - cdi.kubevirt.io/v1beta1/StorageProfile
+  skipMissingSchemas: false
