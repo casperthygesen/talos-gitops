@@ -3,5 +3,5 @@
 # Schema locations and skip rules are in .fluxschema.yml.
 set -euo pipefail
 
-export FLUX_SCHEMA_CONFIG="${0%/*}/../.fluxschema.yml"
+export FLUX_SCHEMA_CONFIG="${0%/*}/../.fluxschema${FLUX_SCHEMA_OFFLINE:+.offline}.yml"
 flux-schema validate "${@:-k8s}"

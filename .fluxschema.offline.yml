@@ -1,0 +1,10 @@
+apiVersion: schema.plugin.fluxcd.io/v1beta1
+kind: Config
+# FLUX_SCHEMA_OFFLINE=1: no catalog, only what `make schemas` extracted. Run from the repository root.
+validate:
+  schemaLocation:
+    - .cache/catalog/latest
+  skipJSONPath:
+    - v1/Secret:/sops
+  # a kind whose CRD no file of the repository has, such as one that a chart installs from its crds/ directory, has no schema here
+  skipMissingSchemas: true

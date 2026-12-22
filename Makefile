@@ -3,7 +3,7 @@
 SHELL = /usr/bin/env bash
 
 # Define phony targets to avoid file conflicts
-.PHONY: render-manifests-incremental render-manifests update-mirror-talos update-mirror-flux update-isolated-flux update-isolated-scan-targets render-manifests-zot zot-up zot-down kind-up kind-verify kind-down
+.PHONY: render-manifests-incremental render-manifests update-mirror-talos update-mirror-flux update-isolated-flux update-isolated-scan-targets render-manifests-zot zot-up zot-down schemas kind-up kind-verify kind-down
 
 PROJECT_ROOT := $(shell git rev-parse --show-toplevel)
 export CONTEXT=$(BUILD_CONTEXT)
@@ -78,6 +78,12 @@ render-manifests-zot: export ZOT_MIRROR_QUAY := localhost:5000/quay.io
 render-manifests-zot: export ZOT_MIRROR_K8S := localhost:5000/registry.k8s.io
 render-manifests-zot: zot-up
 	$(MAKE) render-manifests
+
+# The schemas for FLUX_SCHEMA_OFFLINE=1 scripts/validate.sh: the built-in catalog, which the flux-schema image carries (needs the network), and the CRDs of the repository
+schemas:
+	mkdir -p .cache
+	crane export ghcr.io/fluxcd/flux-schema:v$$(flux-schema version) - | tar -x -C .cache catalog/latest
+	flux-schema extract crd $$(git grep -l -E '^kind: "?CustomResourceDefinition' -- k8s) --output-dir .cache/catalog/latest
 
 # A single-node kind cluster that runs the homelab Flux graph (docs/kind.md). KIND_RUNTIME=docker uses Docker, not rootful podman.
 kind-up:
