@@ -134,7 +134,11 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
-          resources: {}
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              memory: 64Mi
           volumeMounts:
             - name: spire-server-socket
               mountPath: /tmp/spire-server/private
