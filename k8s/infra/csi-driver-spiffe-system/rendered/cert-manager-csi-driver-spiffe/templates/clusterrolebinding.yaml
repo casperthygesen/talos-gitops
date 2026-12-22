@@ -1,7 +1,5 @@
----
-# Source: cert-manager-csi-driver-spiffe/templates/clusterrolebinding.yaml
-kind: ClusterRoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
 metadata:
   labels:
     app.kubernetes.io/instance: csi-driver-spiffe
@@ -16,13 +14,12 @@ roleRef:
   kind: ClusterRole
   name: cert-manager-csi-driver-spiffe
 subjects:
-  - kind: ServiceAccount
-    name: cert-manager-csi-driver-spiffe
-    namespace: csi-driver-spiffe-system
+- kind: ServiceAccount
+  name: cert-manager-csi-driver-spiffe
+  namespace: csi-driver-spiffe-system
 ---
-# Source: cert-manager-csi-driver-spiffe/templates/clusterrolebinding.yaml
-kind: ClusterRoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
 metadata:
   labels:
     app.kubernetes.io/instance: csi-driver-spiffe
@@ -37,6 +34,6 @@ roleRef:
   kind: ClusterRole
   name: cert-manager-csi-driver-spiffe-approver
 subjects:
-  - kind: ServiceAccount
-    name: cert-manager-csi-driver-spiffe-approver
-    namespace: csi-driver-spiffe-system
+- kind: ServiceAccount
+  name: cert-manager-csi-driver-spiffe-approver
+  namespace: csi-driver-spiffe-system
