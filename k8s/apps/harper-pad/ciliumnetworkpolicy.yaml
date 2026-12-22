@@ -31,11 +31,12 @@ spec:
             - port: "8000"
               protocol: TCP
 ---
-# Default deny for the migrate Job (the empty ingress rule selects no peer), then DNS and the database.
+# Migrate Job: default deny, then DNS and the database. An ingress section makes Cilium enforce ingress for the endpoint, and
+# the empty rule `- {}` allows no peer, so all ingress is denied.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: apps-default-deny-dns-and-db
+  name: migrate-default-deny
   namespace: harper-pad-system
 spec:
   endpointSelector:
