@@ -63,6 +63,8 @@ jobs:
             scripts/ci/check_kind_sops_secrets.py
             scripts/ci/build-flux-paths.sh
             .fluxschema.yml
+            .fluxschema.offline.yml
+            Makefile
             mise.toml
             .github/workflows/validate.yaml
 
@@ -130,8 +132,17 @@ jobs:
       - name: Install tools
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          install_args: "github:fluxcd/flux-schema kustomize"
+          install_args: "github:fluxcd/flux-schema kustomize aqua:google/go-containerregistry"
+      - name: Cache the schemas
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache
+          key: flux-schema-${{ hashFiles('mise.toml', 'Makefile') }}
+      - name: Extract the schemas
+        run: '[ -d .cache/catalog ] || make schemas'
       - name: Validate manifests
+        env:
+          FLUX_SCHEMA_OFFLINE: "1"
         run: ./scripts/validate.sh
       - name: kind deletes the Secrets that only exist encrypted
         run: python3 scripts/ci/check_kind_sops_secrets.py
@@ -148,8 +159,17 @@ jobs:
       - name: Install tools
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          install_args: "yq github:fluxcd/flux-schema kustomize"
+          install_args: "yq github:fluxcd/flux-schema kustomize aqua:google/go-containerregistry"
+      - name: Cache the schemas
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache
+          key: flux-schema-${{ hashFiles('mise.toml', 'Makefile') }}
+      - name: Extract the schemas
+        run: '[ -d .cache/catalog ] || make schemas'
       - name: Build Flux Kustomization paths
+        env:
+          FLUX_SCHEMA_OFFLINE: "1"
         run: ./scripts/ci/build-flux-paths.sh k8s/clusters/homelab
       - name: Build the mirror signer with its generated ConfigMaps
         run: |
