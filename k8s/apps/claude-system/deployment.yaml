@@ -149,7 +149,7 @@ spec:
             - name: GRAFANA_SERVICE_ACCOUNT_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: claude-grafana # SOPS-encrypted (root readme.md), a Grafana service account token with the Viewer role
+                  name: claude-grafana # from the ExternalSecret of the same name (source: secret-store-system, SOPS), a Grafana service account token with the Viewer role
                   key: GRAFANA_SERVICE_ACCOUNT_TOKEN
                   optional: true
             - name: OMNI_ENDPOINT

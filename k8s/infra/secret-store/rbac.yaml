@@ -65,6 +65,7 @@ rules:
       - secrets
     resourceNames:
       - ghcr-pull
+      - claude-grafana
     verbs:
       - get
   # the store checks its own permissions when it is created

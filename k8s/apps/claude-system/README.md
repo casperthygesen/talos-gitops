@@ -102,9 +102,11 @@ token** with the **Viewer** role: the role, not the flag, is what makes it read-
 `GRAFANA_SERVICE_ACCOUNT_TOKEN`, so it is not written to `~/.claude.json` on the PVC.
 
 **Create** the token in Grafana (Administration, Users and access, Service accounts: role Viewer, then Add service account token, with an expiry) and store it
-in `claude-grafana.enc.yaml` as the key `GRAFANA_SERVICE_ACCOUNT_TOKEN` ("Secrets (SOPS)" in the root `readme.md`), then add the file to `kustomization.yaml`. Restart the pod
-(`kubectl -n claude-system rollout restart deploy/claude-rc`): it registers the server only at start, and Reloader does not watch this Secret. Egress: the Grafana pod on port 3000 only (`networkpolicy.yaml`, and `grafana-claude-mcp` in `k8s/infra/kube-prometheus-stack/networkpolicy.yaml`
-for the ingress side). Check with `claude mcp list` in the pod.
+as a SOPS-encrypted Secret `claude-grafana` with the key `GRAFANA_SERVICE_ACCOUNT_TOKEN` in `k8s/infra/secret-store/` (add it to that `kustomization.yaml`; "Secrets (SOPS)" in the root `readme.md`).
+The ExternalSecret `claude-grafana` copies it into `claude-system` (hourly; it reports a sync error until the source exists, like `ghcr-pull`). The reader role
+`reader-claude-system` may `get` only that name. Then restart the pod (`kubectl -n claude-system rollout restart deploy/claude-rc`): it registers the server only at start,
+and Reloader is deliberately not set to watch this Secret, because a restart ends the session. After a rotation, restart again at a convenient time.
+Egress: the Grafana pod on port 3000 only (`networkpolicy.yaml`, and `grafana-claude-mcp` in `k8s/infra/kube-prometheus-stack/networkpolicy.yaml` for the ingress side). Check with `claude mcp list` in the pod.
 
 ## talosctl (read-only, through Omni)
 
