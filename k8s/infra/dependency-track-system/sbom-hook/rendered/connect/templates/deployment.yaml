@@ -6,7 +6,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: redpanda-connect
     app.kubernetes.io/version: 4.118.0
-    helm.sh/chart: redpanda-connect-3.2.37
+    helm.sh/chart: redpanda-connect-3.3.0
   name: sbom-hook
   namespace: dependency-track-system
 spec:
@@ -18,7 +18,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 2dba109591f6455aaa1315b761906de26d843e92b709143158dca1a34e12eb5b
+        checksum/config: b3c0964099b0391cf3028ccf6855eb10d59785a3f0e2a9bf6583c997c1703c9c
         reloader.stakater.com/auto: "true"
       labels:
         app.kubernetes.io/instance: sbom-hook
