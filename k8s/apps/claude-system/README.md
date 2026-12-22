@@ -93,6 +93,19 @@ The Secret is SOPS-encrypted (root `readme.md`). The header holds the literal `$
 expands when it connects, so the token is not written to `~/.claude.json` on the PVC. To rotate, edit the Secret with `sops edit`
 and restart the pod. Egress: `mcp.cloudflare.com` only. Check with `claude mcp list` in the pod.
 
+## Grafana MCP server
+
+The image carries `mcp-grafana` (<https://github.com/grafana/mcp-grafana>). If the Secret `claude-grafana` exists, the deployment registers it as the
+user-scoped MCP server `grafana` at every start, with `--disable-write` (no tools that create or change dashboards, alert rules, annotations and the like).
+It talks to the in-cluster Grafana (`GRAFANA_URL`), which has the login form disabled and Keycloak sign-in only, so the credential is a **service account
+token** with the **Viewer** role: the role, not the flag, is what makes it read-only. The token is passed in the environment variable
+`GRAFANA_SERVICE_ACCOUNT_TOKEN`, so it is not written to `~/.claude.json` on the PVC.
+
+**Create** the token in Grafana (Administration, Users and access, Service accounts: role Viewer, then Add service account token, with an expiry) and store it
+in `claude-grafana.enc.yaml` as the key `GRAFANA_SERVICE_ACCOUNT_TOKEN` ("Secrets (SOPS)" in the root `readme.md`), then add the file to `kustomization.yaml`. Reloader
+(or a manual restart) rolls the pod. Egress: the Grafana pod on port 3000 only (`networkpolicy.yaml`, and `grafana-claude-mcp` in `k8s/infra/kube-prometheus-stack/networkpolicy.yaml`
+for the ingress side). Check with `claude mcp list` in the pod.
+
 ## talosctl (read-only, through Omni)
 
 The image carries `talosctl`. The Talos API is reached through Omni, so the credential is an Omni service account with

@@ -96,6 +96,12 @@ spec:
                 claude mcp add --scope user --transport http cloudflare https://mcp.cloudflare.com/mcp \
                   --header 'Authorization: Bearer $${CLOUDFLARE_API_TOKEN}'
               fi
+              # Grafana MCP server (stdio), read-only: --disable-write drops the tools that create or change dashboards, alert rules and the like.
+              # The token reaches the server through the environment variable, so it stays out of ~/.claude.json on the PVC.
+              claude mcp remove --scope user grafana >/dev/null 2>&1 || true
+              if [ -n "$GRAFANA_SERVICE_ACCOUNT_TOKEN" ]; then
+                claude mcp add --scope user grafana -- mcp-grafana --disable-write
+              fi
               # What `omnictl talosconfig` writes: the Omni endpoint and the service account identity; the key stays in OMNI_SERVICE_ACCOUNT_KEY
               if [ -n "$OMNI_ENDPOINT" ] && [ -n "$OMNI_SERVICE_ACCOUNT_KEY" ]; then
                 mkdir -p "$(dirname "$TALOSCONFIG")"
@@ -137,6 +143,14 @@ spec:
                 secretKeyRef:
                   name: claude-cloudflare # SOPS-encrypted (root readme.md), a Cloudflare API token with Read permissions only
                   key: CLOUDFLARE_API_TOKEN
+                  optional: true
+            - name: GRAFANA_URL
+              value: http://kube-prometheus-stack-grafana.kube-prometheus-stack-system.svc.cluster.local # the full name, see OTEL_EXPORTER_OTLP_ENDPOINT
+            - name: GRAFANA_SERVICE_ACCOUNT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: claude-grafana # SOPS-encrypted (root readme.md), a Grafana service account token with the Viewer role
+                  key: GRAFANA_SERVICE_ACCOUNT_TOKEN
                   optional: true
             - name: OMNI_ENDPOINT
               valueFrom:

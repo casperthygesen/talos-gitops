@@ -32,3 +32,23 @@ spec:
               protocol: ANY
     - toEntities:
         - kube-apiserver
+---
+# The Grafana MCP server of the claude-rc pod (read-only Viewer token). Additive: policies that allow ingress to Grafana from elsewhere stay as they are.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: grafana-claude-mcp
+  namespace: kube-prometheus-stack-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: grafana
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: claude-system
+            k8s:app: claude-rc
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP

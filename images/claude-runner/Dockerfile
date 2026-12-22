@@ -46,6 +46,8 @@ FROM mirror.gcr.io/library/alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e3115
 ARG CLAUDE_CODE_VERSION=2.1.353
 # renovate: datasource=github-releases depName=controlplaneio-fluxcd/flux-operator
 ARG FLUX_OPERATOR_VERSION=0.64.1
+# renovate: datasource=github-releases depName=grafana/mcp-grafana
+ARG MCP_GRAFANA_VERSION=2.10.0
 # renovate: datasource=pypi depName=yamllint
 ARG YAMLLINT_VERSION=1.38.0
 
@@ -96,6 +98,17 @@ RUN base="https://github.com/controlplaneio-fluxcd/flux-operator/releases/downlo
  && tar -xzf "${tarball}" flux-operator-mcp \
  && install -m 0755 flux-operator-mcp /usr/local/bin/flux-operator-mcp \
  && rm -rf "${tarball}" flux-operator-mcp
+
+# Grafana MCP server (https://github.com/grafana/mcp-grafana), a static Go binary, checksum verified against the release's checksums file
+# (anchored with $: the file also lists a .sbom.json next to each tarball). The deployment registers it with --disable-write.
+RUN base="https://github.com/grafana/mcp-grafana/releases/download/v${MCP_GRAFANA_VERSION}" \
+ && tarball="mcp-grafana_Linux_x86_64.tar.gz" \
+ && cd /tmp \
+ && curl -fsSL "${base}/${tarball}" -o "${tarball}" \
+ && curl -fsSL "${base}/mcp-grafana_${MCP_GRAFANA_VERSION}_checksums.txt" | grep -E "  mcp-grafana_Linux_x86_64\.tar\.gz\$" | sha256sum -c - \
+ && tar -xzf "${tarball}" mcp-grafana \
+ && install -m 0755 mcp-grafana /usr/local/bin/mcp-grafana \
+ && rm -rf "${tarball}" mcp-grafana
 
 # yamllint at the version CI pins; Alpine's pip is externally managed, hence --break-system-packages. pip, the GUI/demo
 # parts of the stdlib and bytecode caches are not needed at runtime, so they go in the same layer.
