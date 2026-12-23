@@ -11,6 +11,10 @@ cp /run/zot-ca/ca-bundle.crt /etc/github-runner/zot-ca.crt
 cp /run/zot-ca/ca-bundle.crt /etc/containers/certs.d/192.168.1.240:5000/ca.crt
 umount /run/zot-ca
 cp "$site/10-site.conf" /etc/containers/systemd/github-runner@.container.d/10-site.conf
+# the labels of a VM whose site ConfigMap has them: each runner registers with the LABELS of the config, which the seeding wrote on the first boot only
+if [[ -f "$site/labels" && -f /etc/github-runner/config ]]; then
+  sed -i "s/^LABELS=.*/LABELS=$(cat "$site/labels")/" /etc/github-runner/config
+fi
 
 # the client certificate of zot's identity "build", mounted where BuildKit looks for it (the key is world-readable: the runner user in the
 # container is not root and the disk is only the certificate of this VM); the disk is fixed at the start of the VM, so a renewed certificate
