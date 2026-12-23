@@ -50,9 +50,10 @@ ARG FLUX_OPERATOR_VERSION=0.64.1
 ARG YAMLLINT_VERSION=1.38.0
 
 # The GNU userland keeps the scripts and skills working as on Debian (BusyBox differs in flags); libgcc, libstdc++ and
-# ripgrep are what the musl build of claude needs (USE_BUILTIN_RIPGREP below).
+# ripgrep are what the musl build of claude needs (USE_BUILTIN_RIPGREP below). tini is PID 1 of the pod's start script, so the script needs
+# no signal handling of its own.
 RUN apk add --no-cache \
-      bash git curl ca-certificates openssh-client-default jq python3 py3-pip shellcheck make \
+      tini bash git curl ca-certificates openssh-client-default jq python3 py3-pip shellcheck make \
       coreutils findutils grep sed gawk diffutils libgcc libstdc++ ripgrep
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
