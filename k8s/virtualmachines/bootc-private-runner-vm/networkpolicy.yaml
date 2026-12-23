@@ -151,6 +151,10 @@ spec:
         - matchName: pypi.org
         - matchName: files.pythonhosted.org
 
+        # .NET: packages of image builds, and the runtime that actions/setup-dotnet installs
+        - matchName: api.nuget.org
+        - matchName: builds.dotnet.microsoft.com
+
         # copa checks the end-of-life date of the base OS
         - matchName: endoflife.date
 
