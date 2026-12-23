@@ -60,8 +60,8 @@ input:
 pipeline:
   processors:
     - mapping: |
-        let vm_names = ["claude-vm", "homeserver", "bootc-mirror-runner", "bootc-build-runner", "bootc-e2e-runner", "bootc-iso-runner", "bootc-homeserver-runner"]
-        let tokens = {"claude-vm": env("VM_TOKEN_CLAUDE_VM").or(""), "homeserver": env("VM_TOKEN_HOMESERVER").or(""), "bootc-mirror-runner": env("VM_TOKEN_BOOTC_MIRROR_RUNNER").or(""), "bootc-build-runner": env("VM_TOKEN_BOOTC_POOL_RUNNER").or(""), "bootc-e2e-runner": env("VM_TOKEN_BOOTC_E2E_RUNNER").or(""), "bootc-iso-runner": env("VM_TOKEN_BOOTC_ISO_RUNNER").or(""), "bootc-homeserver-runner": env("VM_TOKEN_BOOTC_HOMESERVER_RUNNER").or("")}
+        let vm_names = ["claude-vm", "homeserver", "bootc-mirror-runner", "bootc-build-runner", "bootc-e2e-runner", "bootc-iso-runner", "bootc-homeserver-runner", "bootc-private-runner"]
+        let tokens = {"claude-vm": env("VM_TOKEN_CLAUDE_VM").or(""), "homeserver": env("VM_TOKEN_HOMESERVER").or(""), "bootc-mirror-runner": env("VM_TOKEN_BOOTC_MIRROR_RUNNER").or(""), "bootc-build-runner": env("VM_TOKEN_BOOTC_POOL_RUNNER").or(""), "bootc-e2e-runner": env("VM_TOKEN_BOOTC_E2E_RUNNER").or(""), "bootc-iso-runner": env("VM_TOKEN_BOOTC_ISO_RUNNER").or(""), "bootc-homeserver-runner": env("VM_TOKEN_BOOTC_HOMESERVER_RUNNER").or(""), "bootc-private-runner": env("VM_TOKEN_BOOTC_PRIVATE_RUNNER").or("")}
         let m = @http_server_request_path.re_find_object("^/api/v1/vms/(?P<vm>[a-z0-9-]+)/(?P<action>[a-z]+)$")
         let vm = if $vm_names.contains($m.vm.or("")) { $m.vm } else { "" }
         let token = if $vm == "" { "" } else { $tokens.get($vm).or("") }
@@ -226,7 +226,7 @@ processor_resources:
   - label: read_latest_digest
     branch:
       request_map: |
-        meta image = if @vm == "bootc-mirror-runner" || @vm == "bootc-build-runner" || @vm == "bootc-e2e-runner" || @vm == "bootc-iso-runner" || @vm == "bootc-homeserver-runner" { "github-runner-bootc" } else { "homeserver-bootc/" + @vm + "-bootc" }
+        meta image = if @vm == "bootc-mirror-runner" || @vm == "bootc-build-runner" || @vm == "bootc-e2e-runner" || @vm == "bootc-iso-runner" || @vm == "bootc-homeserver-runner" || @vm == "bootc-private-runner" { "github-runner-bootc" } else { "homeserver-bootc/" + @vm + "-bootc" }
         root = ""
       processors:
         - cache:
@@ -346,10 +346,13 @@ processor_resources:
           - mapping: 'meta state_bootc_iso_runner = @vm_state'
           - mapping: 'meta vm = "bootc-homeserver-runner"'
           - resource: read_vm_state
+          - mapping: 'meta state_bootc_homeserver_runner = @vm_state'
+          - mapping: 'meta vm = "bootc-private-runner"'
+          - resource: read_vm_state
           - resource: read_vm_groups
           - mapping: |
               root.now = now().ts_unix()
-              root.vms = {"claude-vm": @state_claude_vm, "homeserver": @state_homeserver, "bootc-mirror-runner": @state_bootc_mirror_runner, "bootc-build-runner": @state_bootc_build_runner, "bootc-e2e-runner": @state_bootc_e2e_runner, "bootc-iso-runner": @state_bootc_iso_runner, "bootc-homeserver-runner": @vm_state}
+              root.vms = {"claude-vm": @state_claude_vm, "homeserver": @state_homeserver, "bootc-mirror-runner": @state_bootc_mirror_runner, "bootc-build-runner": @state_bootc_build_runner, "bootc-e2e-runner": @state_bootc_e2e_runner, "bootc-iso-runner": @state_bootc_iso_runner, "bootc-homeserver-runner": @state_bootc_homeserver_runner, "bootc-private-runner": @vm_state}
               root.groups = @vm_groups
 
       # A form on another site cannot add a custom header without a CORS preflight, which this server never answers.

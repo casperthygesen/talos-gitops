@@ -3,7 +3,9 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: arc-runners-system
 resources:
+  - ../vm-upgrade-poll
   - ../bootc-runner-site
+  - externalsecret.yaml
   - virtualmachine.yaml
   - networkpolicy.yaml
   - zot-client-certificate.yaml
@@ -13,6 +15,12 @@ configMapGenerator:
     files:
       - 10-site.conf=runner-site.conf
       - labels=runner-labels
+  # the settings of this VM join the shared poller's ConfigMap, which the patch below renames: bootc-mirror-runner-vm merges its own vm.conf
+  # into a ConfigMap of the same name in this namespace
+  - name: vm-upgrade-poll
+    behavior: merge
+    files:
+      - vm.conf=vm-upgrade-poll.conf
 patches:
   - target:
       kind: ConfigMap
@@ -21,6 +29,13 @@ patches:
       - op: replace
         path: /metadata/name
         value: bootc-private-runner-site
-# virtualmachine.yaml names the ConfigMap, which kustomize does not rewrite in a VirtualMachine
+  - target:
+      kind: ConfigMap
+      name: vm-upgrade-poll
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: bootc-private-upgrade-poll
+# virtualmachine.yaml names the ConfigMaps, which kustomize does not rewrite in a VirtualMachine
 generatorOptions:
   disableNameSuffixHash: true
