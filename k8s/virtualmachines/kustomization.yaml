@@ -13,3 +13,4 @@ resources:
   - bootc-e2e-runner-vm/
   - bootc-iso-runner-vm/
   - bootc-homeserver-runner-vm/
+  - bootc-private-runner-vm/

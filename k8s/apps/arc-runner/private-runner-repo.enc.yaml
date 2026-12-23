@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: private-runner-repo
+  namespace: arc-runners-system
+stringData:
+  repo: ENC[AES256_GCM,data:2Y4D68G2dHpuf56Ao+ncIzL8sj8uXrRrm5SqAEINCZ30qfONNvlH41ZgMJ6K,iv:mreSM+u/+ViE7uJr+eFDMHofGXKZL6NLhJGEvYWIGj0=,tag:N3m37jqBMErpupL+3dq50g==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBVMEJUblZ4RWtGaFNkUWY3
+        R25ndUtYekliazVCWVVGYkZZUTRtL3ZjWFd3Cm12dGdyb3hoSFNNTzhKeVE5eUho
+        bFMzSTVTZlpjU2NLSGhrMmtMaWEvanMKLS0tIDVmYURRZEc0R0szYUNMV0FrcCtm
+        R29vREE1NVRvZlUwQ3djYVpWS04wZlEK7oLOYK5Befq7lqQcwppMMtfiKk2PcH4A
+        lsYyAIXXnE70IBMkSxqC+wiL5m2eQl+LSvLypb6BRQo9g+z+IutsXQ==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1qth3nzg27zdmlzpjl2gedzmt0e5nly84q82knja3fcq365kw6u9qeecy6j
+  encrypted_regex: ^(data|stringData)$
+  lastmodified: "2026-12-23T11:36:07Z"
+  mac: ENC[AES256_GCM,data:nlIlBD0hz3kIwJO1tSHQXMMPdkaSehfpjvoDFaMOiFBoDG5v9WIKdoah9PyUh/gOPG176RfwjZTg4bZx5u3Nk1HGXAU4iniIGbNZ3OUMhm60Mz4GmeHD18S1xIfDyPQjJNIIFSMn/JTCogG25xBsMnoi90S4GfogWNEDCPFwrZU=,iv:vHdDyND7qZ80UQjV9OwSp9nr9sztde7857GisnKObxo=,tag:bST39cooYhv/5TuCPLqA8g==,type:str]
+  version: 3.13.3
