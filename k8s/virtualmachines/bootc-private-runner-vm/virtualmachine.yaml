@@ -1,4 +1,4 @@
-# The privileged runner VM of the label private-build: a github-runner-bootc host whose runners use the image github-actions-runner-docker
+# The privileged runner VM of the private runner pool (runner-labels): a github-runner-bootc host whose runners use the image github-actions-runner-docker
 # (runner-site.conf) and serve the private repository secretcustomer-platform-gitops.
 ---
 apiVersion: kubevirt.io/v1
@@ -135,7 +135,7 @@ spec:
                   mount -o ro /dev/disk/by-id/virtio-GITHUBAPPSECRET001 /run/app-secret
                   github-runner-seed-app --scope repo:casperthygesen/secretcustomer-platform-gitops --app-id "$(cat /run/app-secret/github_app_id)" \
                     --installation-id "$(cat /run/app-secret/github_app_installation_id)" --instances 2 \
-                    --labels self-hosted,Linux,X64,private-build /run/app-secret/github_app_private_key
+                    --labels "$(cat /run/site/labels)" /run/app-secret/github_app_private_key
                   umount /run/app-secret
   dataVolumeTemplates:
     - metadata:

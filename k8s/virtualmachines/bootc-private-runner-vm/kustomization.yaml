@@ -12,6 +12,7 @@ configMapGenerator:
     behavior: merge
     files:
       - 10-site.conf=runner-site.conf
+      - labels=runner-labels
 patches:
   - target:
       kind: ConfigMap

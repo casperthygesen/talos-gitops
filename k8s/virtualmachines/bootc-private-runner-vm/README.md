@@ -1,9 +1,10 @@
 # bootc-private-runner-vm on KubeVirt
 
-The privileged runner VM of the label `private-build`: a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with 2 ephemeral runner
+The privileged runner VM of the private runner pool: a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with 2 ephemeral runner
 instances for the private repository `casperthygesen/secretcustomer-platform-gitops`. Disk, image, size, egress and bring-up are those of `../bootc-build-runner-vm/`, with these differences:
 
-- The only label besides the defaults is `private-build`. The runners do not carry a GitHub-hosted label: GitHub may give such a job to a hosted runner,
+- The labels are in `runner-labels`, applied at every boot: `private-runners` (the pool that any runner of the repository may join), `privileged`
+  (jobs that need root or Docker ask for it too) and `private-build`. The runners do not carry a GitHub-hosted label: GitHub may give such a job to a hosted runner,
   which a private repository pays for.
 - The App of `github-app-auth` must be installed on the repository.
 - The egress allowlist also has the Flux webhook of the repository's staging cluster and the .NET hosts (NuGet and the runtime downloads).
