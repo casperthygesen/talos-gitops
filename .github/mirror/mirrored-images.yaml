@@ -47,7 +47,7 @@ ghcr.io:
       - "2.339.1-20261221.1769"
     casperthygesen/talos-gitops/github-actions-runner-light:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light versioning=semver
-      - "sha256:fda2f721bf33cd616f76b76a56cc8c5c76989b066d17bf3d194cb41430db54d7" # 2.339.1-20261222.2874
+      - "sha256:49a30eeef985b0457e42aae8936805462722120e4c04407fc33639b709981955" # 2.339.1-20261222.2917
     casperthygesen/talos-gitops/mirror-signer:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/mirror-signer versioning=semver
       - "3.1.7-20261220.2477"
