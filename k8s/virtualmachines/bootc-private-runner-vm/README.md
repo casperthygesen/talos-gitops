@@ -8,5 +8,11 @@ instances for the private repository `casperthygesen/secretcustomer-platform-git
 - The App of `github-app-auth` must be installed on the repository.
 - No Update VMs page: cloud-init is inline in `virtualmachine.yaml` and carries no token.
 
-A job is root on the host, so the VM holds nothing but the runners of this one repository. Logs:
+A job is root on the host, so it can read what the VM holds: the private key of the App, which the other runners share, and the zot client certificate of
+the identity `build`, which writes `buildcache/**` and `pr/**`. Whoever can run a job in that repository is trusted like a committer of this one.
+
+The disks are fixed at the start of the VM, so a renewed certificate needs a restart (alert `PrivateRunnerVMCertificateStale`), which kills a running job:
+`virtctl -n arc-runners-system restart bootc-private-runner-vm`.
+
+Logs:
 `kubectl -n arc-runners-system logs -l kubevirt.io/vm=bootc-private-runner-vm -c guest-console-log`.

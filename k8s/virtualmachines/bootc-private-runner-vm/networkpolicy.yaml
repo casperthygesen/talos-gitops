@@ -1,6 +1,6 @@
 # Egress is an allowlist by name, enforced by the host's Cilium. The guest asks the LAN router for DNS
 # (virtualmachine.yaml), and the DNS rule below puts Cilium's DNS proxy in front of the router, which is how toFQDNs learns
-# the addresses. The upstream rules are those of the ARC runner pods (k8s/apps/arc-runner/networkpolicy.yaml), whose jobs move here.
+# the addresses. The upstream rules are those of the ARC runner pods (k8s/apps/arc-runner/networkpolicy.yaml), which cover what the jobs of this VM fetch.
 # No ingress: nothing in the LAN needs to reach the VM.
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
