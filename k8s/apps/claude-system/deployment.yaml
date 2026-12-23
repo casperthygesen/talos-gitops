@@ -72,11 +72,7 @@ spec:
         - name: claude
           # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/claude-runner versioning=semver
           image: ghcr.io/casperthygesen/talos-gitops/claude-runner:2.1.353-20261221.3313@sha256:290d0dc2be04dc782caf95a878343b7ce1c1d3b5b09f25252ca8cbb1c0ee56e7
-          # tini is PID 1 and sends SIGTERM to the whole process group, so the loop at the end needs no child bookkeeping
           command:
-            - "tini"
-            - "-g"
-            - "--"
             - "/bin/bash"
             - "-c"
           args:
@@ -108,13 +104,16 @@ spec:
               fi
               # `auth status` still passes with an expired login that cannot be refreshed, and remote-control then exits. A restart would crash-loop
               # with too little time to log in, so the container stays up and starts remote-control again after `claude auth login`.
-              # tini -g sends SIGTERM to remote-control too. bash runs this trap only once remote-control has exited, so its shutdown is not cut off by
-              # tini exiting (which would end every process of the container).
-              trap 'exit 0' TERM
+              # bash is PID 1 now and passes SIGTERM on itself; sleeping in the background lets the trap run at once.
+              trap 'kill -TERM "$child" 2>/dev/null; wait "$child"; exit 0' TERM
               while :; do
-                claude remote-control --name homelab
+                claude remote-control --name homelab &
+                child=$!
+                wait "$child"
                 echo "remote-control stopped (exit $?): kubectl -n claude-system exec -it deploy/claude-rc -- claude auth login"
-                sleep 30
+                sleep 30 &
+                child=$!
+                wait "$child"
               done
           env:
             - name: DISABLE_AUTOUPDATER
