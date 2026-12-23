@@ -9,7 +9,6 @@ resources:
   - serviceaccount.yaml
   - networkpolicy.yaml
   - github-app-auth.enc.yaml
-  - private-runner-repo.enc.yaml
   - certificate.yaml
   - cronjob.yaml
   - clusterspiffeid-bootc-files.yaml
