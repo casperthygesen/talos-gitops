@@ -39,7 +39,7 @@ spec:
       initContainers:
         - name: build
           # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
-          image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261216.2132@sha256:7a4a55ca04cca6d3046bcef7a64957055f53b253b18c55ade1fac1d638985832
+          image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261222.3353@sha256:508492674716ccd9b0fba801d87695edba53dc70876721fd7f8133b4d8801435
           command:
             - /bin/sh
             - /build/build.sh
