@@ -24,6 +24,7 @@ The repository variable `HOSTED_RUNNERS` selects the pool for every job that use
 - `bootc-e2e` is the label of the second privileged VM (`k8s/virtualmachines/bootc-e2e-runner-vm/`): 1 runner at 10 GiB that also carries `arc-talos-gitops-e2e` and `ubuntu-latest`.
 - `bootc-iso` is the label of the third privileged VM (`k8s/virtualmachines/bootc-iso-runner-vm/`): 1 runner at 8 GiB of the repository `github-runner-bootc` that also carries `arc-github-runner-bootc-iso`, the label of its ISO workflows.
 - `bootc-homeserver` is the label of the fourth privileged VM (`k8s/virtualmachines/bootc-homeserver-runner-vm/`): 1 runner at 8 GiB of the repository `homeserver-bootc` that also carries `arc-homeserver-bootc-build`, the label of its image builds.
+- `private-build` is the label of the privileged VM `k8s/virtualmachines/bootc-private-runner-vm/`: 2 runners for `casperthygesen/secretcustomer-platform-gitops`. It serves no job of this repository.
 - Fork PRs are disabled for the repository, so the jobs have no fork guard.
 - The `arc-*` labels are listed in `.github/actionlint.yaml`.
 - Sizes and volumes: `docs/storage.md`. Privileges: `docs/security.md`.

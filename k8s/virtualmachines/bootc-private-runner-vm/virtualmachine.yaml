@@ -1,0 +1,160 @@
+# The privileged runner VM of the label private-build: a github-runner-bootc host whose runners use the image github-actions-runner-docker
+# (runner-site.conf) and serve the private repository secretcustomer-platform-gitops.
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: bootc-private-runner-vm
+  namespace: arc-runners-system
+spec:
+  runStrategy: Always
+  template:
+    metadata:
+      labels:
+        kubevirt.io/vm: bootc-private-runner-vm
+    spec:
+      # Batch work: never preempts another pod and is the first to give way (PriorityClass low)
+      priorityClassName: low
+      # Any node that can run VMs: the scheduler places it by the memory request (the disk then ties it to that node)
+      nodeSelector:
+        kubevirt.io/schedulable: "true"
+      # small-cpu nodes (patches/homelab/nodes/*/cpu.yaml): the builds go elsewhere when there is room
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: node.homelab/small-cpu
+                    operator: DoesNotExist
+      # The guest asks the LAN router for DNS; the network policy puts Cilium's DNS proxy in front of it. The kube-dns
+      # ClusterIP does not answer a guest.
+      dnsPolicy: None
+      dnsConfig:
+        nameservers:
+          - 192.168.1.1
+      # Ready only while the runner image check passed (verify-runner-image.sh keeps the marker file): a guest-agent exec, so a failed check shows as the
+      # condition Ready=False of the VM (alert RunnerVMImageNotVerified). The delay covers the boot and the pull of the verifier image.
+      readinessProbe:
+        exec:
+          command:
+            - cat
+            - /run/verify-runner-image-ok
+        initialDelaySeconds: 600
+        periodSeconds: 60
+        timeoutSeconds: 10
+        failureThreshold: 3
+      domain:
+        firmware:
+          bootloader:
+            efi:
+              secureBoot: false
+        cpu:
+          cores: 2
+        memory:
+          guest: 8Gi
+        devices:
+          logSerialConsole: true
+          disks:
+            - name: rootdisk
+              disk:
+                bus: virtio
+            - name: cloudinitdisk
+              disk:
+                bus: virtio
+            - name: app-secret
+              serial: GITHUBAPPSECRET001
+              disk:
+                bus: virtio
+            - name: zot-ca
+              serial: ZOTCABUNDLE00001
+              disk:
+                bus: virtio
+            - name: runner-site
+              serial: RUNNERSITE000001
+              disk:
+                bus: virtio
+            - name: zot-client
+              serial: ZOTCLIENT0000001
+              disk:
+                bus: virtio
+          interfaces:
+            - name: default
+              masquerade: {}
+              model: virtio
+              # the guest only makes outbound connections; the namespace policy admits no ingress
+        resources:
+          requests:
+            cpu: 200m
+            memory: 8Gi
+          limits:
+            cpu: 2
+            memory: 9Gi
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: rootdisk
+          dataVolume:
+            name: bootc-private-runner-vm-rootdisk
+        # the files github_app_id, github_app_installation_id and github_app_private_key of the ARC scale sets' App, read-only
+        - name: app-secret
+          secret:
+            secretName: github-app-auth
+        # the CA of zot's certificate (trust-manager bundle, file ca-bundle.crt): for the host's pull of the runner image and, mounted
+        # into the runner container, for the jobs
+        - name: zot-ca
+          configMap:
+            name: portableinfo-internal-ca-bundle
+        # the client certificate of zot's identity "build" (cert-manager Secret zot-client-private-vm: tls.crt, tls.key): boot.sh copies it into the guest
+        # and a drop-in mounts it into the runner container, where BuildKit presents it to zot (setup-buildx)
+        - name: zot-client
+          secret:
+            secretName: zot-client-private-vm
+        # the drop-in of the runner unit (runner-site.conf) and boot.sh, which copies it into the guest on every boot
+        - name: runner-site
+          configMap:
+            name: bootc-private-runner-site
+        - name: cloudinitdisk
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              # bootcmd runs on every boot, runcmd once per instance (KubeVirt keeps the instance id of a VM).
+              bootcmd:
+                - |
+                  udevadm settle
+                  install -d /run/runner-site /run/site
+                  mount -o ro /dev/disk/by-id/virtio-RUNNERSITE000001 /run/runner-site
+                  cp /run/runner-site/* /run/site/
+                  umount /run/runner-site
+                  bash /run/site/boot.sh
+              runcmd:
+                - |
+                  set -eu
+                  mkdir -p /run/app-secret
+                  mount -o ro /dev/disk/by-id/virtio-GITHUBAPPSECRET001 /run/app-secret
+                  github-runner-seed-app --scope repo:casperthygesen/secretcustomer-platform-gitops --app-id "$(cat /run/app-secret/github_app_id)" \
+                    --installation-id "$(cat /run/app-secret/github_app_installation_id)" --instances 2 \
+                    --labels self-hosted,Linux,X64,private-build /run/app-secret/github_app_private_key
+                  umount /run/app-secret
+  dataVolumeTemplates:
+    - metadata:
+        name: bootc-private-runner-vm-rootdisk
+        labels:
+          # DataVolume label -> PVC -> importer pod: gives the importer the public CA bundle (policy inject-trust-bundle).
+          trust.portableinfo.cloud/public: "true"
+      spec:
+        source:
+          registry:
+            # published by publish-containerdisk.yaml of github-runner-bootc (weekly, `latest`); the virtual size of the disk is 80G
+            url: docker://ghcr.io/casperthygesen/github-runner-bootc/containerdisk:latest
+        storage:
+          accessModes:
+            - ReadWriteOnce
+          storageClassName: lvm-fast
+          # a filesystem volume: the CDI importer cannot open a raw block volume here (#1883)
+          volumeMode: Filesystem
+          resources:
+            requests:
+              # the root filesystem does not grow into a larger volume (github-runner-bootc docs/install.md): the size of the disk
+              storage: 80Gi

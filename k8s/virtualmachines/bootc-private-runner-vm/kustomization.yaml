@@ -1,0 +1,25 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: arc-runners-system
+resources:
+  - ../bootc-runner-site
+  - virtualmachine.yaml
+  - networkpolicy.yaml
+  - zot-client-certificate.yaml
+configMapGenerator:
+  - name: bootc-runner-site
+    behavior: merge
+    files:
+      - 10-site.conf=runner-site.conf
+patches:
+  - target:
+      kind: ConfigMap
+      name: bootc-runner-site
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: bootc-private-runner-site
+# virtualmachine.yaml names the ConfigMap, which kustomize does not rewrite in a VirtualMachine
+generatorOptions:
+  disableNameSuffixHash: true
