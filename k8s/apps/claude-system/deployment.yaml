@@ -72,7 +72,11 @@ spec:
         - name: claude
           # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/claude-runner versioning=semver
           image: ghcr.io/casperthygesen/talos-gitops/claude-runner:2.1.353-20261221.3313@sha256:290d0dc2be04dc782caf95a878343b7ce1c1d3b5b09f25252ca8cbb1c0ee56e7
+          # tini is PID 1 and sends SIGTERM to the whole process group, so the loop at the end stops at once without a trap
           command:
+            - "tini"
+            - "-g"
+            - "--"
             - "/bin/bash"
             - "-c"
           args:
@@ -82,7 +86,7 @@ spec:
               # copied, not linked: Claude Code also writes to ~/.claude/skills. The */ glob skips the ConfigMap's ..data directories.
               mkdir -p "$HOME/.claude/skills"
               cp -rfL /etc/claude-skills/*/ "$HOME/.claude/skills/"
-              # `auth status` exits non-zero when logged out; a bare file check let a stale login through and `remote-control` then crash-looped
+              # `auth status` exits non-zero when logged out, not when the login has expired: the loop at the end covers that
               until claude auth status >/dev/null 2>&1; do
                 echo "not logged in: kubectl -n claude-system exec -it deploy/claude-rc -- claude auth login"
                 sleep 30
@@ -102,7 +106,13 @@ spec:
                 printf 'context: omni\ncontexts:\n  omni:\n    endpoints:\n      - %s\n    auth:\n      siderov1:\n        identity: claude-rc-pod@serviceaccount.omni.sidero.dev\n' \
                   "$OMNI_ENDPOINT" > "$TALOSCONFIG"
               fi
-              exec claude remote-control --name homelab
+              # `auth status` still passes with an expired login that cannot be refreshed, and remote-control then exits. A restart would crash-loop
+              # with too little time to log in, so the container stays up and starts remote-control again after `claude auth login`.
+              while :; do
+                claude remote-control --name homelab
+                echo "remote-control stopped (exit $?): kubectl -n claude-system exec -it deploy/claude-rc -- claude auth login"
+                sleep 30
+              done
           env:
             - name: DISABLE_AUTOUPDATER
               value: "1" # the binary is baked into the image

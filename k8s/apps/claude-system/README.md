@@ -74,6 +74,9 @@ pod starts `claude remote-control` and the session appears at <https://claude.ai
 its token refreshes stay on the PVC, so restarts need no new login. To sign out, delete the
 `claude-home-lvm` PVC. The PVC holds your login: anyone with node access can act as you.
 
+When the login expires and cannot be refreshed, the pod keeps running and logs `remote-control stopped`. Log in again the same way;
+the session comes back within 30 seconds.
+
 ## Flux MCP server
 
 The image carries `flux-operator-mcp` (<https://fluxcd.control-plane.io/mcp/>). The deployment registers it as the
