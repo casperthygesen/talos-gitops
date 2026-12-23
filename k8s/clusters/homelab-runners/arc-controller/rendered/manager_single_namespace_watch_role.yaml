@@ -1,10 +1,10 @@
 ---
-# Source: gha-runner-scale-set-controller/templates/manager_cluster_role.yaml
+# Source: gha-runner-scale-set-controller/templates/manager_single_namespace_watch_role.yaml
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
+kind: Role
 metadata:
-  name: gha-runner-scale-set-controller-gha-rs-controller
-  namespace: arc-controller-system
+  name: gha-runner-scale-set-controller-gha-rs-controller-single-namespace-watch
+  namespace: arc-runners-system
 rules:
   - apiGroups:
       - actions.github.com
@@ -31,33 +31,6 @@ rules:
       - autoscalingrunnersets/status
     verbs:
       - get
-      - patch
-      - update
-  - apiGroups:
-      - actions.github.com
-    resources:
-      - autoscalinglisteners
-    verbs:
-      - create
-      - delete
-      - get
-      - list
-      - patch
-      - update
-      - watch
-  - apiGroups:
-      - actions.github.com
-    resources:
-      - autoscalinglisteners/status
-    verbs:
-      - get
-      - patch
-      - update
-  - apiGroups:
-      - actions.github.com
-    resources:
-      - autoscalinglisteners/finalizers
-    verbs:
       - patch
       - update
   - apiGroups:
@@ -114,6 +87,13 @@ rules:
       - get
       - patch
       - update
+  - apiGroups:
+      - actions.github.com
+    resources:
+      - autoscalinglisteners
+    verbs:
+      - list
+      - watch
   - apiGroups:
       - ""
     resources:

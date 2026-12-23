@@ -15,6 +15,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     actions.github.com/controller-service-account-namespace: arc-controller-system
     actions.github.com/controller-service-account-name: gha-runner-scale-set-controller-gha-rs-controller
+    actions.github.com/controller-watch-single-namespace: arc-runners-system
 spec:
   replicas: 1
   selector:
@@ -49,6 +50,7 @@ spec:
             - "--auto-scaling-runner-set-only"
             - "--log-level=debug"
             - "--log-format=text"
+            - "--watch-single-namespace=arc-runners-system"
             - "--autoscaling-runner-set-max-concurrent-reconciles=2"
             - "--autoscaling-listener-max-concurrent-reconciles=2"
             - "--ephemeral-runner-set-max-concurrent-reconciles=2"
