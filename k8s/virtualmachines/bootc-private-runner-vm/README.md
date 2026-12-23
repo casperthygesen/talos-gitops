@@ -6,7 +6,7 @@ instances for the private repository `casperthygesen/secretcustomer-platform-git
 - The only label besides the defaults is `private-build`. The runners do not carry a GitHub-hosted label: GitHub may give such a job to a hosted runner,
   which a private repository pays for.
 - The App of `github-app-auth` must be installed on the repository.
-- The egress allowlist also has the Flux webhook of the repository's staging cluster.
+- The egress allowlist also has the Flux webhook of the repository's staging cluster and the .NET hosts (NuGet and the runtime downloads).
 - No Update VMs page: cloud-init is inline in `virtualmachine.yaml` and carries no token.
 
 A job is root on the host, so it can read what the VM holds: the private key of the App, which the other runners share, and the zot client certificate of
