@@ -46,6 +46,14 @@ spec:
         - ports:
             - port: "5000"
               protocol: TCP
+    # the Flux webhook of the staging cluster of secretcustomer-platform-gitops (flux-webhook.<PLATFORM_DOMAIN> of its aks-staging), which its
+    # publish job calls; the name holds the cluster's address
+    - toFQDNs:
+        - matchName: flux-webhook.20.215.140.78.sslip.io
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
     # gha-cache: the guest dials gha-cache-lb 192.168.1.250, which Cilium translates to the cache pod
     - toEndpoints:
         - matchLabels:
