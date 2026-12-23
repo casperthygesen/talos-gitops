@@ -6,7 +6,7 @@ Their network policy is `networkpolicy.yaml`, their secrets come from the `secre
 
 ## Update VMs buttons
 
-`vm-upgrade/` holds a Redpanda Connect with one in-memory flag per VM (`claude-vm`, `homeserver`, `bootc-mirror-runner`, `bootc-build-runner`, `bootc-e2e-runner`, `bootc-iso-runner`, `bootc-homeserver-runner`) and two listeners. Each VM polls its flag and
+`vm-upgrade/` holds a Redpanda Connect with one in-memory flag per VM (`claude-vm`, `homeserver`, `bootc-mirror-runner`, `bootc-build-runner`, `bootc-e2e-runner`, `bootc-iso-runner`, `bootc-homeserver-runner`, `bootc-private-runner`) and two listeners. Each VM polls its flag and
 runs `bootc upgrade --apply` itself (units in [homeserver-bootc](https://github.com/casperthygesen/homeserver-bootc)); the cluster never connects to
 a VM and never sends it a command. The Restart button is a different thing: the page forwards it, with the passkey signature, to `vm-restart` (`k8s/apps/vm-restart-system/`), which restarts the VM through the Kubernetes API; the page holds no right for it. The page also shows the digest of each VM's latest image in `ghcr.io` (cached 5 minutes, read with the `ghcr-pull`
 read:packages token like the cockpit page, egress to `ghcr.io` only) and marks a VM "Update available" when it runs an older one; without the Secret
@@ -52,7 +52,7 @@ sequenceDiagram
 | `:8080` page | Omni service exposer, `Service/vm-upgrade` (port 50092, behind Omni login) | `GET /` the page, `GET /api/v1/status`, `POST /api/v1/vms/<vm>/upgrade` (needs the header `X-Requested-With: vm-upgrade-button`, so a form on another site cannot post it) |
 | `:8081` poll | MetalLB `vm-upgrade-lb`, 192.168.1.244, plain HTTP; every request needs the `X-Upgrade-Token` of the VM in the path | `POST /api/v1/vms/<vm>/report`: the VM's booted and staged ostree deployment (also counts as a poll); `POST /api/v1/vms/<vm>/claim`: answers `{"upgrade": true}` once per click, then clears the flag |
 
-`<vm>` is `claude-vm`, `homeserver`, `bootc-mirror-runner`, `bootc-build-runner` `bootc-e2e-runner`, `bootc-iso-runner` or `bootc-homeserver-runner` (the list is `vm_names` in `redpanda-connect.yaml`); anything else is a 404. A further VM needs its name there, two more lines in
+`<vm>` is `claude-vm`, `homeserver`, `bootc-mirror-runner`, `bootc-build-runner` `bootc-e2e-runner`, `bootc-iso-runner`, `bootc-homeserver-runner` or `bootc-private-runner` (the list is `vm_names` in `redpanda-connect.yaml`); anything else is a 404. `bootc-private-runner` has no token and no poller, so the page can only restart it. A further VM needs its name there, two more lines in
 the `/api/v1/status` handler, its pod selector in `CiliumNetworkPolicy/vm-upgrade` (ingress and egress), a label in `index.html`, a token (a `Password`
 generator and `PushSecret` in `k8s/infra/secret-store/`, an entry in `vm-upgrade/externalsecret.yaml` plus a way into the guest (below), an env var in `deployment.yaml`), and the `dnsConfig` in the VM's `virtualmachine.yaml`.
 

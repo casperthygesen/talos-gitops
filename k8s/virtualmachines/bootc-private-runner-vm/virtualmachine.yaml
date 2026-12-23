@@ -6,6 +6,9 @@ kind: VirtualMachine
 metadata:
   name: bootc-private-runner-vm
   namespace: arc-runners-system
+  annotations:
+    vm-upgrade.portableinfo.cloud/name: bootc-private-runner
+    vm-upgrade.portableinfo.cloud/group: github-runner-bootc
 spec:
   runStrategy: Always
   template:
