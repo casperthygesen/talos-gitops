@@ -52,5 +52,7 @@ rules:
   - roles
   - rolebindings
   verbs:
+  - create
+  - delete
   - get
   - patch
