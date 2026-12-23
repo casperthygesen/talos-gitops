@@ -18,6 +18,15 @@ spec:
       # Any node that can run VMs: the scheduler places it by the memory request (the disk then ties it to that node)
       nodeSelector:
         kubevirt.io/schedulable: "true"
+      # small-cpu nodes (patches/homelab/nodes/*/cpu.yaml): the builds go elsewhere when there is room
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: node.homelab/small-cpu
+                    operator: DoesNotExist
       # The guest asks the LAN router for DNS; the network policy puts Cilium's DNS proxy in front of it. The kube-dns
       # ClusterIP does not answer a guest.
       dnsPolicy: None
