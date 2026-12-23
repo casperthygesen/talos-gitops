@@ -23,8 +23,9 @@ spec:
       retries: 3
   # The chart has no values for either patch. The ServiceAccount: no runner pod calls the API (containerMode is empty). The Role of the controller:
   # only what the controller does in this namespace (controllers/actions.github.com of the chart's version): it creates, reads, lists and deletes the
-  # jitconfig Secret of each runner (the name is the runner's, so resourceNames do not fit), and the pods; it only removes finalizers from
-  # the ServiceAccount, Role and RoleBinding. Container mode kubernetes and a proxy are not used, which are what need more.
+  # jitconfig Secret of each runner (the name is the runner's, so resourceNames do not fit), and the pods; it does the same with the
+  # listener's Role and RoleBinding, and only removes a finalizer from the ServiceAccount. Container mode kubernetes and a proxy are not used,
+  # which are what need more.
   postRenderers:
     - kustomize:
         patches:
@@ -55,7 +56,7 @@ spec:
                     verbs: [get, patch]
                   - apiGroups: [rbac.authorization.k8s.io]
                     resources: [roles, rolebindings]
-                    verbs: [get, patch]
+                    verbs: [create, delete, get, patch]
   values:
     resourceMeta:
       ephemeralRunner:
