@@ -14,7 +14,10 @@ A job is root on the host, so it can read what the VM holds: the private key of 
 the identity `build`, which writes `buildcache/**` and `pr/**`. Whoever can run a job in that repository is trusted like a committer of this one.
 
 The disks are fixed at the start of the VM, so a renewed certificate needs a restart (alert `PrivateRunnerVMCertificateStale`), which kills a running job:
-the Restart button of the Update VMs page or `virtctl -n arc-runners-system restart bootc-private-runner-vm`.
+the Restart button of the Update VMs page or `virtctl -n arc-runners-system restart bootc-private-b-runner-vm`.
+
+The VM is replaced through Git: change the letter in its name (`-b-`, the alert `RunnerVMImageNotVerified` matches `bootc-.*-runner-vm`) in `virtualmachine.yaml`, in `k8s/apps/vm-restart-system/` (`deployment.yaml`, `rbac.yaml`), in
+the alert `PrivateRunnerVMCertificateStale` and above. Flux creates the new VM on a fresh disk and deletes the old one with its disk, which kills a running job.
 
 Logs:
 `kubectl -n arc-runners-system logs -l kubevirt.io/vm=bootc-private-runner-vm -c guest-console-log`.
