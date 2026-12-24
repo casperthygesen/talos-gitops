@@ -106,6 +106,8 @@ spec:
         - matchName: mirror.gcr.io
         - matchName: gcr.io
         - matchName: registry.k8s.io
+        # Artifact Registry, where registry.k8s.io redirects to and the repository's Polaris image comes from
+        - matchPattern: "*.pkg.dev"
         - matchName: registry-1.docker.io
         - matchName: auth.docker.io
         - matchName: production.cloudflare.docker.com
