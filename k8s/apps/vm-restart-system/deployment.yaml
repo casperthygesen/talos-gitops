@@ -32,7 +32,7 @@ spec:
           env:
             # page name = namespace/name of the VirtualMachine; the Roles of rbac.yaml name the same VMs
             - name: VMS
-              value: claude-vm=claude-vm-system/claude-vm,homeserver=homeserver-vm-system/homeserver-vm,bootc-mirror-runner=arc-runners-system/bootc-mirror-runner-vm,bootc-build-runner=arc-runners-system/bootc-build-runner-vm,bootc-e2e-runner=arc-runners-system/bootc-e2e-runner-vm,bootc-iso-runner=arc-runners-system/bootc-iso-runner-vm,bootc-homeserver-runner=arc-runners-system/bootc-homeserver-runner-vm,bootc-private-runner=arc-runners-system/bootc-private-runner-vm
+              value: claude-vm=claude-vm-system/claude-vm,homeserver=homeserver-vm-system/homeserver-vm,bootc-mirror-runner=arc-runners-system/bootc-mirror-runner-vm,bootc-build-runner=arc-runners-system/bootc-build-runner-vm,bootc-e2e-runner=arc-runners-system/bootc-e2e-runner-vm,bootc-iso-runner=arc-runners-system/bootc-iso-runner-vm,bootc-homeserver-runner=arc-runners-system/bootc-homeserver-runner-vm,bootc-private-runner=arc-runners-system/bootc-private-b-runner-vm
             # the page's origin: the passkey is bound to its host name
             - name: ORIGIN
               value: https://vmupgrade-portableinfo.workload.eu-central-1.omni.siderolabs.io

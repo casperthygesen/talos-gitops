@@ -4,7 +4,8 @@
 apiVersion: kubevirt.io/v1
 kind: VirtualMachine
 metadata:
-  name: bootc-private-runner-vm
+  # another letter replaces the VM by one with a fresh disk; the label below, which the network policies select, stays
+  name: bootc-private-b-runner-vm
   namespace: arc-runners-system
   annotations:
     vm-upgrade.portableinfo.cloud/name: bootc-private-runner
@@ -99,7 +100,7 @@ spec:
       volumes:
         - name: rootdisk
           dataVolume:
-            name: bootc-private-runner-vm-rootdisk
+            name: bootc-private-b-runner-vm-rootdisk
         # the files github_app_id, github_app_installation_id and github_app_private_key of the ARC scale sets' App, read-only
         - name: app-secret
           secret:
@@ -142,7 +143,7 @@ spec:
                   umount /run/app-secret
   dataVolumeTemplates:
     - metadata:
-        name: bootc-private-runner-vm-rootdisk
+        name: bootc-private-b-runner-vm-rootdisk
         labels:
           # DataVolume label -> PVC -> importer pod: gives the importer the public CA bundle (policy inject-trust-bundle).
           trust.portableinfo.cloud/public: "true"
