@@ -1,5 +1,8 @@
 # bootc-e2e-runner-vm on KubeVirt
 
+The VM is halted (`runStrategy: Halted`): no runner carries `arc-talos-gitops-e2e`, so keep `HOSTED_RUNNERS` off `false`. To start it, set
+`runStrategy: Always` and remove its name from the alert exclusions in `k8s/infra/kube-prometheus-stack/prometheusrule-kubevirt.yaml`.
+
 The privileged runner VM of the label `bootc-e2e` (issue #2454, one VM per runner label): a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with 1 ephemeral runner
 instances for `casperthygesen/talos-gitops`, label `bootc-e2e`. A job is root on the host (privileged runner container with a Docker daemon), so the
 host holds nothing but its runners. 2 vCPU, 10 GiB (the kind cluster of the e2e set it replaces: a 10 GiB Docker daemon), on any node that runs VMs, an 80Gi `lvm-fast` filesystem volume, UEFI, pod network with no ingress, in
