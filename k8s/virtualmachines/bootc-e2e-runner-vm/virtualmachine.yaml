@@ -11,7 +11,8 @@ metadata:
     vm-upgrade.portableinfo.cloud/name: bootc-e2e-runner
     vm-upgrade.portableinfo.cloud/group: github-runner-bootc
 spec:
-  runStrategy: Always
+  # Halted to free its memory; the disk is kept.
+  runStrategy: Halted
   template:
     metadata:
       labels:

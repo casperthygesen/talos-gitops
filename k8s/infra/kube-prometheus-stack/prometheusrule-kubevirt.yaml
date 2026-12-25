@@ -11,7 +11,8 @@ spec:
     - name: kubevirt-vm
       rules:
         - alert: VirtualMachineNotRunning
-          expr: kubevirt_vm_info{status_group!="running"} == 1
+          # bootc-e2e-runner-vm is halted on purpose.
+          expr: kubevirt_vm_info{status_group!="running", name!="bootc-e2e-runner-vm"} == 1
           for: 15m
           labels:
             severity: warning
@@ -101,7 +102,7 @@ spec:
         # The readiness probe of the bootc runner VMs reads the marker of verify-runner-image.sh (k8s/virtualmachines/bootc-runner-site/): without it the runner image has no signature
         # of the images key (the mirror VM runs anyway, the others do not start the runner). Ready is also False while a VM stops or starts; VirtualMachineNotRunning covers that.
         - alert: RunnerVMImageNotVerified
-          expr: kube_customresource_virtualmachine_condition{namespace="arc-runners-system", name=~"bootc-.*-runner-vm", type="Ready", status="False"} == 1
+          expr: kube_customresource_virtualmachine_condition{namespace="arc-runners-system", name=~"bootc-.*-runner-vm", name!="bootc-e2e-runner-vm", type="Ready", status="False"} == 1
           for: 15m
           labels:
             severity: warning
