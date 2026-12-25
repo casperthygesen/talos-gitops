@@ -13,7 +13,7 @@ registry.k8s.io:
     coredns/coredns:
       - "v1.14.7"
     etcd:
-      - "v3.7.4"
+      - "v3.7.5"
     kube-apiserver:
       - "v1.37.4"
     kube-controller-manager:
