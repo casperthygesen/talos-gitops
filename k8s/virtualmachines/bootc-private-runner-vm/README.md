@@ -3,7 +3,7 @@
 The privileged runner VM of the private runner pool: a [github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc) host with one ephemeral runner
 instance for the private repository `casperthygesen/secretcustomer-platform-gitops`. Disk, image, size, egress and bring-up are those of `../bootc-build-runner-vm/`, with these differences:
 
-- One runner with 10 GiB, not two: a runner gets an equal share of the CPUs and the memory of the VM (`github-runner-seed-app`), and the kind
+- One runner, not two: a runner gets an equal share of the CPUs and the memory of the VM (`github-runner-seed-app`), and the kind
   cluster of the repository's end-to-end test needs both cores. The share is set at the first boot, so a change of it takes a new VM (below).
 - The labels are in `runner-labels`, applied at every boot: `private-runners` (the pool that any runner of the repository may join), `privileged`
   (jobs that need root or Docker ask for it too) and `private-build`. The runners do not carry a GitHub-hosted label: GitHub may give such a job to a hosted runner,
