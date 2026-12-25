@@ -51,7 +51,7 @@ spec:
         - alert: PrivateRunnerVMCertificateStale
           expr: |
             (certmanager_certificate_expiration_timestamp_seconds{namespace="arc-runners-system", name="zot-client-private-vm"} - 8760 * 3600)
-              > scalar(kubevirt_vm_running_status_last_transition_timestamp_seconds{namespace="arc-runners-system", name="bootc-private-b-runner-vm"})
+              > scalar(kubevirt_vm_running_status_last_transition_timestamp_seconds{namespace="arc-runners-system", name="bootc-private-c-runner-vm"})
           for: 1h
           labels:
             severity: warning
