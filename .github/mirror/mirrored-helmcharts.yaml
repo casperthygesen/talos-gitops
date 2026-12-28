@@ -20,8 +20,8 @@ ghcr.io:
       # renovate: datasource=docker depName=ghcr.io/aquasecurity/helm-charts/trivy-operator
       - "sha256:39caa565eaac9388bf5d86b9853e7535ae41703b4068475ea553c3e97754c06f" # 0.32.1
     casperthygesen/talos-gitops/charts/connect:
-      # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/charts/connect
-      - "sha256:db85982c63e78e81aad0c787787b0b3b6e6da7243dbd9f3048b3a935120e5a51" # 3.2.37
+      # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/charts/connect versioning=docker
+      - "sha256:e3f6749bc85440a8e75149a8efb7a1025890b6f250a2812c839af95b69c3bdb4" # 3.3.0
     casperthygesen/talos-gitops/charts/juicefs-csi-driver:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/charts/juicefs-csi-driver
       - "sha256:6cfb89cfb4e76863270372e09c62763d5e8d4f9e557fb9146bed36edffdecfc1" # 0.34.0
