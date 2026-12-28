@@ -65,8 +65,8 @@ ghcr.io:
       # renovate: datasource=docker depName=ghcr.io/openebs/charts/lvm-localpv
       - "sha256:944d2ea3912f46a6ef75666a92be13310469a9006df378582e5bd776987fce34" # 1.10.1
     project-zot/helm-charts/zot:
-      # renovate: datasource=docker depName=ghcr.io/project-zot/helm-charts/zot
-      - "sha256:f9e20e8a77b4a1fa53bc13d485ca9e3359c42b9c61aab86bf55cb76ef4383a25" # 0.2.2
+      # renovate: datasource=docker depName=ghcr.io/project-zot/helm-charts/zot versioning=docker
+      - "sha256:e6a4edd75848a6a80b8156ced6de060137a07edfe48173ed09dfef3d3ab6f0ef" # 0.2.3
     prometheus-community/charts/kube-state-metrics:
       # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/kube-state-metrics
       - "sha256:53c710a305ceed4efca45973bb9982ca5108099eedb3f5913feebf05195003bf" # 9.2.0
