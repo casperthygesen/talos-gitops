@@ -65,7 +65,7 @@ ghcr.io:
       - "sha256:7a4a55ca04cca6d3046bcef7a64957055f53b253b18c55ade1fac1d638985832" # 2.0.0-20261216.2132
     casperthygesen/talos-gitops/vex-cache:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vex-cache versioning=semver
-      - "sha256:818e1677ee85e06443102cb7ab96c89e8d40acf10cccfd4a7b1d2ec18d6c10e0" # 0.0.0-20261221.2678.1
+      - "sha256:136b67e4f05acd7144ebb74c720bddaf954131f9b07ade6a1146d1e1352df07a" # 0.0.0-20261228.3132.1
     casperthygesen/talos-gitops/vm-restart:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/vm-restart versioning=semver
       - "sha256:1a5a2b29509bbb9eb876453883d9e0e8a47c356657cbb51f3e43a9bf3bc13e81" # 0.1.1-20261221.29
