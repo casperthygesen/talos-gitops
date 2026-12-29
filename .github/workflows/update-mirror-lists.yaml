@@ -117,4 +117,9 @@ jobs:
         if: ${{ steps.commit.outputs.commit }}
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
-        run: git push origin "HEAD:$BRANCH"
+        run: |
+          git push origin "HEAD:$BRANCH" && exit 0
+          # a newer commit on the branch starts its own run, which redoes this one; any other rejection is an error
+          git fetch -q origin "$BRANCH"
+          if git merge-base --is-ancestor FETCH_HEAD HEAD; then exit 1; fi
+          echo "::notice::$BRANCH has a newer commit; its run replaces this one"
