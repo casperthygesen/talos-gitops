@@ -69,7 +69,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: github-actions-runner
-              image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.339.1-20261228.3598@sha256:66e6c27f6a440e077d68a0b758cd0d61dd93537fd8b73a7c139eb12c4951ac1c
+              image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner:2.339.1-20261229.3647@sha256:d01b07e0c1accf065e5b9c58e65e2632b713370b013964e1f8b7443e6ad7fcd6
               command:
                 - /nonexistent
               resources:
