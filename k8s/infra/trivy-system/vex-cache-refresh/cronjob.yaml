@@ -36,7 +36,7 @@ spec:
           containers:
             - name: refresh
               # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
-              image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261229.3604@sha256:6cc5331dd9df130ff73d2b231de48b6e481e6e11134c69b4dae06aca054bfd0e
+              image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261230.3679@sha256:37eaa27a5b916a948b6a26e56a1d77711577f2a03068656ec174fa3bd82efd54
               command:
                 - bash
                 - /scripts/refresh.sh
