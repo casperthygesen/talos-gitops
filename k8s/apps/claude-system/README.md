@@ -81,6 +81,11 @@ user-scoped MCP server `flux` at every start, in read-only mode (`--read-only`: 
 apply tools). It uses the pod's in-cluster ServiceAccount, so it can read no more than `rbac.yaml` allows. Check
 with `claude mcp list` in the pod. No egress change is needed, it only talks to the Kubernetes API.
 
+## Microsoft Learn MCP server
+
+The deployment registers `https://learn.microsoft.com/api/mcp` as the user-scoped MCP server `microsoft-learn` at every start: the
+docs of .NET, ASP.NET Core and Azure. It is public, with no login. Egress: `learn.microsoft.com` only.
+
 ## Cloudflare MCP server
 
 The deployment registers Cloudflare's API MCP server (`https://mcp.cloudflare.com/mcp`, see

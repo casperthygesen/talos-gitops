@@ -90,6 +90,9 @@ spec:
               # MCP servers are stored in ~/.claude.json on the PVC: remove first, `mcp add` fails if the name exists
               claude mcp remove --scope user flux >/dev/null 2>&1 || true
               claude mcp add --scope user flux -- flux-operator-mcp serve --read-only
+              # Microsoft Learn: the docs of .NET, ASP.NET Core and Azure. Public, with no login; learn.microsoft.com is in the egress policy
+              claude mcp remove --scope user microsoft-learn >/dev/null 2>&1 || true
+              claude mcp add --scope user --transport http microsoft-learn https://learn.microsoft.com/api/mcp
               # The header stores the variable name (escaped for Flux postBuild), so the token stays out of ~/.claude.json
               claude mcp remove --scope user cloudflare >/dev/null 2>&1 || true
               if [ -n "$CLOUDFLARE_API_TOKEN" ]; then

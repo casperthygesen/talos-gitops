@@ -159,6 +159,7 @@ spec:
 
         # Docs: search and hosted sites
         - matchName: "context7.com"
+        - matchName: learn.microsoft.com
         # GitHub Pages sites (docs, JSON schema catalogs)
         - matchPattern: "*.github.io"
         - matchPattern: "*.githubusercontent.com"
