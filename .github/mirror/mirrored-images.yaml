@@ -38,7 +38,7 @@ ghcr.io:
       - "sha256:89f212c7974517386413cfc32f843874607bfdf8af2ef0b7ea6a7019aae61672" # 0.1.1-20261221.3235
     casperthygesen/talos-gitops/github-actions-runner:
       # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
-      - "sha256:66e6c27f6a440e077d68a0b758cd0d61dd93537fd8b73a7c139eb12c4951ac1c" # 2.339.1-20261228.3598
+      - "sha256:d01b07e0c1accf065e5b9c58e65e2632b713370b013964e1f8b7443e6ad7fcd6" # 2.339.1-20261229.3647
       # the image of the arc-mirror scale set, which moves in a pull request of its own (.github/renovate.json5): it stays listed until then
       # renovate: datasource=docker depName=arc-mirror-runner packageName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner versioning=semver
       - "sha256:66e6c27f6a440e077d68a0b758cd0d61dd93537fd8b73a7c139eb12c4951ac1c" # 2.339.1-20261228.3598
