@@ -10,8 +10,8 @@ metadata:
     app.kubernetes.io/instance: 'flux-operator'
     app.kubernetes.io/managed-by: 'Helm'
     app.kubernetes.io/name: 'flux-operator'
-    app.kubernetes.io/version: 'v0.65.0'
-    helm.sh/chart: 'flux-operator-0.65.0'
+    app.kubernetes.io/version: 'v0.66.0'
+    helm.sh/chart: 'flux-operator-0.66.0'
   name: fluxinstances.fluxcd.controlplane.io
   namespace: flux-system
 spec:
@@ -380,8 +380,11 @@ spec:
                       properties:
                         endpoint:
                           description: |-
-                            Endpoint is the address of the SPIFFE Broker API endpoint,
-                            e.g. 'dns:///spiffe-broker.example.com:443'.
+                            Endpoint is the address of the SPIFFE Broker API endpoint.
+                            For Flux 2.10, legacy gRPC targets such as
+                            'dns:///spiffe-broker.example.com:443' are supported. For Flux 2.11
+                            and later, it must be an RFC 3986 URI with either a unix or tcp
+                            scheme, e.g. 'tcp://spiffe-broker.example.com:443'.
                             The flux-operator pod accepts the same --spiffe-broker-endpoint flag
                             as the Flux controllers. For OLM installations, the endpoint can be
                             set with the SPIFFE_BROKER_ENDPOINT environment variable.
@@ -856,8 +859,8 @@ metadata:
     app.kubernetes.io/instance: 'flux-operator'
     app.kubernetes.io/managed-by: 'Helm'
     app.kubernetes.io/name: 'flux-operator'
-    app.kubernetes.io/version: 'v0.65.0'
-    helm.sh/chart: 'flux-operator-0.65.0'
+    app.kubernetes.io/version: 'v0.66.0'
+    helm.sh/chart: 'flux-operator-0.66.0'
   name: fluxreports.fluxcd.controlplane.io
   namespace: flux-system
 spec:
@@ -1153,8 +1156,8 @@ metadata:
     app.kubernetes.io/instance: 'flux-operator'
     app.kubernetes.io/managed-by: 'Helm'
     app.kubernetes.io/name: 'flux-operator'
-    app.kubernetes.io/version: 'v0.65.0'
-    helm.sh/chart: 'flux-operator-0.65.0'
+    app.kubernetes.io/version: 'v0.66.0'
+    helm.sh/chart: 'flux-operator-0.66.0'
   name: resourcesetinputproviders.fluxcd.controlplane.io
   namespace: flux-system
 spec:
@@ -1671,8 +1674,8 @@ metadata:
     app.kubernetes.io/instance: 'flux-operator'
     app.kubernetes.io/managed-by: 'Helm'
     app.kubernetes.io/name: 'flux-operator'
-    app.kubernetes.io/version: 'v0.65.0'
-    helm.sh/chart: 'flux-operator-0.65.0'
+    app.kubernetes.io/version: 'v0.66.0'
+    helm.sh/chart: 'flux-operator-0.66.0'
   name: resourcesets.fluxcd.controlplane.io
   namespace: flux-system
 spec:
