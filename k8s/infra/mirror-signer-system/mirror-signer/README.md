@@ -100,7 +100,7 @@ One line per event: `<UTC timestamp> [<LEVEL>] [signer] event=... key=value ...`
 
 The Job runs on a mirror copy, and nodes pull only signed copies, so a new signer image must be signed by the old one. Renovate bumps
 the image in a pull request of its own (`.github/renovate.json5`). The list bump of the same image starts a Job on the old image, which
-signs the new digest, and `.github/workflows/mirror-signer-image.yaml` fails the image bump until that signature is in zot: re-run it
+signs the new digest, and `.github/workflows/mirror-image-signed.yaml` fails the image bump until that signature is in zot: re-run it
 once the list bump is in.
 
 ## Online zone design
@@ -114,4 +114,4 @@ signature check, is the part that moves out:
   `cosign/images.pub`. No in-cluster check calls Sigstore or an upstream registry.
 - Signing already needs no Sigstore service, and the triage and own-key checks read only zot, so they move unchanged. The egress
   policy for upstream registries and `*.sigstore.dev` moves with the signer and leaves the main cluster.
-- Outside the Talos nodes, the signer's image no longer needs to be signed by its predecessor, and `mirror-signer-image.yaml` can go.
+- Outside the Talos nodes, the signer's image no longer needs to be signed by its predecessor, and `mirror-image-signed.yaml` can go.

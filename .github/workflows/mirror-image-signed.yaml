@@ -1,0 +1,65 @@
+name: Images that signing depends on are signed
+
+# Nodes pull only signed mirror copies. The mirror-signer CronJob and the arc-mirror runners (which publish the lists the signer reads) run
+# on such copies themselves: a pull request that changes their image must not merge before the new digest is signed, or nothing is left to
+# sign it. Renovate bumps each of the two in a pull request of its own (.github/renovate.json5); the bump of the same image elsewhere, with
+# its list entry, gets the new digest signed on the old image. This check fails until that signature is in zot: re-run it once that bump is in.
+on:
+  pull_request:
+    paths:
+      - k8s/infra/mirror-signer-system/mirror-signer/cronjob.yaml
+      - k8s/clusters/homelab-runners/arc-runners/helm-release.yaml
+      - .github/workflows/mirror-image-signed.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  ZOT: 192.168.1.240:5000
+
+jobs:
+  signed:
+    name: The image is signed in zot
+    # the runner reaches zot on the LAN; a fork's pull request does not get it
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: arc-mirror
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install cosign
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: "aqua:sigstore/cosign"
+          # the runner image has the tools of mise.toml; its mise directory is not worth a cache entry
+          cache: ${{ runner.environment != 'self-hosted' }}
+
+      - name: Check the signatures
+        run: |
+          failed=0
+          for file in k8s/infra/mirror-signer-system/mirror-signer/cronjob.yaml \
+            k8s/clusters/homelab-runners/arc-runners/helm-release.yaml; do
+            image="$(grep -m1 -oE 'image: \S+' "${file}" | cut -d' ' -f2)"
+            if [[ "${image}" != *@sha256:* ]]; then
+              echo "::error file=${file}::the image is not pinned to a digest: ${image}"
+              failed=1
+              continue
+            fi
+            name="${image%@*}"
+            ref="${ZOT}/${name%:*}@${image#*@}"
+            if cosign verify --key cosign/images.pub --insecure-ignore-tlog "${ref}" > /dev/null 2> "${RUNNER_TEMP}/err.txt"; then
+              echo "✅ \`${ref}\` is signed" >> "${GITHUB_STEP_SUMMARY}"
+            else
+              echo "::error file=${file}::${ref} is not signed ($(tail -n 1 "${RUNNER_TEMP}/err.txt")): merge the other bump of this image first, or start the signer by hand (kubectl create job --from=cronjob/mirror-signer <name>), then re-run this check"
+              echo "❌ \`${ref}\` is not signed" >> "${GITHUB_STEP_SUMMARY}"
+              failed=1
+            fi
+          done
+          exit "${failed}"
