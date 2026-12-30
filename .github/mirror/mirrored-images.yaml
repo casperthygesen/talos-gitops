@@ -83,8 +83,8 @@ ghcr.io:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql versioning=regex:^(?<major>19)\.(?<minor>\d+)-(?<patch>\d+)-(?<compatibility>minimal-trixie)$
       - "sha256:6d49d27c46357c97e4e6b3226c5a7128abf20f342ee8efb5571ac501c64ba800" # 19.0-202612280809-minimal-trixie
     controlplaneio-fluxcd/flux-operator:
-      # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/flux-operator
-      - "sha256:5621f0e4df2aa9864ca3419ab60a288d7ccc413d546e72d21eb29d037bc2c464" # v0.65.0
+      # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/flux-operator versioning=docker
+      - "sha256:58e1648cb8a2896e1059433c88985b8fca063ba4265f773ebd8067168a965999" # v0.66.0
     external-secrets/external-secrets:
       # renovate: datasource=docker depName=ghcr.io/external-secrets/external-secrets versioning=semver
       - "sha256:2400b8eb28f4e58ddfba772facbe46bb8cffd0dae3c8d66a75bfe8744d1c2069" # v3.0.0
