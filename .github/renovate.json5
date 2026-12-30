@@ -617,7 +617,7 @@
       "automerge": false
     },
     {
-      "description": "The mirror-signer Job runs on a mirror copy, and nodes pull only signed copies. Its own image moves in a pull request of its own, together with its own entry of the mirror list (depName mirror-signer-runner), apart from the bump of the same image everywhere else: that bump starts a Job on the old, signed image, which signs the new digest, and the old tag stays listed until this pull request. The check of mirror-signer-image.yaml fails until the signature is there; re-run it after the other bump.",
+      "description": "The mirror-signer Job runs on a mirror copy, and nodes pull only signed copies. Its own image moves in a pull request of its own, together with its own entry of the mirror list (depName mirror-signer-runner), apart from the bump of the same image everywhere else: that bump starts a Job on the old, signed image, which signs the new digest, and the old tag stays listed until this pull request. The check of mirror-image-signed.yaml fails until the signature is there; re-run it after the other bump.",
       "matchFileNames": ["k8s/infra/mirror-signer-system/mirror-signer/cronjob.yaml"],
       "groupName": "mirror-signer image",
       "groupSlug": "mirror-signer-image"
@@ -627,6 +627,23 @@
       "matchDepNames": ["mirror-signer-runner"],
       "groupName": "mirror-signer image",
       "groupSlug": "mirror-signer-image"
+    },
+    {
+      "description": "The arc-mirror scale set publishes the lists that the signer reads, and it pulls only signed images: on an unsigned image nothing gets signed or deployed. Its image moves in a weekly pull request of its own, after the bump of the same image everywhere else, which the scale set publishes on its old image. The check of mirror-image-signed.yaml fails until the new digest is signed; re-run it then.",
+      "matchFileNames": ["k8s/clusters/homelab-runners/arc-runners/helm-release.yaml"],
+      "matchPackageNames": ["ghcr.io/casperthygesen/talos-gitops/github-actions-runner"],
+      "groupName": "arc-mirror runner image",
+      "groupSlug": "arc-mirror-runner-image",
+      "schedule": ["* 0-5 * * 1"],
+      "automerge": false
+    },
+    {
+      "description": "The scale set's own entry of the mirror list moves with it (the rule above).",
+      "matchDepNames": ["arc-mirror-runner"],
+      "groupName": "arc-mirror runner image",
+      "groupSlug": "arc-mirror-runner-image",
+      "schedule": ["* 0-5 * * 1"],
+      "automerge": false
     },
     {
       "description": "The release tags of fluxcd/flux2 start with v; the pins without it (FluxInstance, Flux CLI of the workflows) keep that form.",
