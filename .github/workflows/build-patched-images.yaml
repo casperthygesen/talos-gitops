@@ -142,11 +142,15 @@ jobs:
             copa patch --config "${RUNNER_TEMP}/job.yaml" --addr buildx:// --oci-dir "${RUNNER_TEMP}/oci" --timeout 20m
           fi
 
-      # Copa pushes the patched platform as <tag>-amd64 and an index that also lists the unpatched platforms of the source,
-      # whose manifests are not in our repository. The cluster is amd64 only, so the tag is the single patched manifest.
+      # Copa pushes an index that also lists the other platforms of the source. The cluster is amd64 only, so the tag becomes its amd64
+      # manifest, which is the source's own when there was nothing to patch (Copa then pushes no <tag>-amd64).
       - name: Make the tag the patched amd64 image
         if: ${{ env.PUSH == 'true' }}
-        run: docker buildx imagetools create -t "${REGISTRY}/${NAME}:${PATCHED_TAG}" "${REGISTRY}/${NAME}:${PATCHED_TAG}-amd64"
+        run: |
+          ref="${REGISTRY}/${NAME}:${PATCHED_TAG}"
+          digest="$(docker buildx imagetools inspect --raw "${ref}" | jq -r '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest')"
+          [[ "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no amd64 manifest in ${ref}"; exit 1; }
+          docker buildx imagetools create -t "${ref}" "${REGISTRY}/${NAME}@${digest}"
 
       - name: Patched image digest
         id: digest
