@@ -17,8 +17,9 @@ on:
 permissions: {} # the job sets its own
 
 concurrency:
-  group: render-manifests-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  # shared with update-mirror-lists.yaml: both push to the branch, so they take turns and each starts from the other's commit
+  group: generated-commit-${{ github.head_ref || github.ref_name }}
+  queue: max
 
 jobs:
   render-manifests:
@@ -155,9 +156,4 @@ jobs:
         if: ${{ steps.commit.outputs.commit }}
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
-        run: |
-          git push origin "HEAD:$BRANCH" && exit 0
-          # a newer commit on the branch starts its own run, which redoes this one; any other rejection is an error
-          git fetch -q origin "$BRANCH"
-          if git merge-base --is-ancestor FETCH_HEAD HEAD; then exit 1; fi
-          echo "::notice::$BRANCH has a newer commit; its run replaces this one"
+        run: git push origin "HEAD:$BRANCH"
