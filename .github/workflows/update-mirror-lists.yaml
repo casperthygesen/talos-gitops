@@ -33,8 +33,9 @@ on:
 permissions: {} # the job sets its own
 
 concurrency:
-  group: update-mirror-lists-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  # shared with render-manifests.yaml: both push to the branch, so they take turns and each starts from the other's commit
+  group: generated-commit-${{ github.head_ref || github.ref_name }}
+  queue: max
 
 jobs:
   update-mirror-lists:
