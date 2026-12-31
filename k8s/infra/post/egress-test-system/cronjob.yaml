@@ -37,7 +37,7 @@ spec:
           containers:
             - name: check
               # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/tools versioning=semver
-              image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261230.3679@sha256:37eaa27a5b916a948b6a26e56a1d77711577f2a03068656ec174fa3bd82efd54
+              image: ghcr.io/casperthygesen/talos-gitops/tools:2.0.0-20261231.3722@sha256:5b9d89cc3e832b5247a38ee02ee294f5ca4a48a0e0f3becf242060a63e8f9ccb
               command:
                 - bash
                 - /scripts/check.sh
