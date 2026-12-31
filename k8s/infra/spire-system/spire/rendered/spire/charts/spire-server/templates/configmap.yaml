@@ -93,7 +93,6 @@ data:
         "audit_log_enabled": false,
         "bind_address": "0.0.0.0",
         "bind_port": "8081",
-        "ca_key_type": "rsa-2048",
         "ca_subject": [
           {
             "common_name": "example.org",

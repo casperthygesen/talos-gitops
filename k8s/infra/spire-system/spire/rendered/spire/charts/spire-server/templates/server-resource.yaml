@@ -9,7 +9,7 @@ metadata:
     helm.sh/chart: spire-server-0.1.0
     app.kubernetes.io/name: server
     app.kubernetes.io/instance: spire
-    app.kubernetes.io/version: "1.16.1"
+    app.kubernetes.io/version: "1.17.0"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: server
 spec:
@@ -25,9 +25,9 @@ spec:
     metadata:
       annotations:
         kubectl.kubernetes.io/default-container: spire-server
-        checksum/config: 0f0dcabe74aa4cfddb10ff118410d1bfd3238f59033e53131e01b6b5dbf86aaf
+        checksum/config: 274cbe76c1ca426e9c6a81759077fbdf22526dcd47584ae3a1967e563540b345
         checksum/config2: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
-        checksum/config3: 9ba3f13db7610199f10b98df6a0fafc5dd89b3056518786307548281a3aac7cc
+        checksum/config3: f432c0e49b996fc955ef548b36b4257e3c3423c1dff974c7a8694e7da7552107
         checksum/configTornjak: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
       labels:
         app.kubernetes.io/name: server
