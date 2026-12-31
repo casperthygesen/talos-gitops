@@ -26,7 +26,7 @@ spec:
           containers:
             - name: runner-light
               # renovate: datasource=docker depName=ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light versioning=semver
-              image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light:2.339.1-20261230.3243@sha256:4cf276912753739ded7125447a04307993271728b17b2c9d38ca6244ad90fcb7
+              image: ghcr.io/casperthygesen/talos-gitops/github-actions-runner-light:2.339.1-20261231.3287@sha256:43e9fe820733a2716141e41666730436c260e433ed2774fdf5785548435a76be
               command:
                 - /nonexistent
               resources:
