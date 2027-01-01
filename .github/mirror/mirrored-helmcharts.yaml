@@ -38,8 +38,8 @@ ghcr.io:
       # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/charts/flux-operator
       - "sha256:dd38b33792591c23b44e12a1ec437b0ce964793d98533fb481fb83ff9cbc05be" # 0.65.0
     controlplaneio-fluxcd/flux-operator-manifests:
-      # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/flux-operator-manifests
-      - "sha256:97fa95cfffc3fc952cb5a62eec31ebe6e35dfc2754a272ecf20722dcd167730a" # v0.65.0
+      # renovate: datasource=docker depName=ghcr.io/controlplaneio-fluxcd/flux-operator-manifests versioning=docker
+      - "sha256:62b8611706bc896394e1651792933e91274f0dbdf9af31c57f0726586e101924" # v0.66.0
     coredns/charts/coredns:
       # renovate: datasource=docker depName=ghcr.io/coredns/charts/coredns
       - "sha256:be0da9d849d787e7e2f7760b9d3f547d71f011e2722051551bb7c7fe62d58a52" # 1.50.10
