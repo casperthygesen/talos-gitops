@@ -3,11 +3,11 @@
 # govulncheck is built from source: it has no release binaries. Same pinned Go image as images/fileserver.
 FROM mirror.gcr.io/library/golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS govulncheck
 # renovate: datasource=go depName=golang.org/x/vuln
-ARG GOVULNCHECK_VERSION=1.10.0
+ARG GOVULNCHECK_VERSION=1.11.0
 RUN CGO_ENABLED=0 GOBIN=/out go install -trimpath "golang.org/x/vuln/cmd/govulncheck@v${GOVULNCHECK_VERSION}"
 
 # resvg builds static on musl; the crate has no C dependencies, so no extra packages are needed.
-FROM mirror.gcr.io/library/rust:1.100.1-alpine@sha256:18f976945a72e7862f00f6aa3b3c96e4abb0db4316dbb098498b0eb1b936c915 AS resvg
+FROM mirror.gcr.io/library/rust:1.101.0-alpine@sha256:8d4d01b8a90fa378730b35ca7a07c6dae02c95a3b4ca5e4905807206f26ae997 AS resvg
 # renovate: datasource=crate depName=resvg
 ARG RESVG_VERSION=0.51.0
 RUN cargo install resvg --version "${RESVG_VERSION}" --locked --root /out
@@ -17,7 +17,7 @@ RUN cargo install resvg --version "${RESVG_VERSION}" --locked --root /out
 # a BuildKit cache mount, which the build workflow keeps in the GitHub runner cache (buildkit-cache-dance, hosted runners).
 FROM mirror.gcr.io/library/alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS mise
 # renovate: datasource=github-releases depName=jdx/mise
-ARG MISE_VERSION=2026.12.6
+ARG MISE_VERSION=2026.12.21
 RUN apk add --no-cache bash curl ca-certificates font-dejavu
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # mise itself, checksum verified against the release's SHASUMS256.txt
@@ -45,7 +45,7 @@ FROM mirror.gcr.io/library/alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e3115
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
 ARG CLAUDE_CODE_VERSION=2.1.358
 # renovate: datasource=github-releases depName=controlplaneio-fluxcd/flux-operator
-ARG FLUX_OPERATOR_VERSION=0.64.1
+ARG FLUX_OPERATOR_VERSION=0.65.0
 # renovate: datasource=pypi depName=yamllint
 ARG YAMLLINT_VERSION=1.38.0
 
