@@ -81,7 +81,7 @@ ghcr.io:
       - "sha256:a1b0c2ba42915dea9985c113aa867e1991f01aef2bfc7d24b85f8d4c5e2aab79" # 0.8.3
     spiffe/helm-charts/spire:
       # renovate: datasource=docker depName=ghcr.io/spiffe/helm-charts/spire versioning=docker
-      - "sha256:a87f73b07e120949fa54086f60a129d74b570b8ada883f1e9584aa2964959c70" # 0.31.2
+      - "sha256:751cb600528bd7e6b7b86421754c70d27dfdf8698f3c4dcd386e15ae66f74757" # 0.32.0
     spiffe/helm-charts/spire-crds:
       # renovate: datasource=docker depName=ghcr.io/spiffe/helm-charts/spire-crds
       - "sha256:396ad05059251f6da27170696a5b01f7e649048dbac3c5b014c10e64a1ffd2cd" # 0.6.1
