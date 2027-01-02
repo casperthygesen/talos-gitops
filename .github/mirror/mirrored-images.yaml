@@ -206,7 +206,7 @@ mirror.gcr.io:
       - "3.1.5"
     moby/buildkit:
       # renovate: datasource=docker depName=moby/buildkit
-      - "v0.35.1"
+      - "v0.35.2"
     oliver006/redis_exporter:
       # renovate: datasource=docker depName=mirror.gcr.io/oliver006/redis_exporter
       - "sha256:726d1dfe7f19aba7118541081a4991e367f6e6fda012756ab3cea3a3a9852ea9" # v1.100.0
